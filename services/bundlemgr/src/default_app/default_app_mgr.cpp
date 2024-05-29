@@ -24,8 +24,10 @@
 #include "ipc_skeleton.h"
 #include "mime_type_mgr.h"
 #include "string_ex.h"
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
 #include "type_descriptor.h"
 #include "utd_client.h"
+#endif
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -100,6 +102,7 @@ void DefaultAppMgr::Init()
 
 ErrCode DefaultAppMgr::IsDefaultApplication(int32_t userId, const std::string& type, bool& isDefaultApp) const
 {
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     LOG_I(BMS_TAG_DEFAULT_APP,
         "IsDefaultApplication begin, userId : %{public}d, type : %{public}s", userId, type.c_str());
     if (!BundleUtil::IsUtd(type)) {
@@ -119,6 +122,9 @@ ErrCode DefaultAppMgr::IsDefaultApplication(int32_t userId, const std::string& t
         }
     }
     return ERR_OK;
+#else
+    return IsDefaultApplicationInternal(userId, type, isDefaultApp);
+#endif
 }
 
 ErrCode DefaultAppMgr::IsDefaultApplicationInternal(int32_t userId, const std::string& type, bool& isDefaultApp) const
@@ -166,6 +172,7 @@ ErrCode DefaultAppMgr::IsDefaultApplicationInternal(int32_t userId, const std::s
 ErrCode DefaultAppMgr::GetDefaultApplication(
     int32_t userId, const std::string& type, BundleInfo& bundleInfo, bool backup) const
 {
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     LOG_I(BMS_TAG_DEFAULT_APP, "GetDefaultApplication begin, userId : %{public}d, \
         type : %{public}s, backup : %{public}d", userId, type.c_str(), backup);
     if (!BundleUtil::IsUtd(type)) {
@@ -191,6 +198,9 @@ ErrCode DefaultAppMgr::GetDefaultApplication(
     }
     bundleInfo = bundleInfos[0];
     return ERR_OK;
+#else
+    return GetDefaultApplicationInternal(userId, type, bundleInfo, backup);
+#endif
 }
 
 ErrCode DefaultAppMgr::GetDefaultApplicationInternal(
@@ -229,6 +239,7 @@ ErrCode DefaultAppMgr::GetDefaultApplicationInternal(
 ErrCode DefaultAppMgr::SetDefaultApplication(
     int32_t userId, const std::string& type, const Element& element) const
 {
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     LOG_I(BMS_TAG_DEFAULT_APP,
         "SetDefaultApplication begin, userId : %{public}d, type : %{public}s", userId, type.c_str());
     if (!BundleUtil::IsUtd(type)) {
@@ -247,6 +258,9 @@ ErrCode DefaultAppMgr::SetDefaultApplication(
         }
     }
     return ERR_OK;
+#else
+    return SetDefaultApplicationInternal(userId, type, element);
+#endif
 }
 
 ErrCode DefaultAppMgr::SetDefaultApplicationInternal(
@@ -299,6 +313,7 @@ ErrCode DefaultAppMgr::SetDefaultApplicationInternal(
 
 ErrCode DefaultAppMgr::ResetDefaultApplication(int32_t userId, const std::string& type) const
 {
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     LOG_I(BMS_TAG_DEFAULT_APP,
         "ResetDefaultApplication begin, userId : %{public}d, type : %{public}s", userId, type.c_str());
     if (!BundleUtil::IsUtd(type)) {
@@ -317,6 +332,9 @@ ErrCode DefaultAppMgr::ResetDefaultApplication(int32_t userId, const std::string
         }
     }
     return ERR_OK;
+#else
+    return ResetDefaultApplicationInternal(userId, type);
+#endif
 }
 
 ErrCode DefaultAppMgr::ResetDefaultApplicationInternal(int32_t userId, const std::string& type) const
@@ -966,12 +984,16 @@ bool DefaultAppMgr::IsSameExtensionInfo(const std::vector<BundleInfo>& bundleInf
 
 std::vector<std::string> DefaultAppMgr::GetMimeTypes(const std::string& utd) const
 {
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     std::shared_ptr<UDMF::TypeDescriptor> typeDescriptor;
     auto ret = UDMF::UtdClient::GetInstance().GetTypeDescriptor(utd, typeDescriptor);
     if (ret != ERR_OK || typeDescriptor == nullptr) {
         return {};
     }
     return typeDescriptor->GetMimeTypes();
+#else
+    return {};
+#endif
 }
 }
 }

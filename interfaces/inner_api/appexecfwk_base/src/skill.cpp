@@ -363,6 +363,7 @@ bool Skill::MatchUri(const std::string &uriString, const SkillUri &skillUri) con
 
 bool Skill::MatchType(const std::string &type, const std::string &skillUriType) const
 {
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     bool isParamUtd = IsUtd(type);
     bool isSkillUtd = IsUtd(skillUriType);
     // 1.param : utd, skill : utd
@@ -387,6 +388,7 @@ bool Skill::MatchType(const std::string &type, const std::string &skillUriType) 
         }
         return MatchUtd(type, skillUtd);
     }
+#endif
     // 4.param : mimeType, skill : mimeType
     // type is not empty
     if (skillUriType.empty()) {
