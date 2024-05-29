@@ -404,7 +404,7 @@ bool Skill::MatchUtd(const std::string &paramType, const std::string &skillUriTy
     bool isParamUtd = IsUtd(paramType);
     bool isSkillUtd = IsUtd(skillUriType);
 
-    containsUtd = isParamUtd || isParamUtd;
+    containsUtd = isParamUtd || isSkillUtd;
 
     if (!isParamUtd && !isSkillUtd) {
         // 1.param : mimeType, skill : mimeType
