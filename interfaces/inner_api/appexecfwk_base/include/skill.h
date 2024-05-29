@@ -17,7 +17,6 @@
 #define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_SKILL_H
 
 #include <string>
-#include <utility>
 
 #include "parcel.h"
 #include "application_info.h"

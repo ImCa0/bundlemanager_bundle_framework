@@ -437,6 +437,7 @@ bool Skill::MatchUtd(const std::string &paramType, const std::string &skillUriTy
 
 bool Skill::IsUtdMatch(const std::string &paramUtd, const std::string &skillUtd) const
 {
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     std::shared_ptr<UDMF::TypeDescriptor> paramTypeDescriptor;
     auto ret = UDMF::UtdClient::GetInstance().GetTypeDescriptor(paramUtd, paramTypeDescriptor);
     if (ret != ERR_OK || paramTypeDescriptor == nullptr) {
@@ -448,6 +449,9 @@ bool Skill::IsUtdMatch(const std::string &paramUtd, const std::string &skillUtd)
         return false;
     }
     return isMatch;
+#else
+    return false;
+#endif
 }
 
 bool Skill::IsUtd(const std::string &param) const
