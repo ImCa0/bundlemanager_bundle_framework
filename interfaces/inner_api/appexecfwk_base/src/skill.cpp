@@ -365,36 +365,14 @@ bool Skill::MatchUri(const std::string &uriString, const SkillUri &skillUri) con
 
 bool Skill::MatchType(const std::string &type, const std::string &skillUriType) const
 {
-#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
-    bool isParamUtd = IsUtd(type);
-    bool isSkillUtd = IsUtd(skillUriType);
-    // 1.param : utd, skill : utd
-    if (isParamUtd && isSkillUtd) {
-        return MatchUtd(type, skillUriType);
-    }
-    // 2.param : mimeType, skill : utd
-    if (!isParamUtd && isSkillUtd) {
-        std::string paramUtd;
-        auto ret = UDMF::UtdClient::GetInstance().GetUniformDataTypeByMIMEType(type, paramUtd);
-        if (ret != ERR_OK) {
-            return false;
-        }
-        return MatchUtd(paramUtd, skillUriType);
-    }
-    // 3.param : utd, skill : mimeType
-    if (isParamUtd && !isSkillUtd) {
-        std::string skillUtd;
-        auto ret = UDMF::UtdClient::GetInstance().GetUniformDataTypeByMIMEType(skillUriType, skillUtd);
-        if (ret != ERR_OK) {
-            return false;
-        }
-        return MatchUtd(type, skillUtd);
-    }
-#endif
-    // 4.param : mimeType, skill : mimeType
     // type is not empty
     if (skillUriType.empty()) {
         return false;
+    }
+    bool containsUtd = false;
+    bool matchUtdRet = MatchUtd(type, skillUriType, containsUtd);
+    if (containsUtd) {
+        return matchUtdRet;
     }
     // only match */*
     if (type == TYPE_ONLY_MATCH_WILDCARD) {
@@ -420,7 +398,44 @@ bool Skill::MatchType(const std::string &type, const std::string &skillUriType) 
     }
 }
 
-bool Skill::MatchUtd(const std::string &paramUtd, const std::string &skillUtd) const
+bool Skill::MatchUtd(const std::string &paramType, const std::string &skillUriType, bool &containsUtd) const
+{
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
+    bool isParamUtd = IsUtd(paramType);
+    bool isSkillUtd = IsUtd(skillUriType);
+
+    containsUtd = isParamUtd || isParamUtd;
+
+    if (!isParamUtd && !isSkillUtd) {
+        // 1.param : mimeType, skill : mimeType
+        return false;
+    } else if (isParamUtd && isSkillUtd) {
+        // 2.param : utd, skill : utd
+        return IsUtdMatch(paramType, skillUriType);
+    } else if (!isParamUtd && isSkillUtd) {
+        // 3.param : mimeType, skill : utd
+        std::string paramUtd;
+        auto ret = UDMF::UtdClient::GetInstance().GetUniformDataTypeByMIMEType(paramType, paramUtd);
+        if (ret != ERR_OK) {
+            return false;
+        }
+        return IsUtdMatch(paramUtd, skillUriType);
+    } else {
+        // 4.param : utd, skill : mimeType
+        std::string skillUtd;
+        auto ret = UDMF::UtdClient::GetInstance().GetUniformDataTypeByMIMEType(skillUriType, skillUtd);
+        if (ret != ERR_OK) {
+            return false;
+        }
+        return IsUtdMatch(paramType, skillUtd);
+    }
+#else
+    containsUtd = false;
+    return false;
+#endif
+}
+
+bool Skill::IsUtdMatch(const std::string &paramUtd, const std::string &skillUtd) const
 {
     std::shared_ptr<UDMF::TypeDescriptor> paramTypeDescriptor;
     auto ret = UDMF::UtdClient::GetInstance().GetTypeDescriptor(paramUtd, paramTypeDescriptor);

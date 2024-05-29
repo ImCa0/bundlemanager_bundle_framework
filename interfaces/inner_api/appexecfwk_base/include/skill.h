@@ -17,6 +17,7 @@
 #define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_SKILL_H
 
 #include <string>
+#include <utility>
 
 #include "parcel.h"
 #include "application_info.h"
@@ -68,7 +69,8 @@ private:
     bool MatchMimeType(const std::string &uriString) const;
     bool MatchMimeType(const std::string &uriString, size_t &matchUriIndex) const;
     std::string GetOptParamUri(const std::string &uriString) const;
-    bool MatchUtd(const std::string &paramUtd, const std::string &skillUtd) const;
+    bool MatchUtd(const std::string &paramType, const std::string &skillUriType, bool &containsUtd) const;
+    bool IsUtdMatch(const std::string &paramUtd, const std::string &skillUtd) const;
     bool IsUtd(const std::string &param) const;
 };
 }  // namespace AppExecFwk
