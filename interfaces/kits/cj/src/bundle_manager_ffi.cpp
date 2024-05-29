@@ -31,20 +31,30 @@ namespace OHOS {
 namespace CJSystemapi {
 namespace BundleManager {
 
-std::vector<std::string> g_charPtrToVector(char** charPtr, int32_t size)
+std::vector<std::string> CharPtrToVector(char** charPtr, int32_t size)
 {
     std::vector<std::string> result;
     for (int32_t i = 0; i < size; i++) {
-        result.push_back(std::string(charPtr[i]));
+        if (charPtr != nullptr) {
+            result.push_back(std::string(charPtr[i]));
+        }
     }
     return result;
 }
 
-CArrString g_vectorToCArrString(std::vector<std::string> &vec)
+CArrString VectorToCArrString(std::vector<std::string> &vec)
 {
     char** result = new char* [vec.size()];
+    if (result == nullptr) {
+        LOGE("VectorToCArrString malloc failed");
+        return {result, vec.size()};
+    }
     for (size_t i = 0; i < vec.size(); i++) {
         result[i] = new char[vec[i].length() + 1];
+        if (result[i] == nullptr) {
+            LOGE("VectorToCArrString malloc failed");
+            return {result, vec.size()};
+        }
         auto res = strcpy_s(result[i], vec[i].length() + 1, vec[i].c_str());
         if (res != EOK) {
             LOGE("failed to strcpy_s.")
@@ -99,7 +109,7 @@ extern "C" {
     int32_t FfiOHOSVerifyAbc(CArrString cAbcPaths, bool deleteOriginalFiles)
     {
         LOGI("BundleManager::FfiOHOSVerifyAbc");
-        std::vector<std::string> abcPaths = g_charPtrToVector(cAbcPaths.head, cAbcPaths.size);
+        std::vector<std::string> abcPaths = CharPtrToVector(cAbcPaths.head, cAbcPaths.size);
         auto code = BundleManagerImpl::VerifyAbc(abcPaths, deleteOriginalFiles);
         if (code != 0) {
             LOGI("FfiOHOSVerifyAbc failed, code is %{public}d", code);
@@ -120,7 +130,7 @@ extern "C" {
             return {status, {}};
         }
         res.code = SUCCESS_CODE;
-        res.value = g_vectorToCArrString(extensionAbilityInfo);
+        res.value = VectorToCArrString(extensionAbilityInfo);
         LOGI("BundleManager::FfiGetProfileByExtensionAbility success");
         return res;
     }
@@ -136,7 +146,7 @@ extern "C" {
             return {status, {}};
         }
         res.code = SUCCESS_CODE;
-        res.value = g_vectorToCArrString(extensionAbilityInfo);
+        res.value = VectorToCArrString(extensionAbilityInfo);
         LOGI("BundleManager::FfiGetProfileByAbility success");
         return res;
     }
