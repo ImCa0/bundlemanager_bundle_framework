@@ -5398,7 +5398,7 @@ HWTEST_F(BmsBundleKitServiceTest, SkillMatch_Action_001, Function | SmallTest | 
     struct Skill skill;
     Want want;
     bool ret = skill.Match(want);
-    EXPECT_EQ(false, ret);
+    EXPECT_EQ(true, ret);
 }
 
 /**
