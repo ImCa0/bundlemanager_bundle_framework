@@ -187,7 +187,7 @@ ErrCode DefaultAppMgr::GetDefaultApplication(
     std::vector<BundleInfo> bundleInfos;
     for (const auto& mimeType : mimeTypes) {
         BundleInfo info;
-        ErrCode ret = GetDefaultApplicationInternal(userId, type, info, backup);
+        ErrCode ret = GetDefaultApplicationInternal(userId, mimeType, info, backup);
         if (ret != ERR_OK) {
             return ERR_BUNDLE_MANAGER_DEFAULT_APP_NOT_EXIST;
         }
