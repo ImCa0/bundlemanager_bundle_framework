@@ -176,7 +176,7 @@ ErrCode DefaultAppMgr::GetDefaultApplication(
     std::vector<std::string> mimeTypes = GetMimeTypes(type);
     if (mimeTypes.empty()) {
         LOG_E(BMS_TAG_DEFAULT_APP, "get mimeTypes by utd failed");
-        return ERR_OK;
+        return ERR_BUNDLE_MANAGER_INVALID_TYPE;
     }
     LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
     std::vector<BundleInfo> bundleInfos;
@@ -184,7 +184,7 @@ ErrCode DefaultAppMgr::GetDefaultApplication(
         BundleInfo info;
         ErrCode ret = GetDefaultApplicationInternal(userId, mimeType, info, backup);
         if (ret != ERR_OK) {
-            return ERR_BUNDLE_MANAGER_DEFAULT_APP_NOT_EXIST;
+            return ret;
         }
         bundleInfos.emplace_back(info);
     }
@@ -239,7 +239,7 @@ ErrCode DefaultAppMgr::SetDefaultApplication(
     std::vector<std::string> mimeTypes = GetMimeTypes(type);
     if (mimeTypes.empty()) {
         LOG_E(BMS_TAG_DEFAULT_APP, "get mimeTypes by utd failed");
-        return ERR_BUNDLE_MANAGER_ABILITY_AND_TYPE_MISMATCH;
+        return ERR_BUNDLE_MANAGER_INVALID_TYPE;
     }
     LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
     for (const auto& mimeType : mimeTypes) {
@@ -309,7 +309,7 @@ ErrCode DefaultAppMgr::ResetDefaultApplication(int32_t userId, const std::string
     std::vector<std::string> mimeTypes = GetMimeTypes(type);
     if (mimeTypes.empty()) {
         LOG_E(BMS_TAG_DEFAULT_APP, "get mimeTypes by utd failed");
-        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+        return ERR_BUNDLE_MANAGER_INVALID_TYPE;
     }
     LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
     for (const auto& mimeType : mimeTypes) {
