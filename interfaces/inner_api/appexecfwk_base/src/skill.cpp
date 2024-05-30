@@ -365,14 +365,14 @@ bool Skill::MatchUri(const std::string &uriString, const SkillUri &skillUri) con
 
 bool Skill::MatchType(const std::string &type, const std::string &skillUriType) const
 {
-    // type is not empty
-    if (skillUriType.empty()) {
-        return false;
-    }
     bool containsUtd = false;
     bool matchUtdRet = MatchUtd(type, skillUriType, containsUtd);
     if (containsUtd) {
         return matchUtdRet;
+    }
+    // type is not empty
+    if (skillUriType.empty()) {
+        return false;
     }
     // only match */*
     if (type == TYPE_ONLY_MATCH_WILDCARD) {

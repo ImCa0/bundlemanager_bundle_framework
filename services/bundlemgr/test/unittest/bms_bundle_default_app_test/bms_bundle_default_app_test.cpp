@@ -1434,6 +1434,21 @@ HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_6600, Function | SmallTest
 }
 
 /**
+ * @tc.number: BmsBundleDefaultApp_6700
+ * @tc.name: test IsDefaultApplication
+ * @tc.desc: 1. call IsDefaultApplication, return false
+ */
+HWTEST_F(BmsBundleDefaultAppTest, BmsBundleDefaultApp_6700, Function | SmallTest | Level1)
+{
+    auto defaultAppProxy = GetDefaultAppProxy();
+    EXPECT_NE(defaultAppProxy, nullptr);
+    bool isDefaultApp = false;
+    ErrCode result = defaultAppProxy->IsDefaultApplication("general.video", isDefaultApp);
+    EXPECT_EQ(result, ERR_OK);
+    EXPECT_FALSE(isDefaultApp);
+}
+
+/**
  * @tc.number: AOT_EXECUTOR_0100
  * @tc.name: test AOTExecutor
  * @tc.desc: decimal convert to correct hex
