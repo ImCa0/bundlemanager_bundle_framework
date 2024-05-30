@@ -22,7 +22,9 @@
 #include "aging/aging_constants.h"
 #include "aging/aging_handler_chain.h"
 #include "aging/aging_request.h"
+#ifdef DEVICE_USAGE_STATISTICS_ENABLED
 #include "bundle_active_client.h"
+#endif
 #include "bundle_data_mgr.h"
 #include "singleton.h"
 
@@ -53,7 +55,9 @@ private:
     bool InitAgingRequest();
     bool ResetRequest();
     bool IsReachStartAgingThreshold();
+#ifdef DEVICE_USAGE_STATISTICS_ENABLED
     bool QueryBundleStatsInfoByInterval(std::vector<DeviceUsageStats::BundleActivePackageStats> &results);
+#endif
     void ScheduleLoopTask();
 
 private:

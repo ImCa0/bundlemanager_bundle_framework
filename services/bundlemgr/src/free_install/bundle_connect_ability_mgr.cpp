@@ -26,6 +26,8 @@
 #include "ffrt_inner.h"
 #include "free_install_params.h"
 #include "hitrace_meter.h"
+#include "ipc_skeleton.h"
+#include "iservice_registry.h"
 #include "json_util.h"
 #include "parcel.h"
 #include "scope_guard.h"

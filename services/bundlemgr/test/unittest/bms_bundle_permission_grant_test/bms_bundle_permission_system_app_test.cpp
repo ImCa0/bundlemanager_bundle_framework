@@ -29,6 +29,7 @@
 #include "inner_bundle_info.h"
 #include "installd/installd_service.h"
 #include "installd_client.h"
+#include "iservice_registry.h"
 #include "mock_clean_cache.h"
 #include "mock_bundle_status.h"
 #include "mock_status_receiver.h"
@@ -52,6 +53,7 @@ const int32_t USERID = 100;
 const int32_t FLAGS = 0;
 const int32_t UID = 0;
 const int32_t WAIT_TIME = 5; // init mocked bms
+constexpr int32_t BUNDLE_MGR_SERVICE_SYS_ABILITY_ID = 401;
 }  // namespace
 
 class BmsBundlePermissionSyetemAppFalseTest : public testing::Test {

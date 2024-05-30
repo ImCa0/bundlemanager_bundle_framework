@@ -16,7 +16,9 @@
 
 #include "account_helper.h"
 #include "battery_srv_client.h"
+#ifdef DEVICE_USAGE_STATISTICS_ENABLED
 #include "bundle_active_period_stats.h"
+#endif
 #include "bundle_memory_guard.h"
 #include "bundle_mgr_service.h"
 #include "bundle_util.h"
@@ -32,6 +34,7 @@ const std::string SYSTEM_PARAM_AGING_TIMER_INTERVAL = "persist.sys.bms.aging.pol
 const std::string SYSTEM_PARAM_AGING_BATTER_THRESHOLD = "persist.sys.bms.aging.policy.battery.threshold";
 const std::string AGING_TASK = "AgingTask";
 
+#ifdef DEVICE_USAGE_STATISTICS_ENABLED
 void StatisticsUsageStats(
     const std::vector<DeviceUsageStats::BundleActivePackageStats> &useStats,
     std::vector<DeviceUsageStats::BundleActivePackageStats> &results)
@@ -55,6 +58,7 @@ void StatisticsUsageStats(
         }
     }
 }
+#endif
 }
 
 BundleAgingMgr::BundleAgingMgr()
@@ -150,6 +154,7 @@ bool BundleAgingMgr::IsReachStartAgingThreshold()
     return request_.IsReachStartAgingThreshold();
 }
 
+#ifdef DEVICE_USAGE_STATISTICS_ENABLED
 bool BundleAgingMgr::QueryBundleStatsInfoByInterval(
     std::vector<DeviceUsageStats::BundleActivePackageStats> &results)
 {
@@ -172,6 +177,7 @@ bool BundleAgingMgr::QueryBundleStatsInfoByInterval(
     APP_LOGD("activeBundleRecord size %{public}zu", results.size());
     return !results.empty();
 }
+#endif
 
 bool BundleAgingMgr::InitAgingRequest()
 {
@@ -190,12 +196,13 @@ bool BundleAgingMgr::InitAgingRequest()
         APP_LOGI("Not reach agingThreshold and not need aging.");
         return false;
     }
-
+#ifdef DEVICE_USAGE_STATISTICS_ENABLED
     std::vector<DeviceUsageStats::BundleActivePackageStats> activeBundleRecord;
     if (!QueryBundleStatsInfoByInterval(activeBundleRecord)) {
         APP_LOGE("InitAgingRequest: can not get bundle active bundle record");
         return false;
     }
+#endif
     auto bundleInfos = dataMgr->GetAllInnerBundleInfos();
     for (const auto &item : bundleInfos) {
         if (!item.second.IsBundleRemovable()) {
@@ -204,6 +211,7 @@ bool BundleAgingMgr::InitAgingRequest()
 
         int64_t installTime = item.second.GetLastInstallationTime();
         auto bundleName = item.first;
+#ifdef DEVICE_USAGE_STATISTICS_ENABLED
         DeviceUsageStats::BundleActivePackageStats bundleRecord;
         bundleRecord.bundleName_ = bundleName;
         bundleRecord.lastTimeUsed_ = installTime;
@@ -218,6 +226,7 @@ bool BundleAgingMgr::InitAgingRequest()
             });
         AgingBundleInfo agingBundleInfo(bundleName, bundleRecord.lastTimeUsed_, bundleRecord.startCount_);
         request_.AddAgingBundle(agingBundleInfo);
+#endif
     }
 
     bool ret = request_.SortAgingBundles() > 0;

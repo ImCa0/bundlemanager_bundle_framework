@@ -42,6 +42,7 @@
 #include "installd/installd_service.h"
 #include "installd_client.h"
 #include "inner_bundle_info.h"
+#include "iservice_registry.h"
 #include "launcher_service.h"
 #include "mock_clean_cache.h"
 #include "mock_bundle_status.h"
@@ -7984,11 +7985,12 @@ HWTEST_F(BmsBundleKitServiceTest, Hidump_001, Function | SmallTest | Level1)
 HWTEST_F(BmsBundleKitServiceTest, QueryBundleStatsInfoByInterval_0100, Function | SmallTest | Level0)
 {
     BundleAgingMgr bundleAgingMgr;
+    bool ret = false;
+#ifdef DEVICE_USAGE_STATISTICS_ENABLED
     std::vector<DeviceUsageStats::BundleActivePackageStats> results;
-
     bool ret = bundleAgingMgr.QueryBundleStatsInfoByInterval(results);
     EXPECT_EQ(ret, false);
-
+#endif
     AppExecFwk::BundleAgingMgr::AgingTriggertype type =
         AppExecFwk::BundleAgingMgr::AgingTriggertype::PREIOD;
     ret = bundleAgingMgr.CheckPrerequisite(type);

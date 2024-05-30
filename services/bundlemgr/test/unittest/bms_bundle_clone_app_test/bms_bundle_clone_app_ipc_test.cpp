@@ -21,6 +21,7 @@
 #include "bundle_installer_proxy.h"
 #include "bundle_installer_host.h"
 #include "bundle_mgr_service.h"
+#include "iservice_registry.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;
