@@ -2866,6 +2866,49 @@ bool BundleMgrHostImpl::ImplicitQueryInfos(const Want &want, int32_t flags, int3
     return ret;
 }
 
+bool BundleMgrHostImpl::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId,  bool withDefault,
+    std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos)
+{
+    APP_LOGD("begin to ImplicitQueryInfos, flags : %{public}d, userId : %{public}d", flags, userId);
+    if (!BundlePermissionMgr::IsSystemApp() &&
+        !BundlePermissionMgr::VerifyCallingBundleSdkVersion(Constants::API_VERSION_NINE)) {
+        APP_LOGD("non-system app calling system api");
+        return true;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
+        Constants::PERMISSION_GET_BUNDLE_INFO}) &&
+        !BundlePermissionMgr::IsBundleSelfCalling(want.GetElement().GetBundleName())) {
+        APP_LOGE("verify permission failed");
+        return false;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    bool findDefaultApp = false;
+    auto ret = dataMgr->ImplicitQueryInfos(
+        want, flags, userId, withDefault, abilityInfos, extensionInfos, findDefaultApp);
+    if (ret && findDefaultApp) {
+        APP_LOGD("default app has been found and unnecessary to find from bms extension");
+        return ret;
+    }
+    if ((static_cast<uint32_t>(flags) &
+        static_cast<uint32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_APP_LINKING)) ==
+        static_cast<uint32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_APP_LINKING)) {
+        APP_LOGI("contains app linking flag, no need to query from bms extension");
+        return ret;
+    }
+    auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+    if (isBrokerServiceExisted_ &&
+        bmsExtensionClient->ImplicitQueryAbilityInfos(want, flags, userId, abilityInfos, false) == ERR_OK) {
+        APP_LOGD("implicitly query from bms extension successfully");
+        FilterAbilityInfos(abilityInfos);
+        return true;
+    }
+    return ret;
+}
+
 void BundleMgrHostImpl::FilterAbilityInfos(std::vector<AbilityInfo> &abilityInfos)
 {
     AbilityInfo appLinkingAbility;

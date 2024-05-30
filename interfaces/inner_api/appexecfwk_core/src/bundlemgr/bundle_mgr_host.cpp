@@ -386,6 +386,8 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleSetCloneAbilityEnabled);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::IS_CLONE_ABILITY_ENABLED),
         &BundleMgrHost::HandleIsCloneAbilityEnabled);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::IMPLICIT_QUERY_EXTRA_INFOS),
+        &BundleMgrHost::HandleImplicitQueryExtraInfos);
 }
 
 int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -2344,7 +2346,7 @@ ErrCode BundleMgrHost::HandleImplicitQueryInfoByPriority(MessageParcel &data, Me
     return ERR_OK;
 }
 
-ErrCode BundleMgrHost::HandleImplicitQueryInfos(MessageParcel &data, MessageParcel &reply)
+ErrCode BundleMgrHost::HandleImplicitQueryExtraInfos(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::unique_ptr<Want> want(data.ReadParcelable<Want>());
@@ -2374,6 +2376,37 @@ ErrCode BundleMgrHost::HandleImplicitQueryInfos(MessageParcel &data, MessageParc
         }
         if (!reply.WriteBool(findDefaultApp)) {
             APP_LOGE("write findDefaultApp failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleImplicitQueryInfos(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::unique_ptr<Want> want(data.ReadParcelable<Want>());
+    if (want == nullptr) {
+        APP_LOGE("ReadParcelable want failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    int32_t flags = data.ReadInt32();
+    int32_t userId = data.ReadInt32();
+    bool withDefault = data.ReadBool();
+    std::vector<AbilityInfo> abilityInfos;
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    bool ret = ImplicitQueryInfos(*want, flags, userId, withDefault, abilityInfos, extensionInfos);
+    if (!reply.WriteBool(ret)) {
+        APP_LOGE("WriteBool ret failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret) {
+        if (!WriteParcelableVector(abilityInfos, reply)) {
+            APP_LOGE("WriteParcelableVector abilityInfos failed.");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+        if (!WriteParcelableVector(extensionInfos, reply)) {
+            APP_LOGE("WriteParcelableVector extensionInfo failed.");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }
