@@ -2935,60 +2935,16 @@ bool BundleMgrProxy::ImplicitQueryInfoByPriority(const Want &want, int32_t flags
 }
 
 bool BundleMgrProxy::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
+    std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos)
+{
+    bool findDefaultApp = false;
+    return ImplicitQueryInfosInner(want, flags, userId, withDefault, abilityInfos, extensionInfos, findDefaultApp);
+}
+
+bool BundleMgrProxy::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
     std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos, bool &findDefaultApp)
 {
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY_ABILITY, "WriteInterfaceToken failed.");
-        return false;
-    }
-    if (!data.WriteParcelable(&want)) {
-        LOG_E(BMS_TAG_QUERY_ABILITY, "WriteParcelable want failed.");
-        return false;
-    }
-    if (!data.WriteInt32(flags)) {
-        LOG_E(BMS_TAG_QUERY_ABILITY, "WriteInt32 flags failed.");
-        return false;
-    }
-    if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_QUERY_ABILITY, "WriteInt32 userId failed.");
-        return false;
-    }
-    if (!data.WriteBool(withDefault)) {
-        LOG_E(BMS_TAG_QUERY_ABILITY, "WriteBool withDefault failed.");
-        return false;
-    }
-
-    MessageParcel reply;
-    if (!SendTransactCmd(BundleMgrInterfaceCode::IMPLICIT_QUERY_INFOS, data, reply)) {
-        return false;
-    }
-    if (!reply.ReadBool()) {
-        LOG_E(BMS_TAG_QUERY_ABILITY, "reply result false.");
-        return false;
-    }
-    int32_t abilityInfoSize = reply.ReadInt32();
-    for (int32_t i = 0; i < abilityInfoSize; i++) {
-        std::unique_ptr<AbilityInfo> abilityInfoPtr(reply.ReadParcelable<AbilityInfo>());
-        if (abilityInfoPtr == nullptr) {
-            LOG_E(BMS_TAG_QUERY_ABILITY, "Read Parcelable abilityInfos failed.");
-            return false;
-        }
-        abilityInfos.emplace_back(*abilityInfoPtr);
-    }
-    int32_t extensionInfoSize = reply.ReadInt32();
-    for (int32_t i = 0; i < extensionInfoSize; i++) {
-        std::unique_ptr<ExtensionAbilityInfo> extensionInfoPtr(reply.ReadParcelable<ExtensionAbilityInfo>());
-        if (extensionInfoPtr == nullptr) {
-            LOG_E(BMS_TAG_QUERY_ABILITY, "Read Parcelable extensionInfos failed.");
-            return false;
-        }
-        extensionInfos.emplace_back(*extensionInfoPtr);
-    }
-    findDefaultApp = reply.ReadBool();
-
-    return true;
+    return ImplicitQueryInfosInner(want, flags, userId, withDefault, abilityInfos, extensionInfos, findDefaultApp);
 }
 
 ErrCode BundleMgrProxy::GetSandboxBundleInfo(const std::string &bundleName, int32_t appIndex, int32_t userId,
@@ -3517,6 +3473,63 @@ ErrCode BundleMgrProxy::GetMediaDataFromAshMem(
     }
     ClearAshmem(ashMem);
     return ERR_OK;
+}
+
+bool BundleMgrProxy::ImplicitQueryInfosInner(const Want &want, int32_t flags, int32_t userId, bool withDefault,
+    std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos,
+    bool &findDefaultApp)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        LOG_E(BMS_TAG_QUERY_ABILITY, "WriteInterfaceToken failed.");
+        return false;
+    }
+    if (!data.WriteParcelable(&want)) {
+        LOG_E(BMS_TAG_QUERY_ABILITY, "WriteParcelable want failed.");
+        return false;
+    }
+    if (!data.WriteInt32(flags)) {
+        LOG_E(BMS_TAG_QUERY_ABILITY, "WriteInt32 flags failed.");
+        return false;
+    }
+    if (!data.WriteInt32(userId)) {
+        LOG_E(BMS_TAG_QUERY_ABILITY, "WriteInt32 userId failed.");
+        return false;
+    }
+    if (!data.WriteBool(withDefault)) {
+        LOG_E(BMS_TAG_QUERY_ABILITY, "WriteBool withDefault failed.");
+        return false;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::IMPLICIT_QUERY_INFOS, data, reply)) {
+        return false;
+    }
+    if (!reply.ReadBool()) {
+        LOG_E(BMS_TAG_QUERY_ABILITY, "reply result false.");
+        return false;
+    }
+    int32_t abilityInfoSize = reply.ReadInt32();
+    for (int32_t i = 0; i < abilityInfoSize; i++) {
+        std::unique_ptr<AbilityInfo> abilityInfoPtr(reply.ReadParcelable<AbilityInfo>());
+        if (abilityInfoPtr == nullptr) {
+            LOG_E(BMS_TAG_QUERY_ABILITY, "Read Parcelable abilityInfos failed.");
+            return false;
+        }
+        abilityInfos.emplace_back(*abilityInfoPtr);
+    }
+    int32_t extensionInfoSize = reply.ReadInt32();
+    for (int32_t i = 0; i < extensionInfoSize; i++) {
+        std::unique_ptr<ExtensionAbilityInfo> extensionInfoPtr(reply.ReadParcelable<ExtensionAbilityInfo>());
+        if (extensionInfoPtr == nullptr) {
+            LOG_E(BMS_TAG_QUERY_ABILITY, "Read Parcelable extensionInfos failed.");
+            return false;
+        }
+        extensionInfos.emplace_back(*extensionInfoPtr);
+    }
+    findDefaultApp = reply.ReadBool();
+    return true;
 }
 
 sptr<IQuickFixManager> BundleMgrProxy::GetQuickFixManagerProxy()

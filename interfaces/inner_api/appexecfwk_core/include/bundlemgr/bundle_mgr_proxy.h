@@ -795,6 +795,9 @@ public:
         AbilityInfo &abilityInfo, ExtensionAbilityInfo &extensionInfo) override;
 
     virtual bool ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
+        std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos) override;
+
+    virtual bool ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
         std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos,
         bool &findDefaultApp) override;
 
@@ -1142,6 +1145,10 @@ private:
     ErrCode InnerGetBigString(MessageParcel &reply, std::string &result);
 
     ErrCode GetMediaDataFromAshMem(MessageParcel &reply, std::unique_ptr<uint8_t[]> &mediaDataPtr, size_t &len);
+
+    bool ImplicitQueryInfosInner(const Want &want, int32_t flags, int32_t userId, bool withDefault,
+        std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos,
+        bool &findDefaultApp);
     static inline BrokerDelegator<BundleMgrProxy> delegator_;
 };
 

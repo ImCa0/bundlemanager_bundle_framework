@@ -798,6 +798,9 @@ public:
         AbilityInfo &abilityInfo, ExtensionAbilityInfo &extensionInfo) override;
 
     virtual bool ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
+        std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos) override;
+
+    virtual bool ImplicitQueryInfosWrap(const Want &want, int32_t flags, int32_t userId, bool withDefault,
         std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos,
         bool &findDefaultApp) override;
 
@@ -1032,6 +1035,8 @@ private:
         int32_t userId);
     void FilterAbilityInfos(std::vector<AbilityInfo> &abilityInfos);
     void SetProvisionInfoToInnerBundleInfo(const std::string &hapPath, InnerBundleInfo &info);
+    bool ImplicitQueryInfosInner(const Want &want, int32_t flags, int32_t userId, bool withDefault,
+        std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos, bool &defaultApp);
 
     std::atomic<bool> isBrokerServiceExisted_ = false;
 };

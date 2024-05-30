@@ -825,6 +825,13 @@ private:
     int32_t AllocatAshmemNum();
     void init();
 
+    virtual bool ImplicitQueryInfosWrap(const Want &want, int32_t flags, int32_t userId, bool withDefault,
+        std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos,
+        bool &FindDefaultApp)
+    {
+        return false;
+    }
+
     template<typename T>
     bool WriteParcelableIntoAshmem(
         T &parcelable, const char *ashmemName, MessageParcel &reply);
