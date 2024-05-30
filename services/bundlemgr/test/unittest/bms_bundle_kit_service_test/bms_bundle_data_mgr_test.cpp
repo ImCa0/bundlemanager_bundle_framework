@@ -2476,11 +2476,11 @@ HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryInfos_0100, Function | MediumTest | 
     want.SetElementName("", BUNDLE_NAME_TEST, ABILITY_NAME_TEST, MODULE_NAME_TEST);
     std::vector<AbilityInfo> abilityInfo;
     std::vector<ExtensionAbilityInfo> extensionInfo;
-    bool findDefaultApp = false;
+    std::shared_ptr<bool> findDefaultApp = std::make_shared<bool>(false);
     bool ret = bundleMgrHostImpl_->ImplicitQueryInfos(want, 0, USERID, USERID, abilityInfo, extensionInfo,
         findDefaultApp);
     EXPECT_EQ(ret, false);
-    EXPECT_EQ(findDefaultApp, false);
+    EXPECT_EQ(*(findDefaultApp.get()), false);
 }
 
 /**
