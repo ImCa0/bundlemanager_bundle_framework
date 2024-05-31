@@ -39,6 +39,8 @@ const std::string BUNDLE_TEMP_NAME = "temp_bundle_name";
 const std::string AVAILABLE_TYPE_NORMAL = "normal";
 const std::string AVAILABLE_TYPE_MDM = "MDM";
 const std::string AVAILABLE_TYPE_EMPTY = "";
+const std::string AVAILABLELEVEL_SYSTEM_CORE = "system_core";
+const std::string AVAILABLELEVEL_SYSTEM_BASIC = "system_basic";
 const std::string BUNDLE_PATH = "test.hap";
 const std::string STRING_TYPE = "string";
 } // namespace
@@ -770,6 +772,69 @@ HWTEST_F(BmsServiceStartupTest, BundlePermissionMgr_2000, Function | SmallTest |
     InnerBundleInfo innerBundleInfo;
     auto hapPolicy = BundlePermissionMgr::CreateHapPolicyParam(innerBundleInfo);
     EXPECT_EQ(hapPolicy.domain, "domain");
+}
+
+/**
+ * @tc.number: BundlePermissionMgr_2100
+ * @tc.name: test GetTokenApl
+ * @tc.desc: 1.test GetTokenApl of BundlePermissionMgr
+ */
+HWTEST_F(BmsServiceStartupTest, BundlePermissionMgr_2100, Function | SmallTest | Level0)
+{
+    int32_t ret = BundlePermissionMgr::Init();
+    EXPECT_EQ(ret, true);
+    auto result = BundlePermissionMgr::GetTokenApl(AVAILABLELEVEL_SYSTEM_CORE);
+    EXPECT_EQ(ret, AccessToken::ATokenAplEnum::APL_SYSTEM_CORE);
+    result = BundlePermissionMgr::GetTokenApl(AVAILABLELEVEL_SYSTEM_BASIC);
+    EXPECT_EQ(ret, AccessToken::ATokenAplEnum::APL_SYSTEM_BASIC);
+    std::string apl = "";
+    result = BundlePermissionMgr::GetTokenApl(apl);
+    EXPECT_EQ(ret, AccessToken::ATokenAplEnum::APL_NORMAL);
+    BundlePermissionMgr::UnInit();
+}
+
+/**
+ * @tc.number: BundlePermissionMgr_2200
+ * @tc.name: test GetPermissionDefList
+ * @tc.desc: 1.test GetPermissionDefList of BundlePermissionMgr
+ */
+HWTEST_F(BmsServiceStartupTest, BundlePermissionMgr_2200, Function | SmallTest | Level0)
+{
+    int32_t ret = BundlePermissionMgr::Init();
+    EXPECT_EQ(ret, true);
+    InnerBundleInfo innerBundleInfo;
+    std::vector<AccessToken::PermissionDef> permDef = BundlePermissionMgr::GetPermissionDefList(innerBundleInfo);
+    EXPECT_EQ(permDef.size(), 0);
+}
+
+/**
+ * @tc.number: BundlePermissionMgr_2300
+ * @tc.name: test GetPermissionStateFullList
+ * @tc.desc: 1.test GetPermissionStateFullList of BundlePermissionMgr
+ */
+HWTEST_F(BmsServiceStartupTest, BundlePermissionMgr_2300, Function | SmallTest | Level0)
+{
+    int32_t ret = BundlePermissionMgr::Init();
+    EXPECT_EQ(ret, true);
+    InnerBundleInfo innerBundleInfo;
+    std::vector<AccessToken::PermissionStateFull> permDef = BundlePermissionMgr::GetPermissionStateFullList(innerBundleInfo);
+    EXPECT_EQ(permDef.size(), 0);
+}
+
+/**
+ * @tc.number: BundlePermissionMgr_2400
+ * @tc.name: test GetPermissionDefList
+ * @tc.desc: 1.test BundlePermissionMgr of GetAllReqPermissionStateFull
+ */
+HWTEST_F(BmsServiceStartupTest, BundlePermissionMgr_2400, Function | SmallTest | Level0)
+{
+    int32_t ret = BundlePermissionMgr::Init();
+    EXPECT_EQ(ret, true);
+    InnerBundleInfo innerBundleInfo;
+    AccessToken::AccessTokenID callerToken;
+    std::vector<AccessToken::PermissionStateFull> newPermissionState;
+    bool result = BundlePermissionMgr::GetAllReqPermissionStateFull(callerToken, newPermissionState);
+    EXPECT_EQ(result, false);
 }
 
 /**
