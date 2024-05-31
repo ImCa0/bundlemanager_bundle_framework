@@ -522,5 +522,23 @@ ErrCode InstalldClient::DeleteEncryptionKeyId(const std::string &keyId)
     }
     return CallService(&IInstalld::DeleteEncryptionKeyId, keyId);
 }
+
+ErrCode InstalldClient::RemoveExtensionDir(int32_t userId, const std::vector<std::string> &extensionBundleDirs)
+{
+    if (extensionBundleDirs.empty() || userId < 0) {
+        APP_LOGE("extensionBundleDirs is empty or userId is invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::RemoveExtensionDir, userId, extensionBundleDirs);
+}
+
+ErrCode InstalldClient::IsExistExtensionDir(int32_t userId, const std::string &extensionBundleDir, bool &isExist)
+{
+    if (extensionBundleDir.empty() || userId < 0) {
+        APP_LOGE("extensionBundleDir is empty or userId is invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::IsExistExtensionDir, userId, extensionBundleDir, isExist);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
