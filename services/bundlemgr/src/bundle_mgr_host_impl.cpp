@@ -2846,7 +2846,6 @@ bool BundleMgrHostImpl::ImplicitQueryInfos(const Want &want, int32_t flags, int3
         APP_LOGE("DataMgr is nullptr");
         return false;
     }
-    findDefaultApp = false;
     auto ret = dataMgr->ImplicitQueryInfos(
         want, flags, userId, withDefault, abilityInfos, extensionInfos, findDefaultApp);
     if (ret && findDefaultApp) {
