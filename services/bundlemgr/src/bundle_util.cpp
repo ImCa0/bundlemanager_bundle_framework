@@ -741,7 +741,7 @@ uint64_t BundleUtil::GetTotalSizeOfFilesInDirectory(const std::string& directory
         }
         closedir(dir);
     } else {
-        APP_LOGE("opendir failed, path: %{public}s", directoryPath.c_str());
+        APP_LOGE("opendir failed, path: %{public}s, errno: %{public}d", directoryPath.c_str(), errno);
     }
 
     return static_cast<uint64_t>(totalSize);
