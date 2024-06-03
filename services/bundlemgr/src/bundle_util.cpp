@@ -731,14 +731,12 @@ uint64_t BundleUtil::GetTotalSizeOfFilesInDirectory(const std::string& directory
 
     APP_LOGI("GetTotalSizeOfFilesInDirectory directoryPath: %{public}s", directoryPath.c_str());
 
-    if ((dir = opendir(directoryPath.c_str())) != NULL) {
-        while ((ent = readdir(dir)) != NULL) {
-            std::string path = directoryPath + "/" + ent->d_name;
-
+    if ((dir = opendir(directoryPath.c_str())) != nullptr) {
+        while ((ent = readdir(dir)) != nullptr) {
             if (strcmp(ent->d_name, ".") == 0 || strcmp(ent->d_name, "..") == 0) {
                 continue;
             }
-
+            std::string path = directoryPath + "/" + ent->d_name;
             GetTotalSizeOfFiles(path, totalSize);
         }
         closedir(dir);
