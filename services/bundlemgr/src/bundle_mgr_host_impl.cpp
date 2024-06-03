@@ -1410,14 +1410,16 @@ void BundleMgrHostImpl::CleanBundleCacheTaskGetCleanSize(const std::string &bund
             uint64_t cacheSize = BundleUtil::GetTotalSizeOfFilesInDirectory(cache);
             ErrCode ret = InstalldClient::GetInstance()->CleanBundleDataDir(cache);
             if (ret != ERR_OK) {
-                APP_LOGE("CleanBundleDataDir failed, path: %{private}s", cache.c_str());
+                APP_LOGE("CleanBundleDataDir failed, path: %{public}s", cache.c_str());
                 succeed = false;
             }
             cleanCacheSize += cacheSize;
+            APP_LOGI("CleanBundleDataDir success, path: %{public}s, cacheSize: %{public}llu",
+                cache.c_str(), cacheSize);
         }
     }
     EventReport::SendCleanCacheSysEvent(bundleName, userId, true, !succeed);
-    APP_LOGE("CleanBundleCacheFiles with succeed %{public}d", succeed);
+    APP_LOGI("CleanBundleCacheFiles with succeed %{public}d", succeed);
     InnerBundleUserInfo innerBundleUserInfo;
     if (!this->GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
         APP_LOGE("Get calling userInfo in bundle(%{public}s) failed", bundleName.c_str());
