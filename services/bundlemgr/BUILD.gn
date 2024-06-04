@@ -323,6 +323,7 @@ ohos_shared_library("libbms") {
   if (device_usage_statistics_enabled) {
     external_deps += [ "device_usage_statistics:usagestatsinner" ]
     defines += [ "DEVICE_USAGE_STATISTICS_ENABLED" ]
+    deps += [ ":installs" ]
   }
 
   if (bundle_framework_power_mgr_enable) {
