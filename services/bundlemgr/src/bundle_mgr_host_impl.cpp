@@ -1409,7 +1409,7 @@ void BundleMgrHostImpl::CleanBundleCacheTaskGetCleanSize(const std::string &bund
     bool succeed = true;
     if (!caches.empty()) {
         for (const auto& cache : caches) {
-            int64_t cacheSize = InstalldOperator::GetDiskUsage(cache);
+            int64_t cacheSize = InstalldOperator::GetDiskUsage(cache, true);
             ErrCode ret = InstalldClient::GetInstance()->CleanBundleDataDir(cache);
             if (ret != ERR_OK) {
                 APP_LOGE("CleanBundleDataDir failed, path: %{public}s", cache.c_str());
