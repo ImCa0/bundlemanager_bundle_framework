@@ -321,9 +321,17 @@ ohos_shared_library("libbms") {
   }
 
   if (device_usage_statistics_enabled) {
-    external_deps += [ "device_usage_statistics:usagestatsinner" ]
+    external_deps += [
+      "access_token:el5_filekey_manager_sdk",
+      "appspawn:hnpapi",
+      "device_usage_statistics:usagestatsinner",
+    ]
     defines += [ "DEVICE_USAGE_STATISTICS_ENABLED" ]
-    deps += [ ":installs" ]
+    sources += [
+      "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
+      "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
+      "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
+    ]
   }
 
   if (bundle_framework_power_mgr_enable) {
