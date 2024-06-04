@@ -1395,53 +1395,58 @@ void BundleMgrHostImpl::CleanBundleCacheTaskGetCleanSize(const std::string &bund
         rootDir.emplace_back(dataDir);
     }
 
-    std::vector<std::string> caches;
-    for (const auto &st : rootDir) {
-        std::vector<std::string> cache;
-        if (InstalldClient::GetInstance()->GetBundleCachePath(st, cache) != ERR_OK) {
-            APP_LOGE("GetBundleCachePath failed, path: %{public}s", st.c_str());
+    auto cleanCache = [bundleName, userId, &cleanCacheSize, rootDir, this]() {
+        std::vector<std::string> caches;
+        for (const auto &st : rootDir) {
+            std::vector<std::string> cache;
+            if (InstalldClient::GetInstance()->GetBundleCachePath(st, cache) != ERR_OK) {
+                APP_LOGE("GetBundleCachePath failed, path: %{public}s", st.c_str());
+            }
+            std::copy(cache.begin(), cache.end(), std::back_inserter(caches));
         }
-        std::copy(cache.begin(), cache.end(), std::back_inserter(caches));
-    }
 
-    bool succeed = true;
-    if (!caches.empty()) {
-        for (const auto& cache : caches) {
-            std::vector<std::string> paths;
-            ErrCode ret = InstalldClient::GetInstance()->ScanDir(cache, ScanMode::SUB_FILE_DIR,
-                ResultMode::ABSOLUTE_PATH, paths);
-            if (ret != ERR_OK) {
-                APP_LOGE("ScanDir failed, path: %{public}s", cache.c_str());
+        bool succeed = true;
+        if (!caches.empty()) {
+            for (const auto& cache : caches) {
+                std::vector<std::string> paths;
+                ErrCode ret = InstalldClient::GetInstance()->ScanDir(cache, ScanMode::SUB_FILE_DIR,
+                    ResultMode::ABSOLUTE_PATH, paths);
+                if (ret != ERR_OK) {
+                    APP_LOGE("ScanDir failed, path: %{public}s", cache.c_str());
+                }
+                int64_t cacheSize = 0;
+                for (auto path : paths) {
+                    APP_LOGE("CalculateFileSize, path: %{public}s", path.c_str());
+                    cacheSize += BundleUtil::CalculateFileSize(path);
+                }
+                ret = InstalldClient::GetInstance()->CleanBundleDataDir(cache);
+                if (ret != ERR_OK) {
+                    APP_LOGE("CleanBundleDataDir failed, path: %{public}s", cache.c_str());
+                    succeed = false;
+                }
+                APP_LOGI("CleanBundleDataDir success, path: %{public}s, cacheSize: %{public}" PRId64 "",
+                    cache.c_str(), cacheSize);
+                cleanCacheSize += static_cast<uint64_t>(cacheSize);
             }
-            int64_t cacheSize = 0;
-            for (auto path : paths) {
-                cacheSize += BundleUtil::CalculateFileSize(path);
-            }
-            ret = InstalldClient::GetInstance()->CleanBundleDataDir(cache);
-            if (ret != ERR_OK) {
-                APP_LOGE("CleanBundleDataDir failed, path: %{public}s", cache.c_str());
-                succeed = false;
-            }
-            APP_LOGI("CleanBundleDataDir success, path: %{public}s, cacheSize: %{public}" PRId64 "",
-                cache.c_str(), cacheSize);
-            cleanCacheSize += static_cast<uint64_t>(cacheSize);
         }
-    }
-    EventReport::SendCleanCacheSysEvent(bundleName, userId, true, !succeed);
-    APP_LOGI("CleanBundleCacheFiles with succeed %{public}d", succeed);
-    InnerBundleUserInfo innerBundleUserInfo;
-    if (!this->GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
-        APP_LOGE("Get calling userInfo in bundle(%{public}s) failed", bundleName.c_str());
-        return;
-    }
-    NotifyBundleEvents installRes = {
-        .bundleName = bundleName,
-        .resultCode = ERR_OK,
-        .type = NotifyType::BUNDLE_CACHE_CLEARED,
-        .uid = innerBundleUserInfo.uid,
-        .accessTokenId = innerBundleUserInfo.accessTokenId
+        EventReport::SendCleanCacheSysEvent(bundleName, userId, true, !succeed);
+        APP_LOGI("CleanBundleCacheFiles with succeed %{public}d", succeed);
+        InnerBundleUserInfo innerBundleUserInfo;
+        if (!this->GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
+            APP_LOGE("Get calling userInfo in bundle(%{public}s) failed", bundleName.c_str());
+            return;
+        }
+        NotifyBundleEvents installRes = {
+            .bundleName = bundleName,
+            .resultCode = ERR_OK,
+            .type = NotifyType::BUNDLE_CACHE_CLEARED,
+            .uid = innerBundleUserInfo.uid,
+            .accessTokenId = innerBundleUserInfo.accessTokenId
+        };
+        NotifyBundleStatus(installRes);
     };
-    NotifyBundleStatus(installRes);
+    ffrt::submit(cleanCache);
+    ffrt::wait();
 }
 
 ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
