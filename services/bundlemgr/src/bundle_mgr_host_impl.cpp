@@ -1329,6 +1329,8 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
                 return ret;
             }
             cleanCacheSum += cleanCacheSize;
+            APP_LOGI("cleanCacheSum is %{public}" PRId64 ", cacheSize is %{public}" PRId64 "",
+                cleanCacheSum, cacheSize);
             if (cleanCacheSum >= cacheSize) {
                 return ERR_OK;
             }
@@ -1441,6 +1443,7 @@ void BundleMgrHostImpl::CleanBundleCacheTaskGetCleanSize(const std::string &bund
         NotifyBundleStatus(installRes);
     };
     ffrt::submit(cleanCache);
+    ffrt::wait();
 }
 
 ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
