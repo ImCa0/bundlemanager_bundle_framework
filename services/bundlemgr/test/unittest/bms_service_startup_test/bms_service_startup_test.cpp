@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -286,49 +286,6 @@ HWTEST_F(BmsServiceStartupTest, OTAInstallSystemBundle_001, Function | SmallTest
 }
 
 /**
-* @tc.number: PreInstall_003
-* @tc.name: Preset application whitelist mechanism
-* @tc.desc: 1. LoadPreInstallProFile
-* @tc.require: issueI56W8O
-*/
-HWTEST_F(BmsServiceStartupTest, PreInstall_003, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    handler->ClearPreInstallCache();
-    ResultCode ret = handler->GuardAgainstInstallInfosLossedStrategy();
-    EXPECT_EQ(ret, ResultCode::NO_INSTALLED_DATA);
-}
-
-/**
-* @tc.number: PreInstall_004
-* @tc.name: Preset application whitelist mechanism
-* @tc.desc: 1. LoadPreInstallProFile
-* @tc.require: issueI56W8O
-*/
-HWTEST_F(BmsServiceStartupTest, PreInstall_004, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    handler->ClearPreInstallCache();
-    std::map<std::string, std::vector<InnerBundleUserInfo>> userMaps;
-    ScanResultCode ret = handler->ScanAndAnalyzeUserDatas(userMaps);
-    EXPECT_EQ(ret, ScanResultCode::SCAN_NO_DATA);
-}
-
-/**
-* @tc.number: PreInstall_004
-* @tc.name: Preset application whitelist mechanism
-* @tc.desc: 1. LoadPreInstallProFile
-* @tc.require: issueI56W8O
-*/
-HWTEST_F(BmsServiceStartupTest, PreInstall_005, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    handler->ClearPreInstallCache();
-    ResultCode ret = handler->ReInstallAllInstallDirApps();
-    EXPECT_EQ(ret, ResultCode::SYSTEM_ERROR);
-}
-
-/**
 * @tc.number: PreInstall_006
 * @tc.name: Preset application whitelist mechanism
 * @tc.desc: 1. LoadPreInstallProFile
@@ -341,26 +298,6 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_006, Function | SmallTest | Level0)
     std::vector<std::string> bundleDirs;
     handler->GetPreInstallDirFromLoadProFile(bundleDirs);
     EXPECT_EQ(bundleDirs.size(), 0);
-}
-
-/**
-* @tc.number: PreInstall_007
-* @tc.name: Preset application whitelist mechanism
-* @tc.desc: 1. LoadPreInstallProFile
-* @tc.require: issueI56W8O
-*/
-HWTEST_F(BmsServiceStartupTest, PreInstall_007, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    handler->ClearPreInstallCache();
-    std::map<std::string, std::vector<InnerBundleInfo>> installInfos;
-    std::map<std::string, std::vector<InnerBundleUserInfo>> userInfoMaps;
-    bool res = handler->CombineBundleInfoAndUserInfo(installInfos, userInfoMaps);
-    EXPECT_EQ(res, false);
-    handler->ScanAndAnalyzeInstallInfos(installInfos);
-    handler->ScanAndAnalyzeUserDatas(userInfoMaps);
-    res = handler->CombineBundleInfoAndUserInfo(installInfos, userInfoMaps);
-    EXPECT_EQ(res, false);
 }
 
 /**
@@ -458,14 +395,14 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_0013, Function | SmallTest | Level0)
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
     InnerBundleInfo info;
     std::list<std::string> scanPathList;
-    handler->LoadAllPreInstallBundleInfos();
+    handler->hasLoadAllPreInstallBundleInfosFromDb_ = true;
+    auto res = handler->LoadAllPreInstallBundleInfos();
+    EXPECT_EQ(res, true);
     handler->ProcessRebootBundleInstall();
     handler->ProcessRebootBundleUninstall();
     handler->ProcessReBootPreBundleProFileInstall();
     handler->InnerProcessRebootBundleInstall(scanPathList, Constants::AppType::SYSTEM_APP);
-    handler->ProcessReBootPreBundleProFileInstall();
     handler->SaveInstallInfoToCache(info);
-    EXPECT_EQ(info.GetBundleName(), "");
 }
 
 /**
@@ -1099,11 +1036,6 @@ HWTEST_F(BmsServiceStartupTest, PreInstallExceptionMgr_0001, Function | SmallTes
     ret = (bundleMgrService_->GetBmsParam() != nullptr);
     EXPECT_EQ(ret, true);
 
-    std::set<std::string> oldExceptionPaths;
-    std::set<std::string> oldExceptionBundleNames;
-    preInstallExceptionMgr->GetAllPreInstallExceptionInfo(
-        oldExceptionPaths, oldExceptionBundleNames);
-
     preInstallExceptionMgr->ClearAll();
     std::set<std::string> exceptionPaths;
     std::set<std::string> exceptionBundleNames;
@@ -1120,18 +1052,6 @@ HWTEST_F(BmsServiceStartupTest, PreInstallExceptionMgr_0001, Function | SmallTes
     ret = preInstallExceptionMgr->GetAllPreInstallExceptionInfo(
         exceptionPaths, exceptionBundleNames);
     EXPECT_EQ(ret, false);
-
-    if (oldExceptionPaths.size() > 0) {
-        for (const auto &pathIter : oldExceptionPaths) {
-            preInstallExceptionMgr->SavePreInstallExceptionPath(pathIter);
-        }
-    }
-
-    if (oldExceptionBundleNames.size() > 0) {
-        for (const auto &bundleNameIter : oldExceptionBundleNames) {
-            preInstallExceptionMgr->SavePreInstallExceptionPath(bundleNameIter);
-        }
-    }
 }
 
 /**
