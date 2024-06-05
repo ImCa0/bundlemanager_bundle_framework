@@ -42,6 +42,8 @@ public:
     void SetValid(bool valid);
 private:
     int32_t ExcuteWork(uv_loop_s* loop, uv_work_t* work);
+    static void EnvCallback(void *arg);
+    void CleanEnv();
 private:
     napi_env env_ = nullptr;
     napi_ref callback_ = nullptr;
