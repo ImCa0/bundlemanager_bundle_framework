@@ -72,8 +72,8 @@ OH_NativeBundle_ApplicationInfo OH_NativeBundle_GetCurrentApplicationInfo()
         return nativeApplicationInfo;
     }
     size_t fingerprintLen = bundleInfo.signatureInfo.fingerprint.size();
-    if ((fingerprintLen == 0) || (fingerprintLen + 1) > CHAR_MAX_LENGTH) {
-        APP_LOGE("failed due to the length of fingerprint is empty or too long");
+    if ((fingerprintLen + 1) > CHAR_MAX_LENGTH) {
+        APP_LOGE("failed due to the length of fingerprint is too long");
         ReleaseStrings(nativeApplicationInfo.bundleName);
         return nativeApplicationInfo;
     }
@@ -106,8 +106,8 @@ char* OH_NativeBundle_GetAppId()
     };
 
     size_t appIdLen = bundleInfo.signatureInfo.appId.size();
-    if ((appIdLen == 0) || (appIdLen + 1) > CHAR_MAX_LENGTH) {
-        APP_LOGE("failed due to the length of appId is empty or too long");
+    if ((appIdLen + 1) > CHAR_MAX_LENGTH) {
+        APP_LOGE("failed due to the length of appId is too long");
         return nullptr;
     }
     char *appId = static_cast<char*>(malloc(appIdLen + 1));
