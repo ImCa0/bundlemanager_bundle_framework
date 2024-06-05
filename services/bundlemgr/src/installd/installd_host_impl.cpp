@@ -260,7 +260,7 @@ static void CreateBackupExtHomeDir(const std::string &bundleName, const int32_t 
     std::string &bundleBackupDir, const DirType dirType)
 {
     GetBackupExtDirByType(bundleBackupDir, bundleName, dirType);
-    LOG_D(BMS_TAG_INSTALLD, "CreateBackupExtHomeDir begin, type %{public}d, path %{public}s.",
+    LOG_D(BMS_TAG_INSTALLD, "CreateBackupExtHomeDir begin 0123, type %{public}d, path %{public}s.",
         dirType, bundleBackupDir.c_str());
     if (bundleBackupDir.empty()) {
         LOG_W(BMS_TAG_INSTALLD, "CreateBackupExtHomeDir backup dir empty, type  %{public}d.", dirType);
