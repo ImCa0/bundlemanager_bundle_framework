@@ -762,6 +762,7 @@ HWTEST_F(BmsAOTMgrTest, AOTHandler_1800, Function | SmallTest | Level0)
     DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.emplace(
         "", newInfo);
     AOTHandler::GetInstance().HandleIdle();
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.erase(STRING_EMPTY);
 }
 
 /**
@@ -785,6 +786,7 @@ HWTEST_F(BmsAOTMgrTest, AOTHandler_1900, Function | SmallTest | Level0)
     DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.emplace(
         "", newInfo);
     AOTHandler::GetInstance().HandleIdle();
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.erase(STRING_EMPTY);
 }
 
 /**
@@ -801,6 +803,7 @@ HWTEST_F(BmsAOTMgrTest, AOTHandler_2000, Function | SmallTest | Level0)
     DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.emplace(
         "", info);
     AOTHandler::GetInstance().HandleIdleWithSingleHap(info, AOT_MODULE_NAME, "");
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.erase(STRING_EMPTY);
 }
 
 /**
@@ -830,6 +833,7 @@ HWTEST_F(BmsAOTMgrTest, AOTHandler_2100, Function | SmallTest | Level0)
         bundleName, innerBundleInfo);
     auto ans = AOTHandler::GetInstance().HandleCopyAp(bundleName, false, results);
     EXPECT_EQ(ans, ERR_OK);
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.erase(STRING_EMPTY);
 }
 
 /**
@@ -854,6 +858,7 @@ HWTEST_F(BmsAOTMgrTest, AOTHandler_2200, Function | SmallTest | Level0)
     system::SetParameter(OTA_COMPILE_MODE, "on");
     system::SetParameter(UPDATE_TYPE, "manual");
     AOTHandler::GetInstance().HandleOTA();
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.erase(STRING_EMPTY);
 }
 
 /**
@@ -883,6 +888,7 @@ HWTEST_F(BmsAOTMgrTest, AOTHandler_2300, Function | SmallTest | Level0)
     EventInfo eventInfo = AOTHandler::GetInstance().HandleCompileWithBundle(bundleName, compileMode, dataMgr);
     sysEventMap.emplace(bundleName, eventInfo);
     AOTHandler::GetInstance().ReportSysEvent(sysEventMap);
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.erase(STRING_EMPTY);
 }
 
 } // OHOS
