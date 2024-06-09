@@ -80,7 +80,7 @@ BundleMgrService::~BundleMgrService()
 
 void BundleMgrService::OnStart()
 {
-    APP_LOGI("BundleMgrService OnStart start");
+    APP_LOGI("BundleMgrService OnStart begin");
     if (!Init()) {
         APP_LOGE("BundleMgrService init fail");
         return;
