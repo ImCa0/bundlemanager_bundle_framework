@@ -27,7 +27,7 @@ namespace OHOS {
         sptr<IRemoteObject> object;
         AppControlProxy appControl(object);
         std::string targetBundleName;
-        appControl.DeleteRuleByCallerBundleName(targetBundleName, reinterpret_cast<uintptr_t>(data));
+        appControl.DeleteRuleByTargetBundleName(targetBundleName, reinterpret_cast<uintptr_t>(data));
         return true;
     }
 }
