@@ -22,6 +22,7 @@
 
 #include "account_helper.h"
 #ifdef CODE_SIGNATURE_ENABLE
+#include "aot_compiler_client.h"
 #include "aot/aot_sign_data_cache_mgr.h"
 #endif
 #include "appexecfwk_errors.h"
@@ -140,7 +141,7 @@ std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const s
 }
 
 std::optional<AOTArgs> AOTHandler::BuildAOTArgs(const InnerBundleInfo &info, const std::string &moduleName,
-    const std::string &compileMode, bool isEnanleBaselinePgo) const
+    const std::string &compileMode, bool isEnableBaselinePgo) const
 {
     AOTArgs aotArgs;
     aotArgs.bundleName = info.GetBundleName();
@@ -192,7 +193,7 @@ std::optional<AOTArgs> AOTHandler::BuildAOTArgs(const InnerBundleInfo &info, con
     bool deviceIsScreenOff = CheckDeviceState();
     aotArgs.isScreenOff = static_cast<uint32_t>(deviceIsScreenOff);
 
-    aotArgs.isEnanleBaselinePgo = static_cast<uint32_t>(isEnanleBaselinePgo);
+    aotArgs.isEnableBaselinePgo = static_cast<uint32_t>(isEnableBaselinePgo);
     APP_LOGD("args : %{public}s", aotArgs.ToString().c_str());
     return aotArgs;
 }
@@ -290,6 +291,57 @@ void AOTHandler::HandleResetAOT(const std::string &bundleName, bool isAllBundle)
         APP_LOGD("removeDir %{public}s, ret : %{public}d", removeDir.c_str(), ret);
         dataMgr->ResetAOTFlagsCommand(bundleToReset);
     });
+    int32_t userId = AccountHelper::GetCurrentActiveUserId();
+    if (userId <= 0) {
+        userId = Constants::START_USERID;
+    }
+    for (const auto &bundleName : bundleNames) {
+        BundleInfo bundleInfo;
+        if (!dataMgr->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, userId)) {
+            APP_LOGW("HandleResetAOT GetBundleInfo failed");
+            continue;
+        }
+        DeleteArkApAndInfo(bundleInfo, userId);
+    }
+}
+
+void AOTHandler::DeleteArkApAndInfo(BundleInfo const &bundleInfo, int32_t const &userId) const
+{
+    std::string arkProfilePath;
+    arkProfilePath.append(ServiceConstants::ARK_PROFILE_PATH).append(std::to_string(userId))
+        .append(ServiceConstants::PATH_SEPARATOR).append(bundleInfo.name).append(ServiceConstants::PATH_SEPARATOR);
+#ifdef CODE_SIGNATURE_ENABLE
+    std::string aotRuntimeInfoLogName = "";
+    int32_t ret = ArkCompiler::AotCompilerClient::GetInstance().GetAotRuntimeInfoLogName(aotRuntimeInfoLogName);
+    if (ret != ERR_OK) {
+        APP_LOGE("Can't get Aot runtime info log name!", mergedAp.c_str());
+    }
+#endif
+    for (const auto &moduleName : bundleInfo.moduleNames) {
+        std::string runtimeAp = arkProfilePath;
+        std::string mergedAp = arkProfilePath;
+        std::string aotRuntimeInfoLog = arkProfilePath;
+        runtimeAp.append(PGO_RT_AP_PREFIX).append(moduleName)
+            .append(ServiceConstants::PGO_FILE_SUFFIX);
+        if (InstalldClient::GetInstance()->RemoveDir(runtimeAp) != ERR_OK) {
+            APP_LOGE("delete aot dir %{public}s failed!", runtimeAp.c_str());
+            continue;
+        }
+        mergedAp.append(PGO_MERGED_AP_PREFIX).append(moduleName).append(ServiceConstants::PGO_FILE_SUFFIX);
+        if (InstalldClient::GetInstance()->RemoveDir(mergedAp) != ERR_OK) {
+            APP_LOGE("delete aot dir %{public}s failed!", mergedAp.c_str());
+            continue;
+        }
+#ifdef CODE_SIGNATURE_ENABLE
+        if (!aotRuntimeInfoLogName.empty()) {
+            aotRuntimeInfoLog.append(aotRuntimeInfoLogName);
+            if (InstalldClient::GetInstance()->RemoveDir(aotRuntimeInfoLog) != ERR_OK) {
+                APP_LOGE("delete aot dir %{public}s failed!", aotRuntimeInfoLog.c_str());
+                continue;
+            }
+        }
+#endif
+    }
 }
 
 ErrCode AOTHandler::MkApDestDirIfNotExist() const
@@ -645,10 +697,10 @@ void AOTHandler::HandleIdleWithSingleHap(
 }
 
 ErrCode AOTHandler::HandleCompileWithSingleHap(const InnerBundleInfo &info, const std::string &moduleName,
-    const std::string &compileMode, bool isEnanleBaselinePgo) const
+    const std::string &compileMode, bool isEnableBaselinePgo) const
 {
     APP_LOGI("HandleCompileWithSingleHap, moduleName : %{public}s", moduleName.c_str());
-    std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, moduleName, compileMode, isEnanleBaselinePgo);
+    std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, moduleName, compileMode, isEnableBaselinePgo);
     return AOTInternal(aotArgs, info.GetVersionCode());
 }
 
