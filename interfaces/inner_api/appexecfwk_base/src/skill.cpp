@@ -133,6 +133,10 @@ bool Skill::MatchLauncher(const OHOS::AAFwk::Want &want) const
 
 bool Skill::MatchAction(const std::string &action) const
 {
+    // config actions empty, param empty, match
+    if (action.empty() && actions.empty()) {
+        return true;
+    }
     // config actions empty, no match
     if (actions.empty()) {
         return false;
