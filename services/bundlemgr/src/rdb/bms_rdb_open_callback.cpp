@@ -28,7 +28,7 @@ BmsRdbOpenCallback::BmsRdbOpenCallback(const BmsRdbConfig &bmsRdbConfig)\
 int32_t BmsRdbOpenCallback::OnCreate(NativeRdb::RdbStore &rdbStore)
 {
     struct stat buf = {};
-    if (stat(bmsRdbConfig_.GetPath().c_str(), &buf) != 0) {
+    if (stat((bmsRdbConfig_.dbPath + bmsRdbConfig_.dbName).c_str(), &buf) != 0) {
         APP_LOGW("fail to stat rdb file path, errno:%{public}d", errno);
     }
     APP_LOGI("OnCreate rdb name:%{public}s st_ino: %{public}u", bmsRdbConfig_.dbName.c_str(),
