@@ -1555,18 +1555,6 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
             continue;
         }
 
-        if (HotPatchAppProcessing(bundleName)) {
-            LOG_I(BMS_TAG_START, "OTA Install prefab bundle(%{public}s) by path(%{public}s) for hotPath upgrade.",
-                bundleName.c_str(), scanPathIter.c_str());
-            std::vector<std::string> filePaths { scanPathIter };
-            if (!OTAInstallSystemBundle(filePaths, appType, removable)) {
-                LOG_E(BMS_TAG_START, "OTA Install prefab bundle(%{public}s) error.", bundleName.c_str());
-                SavePreInstallException(scanPathIter);
-            }
-
-            continue;
-        }
-
         std::vector<std::string> filePaths;
         bool updateSelinuxLabel = false;
         bool updateBundle = false;
