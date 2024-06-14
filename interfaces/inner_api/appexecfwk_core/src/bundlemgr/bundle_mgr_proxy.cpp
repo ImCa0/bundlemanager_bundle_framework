@@ -2960,6 +2960,11 @@ bool BundleMgrProxy::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t
         return false;
     }
 
+    if (!data.WriteBool(findDefaultApp)) {
+        LOG_E(BMS_TAG_QUERY_ABILITY, "WriteBool findDefaultApp failed.");
+        return false;
+    }
+
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::IMPLICIT_QUERY_INFOS, data, reply)) {
         return false;
