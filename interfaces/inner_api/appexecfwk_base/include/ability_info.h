@@ -292,6 +292,11 @@ struct AbilityInfo : public Parcelable {
     std::vector<std::string> supportMimeTypes;
     std::vector<std::string> continueType;
     LinkType linkType = LinkType::DEEP_LINK;
+    int32_t windowStageAttribute = 0;
+    int32_t posx = 0;
+    int32_t posy = 0;
+    uint32_t width = 0;
+    uint32_t height = 0;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
