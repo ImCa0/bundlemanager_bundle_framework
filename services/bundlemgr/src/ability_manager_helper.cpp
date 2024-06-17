@@ -33,8 +33,7 @@ bool AbilityManagerHelper::UninstallApplicationProcesses(
     const std::string &bundleName, const int uid, bool isUpgradeApp)
 {
 #ifdef ABILITY_RUNTIME_ENABLE
-    APP_LOGI("uninstall kill running processes, app name is %{public}s, isUpgradeApp : %{public}d",
-        bundleName.c_str(), isUpgradeApp);
+    APP_LOGI("kill name %{public}s isUpgradeApp %{public}d",bundleName.c_str(), isUpgradeApp);
     int ret = 0;
     if (isUpgradeApp) {
         ret = SystemAbilityHelper::UpgradeApp(bundleName, uid);
@@ -42,7 +41,7 @@ bool AbilityManagerHelper::UninstallApplicationProcesses(
         ret = SystemAbilityHelper::UninstallApp(bundleName, uid);
     }
     if (ret != 0) {
-        APP_LOGE("kill application process failed uid : %{public}d", uid);
+        APP_LOGE("kill failed %{public}d", uid);
         return false;
     }
     return true;
@@ -55,7 +54,7 @@ bool AbilityManagerHelper::UninstallApplicationProcesses(
 int AbilityManagerHelper::IsRunning(const std::string bundleName, const int bundleUid)
 {
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-    APP_LOGI("check app is running, app name is %{public}s", bundleName.c_str());
+    APP_LOGI("check name %{public}s", bundleName.c_str());
     sptr<IAppMgr> appMgrProxy = iface_cast<IAppMgr>(SystemAbilityHelper::GetSystemAbility(APP_MGR_SERVICE_ID));
     if (appMgrProxy == nullptr) {
         APP_LOGE("fail to find the app mgr service to check app is running");
@@ -93,7 +92,7 @@ int AbilityManagerHelper::IsRunning(const std::string bundleName, const int bund
 int AbilityManagerHelper::IsRunning(const std::string bundleName)
 {
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-    APP_LOGD("check app is running, app name is %{public}s", bundleName.c_str());
+    APP_LOGD("app running name %{public}s", bundleName.c_str());
     sptr<IAppMgr> appMgrProxy =
         iface_cast<IAppMgr>(SystemAbilityHelper::GetSystemAbility(APP_MGR_SERVICE_ID));
     if (appMgrProxy == nullptr) {

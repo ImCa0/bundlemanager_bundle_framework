@@ -105,7 +105,7 @@ void BundleCommonEventMgr::NotifyBundleStatus(const NotifyBundleEvents &installR
     }
 
     if (installResult.resultCode != ERR_OK || installResult.isBmsExtensionUninstalled) {
-        APP_LOGI("install ret: %{public}d, extension: %{public}d",
+        APP_LOGI("install ret %{public}d, extension %{public}d",
             installResult.resultCode, installResult.isBmsExtensionUninstalled);
         return;
     }
@@ -231,8 +231,7 @@ void BundleCommonEventMgr::NotifyDeleteDiposedRule(const std::string &appId, int
 void BundleCommonEventMgr::NotifyDynamicIconEvent(
     const std::string &bundleName, bool isEnableDynamicIcon)
 {
-    APP_LOGI("NotifyDynamicIconEvent bundleName: %{public}s, %{public}d",
-        bundleName.c_str(), isEnableDynamicIcon);
+    APP_LOGI("NotifyDynamicIconEvent %{public}s, %{public}d",bundleName.c_str(), isEnableDynamicIcon);
     OHOS::AAFwk::Want want;
     want.SetAction(DYNAMIC_ICON_CHANGED);
     ElementName element;
