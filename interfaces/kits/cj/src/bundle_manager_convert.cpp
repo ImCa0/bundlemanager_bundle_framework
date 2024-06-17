@@ -420,15 +420,15 @@ RetBundleInfo ConvertBundleInfo(AppExecFwk::BundleInfo cBundleInfo, int32_t flag
     bundleInfo.versionName = MallocCString(cBundleInfo.versionName);
     bundleInfo.minCompatibleVersionCode = cBundleInfo.minCompatibleVersionCode;
     bundleInfo.targetVersion = cBundleInfo.targetVersion;
-    if ((static_cast<uint32_t>(flags) &
-        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION))
-        == static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION)) {
-        bundleInfo.appInfo = ConvertApplicationInfo(cBundleInfo.applicationInfo);
-    }
+    bundleInfo.appInfo = ConvertApplicationInfo(cBundleInfo.applicationInfo);
 
     bundleInfo.hapInfo = ConvertArrHapInfo(cBundleInfo.hapModuleInfos);
     bundleInfo.perDetail = ConvertArrReqPerDetail(cBundleInfo.reqPermissionDetails);
 
+    bundleInfo.signInfo = ConvertSignatureInfo(cBundleInfo.signatureInfo);
+    bundleInfo.installTime = cBundleInfo.installTime;
+    bundleInfo.updateTime = cBundleInfo.updateTime;
+    bundleInfo.uid = cBundleInfo.uid;
     bundleInfo.state.size = static_cast<int64_t>(cBundleInfo.reqPermissionStates.size());
     if (bundleInfo.state.size > 0) {
         int32_t *retValue = static_cast<int32_t *>(malloc(sizeof(int32_t) * bundleInfo.state.size));
@@ -443,15 +443,6 @@ RetBundleInfo ConvertBundleInfo(AppExecFwk::BundleInfo cBundleInfo, int32_t flag
             return bundleInfo;
         }
     }
-
-    if ((static_cast<uint32_t>(flags) &
-        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SIGNATURE_INFO))
-        == static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SIGNATURE_INFO)) {
-        bundleInfo.signInfo = ConvertSignatureInfo(cBundleInfo.signatureInfo);
-    }
-    bundleInfo.installTime = cBundleInfo.installTime;
-    bundleInfo.updateTime = cBundleInfo.updateTime;
-    bundleInfo.uid = cBundleInfo.uid;
     return bundleInfo;
 }
 
