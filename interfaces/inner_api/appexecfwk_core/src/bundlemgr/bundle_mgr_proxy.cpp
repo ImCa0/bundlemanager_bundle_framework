@@ -4316,7 +4316,6 @@ ErrCode BundleMgrProxy::GetOdid(std::string &odid)
     if (ret == ERR_OK) {
         odid = reply.ReadString();
     }
-    APP_LOGD("GetOdid ret: %{public}d, odid: %{private}s", ret, odid.c_str());
     return ret;
 }
 
