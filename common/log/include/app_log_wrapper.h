@@ -18,6 +18,7 @@
 
 #include "hilog/log.h"
 #include <string>
+#include <map>
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -52,6 +53,34 @@ public:
 private:
     static AppLogLevel level_;
 };
+
+#define TOKENPASTE(x, y) x ## y
+
+#define HITRACE_METER_PERF(TAG, str, parent, level) HitraceCalculateScoped \
+    TOKENPASTE(str, __LINE__)(TAG, str, parent, level)
+
+class HitraceCalculateScoped {
+public:
+    HitraceCalculateScoped(uint64_t tag, const std::string &value, bool parent, uint64_t level);
+    ~HitraceCalculateScoped();
+    static void SetMeterPerformanceMap(const std::string funcName, const uint64_t spendTm, uint64_t level);
+private:
+    static void SetEntry(const std::string &value, uint64_t level);
+    static void ClearMeterMap(uint64_t totalSpend, const std::string &funcName, uint64_t mTag);
+    static void CalculatePerformance(uint64_t level, const uint64_t spendTm, const std::string &funcName);
+    static void Clear();
+private:
+    uint64_t mTag;
+    uint64_t start_;
+    uint64_t end_;
+    uint64_t level_;
+    bool parent_;
+    std::string funcName_;
+
+    static std::map<std::string, std::map<std::string, uint64_t>> funcMeterMap;
+    static uint64_t bitMaskArray[8];
+};
+
 
 #define FILENAME (__builtin_strrchr(__FILE__, '/') ? __builtin_strrchr(__FILE__, '/') + 1 : __FILE__)
 #define APP_LOGD(fmt, ...)            \

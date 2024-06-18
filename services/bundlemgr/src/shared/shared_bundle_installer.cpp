@@ -17,6 +17,7 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_mgr_service.h"
+#include "hitrace_meter.h"
 #include "scope_guard.h"
 
 namespace OHOS {
@@ -34,6 +35,9 @@ SharedBundleInstaller::~SharedBundleInstaller()
 
 ErrCode SharedBundleInstaller::ParseFiles()
 {
+    uint64_t level = 0x0200000000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     ErrCode result = ERR_OK;
     if (installParam_.sharedBundleDirPaths.empty()) {
         APP_LOGI("sharedBundleDirPaths is empty");
@@ -112,6 +116,9 @@ bool SharedBundleInstaller::CheckDependency(const InnerBundleInfo &innerBundleIn
 
 ErrCode SharedBundleInstaller::Install(const EventInfo &eventTemplate)
 {
+    uint64_t level = 0x0200010000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (!NeedToInstall()) {
         APP_LOGI("do not need to install");
         return ERR_OK;

@@ -16,6 +16,7 @@
 #include "bundle_resource_helper.h"
 
 #include "app_log_wrapper.h"
+#include "hitrace_meter.h"
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
 #include "account_helper.h"
 #include "bundle_resource_callback.h"
@@ -61,6 +62,9 @@ void BundleResourceHelper::RegisterCommonEventSubscriber()
 void BundleResourceHelper::AddResourceInfoByBundleName(const std::string &bundleName,
     const int32_t userId)
 {
+    uint64_t level = 0x0200200000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
     APP_LOGI("bundleName:%{public}s userId:%{public}d add resource start", bundleName.c_str(), userId);
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
