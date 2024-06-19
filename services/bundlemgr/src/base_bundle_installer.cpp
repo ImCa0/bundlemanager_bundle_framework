@@ -97,7 +97,8 @@ const std::set<std::string> SINGLETON_WHITE_LIST = {
     "com.ohos.sceneboard",
     "com.ohos.callui",
     "com.ohos.mms",
-    "com.ohos.FusionSearch"
+    "com.ohos.FusionSearch",
+	"com.huawei.hmos.aidispatchservice"
 };
 
 std::string GetHapPath(const InnerBundleInfo &info, const std::string &moduleName)
