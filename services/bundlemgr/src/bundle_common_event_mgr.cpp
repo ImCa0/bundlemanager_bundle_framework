@@ -105,7 +105,7 @@ void BundleCommonEventMgr::NotifyBundleStatus(const NotifyBundleEvents &installR
     }
 
     if (installResult.resultCode != ERR_OK || installResult.isBmsExtensionUninstalled) {
-        APP_LOGI("install ret %{public}d, extension %{public}d",
+        APP_LOGI("install ret: %{public}d, extension: %{public}d",
             installResult.resultCode, installResult.isBmsExtensionUninstalled);
         return;
     }

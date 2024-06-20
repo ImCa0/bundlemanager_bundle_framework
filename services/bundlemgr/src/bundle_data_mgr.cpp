@@ -3136,7 +3136,7 @@ ErrCode BundleDataMgr::GetInnerBundleInfoAndIndexByUid(const int32_t uid, InnerB
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto bundleInfoIter = bundleInfos_.find(bundleName);
     if (bundleInfoIter == bundleInfos_.end()) {
-        APP_LOGE("bundleName %{public}s not existed in bundleInfos_.", bundleName.c_str());
+        APP_LOGE("bundleName %{public}s not existed", bundleName.c_str());
         return ERR_BUNDLE_MANAGER_INVALID_UID;
     }
 
@@ -3381,7 +3381,7 @@ bool BundleDataMgr::GetBundleGids(const std::string &bundleName, std::vector<int
     int32_t requestUserId = GetUserId();
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfoByUserId(bundleName, requestUserId, innerBundleUserInfo)) {
-        APP_LOGW("user(%{public}d) not exists in bundleName(%{public}s) .",
+        APP_LOGW("user(%{public}d) not exists (%{public}s) .",
             requestUserId, bundleName.c_str());
         return false;
     }
@@ -3528,7 +3528,7 @@ ErrCode BundleDataMgr::GetLaunchWantForBundle(
 
     std::string mainAbility = innerBundleInfo.GetMainAbility();
     if (mainAbility.empty()) {
-        APP_LOGW("no main ability in bundle %{public}s", bundleName.c_str());
+        APP_LOGW("no main ability %{public}s", bundleName.c_str());
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
@@ -3906,7 +3906,7 @@ ErrCode BundleDataMgr::SetApplicationEnabled(const std::string &bundleName,
     if (appIndex != 0) {
         auto ret = newInfo.SetCloneApplicationEnabled(isEnable, appIndex, requestUserId);
         if (ret != ERR_OK) {
-            APP_LOGW("SetCloneApplicationEnabled for innerBundleInfo fail, errCode %{public}d", ret);
+            APP_LOGW("SetCloneApplicationEnabled fail, errCode %{public}d", ret);
             return ret;
         }
         if (!dataStorage_->SaveStorageBundleInfo(newInfo)) {
@@ -6105,7 +6105,7 @@ ErrCode BundleDataMgr::GetAppProvisionInfo(const std::string &bundleName, int32_
     AppProvisionInfo &appProvisionInfo)
 {
     if (!HasUserId(userId)) {
-        APP_LOGW("GetAppProvisionInfo user not existed. bundleName:%{public}s", bundleName.c_str());
+        APP_LOGW("GetAppProvisionInfo not existed bundleName:%{public}s", bundleName.c_str());
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
@@ -6188,7 +6188,7 @@ ErrCode BundleDataMgr::GetSharedBundleInfoBySelf(const std::string &bundleName, 
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
-        APP_LOGW("GetSharedBundleInfoBySelf failed, can not find bundle %{public}s",
+        APP_LOGW("GetSharedBundleInfoBySelf failed, can not find %{public}s",
             bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
@@ -6211,12 +6211,12 @@ ErrCode BundleDataMgr::GetSharedDependencies(const std::string &bundleName, cons
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto item = bundleInfos_.find(bundleName);
     if (item == bundleInfos_.end()) {
-        APP_LOGW("GetSharedDependencies failed, not find bundle %{public}s", bundleName.c_str());
+        APP_LOGW("GetSharedDependencies failed %{public}s", bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     const InnerBundleInfo &innerBundleInfo = item->second;
     if (!innerBundleInfo.GetAllSharedDependencies(moduleName, dependencies)) {
-        APP_LOGW("GetSharedDependencies failed, not find module %{public}s", moduleName.c_str());
+        APP_LOGW("GetSharedDependencies failed %{public}s", moduleName.c_str());
         return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
     }
     APP_LOGD("GetSharedDependencies(bundle %{public}s, module %{public}s) successfully)",
@@ -6375,7 +6375,7 @@ void BundleDataMgr::SetAOTCompileStatus(const std::string &bundleName, const std
     item->second.SetArkNativeFileAbi(abi);
     item->second.SetArkNativeFilePath(path);
     if (!dataStorage_->SaveStorageBundleInfo(item->second)) {
-        APP_LOGW("SaveStorageBundleInfo failed bundleName:%{public}s", bundleName.c_str());
+        APP_LOGW("SaveStorageBundleInfo failed %{public}s", bundleName.c_str());
     }
 }
 
@@ -6386,7 +6386,7 @@ void BundleDataMgr::ResetAOTFlags()
     std::for_each(bundleInfos_.begin(), bundleInfos_.end(), [this](auto &item) {
         item.second.ResetAOTFlags();
         if (!dataStorage_->SaveStorageBundleInfo(item.second)) {
-            APP_LOGW("SaveStorageBundleInfo failed, bundleName : %{public}s", item.second.GetBundleName().c_str());
+            APP_LOGW("SaveStorageBundleInfo failed %{public}s", item.second.GetBundleName().c_str());
         }
     });
     APP_LOGI("ResetAOTFlags end");
@@ -6403,7 +6403,7 @@ void BundleDataMgr::ResetAOTFlagsCommand(const std::string &bundleName)
     }
     item->second.ResetAOTFlags();
     if (!dataStorage_->SaveStorageBundleInfo(item->second)) {
-        APP_LOGW("SaveStorageBundleInfo failed, bundleName : %{public}s", item->second.GetBundleName().c_str());
+        APP_LOGW("SaveStorageBundleInfo failed %{public}s", item->second.GetBundleName().c_str());
         return;
     }
     APP_LOGI("ResetAOTFlagsCommand end");
@@ -6424,7 +6424,7 @@ ErrCode BundleDataMgr::ResetAOTCompileStatus(const std::string &bundleName, cons
         return ret;
     }
     if (!dataStorage_->SaveStorageBundleInfo(item->second)) {
-        APP_LOGW("SaveStorageBundleInfo failed, bundleName : %{public}s", item->second.GetBundleName().c_str());
+        APP_LOGW("SaveStorageBundleInfo failed %{public}s", item->second.GetBundleName().c_str());
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     APP_LOGI("ResetAOTCompileStatus end");
@@ -6487,7 +6487,7 @@ ErrCode BundleDataMgr::GetSpecifiedDistributionType(
         int32_t userId = AccountHelper::GetCurrentActiveUserId();
         int32_t responseUserId = infoItem->second.GetResponseUserId(userId);
         if (responseUserId == Constants::INVALID_USERID) {
-            APP_LOGW("bundleName: %{public}s not exist in current userId", bundleName.c_str());
+            APP_LOGW("bundleName: %{public}s not exist", bundleName.c_str());
             return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
         }
     }
@@ -6513,7 +6513,7 @@ ErrCode BundleDataMgr::GetAdditionalInfo(
         int32_t userId = AccountHelper::GetCurrentActiveUserId();
         int32_t responseUserId = infoItem->second.GetResponseUserId(userId);
         if (responseUserId == Constants::INVALID_USERID) {
-            APP_LOGW("bundleName: %{public}s not exist in current userId", bundleName.c_str());
+            APP_LOGW("bundleName: %{public}s not exist", bundleName.c_str());
             return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
         }
     }
@@ -6688,7 +6688,7 @@ ErrCode BundleDataMgr::GetJsonProfile(ProfileType profileType, const std::string
         for (const auto &info : moduleInfos) {
             if (info.second.isEntry) {
                 moduleNameTmp = info.second.moduleName;
-                APP_LOGW("try get profile from entry module: %{public}s", moduleNameTmp.c_str());
+                APP_LOGW("try get profile module: %{public}s", moduleNameTmp.c_str());
                 break;
             }
         }
@@ -6957,7 +6957,7 @@ void BundleDataMgr::ResetExternalOverlayModuleState(const std::string &bundleNam
             }
         }
         if (!dataStorage_->SaveStorageBundleInfo(info.second)) {
-            APP_LOGW("update storage success bundle:%{public}s", info.second.GetBundleName().c_str());
+            APP_LOGW("update success %{public}s", info.second.GetBundleName().c_str());
         }
     }
 }
@@ -7340,7 +7340,7 @@ ErrCode BundleDataMgr::GetOdid(std::string &odid) const
             return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
         }
         if (sandboxAppHelper_->GetInnerBundleInfoByUid(callingUid, innerBundleInfo) != ERR_OK) {
-            APP_LOGW("app that corresponds to callingUid %{public}d not be found", callingUid);
+            APP_LOGW("app callingUid %{public}d not be found", callingUid);
             return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
         }
     }

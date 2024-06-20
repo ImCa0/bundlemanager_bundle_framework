@@ -92,7 +92,7 @@ int AbilityManagerHelper::IsRunning(const std::string bundleName, const int bund
 int AbilityManagerHelper::IsRunning(const std::string bundleName)
 {
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-    APP_LOGD("app running name %{public}s", bundleName.c_str());
+    APP_LOGD("check app is running, app name is %{public}s", bundleName.c_str());
     sptr<IAppMgr> appMgrProxy =
         iface_cast<IAppMgr>(SystemAbilityHelper::GetSystemAbility(APP_MGR_SERVICE_ID));
     if (appMgrProxy == nullptr) {
