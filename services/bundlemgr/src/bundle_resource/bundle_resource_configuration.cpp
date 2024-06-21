@@ -23,6 +23,7 @@
 #include "locale_info.h"
 #endif
 #include <unordered_map>
+#include <sys/stat.h>
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -114,6 +115,8 @@ bool BundleResourceConfiguration::InitResourceGlobalConfig(const std::string &ha
         APP_LOGE("UpdateResConfig failed with errcode %{public}d", static_cast<int32_t>(ret));
         return false;
     }
+
+    LoadGlobalSystemResource(resourceManager);
     // adapt overlay
     if (overlayHaps.empty()) {
         uint32_t selectType = needParseIcon ? Global::Resource::SELECT_MEDIA : 0;
@@ -127,6 +130,62 @@ bool BundleResourceConfiguration::InitResourceGlobalConfig(const std::string &ha
         }
     }
     return true;
+}
+
+bool IsFileExist(const std::string& filePath)
+{
+    struct stat buffer;
+    return (stat(filePath.c_str(), &buffer) == 0);
+}
+
+void BundleResourceConfiguration::LoadGlobalSystemResource(
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager)
+{
+    // add 
+    const std::string SYSTEM_RESOURCE_PATH = "/data/storage/el1/bundle/ohos.global.systemres" \
+        "/ohos.global.systemres/assets/entry/resources.index";
+
+    const std::string SYSTEM_RESOURCE_PATH_COMPRESSED = "/data/global/" \
+        "systemResources/SystemResources.hap";
+
+    const std::string SYSTEM_RESOURCE_OVERLAY_PATH_COMPRESSED = "/sys_prod/app/" \
+        "SystemResourcesOverlay/SystemResourcesOverlay.hap";
+
+    const std::string SYSTEM_RESOURCE_NO_SAND_BOX_PKG_PATH = "/system/app/ohos.global.systemres" \
+        "/SystemResources.hap";
+
+    const std::string SYSTEM_RESOURCE_NO_SAND_BOX_HAP_PATH = "/system/app/SystemResources" \
+        "/SystemResources.hap";
+
+    const std::string SYSTEM_RESOURCE_EXT_NO_SAND_BOX_HAP_PATH = "/system/app/SystemResources" \
+        "/SystemResourcesExt.hap";
+
+    // resourceManager->AddResource();
+    std::string sysPkgNamePath = SYSTEM_RESOURCE_NO_SAND_BOX_PKG_PATH;
+    std::string sysHapNamePath = SYSTEM_RESOURCE_NO_SAND_BOX_HAP_PATH;
+    std::string sysHapExtNamePath = SYSTEM_RESOURCE_EXT_NO_SAND_BOX_HAP_PATH;
+    if (IsFileExist(sysPkgNamePath)) {
+        if (IsFileExist(SYSTEM_RESOURCE_OVERLAY_PATH_COMPRESSED)) {
+            std::vector<std::string> overlayPaths;
+            overlayPaths.push_back(SYSTEM_RESOURCE_OVERLAY_PATH_COMPRESSED);
+            resourceManager->AddResource(sysPkgNamePath.c_str(), overlayPaths);
+        }
+        resourceManager->AddResource(sysPkgNamePath.c_str());
+    }
+
+    if (IsFileExist(sysHapNamePath)) {
+        bool result = false;
+        if (IsFileExist(SYSTEM_RESOURCE_OVERLAY_PATH_COMPRESSED)) {
+            std::vector<std::string> overlayPaths;
+            overlayPaths.push_back(SYSTEM_RESOURCE_OVERLAY_PATH_COMPRESSED);
+            result = resourceManager->AddResource(sysHapNamePath.c_str(), overlayPaths);
+        } else {
+            result = resourceManager->AddResource(sysHapNamePath.c_str());
+        }
+        if (result && IsFileExist(sysHapExtNamePath)) {
+            resourceManager->AddResource(sysHapExtNamePath.c_str());
+        }
+    }
 }
 } // AppExecFwk
 } // OHOS
