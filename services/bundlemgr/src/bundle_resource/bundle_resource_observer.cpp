@@ -49,8 +49,7 @@ void BundleResourceObserver::OnConfigurationUpdated(const AppExecFwk::Configurat
         APP_LOGI("OnSystemLanguageChange language:%{public}s", language.c_str());
         type = (type == 0) ? static_cast<uint32_t>(BundleResourceChangeType::SYSTEM_LANGUE_CHANGE) :
             (type | static_cast<uint32_t>(BundleResourceChangeType::SYSTEM_LANGUE_CHANGE));
-        std::thread systemLanguageChangedThread(OnSystemLanguageChange, language, type);
-        systemLanguageChangedThread.detach();
+        OnSystemLanguageChange(language, type);
     }
     std::string theme = configuration.GetItem(AAFwk::GlobalConfigurationKey::THEME);
     if (!theme.empty()) {
