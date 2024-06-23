@@ -16,9 +16,9 @@
 #ifndef FOUNDATION_BUNDLEMANAGER_BUNDLE_FRAMEWORK_SERVICES_BUNDLEMGR_BUNDLE_RESOURCE_MANAGER_H
 #define FOUNDATION_BUNDLEMANAGER_BUNDLE_FRAMEWORK_SERVICES_BUNDLEMGR_BUNDLE_RESOURCE_MANAGER_H
 
-#include <map>
 #include <mutex>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 #include "bundle_resource_change_type.h"
@@ -92,11 +92,11 @@ private:
 
     bool AddResourceInfos(std::vector<ResourceInfo> &resourceInfos);
 
-    bool AddResourceInfosByMap(std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+    bool AddResourceInfosByMap(std::unordered_map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
         const uint32_t tempTaskNumber, const uint32_t type, const int32_t userId);
 
     void InnerProcessResourceInfoByResourceUpdateType(
-        std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap, const uint32_t type,
+        std::unordered_map<std::string, std::vector<ResourceInfo>> &resourceInfosMap, const uint32_t type,
         const int32_t userId, bool &needDeleteAllResource);
 
     void ProcessResourceInfoWhenParseFailed(ResourceInfo &resourceInfo);
@@ -110,15 +110,15 @@ private:
     void SendBundleResourcesChangedEvent(const int32_t userId, const uint32_t type);
 
     void InnerProcessResourceInfoBySystemLanguageChanged(
-        std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+        std::unordered_map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
         bool &needDeleteAllResource);
 
     void InnerProcessResourceInfoBySystemThemeChanged(
-        std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+        std::unordered_map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
         const int32_t userId, bool &needDeleteAllResource);
 
     void InnerProcessResourceInfoByUserIdChanged(
-        std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+        std::unordered_map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
         const int32_t userId, bool &needDeleteAllResource);
 
     bool GetBundleResourceInfoForCloneBundle(const std::string &bundleName,

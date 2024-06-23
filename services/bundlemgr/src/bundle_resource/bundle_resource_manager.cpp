@@ -156,7 +156,7 @@ bool BundleResourceManager::AddAllResourceInfo(const int32_t userId, const uint3
     uint32_t tempTaskNum = currentTaskNum_;
     std::lock_guard<std::mutex> guard(mutex_);
     APP_LOGI("bundle resource hold mutex");
-    std::map<std::string, std::vector<ResourceInfo>> resourceInfosMap;
+    std::unordered_map<std::string, std::vector<ResourceInfo>> resourceInfosMap;
     if (!BundleResourceProcess::GetAllResourceInfo(userId, resourceInfosMap)) {
         APP_LOGE("GetAllResourceInfo failed, userId:%{public}d", userId);
         return false;
@@ -248,7 +248,7 @@ bool BundleResourceManager::AddResourceInfos(std::vector<ResourceInfo> &resource
 }
 
 void BundleResourceManager::InnerProcessResourceInfoByResourceUpdateType(
-    std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+    std::unordered_map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
     const uint32_t type, const int32_t userId, bool &needDeleteAllResource)
 {
     APP_LOGI("current resource update, code:%{public}u", type);
@@ -273,7 +273,7 @@ void BundleResourceManager::InnerProcessResourceInfoByResourceUpdateType(
 }
 
 void BundleResourceManager::InnerProcessResourceInfoBySystemLanguageChanged(
-    std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+    std::unordered_map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
     bool &needDeleteAllResource)
 {
     for (auto iter = resourceInfosMap.begin(); iter != resourceInfosMap.end(); ++iter) {
@@ -285,7 +285,7 @@ void BundleResourceManager::InnerProcessResourceInfoBySystemLanguageChanged(
 }
 
 void BundleResourceManager::InnerProcessResourceInfoBySystemThemeChanged(
-    std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+    std::unordered_map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
     const int32_t userId, bool &needDeleteAllResource)
 {
     // judge whether the bundle theme exists
@@ -309,7 +309,7 @@ void BundleResourceManager::InnerProcessResourceInfoBySystemThemeChanged(
 }
 
 void BundleResourceManager::InnerProcessResourceInfoByUserIdChanged(
-    std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+    std::unordered_map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
     const int32_t userId, bool &needDeleteAllResource)
 {
     std::vector<std::string> existResourceNames;
@@ -329,7 +329,7 @@ void BundleResourceManager::InnerProcessResourceInfoByUserIdChanged(
 }
 
 bool BundleResourceManager::AddResourceInfosByMap(
-    std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+    std::unordered_map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
     const uint32_t tempTaskNumber,
     const uint32_t type,
     const int32_t userId)

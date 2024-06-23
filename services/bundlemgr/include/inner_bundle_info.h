@@ -1014,8 +1014,9 @@ public:
         BundleInfo &bundleInfo) const;
     ErrCode VerifyAndAckCloneAppIndex(int32_t userId, int32_t &appIndex);
     void SetkeyId(const int32_t userId, const std::string &keyId);
-private:
     bool IsExistLauncherAbility() const;
+
+private:
     void GetBundleWithAbilities(
         int32_t flags, BundleInfo &bundleInfo, int32_t appIndex, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     void GetBundleWithExtension(

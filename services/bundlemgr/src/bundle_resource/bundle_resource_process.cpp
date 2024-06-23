@@ -74,7 +74,7 @@ bool BundleResourceProcess::GetResourceInfo(
 
 bool BundleResourceProcess::GetAllResourceInfo(
     const int32_t userId,
-    std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap)
+    std::unordered_map<std::string, std::vector<ResourceInfo>> &resourceInfosMap)
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
@@ -91,7 +91,7 @@ bool BundleResourceProcess::GetAllResourceInfo(
         APP_LOGE("bundleInfos is empty");
         return false;
     }
-
+    std::unordered_map<std::string, std::vector<ResourceInfo>> resourceInfosMapNoLauncherIcon;
     for (const auto &item : bundleInfos) {
         if (item.second.IsDisabled()) {
             APP_LOGD("bundle %{public}s is disabled", item.second.GetBundleName().c_str());
@@ -105,9 +105,16 @@ bool BundleResourceProcess::GetAllResourceInfo(
         std::vector<ResourceInfo> resourceInfos;
         if (!InnerGetResourceInfo(item.second, userId, resourceInfos)) {
             APP_LOGW("bundle %{public}s resourceInfo is empty", item.second.GetBundleName().c_str());
-        } else {
-            resourceInfosMap[item.second.GetBundleName()] = resourceInfos;
+            continue;
         }
+        if (item.second.IsExistLauncherAbility()) {
+            resourceInfosMap[item.second.GetBundleName()] = resourceInfos;
+        } else {
+            resourceInfosMapNoLauncherIcon[item.second.GetBundleName()] = resourceInfos;
+        }
+    }
+    for (const auto &item : resourceInfosMapNoLauncherIcon) {
+        resourceInfosMap[item.first] = item.second;
     }
     return true;
 }
