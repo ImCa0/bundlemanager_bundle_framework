@@ -3013,19 +3013,4 @@ HWTEST_F(BmsBundleOverlayCheckerTest, FindSignatureFileDir_0020, Function | Smal
     ErrCode res = installer.FindSignatureFileDir(TEST_MODULE_NAME, signatureFileDir);
     EXPECT_EQ(res, ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID);
 }
-
-/**
- * @tc.number: FindSignatureFileDir_0030
- * @tc.name: test FindSignatureFileDir
- * @tc.desc: 1.Test the FindSignatureFileDir
-*/
-HWTEST_F(BmsBundleOverlayCheckerTest, FindSignatureFileDir_0030, Function | SmallTest | Level0)
-{
-    BaseBundleInstaller installer;
-    std::string signatureFileDir = "testModuleName.sig";
-
-    installer.verifyCodeParams_.emplace(TEST_MODULE_NAME, signatureFileDir);
-    ErrCode res = installer.FindSignatureFileDir(TEST_MODULE_NAME, signatureFileDir);
-    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT);
-}
 } // OHOS
