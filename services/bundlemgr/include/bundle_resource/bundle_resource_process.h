@@ -20,9 +20,9 @@
 #include "inner_bundle_info.h"
 #include "resource_info.h"
 
-#include <map>
 #include <string>
 #include <vector>
+#include <unordered_map>
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -40,7 +40,7 @@ public:
         ResourceInfo &resourceInfo);
     // get all LauncherAbilityResourceInfo and BundleResourceInfo
     static bool GetAllResourceInfo(const int32_t userId,
-        std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap);
+        std::unordered_map<std::string, std::vector<ResourceInfo>> &resourceInfosMap);
     // get LauncherAbilityResourceInfo when colorMode changed
     static bool GetResourceInfoByColorModeChanged(const std::vector<std::string> &resourceNames,
         const int32_t userId, std::vector<ResourceInfo> &resourceInfos);

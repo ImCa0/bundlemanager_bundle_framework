@@ -1389,7 +1389,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0055, Function | SmallTest
  */
 HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0056, Function | SmallTest | Level0)
 {
-    std::map<std::string, std::vector<ResourceInfo>> resourceInfos;
+    std::unordered_map<std::string, std::vector<ResourceInfo>> resourceInfos;
     // userId not exist
     bool ans = BundleResourceProcess::GetAllResourceInfo(200, resourceInfos);
     EXPECT_FALSE(ans);
@@ -2658,7 +2658,7 @@ HWTEST_F(BmsBundleResourceTest, AddResourceInfos_0001, Function | SmallTest | Le
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     EXPECT_NE(manager, nullptr);
     if (manager != nullptr) {
-        std::map<std::string, std::vector<ResourceInfo>> resourceInfosMap;
+        std::unordered_map<std::string, std::vector<ResourceInfo>> resourceInfosMap;
         bool ret = manager->AddResourceInfosByMap(resourceInfosMap, 0, 0, USERID);
         EXPECT_FALSE(ret);
         resourceInfosMap[BUNDLE_NAME_NO_ICON] = resourceInfos;
@@ -3716,7 +3716,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0147, Function | SmallTest
  */
 HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0148, Function | SmallTest | Level0)
 {
-    std::map<std::string, std::vector<ResourceInfo>> resourceInfos;
+    std::unordered_map<std::string, std::vector<ResourceInfo>> resourceInfos;
     bundleMgrService_->RegisterDataMgr(nullptr);
     bool ans = BundleResourceProcess::GetAllResourceInfo(USERID, resourceInfos);
     EXPECT_FALSE(ans);
