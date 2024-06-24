@@ -72,7 +72,7 @@ void BundleStatusCallback::OnBundleAdded(const std::string& bundleName, const in
     napi_get_uv_event_loop(env_, &loop);
     uv_work_t* work = new (std::nothrow) uv_work_t;
     if (work == nullptr) {
-        APP_LOGW("BundleStatusCallback OnBundleAdded work is nullptr bundleName : %{public}s", bundleName.c_str());
+        APP_LOGW("work is nullptr bundleName : %{public}s", bundleName.c_str());
         return;
     }
     AsyncCallbackInfo* asyncCallbackInfo = new (std::nothrow)AsyncCallbackInfo {
@@ -82,14 +82,14 @@ void BundleStatusCallback::OnBundleAdded(const std::string& bundleName, const in
         .userId_ = userId,
     };
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGW("BundleStatusCallback OnBundleAdded asyncCallbackInfo is nullptr bundleName : %{public}s",
+        APP_LOGW("asyncCallbackInfo is nullptr bundleName : %{public}s",
             bundleName.c_str());
         delete work;
         return;
     }
     work->data = reinterpret_cast<void*>(asyncCallbackInfo);
     if (loop == nullptr) {
-        APP_LOGW("BundleStatusCallback OnBundleAdded loop is nullptr bundleName : %{public}s", bundleName.c_str());
+        APP_LOGW("loop is nullptr bundleName : %{public}s", bundleName.c_str());
         delete work;
         return;
     }
@@ -138,7 +138,7 @@ void BundleStatusCallback::OnBundleUpdated(const std::string& bundleName, const 
     napi_get_uv_event_loop(env_, &loop);
     uv_work_t* work = new (std::nothrow) uv_work_t;
     if (work == nullptr) {
-        APP_LOGW("BundleStatusCallback OnBundleUpdated work is nullptr bundleName : %{public}s", bundleName.c_str());
+        APP_LOGW("work is nullptr bundleName : %{public}s", bundleName.c_str());
         return;
     }
     AsyncCallbackInfo* asyncCallbackInfo = new (std::nothrow) AsyncCallbackInfo {
@@ -148,14 +148,14 @@ void BundleStatusCallback::OnBundleUpdated(const std::string& bundleName, const 
         .userId_ = userId,
     };
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGW("BundleStatusCallback OnBundleUpdated asyncCallbackInfo is nullptr bundleName : %{public}s",
+        APP_LOGW("asyncCallbackInfo is nullptr bundleName : %{public}s",
             bundleName.c_str());
         delete work;
         return;
     }
     work->data = reinterpret_cast<void*>(asyncCallbackInfo);
     if (loop == nullptr) {
-        APP_LOGW("BundleStatusCallback OnBundleUpdated loop is nullptr bundleName : %{public}s", bundleName.c_str());
+        APP_LOGW("loop is nullptr bundleName : %{public}s", bundleName.c_str());
         delete work;
         return;
     }
@@ -207,7 +207,7 @@ void BundleStatusCallback::OnBundleRemoved(const std::string& bundleName, const 
     napi_get_uv_event_loop(env_, &loop);
     uv_work_t* work = new (std::nothrow) uv_work_t;
     if (work == nullptr) {
-        APP_LOGW("BundleStatusCallback OnBundleRemoved work is nullptr bundleName : %{public}s", bundleName.c_str());
+        APP_LOGW("work is nullptr bundleName : %{public}s", bundleName.c_str());
         return;
     }
     AsyncCallbackInfo* asyncCallbackInfo = new (std::nothrow) AsyncCallbackInfo {
@@ -217,14 +217,14 @@ void BundleStatusCallback::OnBundleRemoved(const std::string& bundleName, const 
         .userId_ = userId,
     };
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGW("BundleStatusCallback OnBundleUpdated asyncCallbackInfo is nullptr bundleName : %{public}s",
+        APP_LOGW("asyncCallbackInfo is nullptr bundleName : %{public}s",
             bundleName.c_str());
         delete work;
         return;
     }
     work->data = reinterpret_cast<void*>(asyncCallbackInfo);
     if (loop == nullptr) {
-        APP_LOGW("BundleStatusCallback OnBundleRemoved loop is nullptr bundleName : %{public}s", bundleName.c_str());
+        APP_LOGW("loop is nullptr bundleName : %{public}s", bundleName.c_str());
         delete work;
         return;
     }

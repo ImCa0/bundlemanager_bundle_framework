@@ -273,7 +273,7 @@ static void ConvertApplicationInfo(napi_env env, napi_value objAppInfo, const Ap
     napi_value nName;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "name", nName));
-    APP_LOGI("ConvertApplicationInfo name=%{public}s.", appInfo.name.c_str());
+    APP_LOGI("name=%{public}s.", appInfo.name.c_str());
 
     napi_value nCodePath;
     NAPI_CALL_RETURN_VOID(
@@ -972,7 +972,7 @@ static void ConvertFormInfo(napi_env env, napi_value objformInfo, const FormInfo
     napi_value nName;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, formInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "name", nName));
-    APP_LOGI("ConvertFormInfo name=%{public}s.", formInfo.name.c_str());
+    APP_LOGI("name=%{public}s.", formInfo.name.c_str());
 
     napi_value nDescription;
     NAPI_CALL_RETURN_VOID(
@@ -1059,13 +1059,13 @@ static void ConvertFormInfo(napi_env env, napi_value objformInfo, const FormInfo
     napi_value nSrc;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, formInfo.src.c_str(), NAPI_AUTO_LENGTH, &nSrc));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "src", nSrc));
-    APP_LOGI("ConvertFormInfo src=%{public}s.", formInfo.src.c_str());
+    APP_LOGI("src=%{public}s.", formInfo.src.c_str());
 
     napi_value nWindow;
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nWindow));
     ConvertFormWindow(env, nWindow, formInfo.window);
-    APP_LOGI("ConvertFormInfo window.designWidth=%{public}d.", formInfo.window.designWidth);
-    APP_LOGI("ConvertFormInfo window.autoDesignWidth=%{public}d.", formInfo.window.autoDesignWidth);
+    APP_LOGI("window.designWidth=%{public}d.", formInfo.window.designWidth);
+    APP_LOGI("window.autoDesignWidth=%{public}d.", formInfo.window.autoDesignWidth);
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "window", nWindow));
 }
 
@@ -2083,7 +2083,7 @@ napi_value GetAllFormsInfo(napi_env env, napi_callback_info info)
     napi_value thisArg;
     void *data = nullptr;
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-    APP_LOGI("ARGCSIZE is =%{public}zu.", argc);
+    APP_LOGI("ARGCSIZE=%{public}zu.", argc);
 
     AsyncFormInfosCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncFormInfosCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
@@ -2188,7 +2188,7 @@ napi_value GetFormsInfoByModule(napi_env env, napi_callback_info info)
     napi_value thisArg;
     void *data = nullptr;
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-    APP_LOGI("ARGCSIZE is =%{public}zu.", argc);
+    APP_LOGI("ARGCSIZE=%{public}zu.", argc);
     std::string bundleName;
     std::string moduleName;
     ParseString(env, bundleName, argv[PARAM0]);
@@ -2302,7 +2302,7 @@ napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info)
     napi_value thisArg;
     void *data = nullptr;
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, &thisArg, &data));
-    APP_LOGI("ARGCSIZE is =%{public}zu.", argc);
+    APP_LOGI("ARGCSIZE=%{public}zu.", argc);
     std::string bundleName;
     ParseString(env, bundleName, argv[PARAM0]);
 
@@ -2619,7 +2619,7 @@ static bool InnerSetApplicationEnabled(const std::string &bundleName, bool isEna
     }
     ErrCode result = iBundleMgr->SetApplicationEnabled(bundleName, isEnable);
     if (result != ERR_OK) {
-        APP_LOGE("InnerSetApplicationEnabled failed, bundleName is %{public}s, error is %{public}d",
+        APP_LOGE("set application enable failed, bundleName %{public}s, error %{public}d",
             bundleName.c_str(), result);
         return false;
     }
@@ -2635,7 +2635,7 @@ static bool InnerSetAbilityEnabled(const OHOS::AppExecFwk::AbilityInfo &abilityI
     }
     ErrCode result = iBundleMgr->SetAbilityEnabled(abilityInfo, isEnable);
     if (result != ERR_OK) {
-        APP_LOGE("InnerSetAbilityEnabled failed, error is %{public}d", result);
+        APP_LOGE("set ability enabled failed, error %{public}d", result);
         return false;
     }
     return true;
@@ -2656,7 +2656,7 @@ static bool InnerCleanBundleCacheCallback(
     int32_t userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     ErrCode result = iBundleMgr->CleanBundleCacheFiles(bundleName, cleanCacheCallback, userId);
     if (result != ERR_OK) {
-        APP_LOGE("CleanBundleDataFiles call error, bundleName is %{public}s, userId is %{public}d",
+        APP_LOGE("clean bundle cache error, bundleName %{public}s, userId %{public}d",
             bundleName.c_str(), userId);
         return false;
     }
@@ -2727,7 +2727,7 @@ static bool InnerGetNameForUid(int32_t uid, std::string &bundleName)
         return false;
     }
     if (iBundleMgr->GetNameForUid(uid, bundleName) != ERR_OK) {
-        APP_LOGE("GetNameForUid failed, uid is %{public}d, bundleName is %{public}s", uid, bundleName.c_str());
+        APP_LOGE("get bundlename failed, uid %{public}d, bundleName %{public}s", uid, bundleName.c_str());
         return false;
     }
     return true;
@@ -3337,7 +3337,7 @@ static bool InnerGetBundleInfo(
     }
     bool ret = iBundleMgr->GetBundleInfo(bundleName, flags, bundleInfo, bundleOptions.userId);
     if (!ret) {
-        APP_LOGE("bundleInfo is not find, bundleName is %{public}s, flags is %{public}d, userId is %{public}d",
+        APP_LOGE("bundleInfo not find, bundleName %{public}s, flags %{public}d, userId %{public}d",
             bundleName.c_str(), flags, bundleOptions.userId);
     }
     return ret;
@@ -3589,7 +3589,7 @@ void GetAbilityIconExec(napi_env env, void *data)
         return;
     }
     if (asyncCallbackInfo->err != NO_ERROR) {
-        APP_LOGE("asyncCallbackInfo->err is not NO_ERROR, but %{public}d", asyncCallbackInfo->err);
+        APP_LOGE("asyncCallbackInfo->err error but %{public}d", asyncCallbackInfo->err);
         return;
     }
     BundleGraphicsClient client;
@@ -3740,7 +3740,7 @@ void GetBundleArchiveInfoExec(napi_env env, void *data)
         return;
     }
     if (asyncCallbackInfo->err != NO_ERROR) {
-        APP_LOGE("asyncCallbackInfo->err is not NO_ERROR, but %{public}d", asyncCallbackInfo->err);
+        APP_LOGE("asyncCallbackInfo->err error, but %{public}d", asyncCallbackInfo->err);
         return;
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
@@ -3765,11 +3765,11 @@ void GetBundleArchiveInfoComplete(napi_env env, napi_status status, void *data)
     std::unique_ptr<GetBundleArchiveInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value result[ARGS_SIZE_TWO] = {0};
     if (asyncCallbackInfo->err != NO_ERROR) {
-        APP_LOGE("asyncCallbackInfo->err is %{public}d", asyncCallbackInfo->err);
+        APP_LOGE("asyncCallbackInfo->err %{public}d", asyncCallbackInfo->err);
         result[0] = BusinessError::CreateError(env, asyncCallbackInfo->err, "type mismatch");
         NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
     } else if (!asyncCallbackInfo->ret) {
-        APP_LOGE("asyncCallbackInfo->ret is %{public}d", asyncCallbackInfo->ret);
+        APP_LOGE("asyncCallbackInfo->ret %{public}d", asyncCallbackInfo->ret);
         asyncCallbackInfo->err = OPERATION_FAILED;
         result[0] = BusinessError::CreateError(env, OPERATION_FAILED, "GetBundleArchiveInfo falied");
         NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
@@ -3836,7 +3836,7 @@ void GetLaunchWantForBundleExec(napi_env env, void *data)
         return;
     }
     if (asyncCallbackInfo->err != NO_ERROR) {
-        APP_LOGE("asyncCallbackInfo->err is not NO_ERROR, but %{public}d", asyncCallbackInfo->err);
+        APP_LOGE("asyncCallbackInfo->err error, but %{public}d", asyncCallbackInfo->err);
         return;
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
@@ -3861,11 +3861,11 @@ void GetLaunchWantForBundleComplete(napi_env env, napi_status status, void *data
     std::unique_ptr<LaunchWantCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value result[ARGS_SIZE_TWO] = {0};
     if (asyncCallbackInfo->err != NO_ERROR) {
-        APP_LOGE("asyncCallbackInfo->err is %{public}d", asyncCallbackInfo->err);
+        APP_LOGE("asyncCallbackInfo->err %{public}d", asyncCallbackInfo->err);
         result[0] = BusinessError::CreateError(env, asyncCallbackInfo->err, TYPE_MISMATCH);
         NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
     } else if (asyncCallbackInfo->ret != ERR_OK) {
-        APP_LOGE("asyncCallbackInfo->ret is %{public}d", asyncCallbackInfo->ret);
+        APP_LOGE("asyncCallbackInfo->ret %{public}d", asyncCallbackInfo->ret);
         asyncCallbackInfo->err = OPERATION_FAILED;
         result[0] = BusinessError::CreateError(env, OPERATION_FAILED, "GetLaunchWantForBundle falied");
         NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
@@ -3926,7 +3926,7 @@ void IsAbilityEnabledExec(napi_env env, void *data)
         return;
     }
     if (asyncCallbackInfo->err != NO_ERROR) {
-        APP_LOGE("asyncCallbackInfo->err is not NO_ERROR, but %{public}d", asyncCallbackInfo->err);
+        APP_LOGE("asyncCallbackInfo->err error, but %{public}d", asyncCallbackInfo->err);
         return;
     }
     auto bundleMgr = CommonFunc::GetBundleMgr();
@@ -3949,7 +3949,7 @@ void IsAbilityEnabledComplete(napi_env env, napi_status status, void *data)
     std::unique_ptr<AbilityEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value result[ARGS_SIZE_TWO] = {0};
     if (asyncCallbackInfo->err != NO_ERROR) {
-        APP_LOGE("asyncCallbackInfo->err is %{public}d", asyncCallbackInfo->err);
+        APP_LOGE("asyncCallbackInfo->err %{public}d", asyncCallbackInfo->err);
         result[0] = BusinessError::CreateError(env, asyncCallbackInfo->err, TYPE_MISMATCH);
         NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
     } else {
@@ -4008,7 +4008,7 @@ void IsApplicationEnabledExec(napi_env env, void *data)
         return;
     }
     if (asyncCallbackInfo->err != NO_ERROR) {
-        APP_LOGE("asyncCallbackInfo->err is not NO_ERROR, but %{public}d", asyncCallbackInfo->err);
+        APP_LOGE("asyncCallbackInfo->err error, but %{public}d", asyncCallbackInfo->err);
         return;
     }
     auto bundleMgr = CommonFunc::GetBundleMgr();
@@ -4031,7 +4031,7 @@ void IsApplicationEnabledComplete(napi_env env, napi_status status, void *data)
     std::unique_ptr<ApplicationEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value result[ARGS_SIZE_TWO] = {0};
     if (asyncCallbackInfo->err != NO_ERROR) {
-        APP_LOGE("asyncCallbackInfo->err is %{public}d", asyncCallbackInfo->err);
+        APP_LOGE("asyncCallbackInfo->err %{public}d", asyncCallbackInfo->err);
         result[0] = BusinessError::CreateError(env, asyncCallbackInfo->err, TYPE_MISMATCH);
         NAPI_CALL_RETURN_VOID(env, napi_get_undefined(env, &result[1]));
     } else {
@@ -4431,7 +4431,7 @@ static std::string InnerGetAbilityLabel(napi_env env, std::string &bundleName, s
     std::string label;
     ErrCode ret = iBundleMgr->GetAbilityLabel(bundleName, moduleName, abilityName, label);
     if (ret != ERR_OK) {
-        APP_LOGE("can not GetAbilityLabel, bundleName is %{public}s.", bundleName.c_str());
+        APP_LOGE("can not GetAbilityLabel, bundleName %{public}s.", bundleName.c_str());
         return Constants::EMPTY_STRING;
     }
     return label;
@@ -5358,7 +5358,7 @@ napi_value Recover(napi_env env, napi_callback_info info)
     ParseString(env, bundleName, argv[PARAM0]);
     InstallParam installParam;
     if (!ParseInstallParam(env, installParam, argv[PARAM1])) {
-        APP_LOGE("Recover installParam error, bundleName is %{public}s.", bundleName.c_str());
+        APP_LOGE("installParam error, bundleName %{public}s.", bundleName.c_str());
         asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
     }
 
@@ -5531,7 +5531,7 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
     ParseString(env, bundleName, argv[PARAM0]);
     InstallParam installParam;
     if (!ParseInstallParam(env, installParam, argv[PARAM1])) {
-        APP_LOGE("Uninstall installParam error, bundleName is %{public}s.", bundleName.c_str());
+        APP_LOGE("installParam error, bundleName %{public}s.", bundleName.c_str());
         asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
     }
 

@@ -399,7 +399,7 @@ AsyncZipCallbackInfo *CreateZipAsyncCallbackInfo(napi_env env)
     if (ret != napi_ok) {
         napi_get_last_error_info(env, &errorInfo);
         if (errorInfo == nullptr) {
-            APP_LOGE("%{public}s errorInfo is null", __func__);
+            APP_LOGE("%{public}s errorInfo null", __func__);
             return nullptr;
         }
         APP_LOGE("%{public}s get_global=%{public}d err:%{public}s", __func__, ret, errorInfo->error_message);
@@ -410,7 +410,7 @@ AsyncZipCallbackInfo *CreateZipAsyncCallbackInfo(napi_env env)
         .zlibCallbackInfo = nullptr,
     };
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("%{public}s asyncCallbackInfo is null", __func__);
+        APP_LOGE("%{public}s asyncCallbackInfo null", __func__);
         return nullptr;
     }
     APP_LOGD("%{public}s end.", __func__);
@@ -428,20 +428,20 @@ napi_value UnwrapStringParam(std::string &str, napi_env env, napi_value argv)
     }
 
     if (valueType != napi_valuetype::napi_string) {
-        APP_LOGI("%{public}s called, Parameter type does not match", __func__);
+        APP_LOGI("%{public}s Parameter type does not match", __func__);
         return nullptr;
     }
 
     size_t len;
     napi_status status = napi_get_value_string_utf8(env, argv, nullptr, 0, &len);
     if (status != napi_ok) {
-        APP_LOGI("%{public}s called, Get locale tag length failed", __func__);
+        APP_LOGI("%{public}s Get locale tag length failed", __func__);
         return nullptr;
     }
     std::vector<char> buf(len + 1);
     status = napi_get_value_string_utf8(env, argv, buf.data(), len + 1, &len);
     if (status != napi_ok) {
-        APP_LOGI("%{public}s called, Get locale tag failed", __func__);
+        APP_LOGI("%{public}s Get locale tag failed", __func__);
         return nullptr;
     }
     str = std::string(buf.data());
@@ -463,14 +463,14 @@ napi_value UnwrapStringArrayParam(std::vector<std::string> &stringArray, napi_en
 
     bool isArray = false;
     if (napi_is_array(env, argv, &isArray) != napi_ok || !isArray) {
-        APP_LOGI("%{public}s called, Parameter type does not match", __func__);
+        APP_LOGI("%{public}s Parameter type does not match", __func__);
         return nullptr;
     }
 
     uint32_t size = 0U;
     napi_status status = napi_get_array_length(env, argv, &size);
     if (status != napi_ok || size == 0U) {
-        APP_LOGI("%{public}s called, Get string array length failed", __func__);
+        APP_LOGI("%{public}s Get string array length failed", __func__);
         return nullptr;
     }
 
@@ -478,20 +478,20 @@ napi_value UnwrapStringArrayParam(std::vector<std::string> &stringArray, napi_en
     for (uint32_t i = 0; i < size; i++) {
         status = napi_get_element(env, argv, i, &result);
         if (status != napi_ok) {
-            APP_LOGI("%{public}s called, Get locale tag element failed", __func__);
+            APP_LOGI("%{public}s Get locale tag element failed", __func__);
             return nullptr;
         }
         size_t strLen = 0;
         status = napi_get_value_string_utf8(env, result, nullptr, 0, &strLen);
         if (status != napi_ok) {
-            APP_LOGI("%{public}s called, Get locale tag length failed", __func__);
+            APP_LOGI("%{public}s Get locale tag length failed", __func__);
             return nullptr;
         }
 
         std::vector<char> buf(strLen + 1);
         status = napi_get_value_string_utf8(env, result, buf.data(), strLen + 1, &strLen);
         if (status != napi_ok) {
-            APP_LOGI("%{public}s called, Get locale tag failed", __func__);
+            APP_LOGI("%{public}s Get locale tag failed", __func__);
             return nullptr;
         }
         stringArray.push_back(std::string(buf.data()));
@@ -562,25 +562,25 @@ napi_value UnwrapZipParam(CallZipUnzipParam &param, napi_env env, napi_value *ar
     APP_LOGD("%{public}s,called", __func__);
     size_t argcPromise = 3;
     if (argc < argcPromise) {
-        APP_LOGI("%{public}s called, param count is wrong", __func__);
+        APP_LOGI("%{public}s param count is wrong", __func__);
         return nullptr;
     }
 
     // unwrap the param[0]
     if (UnwrapStringParam(param.src, env, args[0]) == nullptr) {
-        APP_LOGI("%{public}s called, args[0] error", __func__);
+        APP_LOGI("%{public}s args[0] error", __func__);
         return nullptr;
     }
 
     // unwrap the param[1]
     if (UnwrapStringParam(param.dest, env, args[1]) == nullptr) {
-        APP_LOGI("%{public}s called, args[1] error", __func__);
+        APP_LOGI("%{public}s args[1] error", __func__);
         return nullptr;
     }
 
     // unwrap the param[2]
     if (!UnwrapOptionsParams(param.options, env, args[2])) {
-        APP_LOGI("%{public}s called, args[2] error", __func__);
+        APP_LOGI("%{public}s args[2] error", __func__);
         return nullptr;
     }
     // create reutrn
@@ -655,7 +655,7 @@ napi_value ZipFileWrap(napi_env env, napi_callback_info info, AsyncZipCallbackIn
         return nullptr;
     }
     if (thisArg == nullptr) {
-        APP_LOGE("%{public}s, This argument is nullptr.", __func__);
+        APP_LOGE("%{public}s, This argument nullptr.", __func__);
         return nullptr;
     }
     napi_valuetype valueTypeOfThis = napi_undefined;

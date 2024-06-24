@@ -223,7 +223,7 @@ bool CommonFunc::ParsePropertyArray(napi_env env, napi_value args, const std::st
     bool hasKey = false;
     napi_has_named_property(env, args, propertyName.c_str(), &hasKey);
     if (!hasKey) {
-        APP_LOGW("%{public}s is not existed", propertyName.c_str());
+        APP_LOGW("%{public}s not exist", propertyName.c_str());
         return true;
     }
     napi_value property = nullptr;
@@ -260,7 +260,7 @@ bool CommonFunc::ParseStringPropertyFromObject(napi_env env, napi_value args, co
         napi_has_named_property(env, args, propertyName.c_str(), &hasKey);
         if (!hasKey) {
             if (isNecessary) {
-                APP_LOGE("%{public}s is not existed", propertyName.c_str());
+                APP_LOGE("%{public}s not exist", propertyName.c_str());
                 return false;
             }
             return true;
@@ -296,7 +296,7 @@ bool CommonFunc::ParsePropertyFromObject(napi_env env, napi_value args, const Pr
     napi_has_named_property(env, args, propertyInfo.propertyName.c_str(), &hasKey);
     if (!hasKey) {
         if (propertyInfo.isNecessary) {
-            APP_LOGE("%{public}s is not existed", propertyInfo.propertyName.c_str());
+            APP_LOGE("%{public}s not exist", propertyInfo.propertyName.c_str());
             return false;
         }
         return true;

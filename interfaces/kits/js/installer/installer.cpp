@@ -184,14 +184,14 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
     if (argc == SECOND_PARAM) {
         napi_value arg = args.GetArgv(argc - SECOND_PARAM);
         if (arg == nullptr) {
-            APP_LOGE("the param is nullptr");
+            APP_LOGE("arg is nullptr");
             BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
             return nullptr;
         }
         napi_valuetype valuetype = napi_undefined;
         NAPI_CALL(env, napi_typeof(env, arg, &valuetype));
         if (valuetype != napi_function) {
-            APP_LOGE("the param type is invalid");
+            APP_LOGE("valuetype is invalid");
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, CALLBACK, FUNCTION_TYPE);
             return nullptr;
         }
@@ -581,7 +581,7 @@ static bool ParseBundleName(napi_env env, napi_value args, std::string &bundleNa
     napi_value property = nullptr;
     bool res = CommonFunc::ParsePropertyFromObject(env, args, propertyInfo, property);
     if (!res) {
-        APP_LOGE("parse bundleName failed, bundleName is %{public}s", bundleName.c_str());
+        APP_LOGE("parse bundleName failed, bundleName %{public}s", bundleName.c_str());
         return res;
     }
     if (property != nullptr) {
@@ -936,7 +936,7 @@ void InstallExecuter(napi_env env, void *data)
         APP_LOGD("InnerInstall resultMsg %{public}s", installResult.resultMsg.c_str());
         return;
     }
-    APP_LOGE("install failed due to %{public}d", res);
+    APP_LOGE("install failed %{public}d", res);
     std::unordered_map<int32_t, int32_t> proxyErrCodeMap;
     CreateProxyErrCode(proxyErrCodeMap);
     if (proxyErrCodeMap.find(res) != proxyErrCodeMap.end()) {
@@ -1354,7 +1354,7 @@ void AddExtResourceExec(napi_env env, void *data)
 {
     ExtResourceCallbackInfo *asyncCallbackInfo = reinterpret_cast<ExtResourceCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     asyncCallbackInfo->err = InnerAddExtResource(
@@ -1444,7 +1444,7 @@ void RemoveExtResourceExec(napi_env env, void *data)
 {
     ExtResourceCallbackInfo *asyncCallbackInfo = reinterpret_cast<ExtResourceCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     asyncCallbackInfo->err = InnerRemoveExtResource(
@@ -1620,7 +1620,7 @@ void CreateAppCloneComplete(napi_env env, napi_status status, void *data)
 {
     CreateAppCloneCallbackInfo *asyncCallbackInfo = reinterpret_cast<CreateAppCloneCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<CreateAppCloneCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -1642,7 +1642,7 @@ void CreateAppCloneComplete(napi_env env, napi_status status, void *data)
 void ParseAppCloneParam(napi_env env, napi_value args, int32_t &userId, int32_t &appIndex)
 {
     if (!ParseUserId(env, args, userId)) {
-        APP_LOGI("parse userId failed. assign a default value = %{public}d.", userId);
+        APP_LOGI("assign default value %{public}d.", userId);
     }
     if (ParseAppIndex(env, args, appIndex)) {
         if (appIndex == 0) {
@@ -1735,7 +1735,7 @@ void DestroyAppCloneComplete(napi_env env, napi_status status, void *data)
 {
     CreateAppCloneCallbackInfo *asyncCallbackInfo = reinterpret_cast<CreateAppCloneCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<CreateAppCloneCallbackInfo> callbackPtr {asyncCallbackInfo};

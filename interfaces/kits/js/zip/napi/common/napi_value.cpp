@@ -252,7 +252,7 @@ bool NapiValue::AddProp(vector<napi_property_descriptor> &&propVec) const
 
     napi_status status = napi_define_properties(env_, val_, propVec.size(), propVec.data());
     if (status != napi_ok) {
-        APP_LOGE("INNER BUG. Cannot define properties because of %{public}d", status);
+        APP_LOGE("INNER BUG. Cannot define properties because %{public}d", status);
         return false;
     }
 
@@ -268,7 +268,7 @@ bool NapiValue::AddProp(const string &propName, napi_value val) const
 
     napi_status status = napi_set_named_property(env_, val_, propName.c_str(), val);
     if (status != napi_ok) {
-        APP_LOGE("INNER BUG. Cannot set named property because of %{public}d", status);
+        APP_LOGE("INNER BUG. Cannot set named property because %{public}d", status);
         return false;
     }
 

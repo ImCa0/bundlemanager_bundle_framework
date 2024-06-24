@@ -71,7 +71,7 @@ static void CallbackComplete(napi_env env, napi_status status, void *data)
     napi_get_global(env, &global);
     napi_status stat = napi_call_function(env, global, callback, argv.size(), argv.data(), &tmp);
     if (stat != napi_ok) {
-        APP_LOGE("Failed to call function for %{public}d", stat);
+        APP_LOGE("Failed to call for %{public}d", stat);
     }
 
     napi_close_handle_scope(env, scope);

@@ -707,7 +707,7 @@ static bool InnerJSGetAllLauncherAbilityInfos(uint32_t userId,
 
     auto result = launcher->GetAllLauncherAbilityInfos(userId, launcherAbilityInfos);
     if (!result) {
-        APP_LOGE("GetAllLauncherAbilityInfos call error, userId is %{public}d", userId);
+        APP_LOGE("get all launch ability error, userId %{public}d", userId);
         return false;
     }
     return true;
@@ -737,7 +737,7 @@ void JsGetAllLauncherAbilityInfoComplete(napi_env env, napi_status status, void 
     JsGetAllLauncherAbilityCallbackInfo *asyncCallbackInfo =
         reinterpret_cast<JsGetAllLauncherAbilityCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<JsGetAllLauncherAbilityCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -805,7 +805,7 @@ static bool InnerJSGetLauncherAbilityInfos(napi_env env, std::string& bundleName
 
     auto result = launcher->GetAbilityList(bundleName, userId, launcherAbilityInfos);
     if (!result) {
-        APP_LOGE("GetAbilityList call error, bundleName is %{public}s, userId is %{public}d",
+        APP_LOGE("GetAbilityList call error, bundleName %{public}s, userId %{public}d",
             bundleName.c_str(), userId);
         return false;
     }

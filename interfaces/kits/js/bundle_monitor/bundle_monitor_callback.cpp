@@ -178,7 +178,7 @@ void BundleMonitorCallback::OnReceiveEvent(const EventFwk::CommonEventData &even
     } else if (action == EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_REMOVED) {
         BundleMonitorEmit(REMOVE, bundleName, userId, appIndex);
     } else {
-        APP_LOGI("OnReceiveEvent action = %{public}s not support", action.c_str());
+        APP_LOGI("%{public}s not support", action.c_str());
     }
 }
 }
