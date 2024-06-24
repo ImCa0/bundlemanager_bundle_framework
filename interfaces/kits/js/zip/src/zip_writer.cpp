@@ -44,13 +44,13 @@ bool AddFileContentToZip(zipFile zip_file, FilePath &file_path)
         return false;
     }
     if (!FilePath::PathIsValid(file_path)) {
-        APP_LOGI("!!! %{public}s called PathIsValid returns false !!!", __func__);
+        APP_LOGI("!!! %{public}s PathIsValid returns false !!!", __func__);
         return false;
     }
 
     FILE *fp = fopen(file_path.Value().c_str(), "rb");
     if (fp == nullptr) {
-        APP_LOGI("%{public}s called, filePath to realPath failed! filePath:%{private}s,errno:%{public}s",
+        APP_LOGI("%{public}s filePath to realPath failed! filePath:%{private}s,errno:%{public}s",
             __func__,
             file_path.Value().c_str(), strerror(errno));
         return false;
@@ -61,7 +61,7 @@ bool AddFileContentToZip(zipFile zip_file, FilePath &file_path)
         num_bytes = fread(buf, 1, kZipBufSize, fp);
         if (num_bytes > 0) {
             if (zipWriteInFileInZip(zip_file, buf, num_bytes) != ZIP_OK) {
-                APP_LOGI("%{public}s called, Could not write data to zip for path:%{private}s ",
+                APP_LOGI("%{public}s Could not write data to zip for path:%{private}s ",
                     __func__, file_path.Value().c_str());
                 fclose(fp);
                 fp = nullptr;
@@ -131,7 +131,7 @@ zipFile ZipWriter::InitZipFileWithFd(PlatformFile zipFilefd)
 
     zipFile zip_file = OpenFdForZipping(zipFilefd, APPEND_STATUS_CREATE);
     if (!zip_file) {
-        APP_LOGI("%{public}s called, Couldn't create ZIP file for FD", __func__);
+        APP_LOGI("%{public}s Couldn't create ZIP file for FD", __func__);
         return nullptr;
     }
     return zip_file;
@@ -143,13 +143,13 @@ zipFile ZipWriter::InitZipFileWithFile(const FilePath &zip_file_path)
     FilePath zipFilePath = zip_file_path;
     APP_LOGD("%{public}s called", __func__);
     if (zipFilePath.Value().empty()) {
-        APP_LOGI("%{public}s called, Path is empty", __func__);
+        APP_LOGI("%{public}s Path is empty", __func__);
         return nullptr;
     }
 
     zipFile zip_file = OpenForZipping(zipFilePath.Value(), APPEND_STATUS_CREATE);
     if (!zip_file) {
-        APP_LOGI("%{public}s called, Couldn't create ZIP file at path", __func__);
+        APP_LOGI("%{public}s Couldn't create ZIP file at path", __func__);
         return nullptr;
     }
     return zip_file;
@@ -202,14 +202,14 @@ bool ZipWriter::FlushEntriesIfNeeded(bool force, const OPTIONS &options)
             bool isDir = FilePath::IsDir(absolutePath);
             if (isValid && !isDir) {
                 if (!AddFileEntryToZip(zipFile_, relativePath, absolutePath, options)) {
-                    APP_LOGI("%{public}s called, Failed to write file", __func__);
+                    APP_LOGI("%{public}s Failed to write file", __func__);
                     return false;
                 }
             } else {
                 // Missing file or directory case.
                 struct tm *last_modified = GetCurrentSystemTime();
                 if (!AddDirectoryEntryToZip(zipFile_, relativePath, last_modified, options)) {
-                    APP_LOGI("%{public}s called, Failed to write directory", __func__);
+                    APP_LOGI("%{public}s Failed to write directory", __func__);
                     return false;
                 }
             }
