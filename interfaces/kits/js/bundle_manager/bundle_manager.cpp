@@ -194,7 +194,7 @@ void GetBundleArchiveInfoComplete(napi_env env, napi_status status, void *data)
 {
     GetBundleArchiveInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetBundleArchiveInfoCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<GetBundleArchiveInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -369,7 +369,7 @@ void GetBundleNameByUidComplete(napi_env env, napi_status status, void *data)
 {
     GetBundleNameByUidCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetBundleNameByUidCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<GetBundleNameByUidCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -419,7 +419,7 @@ void GetAppCloneIdentityComplete(napi_env env, napi_status status, void *data)
 {
     GetAppCloneIdentityCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetAppCloneIdentityCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<GetAppCloneIdentityCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -449,7 +449,7 @@ void GetApplicationInfoComplete(napi_env env, napi_status status, void *data)
     ApplicationInfoCallbackInfo *asyncCallbackInfo =
         reinterpret_cast<ApplicationInfoCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<ApplicationInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -470,7 +470,7 @@ void GetApplicationInfosComplete(napi_env env, napi_status status, void *data)
     ApplicationInfosCallbackInfo *asyncCallbackInfo =
         reinterpret_cast<ApplicationInfosCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<ApplicationInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -490,7 +490,7 @@ void GetApplicationInfoExec(napi_env env, void *data)
 {
     ApplicationInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<ApplicationInfoCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     asyncCallbackInfo->err = InnerGetApplicationInfo(asyncCallbackInfo->bundleName,
@@ -501,7 +501,7 @@ void GetApplicationInfosExec(napi_env env, void *data)
 {
     ApplicationInfosCallbackInfo *asyncCallbackInfo = reinterpret_cast<ApplicationInfosCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     asyncCallbackInfo->err = InnerGetApplicationInfos(asyncCallbackInfo->flags,
@@ -800,7 +800,7 @@ static std::shared_ptr<Media::PixelMap> LoadImageFile(const uint8_t *data, size_
     Media::SourceOptions opts;
     std::unique_ptr<Media::ImageSource> imageSource = Media::ImageSource::CreateImageSource(data, len, opts, errorCode);
     if (errorCode != 0) {
-        APP_LOGE("failed to create image source err is %{public}d", errorCode);
+        APP_LOGE("failed to create image source err %{public}d", errorCode);
         return nullptr;
     }
 
@@ -830,7 +830,7 @@ static ErrCode InnerGetAbilityIcon(const std::string &bundleName, const std::str
     size_t len = 0;
     ErrCode ret = bundleMgr->GetMediaData(bundleName, moduleName, abilityName, mediaDataPtr, len);
     if (ret != ERR_OK) {
-        APP_LOGE("get media data failed, bundleName is %{public}s", bundleName.c_str());
+        APP_LOGE("get media data failed, bundleName %{public}s", bundleName.c_str());
         return CommonFunc::ConvertErrCode(ret);
     }
     if (mediaDataPtr == nullptr || len == 0) {
@@ -932,7 +932,7 @@ void QueryAbilityInfosComplete(napi_env env, napi_status status, void *data)
     APP_LOGI("begin");
     AbilityCallbackInfo *asyncCallbackInfo = reinterpret_cast<AbilityCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<AbilityCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -944,7 +944,7 @@ void QueryAbilityInfosComplete(napi_env env, napi_status status, void *data)
             auto item = cache.find(Query(asyncCallbackInfo->want.ToString(),
                 QUERY_ABILITY_INFOS, asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
             if (item == cache.end()) {
-                APP_LOGE("cannot find result in cache in %{public}s", __func__);
+                APP_LOGE("cannot find result in cache %{public}s", __func__);
                 return;
             }
             NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, item->second, &result[1]));
@@ -959,7 +959,7 @@ void QueryAbilityInfosComplete(napi_env env, napi_status status, void *data)
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             QUERY_ABILITY_INFOS, BUNDLE_PERMISSIONS);
     }
-    APP_LOGI("QueryAbilityInfosComplete before return");
+    APP_LOGI("before return");
     CommonFunc::NapiReturnDeferred<AbilityCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
@@ -1052,7 +1052,7 @@ void BatchQueryAbilityInfosComplete(napi_env env, napi_status status, void *data
 {
     BatchAbilityCallbackInfo *asyncCallbackInfo = reinterpret_cast<BatchAbilityCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<BatchAbilityCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -1070,7 +1070,7 @@ void BatchQueryAbilityInfosComplete(napi_env env, napi_status status, void *data
             auto item = cache.find(Query(bundleNames,
                 BATCH_QUERY_ABILITY_INFOS, asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
             if (item == cache.end()) {
-                APP_LOGE("cannot find result in cache in %{public}s", __func__);
+                APP_LOGE("cannot find result in cache %{public}s", __func__);
                 return;
             }
             NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, item->second, &result[1]));
@@ -1308,7 +1308,7 @@ void QueryExtensionInfosComplete(napi_env env, napi_status status, void *data)
 {
     ExtensionCallbackInfo *asyncCallbackInfo = reinterpret_cast<ExtensionCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<ExtensionCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -1463,7 +1463,7 @@ void GetAbilityLabelComplete(napi_env env, napi_status status, void *data)
 {
     AbilityLabelCallbackInfo *asyncCallbackInfo = reinterpret_cast<AbilityLabelCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<AbilityLabelCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -1473,7 +1473,7 @@ void GetAbilityLabelComplete(napi_env env, napi_status status, void *data)
         NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, asyncCallbackInfo->abilityLabel.c_str(),
             NAPI_AUTO_LENGTH, &result[1]));
     } else {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, "GetAbilityLabel", Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
@@ -1549,7 +1549,7 @@ void GetAbilityIconComplete(napi_env env, napi_status status, void *data)
 {
     AbilityIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<AbilityIconCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<AbilityIconCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -1558,7 +1558,7 @@ void GetAbilityIconComplete(napi_env env, napi_status status, void *data)
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
         result[1] = Media::PixelMapNapi::CreatePixelMap(env, asyncCallbackInfo->pixelMap);
     } else {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, "GetAbilityIcon", Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
     }
@@ -1635,7 +1635,7 @@ void SetApplicationEnabledComplete(napi_env env, napi_status status, void *data)
 {
     ApplicationEnableCallbackInfo *asyncCallbackInfo = reinterpret_cast<ApplicationEnableCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<ApplicationEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -1643,7 +1643,7 @@ void SetApplicationEnabledComplete(napi_env env, napi_status status, void *data)
     if (asyncCallbackInfo->err == NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
     } else {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, "SetApplicationEnabled", Constants::PERMISSION_CHANGE_ABILITY_ENABLED_STATE);
     }
@@ -1774,7 +1774,7 @@ void SetAbilityEnabledComplete(napi_env env, napi_status status, void *data)
 {
     AbilityEnableCallbackInfo *asyncCallbackInfo = reinterpret_cast<AbilityEnableCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<AbilityEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -1782,7 +1782,7 @@ void SetAbilityEnabledComplete(napi_env env, napi_status status, void *data)
     if (asyncCallbackInfo->err == NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
     } else {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, "SetAbilityEnabled", Constants::PERMISSION_CHANGE_ABILITY_ENABLED_STATE);
     }
@@ -1885,7 +1885,7 @@ void IsApplicationEnabledComplete(napi_env env, napi_status status, void *data)
 {
     ApplicationEnableCallbackInfo *asyncCallbackInfo = reinterpret_cast<ApplicationEnableCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<ApplicationEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -1894,7 +1894,7 @@ void IsApplicationEnabledComplete(napi_env env, napi_status status, void *data)
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
         NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, asyncCallbackInfo->isEnable, &result[ARGS_POS_ONE]));
     } else {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err, "", "");
     }
     CommonFunc::NapiReturnDeferred<ApplicationEnableCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
@@ -1970,7 +1970,7 @@ void IsAbilityEnabledComplete(napi_env env, napi_status status, void *data)
 {
     AbilityEnableCallbackInfo *asyncCallbackInfo = reinterpret_cast<AbilityEnableCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<AbilityEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -1979,7 +1979,7 @@ void IsAbilityEnabledComplete(napi_env env, napi_status status, void *data)
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
         NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, asyncCallbackInfo->isEnable, &result[ARGS_POS_ONE]));
     } else {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err, "", "");
     }
     CommonFunc::NapiReturnDeferred<AbilityEnableCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
@@ -2059,7 +2059,7 @@ static ErrCode InnerCleanBundleCacheCallback(
     int32_t userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     ErrCode result = iBundleMgr->CleanBundleCacheFiles(bundleName, cleanCacheCallback, userId);
     if (result != ERR_OK) {
-        APP_LOGE("CleanBundleDataFiles call error, bundleName is %{public}s, userId is %{public}d",
+        APP_LOGE("call error, bundleName %{public}s, userId %{public}d",
             bundleName.c_str(), userId);
     }
     return CommonFunc::ConvertErrCode(result);
@@ -2255,7 +2255,7 @@ void GetExtResourceExec(napi_env env, void *data)
 {
     DynamicIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<DynamicIconCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     asyncCallbackInfo->err = InnerGetExtResource(
@@ -2353,7 +2353,7 @@ void EnableDynamicIconExec(napi_env env, void *data)
 {
     DynamicIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<DynamicIconCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     asyncCallbackInfo->err = InnerEnableDynamicIcon(
@@ -2442,7 +2442,7 @@ void DisableDynamicIconExec(napi_env env, void *data)
 {
     DynamicIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<DynamicIconCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     asyncCallbackInfo->err = InnerDisableDynamicIcon(asyncCallbackInfo->bundleName);
@@ -2518,7 +2518,7 @@ void GetDynamicIconExec(napi_env env, void *data)
 {
     DynamicIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<DynamicIconCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     asyncCallbackInfo->err = InnerGetDynamicIcon(
@@ -2666,7 +2666,7 @@ static ErrCode InnerGetLaunchWantForBundleExec(
 
     ErrCode result = iBundleMgr->GetLaunchWantForBundle(bundleName, want, userId);
     if (result != ERR_OK) {
-        APP_LOGE("GetLaunchWantForBundle call error, bundleName is %{public}s, userId is %{public}d",
+        APP_LOGE("call error, bundleName %{public}s, userId %{public}d",
             bundleName.c_str(), userId);
     }
 
@@ -2689,7 +2689,7 @@ void GetLaunchWantForBundleComplete(napi_env env, napi_status status, void *data
 {
     LaunchWantCallbackInfo *asyncCallbackInfo = reinterpret_cast<LaunchWantCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
 
@@ -2905,7 +2905,7 @@ void GetProfileComplete(napi_env env, napi_status status, void *data)
 {
     GetProfileCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetProfileCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
 
@@ -3340,7 +3340,7 @@ void GetPermissionDefComplete(napi_env env, napi_status status, void *data)
 {
     AsyncPermissionDefineCallbackInfo *asyncCallbackInfo = reinterpret_cast<AsyncPermissionDefineCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<AsyncPermissionDefineCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3563,7 +3563,7 @@ napi_value GetBundleInfoSync(napi_env env, napi_callback_info info)
     BundleInfo bundleInfo;
     ErrCode ret = CommonFunc::ConvertErrCode(iBundleMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId));
     if (ret != NO_ERROR) {
-        APP_LOGE("GetBundleInfoV9 failed, bundleName is %{public}s, flags is %{public}d, userId is %{public}d",
+        APP_LOGE("failed, bundleName %{public}s, flags %{public}d, userId %{public}d",
             bundleName.c_str(), flags, userId);
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, GET_BUNDLE_INFO_SYNC, BUNDLE_PERMISSIONS);
@@ -3710,7 +3710,7 @@ void GetBundleInfosComplete(napi_env env, napi_status status, void *data)
     BundleInfosCallbackInfo *asyncCallbackInfo =
         reinterpret_cast<BundleInfosCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<BundleInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3732,7 +3732,7 @@ void GetBundleInfoComplete(napi_env env, napi_status status, void *data)
     BundleInfoCallbackInfo *asyncCallbackInfo =
         reinterpret_cast<BundleInfoCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<BundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3746,7 +3746,7 @@ void GetBundleInfoComplete(napi_env env, napi_status status, void *data)
                 asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
             APP_LOGI("query cache %{public}s", __func__);
             if (item == cache.end()) {
-                APP_LOGE("cannot find result in cache in %{public}s", __func__);
+                APP_LOGE("cannot find result in cache %{public}s", __func__);
                 return;
             }
             APP_LOGI("cache exsit %{public}s", __func__);
@@ -3772,7 +3772,7 @@ void GetBundleInfoExec(napi_env env, void *data)
 {
     BundleInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<BundleInfoCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     if (asyncCallbackInfo->err == NO_ERROR) {
@@ -3795,7 +3795,7 @@ void GetBundleInfoForSelfExec(napi_env env, void *data)
 {
     BundleInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<BundleInfoCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     if (asyncCallbackInfo->err != NO_ERROR) {
@@ -3886,7 +3886,7 @@ void GetBundleInfosExec(napi_env env, void *data)
 {
     BundleInfosCallbackInfo *asyncCallbackInfo = reinterpret_cast<BundleInfosCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     asyncCallbackInfo->err = InnerGetBundleInfos(asyncCallbackInfo->flags,
@@ -4004,7 +4004,7 @@ void GetAllSharedBundleInfoExec(napi_env env, void *data)
 {
     SharedBundleCallbackInfo *asyncCallbackInfo = reinterpret_cast<SharedBundleCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     asyncCallbackInfo->err = InnerGetAllSharedBundleInfo(asyncCallbackInfo->sharedBundles);
@@ -4015,7 +4015,7 @@ void GetAllSharedBundleInfoComplete(napi_env env, napi_status status, void *data
     SharedBundleCallbackInfo *asyncCallbackInfo =
         reinterpret_cast<SharedBundleCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<SharedBundleCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -4088,7 +4088,7 @@ void GetSharedBundleInfoExec(napi_env env, void *data)
 {
     SharedBundleCallbackInfo *asyncCallbackInfo = reinterpret_cast<SharedBundleCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     asyncCallbackInfo->err = InnerGetSharedBundleInfo(asyncCallbackInfo->bundleName, asyncCallbackInfo->moduleName,
@@ -4100,7 +4100,7 @@ void GetSharedBundleInfoComplete(napi_env env, napi_status status, void *data)
     SharedBundleCallbackInfo *asyncCallbackInfo =
         reinterpret_cast<SharedBundleCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<SharedBundleCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -4377,7 +4377,7 @@ void GetAppProvisionInfoExec(napi_env env, void *data)
 {
     AppProvisionInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<AppProvisionInfoCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     if (asyncCallbackInfo->err == NO_ERROR) {
@@ -4391,7 +4391,7 @@ void GetAppProvisionInfoComplete(napi_env env, napi_status status, void *data)
     AppProvisionInfoCallbackInfo *asyncCallbackInfo =
         reinterpret_cast<AppProvisionInfoCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<AppProvisionInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -4491,7 +4491,7 @@ napi_value GetSpecifiedDistributionType(napi_env env, napi_callback_info info)
     ErrCode ret = CommonFunc::ConvertErrCode(
         iBundleMgr->GetSpecifiedDistributionType(bundleName, specifiedDistributionType));
     if (ret != SUCCESS) {
-        APP_LOGE("GetSpecifiedDistributionType failed, bundleName is %{public}s", bundleName.c_str());
+        APP_LOGE("failed, bundleName %{public}s", bundleName.c_str());
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, RESOURCE_NAME_OF_GET_SPECIFIED_DISTRIBUTION_TYPE,
             Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
@@ -4589,7 +4589,7 @@ napi_value GetBundleInfoForSelfSync(napi_env env, napi_callback_info info)
     BundleInfo bundleInfo;
     ErrCode ret = CommonFunc::ConvertErrCode(iBundleMgr->GetBundleInfoForSelf(flags, bundleInfo));
     if (ret != NO_ERROR) {
-        APP_LOGE("GetBundleInfoForSelfSync failed, bundleName is %{public}s", bundleName.c_str());
+        APP_LOGE("failed, bundleName %{public}s", bundleName.c_str());
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, GET_BUNDLE_INFO_FOR_SELF_SYNC, BUNDLE_PERMISSIONS);
         napi_throw(env, businessError);
@@ -4617,7 +4617,7 @@ bool ParamsProcessGetJsonProfile(napi_env env, napi_callback_info info,
         return false;
     }
     if (g_supportedProfileList.find(profileType) == g_supportedProfileList.end()) {
-        APP_LOGE("JS request profile error, type is %{public}d, profile not exist", profileType);
+        APP_LOGE("JS request profile error, type %{public}d, profile not exist", profileType);
         BusinessError::ThrowParameterTypeError(env, ERROR_PROFILE_NOT_EXIST, PROFILE_TYPE, TYPE_NUMBER);
         return false;
     }
@@ -4674,7 +4674,7 @@ napi_value GetJsonProfile(napi_env env, napi_callback_info info)
     ErrCode ret = CommonFunc::ConvertErrCode(
         iBundleMgr->GetJsonProfile(static_cast<ProfileType>(profileType), bundleName, moduleName, profile, userId));
     if (ret != SUCCESS) {
-        APP_LOGE("GetJsonProfile call error, bundleName is %{public}s", bundleName.c_str());
+        APP_LOGE("call error, bundleName %{public}s", bundleName.c_str());
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, GET_JSON_PROFILE, BUNDLE_PERMISSIONS);
         napi_throw(env, businessError);
@@ -4795,7 +4795,7 @@ napi_value SetAdditionalInfo(napi_env env, napi_callback_info info)
     }
     ErrCode ret = CommonFunc::ConvertErrCode(iBundleMgr->SetAdditionalInfo(bundleName, additionalInfo));
     if (ret != NO_ERROR) {
-        APP_LOGE("Call failed, bundleName is %{public}s", bundleName.c_str());
+        APP_LOGE("Call failed, bundleName %{public}s", bundleName.c_str());
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, RESOURCE_NAME_OF_SET_ADDITIONAL_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
         napi_throw(env, businessError);
@@ -4992,7 +4992,7 @@ napi_value GetAllBundleInfoByDeveloperId(napi_env env, napi_callback_info info)
     ErrCode ret = CommonFunc::ConvertErrCode(
         iBundleMgr->GetAllBundleInfoByDeveloperId(developerId, bundleInfos, userId));
     if (ret != NO_ERROR) {
-        APP_LOGE("Call failed, developerId is %{public}s", developerId.c_str());
+        APP_LOGE("Call failed, developerId %{public}s", developerId.c_str());
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, GET_ALL_BUNDLE_INFO_BY_DEVELOPER_ID, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
         napi_throw(env, businessError);
@@ -5041,7 +5041,7 @@ napi_value GetDeveloperIds(napi_env env, napi_callback_info info)
             return nullptr;
         }
         if (appDistributionTypeMap.find(appDistributionTypeEnum) == appDistributionTypeMap.end()) {
-            APP_LOGE("request error, type %{public}d is invalid", appDistributionTypeEnum);
+            APP_LOGE("request error, type %{public}d invalid", appDistributionTypeEnum);
             BusinessError::ThrowEnumError(env, APP_DISTRIBUTION_TYPE, APP_DISTRIBUTION_TYPE_ENUM);
             return nullptr;
         }
@@ -5148,7 +5148,7 @@ void GetAppCloneBundleInfoComplete(napi_env env, napi_status status, void *data)
 {
     CloneAppBundleInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<CloneAppBundleInfoCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<CloneAppBundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -5282,7 +5282,7 @@ void GetAllAppCloneBundleInfoComplete(napi_env env, napi_status status, void *da
 {
     CloneAppBundleInfosCallbackInfo *asyncCallbackInfo = reinterpret_cast<CloneAppBundleInfosCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<CloneAppBundleInfosCallbackInfo> callbackPtr {asyncCallbackInfo};

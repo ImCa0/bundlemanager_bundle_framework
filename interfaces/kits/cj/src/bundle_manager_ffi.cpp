@@ -84,7 +84,7 @@ extern "C" {
         std::vector<std::string> abcPaths = CharPtrToVector(cAbcPaths.head, cAbcPaths.size);
         auto code = BundleManagerImpl::VerifyAbc(abcPaths, deleteOriginalFiles);
         if (code != 0) {
-            LOGE("FfiOHOSVerifyAbc failed, code is %{public}d", code);
+            LOGE("failed, code %{public}d", code);
             return code;
         }
         LOGI("BundleManager::FfiOHOSVerifyAbc success");
@@ -98,7 +98,7 @@ extern "C" {
         auto [status, extensionAbilityInfo] = BundleManagerImpl::GetProfileByExtensionAbility(
             std::string(moduleName), std::string(extensionAbilityName), metadataName);
         if (status != 0) {
-            LOGE("FfiGetProfileByExtensionAbility failed, code is %{public}d", status);
+            LOGE("failed, code %{public}d", status);
             return {status, {}};
         }
         res.code = SUCCESS_CODE;
@@ -114,7 +114,7 @@ extern "C" {
         auto [status, extensionAbilityInfo] = BundleManagerImpl::GetProfileByAbility(
             std::string(moduleName), std::string(extensionAbilityName), metadataName);
         if (status != 0) {
-            LOGE("FfiGetProfileByAbility failed, code is %{public}d", status);
+            LOGE("failed, code %{public}d", status);
             return {status, {}};
         }
         res.code = SUCCESS_CODE;

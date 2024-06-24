@@ -44,7 +44,7 @@ int32_t BundleManagerImpl::VerifyAbc(std::vector<std::string> abcPaths, bool fla
 {
     auto verifyManager = AppExecFwk::CommonFunc::GetVerifyManager();
     if (verifyManager == nullptr) {
-        LOGE("VerifyAbc failed due to iBundleMgr is null");
+        LOGE("iBundleMgr is null");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
  
@@ -61,7 +61,7 @@ int32_t checkExtensionAbilityInfoExist(const std::string& abilityName,
 {
     if (abilityInfo.name == abilityName) {
         if (!abilityInfo.enabled) {
-            LOGE("checkExtensionAbilityInfoExist failed by ability disabled");
+            LOGE("ability disabled");
             return ERROR_ABILITY_IS_DISABLED;
         }
         targetAbilityInfo = abilityInfo;
@@ -109,12 +109,12 @@ std::tuple<int32_t, std::vector<std::string>> BundleManagerImpl::GetProfileByExt
     std::string moduleName, std::string extensionAbilityName, char* metadataName)
 {
     if (moduleName.empty()) {
-        LOGE("GetProfileByExtensionAbility failed due to empty moduleName");
+        LOGE("param failed due to empty moduleName");
         return {ERROR_MODULE_NOT_EXIST, {}};
     }
 
     if (extensionAbilityName.empty()) {
-        LOGE("GetProfileByExtensionAbility failed due to empty extensionAbilityName");
+        LOGE("param failed due to empty extensionAbilityName");
         return {ERROR_ABILITY_NOT_EXIST, {}};
     }
     auto naBundleMgr = AppExecFwk::CommonFunc::GetBundleMgr();
@@ -153,7 +153,7 @@ int32_t checkAbilityInfoExist(const std::string& abilityName, const AppExecFwk::
 {
     if (abilityInfo.name == abilityName) {
         if (!abilityInfo.enabled) {
-            LOGE("checkAbilityInfoExist failed by ability disabled");
+            LOGE("ability disabled");
             return ERROR_ABILITY_IS_DISABLED;
         }
         targetAbilityInfo = abilityInfo;
@@ -201,11 +201,11 @@ std::tuple<int32_t, std::vector<std::string>> BundleManagerImpl::GetProfileByAbi
 {
     LOGI("GetProfileByAbility called");
     if (moduleName.empty()) {
-        LOGE("GetProfileByAbility failed due to empty moduleName");
+        LOGE("param failed due to empty moduleName");
         return {ERROR_MODULE_NOT_EXIST, {}};
     }
     if (abilityName.empty()) {
-        LOGE("GetProfileByAbility failed due to empty abilityName");
+        LOGE("param failed due to empty abilityName");
         return {ERROR_ABILITY_NOT_EXIST, {}};
     }
     auto iBundleMgr = AppExecFwk::CommonFunc::GetBundleMgr();
