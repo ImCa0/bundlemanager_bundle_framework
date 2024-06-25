@@ -910,9 +910,15 @@ public:
         return baseApplicationInfo_->multiAppMode.multiAppModeType;
     }
 
+    void SetInstallSource(const std::string &installSource)
+    {
+        baseApplicationInfo_->installSource = installSource;
+    }
+
+    void UpdateExtensionSandboxInfo(const std::vector<std::string> &typeList);
     std::vector<std::string> GetAllExtensionDirsInSpecifiedModule(const std::string &moduleName) const;
     std::vector<std::string> GetAllExtensionDirs() const;
-    void UpdateExtensionDataGroupInfo(const std::string &key, const std::vector<std::string>& dataGroupIds);
+    void UpdateExtensionDataGroupInfo(const std::string &key, const std::vector<std::string> &dataGroupIds);
     void SetAppDistributionType(const std::string &appDistributionType);
     std::string GetAppDistributionType() const;
     void SetAppProvisionType(const std::string &appProvisionType);
@@ -1009,6 +1015,8 @@ public:
         BundleInfo &bundleInfo) const;
     ErrCode VerifyAndAckCloneAppIndex(int32_t userId, int32_t &appIndex);
     void SetkeyId(const int32_t userId, const std::string &keyId);
+    void AdaptMainLauncherResourceInfo(ApplicationInfo &applicationInfo) const;
+
 private:
     bool IsExistLauncherAbility() const;
     void GetBundleWithAbilities(

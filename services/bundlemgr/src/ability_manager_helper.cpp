@@ -30,18 +30,18 @@
 namespace OHOS {
 namespace AppExecFwk {
 bool AbilityManagerHelper::UninstallApplicationProcesses(
-    const std::string &bundleName, const int uid, bool isUpgradeApp)
+    const std::string &bundleName, const int uid, bool isUpgradeApp, int32_t appIndex)
 {
 #ifdef ABILITY_RUNTIME_ENABLE
     APP_LOGI("kill name %{public}s isUpgradeApp %{public}d",bundleName.c_str(), isUpgradeApp);
     int ret = 0;
     if (isUpgradeApp) {
-        ret = SystemAbilityHelper::UpgradeApp(bundleName, uid);
+        ret = SystemAbilityHelper::UpgradeApp(bundleName, uid, appIndex);
     } else {
-        ret = SystemAbilityHelper::UninstallApp(bundleName, uid);
+        ret = SystemAbilityHelper::UninstallApp(bundleName, uid, appIndex);
     }
     if (ret != 0) {
-        APP_LOGE("kill failed %{public}d", uid);
+        APP_LOGE("kill application process failed uid: %{public}d, appIndex: %{public}d", uid, appIndex);
         return false;
     }
     return true;
@@ -54,7 +54,7 @@ bool AbilityManagerHelper::UninstallApplicationProcesses(
 int AbilityManagerHelper::IsRunning(const std::string bundleName, const int bundleUid)
 {
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-    APP_LOGI("check name %{public}s", bundleName.c_str());
+    APP_LOGI("check %{public}s is running", bundleName.c_str());
     sptr<IAppMgr> appMgrProxy = iface_cast<IAppMgr>(SystemAbilityHelper::GetSystemAbility(APP_MGR_SERVICE_ID));
     if (appMgrProxy == nullptr) {
         APP_LOGE("fail to find the app mgr service to check app is running");
