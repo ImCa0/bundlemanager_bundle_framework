@@ -106,6 +106,7 @@ ohos_shared_library("appexecfwk_base") {
     "ability_base:want",
     "c_utils:utils",
     "hilog:libhilog",
+    "init:libbegetutil",
     "ipc:ipc_single",
   ]
 
