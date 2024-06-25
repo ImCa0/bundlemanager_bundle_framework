@@ -5778,9 +5778,12 @@ bool BundleDataMgr::ImplicitQueryInfoByPriority(const Want &want, int32_t flags,
 bool BundleDataMgr::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t userId, bool withDefault,
     std::vector<AbilityInfo> &abilityInfos, std::vector<ExtensionAbilityInfo> &extensionInfos, bool &findDefaultApp)
 {
+<<<<<<< HEAD
     APP_LOGI("action:%{public}s uri:%{private}s type:%{public}s",
         want.GetAction().c_str(), want.GetUriString().c_str(), want.GetType().c_str());
     APP_LOGI("flags:%{public}d userId:%{public}d withDefault(bool):%{public}d", flags, userId, withDefault);
+=======
+>>>>>>> f763818fc23d0da96e1deee65442a22ada7e530c
     APP_LOGI("want %{public}s, flags %{public}d, userId %{public}d, withDefault(bool) %{public}d",
         want.ToString().c_str(), flags, userId, withDefault);
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
