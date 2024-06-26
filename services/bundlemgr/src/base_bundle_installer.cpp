@@ -20,6 +20,8 @@
 #include "nlohmann/json.hpp"
 #include <sstream>
 #include <unistd.h>
+#include <openssl/md5.h>
+#include <fstream>
 
 #include "account_helper.h"
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
@@ -104,6 +106,7 @@ const char* IS_ROOT_MODE_PARAM = "const.debuggable";
 constexpr const char* BMS_ACTIVATION_LOCK = "persist.bms.activation-lock";
 constexpr const char* BMS_TRUE = "true";
 const int32_t BMS_ACTIVATION_LOCK_VAL_LEN = 20;
+const int32_t HEX_WIDTH = 2;
 
 const std::set<std::string> SINGLETON_WHITE_LIST = {
     "com.ohos.sceneboard",
@@ -3449,6 +3452,10 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
         bundlePaths, checkParam, hapVerifyRes, infos);
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "parse hap file failed due to errorCode : %{public}d", ret);
+        for (const auto bundlePath : bundlePaths) {
+            LOG_E(BMS_TAG_INSTALLER, "bundlePath: %{public}s, md5: %{public}s",
+                bundlePath.c_str(), CalculateMd5(bundlePath).c_str());
+        }
         return ret;
     }
     if (!infos.empty()) {
@@ -5622,6 +5629,28 @@ bool BaseBundleInstaller::VerifyActivationLock() const
     LOG_D(BMS_TAG_INSTALLER, "activation lock pass");
     // otherwise, pass
     return true;
+}
+
+std::string BaseBundleInstaller::CalculateMd5(const std::string &filePath) const {
+    unsigned char digest[MD5_DIGEST_LENGTH];
+    std::ifstream file(filePath, std::ifstream::binary);
+    if (!file) {
+        return "";
+    }
+    MD5_CTX mdContext;
+    MD5_Init(&mdContext);
+    char buffer[1024];
+    while (file.good()) {
+        file.read(buffer, sizeof(buffer));
+        MD5_Update(&mdContext, buffer, file.gcount());
+    }
+    MD5_Final(digest, &mdContext);
+    std::ostringstream md5String;
+    md5String << std::hex << std::setfill('0');
+    for (int32_t i = 0; i < MD5_DIGEST_LENGTH; ++i) {
+        md5String << std::setw(HEX_WIDTH) << static_cast<int32_t>(digest[i]);
+    }
+    return md5String.str();
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
