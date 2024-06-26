@@ -56,7 +56,7 @@ ErrCode SharedBundleInstaller::ParseFiles()
         result = installer->ParseFiles(checkParam);
         CHECK_RESULT(result, "parse file failed %{public}d");
         if (innerInstallers_.find(installer->GetBundleName()) != innerInstallers_.end()) {
-            APP_LOGW("sharedBundleDirPaths does not support that different paths contain hsp of same bundleName");
+            APP_LOGW("different paths contain hsp of same bundleName");
             continue;
         }
         innerInstallers_.emplace(installer->GetBundleName(), installer);
@@ -75,7 +75,7 @@ bool SharedBundleInstaller::CheckDependency(const InnerBundleInfo &innerBundleIn
 
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("dataMgr is nullptr");
         return false;
     }
 
@@ -151,7 +151,7 @@ bool SharedBundleInstaller::FindDependencyInInstalledBundles(const Dependency &d
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("dataMgr is nullptr");
         return false;
     }
 
@@ -190,7 +190,7 @@ void SharedBundleInstaller::GetCallingEventInfo(EventInfo &eventInfo)
     APP_LOGD("GetCallingEventInfo start, bundleName:%{public}s", eventInfo.callingBundleName.c_str());
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("dataMgr is nullptr");
         return;
     }
     if (!dataMgr->GetBundleNameForUid(eventInfo.callingUid, eventInfo.callingBundleName)) {
