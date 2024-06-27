@@ -14,63 +14,10 @@
 import("//build/ohos.gni")
 import("../../../appexecfwk.gni")
 
-ohos_shared_library("cj_bundle_manager_ffi") {
-  sanitize = {
-    cfi = true
-    cfi_cross_dso = true
-    debug = false
-  }
-
-  include_dirs = [
-    "src",
-    "${base_path}/include",
-    "${kits_path}/js/bundle_manager",
-    "${kits_path}/js/common",
+group("cj_packages") {
+  deps = []
+  deps += [
+    "bundle_manager:cj_bundle_manager_ffi",
+    "default_app:cj_defaultappmanager_ffi",
   ]
-
-  if (!defined(defines)) {
-    defines = []
-  }
-
-  cflags = [ "-Os" ]
-  cflags_cc = [ "-Os" ]
-
-  if (product_name != "ohos-sdk") {
-    sources = [
-      "src/bundle_manager.cpp",
-      "src/bundle_manager_convert.cpp",
-      "src/bundle_manager_ffi.cpp",
-    ]
-
-    deps = [
-      "${base_path}:appexecfwk_base",
-      "${common_path}:libappexecfwk_common",
-      "${core_path}:appexecfwk_core",
-      "${kits_path}/js/common:bundle_napi_common",
-    ]
-
-    external_deps = [
-      "ability_base:want",
-      "c_utils:utils",
-      "hilog:libhilog",
-      "ipc:ipc_core",
-      "napi:ace_napi",
-      "napi:cj_bind_ffi",
-    ]
-  } else {
-    defines += [ "PREVIEWER" ]
-    sources = [ "src/bundle_manager_mock.cpp" ]
-  }
-
-  if (current_os == "ohos") {
-    defines += [ "OHOS_PLATFORM" ]
-  }
-
-  if (current_os == "mingw") {
-    defines += [ "WINDOWS_PLATFORM" ]
-  }
-
-  innerapi_tags = [ "platformsdk" ]
-  subsystem_name = "bundlemanager"
-  part_name = "bundle_framework"
 }

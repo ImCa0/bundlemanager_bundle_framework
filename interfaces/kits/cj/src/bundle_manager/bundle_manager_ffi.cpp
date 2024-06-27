@@ -14,7 +14,7 @@
  */
 
 #include "securec.h"
-#include "bundle_manager_log.h"
+#include "../bundle_manager_log.h"
 #include "cj_common_ffi.h"
 #include "bundle_manager_utils.h"
 #include "bundle_manager.h"

@@ -16,11 +16,11 @@
 #include <shared_mutex>
 
 #include "bundle_manager.h"
-#include "bundle_manager_log.h"
+#include "../bundle_manager_log.h"
 #include "bundle_info.h"
 #include "bundle_mgr_proxy.h"
 #include "common_func.h"
-#include "bundle_error.h"
+#include "../bundle_error.h"
 #include "bundle_manager_sync.h"
 #include "extension_ability_info.h"
 #include "ability_info.h"

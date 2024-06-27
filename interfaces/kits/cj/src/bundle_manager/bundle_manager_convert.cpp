@@ -22,7 +22,7 @@
 #include "bundle_mgr_proxy.h"
 #include "common_func.h"
 #include "bundle_manager_convert.h"
-#include "bundle_manager_log.h"
+#include "../bundle_manager_log.h"
 
 namespace OHOS {
 namespace CJSystemapi {
