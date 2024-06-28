@@ -839,7 +839,7 @@ bool InstalldOperator::DeleteFilesExceptDirs(const std::string &dataPath, const 
     while (true) {
         struct dirent *ptr = readdir(dir);
         if (ptr == nullptr) {
-            LOG_E(BMS_TAG_INSTALLD, "fail to readdir errno:%{public}d", errno);
+            LOG_E(BMS_TAG_INSTALLD, "fail to readdir errno test:%{public}d", errno);
             break;
         }
         std::string dirName = ServiceConstants::PATH_SEPARATOR + std::string(ptr->d_name);
