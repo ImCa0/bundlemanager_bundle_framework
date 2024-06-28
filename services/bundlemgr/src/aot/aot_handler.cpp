@@ -15,11 +15,15 @@
 
 #include "aot/aot_handler.h"
 
+#include <dlfcn.h>
 #include <sys/stat.h>
 #include <thread>
 #include <vector>
 
 #include "account_helper.h"
+#ifdef CODE_SIGNATURE_ENABLE
+#include "aot/aot_sign_data_cache_mgr.h"
+#endif
 #include "appexecfwk_errors.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
@@ -32,13 +36,11 @@
 #ifdef BUNDLE_FRAMEWORK_POWER_MGR_ENABLE
 #include "display_power_mgr_client.h"
 #endif
-#ifdef BUNDLE_FRAMEWORK_USER_STATUS_AWARENESS_ENABLE
-#include "user_status_client.h"
-#endif
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
+using UserStatusFunc = ErrCode (*)(int32_t, std::vector<std::string>&, std::vector<std::string>&);
 // ark compile option parameter key
 constexpr const char* INSTALL_COMPILE_MODE = "persist.bm.install.arkopt";
 constexpr const char* IDLE_COMPILE_MODE = "persist.bm.idle.arkopt";
@@ -56,7 +58,7 @@ constexpr const char* OTA_COMPILE_SWITCH_DEFAULT = "off";
 const std::string OTA_COMPILE_SWITCH_ON = "on";
 
 constexpr const char* OTA_COMPILE_TIME = "persist.bms.optimizing_apps.timing";
-constexpr int32_t OTA_COMPILE_TIME_DEFAULT = 5 * 60; // 5min
+constexpr int32_t OTA_COMPILE_TIME_DEFAULT = 4 * 60; // 4min
 constexpr int32_t GAP_SECONDS = 10;
 
 constexpr const char* OTA_COMPILE_COUNT_MANUAL = "persist.bms.optimizing_apps.counts.manual";
@@ -82,6 +84,9 @@ constexpr const char* PGO_MERGED_AP_PREFIX = "merged_";
 constexpr const char* PGO_RT_AP_PREFIX = "rt_";
 constexpr const char* COPY_AP_DEST_PATH  = "/data/local/pgo/";
 constexpr const char* COMPILE_NONE = "none";
+
+constexpr const char* USER_STATUS_SO_NAME = "libuser_status_client.z.so";
+constexpr const char* USER_STATUS_FUNC_NAME = "GetUserPreferenceApp";
 }
 
 AOTHandler::AOTHandler()
@@ -100,12 +105,12 @@ bool AOTHandler::IsSupportARM64() const
     std::string abis = GetAbiList();
     APP_LOGD("abi list : %{public}s", abis.c_str());
     std::vector<std::string> abiList;
-    SplitStr(abis, Constants::ABI_SEPARATOR, abiList, false, false);
+    SplitStr(abis, ServiceConstants::ABI_SEPARATOR, abiList, false, false);
     if (abiList.empty()) {
         APP_LOGD("abiList empty");
         return false;
     }
-    return std::find(abiList.begin(), abiList.end(), Constants::ARM64_V8A) != abiList.end();
+    return std::find(abiList.begin(), abiList.end(), ServiceConstants::ARM64_V8A) != abiList.end();
 }
 
 std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const std::string &moduleName) const
@@ -118,13 +123,12 @@ std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const s
     }
     int32_t userId = AccountHelper::GetCurrentActiveUserId();
     if (userId <= 0) {
-        APP_LOGE("userId %{public}d is invalid", userId);
-        return Constants::EMPTY_STRING;
+        userId = Constants::START_USERID;
     }
     std::string path;
-    path.append(Constants::ARK_PROFILE_PATH).append(std::to_string(userId))
-        .append(Constants::PATH_SEPARATOR).append(bundleName)
-        .append(Constants::PATH_SEPARATOR).append(moduleName).append(Constants::AP_SUFFIX);
+    path.append(ServiceConstants::ARK_PROFILE_PATH).append(std::to_string(userId))
+        .append(ServiceConstants::PATH_SEPARATOR).append(bundleName)
+        .append(ServiceConstants::PATH_SEPARATOR).append(moduleName).append(ServiceConstants::AP_SUFFIX);
     APP_LOGD("path : %{public}s", path.c_str());
     bool isExistFile = false;
     (void)InstalldClient::GetInstance()->IsExistApFile(path, isExistFile);
@@ -135,23 +139,24 @@ std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const s
     return Constants::EMPTY_STRING;
 }
 
-std::optional<AOTArgs> AOTHandler::BuildAOTArgs(
-    const InnerBundleInfo &info, const std::string &moduleName, const std::string &compileMode) const
+std::optional<AOTArgs> AOTHandler::BuildAOTArgs(const InnerBundleInfo &info, const std::string &moduleName,
+    const std::string &compileMode, bool isEnanleBaselinePgo) const
 {
     AOTArgs aotArgs;
     aotArgs.bundleName = info.GetBundleName();
     aotArgs.moduleName = moduleName;
-    if (compileMode == Constants::COMPILE_PARTIAL) {
+    if (compileMode == ServiceConstants::COMPILE_PARTIAL) {
         aotArgs.arkProfilePath = GetArkProfilePath(aotArgs.bundleName, aotArgs.moduleName);
         if (aotArgs.arkProfilePath.empty()) {
-            APP_LOGI("compile mode is partial, but ap not exist, no need to AOT");
+            APP_LOGD("compile mode is partial, but ap not exist, no need to AOT");
             return std::nullopt;
         }
     }
     aotArgs.compileMode = compileMode;
     aotArgs.hapPath = info.GetModuleHapPath(aotArgs.moduleName);
     aotArgs.coreLibPath = Constants::EMPTY_STRING;
-    aotArgs.outputPath = Constants::ARK_CACHE_PATH + aotArgs.bundleName + Constants::PATH_SEPARATOR + Constants::ARM64;
+    aotArgs.outputPath = ServiceConstants::ARK_CACHE_PATH + aotArgs.bundleName + ServiceConstants::PATH_SEPARATOR
+        + ServiceConstants::ARM64;
     // handle internal hsp
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
@@ -166,11 +171,8 @@ std::optional<AOTArgs> AOTHandler::BuildAOTArgs(
     installedInfo.GetInternalDependentHspInfo(moduleName, aotArgs.hspVector);
 
     InnerBundleUserInfo newInnerBundleUserInfo;
-    int32_t activeUserId = AccountHelper::GetCurrentActiveUserId();
-    if (activeUserId <= 0) {
-        APP_LOGE("activeUserId is invalid");
-        return std::nullopt;
-    }
+    int32_t curActiveUserId = AccountHelper::GetCurrentActiveUserId();
+    int32_t activeUserId = curActiveUserId <= 0 ? Constants::START_USERID : curActiveUserId;
     if (!installedInfo.GetInnerBundleUserInfo(activeUserId, newInnerBundleUserInfo)) {
         APP_LOGE("bundle(%{public}s) get user (%{public}d) failed",
             installedInfo.GetBundleName().c_str(), activeUserId);
@@ -181,15 +183,16 @@ std::optional<AOTArgs> AOTHandler::BuildAOTArgs(
     aotArgs.isEncryptedBundle = installedInfo.IsEncryptedMoudle(moduleName) ? 1 : 0;
     aotArgs.appIdentifier = (info.GetAppProvisionType() == Constants::APP_PROVISION_TYPE_DEBUG) ?
         DEBUG_APP_IDENTIFIER : info.GetAppIdentifier();
-    aotArgs.anFileName = aotArgs.outputPath + Constants::PATH_SEPARATOR + aotArgs.moduleName + Constants::AN_SUFFIX;
+    aotArgs.anFileName = aotArgs.outputPath + ServiceConstants::PATH_SEPARATOR + aotArgs.moduleName
+        + ServiceConstants::AN_SUFFIX;
 
-    // key rule is start:end,start:end......
     std::string optBCRange = system::GetParameter(COMPILE_OPTCODE_RANGE_KEY, "");
     aotArgs.optBCRangeList = optBCRange;
 
     bool deviceIsScreenOff = CheckDeviceState();
     aotArgs.isScreenOff = static_cast<uint32_t>(deviceIsScreenOff);
 
+    aotArgs.isEnanleBaselinePgo = static_cast<uint32_t>(isEnanleBaselinePgo);
     APP_LOGD("args : %{public}s", aotArgs.ToString().c_str());
     return aotArgs;
 }
@@ -197,16 +200,19 @@ std::optional<AOTArgs> AOTHandler::BuildAOTArgs(
 ErrCode AOTHandler::AOTInternal(std::optional<AOTArgs> aotArgs, uint32_t versionCode) const
 {
     if (!aotArgs) {
-        APP_LOGI("aotArgs empty");
+        APP_LOGD("aotArgs empty");
         return ERR_APPEXECFWK_AOT_ARGS_EMPTY;
     }
     ErrCode ret = ERR_OK;
+    std::vector<uint8_t> pendSignData;
     {
         std::lock_guard<std::mutex> lock(executeMutex_);
-        ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs);
+        ret = InstalldClient::GetInstance()->ExecuteAOT(*aotArgs, pendSignData);
     }
     APP_LOGI("ExecuteAOT ret : %{public}d", ret);
-
+#ifdef CODE_SIGNATURE_ENABLE
+    AOTSignDataCacheMgr::GetInstance().AddPendSignData(*aotArgs, versionCode, pendSignData, ret);
+#endif
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
         APP_LOGE("dataMgr is null");
@@ -219,7 +225,7 @@ ErrCode AOTHandler::AOTInternal(std::optional<AOTArgs> aotArgs, uint32_t version
 
 void AOTHandler::HandleInstallWithSingleHap(const InnerBundleInfo &info, const std::string &compileMode) const
 {
-    std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, info.GetCurrentModulePackage(), compileMode);
+    std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, info.GetCurrentModulePackage(), compileMode, true);
     (void)AOTInternal(aotArgs, info.GetVersionCode());
 }
 
@@ -259,7 +265,7 @@ void AOTHandler::ClearArkCacheDir() const
     }
     std::vector<std::string> bundleNames = dataMgr->GetAllBundleName();
     std::for_each(bundleNames.cbegin(), bundleNames.cend(), [dataMgr](const auto &bundleName) {
-        std::string removeDir = Constants::ARK_CACHE_PATH + bundleName;
+        std::string removeDir = ServiceConstants::ARK_CACHE_PATH + bundleName;
         ErrCode ret = InstalldClient::GetInstance()->RemoveDir(removeDir);
         APP_LOGD("removeDir %{public}s, ret : %{public}d", removeDir.c_str(), ret);
     });
@@ -279,7 +285,7 @@ void AOTHandler::HandleResetAOT(const std::string &bundleName, bool isAllBundle)
         bundleNames = {bundleName};
     }
     std::for_each(bundleNames.cbegin(), bundleNames.cend(), [dataMgr](const auto &bundleToReset) {
-        std::string removeDir = Constants::ARK_CACHE_PATH + bundleToReset;
+        std::string removeDir = ServiceConstants::ARK_CACHE_PATH + bundleToReset;
         ErrCode ret = InstalldClient::GetInstance()->RemoveDir(removeDir);
         APP_LOGD("removeDir %{public}s, ret : %{public}d", removeDir.c_str(), ret);
         dataMgr->ResetAOTFlagsCommand(bundleToReset);
@@ -292,7 +298,7 @@ ErrCode AOTHandler::MkApDestDirIfNotExist() const
     bool isDirExist = false;
     errCode = InstalldClient::GetInstance()->IsExistDir(COPY_AP_DEST_PATH, isDirExist);
     if (errCode != ERR_OK) {
-        APP_LOGE("check if dir exist failed, error is %{public}d", errCode);
+        APP_LOGE("check if dir exist failed, err %{public}d", errCode);
     }
     if (isDirExist) {
         APP_LOGI("Copy ap path is exist");
@@ -300,9 +306,9 @@ ErrCode AOTHandler::MkApDestDirIfNotExist() const
     }
     mode_t mode = S_IRUSR | S_IWUSR | S_IXUSR | S_IRGRP | S_IWGRP | S_IXGRP;
     errCode = InstalldClient::GetInstance()->Mkdir(
-        COPY_AP_DEST_PATH, mode, Constants::FOUNDATION_UID, Constants::SHELL_UID);
+        COPY_AP_DEST_PATH, mode, Constants::FOUNDATION_UID, ServiceConstants::SHELL_UID);
     if (errCode != ERR_OK) {
-        APP_LOGE("fail to create dir, error is %{public}d", errCode);
+        APP_LOGE("fail create dir err %{public}d", errCode);
         return errCode;
     }
     APP_LOGI("MkApDestDir path success");
@@ -329,8 +335,7 @@ ErrCode AOTHandler::HandleCopyAp(const std::string &bundleName, bool isAllBundle
     }
     int32_t userId = AccountHelper::GetCurrentActiveUserId();
     if (userId <= 0) {
-        APP_LOGE("userId %{public}d is invalid", userId);
-        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+        userId = Constants::START_USERID;
     }
     for (const auto &bundleName : bundleNames) {
         BundleInfo bundleInfo;
@@ -376,12 +381,12 @@ void AOTHandler::CopyApWithBundle(const std::string &bundleName, const BundleInf
     const int32_t userId, std::vector<std::string> &results) const
 {
     std::string arkProfilePath;
-    arkProfilePath.append(Constants::ARK_PROFILE_PATH).append(std::to_string(userId))
-        .append(Constants::PATH_SEPARATOR).append(bundleName).append(Constants::PATH_SEPARATOR);
+    arkProfilePath.append(ServiceConstants::ARK_PROFILE_PATH).append(std::to_string(userId))
+        .append(ServiceConstants::PATH_SEPARATOR).append(bundleName).append(ServiceConstants::PATH_SEPARATOR);
     ErrCode errCode;
     for (const auto &moduleName : bundleInfo.moduleNames) {
-        std::string mergedAp = arkProfilePath + PGO_MERGED_AP_PREFIX + moduleName + Constants::AP_SUFFIX;
-        std::string rtAp = arkProfilePath + PGO_RT_AP_PREFIX + moduleName + Constants::AP_SUFFIX;
+        std::string mergedAp = arkProfilePath + PGO_MERGED_AP_PREFIX + moduleName + ServiceConstants::AP_SUFFIX;
+        std::string rtAp = arkProfilePath + PGO_RT_AP_PREFIX + moduleName + ServiceConstants::AP_SUFFIX;
         std::string sourceAp = GetSouceAp(mergedAp, rtAp);
         std::string result;
         if (sourceAp.empty()) {
@@ -389,11 +394,17 @@ void AOTHandler::CopyApWithBundle(const std::string &bundleName, const BundleInf
             results.emplace_back(result);
             continue;
         }
-        std::string destAp = COPY_AP_DEST_PATH  + bundleName + "_" + moduleName + Constants::AP_SUFFIX;
+        if (sourceAp.find(ServiceConstants::RELATIVE_PATH) != std::string::npos) {
+            return;
+        }
+        std::string destAp = COPY_AP_DEST_PATH  + bundleName + "_" + moduleName + ServiceConstants::AP_SUFFIX;
+        if (sourceAp.find(destAp) == std::string::npos) {
+            return;
+        }
         result.append(sourceAp);
         errCode = InstalldClient::GetInstance()->CopyFile(sourceAp, destAp);
         if (errCode != ERR_OK) {
-            APP_LOGE("Copy ap dir %{public}s failed! error is %{public}d", sourceAp.c_str(), errCode);
+            APP_LOGE("Copy ap dir %{public}s failed err %{public}d", sourceAp.c_str(), errCode);
             result.append(" copy ap failed!");
             continue;
         }
@@ -441,12 +452,12 @@ void AOTHandler::BeforeOTACompile()
 {
     OTACompileDeadline_ = false;
     int32_t limitSeconds = system::GetIntParameter<int32_t>(OTA_COMPILE_TIME, OTA_COMPILE_TIME_DEFAULT);
-    APP_LOGI("OTA compile time limit seconds : %{public}d", limitSeconds);
+    APP_LOGI("OTA compile time limit seconds %{public}d", limitSeconds);
     auto task = [this]() {
         APP_LOGI("compile timer end");
         OTACompileDeadline_ = true;
         ErrCode ret = InstalldClient::GetInstance()->StopAOT();
-        APP_LOGI("StopAOT ret : %{public}d", ret);
+        APP_LOGI("StopAOT ret %{public}d", ret);
     };
     int32_t delayTimeSeconds = limitSeconds - GAP_SECONDS;
     if (delayTimeSeconds < 0) {
@@ -481,7 +492,7 @@ void AOTHandler::OTACompileInternal() const
     std::string compileMode = system::GetParameter(OTA_COMPILE_MODE, COMPILE_NONE);
     APP_LOGI("%{public}s = %{public}s", OTA_COMPILE_MODE, compileMode.c_str());
     if (compileMode == COMPILE_NONE) {
-        APP_LOGI("%{public}s = none, no need to AOT", OTA_COMPILE_MODE);
+        APP_LOGI("%{public}s none, no need to AOT", OTA_COMPILE_MODE);
         return;
     }
 
@@ -509,7 +520,7 @@ void AOTHandler::OTACompileInternal() const
 bool AOTHandler::GetOTACompileList(std::vector<std::string> &bundleNames) const
 {
     std::string updateType = system::GetParameter(UPDATE_TYPE, "");
-    APP_LOGI("updateType : %{public}s", updateType.c_str());
+    APP_LOGI("updateType %{public}s", updateType.c_str());
     int32_t size = 0;
     if (updateType == UPDATE_TYPE_MANUAL) {
         size = system::GetIntParameter<int32_t>(OTA_COMPILE_COUNT_MANUAL, OTA_COMPILE_COUNT_MANUAL_DEFAULT);
@@ -524,23 +535,29 @@ bool AOTHandler::GetOTACompileList(std::vector<std::string> &bundleNames) const
 
 bool AOTHandler::GetUserBehaviourAppList(std::vector<std::string> &bundleNames, int32_t size) const
 {
-    APP_LOGI("GetUserBehaviourAppList begin, size : %{public}d", size);
-#ifdef BUNDLE_FRAMEWORK_USER_STATUS_AWARENESS_ENABLE
+    APP_LOGI("GetUserBehaviourAppList begin, size %{public}d", size);
+    void* handle = dlopen(USER_STATUS_SO_NAME, RTLD_NOW);
+    if (handle == nullptr) {
+        APP_LOGE("user status dlopen failed : %{public}s", dlerror());
+        return false;
+    }
+    UserStatusFunc userStatusFunc = reinterpret_cast<UserStatusFunc>(dlsym(handle, USER_STATUS_FUNC_NAME));
+    if (userStatusFunc == nullptr) {
+        APP_LOGE("user status dlsym failed : %{public}s", dlerror());
+        dlclose(handle);
+        return false;
+    }
     std::vector<std::string> interestedApps;
-    ErrCode ret = OHOS::Msdp::UserStatusAwareness::UserStatusClient::GetInstance().GetUserPreferenceApp(
-        OHOS::Msdp::UserStatusAwareness::UserPreferenceAppType::TOP_N, size, interestedApps, bundleNames);
+    ErrCode ret = userStatusFunc(size, interestedApps, bundleNames);
     APP_LOGI("GetUserPreferenceApp ret : %{public}d, bundleNames size : %{public}zu", ret, bundleNames.size());
+    dlclose(handle);
     return ret == ERR_OK;
-#else
-    APP_LOGI("user status awareness not exist");
-    return false;
-#endif
 }
 
 EventInfo AOTHandler::HandleCompileWithBundle(const std::string &bundleName, const std::string &compileMode,
     std::shared_ptr<BundleDataMgr> dataMgr) const
 {
-    APP_LOGI("handle compile bundle : %{public}s", bundleName.c_str());
+    APP_LOGI("handle compile bundle %{public}s", bundleName.c_str());
     EventInfo eventInfo;
     eventInfo.timeStamp = BundleUtil::GetCurrentTime();
     eventInfo.bundleName = bundleName;
@@ -577,7 +594,7 @@ EventInfo AOTHandler::HandleCompileWithBundle(const std::string &bundleName, con
             eventInfo.costTimeSeconds = BundleUtil::GetCurrentTime() - beginTimeSeconds;
             return eventInfo;
         }
-        ErrCode ret = HandleCompileWithSingleHap(info, moduleName, compileMode);
+        ErrCode ret = HandleCompileWithSingleHap(info, moduleName, compileMode, true);
         APP_LOGI("moduleName : %{public}s, ret : %{public}d", moduleName.c_str(), ret);
         if (ret != ERR_OK) {
             compileRet = false;
@@ -627,11 +644,11 @@ void AOTHandler::HandleIdleWithSingleHap(
     (void)AOTInternal(aotArgs, info.GetVersionCode());
 }
 
-ErrCode AOTHandler::HandleCompileWithSingleHap(
-    const InnerBundleInfo &info, const std::string &moduleName, const std::string &compileMode) const
+ErrCode AOTHandler::HandleCompileWithSingleHap(const InnerBundleInfo &info, const std::string &moduleName,
+    const std::string &compileMode, bool isEnanleBaselinePgo) const
 {
     APP_LOGI("HandleCompileWithSingleHap, moduleName : %{public}s", moduleName.c_str());
-    std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, moduleName, compileMode);
+    std::optional<AOTArgs> aotArgs = BuildAOTArgs(info, moduleName, compileMode, isEnanleBaselinePgo);
     return AOTInternal(aotArgs, info.GetVersionCode());
 }
 
@@ -663,10 +680,10 @@ void AOTHandler::HandleIdle() const
         APP_LOGI("current device doesn't support arm64, no need to AOT");
         return;
     }
-    std::string compileMode = system::GetParameter(IDLE_COMPILE_MODE, Constants::COMPILE_PARTIAL);
+    std::string compileMode = system::GetParameter(IDLE_COMPILE_MODE, ServiceConstants::COMPILE_PARTIAL);
     APP_LOGI("%{public}s = %{public}s", IDLE_COMPILE_MODE, compileMode.c_str());
     if (compileMode == COMPILE_NONE) {
-        APP_LOGI("%{public}s = none, no need to AOT", IDLE_COMPILE_MODE);
+        APP_LOGI("%{public}s none, no need to AOT", IDLE_COMPILE_MODE);
         return;
     }
     if (!CheckDeviceState()) {
@@ -699,26 +716,35 @@ void AOTHandler::HandleIdle() const
     APP_LOGI("HandleIdle end");
 }
 
-void AOTHandler::HandleCompile(const std::string &bundleName, const std::string &compileMode, bool isAllBundle) const
+ErrCode AOTHandler::HandleCompile(const std::string &bundleName, const std::string &compileMode, bool isAllBundle,
+    std::vector<std::string> &compileResults) const
 {
     APP_LOGI("HandleCompile begin");
     std::unique_lock<std::mutex> lock(compileMutex_, std::defer_lock);
     if (!lock.try_lock()) {
-        APP_LOGI("compile task is running, skip %{public}s", bundleName.c_str());
-        return;
+        APP_LOGI("compile task running, skip %{public}s", bundleName.c_str());
+        std::string compileResult = "info: compile task is running, skip.";
+        compileResults.emplace_back(compileResult);
+        return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     }
     if (!IsSupportARM64()) {
         APP_LOGI("current device doesn't support arm64, no need to AOT");
-        return;
+        std::string compileResult = "info: current device doesn't support arm64, no need to AOT.";
+        compileResults.emplace_back(compileResult);
+        return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     }
     if (compileMode == COMPILE_NONE) {
-        APP_LOGI("%{public}s = none, no need to AOT", IDLE_COMPILE_MODE);
-        return;
+        APP_LOGI("%{public}s none, no need to AOT", IDLE_COMPILE_MODE);
+        std::string compileResult = "info: persist.bm.idle.arkopt = none, no need to AOT.";
+        compileResults.emplace_back(compileResult);
+        return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
         APP_LOGE("dataMgr is null");
-        return;
+        std::string compileResult = "error: dataMgr is null, compile fail.";
+        compileResults.emplace_back(compileResult);
+        return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     }
     std::vector<std::string> bundleNames;
     if (isAllBundle) {
@@ -726,25 +752,81 @@ void AOTHandler::HandleCompile(const std::string &bundleName, const std::string 
     } else {
         bundleNames = {bundleName};
     }
-    std::for_each(bundleNames.cbegin(), bundleNames.cend(), [this, dataMgr, &compileMode](const auto &bundleToCompile) {
+    ErrCode ret = HandleCompileBundles(bundleNames, compileMode, dataMgr, compileResults);
+    if (ret == ERR_OK) {
+        compileResults.clear();
+    }
+    APP_LOGI("HandleCompile end");
+    return ret;
+}
+
+ErrCode AOTHandler::HandleCompileBundles(const std::vector<std::string> &bundleNames, const std::string &compileMode,
+    std::shared_ptr<BundleDataMgr> &dataMgr, std::vector<std::string> &compileResults) const
+{
+    ErrCode ret = ERR_OK;
+    std::for_each(bundleNames.cbegin(), bundleNames.cend(),
+        [this, dataMgr, &compileMode, &ret, &compileResults](const auto &bundleToCompile) {
         APP_LOGD("HandleCompile bundleToCompile : %{public}s", bundleToCompile.c_str());
         InnerBundleInfo info;
         if (!dataMgr->QueryInnerBundleInfo(bundleToCompile, info)) {
-            APP_LOGE("QueryInnerBundleInfo failed. bundleToCompile: %{public}s", bundleToCompile.c_str());
+            APP_LOGE("QueryInnerBundleInfo failed. bundleToCompile %{public}s", bundleToCompile.c_str());
+            std::string compileResult = bundleToCompile + ": QueryInnerBundleInfo failed.";
+            compileResults.emplace_back(compileResult);
+            ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
             return;
         }
         if (!info.GetIsNewVersion()) {
             APP_LOGD("not stage model, no need to AOT");
+            std::string compileResult = bundleToCompile + ": not stage model, no need to AOT.";
+            compileResults.emplace_back(compileResult);
+            ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
             return;
         }
         std::vector<std::string> moduleNames;
         info.GetModuleNames(moduleNames);
-        std::for_each(moduleNames.cbegin(), moduleNames.cend(),
-            [this, &info, &compileMode](const auto &moduleName) {
-            (void)HandleCompileWithSingleHap(info, moduleName, compileMode);
-        });
+        std::string compileResult = "";
+        if (HandleCompileModules(moduleNames, compileMode, info, compileResult) == ERR_OK) {
+            compileResult = bundleToCompile + ": compile success.";
+        } else {
+            compileResult = bundleToCompile + ":" + compileResult;
+            ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+        }
+        compileResults.emplace_back(compileResult);
     });
-    APP_LOGI("HandleCompile end");
+    return ret;
+}
+
+ErrCode AOTHandler::HandleCompileModules(const std::vector<std::string> &moduleNames, const std::string &compileMode,
+    InnerBundleInfo &info, std::string &compileResult) const
+{
+    ErrCode ret = ERR_OK;
+    std::for_each(moduleNames.cbegin(), moduleNames.cend(),
+        [this, &info, &compileMode, &ret, &compileResult](const auto &moduleName) {
+        ErrCode errCode = HandleCompileWithSingleHap(info, moduleName, compileMode);
+        switch (errCode) {
+            case ERR_OK:
+                break;
+            case ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED:
+                compileResult += "  " + moduleName + ":compile-fail";
+                break;
+            case ERR_APPEXECFWK_INSTALLD_SIGN_AOT_FAILED:
+                compileResult += "  " + moduleName + ":signature-fail";
+                break;
+            case ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE:
+                compileResult += "  " + moduleName + ":signature-disable";
+                break;
+            case ERR_APPEXECFWK_AOT_ARGS_EMPTY:
+                compileResult += "  " + moduleName + ":args-empty";
+                break;
+            default:
+                compileResult += "  " + moduleName + ":other-fail";
+                break;
+        }
+        if (errCode != ERR_OK) {
+            ret = ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+        }
+    });
+    return ret;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

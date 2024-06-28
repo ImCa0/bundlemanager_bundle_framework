@@ -52,9 +52,34 @@ ErrCode InstalldClient::ExtractFiles(const ExtractParam &extractParam)
     return CallService(&IInstalld::ExtractFiles, extractParam);
 }
 
-ErrCode InstalldClient::ExecuteAOT(const AOTArgs &aotArgs)
+ErrCode InstalldClient::ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam)
 {
-    return CallService(&IInstalld::ExecuteAOT, aotArgs);
+    if (extractParam.srcPath.empty() || extractParam.targetPath.empty() || hnpPackageInfo.empty()) {
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::ExtractHnpFiles, hnpPackageInfo, extractParam);
+}
+
+ErrCode InstalldClient::ProcessBundleInstallNative(const std::string &userId, const std::string &hnpRootPath,
+    const std::string &hapPath, const std::string &cpuAbi, const std::string &packageName)
+{
+    return CallService(&IInstalld::ProcessBundleInstallNative, userId, hnpRootPath,
+        hapPath, cpuAbi, packageName);
+}
+
+ErrCode InstalldClient::ProcessBundleUnInstallNative(const std::string &userId, const std::string &packageName)
+{
+    return CallService(&IInstalld::ProcessBundleUnInstallNative, userId, packageName);
+}
+
+ErrCode InstalldClient::ExecuteAOT(const AOTArgs &aotArgs, std::vector<uint8_t> &pendSignData)
+{
+    return CallService(&IInstalld::ExecuteAOT, aotArgs, pendSignData);
+}
+
+ErrCode InstalldClient::PendSignAOT(const std::string &anFileName, const std::vector<uint8_t> &signData)
+{
+    return CallService(&IInstalld::PendSignAOT, anFileName, signData);
 }
 
 ErrCode InstalldClient::StopAOT()
@@ -130,25 +155,25 @@ ErrCode InstalldClient::CleanBundleDataDir(const std::string &bundleDir)
 }
 
 ErrCode InstalldClient::CleanBundleDataDirByName(
-    const std::string &bundleName, const int userid)
+    const std::string &bundleName, const int userid, const int appIndex)
 {
-    if (bundleName.empty() || userid < 0) {
+    if (bundleName.empty() || userid < 0 || appIndex < 0 || appIndex > Constants::INITIAL_SANDBOX_APP_INDEX) {
         APP_LOGE("params are invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
-    return CallService(&IInstalld::CleanBundleDataDirByName, bundleName, userid);
+    return CallService(&IInstalld::CleanBundleDataDirByName, bundleName, userid, appIndex);
 }
 
-ErrCode InstalldClient::GetBundleStats(
-    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t uid)
+ErrCode InstalldClient::GetBundleStats(const std::string &bundleName, const int32_t userId,
+    std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex)
 {
     if (bundleName.empty()) {
         APP_LOGE("bundleName is empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
-    return CallService(&IInstalld::GetBundleStats, bundleName, userId, bundleStats, uid);
+    return CallService(&IInstalld::GetBundleStats, bundleName, userId, bundleStats, uid, appIndex);
 }
 
 ErrCode InstalldClient::GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
@@ -394,9 +419,62 @@ ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
     return CallService(&IInstalld::RemoveSignProfile, bundleName);
 }
 
+ErrCode InstalldClient::SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
+    const int32_t userId, std::string &keyId)
+{
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::SetEncryptionPolicy, uid, bundleName, userId, keyId);
+}
+
+ErrCode InstalldClient::RemoveExtensionDir(int32_t userId, const std::vector<std::string> &extensionBundleDirs)
+{
+    if (extensionBundleDirs.empty() || userId < 0) {
+        APP_LOGE("extensionBundleDirs is empty or userId is invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::RemoveExtensionDir, userId, extensionBundleDirs);
+}
+
+ErrCode InstalldClient::IsExistExtensionDir(int32_t userId, const std::string &extensionBundleDir, bool &isExist)
+{
+    if (extensionBundleDir.empty() || userId < 0) {
+        APP_LOGE("extensionBundleDir is empty or userId is invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::IsExistExtensionDir, userId, extensionBundleDir, isExist);
+}
+
+ErrCode InstalldClient::CreateExtensionDataDir(const CreateDirParam &createDirParam)
+{
+    if (createDirParam.bundleName.empty() || createDirParam.userId < 0
+        || createDirParam.uid < 0 || createDirParam.gid < 0 || createDirParam.extensionDirs.empty()) {
+        APP_LOGE("params are invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+
+    return CallService(&IInstalld::CreateExtensionDataDir, createDirParam);
+}
+
+ErrCode InstalldClient::DeleteEncryptionKeyId(const std::string &keyId)
+{
+    if (keyId.empty()) {
+        APP_LOGE("keyId is empty");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::DeleteEncryptionKeyId, keyId);
+}
+
 bool InstalldClient::StartInstalldService()
 {
     return GetInstalldProxy();
+}
+
+ErrCode InstalldClient::GetExtensionSandboxTypeList(std::vector<std::string> &typeList)
+{
+    return CallService(&IInstalld::GetExtensionSandboxTypeList, typeList);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

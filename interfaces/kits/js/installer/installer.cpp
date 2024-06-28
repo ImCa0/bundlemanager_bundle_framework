@@ -88,6 +88,7 @@ constexpr int32_t SECOND_PARAM = 1;
 
 constexpr int32_t SPECIFIED_DISTRIBUTION_TYPE_MAX_SIZE = 128;
 constexpr int32_t ADDITIONAL_INFO_MAX_SIZE = 3000;
+constexpr int32_t ILLEGAL_APP_INDEX = -1;
 } // namespace
 napi_ref thread_local g_classBundleInstaller;
 bool g_isSystemApp = false;
@@ -403,7 +404,12 @@ static void CreateErrCodeMap(std::unordered_map<int32_t, int32_t> &errCodeMap)
         { IStatusReceiver::ERR_INSTALL_DEBUG_BUNDLE_NOT_ALLOWED, ERROR_INSTALL_DEBUG_BUNDLE_NOT_ALLOWED},
         { IStatusReceiver::ERR_INSTALL_CHECK_ENCRYPTION_FAILED, ERROR_INSTALL_CODE_SIGNATURE_FAILED },
         { IStatusReceiver::ERR_INSTALL_CODE_SIGNATURE_DELIVERY_FILE_FAILED, ERROR_INSTALL_CODE_SIGNATURE_FAILED},
-        { IStatusReceiver::ERR_INSTALL_CODE_SIGNATURE_REMOVE_FILE_FAILED, ERROR_INSTALL_CODE_SIGNATURE_FAILED}
+        { IStatusReceiver::ERR_INSTALL_CODE_SIGNATURE_REMOVE_FILE_FAILED, ERROR_INSTALL_CODE_SIGNATURE_FAILED},
+        { IStatusReceiver::ERR_INSTALL_NATIVE_FAILED, ERROR_INSTALL_NATIVE_FAILED},
+        { IStatusReceiver::ERR_UNINSTALL_NATIVE_FAILED, ERROR_UNINSTALL_NATIVE_FAILED},
+        { IStatusReceiver::ERR_NATIVE_HNP_EXTRACT_FAILED, ERROR_INSTALL_NATIVE_FAILED},
+        { IStatusReceiver::ERR_INSTALL_CODE_APP_CONTROLLED_FAILED, ERROR_INSTALL_FAILED_CONTROLLED},
+        { IStatusReceiver::ERR_INSTALL_MULTI_APP_MAX_COUNT_DECREASE, ERROR_INSTALL_MULTI_APP_MAX_COUNT_DECREASE },
     };
 }
 
@@ -658,7 +664,7 @@ static bool ParseAppIndex(napi_env env, napi_value args, int32_t &appIndex)
     APP_LOGD("start to parse appIndex");
     PropertyInfo propertyInfo = {
         .propertyName = APP_INDEX,
-        .isNecessary = false,
+        .isNecessary = true,
         .propertyType = napi_number
     };
     napi_value property = nullptr;
@@ -1561,9 +1567,7 @@ napi_value UninstallAndRecover(napi_env env, napi_callback_info info)
             }
         } else if (i == ARGS_POS_ONE) {
             if (valueType != napi_object || !ParseInstallParam(env, args[i], callbackPtr->installParam)) {
-                APP_LOGE("Parse installParam failed");
-                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, INSTALL_PARAM, TYPE_OBJECT);
-                return nullptr;
+                APP_LOGW("Parse installParam failed");
             }
         } else {
             APP_LOGE("The number of parameters is incorrect.");
@@ -1640,7 +1644,12 @@ void ParseAppCloneParam(napi_env env, napi_value args, int32_t &userId, int32_t 
     if (!ParseUserId(env, args, userId)) {
         APP_LOGI("parse userId failed. assign a default value = %{public}d.", userId);
     }
-    if (!ParseAppIndex(env, args, appIndex)) {
+    if (ParseAppIndex(env, args, appIndex)) {
+        if (appIndex == 0) {
+            APP_LOGI("parse appIndex success, but appIndex is 0, assign a value: %{public}d.", ILLEGAL_APP_INDEX);
+            appIndex = ILLEGAL_APP_INDEX;
+        }
+    } else {
         APP_LOGI("parse appIndex failed. assign a default value = %{public}d.", appIndex);
     }
 }
@@ -1674,7 +1683,7 @@ napi_value CreateAppClone(napi_env env, napi_callback_info info)
                 ParseAppCloneParam(env, args[i], asyncCallbackInfo->userId, asyncCallbackInfo->appIndex);
             }
         } else {
-            APP_LOGE("The number of parameters is incorrect.");
+            APP_LOGW("The number of parameters is incorrect.");
             BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
             return nullptr;
         }

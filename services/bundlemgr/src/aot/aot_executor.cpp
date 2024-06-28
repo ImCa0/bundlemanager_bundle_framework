@@ -32,6 +32,7 @@
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_extractor.h"
+#include "bundle_service_constants.h"
 #if defined(CODE_SIGNATURE_ENABLE)
 #include "aot_compiler_client.h"
 #include "code_sign_utils.h"
@@ -57,6 +58,9 @@ constexpr const char* APP_IDENTIFIER = "appIdentifier";
 constexpr const char* IS_ENCRYPTED_BUNDLE = "isEncryptedBundle";
 constexpr const char* IS_SCREEN_OFF = "isScreenOff";
 constexpr const char* PGO_DIR = "pgoDir";
+#if defined(CODE_SIGNATURE_ENABLE)
+const int32_t ERR_AOT_COMPILER_SIGN_FAILED = 10004;
+#endif
 }
 
 AOTExecutor& AOTExecutor::GetInstance()
@@ -81,7 +85,7 @@ bool AOTExecutor::CheckArgs(const AOTArgs &aotArgs) const
         APP_LOGE("aotArgs check failed");
         return false;
     }
-    if (aotArgs.compileMode == Constants::COMPILE_PARTIAL && aotArgs.arkProfilePath.empty()) {
+    if (aotArgs.compileMode == ServiceConstants::COMPILE_PARTIAL && aotArgs.arkProfilePath.empty()) {
         APP_LOGE("partial mode, arkProfilePath can't be empty");
         return false;
     }
@@ -147,7 +151,7 @@ nlohmann::json AOTExecutor::GetSubjectInfo(const AOTArgs &aotArgs) const
 
 void AOTExecutor::MapArgs(const AOTArgs &aotArgs, std::unordered_map<std::string, std::string> &argsMap)
 {
-    APP_LOGI("ExecuteInCompilerServiceProcess, args : %{public}s", aotArgs.ToString().c_str());
+    APP_LOGI("ExecuteInCompilerServiceProcess, args %{public}s", aotArgs.ToString().c_str());
     nlohmann::json subject = GetSubjectInfo(aotArgs);
 
     nlohmann::json objectArray = nlohmann::json::array();
@@ -162,12 +166,13 @@ void AOTExecutor::MapArgs(const AOTArgs &aotArgs, std::unordered_map<std::string
         objectArray.push_back(object);
     }
     argsMap.emplace("target-compiler-mode", aotArgs.compileMode);
-    argsMap.emplace("aot-file", aotArgs.outputPath + Constants::PATH_SEPARATOR + aotArgs.moduleName);
+    argsMap.emplace("aot-file", aotArgs.outputPath + ServiceConstants::PATH_SEPARATOR + aotArgs.moduleName);
     argsMap.emplace("compiler-pkg-info", subject.dump());
     argsMap.emplace("compiler-external-pkg-info", objectArray.dump());
     argsMap.emplace("compiler-opt-bc-range", aotArgs.optBCRangeList);
     argsMap.emplace("compiler-device-state", std::to_string(aotArgs.isScreenOff));
-    argsMap.emplace("ABC-Path", aotArgs.hapPath + Constants::PATH_SEPARATOR + ABC_RELATIVE_PATH);
+    argsMap.emplace("compiler-baseline-pgo", std::to_string(aotArgs.isEnanleBaselinePgo));
+    argsMap.emplace("ABC-Path", aotArgs.hapPath + ServiceConstants::PATH_SEPARATOR + ABC_RELATIVE_PATH);
     argsMap.emplace("BundleUid", std::to_string(aotArgs.bundleUid));
     argsMap.emplace("BundleGid", std::to_string(aotArgs.bundleGid));
     argsMap.emplace("anFileName", aotArgs.anFileName);
@@ -178,27 +183,28 @@ void AOTExecutor::MapArgs(const AOTArgs &aotArgs, std::unordered_map<std::string
     }
 }
 
-ErrCode AOTExecutor::EnforceCodeSign(const AOTArgs &aotArgs, const std::vector<int16_t> &sigData) const
+ErrCode AOTExecutor::PendSignAOT(const std::string &anFileName, const std::vector<uint8_t> &signData) const
+{
+    return EnforceCodeSign(anFileName, signData);
+}
+
+ErrCode AOTExecutor::EnforceCodeSign(const std::string &anFileName, const std::vector<uint8_t> &signData) const
 {
 #if defined(CODE_SIGNATURE_ENABLE)
-    if (sigData.empty()) {
+    if (signData.empty()) {
         APP_LOGI("not enforce code sign if no aot file save");
-        return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+        return ERR_OK;
     }
-    uint32_t byteSize = static_cast<uint32_t>(sigData.size());
-    std::vector<uint8_t> byteData;
-    for (uint32_t i = 0; i < byteSize; ++i) {
-        byteData.emplace_back(static_cast<uint8_t>(sigData[i]));
+    uint32_t dataSize = static_cast<uint32_t>(signData.size());
+    auto retCS =
+        Security::CodeSign::CodeSignUtils::EnforceCodeSignForFile(anFileName, signData.data(), dataSize);
+    if (retCS == VerifyErrCode::CS_ERR_ENABLE) {
+        APP_LOGI("pending enforce code sign as screen not first unlock after reboot");
+        return ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE;
     }
-    Security::CodeSign::ByteBuffer sigBuffer;
-    if (!sigBuffer.CopyFrom(byteData.data(), byteSize)) {
-        APP_LOGE("fail to receive code signature ByteBuffer");
-        return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
-    }
-    if (Security::CodeSign::CodeSignUtils::EnforceCodeSignForFile(aotArgs.anFileName, sigBuffer)
-        != CommonErrCode::CS_SUCCESS) {
+    if (retCS != CommonErrCode::CS_SUCCESS) {
         APP_LOGE("fail to enable code signature for the aot file");
-        return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+        return ERR_APPEXECFWK_INSTALLD_SIGN_AOT_FAILED;
     }
     APP_LOGI("sign aot file success");
     return ERR_OK;
@@ -208,12 +214,12 @@ ErrCode AOTExecutor::EnforceCodeSign(const AOTArgs &aotArgs, const std::vector<i
 #endif
 }
 
-ErrCode AOTExecutor::StartAOTCompiler(const AOTArgs &aotArgs, std::vector<int16_t> &sigData)
+ErrCode AOTExecutor::StartAOTCompiler(const AOTArgs &aotArgs, std::vector<uint8_t> &signData)
 {
 #if defined(CODE_SIGNATURE_ENABLE)
     std::unordered_map<std::string, std::string> argsMap;
     MapArgs(aotArgs, argsMap);
-    std::string aotFilePath = Constants::ARK_CACHE_PATH + aotArgs.bundleName;
+    std::string aotFilePath = ServiceConstants::ARK_CACHE_PATH + aotArgs.bundleName;
     int32_t ret = InstalldHostImpl().Mkdir(aotFilePath, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH,
         aotArgs.bundleUid, aotArgs.bundleGid);
     if (ret != ERR_OK) {
@@ -221,10 +227,19 @@ ErrCode AOTExecutor::StartAOTCompiler(const AOTArgs &aotArgs, std::vector<int16_
         return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
     }
     APP_LOGI("start to aot compiler");
-    ret = ArkCompiler::AotCompilerClient::GetInstance().AotCompiler(argsMap, sigData);
+    std::vector<int16_t> fileData;
+    ret = ArkCompiler::AotCompilerClient::GetInstance().AotCompiler(argsMap, fileData);
+    if (ret == ERR_AOT_COMPILER_SIGN_FAILED) {
+        APP_LOGE("aot compiler local signature fail");
+        return ERR_APPEXECFWK_INSTALLD_SIGN_AOT_FAILED;
+    }
     if (ret != ERR_OK) {
         APP_LOGE("aot compiler fail");
         return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+    }
+    uint32_t byteSize = static_cast<uint32_t>(fileData.size());
+    for (uint32_t i = 0; i < byteSize; ++i) {
+        signData.emplace_back(static_cast<uint8_t>(fileData[i]));
     }
     APP_LOGI("aot compiler success");
     return ERR_OK;
@@ -234,7 +249,7 @@ ErrCode AOTExecutor::StartAOTCompiler(const AOTArgs &aotArgs, std::vector<int16_
 #endif
 }
 
-void AOTExecutor::ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret)
+void AOTExecutor::ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret, std::vector<uint8_t> &pendSignData)
 {
 #if defined(CODE_SIGNATURE_ENABLE)
     APP_LOGI("begin to execute AOT");
@@ -257,10 +272,13 @@ void AOTExecutor::ExecuteAOT(const AOTArgs &aotArgs, ErrCode &ret)
         InitState(aotArgs);
     }
     APP_LOGI("begin to call aot compiler");
-    std::vector<int16_t> fileData;
-    ret = StartAOTCompiler(completeArgs, fileData);
+    std::vector<uint8_t> signData;
+    ret = StartAOTCompiler(completeArgs, signData);
     if (ret == ERR_OK) {
-        ret = EnforceCodeSign(completeArgs, fileData);
+        ret = EnforceCodeSign(completeArgs.anFileName, signData);
+    }
+    if (ret == ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE) {
+        pendSignData = signData;
     }
     APP_LOGI("aot compiler finish");
     {

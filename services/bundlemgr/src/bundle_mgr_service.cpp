@@ -18,6 +18,9 @@
 #include <sys/stat.h>
 
 #include "account_helper.h"
+#ifdef CODE_SIGNATURE_ENABLE
+#include "aot/aot_sign_data_cache_mgr.h"
+#endif
 #include "app_log_wrapper.h"
 #include "bundle_common_event.h"
 #include "bundle_constants.h"
@@ -29,6 +32,8 @@
 #include "common_event_manager.h"
 #include "common_event_support.h"
 #include "datetime_ex.h"
+#include "el5_filekey_callback.h"
+#include "el5_filekey_manager_kit.h"
 #include "ffrt.h"
 #include "installd_client.h"
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
@@ -46,6 +51,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const int32_t BUNDLE_BROKER_SERVICE_ABILITY_ID = 0x00010500;
+const int32_t EL5_FILEKEY_SERVICE_ABILITY_ID = 8250;
 } // namespace
 
 const bool REGISTER_RESULT =
@@ -88,6 +94,7 @@ void BundleMgrService::OnStart()
 
     AddSystemAbilityListener(COMMON_EVENT_SERVICE_ID);
     AddSystemAbilityListener(BUNDLE_BROKER_SERVICE_ABILITY_ID);
+    AddSystemAbilityListener(EL5_FILEKEY_SERVICE_ABILITY_ID);
     APP_LOGI("BundleMgrService OnStart end");
 }
 
@@ -300,8 +307,8 @@ bool BundleMgrService::InitOverlayManager()
 void BundleMgrService::CreateBmsServiceDir()
 {
     auto ret = InstalldClient::GetInstance()->Mkdir(
-        Constants::HAP_COPY_PATH, S_IRWXU | S_IXGRP | S_IRGRP | S_IROTH | S_IXOTH,
-        Constants::FOUNDATION_UID, Constants::BMS_GID);
+        ServiceConstants::HAP_COPY_PATH, S_IRWXU | S_IXGRP | S_IRGRP | S_IROTH | S_IXOTH,
+        Constants::FOUNDATION_UID, ServiceConstants::BMS_GID);
     if (!ret) {
         APP_LOGE("create dir failed");
     }
@@ -457,7 +464,7 @@ void BundleMgrService::CheckAllUser()
 
         bool isExists = false;
         if (AccountHelper::IsOsAccountExists(userId, isExists) != ERR_OK) {
-            APP_LOGW("Failed to query whether the user(%{public}d) exists.", userId);
+            APP_LOGW("Failed query whether user(%{public}d) exists.", userId);
             continue;
         }
 
@@ -504,11 +511,20 @@ void BundleMgrService::OnAddSystemAbility(int32_t systemAbilityId, const std::st
     if (COMMON_EVENT_SERVICE_ID == systemAbilityId && notifyBundleScanStatus) {
         NotifyBundleScanStatus();
     }
+#ifdef CODE_SIGNATURE_ENABLE
+    if (systemAbilityId == COMMON_EVENT_SERVICE_ID) {
+        AOTSignDataCacheMgr::GetInstance().RegisterScreenUnlockListener();
+    }
+#endif
     if (BUNDLE_BROKER_SERVICE_ABILITY_ID == systemAbilityId) {
         if (host_ != nullptr) {
             isBrokerServiceStarted_ = true;
             host_->SetBrokerServiceStatus(true);
         }
+    }
+    if (EL5_FILEKEY_SERVICE_ABILITY_ID == systemAbilityId) {
+        int32_t reg = Security::AccessToken::El5FilekeyManagerKit::RegisterCallback(sptr(new El5FilekeyCallback()));
+        APP_LOGI("Register El5FilekeyCallback result: %{public}d", reg);
     }
 }
 

@@ -91,7 +91,7 @@ bool BmsEventHandlerTest::CreateBundleDataDir(const BundleInfo &bundleInfo, int3
 
     auto subscriberPtr = std::make_shared<UserUnlockedEventSubscriber>(subscribeInfo);
     UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(userId);
-    return UpdateAppDataMgr::CreateBundleDataDir(bundleInfo, userId, Constants::DIR_EL2);
+    return UpdateAppDataMgr::CreateBundleDataDir(bundleInfo, userId, ServiceConstants::DIR_EL2);
 }
 
 /**
@@ -229,7 +229,7 @@ HWTEST_F(BmsEventHandlerTest, SaveInstallInfoToCache_0100, Function | SmallTest 
     DelayedSingleton<BundleMgrService>::GetInstance()->InitBundleDataMgr();
     InnerBundleInfo info;
     handler->SaveInstallInfoToCache(info);
-    EXPECT_EQ(info.GetAppCodePath(), Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR);
+    EXPECT_EQ(info.GetAppCodePath(), Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR);
 }
 
 /**
@@ -742,54 +742,6 @@ HWTEST_F(BmsEventHandlerTest, GetBundleDirFromScan_0100, Function | SmallTest | 
     auto iter = std::find(bundleDirs.begin(), bundleDirs.end(), SYSTEM_RESOURCES_APP_PATH);
     #endif
     EXPECT_NE(iter, bundleDirs.end());
-}
-
-/**
- * @tc.number: HotPatchAppProcessing_0100
- * @tc.name: HotPatchAppProcessing
- * @tc.desc: test HotPatchAppProcessing
- */
-HWTEST_F(BmsEventHandlerTest, HotPatchAppProcessing_0100, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    auto iter = handler->HotPatchAppProcessing("");
-    EXPECT_EQ(iter, false);
-}
-
-/**
- * @tc.number: HotPatchAppProcessing_0200
- * @tc.name: HotPatchAppProcessing
- * @tc.desc: test HotPatchAppProcessing
- */
-HWTEST_F(BmsEventHandlerTest, HotPatchAppProcessing_0200, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    auto iter = handler->HotPatchAppProcessing(BUNDLE_NAME);
-    EXPECT_EQ(iter, false);
-}
-
-/**
- * @tc.number: HotPatchAppProcessing_0300
- * @tc.name: HotPatchAppProcessing
- * @tc.desc: test HotPatchAppProcessing
- */
-HWTEST_F(BmsEventHandlerTest, HotPatchAppProcessing_0300, Function | SmallTest | Level0)
-{
-    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
-    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
-    InnerBundleInfo info;
-    std::map<std::string, InnerModuleInfo> innerModuleInfos;
-    InnerModuleInfo innerModuleInfo;
-    std::vector<Metadata> datas;
-    Metadata data;
-    data.name = HOT_PATCH_METADATA;
-    datas.emplace_back(data);
-    innerModuleInfo.metadata = datas;
-    info.AddInnerModuleInfo(innerModuleInfos);
-    info.isNewVersion_ = true;
-    dataMgr->bundleInfos_[TEST_BUNDLE_NAME] = info;
-    bool ret = handler->HotPatchAppProcessing(BUNDLE_NAME);
-    EXPECT_EQ(ret, false);
 }
 
 /**

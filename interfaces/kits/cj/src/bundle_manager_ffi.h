@@ -25,8 +25,9 @@ namespace CJSystemapi {
 namespace BundleManager {
 
 extern "C" {
+    FFI_EXPORT int32_t FfiOHOSGetCallingUid();
     FFI_EXPORT RetBundleInfo FfiOHOSGetBundleInfoForSelf(int32_t bundleFlags);
-    FFI_EXPORT int32_t FfiOHOSVerifyAbc(std::vector<std::string> abcPaths, bool deleteOriginalFiles);
+    FFI_EXPORT int32_t FfiOHOSVerifyAbc(CArrString cAbcPaths, bool deleteOriginalFiles);
     FFI_EXPORT RetCArrString FfiGetProfileByExtensionAbility(
         char* moduleName, char* extensionAbilityName, char* metadataName);
     FFI_EXPORT RetCArrString FfiGetProfileByAbility(char* moduleName, char* extensionAbilityName, char* metadataName);

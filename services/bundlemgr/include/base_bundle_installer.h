@@ -219,6 +219,21 @@ private:
      */
     ErrCode ProcessBundleInstallStatus(InnerBundleInfo &info, int32_t &uid);
     /**
+     * @brief The process of installing a native bundle.
+     * @param info Indicates the InnerBundleInfo parsed from the config.json in the HAP package.
+     * @param uid Indicates the uid of the application.
+     * @return Returns ERR_OK if the native bundle install successfully; returns error code otherwise.
+     */
+    ErrCode ProcessBundleInstallNative(InnerBundleInfo &info, int32_t &userId);
+    /**
+     * @brief The process of uninstalling a native bundle.
+     * @param info Indicates the InnerBundleInfo parsed from the config.json in the HAP package.
+     * @param uid Indicates the uid of the application.
+     * @param bundleName Indicates the bundleName of the application.
+     * @return Returns ERR_OK if the native bundle uninstall successfully; returns error code otherwise.
+     */
+    ErrCode ProcessBundleUnInstallNative(InnerBundleInfo &info, int32_t &userId, std::string bundleName);
+    /**
      * @brief The process of updating an exist bundle.
      * @param oldInfo Indicates the exist InnerBundleInfo object get from the database.
      * @param newInfo Indicates the InnerBundleInfo object parsed from the config.json in the HAP package.
@@ -497,10 +512,8 @@ private:
 
     ErrCode CreateBundleCodeDir(InnerBundleInfo &info) const;
     ErrCode CreateBundleDataDir(InnerBundleInfo &info) const;
-    ErrCode RemoveModuleDataDir(const InnerBundleInfo &info, const std::string &modulePackage,
-        int32_t userId) const;
     ErrCode RemoveBundleCodeDir(const InnerBundleInfo &info) const;
-    ErrCode RemoveBundleDataDir(const InnerBundleInfo &info) const;
+    ErrCode RemoveBundleDataDir(const InnerBundleInfo &info, bool forException = false) const;
     void RemoveEmptyDirs(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
     std::string GetModuleNames(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
     ErrCode UpdateHapToken(bool needUpdateToken, InnerBundleInfo &newInfo);
@@ -538,6 +551,7 @@ private:
     ErrCode UninstallAllSandboxApps(const std::string &bundleName, int32_t userId = Constants::INVALID_USERID);
     ErrCode CheckAppLabel(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
     ErrCode CheckDebugType(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
+    ErrCode CheckMaxCountForClone(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
     void SendBundleSystemEvent(const std::string &bundleName, BundleEventType bundleEventType,
         const InstallParam &installParam, InstallScene preBundleScene, ErrCode errCode);
     ErrCode CheckNativeFileWithOldInfo(
@@ -621,8 +635,9 @@ private:
     ErrCode GetRemoveDataGroupDirs(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo);
     ErrCode RemoveOldGroupDirs() const;
     ErrCode CreateGroupDirs() const;
+    void CreateDataGroupDir(InnerBundleInfo &info) const;
     ErrCode GetDataGroupCreateInfos(const InnerBundleInfo &newInfo);
-    ErrCode RemoveDataGroupDirs(const std::string &bundleName, int32_t userId) const;
+    ErrCode RemoveDataGroupDirs(const std::string &bundleName, int32_t userId, bool isKeepData = false) const;
     void DeleteGroupDirsForException() const;
     ErrCode CreateDataGroupDirs(
         const std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo);
@@ -648,19 +663,30 @@ private:
     ErrCode DeliveryProfileToCodeSign() const;
     ErrCode RemoveProfileFromCodeSign(const std::string &bundleName) const;
     ErrCode ExtractResFileDir(const std::string &modulePath) const;
+    ErrCode ExtractHnpFileDir(std::string cpuAbi, const std::string hnpPackageInfoString,
+        const std::string &modulePath) const;
     void DeleteOldNativeLibraryPath() const;
     void RemoveTempPathOnlyUsedForSo(const InnerBundleInfo &innerBundleInfo) const;
     void GenerateOdid(std::unordered_map<std::string, InnerBundleInfo> &infos,
         const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes) const;
     void SetAppDistributionType(const std::unordered_map<std::string, InnerBundleInfo> &infos);
     void ForceWriteToDisk() const;
+    std::vector<std::string> GenerateScreenLockProtectionDir(const std::string &bundleName) const;
+    void CreateScreenLockProtectionDir();
+    void DeleteScreenLockProtectionDir(const std::string bundleName) const;
+    bool SetEncryptionDirPolicy(InnerBundleInfo &info);
+    void DeleteEncryptionKeyId(const InnerBundleInfo &oldInfo) const;
+    void CreateScreenLockProtectionExistDirs(const InnerBundleInfo &info, const std::string &dir);
 #ifdef APP_DOMAIN_VERIFY_ENABLED
     void PrepareSkillUri(const std::vector<Skill> &skills, std::vector<AppDomainVerify::SkillUri> &skillUris) const;
 #endif
+    void PrepareBundleDirQuota(const std::string &bundleName, const int32_t uid,
+        const std::string &bundleDataDirPath, const int32_t limitSize) const;
     void VerifyDomain();
     void ClearDomainVerifyStatus(const std::string &appIdentifier, const std::string &bundleName) const;
     ErrCode CreateShaderCache(const std::string &bundleName, int32_t uid, int32_t gid) const;
     ErrCode DeleteShaderCache(const std::string &bundleName) const;
+    void CreateCloudShader(const std::string &bundleName, int32_t uid, int32_t gid) const;
     bool VerifyActivationLock() const;
     void SetAtomicServiceModuleUpgrade(const InnerBundleInfo &oldInfo);
     void UpdateExtensionSandboxInfo(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
@@ -672,16 +698,13 @@ private:
     void GetCreateExtensionDirs(std::unordered_map<std::string, InnerBundleInfo> &newInfos);
     void GetRemoveExtensionDirs(
         std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo);
-    void CheckRemoveExtensionBundleDir(
-        std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo);
-    void CheckRemoveExtensionModuleDir(
-        std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo);
-    void CheckRemoveExtensionModuleDirWhenUpgrade(const std::vector<std::string> &oldModules,
-        std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo);
-    void CreateNewExtensionDirs(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
+    void CreateExtensionDataDir(InnerBundleInfo &info) const;
     void RemoveCreatedExtensionDirsForException() const;
     void RemoveOldExtensionDirs() const;
-    void RemoveBundleExtensionDir(const std::string &bundleName) const;
+    ErrCode InnerProcessUpdateHapToken(const bool isOldSystemApp);
+    std::string GetInstallSource(const InstallParam &installParam) const;
+    void SetInstallSourceToAppInfo(std::unordered_map<std::string, InnerBundleInfo> &infos,
+        const InstallParam &installParam) const;
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called

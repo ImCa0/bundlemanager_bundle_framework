@@ -38,6 +38,7 @@ ohos_unittest("BmsAOTMgrTest") {
     "${services_path}/bundlemgr/src/installd/installd_operator.cpp",
     "${services_path}/bundlemgr/test/mock/src/accesstoken_kit.cpp",
     "${services_path}/bundlemgr/test/mock/src/installd_permission_mgr.cpp",
+    "${services_path}/bundlemgr/test/mock/src/installd_service.cpp",
     "${services_path}/bundlemgr/test/mock/src/mock_status_receiver.cpp",
     "${services_path}/bundlemgr/test/mock/src/parameter/parameter.cpp",
     "${services_path}/bundlemgr/test/mock/src/parameter/parameters.cpp",
@@ -63,9 +64,13 @@ ohos_unittest("BmsAOTMgrTest") {
 
   external_deps = [
     "ability_base:want",
+    "ability_runtime:app_manager",
+    "access_token:el5_filekey_manager_sdk",
     "access_token:libprivacy_sdk",
     "access_token:libtokenid_sdk",
+    "appspawn:hnpapi",
     "appverify:libhapverify",
+    "bounds_checking_function:libsec_shared",
     "common_event_service:cesfwk_innerkits",
     "eventhandler:libeventhandler",
     "hilog:libhilog",
@@ -77,9 +82,13 @@ ohos_unittest("BmsAOTMgrTest") {
   external_deps += bundle_install_external_deps
   defines = []
   if (code_signature_enable) {
-    sources += [ "${services_path}/bundlemgr/src/code_sign_helper.cpp" ]
+    sources += [
+      "${services_path}/bundlemgr/src/aot/aot_sign_data_cache_mgr.cpp",
+      "${services_path}/bundlemgr/src/code_sign_helper.cpp",
+    ]
     include_dirs += [ "${services_path}/bundlemgr/include" ]
     external_deps += [
+      "bounds_checking_function:libsec_shared",
       "code_signature:libcode_sign_utils",
       "ets_runtime:libcompiler_service",
     ]
@@ -99,6 +108,7 @@ ohos_unittest("BmsAOTMgrTest") {
     sources += distributed_manager
     external_deps += [
       "ability_runtime:ability_manager",
+      "ability_runtime:ability_start_options",
       "ability_runtime:app_manager",
       "battery_manager:batterysrv_client",
       "device_usage_statistics:usagestatsinner",
@@ -114,10 +124,6 @@ ohos_unittest("BmsAOTMgrTest") {
   }
   if (bundle_framework_power_mgr_enable) {
     defines += [ "BUNDLE_FRAMEWORK_POWER_MGR_ENABLE" ]
-  }
-  if (bundle_framework_user_status_awareness_enable) {
-    external_deps += user_status_external_deps
-    defines += [ "BUNDLE_FRAMEWORK_USER_STATUS_AWARENESS_ENABLE" ]
   }
   if (hicollie_enable) {
     external_deps += [ "hicollie:libhicollie" ]
@@ -156,7 +162,7 @@ ohos_unittest("BmsAOTMgrTest") {
   }
   if (udmf_enabled) {
     defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
-    external_deps += [ "udmf:udmf_client" ]
+    external_deps += [ "udmf:utd_client" ]
   }
 
   if (bms_device_info_manager_part_enabled) {

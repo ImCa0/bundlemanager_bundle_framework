@@ -65,6 +65,7 @@ const std::string MODULE_VIRTUAL_MACHINE = "virtualMachine";
 const std::string MODULE_UI_SYNTAX = "uiSyntax";
 const std::string MODULE_PAGES = "pages";
 const std::string MODULE_META_DATA = "metadata";
+const std::string MODULE_HNP_PACKAGE = "hnpPackage";
 const std::string MODULE_REQUEST_PERMISSIONS = "requestPermissions";
 const std::string MODULE_DEFINE_PERMISSIONS = "definePermissions";
 const std::string MODULE_EXTENSION_KEYS = "extensionKeys";
@@ -169,6 +170,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_UI_SYNTAX, info.uiSyntax},
         {MODULE_PAGES, info.pages},
         {MODULE_META_DATA, info.metadata},
+        {MODULE_HNP_PACKAGE, info.hnpPackages},
         {MODULE_REQUEST_PERMISSIONS, info.requestPermissions},
         {MODULE_DEFINE_PERMISSIONS, info.definePermissions},
         {MODULE_EXTENSION_KEYS, info.extensionKeys},
@@ -492,6 +494,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         parseResult,
         ArrayType::OBJECT);
+    GetValueIfFindKey<std::vector<HnpPackage>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_HNP_PACKAGE,
+        info.hnpPackages,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
     GetValueIfFindKey<std::vector<RequestPermission>>(jsonObject,
         jsonObjectEnd,
         MODULE_REQUEST_PERMISSIONS,
@@ -757,7 +767,7 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read InnerModuleInfo from database error, error code : %{public}d", parseResult);
+        APP_LOGE("read InnerModuleInfo from database error code : %{public}d", parseResult);
     }
 }
 
@@ -799,7 +809,7 @@ void from_json(const nlohmann::json &jsonObject, Distro &distro)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("Distro from_json error, error code : %{public}d", parseResult);
+        APP_LOGE("Distro from_json error code : %{public}d", parseResult);
     }
 }
 
@@ -832,7 +842,7 @@ void from_json(const nlohmann::json &jsonObject, InstallMark &installMark)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("InstallMark from_json error, error code : %{public}d", parseResult);
+        APP_LOGE("InstallMark from_json error code : %{public}d", parseResult);
     }
 }
 
@@ -921,7 +931,7 @@ void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermiss
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("DefinePermission from_json error, error code : %{public}d", parseResult);
+        APP_LOGE("DefinePermission from_json error code : %{public}d", parseResult);
     }
 }
 
@@ -954,7 +964,7 @@ void from_json(const nlohmann::json &jsonObject, Dependency &dependency)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("Dependency from_json error, error code : %{public}d", parseResult);
+        APP_LOGE("Dependency from_json error code : %{public}d", parseResult);
     }
 }
 }  // namespace AppExecFwk

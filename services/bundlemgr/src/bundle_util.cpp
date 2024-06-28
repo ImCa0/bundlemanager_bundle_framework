@@ -32,12 +32,17 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
+#include "bundle_service_constants.h"
 #include "directory_ex.h"
 #include "hitrace_meter.h"
 #include "installd_client.h"
 #include "ipc_skeleton.h"
 #include "parameter.h"
 #include "string_ex.h"
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
+#include "type_descriptor.h"
+#include "utd_client.h"
+#endif
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -47,8 +52,8 @@ const size_t ORIGIN_STRING_LENGTH = 32;
 constexpr char UUID_SEPARATOR = '-';
 const std::vector<int32_t> SEPARATOR_POSITIONS { 8, 13, 18, 23};
 const int64_t HALF_GB = 1024 * 1024 * 512; // 0.5GB
+const int64_t SPACE_NEED_DOUBLE = 2;
 const uint32_t UUID_LENGTH_MAX = 512;
-const double SAVE_SPACE_PERCENT = 0.05;
 static std::string g_deviceUdid;
 static std::mutex g_mutex;
 // hmdfs and sharefs config
@@ -58,6 +63,7 @@ constexpr int64_t ONE_GB = 1024 * 1024 * 1024;
 constexpr int64_t MAX_HAP_SIZE = ONE_GB * 4;  // 4GB
 constexpr const char* ABC_FILE_PATH = "abc_files";
 constexpr const char* PGO_FILE_PATH = "pgo_files";
+const std::string EMPTY_STRING = "";
 }
 
 std::mutex BundleUtil::g_mutex;
@@ -68,10 +74,10 @@ ErrCode BundleUtil::CheckFilePath(const std::string &bundlePath, std::string &re
         APP_LOGE("bundle file path invalid");
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
-    if (!CheckFileType(bundlePath, Constants::INSTALL_FILE_SUFFIX) &&
-        !CheckFileType(bundlePath, Constants::HSP_FILE_SUFFIX) &&
-        !CheckFileType(bundlePath, Constants::QUICK_FIX_FILE_SUFFIX) &&
-        !CheckFileType(bundlePath, Constants::CODE_SIGNATURE_FILE_SUFFIX)) {
+    if (!CheckFileType(bundlePath, ServiceConstants::INSTALL_FILE_SUFFIX) &&
+        !CheckFileType(bundlePath, ServiceConstants::HSP_FILE_SUFFIX) &&
+        !CheckFileType(bundlePath, ServiceConstants::QUICK_FIX_FILE_SUFFIX) &&
+        !CheckFileType(bundlePath, ServiceConstants::CODE_SIGNATURE_FILE_SUFFIX)) {
         APP_LOGE("file is not hap, hsp, hqf or sig");
         return ERR_APPEXECFWK_INSTALL_INVALID_HAP_NAME;
     }
@@ -80,11 +86,11 @@ ErrCode BundleUtil::CheckFilePath(const std::string &bundlePath, std::string &re
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
     if (access(realPath.c_str(), F_OK) != 0) {
-        APP_LOGE("can not access the bundle file path: %{public}s, errno:%{public}d", realPath.c_str(), errno);
+        APP_LOGE("not access the bundle file path: %{public}s, errno:%{public}d", realPath.c_str(), errno);
         return ERR_APPEXECFWK_INSTALL_INVALID_BUNDLE_FILE;
     }
     if (!CheckFileSize(realPath, MAX_HAP_SIZE)) {
-        APP_LOGE("file size is larger than max hap size Max size is: %{public}" PRId64, MAX_HAP_SIZE);
+        APP_LOGE("file size larger than max hap size Max size is: %{public}" PRId64, MAX_HAP_SIZE);
         return ERR_APPEXECFWK_INSTALL_INVALID_HAP_SIZE;
     }
     return ERR_OK;
@@ -120,7 +126,7 @@ ErrCode BundleUtil::CheckFilePath(const std::vector<std::string> &bundlePaths, s
             }
             return ret;
         } else {
-            APP_LOGE("bundlePath is not existed with :%{public}s", bundlePaths.front().c_str());
+            APP_LOGE("bundlePath not existed with :%{public}s", bundlePaths.front().c_str());
             return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
         }
     } else {
@@ -160,7 +166,7 @@ bool BundleUtil::CheckFileName(const std::string &fileName)
         APP_LOGE("the file name is empty");
         return false;
     }
-    if (fileName.size() > Constants::PATH_MAX_SIZE) {
+    if (fileName.size() > ServiceConstants::PATH_MAX_SIZE) {
         APP_LOGE("bundle file path length %{public}zu too long", fileName.size());
         return false;
     }
@@ -188,11 +194,17 @@ bool BundleUtil::CheckSystemSize(const std::string &bundlePath, const std::strin
         APP_LOGE("call statfs error:%{public}d", errno);
         return false;
     }
-    int64_t freeSize = diskInfo.f_bfree * diskInfo.f_bsize;
+    int64_t freeSize = diskInfo.f_bavail * diskInfo.f_bsize;
     APP_LOGD("left free size in the disk path is %{public}" PRId64, freeSize);
-
-    // bundleSize + keepSize <= system-freeSize needs to be satisfied
-    return CheckFileSize(bundlePath, freeSize - std::min(freeSize * SAVE_SPACE_PERCENT, static_cast<double>(HALF_GB)));
+    struct stat fileInfo = { 0 };
+    if (stat(bundlePath.c_str(), &fileInfo) != 0) {
+        APP_LOGE("call stat error:%{public}d", errno);
+        return false;
+    }
+    if (std::max(fileInfo.st_size * SPACE_NEED_DOUBLE, HALF_GB) > freeSize) {
+        return false;
+    }
+    return true;
 }
 
 bool BundleUtil::GetHapFilesFromBundlePath(const std::string& currentBundlePath, std::vector<std::string>& hapFileList)
@@ -205,13 +217,13 @@ bool BundleUtil::GetHapFilesFromBundlePath(const std::string& currentBundlePath,
     if (dir == nullptr) {
         char errMsg[256] = {0};
         strerror_r(errno, errMsg, sizeof(errMsg));
-        APP_LOGE("GetHapFilesFromBundlePath open bundle dir:%{public}s is failure due to %{public}s, errno:%{public}d",
+        APP_LOGE("GetHapFilesFromBundlePath open bundle dir:%{public}s failed due to %{public}s, errno:%{public}d",
             currentBundlePath.c_str(), errMsg, errno);
         return false;
     }
     std::string bundlePath = currentBundlePath;
-    if (bundlePath.back() != Constants::FILE_SEPARATOR_CHAR) {
-        bundlePath.append(Constants::PATH_SEPARATOR);
+    if (bundlePath.back() != ServiceConstants::FILE_SEPARATOR_CHAR) {
+        bundlePath.append(ServiceConstants::PATH_SEPARATOR);
     }
     struct dirent *entry = nullptr;
     while ((entry = readdir(dir)) != nullptr) {
@@ -228,7 +240,7 @@ bool BundleUtil::GetHapFilesFromBundlePath(const std::string& currentBundlePath,
         hapFileList.emplace_back(realPath);
         APP_LOGD("find hap path %{public}s", realPath.c_str());
 
-        if (!hapFileList.empty() && (hapFileList.size() > Constants::MAX_HAP_NUMBER)) {
+        if (!hapFileList.empty() && (hapFileList.size() > ServiceConstants::MAX_HAP_NUMBER)) {
             APP_LOGE("reach the max hap number 128, stop to add more.");
             closedir(dir);
             return false;
@@ -301,7 +313,7 @@ int32_t BundleUtil::GetUserIdByCallingUid()
 int32_t BundleUtil::GetUserIdByUid(int32_t uid)
 {
     if (uid <= Constants::INVALID_UID) {
-        APP_LOGE("uid is illegal: %{public}d", uid);
+        APP_LOGE("uid illegal: %{public}d", uid);
         return Constants::INVALID_USERID;
     }
 
@@ -310,7 +322,7 @@ int32_t BundleUtil::GetUserIdByUid(int32_t uid)
 
 void BundleUtil::MakeFsConfig(const std::string &bundleName, int32_t bundleId, const std::string &configPath)
 {
-    std::string bundleDir = configPath + Constants::PATH_SEPARATOR + bundleName;
+    std::string bundleDir = configPath + ServiceConstants::PATH_SEPARATOR + bundleName;
     if (access(bundleDir.c_str(), F_OK) != 0) {
         APP_LOGD("fail to access error:%{public}d", errno);
         if (mkdir(bundleDir.c_str(), S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH) != 0) {
@@ -325,7 +337,7 @@ void BundleUtil::MakeFsConfig(const std::string &bundleName, int32_t bundleId, c
         return;
     }
 
-    realBundleDir += (Constants::PATH_SEPARATOR + BUNDLE_ID_FILE);
+    realBundleDir += (ServiceConstants::PATH_SEPARATOR + BUNDLE_ID_FILE);
 
     int32_t bundleIdFd = open(realBundleDir.c_str(), O_WRONLY | O_TRUNC);
     if (bundleIdFd > 0) {
@@ -339,7 +351,7 @@ void BundleUtil::MakeFsConfig(const std::string &bundleName, int32_t bundleId, c
 
 void BundleUtil::RemoveFsConfig(const std::string &bundleName, const std::string &configPath)
 {
-    std::string bundleDir = configPath + Constants::PATH_SEPARATOR + bundleName;
+    std::string bundleDir = configPath + ServiceConstants::PATH_SEPARATOR + bundleName;
     std::string realBundleDir;
     if (!PathToRealPath(bundleDir, realBundleDir)) {
         APP_LOGE("bundleDir is not real path");
@@ -356,7 +368,7 @@ std::string BundleUtil::CreateTempDir(const std::string &tempDir)
         APP_LOGE("mkdir %{public}s failed", tempDir.c_str());
         return "";
     }
-    if (chown(tempDir.c_str(), Constants::FOUNDATION_UID, Constants::BMS_GID) != 0) {
+    if (chown(tempDir.c_str(), Constants::FOUNDATION_UID, ServiceConstants::BMS_GID) != 0) {
         APP_LOGE("fail to change %{public}s ownership errno:%{public}d", tempDir.c_str(), errno);
         return "";
     }
@@ -371,19 +383,19 @@ std::string BundleUtil::CreateTempDir(const std::string &tempDir)
 std::string BundleUtil::CreateInstallTempDir(uint32_t installerId, const DirType &type)
 {
     std::time_t curTime = std::time(0);
-    std::string tempDir = Constants::HAP_COPY_PATH;
+    std::string tempDir = ServiceConstants::HAP_COPY_PATH;
     if (type == DirType::STREAM_INSTALL_DIR) {
-        tempDir += Constants::PATH_SEPARATOR + Constants::STREAM_INSTALL_PATH;
+        tempDir += ServiceConstants::PATH_SEPARATOR + ServiceConstants::STREAM_INSTALL_PATH;
     } else if (type == DirType::QUICK_FIX_DIR) {
-        tempDir += Constants::PATH_SEPARATOR + Constants::QUICK_FIX_PATH;
+        tempDir += ServiceConstants::PATH_SEPARATOR + ServiceConstants::QUICK_FIX_PATH;
     } else if (type == DirType::SIG_FILE_DIR) {
-        tempDir += Constants::PATH_SEPARATOR + Constants::SIGNATURE_FILE_PATH;
+        tempDir += ServiceConstants::PATH_SEPARATOR + ServiceConstants::SIGNATURE_FILE_PATH;
     } else if (type == DirType::PGO_FILE_DIR) {
-        tempDir += Constants::PATH_SEPARATOR + PGO_FILE_PATH;
+        tempDir += ServiceConstants::PATH_SEPARATOR + PGO_FILE_PATH;
     } else if (type == DirType::ABC_FILE_DIR) {
-        tempDir += Constants::PATH_SEPARATOR + ABC_FILE_PATH;
+        tempDir += ServiceConstants::PATH_SEPARATOR + ABC_FILE_PATH;
     } else if (type == DirType::EXT_RESOURCE_FILE_DIR) {
-        tempDir += Constants::PATH_SEPARATOR + Constants::EXT_RESOURCE_FILE_PATH;
+        tempDir += ServiceConstants::PATH_SEPARATOR + ServiceConstants::EXT_RESOURCE_FILE_PATH;
     } else {
         return "";
     }
@@ -393,25 +405,25 @@ std::string BundleUtil::CreateInstallTempDir(uint32_t installerId, const DirType
         return "";
     }
 
-    tempDir += Constants::PATH_SEPARATOR + std::to_string(curTime) +
-        std::to_string(installerId) + Constants::PATH_SEPARATOR;
+    tempDir += ServiceConstants::PATH_SEPARATOR + std::to_string(curTime) +
+        std::to_string(installerId) + ServiceConstants::PATH_SEPARATOR;
     return CreateTempDir(tempDir);
 }
 
 std::string BundleUtil::CreateSharedBundleTempDir(uint32_t installerId, uint32_t index)
 {
     std::time_t curTime = std::time(0);
-    std::string tempDir = Constants::HAP_COPY_PATH;
-    tempDir += Constants::PATH_SEPARATOR + Constants::STREAM_INSTALL_PATH;
-    tempDir += Constants::PATH_SEPARATOR + std::to_string(curTime) +
-        std::to_string(installerId) + Constants::FILE_UNDERLINE + std::to_string(index) + Constants::PATH_SEPARATOR;
+    std::string tempDir = ServiceConstants::HAP_COPY_PATH;
+    tempDir += ServiceConstants::PATH_SEPARATOR + ServiceConstants::STREAM_INSTALL_PATH;
+    tempDir += ServiceConstants::PATH_SEPARATOR + std::to_string(curTime) + std::to_string(installerId)
+        + Constants::FILE_UNDERLINE + std::to_string(index)+ ServiceConstants::PATH_SEPARATOR;
     return CreateTempDir(tempDir);
 }
 
 int32_t BundleUtil::CreateFileDescriptor(const std::string &bundlePath, long long offset)
 {
     int fd = -1;
-    if (bundlePath.length() > Constants::PATH_MAX_SIZE) {
+    if (bundlePath.length() > ServiceConstants::PATH_MAX_SIZE) {
         APP_LOGE("the length of the bundlePath exceeds maximum limitation");
         return fd;
     }
@@ -428,7 +440,7 @@ int32_t BundleUtil::CreateFileDescriptor(const std::string &bundlePath, long lon
 int32_t BundleUtil::CreateFileDescriptorForReadOnly(const std::string &bundlePath, long long offset)
 {
     int fd = -1;
-    if (bundlePath.length() > Constants::PATH_MAX_SIZE) {
+    if (bundlePath.length() > ServiceConstants::PATH_MAX_SIZE) {
         APP_LOGE("the length of the bundlePath exceeds maximum limitation");
         return fd;
     }
@@ -466,7 +478,7 @@ bool BundleUtil::IsExistFile(const std::string &path)
 
     struct stat buf = {};
     if (stat(path.c_str(), &buf) != 0) {
-        APP_LOGE("fail to stat errno:%{public}d", errno);
+        APP_LOGE("fail stat errno:%{public}d", errno);
         return false;
     }
 
@@ -481,7 +493,7 @@ bool BundleUtil::IsExistDir(const std::string &path)
 
     struct stat buf = {};
     if (stat(path.c_str(), &buf) != 0) {
-        APP_LOGE("fail to stat errno:%{public}d", errno);
+        APP_LOGE("fail stat errno:%{public}d", errno);
         return false;
     }
 
@@ -525,6 +537,17 @@ bool BundleUtil::DeleteDir(const std::string &path)
     }
 
     return true;
+}
+
+bool BundleUtil::IsUtd(const std::string &param)
+{
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
+    bool isUtd = false;
+    auto ret = UDMF::UtdClient::GetInstance().IsUtd(param, isUtd);
+    return ret == ERR_OK && isUtd;
+#else
+    return false;
+#endif
 }
 
 std::string BundleUtil::GetBoolStrVal(bool val)
@@ -639,8 +662,8 @@ bool BundleUtil::CreateDir(const std::string &dir)
         return false;
     }
 
-    if (chown(dir.c_str(), Constants::FOUNDATION_UID, Constants::BMS_GID) != 0) {
-        APP_LOGE("fail to change %{public}s ownership, errno:%{public}d", dir.c_str(), errno);
+    if (chown(dir.c_str(), Constants::FOUNDATION_UID, ServiceConstants::BMS_GID) != 0) {
+        APP_LOGE("fail change %{public}s ownership, errno:%{public}d", dir.c_str(), errno);
         return false;
     }
 
@@ -655,16 +678,16 @@ bool BundleUtil::CreateDir(const std::string &dir)
 bool BundleUtil::RevertToRealPath(const std::string &sandBoxPath, const std::string &bundleName, std::string &realPath)
 {
     if (sandBoxPath.empty() || bundleName.empty() ||
-        sandBoxPath.find(Constants::SANDBOX_DATA_PATH) == std::string::npos) {
+        sandBoxPath.find(ServiceConstants::SANDBOX_DATA_PATH) == std::string::npos) {
         APP_LOGE("input sandboxPath or bundleName invalid");
         return false;
     }
 
     realPath = sandBoxPath;
-    std::string relaDataPath = Constants::REAL_DATA_PATH + Constants::PATH_SEPARATOR
-        + std::to_string(BundleUtil::GetUserIdByCallingUid()) + Constants::BASE + bundleName;
-    realPath.replace(realPath.find(Constants::SANDBOX_DATA_PATH),
-        std::string(Constants::SANDBOX_DATA_PATH).size(), relaDataPath);
+    std::string relaDataPath = ServiceConstants::REAL_DATA_PATH + ServiceConstants::PATH_SEPARATOR
+        + std::to_string(BundleUtil::GetUserIdByCallingUid()) + ServiceConstants::BASE + bundleName;
+    realPath.replace(realPath.find(ServiceConstants::SANDBOX_DATA_PATH),
+        std::string(ServiceConstants::SANDBOX_DATA_PATH).size(), relaDataPath);
     return true;
 }
 
@@ -708,36 +731,36 @@ std::string BundleUtil::CopyFileToSecurityDir(const std::string &filePath, const
     APP_LOGD("the original dir is %{public}s", filePath.c_str());
     std::string destination = "";
     std::string subStr = "";
-    destination.append(Constants::HAP_COPY_PATH).append(Constants::PATH_SEPARATOR);
+    destination.append(ServiceConstants::HAP_COPY_PATH).append(ServiceConstants::PATH_SEPARATOR);
     if (dirType == DirType::STREAM_INSTALL_DIR) {
-        subStr = Constants::STREAM_INSTALL_PATH;
-        destination.append(Constants::SECURITY_STREAM_INSTALL_PATH);
+        subStr = ServiceConstants::STREAM_INSTALL_PATH;
+        destination.append(ServiceConstants::SECURITY_STREAM_INSTALL_PATH);
         mode_t mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH;
         if (InstalldClient::GetInstance()->Mkdir(
-            destination, mode, Constants::FOUNDATION_UID, Constants::BMS_GID) != ERR_OK) {
+            destination, mode, Constants::FOUNDATION_UID, ServiceConstants::BMS_GID) != ERR_OK) {
             APP_LOGW("installd mkdir %{private}s failed", destination.c_str());
         }
     }
     if (dirType == DirType::SIG_FILE_DIR) {
-        subStr = Constants::SIGNATURE_FILE_PATH;
-        destination.append(Constants::SECURITY_SIGNATURE_FILE_PATH);
+        subStr = ServiceConstants::SIGNATURE_FILE_PATH;
+        destination.append(ServiceConstants::SECURITY_SIGNATURE_FILE_PATH);
     }
-    destination.append(Constants::PATH_SEPARATOR).append(std::to_string(GetCurrentTimeNs()));
+    destination.append(ServiceConstants::PATH_SEPARATOR).append(std::to_string(GetCurrentTimeNs()));
     destination = CreateTempDir(destination);
     auto pos = filePath.find(subStr);
     if (pos == std::string::npos) { // this circumstance could not be considered laterly
-        auto lastPathSeperator = filePath.rfind(Constants::PATH_SEPARATOR);
+        auto lastPathSeperator = filePath.rfind(ServiceConstants::PATH_SEPARATOR);
         if ((lastPathSeperator != std::string::npos) && (lastPathSeperator != filePath.length() - 1)) {
             toDeletePaths.emplace_back(destination);
             destination.append(filePath.substr(lastPathSeperator));
         }
     } else {
-        auto secondLastPathSep = filePath.find(Constants::PATH_SEPARATOR, pos);
+        auto secondLastPathSep = filePath.find(ServiceConstants::PATH_SEPARATOR, pos);
         if ((secondLastPathSep == std::string::npos) || (secondLastPathSep == filePath.length() - 1)) {
             return "";
         }
         auto thirdLastPathSep =
-            filePath.find(Constants::PATH_SEPARATOR, secondLastPathSep + 1);
+            filePath.find(ServiceConstants::PATH_SEPARATOR, secondLastPathSep + 1);
         if ((thirdLastPathSep == std::string::npos) || (thirdLastPathSep == filePath.length() - 1)) {
             return "";
         }
@@ -820,6 +843,30 @@ std::string BundleUtil::GenerateUuid()
     return uuid;
 }
 
+std::string BundleUtil::GenerateUuidByKey(const std::string &key)
+{
+    std::string keyHash = GetHexHash(key);
+
+    char deviceId[UUID_LENGTH_MAX] = { 0 };
+    auto ret = GetDevUdid(deviceId, UUID_LENGTH_MAX);
+    std::string deviceUdid;
+    std::string deviceStr;
+    if (ret != 0) {
+        APP_LOGW("GetDevUdid failed");
+    } else {
+        deviceUdid = std::string{ deviceId };
+        deviceStr = GetHexHash(deviceUdid);
+    }
+
+    std::string uuid = keyHash + deviceStr;
+    RecursiveHash(uuid);
+
+    for (int32_t index : SEPARATOR_POSITIONS) {
+        uuid.insert(index, 1, UUID_SEPARATOR);
+    }
+    return uuid;
+}
+
 std::string BundleUtil::ExtractGroupIdByDevelopId(const std::string &developerId)
 {
     std::string::size_type dot_position = developerId.find('.');
@@ -833,6 +880,15 @@ std::string BundleUtil::ExtractGroupIdByDevelopId(const std::string &developerId
     }
     // If '.' If it is not the first place, there is a groupId, and the groupId is returned
     return developerId.substr(0, dot_position);
+}
+
+std::string BundleUtil::ToString(const std::vector<std::string> &vector)
+{
+    std::string ret;
+    for (const std::string &item : vector) {
+        ret.append(item).append(",");
+    }
+    return ret;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

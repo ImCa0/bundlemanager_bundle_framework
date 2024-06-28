@@ -37,6 +37,7 @@ constexpr const char* ERR_MSG_INVALID_USER_ID = "The specified user id is not fo
 constexpr const char* ERR_MSG_APPID_NOT_EXIST = "The specified appId is an empty string.";
 constexpr const char* ERR_MSG_PERMISSION_NOT_EXIST = "The specified permission is not found.";
 constexpr const char* ERR_MSG_DEVICE_ID_NOT_EXIST = "The specified deviceId is not found.";
+constexpr const char* ERR_MSG_INVALID_APP_INDEX = "The specified app index is invalid.";
 constexpr const char* ERR_MSG_INSTALL_PARSE_FAILED = "Failed to install the hap since the hap fails to be parsed.";
 constexpr const char* ERR_MSG_INSTALL_VERIFY_SIGNATURE_FAILED =
     "Failed to install the hap since the hap signature fails to be verified.";
@@ -88,7 +89,7 @@ constexpr const char* ERROR_MSG_SHARE_APP_LIBRARY_IS_NOT_EXIST =
 constexpr const char* ERR_MSG_UNINSTALL_SHARED_LIBRARY =
     "The specified bundle is shared library";
 constexpr const char* ERR_MSG_DISALLOW_INSTALL =
-    "Failed to install the HAP because enterprise device management disallow install.";
+    "Failed to install the HAP because the installation is forbidden by enterprise device management.";
 constexpr const char* ERR_MSG_WRONG_PROXY_DATA_URI =
     "The uri in data proxy is wrong";
 constexpr const char* ERR_MSG_WRONG_PROXY_DATA_PERMISSION =
@@ -96,11 +97,11 @@ constexpr const char* ERR_MSG_WRONG_PROXY_DATA_PERMISSION =
 constexpr const char* ERR_MSG_WRONG_MODE_ISOLATION =
     "Failed to install the HAP because the isolationMode configured is not supported";
 constexpr const char* ERR_MSG_DISALLOW_UNINSTALL =
-    "Failed to uninstall the HAP because enterprise device management disallow uninstall.";
+    "Failed to uninstall the HAP because the uninstall is forbidden by enterprise device management.";
 constexpr const char* ERR_MSG_ALREADY_EXIST =
     "Failed to install the HAP because the VersionCode to be updated is not greater than the current VersionCode";
 constexpr const char* ERR_ZLIB_SRC_FILE_FORMAT_ERROR_OR_DAMAGED_MSG =
-    "The input source file is not ZIP format or damaged.";
+    "The input source file is not in ZIP format or is damaged.";
 constexpr const char* ERR_MSG_CODE_SIGNATURE_FAILED =
     "Failed to install the HAP because the code signature verification failed.";
 constexpr const char* ERR_MSG_SELF_UPDATE_NOT_MDM =
@@ -108,7 +109,7 @@ constexpr const char* ERR_MSG_SELF_UPDATE_NOT_MDM =
 constexpr const char* ERR_MSG_SELF_UPDATE_BUNDLENAME_NOT_SAME =
     "Failed to install the HAP because the bundleName is different from the bundleName of the caller application.";
 constexpr const char* ERR_MSG_ENTERPRISE_BUNDLE_NOT_ALLOWED =
-    "Failed to install the HAP because an enterprise normal/MDM bundle cannot be installed on non-enterprise device.";
+    "Failed to install the HAP because an enterprise normal/MDM bundle cannot be installed on non-enterprise devices.";
 constexpr const char* ERR_MSG_DEBUG_BUNDLE_NOT_ALLOWED =
     "Failed to install the HAP because a debug bundle can be installed only in developer mode.";
 constexpr const char* ERR_MSG_ERROR_VERIFY_ABC = "Failed to verify the abc file.";
@@ -133,6 +134,18 @@ constexpr const char* ERR_MSG_BUNDLE_CAN_NOT_BE_UNINSTALLED =
     "The specified application cannot be uninstalled.";
 constexpr const char* ERR_MSG_START_SHORTCUT =
     "The ability specified by want in the ShortcutInfo struct cannot be started.";
+constexpr const char* ERR_MSG_INSTALL_FAILED_CONTROLLED =
+    "Failed to install the HAP because the device has been controlled.";
+constexpr const char* ERR_MSG_NATIVE_INSTALL_FAILED =
+    "Failed to install the HAP because installing the native package failed.";
+constexpr const char* ERR_MSG_NATIVE_UNINSTALL_FAILED =
+    "Failed to uninstall the HAP because uninstalling the native package failed.";
+constexpr const char* ERR_MSG_INVALID_APPINDEX =
+    "The appIndex is invalid.";
+constexpr const char* ERR_MSG_APP_NOT_SUPPORTED_MULTI_TYPE =
+    "The app does not support the creation of an appClone instance.";
+constexpr const char* ERR_MSG_INSTALL_MULTI_APP_MAX_COUNT_DECREASE =
+    "Failed to install the HAP because the maximum count of multi-app cannot be reduced.";
 
 static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_PERMISSION_DENIED_ERROR, ERR_MSG_PERMISSION_DENIED_ERROR },
@@ -144,6 +157,7 @@ static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_ABILITY_NOT_EXIST, ERR_MSG_ABILITY_NOT_EXIST },
     { ERROR_INVALID_USER_ID, ERR_MSG_INVALID_USER_ID },
     { ERROR_INVALID_APPID, ERR_MSG_APPID_NOT_EXIST },
+    { ERROR_INVALID_APPINDEX, ERR_MSG_INVALID_APP_INDEX },
     { ERROR_PERMISSION_NOT_EXIST, ERR_MSG_PERMISSION_NOT_EXIST },
     { ERROR_DEVICE_ID_NOT_EXIST, ERR_MSG_DEVICE_ID_NOT_EXIST },
     { ERROR_INSTALL_PARSE_FAILED, ERR_MSG_INSTALL_PARSE_FAILED },
@@ -204,6 +218,12 @@ static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_INVALID_DEVELOPERID, ERR_MSG_INVALID_DEVELOPER_ID },
     { ERROR_BUNDLE_CAN_NOT_BE_UNINSTALLED, ERR_MSG_BUNDLE_CAN_NOT_BE_UNINSTALLED },
     { ERROR_START_SHORTCUT_ERROR, ERR_MSG_START_SHORTCUT },
+    { ERROR_INSTALL_FAILED_CONTROLLED, ERR_MSG_INSTALL_FAILED_CONTROLLED },
+    { ERROR_INSTALL_NATIVE_FAILED, ERR_MSG_NATIVE_INSTALL_FAILED },
+    { ERROR_UNINSTALL_NATIVE_FAILED, ERR_MSG_NATIVE_UNINSTALL_FAILED },
+    { ERROR_INVALID_APPINDEX, ERR_MSG_INVALID_APPINDEX },
+    { ERROR_APP_NOT_SUPPORTED_MULTI_TYPE, ERR_MSG_APP_NOT_SUPPORTED_MULTI_TYPE },
+    { ERROR_INSTALL_MULTI_APP_MAX_COUNT_DECREASE, ERR_MSG_INSTALL_MULTI_APP_MAX_COUNT_DECREASE },
 };
 } // namespace
 

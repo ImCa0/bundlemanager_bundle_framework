@@ -15,7 +15,7 @@
 
 #include "ipc/installd_host.h"
 
-#include "app_log_wrapper.h"
+#include "app_log_tag_wrapper.h"
 #include "appexecfwk_errors.h"
 #include "bundle_constants.h"
 #include "bundle_framework_services_ipc_interface_code.h"
@@ -29,6 +29,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const int32_t UNLOAD_TIME = 3 * 60 * 1000; // 3 min for installd to unload
+constexpr int32_t MAX_BATCH_QUERY_BUNDLE_SIZE = 1000;
 const std::string UNLOAD_TASK_NAME = "UnloadInstalldTask";
 const std::string UNLOAD_QUEUE_NAME = "UnloadInstalldQueue";
 }
@@ -37,12 +38,12 @@ InstalldHost::InstalldHost()
 {
     Init();
     InitEventHandler();
-    APP_LOGI("installd host instance is created");
+    LOG_I(BMS_TAG_INSTALLD, "installd host instance is created");
 }
 
 InstalldHost::~InstalldHost()
 {
-    APP_LOGI("installd host instance is destroyed");
+    LOG_I(BMS_TAG_INSTALLD, "installd host instance is destroyed");
 }
 
 void InstalldHost::Init()
@@ -86,9 +87,16 @@ void InstalldHost::Init()
         &InstalldHost::HandObtainQuickFixFileDir);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::COPY_FILES), &InstalldHost::HandCopyFiles);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::EXTRACT_FILES), &InstalldHost::HandleExtractFiles);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::EXTRACT_HNP_FILES),
+        &InstalldHost::HandleExtractHnpFiles);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::INSTALL_NATIVE),
+        &InstalldHost::HandleProcessBundleInstallNative);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::UNINSTALL_NATIVE),
+        &InstalldHost::HandleProcessBundleUnInstallNative);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::GET_NATIVE_LIBRARY_FILE_NAMES),
         &InstalldHost::HandGetNativeLibraryFileNames);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::EXECUTE_AOT), &InstalldHost::HandleExecuteAOT);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::PEND_SIGN_AOT), &InstalldHost::HandlePendSignAOT);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::IS_EXIST_FILE), &InstalldHost::HandleIsExistFile);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::IS_EXIST_AP_FILE),
         &InstalldHost::HandleIsExistApFile);
@@ -110,29 +118,43 @@ void InstalldHost::Init()
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::CREATE_BUNDLE_DATA_DIR_WITH_VECTOR),
         &InstalldHost::HandleCreateBundleDataDirWithVector);
     funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::STOP_AOT), &InstalldHost::HandleStopAOT);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::SET_ENCRYPTION_DIR),
+        &InstalldHost::HandleSetEncryptionDir);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::DELETE_ENCRYPTION_KEY_ID),
+        &InstalldHost::HandleDeleteEncryptionKeyId);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::REMOVE_EXTENSION_DIR),
+        &InstalldHost::HandleRemoveExtensionDir);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::IS_EXIST_EXTENSION_DIR),
+        &InstalldHost::HandleIsExistExtensionDir);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::CREATE_EXTENSION_DATA_DIR),
+        &InstalldHost::HandleCreateExtensionDataDir);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::GET_DISK_USAGE),
+        &InstalldHost::HandleGetDiskUsage);
+    funcMap_.emplace(static_cast<uint32_t>(InstalldInterfaceCode::GET_EXTENSION_SANDBOX_TYPE_LIST),
+        &InstalldHost::HandleGetExtensionSandboxTypeList);
 }
 
 int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
 {
     BundleMemoryGuard memoryGuard;
-    APP_LOGD(
-        "installd host receives message from client, code = %{public}d, flags = %{public}d", code, option.GetFlags());
+    LOG_D(BMS_TAG_INSTALLD, "installd host receives message from client, code = %{public}d, flags = %{public}d",
+        code, option.GetFlags());
     RemoveCloseInstalldTask();
     std::u16string descripter = InstalldHost::GetDescriptor();
     std::u16string remoteDescripter = data.ReadInterfaceToken();
     if (descripter != remoteDescripter) {
-        APP_LOGE("installd host fail to write reply message due to the reply is nullptr");
+        LOG_E(BMS_TAG_INSTALLD, "installd host fail to write reply message due to the reply is nullptr");
         return OHOS::ERR_APPEXECFWK_PARCEL_ERROR;
     }
     bool result = true;
-    APP_LOGD("funcMap_ size is %{public}d", static_cast<int32_t>(funcMap_.size()));
+    LOG_D(BMS_TAG_INSTALLD, "funcMap_ size is %{public}d", static_cast<int32_t>(funcMap_.size()));
     if (funcMap_.find(code) != funcMap_.end() && funcMap_[code] != nullptr) {
         result = (this->*funcMap_[code])(data, reply);
     } else {
-        APP_LOGW("installd host receives unknown code, code = %{public}u", code);
+        LOG_W(BMS_TAG_INSTALLD, "installd host receives unknown code, code = %{public}u", code);
         return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
-    APP_LOGD("installd host finish to process message from client");
+    LOG_D(BMS_TAG_INSTALLD, "installd host finish to process message from client");
     AddCloseInstalldTask();
     return result ? NO_ERROR : OHOS::ERR_APPEXECFWK_PARCEL_ERROR;
 }
@@ -142,7 +164,7 @@ void InstalldHost::InitEventHandler()
     std::lock_guard<std::mutex> lock(unloadTaskMutex_);
     runner_ = EventRunner::Create(UNLOAD_QUEUE_NAME);
     if (runner_ == nullptr) {
-        APP_LOGE("init event runner failed");
+        LOG_E(BMS_TAG_INSTALLD, "init event runner failed");
         return;
     }
     handler_ = std::make_shared<EventHandler>(runner_);
@@ -153,7 +175,7 @@ void InstalldHost::InitEventHandler()
 bool InstalldHost::HandleCreateBundleDir(MessageParcel &data, MessageParcel &reply)
 {
     std::string bundleDir = Str16ToStr8(data.ReadString16());
-    APP_LOGI("bundleName %{public}s", bundleDir.c_str());
+    LOG_I(BMS_TAG_INSTALLD, "bundleName %{public}s", bundleDir.c_str());
     ErrCode result = CreateBundleDir(bundleDir);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
@@ -165,7 +187,7 @@ bool InstalldHost::HandleExtractModuleFiles(MessageParcel &data, MessageParcel &
     std::string targetPath = Str16ToStr8(data.ReadString16());
     std::string targetSoPath = Str16ToStr8(data.ReadString16());
     std::string cpuAbi = Str16ToStr8(data.ReadString16());
-    APP_LOGI("extract module %{public}s", targetPath.c_str());
+    LOG_I(BMS_TAG_INSTALLD, "extract module %{public}s", targetPath.c_str());
     ErrCode result = ExtractModuleFiles(srcModulePath, targetPath, targetSoPath, cpuAbi);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
@@ -175,7 +197,7 @@ bool InstalldHost::HandleExtractFiles(MessageParcel &data, MessageParcel &reply)
 {
     std::unique_ptr<ExtractParam> info(data.ReadParcelable<ExtractParam>());
     if (info == nullptr) {
-        APP_LOGE("readParcelableInfo failed");
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
         return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
     }
 
@@ -184,15 +206,72 @@ bool InstalldHost::HandleExtractFiles(MessageParcel &data, MessageParcel &reply)
     return true;
 }
 
+bool InstalldHost::HandleExtractHnpFiles(MessageParcel &data, MessageParcel &reply)
+{
+    std::string hnpPackageInfo = Str16ToStr8(data.ReadString16());
+    std::unique_ptr<ExtractParam> info(data.ReadParcelable<ExtractParam>());
+    if (info == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
+        return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
+    }
+
+    ErrCode result = ExtractHnpFiles(hnpPackageInfo, *info);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandleProcessBundleInstallNative(MessageParcel &data, MessageParcel &reply)
+{
+    std::string userId = Str16ToStr8(data.ReadString16());
+    std::string hnpRootPath = Str16ToStr8(data.ReadString16());
+    std::string hapPath = Str16ToStr8(data.ReadString16());
+    std::string cpuAbi = Str16ToStr8(data.ReadString16());
+    std::string packageName = Str16ToStr8(data.ReadString16());
+
+    ErrCode result = ProcessBundleInstallNative(userId, hnpRootPath, hapPath, cpuAbi, packageName);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandleProcessBundleUnInstallNative(MessageParcel &data, MessageParcel &reply)
+{
+    std::string userId = Str16ToStr8(data.ReadString16());
+    std::string packageName = Str16ToStr8(data.ReadString16());
+
+    ErrCode result = ProcessBundleUnInstallNative(userId, packageName);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
 bool InstalldHost::HandleExecuteAOT(MessageParcel &data, MessageParcel &reply)
 {
     std::unique_ptr<AOTArgs> aotArgs(data.ReadParcelable<AOTArgs>());
     if (aotArgs == nullptr) {
-        APP_LOGE("readParcelableInfo failed");
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
         return false;
     }
 
-    ErrCode result = ExecuteAOT(*aotArgs);
+    std::vector<uint8_t> pendSignData;
+    ErrCode result = ExecuteAOT(*aotArgs, pendSignData);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    if (result == ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE) {
+        if (!reply.WriteUInt8Vector(pendSignData)) {
+            LOG_E(BMS_TAG_INSTALLD, "WriteParcelable ExecuteAOT failed");
+            return false;
+        }
+    }
+    return true;
+}
+
+bool InstalldHost::HandlePendSignAOT(MessageParcel &data, MessageParcel &reply)
+{
+    std::string anFileName = Str16ToStr8(data.ReadString16());
+    std::vector<uint8_t> signData;
+    if (!data.ReadUInt8Vector(&signData)) {
+        LOG_E(BMS_TAG_INSTALLD, "ReadUInt8Vector PendSignAOT failed");
+        return false;
+    }
+    ErrCode result = PendSignAOT(anFileName, signData);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }
@@ -217,7 +296,7 @@ bool InstalldHost::HandleCreateBundleDataDir(MessageParcel &data, MessageParcel 
 {
     std::unique_ptr<CreateDirParam> info(data.ReadParcelable<CreateDirParam>());
     if (info == nullptr) {
-        APP_LOGE("readParcelableInfo failed");
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
         return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
     }
     ErrCode result = CreateBundleDataDir(*info);
@@ -236,7 +315,7 @@ bool InstalldHost::HandleCreateBundleDataDirWithVector(MessageParcel &data, Mess
     for (int32_t index = 0; index < createDirParamSize; ++index) {
         std::unique_ptr<CreateDirParam> info(data.ReadParcelable<CreateDirParam>());
         if (info == nullptr) {
-            APP_LOGE("readParcelableInfo failed");
+            LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
             return false;
         }
         createDirParams.emplace_back(*info);
@@ -273,6 +352,16 @@ bool InstalldHost::HandleRemoveDir(MessageParcel &data, MessageParcel &reply)
     return true;
 }
 
+bool InstalldHost::HandleGetDiskUsage(MessageParcel &data, MessageParcel &reply)
+{
+    std::string dir = Str16ToStr8(data.ReadString16());
+    bool isRealPath = data.ReadBool();
+
+    ErrCode result = GetDiskUsage(dir, isRealPath);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
 bool InstalldHost::HandleCleanBundleDataDir(MessageParcel &data, MessageParcel &reply)
 {
     std::string bundleDir = Str16ToStr8(data.ReadString16());
@@ -285,7 +374,8 @@ bool InstalldHost::HandleCleanBundleDataDirByName(MessageParcel &data, MessagePa
 {
     std::string bundleName = Str16ToStr8(data.ReadString16());
     int userid = data.ReadInt32();
-    ErrCode result = CleanBundleDataDirByName(bundleName, userid);
+    int appIndex = data.ReadInt32();
+    ErrCode result = CleanBundleDataDirByName(bundleName, userid, appIndex);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }
@@ -295,11 +385,12 @@ bool InstalldHost::HandleGetBundleStats(MessageParcel &data, MessageParcel &repl
     std::string bundleName = Str16ToStr8(data.ReadString16());
     int32_t userId = data.ReadInt32();
     int32_t uid = data.ReadInt32();
+    int32_t appIndex = data.ReadInt32();
     std::vector<int64_t> bundleStats;
-    ErrCode result = GetBundleStats(bundleName, userId, bundleStats, uid);
+    ErrCode result = GetBundleStats(bundleName, userId, bundleStats, uid, appIndex);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteInt64Vector(bundleStats)) {
-        APP_LOGE("HandleGetBundleStats write failed");
+        LOG_E(BMS_TAG_INSTALLD, "HandleGetBundleStats write failed");
         return false;
     }
     return true;
@@ -327,7 +418,7 @@ bool InstalldHost::HandleGetAllBundleStats(MessageParcel &data, MessageParcel &r
     ErrCode result = GetAllBundleStats(bundleNames, userId, bundleStats, uids);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteInt64Vector(bundleStats)) {
-        APP_LOGE("HandleGetAllBundleStats write failed");
+        LOG_E(BMS_TAG_INSTALLD, "HandleGetAllBundleStats write failed");
         return false;
     }
     return true;
@@ -352,7 +443,7 @@ bool InstalldHost::HandleGetBundleCachePath(MessageParcel &data, MessageParcel &
     ErrCode result = GetBundleCachePath(dir, cachePath);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteStringVector(cachePath)) {
-        APP_LOGE("fail to GetBundleCachePath from reply");
+        LOG_E(BMS_TAG_INSTALLD, "fail to GetBundleCachePath from reply");
         return false;
     }
     return true;
@@ -367,7 +458,7 @@ bool InstalldHost::HandleScanDir(MessageParcel &data, MessageParcel &reply)
     ErrCode result = ScanDir(dir, scanMode, resultMode, paths);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteStringVector(paths)) {
-        APP_LOGE("fail to Scan from reply");
+        LOG_E(BMS_TAG_INSTALLD, "fail to Scan from reply");
         return false;
     }
 
@@ -412,7 +503,7 @@ bool InstalldHost::HandleGetFileStat(MessageParcel &data, MessageParcel &reply)
     ErrCode result = GetFileStat(file, fileStat);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteParcelable(&fileStat)) {
-        APP_LOGE("fail to GetFileStat from reply");
+        LOG_E(BMS_TAG_INSTALLD, "fail to GetFileStat from reply");
         return false;
     }
 
@@ -448,7 +539,7 @@ bool InstalldHost::HandleIsExistDir(MessageParcel &data, MessageParcel &reply)
     ErrCode result = IsExistDir(path, isExist);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteBool(isExist)) {
-        APP_LOGE("fail to IsExistDir from reply");
+        LOG_E(BMS_TAG_INSTALLD, "fail to IsExistDir from reply");
         return false;
     }
     return true;
@@ -461,7 +552,7 @@ bool InstalldHost::HandleIsExistFile(MessageParcel &data, MessageParcel &reply)
     ErrCode result = IsExistFile(path, isExist);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteBool(isExist)) {
-        APP_LOGE("fail to IsExistFile from reply");
+        LOG_E(BMS_TAG_INSTALLD, "fail to IsExistFile from reply");
         return false;
     }
     return true;
@@ -474,7 +565,7 @@ bool InstalldHost::HandleIsExistApFile(MessageParcel &data, MessageParcel &reply
     ErrCode result = IsExistApFile(path, isExist);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteBool(isExist)) {
-        APP_LOGE("fail to IsExistApFile from reply");
+        LOG_E(BMS_TAG_INSTALLD, "fail to IsExistApFile from reply");
         return false;
     }
     return true;
@@ -487,7 +578,7 @@ bool InstalldHost::HandleIsDirEmpty(MessageParcel &data, MessageParcel &reply)
     ErrCode result = IsDirEmpty(dir, isDirEmpty);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteBool(isDirEmpty)) {
-        APP_LOGE("write isDirEmpty failed");
+        LOG_E(BMS_TAG_INSTALLD, "write isDirEmpty failed");
         return false;
     }
     return true;
@@ -500,7 +591,7 @@ bool InstalldHost::HandObtainQuickFixFileDir(MessageParcel &data, MessageParcel 
     ErrCode result = ObtainQuickFixFileDir(dir, dirVec);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if ((result == ERR_OK) && !reply.WriteStringVector(dirVec)) {
-        APP_LOGE("fail to obtain quick fix file dir from reply");
+        LOG_E(BMS_TAG_INSTALLD, "fail to obtain quick fix file dir from reply");
         return false;
     }
     return true;
@@ -524,7 +615,7 @@ bool InstalldHost::HandGetNativeLibraryFileNames(MessageParcel &data, MessagePar
     ErrCode result = GetNativeLibraryFileNames(filePath, cupAbi, fileNames);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if ((result == ERR_OK) && !reply.WriteStringVector(fileNames)) {
-        APP_LOGE("fail to obtain fileNames from reply");
+        LOG_E(BMS_TAG_INSTALLD, "fail to obtain fileNames from reply");
         return false;
     }
     return true;
@@ -534,7 +625,7 @@ bool InstalldHost::HandVerifyCodeSignature(MessageParcel &data, MessageParcel &r
 {
     std::unique_ptr<CodeSignatureParam> info(data.ReadParcelable<CodeSignatureParam>());
     if (info == nullptr) {
-        APP_LOGE("readParcelableInfo failed");
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
         return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
     }
 
@@ -547,7 +638,7 @@ bool InstalldHost::HandleCheckEncryption(MessageParcel &data, MessageParcel &rep
 {
     std::unique_ptr<CheckEncryptionParam> info(data.ReadParcelable<CheckEncryptionParam>());
     if (info == nullptr) {
-        APP_LOGE("readParcelableInfo failed");
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
         return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
     }
 
@@ -555,7 +646,7 @@ bool InstalldHost::HandleCheckEncryption(MessageParcel &data, MessageParcel &rep
     ErrCode result = CheckEncryption(*info, isEncryption);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteBool(isEncryption)) {
-        APP_LOGE("write isEncryption failed");
+        LOG_E(BMS_TAG_INSTALLD, "write isEncryption failed");
         return false;
     }
     return true;
@@ -606,7 +697,7 @@ bool InstalldHost::HandVerifyCodeSignatureForHap(MessageParcel &data, MessagePar
 {
     std::unique_ptr<CodeSignatureParam> info(data.ReadParcelable<CodeSignatureParam>());
     if (info == nullptr) {
-        APP_LOGE("readParcelableInfo failed");
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
         return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
     }
 
@@ -625,7 +716,7 @@ bool InstalldHost::HandDeliverySignProfile(MessageParcel &data, MessageParcel &r
     }
     auto dataInfo = data.ReadRawData(profileBlockLength);
     if (!dataInfo) {
-        APP_LOGE("readRawData failed");
+        LOG_E(BMS_TAG_INSTALLD, "readRawData failed");
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, ERR_APPEXECFWK_PARCEL_ERROR);
         return false;
     }
@@ -648,6 +739,94 @@ bool InstalldHost::HandRemoveSignProfile(MessageParcel &data, MessageParcel &rep
     return true;
 }
 
+bool InstalldHost::HandleSetEncryptionDir(MessageParcel &data, MessageParcel &reply)
+{
+    int32_t uid = data.ReadInt32();
+    std::string bundleName = Str16ToStr8(data.ReadString16());
+    int32_t userId = data.ReadInt32();
+    std::string keyId = "";
+
+    ErrCode result = SetEncryptionPolicy(uid, bundleName, userId, keyId);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    if (!reply.WriteString(keyId)) {
+        APP_LOGE("write keyId failed");
+        return false;
+    }
+    return true;
+}
+
+bool InstalldHost::HandleDeleteEncryptionKeyId(MessageParcel &data, MessageParcel &reply)
+{
+    std::string keyId = Str16ToStr8(data.ReadString16());
+
+    ErrCode result = DeleteEncryptionKeyId(keyId);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandleRemoveExtensionDir(MessageParcel &data, MessageParcel &reply)
+{
+    int32_t userId = data.ReadInt32();
+    int32_t extensionBundleDirSize = data.ReadInt32();
+    if (extensionBundleDirSize <= 0 || extensionBundleDirSize > MAX_BATCH_QUERY_BUNDLE_SIZE) {
+        APP_LOGE("extensionBundleDirs count is error");
+        return false;
+    }
+    std::vector<std::string> extensionBundleDirs;
+    for (int32_t i = 0; i < extensionBundleDirSize; i++) {
+        std::string extensionBundleDir = data.ReadString();
+        if (extensionBundleDir.empty()) {
+            APP_LOGE("extensionBundleDirs %{public}d is empty", i);
+            return false;
+        }
+        extensionBundleDirs.push_back(extensionBundleDir);
+    }
+    ErrCode result = RemoveExtensionDir(userId, extensionBundleDirs);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandleIsExistExtensionDir(MessageParcel &data, MessageParcel &reply)
+{
+    int32_t userId = data.ReadInt32();
+    std::string extensionBundleDir = Str16ToStr8(data.ReadString16());
+
+    bool isExist = false;
+    ErrCode result = IsExistExtensionDir(userId, extensionBundleDir, isExist);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    if (!reply.WriteBool(isExist)) {
+        LOG_E(BMS_TAG_INSTALLD, "fail to write bool from reply");
+        return false;
+    }
+    return true;
+}
+
+bool InstalldHost::HandleGetExtensionSandboxTypeList(MessageParcel &data, MessageParcel &reply)
+{
+    std::vector<std::string> typeList;
+    ErrCode result = GetExtensionSandboxTypeList(typeList);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    if (result == ERR_OK) {
+        if (!reply.WriteStringVector(typeList)) {
+            APP_LOGE("write failed");
+            return false;
+        }
+    }
+    return true;
+}
+
+bool InstalldHost::HandleCreateExtensionDataDir(MessageParcel &data, MessageParcel &reply)
+{
+    std::unique_ptr<CreateDirParam> info(data.ReadParcelable<CreateDirParam>());
+    if (info == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
+        return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
+    }
+    ErrCode result = CreateExtensionDataDir(*info);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
 void InstalldHost::RemoveCloseInstalldTask()
 {
     std::lock_guard<std::mutex> lock(unloadTaskMutex_);
@@ -660,13 +839,13 @@ void InstalldHost::AddCloseInstalldTask()
     auto task = [] {
         BundleMemoryGuard memoryGuard;
         if (!SystemAbilityHelper::UnloadSystemAbility(INSTALLD_SERVICE_ID)) {
-            APP_LOGE("fail to unload to system ability manager");
+            LOG_E(BMS_TAG_INSTALLD, "fail to unload to system ability manager");
             return;
         }
-        APP_LOGI("unload Installd successfully");
+        LOG_I(BMS_TAG_INSTALLD, "unload Installd successfully");
     };
     handler_->PostTask(task, UNLOAD_TASK_NAME, UNLOAD_TIME);
-    APP_LOGD("send unload task successfully");
+    LOG_D(BMS_TAG_INSTALLD, "send unload task successfully");
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

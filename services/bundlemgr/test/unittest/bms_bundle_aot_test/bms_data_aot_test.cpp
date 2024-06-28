@@ -32,6 +32,7 @@
 #include "parameters.h"
 #include "parcel.h"
 #include "scope_guard.h"
+#include "installd/installd_service.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;
@@ -58,6 +59,7 @@ constexpr uint32_t VIRTUAL_CHILD_PID = 12345678;
 
 constexpr const char* OTA_COMPILE_TIME = "persist.bms.optimizing_apps.timing";
 constexpr const char* OTA_COMPILE_SWITCH = "const.bms.optimizing_apps.switch";
+constexpr const char* OTA_COMPILE_MODE = "persist.bm.ota.arkopt";
 constexpr const char* UPDATE_TYPE = "persist.dupdate_engine.update_type";
 constexpr const char* COMPILE_NONE = "none";
 constexpr const char* COMPILE_FULL = "full";
@@ -80,10 +82,14 @@ private:
     void CheckHspInfo(HspInfo &sourceHspInfo, HspInfo &targetHspInfo) const;
     std::shared_ptr<BundleDataMgr> dataMgr_ = std::make_shared<BundleDataMgr>();
     static std::shared_ptr<BundleMgrService> bundleMgrService_;
+    static std::shared_ptr<InstalldService> installdService_;
 };
 
 std::shared_ptr<BundleMgrService> BmsAOTMgrTest::bundleMgrService_ =
     DelayedSingleton<BundleMgrService>::GetInstance();
+
+std::shared_ptr<InstalldService> BmsAOTMgrTest::installdService_ =
+    std::make_shared<InstalldService>();
 
 BmsAOTMgrTest::BmsAOTMgrTest()
 {}
@@ -155,7 +161,8 @@ HWTEST_F(BmsAOTMgrTest, AOTExecutor_0100, Function | SmallTest | Level0)
 {
     AOTArgs aotArgs;
     ErrCode ret;
-    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret);
+    std::vector<uint8_t> pendSignData;
+    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret, pendSignData);
     EXPECT_NE(ret, ERR_OK);
 }
 
@@ -169,8 +176,9 @@ HWTEST_F(BmsAOTMgrTest, AOTExecutor_0200, Function | SmallTest | Level0)
 {
     AOTArgs aotArgs;
     ErrCode ret;
-    aotArgs.compileMode = Constants::COMPILE_PARTIAL;
-    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret);
+    std::vector<uint8_t> pendSignData;
+    aotArgs.compileMode = ServiceConstants::COMPILE_PARTIAL;
+    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret, pendSignData);
     EXPECT_NE(ret, ERR_OK);
 }
 
@@ -184,8 +192,9 @@ HWTEST_F(BmsAOTMgrTest, AOTExecutor_0300, Function | SmallTest | Level0)
 {
     AOTArgs aotArgs;
     ErrCode ret;
+    std::vector<uint8_t> pendSignData;
     aotArgs.hapPath = HAP_PATH;
-    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret);
+    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret, pendSignData);
     EXPECT_NE(ret, ERR_OK);
 }
 
@@ -199,8 +208,9 @@ HWTEST_F(BmsAOTMgrTest, AOTExecutor_0400, Function | SmallTest | Level0)
 {
     AOTArgs aotArgs;
     ErrCode ret;
+    std::vector<uint8_t> pendSignData;
     aotArgs.outputPath = OUT_PUT_PATH;
-    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret);
+    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret, pendSignData);
     EXPECT_NE(ret, ERR_OK);
 }
 
@@ -214,10 +224,11 @@ HWTEST_F(BmsAOTMgrTest, AOTExecutor_0500, Function | SmallTest | Level0)
 {
     AOTArgs aotArgs;
     ErrCode ret;
-    aotArgs.compileMode = Constants::COMPILE_PARTIAL;
+    std::vector<uint8_t> pendSignData;
+    aotArgs.compileMode = ServiceConstants::COMPILE_PARTIAL;
     aotArgs.hapPath = ABC_RELATIVE_PATH;
     aotArgs.outputPath = OUT_PUT_PATH;
-    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret);
+    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret, pendSignData);
     EXPECT_NE(ret, ERR_OK);
 }
 
@@ -231,11 +242,12 @@ HWTEST_F(BmsAOTMgrTest, AOTExecutor_0600, Function | SmallTest | Level0)
 {
     AOTArgs aotArgs;
     ErrCode ret;
+    std::vector<uint8_t> pendSignData;
     aotArgs.compileMode = COMPILE_FULL;
     aotArgs.hapPath = NOHAP_PATH;
     aotArgs.outputPath = OUT_PUT_PATH;
     aotArgs.arkProfilePath = OUT_PUT_PATH;
-    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret);
+    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret, pendSignData);
     EXPECT_NE(ret, ERR_OK);
 }
 
@@ -249,12 +261,13 @@ HWTEST_F(BmsAOTMgrTest, AOTExecutor_0700, Function | SmallTest | Level0)
 {
     AOTArgs aotArgs;
     ErrCode ret;
+    std::vector<uint8_t> pendSignData;
     aotArgs.compileMode = COMPILE_FULL;
     aotArgs.hapPath = HAP_PATH;
     aotArgs.outputPath = OUT_PUT_PATH;
     aotArgs.arkProfilePath = OUT_PUT_PATH;
 
-    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret);
+    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret, pendSignData);
     EXPECT_NE(ret, ERR_OK);
 }
 
@@ -268,12 +281,13 @@ HWTEST_F(BmsAOTMgrTest, AOTExecutor_0800, Function | SmallTest | Level0)
 {
     AOTArgs aotArgs;
     ErrCode ret;
+    std::vector<uint8_t> pendSignData;
     aotArgs.compileMode = COMPILE_FULL;
     aotArgs.hapPath = HAP_PATH;
     aotArgs.outputPath = OUT_PUT_PATH;
     aotArgs.arkProfilePath = OUT_PUT_PATH;
 
-    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret);
+    AOTExecutor::GetInstance().ExecuteAOT(aotArgs, ret, pendSignData);
     EXPECT_NE(ret, ERR_OK);
 }
 
@@ -412,7 +426,7 @@ HWTEST_F(BmsAOTMgrTest, AOTHandler_0400, Function | SmallTest | Level0)
 HWTEST_F(BmsAOTMgrTest, AOTHandler_0500, Function | SmallTest | Level0)
 {
     InnerBundleInfo info;
-    AOTHandler::GetInstance().HandleInstallWithSingleHap(info, Constants::COMPILE_PARTIAL);
+    AOTHandler::GetInstance().HandleInstallWithSingleHap(info, ServiceConstants::COMPILE_PARTIAL);
     std::string res = info.GetBundleName();
     EXPECT_EQ(res, Constants::EMPTY_STRING);
 }
@@ -538,16 +552,16 @@ HWTEST_F(BmsAOTMgrTest, AOTHandler_1000, Function | SmallTest | Level0)
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     ClearDataMgr();
     auto ret = AOTHandler::GetInstance().BuildAOTArgs(innerBundleInfo,
-        AOT_MODULE_NAME, Constants::COMPILE_PARTIAL);
+        AOT_MODULE_NAME, ServiceConstants::COMPILE_PARTIAL);
     EXPECT_EQ(ret, std::nullopt);
     AOTHandler::GetInstance().ClearArkCacheDir();
     ResetDataMgr();
     dataMgr->bundleInfos_.emplace(AOT_BUNDLE_NAME, innerBundleInfo);
     ret = AOTHandler::GetInstance().BuildAOTArgs(innerBundleInfo,
-        AOT_MODULE_NAME, Constants::COMPILE_PARTIAL);
+        AOT_MODULE_NAME, ServiceConstants::COMPILE_PARTIAL);
     EXPECT_EQ(ret, std::nullopt);
     ret = AOTHandler::GetInstance().BuildAOTArgs(innerBundleInfo,
-        AOT_MODULE_NAME, Constants::COMPILE_PARTIAL);
+        AOT_MODULE_NAME, ServiceConstants::COMPILE_PARTIAL);
     EXPECT_EQ(ret, std::nullopt);
     auto iterator = dataMgr->bundleInfos_.find(AOT_BUNDLE_NAME);
     if (iterator != dataMgr->bundleInfos_.end()) {
@@ -575,15 +589,16 @@ HWTEST_F(BmsAOTMgrTest, AOTHandler_1100, Function | SmallTest | Level0)
 HWTEST_F(BmsAOTMgrTest, AOTHandler_1200, Function | SmallTest | Level0)
 {
     std::string bundleName = "";
+    std::vector<std::string> results;
     ClearDataMgr();
-    AOTHandler::GetInstance().HandleCompile(bundleName, COMPILE_NONE, true);
+    AOTHandler::GetInstance().HandleCompile(bundleName, COMPILE_NONE, true, results);
     EXPECT_EQ(bundleName, "");
     ResetDataMgr();
 
-    AOTHandler::GetInstance().HandleCompile(bundleName, Constants::COMPILE_PARTIAL, true);
+    AOTHandler::GetInstance().HandleCompile(bundleName, ServiceConstants::COMPILE_PARTIAL, true, results);
     EXPECT_EQ(bundleName, "");
 
-    AOTHandler::GetInstance().HandleCompile(bundleName, Constants::COMPILE_PARTIAL, false);
+    AOTHandler::GetInstance().HandleCompile(bundleName, ServiceConstants::COMPILE_PARTIAL, false, results);
     EXPECT_EQ(bundleName, "");
 }
 
@@ -732,5 +747,151 @@ HWTEST_F(BmsAOTMgrTest, AOTHandler_1700, Function | SmallTest | Level0)
     ScopeGuard stateGuard([&] { ResetDataMgr(); });
     AOTHandler::GetInstance().ResetAOTFlags();
     AOTHandler::GetInstance().OTACompileInternal();
+}
+
+/**
+ * @tc.number: AOTHandler_1800
+ * @tc.name: test AOTHandler
+ * @tc.desc: test HandleIdle function running normally if isOTA is false
+ */
+HWTEST_F(BmsAOTMgrTest, AOTHandler_1800, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    bool isOTA = false;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo newInfo;
+    installer.ProcessAOT(isOTA, infos);
+
+    newInfo.SetIsNewVersion(isOTA);
+    infos.emplace("", newInfo);
+    installer.ProcessAOT(isOTA, infos);
+    bool res = newInfo.GetIsNewVersion();
+    EXPECT_EQ(res, isOTA);
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.emplace(
+        "", newInfo);
+    AOTHandler::GetInstance().HandleIdle();
+}
+
+/**
+ * @tc.number: AOTHandler_1900
+ * @tc.name: test AOTHandler
+ * @tc.desc: test HandleIdle function running normally if isOTA is true
+ */
+HWTEST_F(BmsAOTMgrTest, AOTHandler_1900, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    bool isOTA = true;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo newInfo;
+    installer.ProcessAOT(isOTA, infos);
+
+    newInfo.SetIsNewVersion(isOTA);
+    infos.emplace("", newInfo);
+    installer.ProcessAOT(isOTA, infos);
+    bool res = newInfo.GetIsNewVersion();
+    EXPECT_EQ(res, isOTA);
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.emplace(
+        "", newInfo);
+    AOTHandler::GetInstance().HandleIdle();
+}
+
+/**
+ * @tc.number: AOTHandler_2000
+ * @tc.name: test AOTHandler
+ * @tc.desc: test HandleIdleWithSingleHap function running normally
+ */
+HWTEST_F(BmsAOTMgrTest, AOTHandler_2000, Function | SmallTest | Level0)
+{
+    InnerBundleInfo info;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.moduleName = AOT_MODULE_NAME;
+    info.innerModuleInfos_.try_emplace(AOT_MODULE_NAME, moduleInfo);
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.emplace(
+        "", info);
+    AOTHandler::GetInstance().HandleIdleWithSingleHap(info, AOT_MODULE_NAME, "");
+}
+
+/**
+ * @tc.number: AOTHandler_2100
+ * @tc.name: test AOTHandler
+ * @tc.desc: test HandleCopyAp function running normally
+ */
+HWTEST_F(BmsAOTMgrTest, AOTHandler_2100, Function | SmallTest | Level0)
+{
+    std::string bundleName = "bundleName";
+    std::vector<std::string> results;
+    installdService_->Start();
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->AddUserId(USERID_ONE);
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.moduleName = AOT_MODULE_NAME;
+    innerBundleInfo.innerModuleInfos_.try_emplace(AOT_MODULE_NAME, moduleInfo);
+    std::map<std::string, InnerBundleUserInfo> innerBundleUserInfos;
+    InnerBundleUserInfo info;
+    info.bundleUserInfo.userId = 100;
+    innerBundleUserInfos["_100"] = info;
+    info.bundleUserInfo.userId = 1;
+    innerBundleUserInfos["_1"] = info;
+    innerBundleInfo.innerBundleUserInfos_ = innerBundleUserInfos;
+
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.emplace(
+        bundleName, innerBundleInfo);
+    auto ans = AOTHandler::GetInstance().HandleCopyAp(bundleName, false, results);
+    EXPECT_EQ(ans, ERR_OK);
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.erase(bundleName);
+}
+
+/**
+ * @tc.number: AOTHandler_2200
+ * @tc.name: test AOTHandler
+ * @tc.desc: test HandleOTA function running normally
+ */
+HWTEST_F(BmsAOTMgrTest, AOTHandler_2200, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    bool isOTA = false;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo newInfo;
+    installer.ProcessAOT(isOTA, infos);
+
+    newInfo.SetIsNewVersion(true);
+    infos.emplace("", newInfo);
+    installer.ProcessAOT(isOTA, infos);
+    bool res = newInfo.GetIsNewVersion();
+    EXPECT_EQ(res, true);
+    system::SetParameter(OTA_COMPILE_SWITCH, "on");
+    system::SetParameter(OTA_COMPILE_MODE, "on");
+    system::SetParameter(UPDATE_TYPE, "manual");
+    AOTHandler::GetInstance().HandleOTA();
+}
+
+/**
+ * @tc.number: AOTHandler_2300
+ * @tc.name: test AOTHandler
+ * @tc.desc: test HandleCompileWithBundle function running normally
+ */
+HWTEST_F(BmsAOTMgrTest, AOTHandler_2300, Function | SmallTest | Level0)
+{
+    std::string bundleName = "bundleName";
+    string compileMode = ServiceConstants::COMPILE_PARTIAL;
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    AOTHandler::GetInstance().OTACompileDeadline_ = false;
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.moduleName = AOT_MODULE_NAME;
+    innerBundleInfo.innerModuleInfos_.try_emplace(AOT_MODULE_NAME, moduleInfo);
+    std::map<std::string, InnerBundleUserInfo> innerBundleUserInfos;
+    InnerBundleUserInfo info;
+    info.bundleUserInfo.userId = 100;
+    innerBundleUserInfos["_100"] = info;
+    innerBundleInfo.innerBundleUserInfos_ = innerBundleUserInfos;
+    innerBundleInfo.SetIsNewVersion(true);
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.emplace(
+        bundleName, innerBundleInfo);
+    std::map<std::string, EventInfo> sysEventMap;
+    EventInfo eventInfo = AOTHandler::GetInstance().HandleCompileWithBundle(bundleName, compileMode, dataMgr);
+    sysEventMap.emplace(bundleName, eventInfo);
+    AOTHandler::GetInstance().ReportSysEvent(sysEventMap);
+    DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.erase(bundleName);
 }
 } // OHOS

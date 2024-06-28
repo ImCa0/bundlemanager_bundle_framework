@@ -21,6 +21,7 @@
 #include "account_helper.h"
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
+#include "bundle_common_event_mgr.h"
 #include "bundle_resource_manager.h"
 #include "bundle_resource_param.h"
 #include "bundle_system_state.h"
@@ -29,34 +30,30 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-bool BundleResourceCallback::OnUserIdSwitched(const int32_t userId)
+bool BundleResourceCallback::OnUserIdSwitched(const int32_t oldUserId, const int32_t userId, const uint32_t type)
 {
-    APP_LOGI("start");
+    APP_LOGI("start, oldUserId:%{public}d to newUserId:%{public}d", oldUserId, userId);
     if (userId != Constants::START_USERID) {
         int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
         if (currentUserId != userId) {
-            APP_LOGE("userId: %{public}d, currentUserId :%{public}d not same", userId, currentUserId);
+            APP_LOGE("userId:%{public}d current:%{public}d not same", userId, currentUserId);
             return false;
         }
     }
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
-        APP_LOGE("switch userId : %{public}d failed, manager is nullptr", userId);
+        APP_LOGE("switch userId %{public}d failed", userId);
         return false;
     }
-    if (!manager->DeleteAllResourceInfo()) {
-        APP_LOGE("DeleteAllResourceInfo userId : %{public}d failed", userId);
-        return false;
-    }
-    if (!manager->AddAllResourceInfo(userId)) {
+    if (!manager->AddAllResourceInfo(userId, type, oldUserId)) {
         APP_LOGE("AddAllResourceInfo userId : %{public}d failed", userId);
         return false;
     }
-    APP_LOGI("end");
+    APP_LOGI("end, oldUserId:%{public}d to newUserId:%{public}d", oldUserId, userId);
     return true;
 }
 
-bool BundleResourceCallback::OnSystemColorModeChanged(const std::string &colorMode)
+bool BundleResourceCallback::OnSystemColorModeChanged(const std::string &colorMode, const uint32_t type)
 {
     APP_LOGI("start, colorMode: %{public}s", colorMode.c_str());
     if (colorMode == BundleSystemState::GetInstance().GetSystemColorMode()) {
@@ -64,27 +61,13 @@ bool BundleResourceCallback::OnSystemColorModeChanged(const std::string &colorMo
         return true;
     }
     BundleSystemState::GetInstance().SetSystemColorMode(colorMode);
-    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
-    if (manager == nullptr) {
-        APP_LOGE("manager is nullptr");
-        return false;
-    }
-    int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
-    if (currentUserId <= 0) {
-        currentUserId = Constants::START_USERID;
-    }
-
-    if (!manager->AddResourceInfoByColorModeChanged(currentUserId)) {
-        APP_LOGE("add colorMode : %{public}s failed, currentUserId :%{public}d", colorMode.c_str(), currentUserId);
-        return false;
-    }
     APP_LOGI("end, colorMode: %{public}s", colorMode.c_str());
     return true;
 }
 
-bool BundleResourceCallback::OnSystemLanguageChange(const std::string &language)
+bool BundleResourceCallback::OnSystemLanguageChange(const std::string &language, const uint32_t type)
 {
-    APP_LOGI("start, current language is %{public}s", language.c_str());
+    APP_LOGI("start, language %{public}s", language.c_str());
     if (language == BundleSystemState::GetInstance().GetSystemLanguage()) {
         APP_LOGD("current language is %{public}s no change", language.c_str());
         return true;
@@ -102,21 +85,18 @@ bool BundleResourceCallback::OnSystemLanguageChange(const std::string &language)
         currentUserId = Constants::START_USERID;
     }
 
-    if (!manager->DeleteAllResourceInfo()) {
-        APP_LOGW("DeleteAllResourceInfo currentUserId : %{public}d failed", currentUserId);
-    }
-    if (!manager->AddAllResourceInfo(currentUserId)) {
-        APP_LOGE("AddAllResourceInfo currentUserId : %{public}d failed", currentUserId);
+    if (!manager->AddAllResourceInfo(currentUserId, type)) {
+        APP_LOGE("AddAllResourceInfo currentUserId %{public}d failed", currentUserId);
         return false;
     }
-    APP_LOGI("end, current language is %{public}s", language.c_str());
+    APP_LOGI("end, language %{public}s", language.c_str());
     return true;
 }
 
 bool BundleResourceCallback::OnBundleStatusChanged(
     const std::string &bundleName,
     bool enabled,
-    const int32_t userId)
+    const int32_t userId, int32_t appIndex)
 {
     APP_LOGI("start, bundleName: %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
@@ -126,7 +106,7 @@ bool BundleResourceCallback::OnBundleStatusChanged(
     if (userId != Constants::DEFAULT_USERID) {
         int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
         if ((currentUserId > 0) && (currentUserId != userId)) {
-            APP_LOGE("userId: %{public}d, currentUserId :%{public}d not same", userId, currentUserId);
+            APP_LOGE("userId:%{public}d current:%{public}d not same", userId, currentUserId);
             return false;
         }
     }
@@ -135,26 +115,33 @@ bool BundleResourceCallback::OnBundleStatusChanged(
         APP_LOGE("manager is nullptr");
         return false;
     }
-
-    if (enabled) {
-        if (!manager->AddResourceInfoByBundleName(bundleName, userId)) {
-            APP_LOGE("add bundleName : %{public}s resource failed", bundleName.c_str());
+    if (appIndex == 0) {
+        if (enabled && !manager->AddResourceInfoByBundleName(bundleName, userId)) {
+            APP_LOGE("add resource failed %{public}s", bundleName.c_str());
             return false;
         }
-    } else {
-        if (!manager->DeleteResourceInfo(bundleName)) {
-            APP_LOGE("delete bundleName : %{public}s resource failed", bundleName.c_str());
+        if (!enabled && !manager->DeleteResourceInfo(bundleName)) {
+            APP_LOGE("delete resource failed %{public}s", bundleName.c_str());
             return false;
         }
+        return true;
     }
-    APP_LOGI("end, bundleName: %{public}s", bundleName.c_str());
+    if (enabled && !manager->AddCloneBundleResourceInfo(bundleName, appIndex)) {
+        APP_LOGE("add bundleName : %{public}s appIndex %{public}d resource failed", bundleName.c_str(), appIndex);
+        return false;
+    }
+    if (!enabled && !manager->DeleteCloneBundleResourceInfo(bundleName, appIndex)) {
+        APP_LOGE("delete bundleName: %{public}s appIndex %{public}d resource failed", bundleName.c_str(), appIndex);
+        return false;
+    }
+    APP_LOGI("end, bundleName: %{public}s appIndex %{public}d", bundleName.c_str(), appIndex);
     return true;
 }
 
 bool BundleResourceCallback::OnAbilityStatusChanged(const std::string &bundleName, const std::string &moduleName,
     const std::string &abilityName, bool enabled, const int32_t userId)
 {
-    APP_LOGI("start, bundleName: %{public}s, moduleName:%{public}s, abilityName:%{public}s",
+    APP_LOGI("start, bundleName %{public}s, moduleName %{public}s, abilityName %{public}s",
         bundleName.c_str(), moduleName.c_str(), abilityName.c_str());
     if (bundleName.empty() || moduleName.empty() || abilityName.empty()) {
         APP_LOGE("bundleName or moduleName or abilityName is empty");
@@ -163,7 +150,7 @@ bool BundleResourceCallback::OnAbilityStatusChanged(const std::string &bundleNam
     if (userId != Constants::DEFAULT_USERID) {
         int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
         if ((currentUserId > 0) && (currentUserId != userId)) {
-            APP_LOGE("userId: %{public}d, currentUserId :%{public}d not same", userId, currentUserId);
+            APP_LOGE("userId:%{public}d current:%{public}d not same", userId, currentUserId);
             return false;
         }
     }
@@ -176,7 +163,7 @@ bool BundleResourceCallback::OnAbilityStatusChanged(const std::string &bundleNam
 
     if (enabled) {
         if (!manager->AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId)) {
-            APP_LOGE("add bundleName : %{public}s resource failed", bundleName.c_str());
+            APP_LOGE("add resource failed %{public}s", bundleName.c_str());
             return false;
         }
     } else {
@@ -192,7 +179,7 @@ bool BundleResourceCallback::OnAbilityStatusChanged(const std::string &bundleNam
     return true;
 }
 
-bool BundleResourceCallback::OnApplicationThemeChanged(const std::string &theme)
+bool BundleResourceCallback::OnApplicationThemeChanged(const std::string &theme, const uint32_t type)
 {
     APP_LOGI("start, theme:%{public}s", theme.c_str());
     if (theme.empty()) {
@@ -202,7 +189,7 @@ bool BundleResourceCallback::OnApplicationThemeChanged(const std::string &theme)
 
     nlohmann::json jsonObject = nlohmann::json::parse(theme, nullptr, false);
     if (jsonObject.is_discarded()) {
-        APP_LOGE("failed to parse theme: %{public}s.", theme.c_str());
+        APP_LOGE("failed parse theme %{public}s.", theme.c_str());
         return false;
     }
     const auto &jsonObjectEnd = jsonObject.end();
@@ -225,11 +212,8 @@ bool BundleResourceCallback::OnApplicationThemeChanged(const std::string &theme)
         currentUserId = Constants::START_USERID;
     }
 
-    if (!manager->DeleteAllResourceInfo()) {
-        APP_LOGW("DeleteAllResourceInfo currentUserId : %{public}d failed", currentUserId);
-    }
-    if (!manager->AddAllResourceInfo(currentUserId)) {
-        APP_LOGE("AddAllResourceInfo currentUserId : %{public}d failed", currentUserId);
+    if (!manager->AddAllResourceInfo(currentUserId, type)) {
+        APP_LOGE("AddAllResourceInfo currentUserId %{public}d failed", currentUserId);
         return false;
     }
     APP_LOGI("end, theme:%{public}s", theme.c_str());
@@ -245,7 +229,7 @@ bool BundleResourceCallback::OnOverlayStatusChanged(
         bundleName.c_str(), isEnabled, userId);
     int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
     if ((currentUserId > 0) && (userId != currentUserId)) {
-        APP_LOGW("userId not same, currentUserId:%{public}d, userId:%{public}d", currentUserId, userId);
+        APP_LOGW("userId:%{public}d current:%{public}d not same", currentUserId, userId);
         return false;
     }
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
@@ -258,11 +242,11 @@ bool BundleResourceCallback::OnOverlayStatusChanged(
     APP_LOGI("bundleName:%{public}s, targetBundleName:%{public}s overlay changed", bundleName.c_str(),
         targetBundleName.c_str());
     if (!manager->DeleteResourceInfo(targetBundleName)) {
-        APP_LOGW("delete targetBundleName : %{public}s resource failed", targetBundleName.c_str());
+        APP_LOGW("delete resource failed %{public}s", targetBundleName.c_str());
     }
 
     if (!manager->AddResourceInfoByBundleName(targetBundleName, userId)) {
-        APP_LOGE("add targetBundleName : %{public}s resource failed", targetBundleName.c_str());
+        APP_LOGE("add resource failed %{public}s", targetBundleName.c_str());
         return false;
     }
     APP_LOGI("end, targetBundleName:%{public}s, isEnabled:%{public}d, userId:%{public}d",

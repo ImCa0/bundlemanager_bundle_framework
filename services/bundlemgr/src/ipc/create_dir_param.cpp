@@ -24,12 +24,20 @@ namespace AppExecFwk {
 bool CreateDirParam::ReadFromParcel(Parcel &parcel)
 {
     bundleName = Str16ToStr8(parcel.ReadString16());
+    int32_t extensionDirsSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, extensionDirsSize);
+    CONTAINER_SECURITY_VERIFY(parcel, extensionDirsSize, &extensionDirs);
+    for (int32_t i = 0; i < extensionDirsSize; ++i) {
+        std::string extensionDir = Str16ToStr8(parcel.ReadString16());
+        extensionDirs.emplace_back(extensionDir);
+    }
     apl = Str16ToStr8(parcel.ReadString16());
     userId = parcel.ReadInt32();
     uid = parcel.ReadInt32();
     gid = parcel.ReadInt32();
     isPreInstallApp = parcel.ReadBool();
     debug = parcel.ReadBool();
+    isDlpSandbox = parcel.ReadBool();
     createDirFlag = static_cast<CreateDirFlag>(parcel.ReadInt32());
     return true;
 }
@@ -37,12 +45,17 @@ bool CreateDirParam::ReadFromParcel(Parcel &parcel)
 bool CreateDirParam::Marshalling(Parcel &parcel) const
 {
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(bundleName));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, extensionDirs.size());
+    for (auto &item : extensionDirs) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(item));
+    }
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(apl));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, userId);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uid);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, gid);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isPreInstallApp);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, debug);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isDlpSandbox);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(createDirFlag));
     return true;
 }
@@ -50,8 +63,10 @@ bool CreateDirParam::Marshalling(Parcel &parcel) const
 CreateDirParam *CreateDirParam::Unmarshalling(Parcel &parcel)
 {
     CreateDirParam *info = new (std::nothrow) CreateDirParam();
-    if (info) {
-        info->ReadFromParcel(parcel);
+    if (info != nullptr && !info->ReadFromParcel(parcel)) {
+        APP_LOGE("read from parcel failed");
+        delete info;
+        info = nullptr;
     }
     return info;
 }

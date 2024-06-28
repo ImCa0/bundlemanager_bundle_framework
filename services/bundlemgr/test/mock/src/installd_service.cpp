@@ -16,6 +16,7 @@
 #include "installd/installd_service.h"
 
 #include <chrono>
+#include <csignal>
 #include <errno.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -23,6 +24,7 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_constants.h"
+#include "bundle_service_constants.h"
 #include "installd/installd_operator.h"
 #include "system_ability_definition.h"
 #include "system_ability_helper.h"
@@ -33,6 +35,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 constexpr unsigned int INSTALLD_UMASK = 0000;
+constexpr int32_t DFX_SIGNAL = 35;
 }
 InstalldService::InstalldService() : SystemAbility(INSTALLD_SERVICE_ID, true)
 {
@@ -72,7 +75,7 @@ bool InstalldService::Init()
         APP_LOGE("InstalldHostImpl Init failed");
         return false;
     }
-    if (!InitDir(Constants::HAP_COPY_PATH)) {
+    if (!InitDir(ServiceConstants::HAP_COPY_PATH)) {
         APP_LOGI("HAP_COPY_PATH is already exists");
     }
     return true;
@@ -84,7 +87,7 @@ bool InstalldService::InitDir(const std::string &path)
         APP_LOGI("Path already exists");
         return false;
     }
-    if (!InstalldOperator::MkOwnerDir(path, true, Constants::FOUNDATION_UID, Constants::BMS_GID)) {
+    if (!InstalldOperator::MkOwnerDir(path, true, Constants::FOUNDATION_UID, ServiceConstants::BMS_GID)) {
         APP_LOGE("create path failed, errno : %{public}d", errno);
         return false;
     }
@@ -118,6 +121,14 @@ void InstalldService::Stop()
     SystemAbilityHelper::RemoveSystemAbility(INSTALLD_SERVICE_ID);
     isReady_ = false;
     APP_LOGI("installd service stop successfully");
+}
+
+__attribute__((constructor)) void InstalldService::DisableDfx()
+{
+    sigset_t set;
+    sigemptyset(&set);
+    sigaddset(&set, DFX_SIGNAL);
+    sigprocmask(SIG_BLOCK, &set, NULL);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

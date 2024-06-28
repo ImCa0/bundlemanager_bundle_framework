@@ -35,7 +35,7 @@ QuickFixManagerHostImpl::~QuickFixManagerHostImpl()
 }
 
 ErrCode QuickFixManagerHostImpl::DeployQuickFix(const std::vector<std::string> &bundleFilePaths,
-    const sptr<IQuickFixStatusCallback> &statusCallback, bool isDebug)
+    const sptr<IQuickFixStatusCallback> &statusCallback, bool isDebug, const std::string &targetPath)
 {
     LOG_I(BMS_TAG_QUICK_FIX, "QuickFixManagerHostImpl::DeployQuickFix start");
     if (bundleFilePaths.empty() || (statusCallback == nullptr)) {
@@ -47,7 +47,7 @@ ErrCode QuickFixManagerHostImpl::DeployQuickFix(const std::vector<std::string> &
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_INSTALL_QUICK_FIX_BUNDLE)) {
+        !BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_INSTALL_QUICK_FIX_BUNDLE)) {
         LOG_E(BMS_TAG_QUICK_FIX, "verify install permission failed.");
         return ERR_BUNDLEMANAGER_QUICK_FIX_PERMISSION_DENIED;
     }
@@ -61,7 +61,7 @@ ErrCode QuickFixManagerHostImpl::DeployQuickFix(const std::vector<std::string> &
         LOG_E(BMS_TAG_QUICK_FIX, "copy file to secure dir failed %{public}d", result);
         return result;
     }
-    return quickFixMgr_->DeployQuickFix(securityFilePaths, statusCallback, isDebug);
+    return quickFixMgr_->DeployQuickFix(securityFilePaths, statusCallback, isDebug, targetPath);
 }
 
 ErrCode QuickFixManagerHostImpl::SwitchQuickFix(const std::string &bundleName, bool enable,
@@ -77,7 +77,7 @@ ErrCode QuickFixManagerHostImpl::SwitchQuickFix(const std::string &bundleName, b
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_INSTALL_QUICK_FIX_BUNDLE)) {
+        !BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_INSTALL_QUICK_FIX_BUNDLE)) {
         LOG_E(BMS_TAG_QUICK_FIX, "verify install permission failed.");
         return ERR_BUNDLEMANAGER_QUICK_FIX_PERMISSION_DENIED;
     }
@@ -102,7 +102,7 @@ ErrCode QuickFixManagerHostImpl::DeleteQuickFix(const std::string &bundleName,
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_UNINSTALL_QUICK_FIX_BUNDLE)) {
+        !BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_UNINSTALL_QUICK_FIX_BUNDLE)) {
         LOG_E(BMS_TAG_QUICK_FIX, "verify install permission failed.");
         return ERR_BUNDLEMANAGER_QUICK_FIX_PERMISSION_DENIED;
     }
@@ -122,11 +122,11 @@ ErrCode QuickFixManagerHostImpl::CreateFd(const std::string &fileName, int32_t &
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_INSTALL_BUNDLE) &&
-        !BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_INSTALL_QUICK_FIX_BUNDLE)) {
+        !BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_INSTALL_QUICK_FIX_BUNDLE)) {
         LOG_E(BMS_TAG_QUICK_FIX, "verify install permission failed.");
         return ERR_BUNDLEMANAGER_QUICK_FIX_PERMISSION_DENIED;
     }
-    if (!BundleUtil::CheckFileType(fileName, Constants::QUICK_FIX_FILE_SUFFIX)) {
+    if (!BundleUtil::CheckFileType(fileName, ServiceConstants::QUICK_FIX_FILE_SUFFIX)) {
         LOG_E(BMS_TAG_QUICK_FIX, "not quick fix file.");
         return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
     }
@@ -171,18 +171,23 @@ ErrCode QuickFixManagerHostImpl::CopyHqfToSecurityDir(const std::vector<std::str
     std::vector<std::string> &securityFilePaths) const
 {
     LOG_D(BMS_TAG_QUICK_FIX, "start to copy hqf files to securityFilePaths");
-    std::string prefixStr = Constants::HAP_COPY_PATH + Constants::PATH_SEPARATOR + Constants::QUICK_FIX_PATH;
+    std::string prefixStr = ServiceConstants::HAP_COPY_PATH + ServiceConstants::PATH_SEPARATOR
+        + ServiceConstants::QUICK_FIX_PATH;
     for (const auto &path : bundleFilePaths) {
-        if (path.find(prefixStr) == std::string::npos) {
+        if (path.find(ServiceConstants::RELATIVE_PATH) != std::string::npos) {
             LOG_E(BMS_TAG_QUICK_FIX, "invalid hqf path %{public}s", path.c_str());
             return ERR_BUNDLEMANAGER_QUICK_FIX_INVALID_PATH;
         }
-        std::string securityPathPrefix = Constants::HAP_COPY_PATH + Constants::PATH_SEPARATOR +
-            Constants::SECURITY_QUICK_FIX_PATH;
+        if (path.find(prefixStr) != 0) {
+            LOG_E(BMS_TAG_QUICK_FIX, "invalid hqf path %{public}s", path.c_str());
+            return ERR_BUNDLEMANAGER_QUICK_FIX_INVALID_PATH;
+        }
+        std::string securityPathPrefix = ServiceConstants::HAP_COPY_PATH + ServiceConstants::PATH_SEPARATOR +
+            ServiceConstants::SECURITY_QUICK_FIX_PATH;
         std::string securityPath = path;
         securityPath.replace(0, prefixStr.length(), securityPathPrefix);
 
-        auto pos = securityPath.rfind(Constants::PATH_SEPARATOR);
+        auto pos = securityPath.rfind(ServiceConstants::PATH_SEPARATOR);
         if (pos == std::string::npos) {
             return ERR_BUNDLEMANAGER_QUICK_FIX_INVALID_PATH;
         }

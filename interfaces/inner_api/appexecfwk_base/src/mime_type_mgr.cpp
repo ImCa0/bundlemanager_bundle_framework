@@ -33,6 +33,7 @@ std::multimap<std::string, std::string> MimeTypeMgr::mimeTypeMap_ = {
     {"3gpp", "audio/3gpp"},
     {"3gpp", "video/3gpp"},
     {"3gpp2", "video/3gpp2"},
+    {"7z", "application/x-7z-compressed"},
     {"VOB", "video/mpeg"},
     {"aac", "audio/aac"},
     {"aac", "audio/aac-adts"},
@@ -113,6 +114,8 @@ std::multimap<std::string, std::string> MimeTypeMgr::mimeTypeMap_ = {
     {"h", "text/x-chdr"},
     {"h++", "text/x-c++hdr"},
     {"hdf", "application/x-hdf"},
+    {"heic", "image/heif"},
+    {"heif", "image/heif"},
     {"hh", "text/x-c++hdr"},
     {"hpp", "text/x-c++hdr"},
     {"hqx", "application/mac-binhex40"},
@@ -249,7 +252,7 @@ std::multimap<std::string, std::string> MimeTypeMgr::mimeTypeMap_ = {
     {"ras", "image/x-cmu-raster"},
     {"rdf", "application/rdf+xml"},
     {"rgb", "image/x-rgb"},
-    {"rm", "audio/x-pn-realaudio"},
+    {"rm", "application/vnd.rn-realmedia"},
     {"roff", "application/x-troff"},
     {"rss", "application/rss+xml"},
     {"rtf", "text/rtf"},
@@ -379,7 +382,7 @@ bool MimeTypeMgr::GetMimeTypeByUri(const std::string &uri, std::vector<std::stri
 {
     std::string suffix;
     if (!GetUriSuffix(uri, suffix)) {
-        APP_LOGE("Get suffix failed, uri is %{public}s", uri.c_str());
+        APP_LOGE("Get suffix failed %{public}s", uri.c_str());
         return false;
     }
 
@@ -388,7 +391,7 @@ bool MimeTypeMgr::GetMimeTypeByUri(const std::string &uri, std::vector<std::stri
         mimeTypes.push_back(it->second);
     }
     if (mimeTypes.empty()) {
-        APP_LOGE("Suffix %{public}s has no corresponding type", suffix.c_str());
+        APP_LOGD("Suffix %{public}s has no corresponding type", suffix.c_str());
         return false;
     }
     return true;
@@ -409,7 +412,7 @@ bool MimeTypeMgr::GetUriSuffix(const std::string &uri, std::string &suffix)
 {
     auto suffixIndex = uri.rfind('.');
     if (suffixIndex == std::string::npos) {
-        APP_LOGE("Get suffix failed, uri is %{public}s", uri.c_str());
+        APP_LOGE("Get suffix failed %{public}s", uri.c_str());
         return false;
     }
     suffix = uri.substr(suffixIndex + 1);

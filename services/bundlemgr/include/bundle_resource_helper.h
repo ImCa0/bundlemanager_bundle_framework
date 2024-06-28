@@ -42,15 +42,24 @@ public:
 
     static bool DeleteAllResourceInfo();
 
-    static void SetApplicationEnabled(const std::string &bundleName, bool enabled, const int32_t userId);
+    static void SetApplicationEnabled(const std::string &bundleName, bool enabled, const int32_t userId,
+        int32_t appIndex = 0);
 
     static void SetAbilityEnabled(const std::string &bundleName, const std::string &moduleName,
-        const std::string &abilityName, bool enabled, const int32_t userId);
+        const std::string &abilityName, bool enabled, const int32_t userId, int32_t appIndex = 0);
 
     static void GetAllBundleResourceName(std::vector<std::string> &resourceNames);
 
+    static std::string ParseBundleName(const std::string &keyName);
+
     static void SetOverlayEnabled(const std::string &bundleName, const std::string &moduleName, bool isEnabled,
         int32_t userId);
+
+    static bool AddCloneBundleResourceInfo(const std::string &bundleName,
+        const int32_t appIndex, const int32_t userId = Constants::UNSPECIFIED_USERID);
+
+    static bool DeleteCloneBundleResourceInfo(const std::string &bundleName, const int32_t appIndex,
+        const int32_t userId = Constants::UNSPECIFIED_USERID);
 };
 } // AppExecFwk
 } // OHOS

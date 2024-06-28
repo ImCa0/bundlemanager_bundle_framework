@@ -73,7 +73,6 @@ bool OverlayDataMgr::IsExistedNonOverlayHap(const std::string &bundleName)
 
 ErrCode OverlayDataMgr::UpdateInternalOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo)
 {
-    APP_LOGD("start");
     auto &innerModuleInfos = newInfo.GetInnerModuleInfos();
     if (innerModuleInfos.empty()) {
         APP_LOGW("innerModuleInfos is empty");
@@ -193,10 +192,10 @@ void OverlayDataMgr::BuildInternalOverlayConnection(const std::string &moduleNam
 ErrCode OverlayDataMgr::GetBundleDir(const std::string &moduleHapPath, std::string &bundleDir) const
 {
     bundleDir = moduleHapPath;
-    if (moduleHapPath.back() == Constants::FILE_SEPARATOR_CHAR) {
+    if (moduleHapPath.back() == ServiceConstants::FILE_SEPARATOR_CHAR) {
         bundleDir = moduleHapPath.substr(0, moduleHapPath.length() - 1);
     }
-    size_t pos = bundleDir.find_last_of(Constants::PATH_SEPARATOR);
+    size_t pos = bundleDir.find_last_of(ServiceConstants::PATH_SEPARATOR);
     if (pos == std::string::npos) {
         APP_LOGW("bundleDir is invalid");
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INVALID_BUNDLE_DIR;

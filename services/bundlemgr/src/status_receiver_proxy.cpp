@@ -88,6 +88,9 @@ const char* MSG_ERR_INSTALL_APP_DISTRIBUTION_TYPE_NOT_SAME = "[ERR_INSTALL_APP_D
 const char* MSG_ERR_INSTALL_APP_PROVISION_TYPE_NOT_SAME = "[ERR_INSTALL_APP_PROVISION_TYPE_NOT_SAME]";
 const char* MSG_ERR_INSTALL_INVALID_NUMBER_OF_ENTRY_HAP = "[ERR_INSTALL_INVALID_NUMBER_OF_ENTRY_HAP]";
 const char* MSG_ERR_INSTALL_DISK_MEM_INSUFFICIENT = "[MSG_ERR_INSTALL_DISK_MEM_INSUFFICIENT]";
+const char* MSG_ERR_NATIVE_INSTALL_FAILED = "[MSG_ERR_NATIVE_INSTALL_FAILED]";
+const char* MSG_ERR_NATIVE_UNINSTALL_FAILED = "[MSG_ERR_NATIVE_UNINSTALL_FAILED]";
+const char* MSG_ERR_NATIVE_HNP_EXTRACT_FAILED = "[MSG_ERR_NATIVE_HNP_EXTRACT_FAILED]";
 const char* MSG_ERR_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED =
     "[MSG_ERR_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED]";
 const char* MSG_ERR_INSTALL_UPDATE_HAP_TOKEN_FAILED = "[MSG_ERR_INSTALL_UPDATE_HAP_TOKEN_FAILED]";
@@ -223,6 +226,9 @@ const char* MSG_ERR_INSTALL_CODE_SIGNATURE_DELIVERY_FILE_FAILED =
     "[MSG_ERR_INSTALL_CODE_SIGNATURE_DELIVERY_FILE_FAILED]";
 const char* MSG_ERR_INSTALL_CODE_SIGNATURE_REMOVE_FILE_FAILED =
     "[MSG_ERR_INSTALL_CODE_SIGNATURE_REMOVE_FILE_FAILED]";
+const char* MSG_ERR_INSTALL_CODE_APP_CONTROLLED_FAILED =
+    "[MSG_ERR_INSTALL_CODE_APP_CONTROLLED_FAILED]";
+const char* MSG_ERR_INSTALL_MULTI_APP_MAX_COUNT_DECREASE = "[MSG_ERR_INSTALL_MULTI_APP_MAX_COUNT_DECREASE]";
 
 const std::map<int32_t, struct ReceivedResult> MAP_RECEIVED_RESULTS {
     {ERR_OK, {IStatusReceiver::SUCCESS, MSG_SUCCESS}},
@@ -353,6 +359,12 @@ const std::map<int32_t, struct ReceivedResult> MAP_RECEIVED_RESULTS {
         {IStatusReceiver::ERR_INSTALL_AN_INCOMPATIBLE, MSG_ERR_INSTALL_AN_INCOMPATIBLE}},
     {ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT,
         {IStatusReceiver::ERR_INSTALL_DISK_MEM_INSUFFICIENT, MSG_ERR_INSTALL_DISK_MEM_INSUFFICIENT}},
+    {ERR_APPEXECFWK_NATIVE_INSTALL_FAILED,
+        {IStatusReceiver::ERR_INSTALL_NATIVE_FAILED, MSG_ERR_NATIVE_INSTALL_FAILED}},
+    {ERR_APPEXECFWK_NATIVE_UNINSTALL_FAILED,
+        {IStatusReceiver::ERR_UNINSTALL_NATIVE_FAILED, MSG_ERR_NATIVE_UNINSTALL_FAILED}},
+    {ERR_APPEXECFWK_NATIVE_HNP_EXTRACT_FAILED,
+        {IStatusReceiver::ERR_NATIVE_HNP_EXTRACT_FAILED, MSG_ERR_NATIVE_HNP_EXTRACT_FAILED}},
     {ERR_APPEXECFWK_PARSE_UNEXPECTED,
         {IStatusReceiver::ERR_INSTALL_PARSE_UNEXPECTED, MSG_ERR_INSTALL_PARSE_UNEXPECTED}},
     {ERR_APPEXECFWK_PARSE_MISSING_BUNDLE,
@@ -573,7 +585,13 @@ const std::map<int32_t, struct ReceivedResult> MAP_RECEIVED_RESULTS {
             MSG_ERR_INSTALL_CODE_SIGNATURE_DELIVERY_FILE_FAILED}},
     {ERR_BUNDLE_MANAGER_CODE_SIGNATURE_REMOVE_FILE_FAILED,
         {IStatusReceiver::ERR_INSTALL_CODE_SIGNATURE_REMOVE_FILE_FAILED,
-            MSG_ERR_INSTALL_CODE_SIGNATURE_REMOVE_FILE_FAILED}}
+            MSG_ERR_INSTALL_CODE_SIGNATURE_REMOVE_FILE_FAILED}},
+    {ERR_APPEXECFWK_INSTALL_FAILED_CONTROLLED,
+        {IStatusReceiver::ERR_INSTALL_CODE_APP_CONTROLLED_FAILED,
+            MSG_ERR_INSTALL_CODE_APP_CONTROLLED_FAILED}},
+    {ERR_APPEXECFWK_INSTALL_MULTI_APP_MAX_COUNT_DECREASE,
+        {IStatusReceiver::ERR_INSTALL_MULTI_APP_MAX_COUNT_DECREASE,
+            MSG_ERR_INSTALL_MULTI_APP_MAX_COUNT_DECREASE}},
 };
 }  // namespace
 
@@ -589,7 +607,7 @@ StatusReceiverProxy::~StatusReceiverProxy()
 
 void StatusReceiverProxy::OnStatusNotify(const int32_t progress)
 {
-    APP_LOGI("status from service is %{public}d", progress);
+    APP_LOGI("service status %{public}d", progress);
 
     MessageParcel data;
     MessageParcel reply;
@@ -613,13 +631,13 @@ void StatusReceiverProxy::OnStatusNotify(const int32_t progress)
     int32_t ret =
         remote->SendRequest(static_cast<int32_t>(StatusReceiverInterfaceCode::ON_STATUS_NOTIFY), data, reply, option);
     if (ret != NO_ERROR) {
-        APP_LOGE("fail to call OnStatusNotify, for transact is failed, error code is: %{public}d", ret);
+        APP_LOGE("fail call OnStatusNotify, for transact failed, error code %{public}d", ret);
     }
 }
 
 void StatusReceiverProxy::OnFinished(const int32_t resultCode, const std::string &resultMsg)
 {
-    APP_LOGI("result from service is %{public}d, %{public}s", resultCode, resultMsg.c_str());
+    APP_LOGI("service result %{public}d, %{public}s", resultCode, resultMsg.c_str());
     // transform service error code to client error code.
     TransformResult(resultCode);
     if (!resultMsg.empty()) {
@@ -652,7 +670,7 @@ void StatusReceiverProxy::OnFinished(const int32_t resultCode, const std::string
     int32_t ret = remote->SendRequest(
         static_cast<int32_t>(StatusReceiverInterfaceCode::ON_FINISHED), data, reply, option);
     if (ret != NO_ERROR) {
-        APP_LOGE("fail to call OnFinished, for transact is failed, error code is: %{public}d", ret);
+        APP_LOGE("fail call OnFinished, for transact failed, error code %{public}d", ret);
     }
 }
 

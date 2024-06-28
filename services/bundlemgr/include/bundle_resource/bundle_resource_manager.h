@@ -21,6 +21,8 @@
 #include <string>
 #include <vector>
 
+#include "bundle_constants.h"
+#include "bundle_resource_change_type.h"
 #include "bundle_resource_rdb.h"
 #include "bundle_system_state.h"
 #include "inner_bundle_info.h"
@@ -46,7 +48,8 @@ public:
      * add all resource info in system, used when system configuration changed, like:
      * language, colorMode, theme, and so on
      */
-    bool AddAllResourceInfo(const int32_t userId);
+    bool AddAllResourceInfo(const int32_t userId, const uint32_t type,
+        const int32_t oldUserId = Constants::INVALID_USERID);
     /**
      * delete all resource info
      */
@@ -64,16 +67,12 @@ public:
         const std::string &abilityName, const int32_t userId);
 
     bool GetAllResourceName(std::vector<std::string> &keyNames);
-    /**
-     * add resource info by colorMode changed
-     */
-    bool AddResourceInfoByColorModeChanged(const int32_t userId);
 
     bool GetBundleResourceInfo(const std::string &bundleName, const uint32_t flags,
-        BundleResourceInfo &bundleResourceInfo);
+        BundleResourceInfo &bundleResourceInfo, const int32_t appIndex = 0);
 
     bool GetLauncherAbilityResourceInfo(const std::string &bundleName, const uint32_t flags,
-        std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfo);
+        std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfo, const int32_t appIndex = 0);
 
     bool GetAllBundleResourceInfo(const uint32_t flags, std::vector<BundleResourceInfo> &bundleResourceInfos);
 
@@ -86,12 +85,21 @@ public:
 
     bool UpdateBundleIcon(const std::string &bundleName, ResourceInfo &resourceInfo);
 
+    bool AddCloneBundleResourceInfo(const std::string &bundleName, const int32_t appIndex);
+
+    bool DeleteCloneBundleResourceInfo(const std::string &bundleName, const int32_t appIndex);
+
 private:
     bool AddResourceInfo(ResourceInfo &resourceInfo);
 
     bool AddResourceInfos(std::vector<ResourceInfo> &resourceInfos);
 
-    bool AddResourceInfos(std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap);
+    bool AddResourceInfosByMap(std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+        const uint32_t tempTaskNumber, const uint32_t type, const int32_t userId, const int32_t oldUserId);
+
+    void InnerProcessResourceInfoByResourceUpdateType(
+        std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap, const uint32_t type,
+        const int32_t userId, const int32_t oldUserId, bool &needDeleteAllResource);
 
     void ProcessResourceInfoWhenParseFailed(ResourceInfo &resourceInfo);
 
@@ -101,10 +109,36 @@ private:
 
     uint32_t CheckResourceFlags(const uint32_t flags);
 
-    void SendBundleResourcesChangedEvent(int32_t userId);
+    void SendBundleResourcesChangedEvent(const int32_t userId, const uint32_t type);
+
+    void InnerProcessResourceInfoBySystemLanguageChanged(
+        std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+        bool &needDeleteAllResource);
+
+    void InnerProcessResourceInfoBySystemThemeChanged(
+        std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+        const int32_t userId, bool &needDeleteAllResource);
+
+    void InnerProcessResourceInfoByUserIdChanged(
+        std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+        const int32_t userId, const int32_t oldUserId, bool &needDeleteAllResource);
+
+    void DeleteNotExistResourceInfo(const std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
+        const std::vector<std::string> &existResourceNames);
+
+    bool InnerProcessWhetherThemeExist(const std::string &bundleName, const int32_t userId);
+
+    bool GetBundleResourceInfoForCloneBundle(const std::string &bundleName,
+        const int32_t appIndex, std::vector<ResourceInfo> &resourceInfos);
+
+    bool UpdateCloneBundleResourceInfo(const std::string &bundleName, const int32_t appIndex, const uint32_t type);
+
+    void DeleteNotExistResourceInfo(const std::string &bundleName,
+        const int32_t appIndex, const std::vector<ResourceInfo> &resourceInfos);
 
     std::shared_ptr<BundleResourceRdb> bundleResourceRdb_;
     std::mutex mutex_;
+    std::atomic_uint currentTaskNum_ = 0;
 };
 } // AppExecFwk
 } // OHOS

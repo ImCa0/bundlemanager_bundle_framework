@@ -85,6 +85,13 @@ public:
      */
     ErrCode RemoveDir(const std::string &dir);
     /**
+     * @brief Get disk usage for dir.
+     * @param dir Indicates the directory.
+     * @param isRealPath Indicates isRealPath.
+     * @return Returns true if successfully; returns false otherwise.
+     */
+    int64_t GetDiskUsage(const std::string &dir, bool isRealPath = false);
+    /**
      * @brief Clean all files in a bundle data directory.
      * @param bundleDir Indicates the data directory path that to be cleaned.
      * @return Returns ERR_OK if the data directory cleaned successfully; returns error code otherwise.
@@ -94,9 +101,10 @@ public:
      * @brief Clean a bundle data directory.
      * @param bundleName Indicates the bundleName data directory path that to be cleaned.
      * @param userid Indicates userid to be set to the directory.
+     * @param appIndex Indicates app index to be set to the directory.
      * @return Returns ERR_OK if the bundle data directory cleaned successfully; returns error code otherwise.
      */
-    ErrCode CleanBundleDataDirByName(const std::string &bundleName, const int userid);
+    ErrCode CleanBundleDataDirByName(const std::string &bundleName, const int userid, const int appIndex = 0);
     /**
      * @brief Get bundle Stats.
      * @param bundleName Indicates the bundle name.
@@ -105,7 +113,7 @@ public:
      * @return Returns ERR_OK if get stats successfully; returns error code otherwise.
      */
     ErrCode GetBundleStats(const std::string &bundleName, const int32_t userId,
-        std::vector<int64_t> &bundleStats, const int32_t uid = Constants::INVALID_UID);
+        std::vector<int64_t> &bundleStats, const int32_t uid = Constants::INVALID_UID, const int32_t appIndex = 0);
 
     ErrCode GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
         std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids);
@@ -169,10 +177,19 @@ public:
 
     ErrCode ExtractFiles(const ExtractParam &extractParam);
 
+    ErrCode ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam);
+
+    ErrCode ProcessBundleInstallNative(const std::string &userId, const std::string &hnpRootPath,
+        const std::string &hapPath, const std::string &cpuAbi, const std::string &packageName);
+
+    ErrCode ProcessBundleUnInstallNative(const std::string &userId, const std::string &bundleName);
+
     ErrCode GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
         std::vector<std::string> &fileNames);
 
-    ErrCode ExecuteAOT(const AOTArgs &aotArgs);
+    ErrCode ExecuteAOT(const AOTArgs &aotArgs, std::vector<uint8_t> &pendSignData);
+
+    ErrCode PendSignAOT(const std::string &anFileName, const std::vector<uint8_t> &signData);
 
     ErrCode StopAOT();
 
@@ -200,6 +217,19 @@ public:
         const unsigned char *profileBlock);
 
     ErrCode RemoveSignProfile(const std::string &bundleName);
+
+    ErrCode SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
+        const int32_t userId, std::string &keyId);
+
+    ErrCode DeleteEncryptionKeyId(const std::string &keyId);
+
+    ErrCode RemoveExtensionDir(int32_t userId, const std::vector<std::string> &extensionBundleDirs);
+
+    ErrCode IsExistExtensionDir(int32_t userId, const std::string &extensionBundleDir, bool &isExist);
+
+    ErrCode CreateExtensionDataDir(const CreateDirParam &createDirParam);
+
+    ErrCode GetExtensionSandboxTypeList(std::vector<std::string> &typeList);
 
 private:
     /**

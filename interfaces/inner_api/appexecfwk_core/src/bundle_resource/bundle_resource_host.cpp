@@ -58,7 +58,7 @@ int32_t BundleResourceHost::OnRemoteRequest(uint32_t code, MessageParcel &data,
     if (funcMap_.find(code) != funcMap_.end() && funcMap_[code] != nullptr) {
         errCode = (this->*funcMap_[code])(data, reply);
     } else {
-        APP_LOGW("bundle resource host receives unknown code, code = %{public}u", code);
+        APP_LOGW("bundle resource host receives unknown %{public}u", code);
         return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
     APP_LOGD("bundle resource host finish to process message, errCode: %{public}d", errCode);
@@ -70,8 +70,9 @@ ErrCode BundleResourceHost::HandleGetBundleResourceInfo(MessageParcel &data, Mes
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
     uint32_t flags = data.ReadUint32();
+    int32_t appIndex = data.ReadInt32();
     BundleResourceInfo bundleResourceInfo;
-    ErrCode ret = GetBundleResourceInfo(bundleName, flags, bundleResourceInfo);
+    ErrCode ret = GetBundleResourceInfo(bundleName, flags, bundleResourceInfo, appIndex);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -87,8 +88,9 @@ ErrCode BundleResourceHost::HandleGetLauncherAbilityResourceInfo(MessageParcel &
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
     uint32_t flags = data.ReadUint32();
+    int32_t appIndex = data.ReadInt32();
     std::vector<LauncherAbilityResourceInfo> launcherAbilityResourceInfos;
-    ErrCode ret = GetLauncherAbilityResourceInfo(bundleName, flags, launcherAbilityResourceInfos);
+    ErrCode ret = GetLauncherAbilityResourceInfo(bundleName, flags, launcherAbilityResourceInfos, appIndex);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;

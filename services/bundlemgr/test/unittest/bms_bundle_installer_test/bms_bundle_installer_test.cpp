@@ -630,7 +630,7 @@ HWTEST_F(BmsBundleInstallerTest, ParseModuleJson_0100, Function | SmallTest | Le
         EXPECT_EQ(info.label, "$string:app_name");
         EXPECT_EQ(info.labelId, 16777216);
         EXPECT_EQ(info.iconPath, "$media:app_icon");
-        EXPECT_EQ(info.iconId, 16777228);
+        EXPECT_EQ(info.iconId, 16777229);
         EXPECT_EQ(static_cast<uint32_t>(info.versionCode), 1);
         EXPECT_EQ(info.versionName, "1.0");
         EXPECT_EQ(info.minCompatibleVersionCode, 1);
@@ -1280,7 +1280,7 @@ HWTEST_F(BmsBundleInstallerTest, CreateInstallTempDir_0700, Function | SmallTest
     BundleUtil bundleUtil;
     std::string key = "";
     bundleUtil.DeviceAndNameToKey(
-        Constants::CURRENT_DEVICE_ID, BUNDLE_NAME, key);
+        ServiceConstants::CURRENT_DEVICE_ID, BUNDLE_NAME, key);
     EXPECT_EQ(key, "PHONE-001_com.example.l3jsdemo");
 }
 
@@ -1293,7 +1293,7 @@ HWTEST_F(BmsBundleInstallerTest, CreateInstallTempDir_0800, Function | SmallTest
 {
     BundleUtil bundleUtil;
     std::string underline = "_";
-    std::string deviceId = Constants::CURRENT_DEVICE_ID;
+    std::string deviceId = ServiceConstants::CURRENT_DEVICE_ID;
     std::string bundleName = "com.split.underline";
     std::string key = deviceId + underline + bundleName;
     bool ret = bundleUtil.KeyToDeviceAndName(key, deviceId, bundleName);
@@ -2296,31 +2296,32 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_4200, Function | SmallTest 
 }
 
 /**
- * @tc.number: baseBundleInstaller_4300
- * @tc.name: test RemoveModuleDataDir
- * @tc.desc: 1.Test the RemoveModuleDataDir of BaseBundleInstaller
+ * @tc.number: baseBundleInstaller_6100
+ * @tc.name: test ProcessBundleInstallNative
+ * @tc.desc: 1.Test the ProcessBundleInstallNative
 */
-HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_4300, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6100, Function | SmallTest | Level0)
 {
     BaseBundleInstaller installer;
     InnerBundleInfo info;
-    std::string modulePackage = "";
-    ErrCode res = installer.RemoveModuleAndDataDir(info, modulePackage, USERID, false);
-    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+    int32_t userId = USERID;
+    ErrCode res = installer.ProcessBundleInstallNative(info, userId);
+    EXPECT_EQ(res, ERR_OK);
+}
 
-    res = installer.RemoveModuleDataDir(info, modulePackage, USERID);
-    EXPECT_EQ(res, ERR_NO_INIT);
-
-    std::map<std::string, InnerModuleInfo> innerModuleInfos;
-    InnerModuleInfo moduleInfo;
-    moduleInfo.moduleName = TEST_PACK_AGE;
-    moduleInfo.distro.moduleType = Profile::MODULE_TYPE_ENTRY;
-    innerModuleInfos[TEST_PACK_AGE] = moduleInfo;
-    info.innerModuleInfos_ = innerModuleInfos;
-    info.AddInnerModuleInfo(innerModuleInfos);
-
-    res = installer.RemoveModuleDataDir(info, TEST_PACK_AGE, INVAILD_CODE);
-    EXPECT_NE(res, ERR_NO_INIT);
+/**
+ * @tc.number: baseBundleInstaller_6200
+ * @tc.name: test ProcessBundleUnInstallNative
+ * @tc.desc: 1.Test the ProcessBundleUnInstallNative
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6200, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo info;
+    int32_t userId = USERID;
+    std::string bundleName = "com.example.test";
+    ErrCode res = installer.ProcessBundleUnInstallNative(info, userId, bundleName);
+    EXPECT_EQ(res, ERR_OK);
 }
 
 /**
@@ -2612,6 +2613,51 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1700, Function | SmallTest | L
     std::vector<std::string> paths;
     ErrCode ret = impl.CopyFile("", "");
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_COPY_FILE_FAILED);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_1800
+ * @tc.name: test Install
+ * @tc.desc: 1.Test the ExtractHnpFiles of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1800, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    std::string hnpPackageInfo;
+    ExtractParam extractParam;
+    auto ret = impl.ExtractHnpFiles(hnpPackageInfo, extractParam);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_1900
+ * @tc.name: test Install
+ * @tc.desc: 1.Test the ProcessBundleInstallNative of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1900, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    std::string userId = std::to_string(USERID);
+    std::string hnpRootPath = "/data/app/el1/bundle/public/com.example.test/entry_tmp/hnp_tmp_extract_dir/";
+    std::string hapPath = "/system/app/module01/module01.hap";
+    std::string cpuAbi = "arm64";
+    std::string packageName = "com.example.test";
+    auto ret = impl.ProcessBundleInstallNative(userId, hnpRootPath, hapPath, cpuAbi, packageName);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_NATIVE_INSTALL_FAILED);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_2000
+ * @tc.name: test Install
+ * @tc.desc: 1.Test the ProcessBundleInstallNative of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_2000, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    std::string userId = std::to_string(USERID);
+    std::string packageName = "com.example.test";
+    auto ret = impl.ProcessBundleUnInstallNative(userId, packageName);
+    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
@@ -4396,7 +4442,7 @@ HWTEST_F(BmsBundleInstallerTest, ProcessModuleUpdate_0020, Function | SmallTest 
 HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDir_0010, Function | SmallTest | Level0)
 {
     BaseBundleInstaller installer;
-    installer.userId_ = Constants::NOT_EXIST_USERID;
+    installer.userId_ = ServiceConstants::NOT_EXIST_USERID;
     InnerBundleInfo info;
     ErrCode res = installer.CreateBundleDataDir(info);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_GENERATE_UID_ERROR);
@@ -4435,7 +4481,7 @@ HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDir_0020, Function | SmallTest 
     EXPECT_TRUE(ret3);
 
     BaseBundleInstaller installer;
-    installer.userId_ = Constants::NOT_EXIST_USERID;
+    installer.userId_ = ServiceConstants::NOT_EXIST_USERID;
     ErrCode res = installer.CreateBundleDataDir(info);
     EXPECT_NE(res, ERR_OK);
 
@@ -4631,7 +4677,8 @@ HWTEST_F(BmsBundleInstallerTest, ExecuteAOT_0100, Function | SmallTest | Level0)
 {
     InstalldHostImpl impl;
     AOTArgs aotArgs;
-    auto ret = impl.ExecuteAOT(aotArgs);
+    std::vector<uint8_t> pendSignData;
+    auto ret = impl.ExecuteAOT(aotArgs, pendSignData);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
 }
 
@@ -4669,8 +4716,8 @@ HWTEST_F(BmsBundleInstallerTest, GetHapFilesFromBundlePath_0100, Function | Smal
     auto ret = bundleUtil.CreateTempDir(CURRENT_PATH);
     EXPECT_EQ(ret, CURRENT_PATH);
     std::vector<std::string> fileList;
-    for (int i = 0; i < Constants::MAX_HAP_NUMBER + 1; i++) {
-        std::string tmpFile = CURRENT_PATH + Constants::PATH_SEPARATOR + "test" + std::to_string(i) + ".hap";
+    for (int i = 0; i < ServiceConstants::MAX_HAP_NUMBER + 1; i++) {
+        std::string tmpFile = CURRENT_PATH + ServiceConstants::PATH_SEPARATOR + "test" + std::to_string(i) + ".hap";
         bool ret2 = SaveStringToFile(tmpFile, tmpFile);
         EXPECT_EQ(ret2, true);
         fileList.emplace_back(tmpFile);
@@ -4812,7 +4859,8 @@ HWTEST_F(BmsBundleInstallerTest, CopyFileToSecurityDir_300, Function | SmallTest
 {
     BundleUtil bundleUtil;
     std::vector<std::string> toDeletePaths;
-    std::string sourcePath = TEST_CREATE_DIR_PATH + Constants::PATH_SEPARATOR + Constants::SIGNATURE_FILE_PATH;
+    std::string sourcePath = TEST_CREATE_DIR_PATH + ServiceConstants::PATH_SEPARATOR
+        + ServiceConstants::SIGNATURE_FILE_PATH;
     auto ret = bundleUtil.CopyFileToSecurityDir(sourcePath, DirType::SIG_FILE_DIR, toDeletePaths);
     EXPECT_EQ(ret, "");
     EXPECT_EQ(toDeletePaths.size(), 0);
@@ -4827,8 +4875,8 @@ HWTEST_F(BmsBundleInstallerTest, CopyFileToSecurityDir_400, Function | SmallTest
 {
     BundleUtil bundleUtil;
     std::vector<std::string> toDeletePaths;
-    std::string sourcePath = TEST_CREATE_DIR_PATH + Constants::PATH_SEPARATOR +
-        Constants::SIGNATURE_FILE_PATH + Constants::PATH_SEPARATOR;
+    std::string sourcePath = TEST_CREATE_DIR_PATH + ServiceConstants::PATH_SEPARATOR +
+        ServiceConstants::SIGNATURE_FILE_PATH + ServiceConstants::PATH_SEPARATOR;
     auto ret = bundleUtil.CopyFileToSecurityDir(sourcePath, DirType::SIG_FILE_DIR, toDeletePaths);
     EXPECT_EQ(ret, "");
     EXPECT_EQ(toDeletePaths.size(), 0);
@@ -4843,13 +4891,13 @@ HWTEST_F(BmsBundleInstallerTest, CopyFileToSecurityDir_500, Function | SmallTest
 {
     BundleUtil bundleUtil;
     std::vector<std::string> toDeletePaths;
-    std::string sourcePath = TEST_CREATE_DIR_PATH + Constants::PATH_SEPARATOR +
-        Constants::SIGNATURE_FILE_PATH + Constants::PATH_SEPARATOR;
+    std::string sourcePath = TEST_CREATE_DIR_PATH + ServiceConstants::PATH_SEPARATOR +
+        ServiceConstants::SIGNATURE_FILE_PATH + ServiceConstants::PATH_SEPARATOR;
     sourcePath.append("test");
     auto ret1 = bundleUtil.CopyFileToSecurityDir(sourcePath, DirType::SIG_FILE_DIR, toDeletePaths);
     EXPECT_EQ(ret1, "");
     EXPECT_EQ(toDeletePaths.size(), 0);
-    sourcePath.append(Constants::PATH_SEPARATOR);
+    sourcePath.append(ServiceConstants::PATH_SEPARATOR);
     auto ret2 = bundleUtil.CopyFileToSecurityDir(sourcePath, DirType::SIG_FILE_DIR, toDeletePaths);
     EXPECT_EQ(ret2, "");
     EXPECT_EQ(toDeletePaths.size(), 0);
@@ -4864,12 +4912,12 @@ HWTEST_F(BmsBundleInstallerTest, CopyFileToSecurityDir_600, Function | SmallTest
 {
     BundleUtil bundleUtil;
     std::vector<std::string> toDeletePaths;
-    std::string sourcePath = TEST_CREATE_DIR_PATH + Constants::PATH_SEPARATOR +
-        Constants::SIGNATURE_FILE_PATH + Constants::PATH_SEPARATOR + "test" +
-        Constants::PATH_SEPARATOR + "testSourcePath";
+    std::string sourcePath = TEST_CREATE_DIR_PATH + ServiceConstants::PATH_SEPARATOR +
+        ServiceConstants::SIGNATURE_FILE_PATH + ServiceConstants::PATH_SEPARATOR + "test" +
+        ServiceConstants::PATH_SEPARATOR + "testSourcePath";
     bool ret1 = bundleUtil.CreateDir(sourcePath);
     EXPECT_TRUE(ret1);
-    std::string sourceFile = sourcePath.append(Constants::PATH_SEPARATOR).append("testSourceFile.hap");
+    std::string sourceFile = sourcePath.append(ServiceConstants::PATH_SEPARATOR).append("testSourceFile.hap");
     bool ret2 = SaveStringToFile(sourceFile, sourceFile);
     EXPECT_TRUE(ret2);
     bundleUtil.CopyFileToSecurityDir(sourcePath, DirType::SIG_FILE_DIR, toDeletePaths);

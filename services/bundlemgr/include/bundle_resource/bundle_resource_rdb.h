@@ -39,21 +39,26 @@ public:
 
     bool AddResourceInfos(const std::vector<ResourceInfo> &resourceInfos);
 
-    // whether the current color mode exists
-    bool IsCurrentColorModeExist();
-
     bool GetAllResourceName(std::vector<std::string> &keyName);
 
+    bool GetResourceNameByBundleName(const std::string &bundleName,
+        const int32_t appIndex,
+        std::vector<std::string> &keyName);
+
     bool GetBundleResourceInfo(const std::string &bundleName, const uint32_t flags,
-        BundleResourceInfo &bundleResourceInfo);
+        BundleResourceInfo &bundleResourceInfo, const int32_t appIndex = 0);
 
     bool GetLauncherAbilityResourceInfo(const std::string &bundleName, const uint32_t flags,
-        std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfo);
+        std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfo, const int32_t appIndex = 0);
 
     bool GetAllBundleResourceInfo(const uint32_t flags, std::vector<BundleResourceInfo> &bundleResourceInfos);
 
     bool GetAllLauncherAbilityResourceInfo(const uint32_t flags,
         std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfos);
+
+    bool UpdateResourceForSystemStateChanged(const std::vector<ResourceInfo> &resourceInfos);
+
+    bool GetCurrentSystemState(std::string &systemState);
 
 private:
     bool ConvertToBundleResourceInfo(
@@ -67,7 +72,10 @@ private:
         LauncherAbilityResourceInfo &launcherAbilityResourceInfo);
 
     void ParseKey(const std::string &key,
-    LauncherAbilityResourceInfo &launcherAbilityResourceInfo);
+        LauncherAbilityResourceInfo &launcherAbilityResourceInfo);
+
+    void ParseKey(const std::string &key,
+        BundleResourceInfo &bundleResourceInfo);
 
     std::shared_ptr<RdbDataManager> rdbDataManager_;
 

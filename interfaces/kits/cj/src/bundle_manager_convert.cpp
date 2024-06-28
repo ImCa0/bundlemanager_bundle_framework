@@ -22,6 +22,7 @@
 #include "bundle_mgr_proxy.h"
 #include "common_func.h"
 #include "bundle_manager_convert.h"
+#include "bundle_manager_log.h"
 
 namespace OHOS {
 namespace CJSystemapi {
@@ -34,21 +35,26 @@ char *MallocCString(const std::string &origin)
         return nullptr;
     }
     auto len = origin.length() + 1;
-    char* res = (char*)malloc(sizeof(char) * len);
+    char* res = static_cast<char *>(malloc(sizeof(char) * len));
     if (res == nullptr) {
+        LOGE("MallocCString malloc failed");
         return nullptr;
     }
     return std::char_traits<char>::copy(res, origin.c_str(), len);
 }
 
-CArrString g_convertArrString(std::vector<std::string> vecStr)
+CArrString ConvertArrString(std::vector<std::string> vecStr)
 {
-    char **retValue = (char **)malloc(sizeof(char *) * vecStr.size());
+    char **retValue = static_cast<char **>(malloc(sizeof(char *) * vecStr.size()));
     if (vecStr.size() > 0) {
         if (retValue != nullptr) {
-            for (int32_t i = 0; i < static_cast<int32_t>(vecStr.size()); i++) {
+            int32_t vecStrSize = static_cast<int32_t>(vecStr.size());
+            for (int32_t i = 0; i < vecStrSize; i++) {
                 retValue[i] = MallocCString(vecStr[i]);
             }
+        } else {
+            LOGE("ConvertArrString malloc failed");
+            return {retValue, vecStr.size()};
         }
     }
     return {retValue, vecStr.size()};
@@ -57,7 +63,7 @@ CArrString g_convertArrString(std::vector<std::string> vecStr)
 RetUsedScene ConvertUsedScene(AppExecFwk::RequestPermissionUsedScene usedScence)
 {
     RetUsedScene uScene;
-    uScene.abilities = g_convertArrString(usedScence.abilities);
+    uScene.abilities = ConvertArrString(usedScence.abilities);
     uScene.when = MallocCString(usedScence.when);
     return uScene;
 }
@@ -84,14 +90,18 @@ CArrMetadata ConvertArrMetadata(std::vector<AppExecFwk::Metadata> cdata)
 {
     CArrMetadata data;
     data.size = static_cast<int64_t>(cdata.size());
+    data.head = nullptr;
     if (data.size > 0) {
-        RetMetadata *retValue = (RetMetadata *)malloc(sizeof(RetMetadata) * data.size);
+        RetMetadata *retValue = reinterpret_cast<RetMetadata *>(malloc(sizeof(RetMetadata) * data.size));
         if (retValue != nullptr) {
             for (int32_t i = 0; i < data.size; i++) {
                 retValue[i] = ConvertMetadata(cdata[i]);
             }
             data.head = retValue;
         }
+    } else {
+        LOGE("ConvertArrMetadata malloc failed");
+        return data;
     }
     return data;
 }
@@ -100,15 +110,18 @@ CArrMoMeta ConvertArrMoMeta(std::map<std::string, std::vector<AppExecFwk::Metada
 {
     CArrMoMeta arrMdata;
     arrMdata.size = static_cast<int64_t>(metadata.size());
+    arrMdata.head = nullptr;
     if (arrMdata.size > 0) {
-        ModuleMetadata* retValue = (ModuleMetadata*)malloc(sizeof(ModuleMetadata) * arrMdata.size);
-        int32_t i = 0;
+        ModuleMetadata* retValue = reinterpret_cast<ModuleMetadata *>(malloc(sizeof(ModuleMetadata) * arrMdata.size));
         if (retValue != nullptr) {
+            int32_t i = 0;
             for (const auto &item : metadata) {
                 retValue[i].moduleName = MallocCString(item.first);
-                retValue[i].metadata = ConvertArrMetadata(item.second);
-                i = i + 1;
+                retValue[i++].metadata = ConvertArrMetadata(item.second);
             }
+        } else {
+            LOGE("ConvertArrMoMeta malloc failed");
+            return arrMdata;
         }
         arrMdata.head = retValue;
     }
@@ -140,7 +153,7 @@ RetApplicationInfo ConvertApplicationInfo(AppExecFwk::ApplicationInfo cAppInfo)
     appInfo.iconId = cAppInfo.iconId;
     appInfo.process = MallocCString(cAppInfo.process);
 
-    appInfo.permissions = g_convertArrString(cAppInfo.permissions);
+    appInfo.permissions = ConvertArrString(cAppInfo.permissions);
 
     appInfo.codePath = MallocCString(cAppInfo.codePath);
 
@@ -174,7 +187,7 @@ RetExtensionAbilityInfo ConvertExtensionAbilityInfo(AppExecFwk::ExtensionAbility
     exInfo.iconId = extensionInfos.iconId;
     exInfo.exported = extensionInfos.visible;
     exInfo.extensionAbilityType = static_cast<int32_t>(extensionInfos.type);
-    exInfo.permissions = g_convertArrString(extensionInfos.permissions);
+    exInfo.permissions = ConvertArrString(extensionInfos.permissions);
     exInfo.applicationInfo = ConvertApplicationInfo(extensionInfos.applicationInfo);
     exInfo.metadata = ConvertArrMetadata(extensionInfos.metadata);
     exInfo.enabled = extensionInfos.enabled;
@@ -189,14 +202,18 @@ CArrRetExtensionAbilityInfo ConvertArrExtensionAbilityInfo(
 {
     CArrRetExtensionAbilityInfo exAbInfo;
     exAbInfo.size = static_cast<int64_t>(extensionInfos.size());
+    exAbInfo.head = nullptr;
     if (exAbInfo.size > 0) {
-        RetExtensionAbilityInfo *retValue = (RetExtensionAbilityInfo *)
-        malloc(sizeof(RetExtensionAbilityInfo) * exAbInfo.size);
+        RetExtensionAbilityInfo *retValue = reinterpret_cast<RetExtensionAbilityInfo *>
+        (malloc(sizeof(RetExtensionAbilityInfo) * exAbInfo.size));
         if (retValue != nullptr) {
             for (int32_t i = 0; i < exAbInfo.size; i++) {
                 retValue[i] = ConvertExtensionAbilityInfo(extensionInfos[i]);
             }
             exAbInfo.head = retValue;
+        } else {
+            LOGE("ConvertArrExtensionAbilityInfo malloc failed");
+            return exAbInfo;
         }
     }
     return exAbInfo;
@@ -227,20 +244,24 @@ RetAbilityInfo ConvertAbilityInfo(AppExecFwk::AbilityInfo cAbilityInfos)
     abInfo.exported = cAbilityInfos.visible;
     abInfo.orientation = static_cast<int32_t>(cAbilityInfos.orientation);
     abInfo.launchType = static_cast<int32_t>(cAbilityInfos.launchMode);
-    abInfo.permissions = g_convertArrString(cAbilityInfos.permissions);
-    abInfo.deviceTypes = g_convertArrString(cAbilityInfos.deviceTypes);
+    abInfo.permissions = ConvertArrString(cAbilityInfos.permissions);
+    abInfo.deviceTypes = ConvertArrString(cAbilityInfos.deviceTypes);
     abInfo.applicationInfo = ConvertApplicationInfo(cAbilityInfos.applicationInfo);
     abInfo.metadata = ConvertArrMetadata(cAbilityInfos.metadata);
     abInfo.enabled = cAbilityInfos.enabled;
 
     abInfo.supportWindowModes.size = static_cast<int64_t>(cAbilityInfos.windowModes.size());
     if (abInfo.supportWindowModes.size > 0) {
-        int32_t *retValue = (int32_t *)malloc(sizeof(int32_t) * abInfo.supportWindowModes.size);
+        int32_t *retValue = static_cast<int32_t *>(malloc(sizeof(int32_t) * abInfo.supportWindowModes.size));
         if (retValue != nullptr) {
             for (int32_t i = 0; i < abInfo.supportWindowModes.size; i++) {
                 retValue[i] = static_cast<int32_t>(cAbilityInfos.windowModes[i]);
             }
             abInfo.supportWindowModes.head = retValue;
+        } else {
+            LOGE("ConvertAbilityInfo malloc failed");
+            abInfo.supportWindowModes.head = nullptr;
+            return abInfo;
         }
     }
 
@@ -257,13 +278,17 @@ CArrRetAbilityInfo ConvertArrAbilityInfo(std::vector<AppExecFwk::AbilityInfo> ab
 {
     CArrRetAbilityInfo abInfo;
     abInfo.size = static_cast<int64_t>(abilityInfos.size());
+    abInfo.head = nullptr;
     if (abInfo.size > 0) {
-        RetAbilityInfo *retValue = (RetAbilityInfo *)malloc(sizeof(RetAbilityInfo) * abInfo.size);
+        RetAbilityInfo *retValue = reinterpret_cast<RetAbilityInfo *>(malloc(sizeof(RetAbilityInfo) * abInfo.size));
         if (retValue != nullptr) {
             for (int32_t i = 0; i < abInfo.size; i++) {
                 retValue[i] = ConvertAbilityInfo(abilityInfos[i]);
             }
             abInfo.head = retValue;
+        } else {
+            LOGE("ConvertArrAbilityInfo malloc failed");
+            return abInfo;
         }
     }
     return abInfo;
@@ -273,13 +298,17 @@ CArrRetPreloadItem ConvertPreloadItem(std::vector<AppExecFwk::PreloadItem> prelo
 {
     CArrRetPreloadItem pLoad;
     pLoad.size = static_cast<int64_t>(preloads.size());
+    pLoad.head = nullptr;
     if (pLoad.size > 0) {
-        RetPreloadItem *retValue = (RetPreloadItem *)malloc(sizeof(RetPreloadItem) * pLoad.size);
+        RetPreloadItem *retValue = reinterpret_cast<RetPreloadItem *>(malloc(sizeof(RetPreloadItem) * pLoad.size));
         if (retValue != nullptr) {
             for (int32_t i = 0; i < pLoad.size; i++) {
                 retValue[i].moduleName = MallocCString(preloads[i].moduleName);
             }
             pLoad.head = retValue;
+        } else {
+            LOGE("ConvertPreloadItem malloc failed");
+            return pLoad;
         }
     }
     return pLoad;
@@ -289,8 +318,9 @@ CArrRetDependency ConvertDependency(std::vector<AppExecFwk::Dependency> dependen
 {
     CArrRetDependency dep;
     dep.size = static_cast<int64_t>(dependencies.size());
+    dep.head = nullptr;
     if (dep.size > 0) {
-        RetDependency *retValue = (RetDependency *)malloc(sizeof(RetDependency) * dep.size);
+        RetDependency *retValue = reinterpret_cast<RetDependency *>(malloc(sizeof(RetDependency) * dep.size));
         if (retValue != nullptr) {
             for (int32_t i = 0; i < dep.size; i++) {
                 retValue[i].bundleName = MallocCString(dependencies[i].bundleName);
@@ -298,6 +328,9 @@ CArrRetDependency ConvertDependency(std::vector<AppExecFwk::Dependency> dependen
                 retValue[i].versionCode = dependencies[i].versionCode;
             }
             dep.head = retValue;
+        } else {
+            LOGE("ConvertDependency malloc failed");
+            return dep;
         }
     }
     return dep;
@@ -322,7 +355,7 @@ RetHapModuleInfo ConvertHapModuleInfo(AppExecFwk::HapModuleInfo hapModuleInfo)
 
     hapInfo.metadata = ConvertArrMetadata(hapModuleInfo.metadata);
 
-    hapInfo.deviceTypes = g_convertArrString(hapModuleInfo.deviceTypes);
+    hapInfo.deviceTypes = ConvertArrString(hapModuleInfo.deviceTypes);
 
     hapInfo.installationFree = hapModuleInfo.installationFree;
     hapInfo.hashValue = MallocCString(hapModuleInfo.hashValue);
@@ -334,6 +367,8 @@ RetHapModuleInfo ConvertHapModuleInfo(AppExecFwk::HapModuleInfo hapModuleInfo)
 
     if (!hapModuleInfo.fileContextMenu.empty()) {
         hapInfo.fileContextMenuConfig = MallocCString(hapModuleInfo.fileContextMenu);
+    } else {
+        hapInfo.fileContextMenuConfig = MallocCString("");
     }
     return hapInfo;
 }
@@ -342,8 +377,9 @@ CArrHapInfo ConvertArrHapInfo(std::vector<AppExecFwk::HapModuleInfo> hapModuleIn
 {
     CArrHapInfo hapInfos;
     hapInfos.size = static_cast<int64_t>(hapModuleInfos.size());
-    RetHapModuleInfo *retValue = (RetHapModuleInfo *)malloc(sizeof(RetHapModuleInfo) * hapInfos.size);
+    RetHapModuleInfo *retValue = reinterpret_cast<RetHapModuleInfo *>(malloc(sizeof(RetHapModuleInfo) * hapInfos.size));
     if (retValue == nullptr) {
+        LOGE("ConvertArrHapInfo malloc failed");
         hapInfos.head = nullptr;
         return hapInfos;
     }
@@ -358,14 +394,18 @@ CArrReqPerDetail ConvertArrReqPerDetail(std::vector<AppExecFwk::RequestPermissio
 {
     CArrReqPerDetail perDetail;
     perDetail.size = static_cast<int64_t>(reqPermissionDetails.size());
+    perDetail.head = nullptr;
     if (perDetail.size > 0) {
-        RetReqPermissionDetail *retValue = (RetReqPermissionDetail *)
-                                            malloc(sizeof(RetReqPermissionDetail) * perDetail.size);
+        RetReqPermissionDetail *retValue = reinterpret_cast<RetReqPermissionDetail *>
+                                            (malloc(sizeof(RetReqPermissionDetail) * perDetail.size));
         if (retValue != nullptr) {
             for (int32_t i = 0; i < perDetail.size; i++) {
                 retValue[i] = ConvertRequestPermission(reqPermissionDetails[i]);
             }
             perDetail.head = retValue;
+        } else {
+            LOGE("ConvertArrReqPerDetail malloc failed");
+            return perDetail;
         }
     }
     return perDetail;
@@ -391,12 +431,16 @@ RetBundleInfo ConvertBundleInfo(AppExecFwk::BundleInfo cBundleInfo, int32_t flag
 
     bundleInfo.state.size = static_cast<int64_t>(cBundleInfo.reqPermissionStates.size());
     if (bundleInfo.state.size > 0) {
-        int32_t *retValue = (int32_t *)malloc(sizeof(int32_t) * bundleInfo.state.size);
+        int32_t *retValue = static_cast<int32_t *>(malloc(sizeof(int32_t) * bundleInfo.state.size));
         if (retValue != nullptr) {
             for (int32_t i = 0; i < bundleInfo.state.size; i++) {
                 retValue[i] = static_cast<int32_t>(cBundleInfo.reqPermissionStates[i]);
             }
             bundleInfo.state.head = retValue;
+        } else {
+            LOGE("ConvertBundleInfo malloc failed");
+            bundleInfo.state.head = nullptr;
+            return bundleInfo;
         }
     }
 
@@ -407,28 +451,8 @@ RetBundleInfo ConvertBundleInfo(AppExecFwk::BundleInfo cBundleInfo, int32_t flag
     }
     bundleInfo.installTime = cBundleInfo.installTime;
     bundleInfo.updateTime = cBundleInfo.updateTime;
+    bundleInfo.uid = cBundleInfo.uid;
     return bundleInfo;
-}
-
-CRecoverableApplicationInfo CovertCRecoverableApplicationInfo(AppExecFwk::RecoverableApplicationInfo info)
-{
-    CRecoverableApplicationInfo cinfo;
-    cinfo.bundleName = MallocCString(info.bundleName);
-    cinfo.moduleName = MallocCString(info.moduleName);
-    cinfo.labelId = info.labelId;
-    cinfo.iconId = info.iconId;
-    return cinfo;
-}
- 
-CArrRecoverableApplicationInfo CovertCArrRecoverableApplicationInfo(
-    std::vector<AppExecFwk::RecoverableApplicationInfo> info)
-{
-    CArrRecoverableApplicationInfo arr;
-    arr.size = static_cast<int64_t>(info.size());
-    for (int32_t i = 0; i< arr.size; i++) {
-        arr.head[i] = CovertCRecoverableApplicationInfo(info[i]);
-    }
-    return arr;
 }
 
 } // Convert

@@ -40,6 +40,8 @@ const int32_t MAX_STATUS_VECTOR_NUM = 1000;
 constexpr int32_t ASHMEM_THRESHOLD  = 200 * 1024; // 200K
 constexpr int32_t PREINSTALL_PARCEL_CAPACITY  = 400 * 1024; // 400K
 constexpr int32_t MAX_CAPACITY_BUNDLES = 5 * 1024 * 1000; // 5M
+constexpr int32_t MAX_BATCH_QUERY_BUNDLE_SIZE = 1000;
+constexpr int32_t MAX_BATCH_QUERY_ABILITY_SIZE = 1000;
 
 void SplitString(const std::string &source, std::vector<std::string> &strings)
 {
@@ -107,6 +109,8 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleGetBundlesForUid);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_NAME_FOR_UID),
         &BundleMgrHost::HandleGetNameForUid);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_NAME_AND_APPINDEX_FOR_UID),
+        &BundleMgrHost::HandleGetNameAndIndexForUid);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_GIDS),
         &BundleMgrHost::HandleGetBundleGids);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_GIDS_BY_UID),
@@ -155,6 +159,8 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleGetLaunchWantForBundle);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_PERMISSION_DEF),
         &BundleMgrHost::HandleGetPermissionDef);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::AUTO_CLEAN_CACHE_BY_SIZE),
+        &BundleMgrHost::HandleCleanBundleCacheFilesAutomatic);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::CLEAN_BUNDLE_CACHE_FILES),
         &BundleMgrHost::HandleCleanBundleCacheFiles);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::CREATE_BUNDLE_DATA_DIR),
@@ -369,6 +375,18 @@ void BundleMgrHost::init()
         &BundleMgrHost::HandleGetCloneBundleInfo);
     funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::COPY_AP),
         &BundleMgrHost::HandleCopyAp);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::GET_CLONE_APP_INDEXES),
+        &BundleMgrHost::HandleGetCloneAppIndexes);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::QUERY_CLONE_EXTENSION_ABILITY_INFO_WITH_APP_INDEX),
+        &BundleMgrHost::HandleQueryCloneExtensionAbilityInfoWithAppIndex);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::SET_CLONE_APPLICATION_ENABLED),
+        &BundleMgrHost::HandleSetCloneApplicationEnabled);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::IS_CLONE_APPLICATION_ENABLED),
+        &BundleMgrHost::HandleIsCloneApplicationEnabled);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::SET_CLONE_ABILITY_ENABLED),
+        &BundleMgrHost::HandleSetCloneAbilityEnabled);
+    funcMap_.emplace(static_cast<uint32_t>(BundleMgrInterfaceCode::IS_CLONE_ABILITY_ENABLED),
+        &BundleMgrHost::HandleIsCloneAbilityEnabled);
 }
 
 int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
@@ -386,7 +404,7 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
     if (funcMap_.find(code) != funcMap_.end() && funcMap_[code] != nullptr) {
         errCode = (this->*funcMap_[code])(data, reply);
     } else {
-        APP_LOGW("bundleMgr host receives unknown code, code = %{public}u", code);
+        APP_LOGW("bundleMgr host receives unknown code %{public}u", code);
         return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
     APP_LOGD("bundleMgr host finish to process message, errCode: %{public}d", errCode);
@@ -624,7 +642,7 @@ ErrCode BundleMgrHost::HandleBatchGetBundleInfo(MessageParcel &data, MessageParc
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t bundleNameCount = data.ReadInt32();
-    if (bundleNameCount <= 0) {
+    if (bundleNameCount <= 0 || bundleNameCount > MAX_BATCH_QUERY_BUNDLE_SIZE) {
         APP_LOGE("bundleName count is error");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
@@ -822,6 +840,30 @@ ErrCode BundleMgrHost::HandleGetNameForUid(MessageParcel &data, MessageParcel &r
     return ERR_OK;
 }
 
+ErrCode BundleMgrHost::HandleGetNameAndIndexForUid(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    int uid = data.ReadInt32();
+    std::string bundleName;
+    int32_t appIndex;
+    ErrCode ret = GetNameAndIndexForUid(uid, bundleName, appIndex);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret == ERR_OK) {
+        if (!reply.WriteString(bundleName)) {
+            APP_LOGE("write failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+        if (!reply.WriteInt32(appIndex)) {
+            APP_LOGE("write failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+    return ERR_OK;
+}
+
 ErrCode BundleMgrHost::HandleGetBundleGids(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -1010,6 +1052,10 @@ ErrCode BundleMgrHost::HandleBatchQueryAbilityInfos(MessageParcel &data, Message
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t wantCount = data.ReadInt32();
+    if (wantCount <= 0 || wantCount > MAX_BATCH_QUERY_ABILITY_SIZE) {
+        APP_LOGE("want count is error");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
     std::vector<Want> wants;
     for (int i = 0; i < wantCount; i++) {
         std::unique_ptr<Want> want(data.ReadParcelable<Want>());
@@ -1369,6 +1415,20 @@ ErrCode BundleMgrHost::HandleGetPermissionDef(MessageParcel &data, MessageParcel
     return ERR_OK;
 }
 
+ErrCode BundleMgrHost::HandleCleanBundleCacheFilesAutomatic(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+
+    uint64_t cacheSize = data.ReadUint64();
+    ErrCode ret = CleanBundleCacheFilesAutomatic(cacheSize);
+
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("WriteInt32 failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
 ErrCode BundleMgrHost::HandleCleanBundleCacheFiles(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -1380,8 +1440,9 @@ ErrCode BundleMgrHost::HandleCleanBundleCacheFiles(MessageParcel &data, MessageP
     }
     sptr<ICleanCacheCallback> cleanCacheCallback = iface_cast<ICleanCacheCallback>(object);
     int32_t userId = data.ReadInt32();
+    int32_t appIndex = data.ReadInt32();
 
-    ErrCode ret = CleanBundleCacheFiles(bundleName, cleanCacheCallback, userId);
+    ErrCode ret = CleanBundleCacheFiles(bundleName, cleanCacheCallback, userId, appIndex);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1394,8 +1455,9 @@ ErrCode BundleMgrHost::HandleCleanBundleDataFiles(MessageParcel &data, MessagePa
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
     int userId = data.ReadInt32();
+    int appIndex = data.ReadInt32();
 
-    bool ret = CleanBundleDataFiles(bundleName, userId);
+    bool ret = CleanBundleDataFiles(bundleName, userId, appIndex);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1502,12 +1564,20 @@ ErrCode BundleMgrHost::HandleCompileProcessAOT(MessageParcel &data, MessageParce
     std::string bundleName = data.ReadString();
     std::string compileMode = data.ReadString();
     bool isAllBundle = data.ReadBool();
+    std::vector<std::string> compileResults;
 
-    APP_LOGI("compile info name %{public}s", bundleName.c_str());
-    ErrCode ret = CompileProcessAOT(bundleName, compileMode, isAllBundle);
-    APP_LOGI("ret is %{public}d", ret);
+    APP_LOGI("compile info %{public}s", bundleName.c_str());
+    ErrCode ret = CompileProcessAOT(bundleName, compileMode, isAllBundle, compileResults);
+    APP_LOGI("ret %{public}d", ret);
     if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret != ERR_OK) {
+        if (!reply.WriteStringVector(compileResults)) {
+            APP_LOGE("write compile process AOT results failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
     }
     return ERR_OK;
 }
@@ -1518,10 +1588,11 @@ ErrCode BundleMgrHost::HandleCompileReset(MessageParcel &data, MessageParcel &re
     std::string bundleName = data.ReadString();
     bool isAllBundle = data.ReadBool();
 
-    APP_LOGI("reset info name %{public}s", bundleName.c_str());
+    APP_LOGI("reset info %{public}s", bundleName.c_str());
     ErrCode ret = CompileReset(bundleName, isAllBundle);
-    APP_LOGI("ret is %{public}d", ret);
+    APP_LOGI("ret %{public}d", ret);
     if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -1534,7 +1605,7 @@ ErrCode BundleMgrHost::HandleCopyAp(MessageParcel &data, MessageParcel &reply)
     bool isAllBundle = data.ReadBool();
     std::vector<std::string> results;
     ErrCode ret = CopyAp(bundleName, isAllBundle, results);
-    APP_LOGI("ret is %{public}d", ret);
+    APP_LOGI("ret %{public}d", ret);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("HandleCopyAp write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1554,8 +1625,9 @@ ErrCode BundleMgrHost::HandleDumpInfos(MessageParcel &data, MessageParcel &reply
     int32_t userId = data.ReadInt32();
 
     std::string result;
-    APP_LOGI("dump info name %{public}s", bundleName.c_str());
+    APP_LOGI("dump info %{public}s", bundleName.c_str());
     bool ret = DumpInfos(flag, bundleName, userId, result);
+    (void)reply.SetMaxCapacity(MAX_PARCEL_CAPACITY);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -1581,9 +1653,31 @@ ErrCode BundleMgrHost::HandleIsApplicationEnabled(MessageParcel &data, MessagePa
     bool isEnable = false;
     ErrCode ret = IsApplicationEnabled(bundleName, isEnable);
     if (!reply.WriteInt32(ret)) {
+        APP_LOGE("WriteInt32 failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!reply.WriteBool(isEnable)) {
+        APP_LOGE("WriteBool failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleIsCloneApplicationEnabled(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    if (bundleName.empty()) {
+        APP_LOGE("fail to HandleIsCloneApplicationEnabled due to params empty");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    int32_t appIndex = data.ReadInt32();
+    bool isEnable = false;
+    ErrCode ret = IsCloneApplicationEnabled(bundleName, appIndex, isEnable);
+    if (!reply.WriteInt32(ret)) {
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if ((ret == ERR_OK) && !reply.WriteBool(isEnable)) {
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -1601,6 +1695,25 @@ ErrCode BundleMgrHost::HandleSetApplicationEnabled(MessageParcel &data, MessageP
     int32_t userId = data.ReadInt32();
     ErrCode ret = SetApplicationEnabled(bundleName, isEnable, userId);
     if (!reply.WriteInt32(ret)) {
+        APP_LOGE("WriteInt32 failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleSetCloneApplicationEnabled(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    if (bundleName.empty()) {
+        APP_LOGE("fail to SetCloneApplicationEnabled due to params empty");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    int32_t appIndex = data.ReadInt32();
+    bool isEnable = data.ReadBool();
+    int32_t userId = data.ReadInt32();
+    ErrCode ret = SetCloneApplicationEnabled(bundleName, appIndex, isEnable, userId);
+    if (!reply.WriteInt32(ret)) {
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -1617,9 +1730,31 @@ ErrCode BundleMgrHost::HandleIsAbilityEnabled(MessageParcel &data, MessageParcel
     bool isEnable = false;
     ErrCode ret = IsAbilityEnabled(*abilityInfo, isEnable);
     if (!reply.WriteInt32(ret)) {
+        APP_LOGE("WriteInt32 failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!reply.WriteBool(isEnable)) {
+        APP_LOGE("WriteBool failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleIsCloneAbilityEnabled(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::unique_ptr<AbilityInfo> abilityInfo(data.ReadParcelable<AbilityInfo>());
+    if (abilityInfo == nullptr) {
+        APP_LOGE("ReadParcelable<abilityInfo> failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    int32_t appIndex = data.ReadInt32();
+    bool isEnable = false;
+    ErrCode ret = IsCloneAbilityEnabled(*abilityInfo, appIndex, isEnable);
+    if (!reply.WriteInt32(ret)) {
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if ((ret == ERR_OK) && !reply.WriteBool(isEnable)) {
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -1636,6 +1771,25 @@ ErrCode BundleMgrHost::HandleSetAbilityEnabled(MessageParcel &data, MessageParce
     bool isEnabled = data.ReadBool();
     int32_t userId = data.ReadInt32();
     ErrCode ret = SetAbilityEnabled(*abilityInfo, isEnabled, userId);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("WriteInt32 failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleSetCloneAbilityEnabled(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::unique_ptr<AbilityInfo> abilityInfo(data.ReadParcelable<AbilityInfo>());
+    if (abilityInfo == nullptr) {
+        APP_LOGE("ReadParcelable<abilityInfo> failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    int32_t appIndex = data.ReadInt32();
+    bool isEnabled = data.ReadBool();
+    int32_t userId = data.ReadInt32();
+    ErrCode ret = SetCloneAbilityEnabled(*abilityInfo, appIndex, isEnabled, userId);
     if (!reply.WriteInt32(ret)) {
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -2078,7 +2232,8 @@ ErrCode BundleMgrHost::HandleGetUidByBundleName(MessageParcel &data, MessageParc
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
     int32_t userId = data.ReadInt32();
-    int32_t uid = GetUidByBundleName(bundleName, userId);
+    int32_t appIndex = data.ReadInt32();
+    int32_t uid = GetUidByBundleName(bundleName, userId, appIndex);
     APP_LOGD("uid is %{public}d", uid);
     if (!reply.WriteInt32(uid)) {
         APP_LOGE("write failed");
@@ -2209,7 +2364,8 @@ ErrCode BundleMgrHost::HandleImplicitQueryInfos(MessageParcel &data, MessageParc
     bool withDefault = data.ReadBool();
     std::vector<AbilityInfo> abilityInfos;
     std::vector<ExtensionAbilityInfo> extensionInfos;
-    bool ret = ImplicitQueryInfos(*want, flags, userId, withDefault, abilityInfos, extensionInfos);
+    bool findDefaultApp = false;
+    bool ret = ImplicitQueryInfos(*want, flags, userId, withDefault, abilityInfos, extensionInfos, findDefaultApp);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("WriteBool ret failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -2221,6 +2377,10 @@ ErrCode BundleMgrHost::HandleImplicitQueryInfos(MessageParcel &data, MessageParc
         }
         if (!WriteParcelableVector(extensionInfos, reply)) {
             APP_LOGE("WriteParcelableVector extensionInfo failed.");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+        if (!reply.WriteBool(findDefaultApp)) {
+            APP_LOGE("write findDefaultApp failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }
@@ -2255,6 +2415,7 @@ ErrCode BundleMgrHost::HandleGetSandboxBundleInfo(MessageParcel &data, MessagePa
     BundleInfo info;
     auto res = GetSandboxBundleInfo(bundleName, appIndex, userId, info);
     if (!reply.WriteInt32(res)) {
+        APP_LOGE("WriteInt32 failed");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_WRITE_PARCEL_ERROR;
     }
     if ((res == ERR_OK) && (!reply.WriteParcelable(&info))) {
@@ -2598,8 +2759,9 @@ ErrCode BundleMgrHost::HandleGetBundleStats(MessageParcel &data, MessageParcel &
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
     int32_t userId = data.ReadInt32();
+    int32_t appIndex = data.ReadInt32();
     std::vector<int64_t> bundleStats;
-    bool ret = GetBundleStats(bundleName, userId, bundleStats);
+    bool ret = GetBundleStats(bundleName, userId, bundleStats, appIndex);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write result failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -2645,7 +2807,7 @@ ErrCode BundleMgrHost::HandleGetMediaData(MessageParcel &data, MessageParcel &re
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret != ERR_OK) {
-        return ret;
+        return ERR_OK;
     }
     if (mediaDataPtr == nullptr || len == 0) {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
@@ -2783,7 +2945,7 @@ ErrCode BundleMgrHost::HandleGetBaseSharedBundleInfos(MessageParcel &data, Messa
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret != ERR_OK) {
-        return ret;
+        return ERR_OK;
     }
     if (!WriteParcelableVector(infos, reply)) {
         APP_LOGE("write failed");
@@ -3100,7 +3262,7 @@ ErrCode BundleMgrHost::HandleGetJsonProfile(MessageParcel &data, MessageParcel &
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    return ret;
+    return ERR_OK;
 }
 
 ErrCode BundleMgrHost::HandleGetBundleResourceProxy(MessageParcel &data, MessageParcel &reply)
@@ -3264,7 +3426,7 @@ ErrCode BundleMgrHost::WriteBigParcelable(T &parcelable, const char *ashmemName,
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (useAshMem) {
-        APP_LOGI("reply size %{public}lu, writing into ashmem", static_cast<unsigned long>(size));
+        APP_LOGI("reply size %{public}lu, writing ashmem", static_cast<unsigned long>(size));
         if (!WriteParcelableIntoAshmem(parcelable, ashmemName, reply)) {
             APP_LOGE("write failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -3360,7 +3522,7 @@ ErrCode BundleMgrHost::HandleGetAllPreinstalledApplicationInfos(MessageParcel &d
     APP_LOGD("Called.");
     std::vector<PreinstalledApplicationInfo> preinstalledApplicationInfos;
     ErrCode ret = GetAllPreinstalledApplicationInfos(preinstalledApplicationInfos);
-    int32_t vectorSize = preinstalledApplicationInfos.size();
+    int32_t vectorSize = static_cast<int32_t>(preinstalledApplicationInfos.size());
     if (vectorSize > MAX_STATUS_VECTOR_NUM) {
         APP_LOGE("PreinstallApplicationInfos vector is over size.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -3480,7 +3642,7 @@ ErrCode BundleMgrHost::HandleQueryCloneAbilityInfo(MessageParcel &data, MessageP
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    return ret;
+    return ERR_OK;
 }
 
 ErrCode BundleMgrHost::HandleGetCloneBundleInfo(MessageParcel &data, MessageParcel &reply)
@@ -3499,6 +3661,49 @@ ErrCode BundleMgrHost::HandleGetCloneBundleInfo(MessageParcel &data, MessageParc
     }
     if (ret == ERR_OK && !reply.WriteParcelable(&bundleInfo)) {
         APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetCloneAppIndexes(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    int32_t userId = data.ReadInt32();
+
+    std::vector<int32_t> appIndexes;
+    auto ret = GetCloneAppIndexes(bundleName, appIndexes, userId);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret == ERR_OK && !reply.WriteInt32Vector(appIndexes)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleQueryCloneExtensionAbilityInfoWithAppIndex(MessageParcel &data, MessageParcel &reply)
+{
+    std::unique_ptr<ElementName> element(data.ReadParcelable<ElementName>());
+    if (!element) {
+        APP_LOGE("ReadParcelable<ElementName> failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    int32_t flag = data.ReadInt32();
+    int32_t appIndex = data.ReadInt32();
+    int32_t userId = data.ReadInt32();
+    ExtensionAbilityInfo extensionAbilityInfo;
+    auto ret = QueryCloneExtensionAbilityInfoWithAppIndex(*element, flag, appIndex, extensionAbilityInfo, userId);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write result failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret == ERR_OK && !reply.WriteParcelable(&extensionAbilityInfo)) {
+        APP_LOGE("write extension infos failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;

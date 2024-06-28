@@ -20,7 +20,7 @@ group("bms_target") {
     "interfaces/inner_api/appexecfwk_base:appexecfwk_base",
     "interfaces/inner_api/appexecfwk_core:appexecfwk_core",
     "interfaces/inner_api/bundlemgr_extension:bundlemgr_extension",
-    "interfaces/kits/cj:cj_bundle_manager",
+    "interfaces/kits/cj:cj_bundle_manager_ffi",
     "interfaces/kits/js:napi_packages",
     "interfaces/kits/native/app_detail_ability:app_detail_ability",
     "interfaces/kits/native/bundle:bundle_ndk",
@@ -37,6 +37,7 @@ group("test_target") {
 
   deps = [
     "common/test:unittest",
+    "interfaces/inner_api/test/unittest:unittest",
     "interfaces/kits/js/zip/test:unittest",
     "services/bundlemgr/test:unittest",
     "services/test/moduletest/common/bms:moduletest",

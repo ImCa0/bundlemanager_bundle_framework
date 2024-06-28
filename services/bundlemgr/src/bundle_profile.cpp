@@ -23,6 +23,7 @@
 #include "app_log_wrapper.h"
 #include "app_privilege_capability.h"
 #include "bundle_constants.h"
+#include "bundle_service_constants.h"
 #include "bundle_util.h"
 #include "common_profile.h"
 #include "parameter.h"
@@ -1926,10 +1927,10 @@ bool CheckModuleNameIsValid(const std::string &moduleName)
     if (moduleName.empty()) {
         return false;
     }
-    if (moduleName.find(Constants::RELATIVE_PATH) != std::string::npos) {
+    if (moduleName.find(ServiceConstants::RELATIVE_PATH) != std::string::npos) {
         return false;
     }
-    if (moduleName.find(Constants::MODULE_NAME_SEPARATOR) != std::string::npos) {
+    if (moduleName.find(ServiceConstants::MODULE_NAME_SEPARATOR) != std::string::npos) {
         APP_LOGE("module name should not contain ,");
         return false;
     }
@@ -2062,8 +2063,8 @@ void UpdateNativeSoAttrs(
             innerBundleInfo.SetNativeLibraryPath(soRelativePath);
         }
         if (!soRelativePath.empty()) {
-            innerBundleInfo.SetModuleNativeLibraryPath(Constants::LIBS + cpuAbi);
-            innerBundleInfo.SetSharedModuleNativeLibraryPath(Constants::LIBS + cpuAbi);
+            innerBundleInfo.SetModuleNativeLibraryPath(ServiceConstants::LIBS + cpuAbi);
+            innerBundleInfo.SetSharedModuleNativeLibraryPath(ServiceConstants::LIBS + cpuAbi);
         }
         innerBundleInfo.SetModuleCpuAbi(cpuAbi);
         return;
@@ -2074,7 +2075,7 @@ void UpdateNativeSoAttrs(
     }
 
     innerBundleInfo.SetModuleNativeLibraryPath(
-        innerBundleInfo.GetCurModuleName() + Constants::PATH_SEPARATOR + soRelativePath);
+        innerBundleInfo.GetCurModuleName() + ServiceConstants::PATH_SEPARATOR + soRelativePath);
     innerBundleInfo.SetModuleCpuAbi(cpuAbi);
 }
 
@@ -2085,29 +2086,29 @@ bool ParserNativeSo(
 {
     std::string abis = GetAbiList();
     std::vector<std::string> abiList;
-    SplitStr(abis, Constants::ABI_SEPARATOR, abiList, false, false);
+    SplitStr(abis, ServiceConstants::ABI_SEPARATOR, abiList, false, false);
     if (abiList.empty()) {
         APP_LOGD("Abi is empty");
         return false;
     }
 
     bool isDefault =
-        std::find(abiList.begin(), abiList.end(), Constants::ABI_DEFAULT) != abiList.end();
-    bool isSystemLib64Exist = BundleUtil::IsExistDir(Constants::SYSTEM_LIB64);
+        std::find(abiList.begin(), abiList.end(), ServiceConstants::ABI_DEFAULT) != abiList.end();
+    bool isSystemLib64Exist = BundleUtil::IsExistDir(ServiceConstants::SYSTEM_LIB64);
     APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
     std::string cpuAbi;
     std::string soRelativePath;
-    bool soExist = bundleExtractor.IsDirExist(Constants::LIBS);
+    bool soExist = bundleExtractor.IsDirExist(ServiceConstants::LIBS);
     if (!soExist) {
         APP_LOGD("so not exist");
         if (isDefault) {
-            cpuAbi = isSystemLib64Exist ? Constants::ARM64_V8A : Constants::ARM_EABI_V7A;
+            cpuAbi = isSystemLib64Exist ? ServiceConstants::ARM64_V8A : ServiceConstants::ARM_EABI_V7A;
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, false, innerBundleInfo);
             return true;
         }
 
         for (const auto &abi : abiList) {
-            if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end()) {
+            if (ServiceConstants::ABI_MAP.find(abi) != ServiceConstants::ABI_MAP.end()) {
                 cpuAbi = abi;
                 UpdateNativeSoAttrs(cpuAbi, soRelativePath, false, innerBundleInfo);
                 return true;
@@ -2121,9 +2122,9 @@ bool ParserNativeSo(
     bool isLibIsolated = configJson.module.isLibIsolated;
     if (isDefault) {
         if (isSystemLib64Exist) {
-            if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM64_V8A)) {
-                cpuAbi = Constants::ARM64_V8A;
-                soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM64_V8A);
+            if (bundleExtractor.IsDirExist(ServiceConstants::LIBS + ServiceConstants::ARM64_V8A)) {
+                cpuAbi = ServiceConstants::ARM64_V8A;
+                soRelativePath = ServiceConstants::LIBS + ServiceConstants::ABI_MAP.at(ServiceConstants::ARM64_V8A);
                 UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
                 return true;
             }
@@ -2131,16 +2132,16 @@ bool ParserNativeSo(
             return false;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM_EABI_V7A)) {
-            cpuAbi = Constants::ARM_EABI_V7A;
-            soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM_EABI_V7A);
+        if (bundleExtractor.IsDirExist(ServiceConstants::LIBS + ServiceConstants::ARM_EABI_V7A)) {
+            cpuAbi = ServiceConstants::ARM_EABI_V7A;
+            soRelativePath = ServiceConstants::LIBS + ServiceConstants::ABI_MAP.at(ServiceConstants::ARM_EABI_V7A);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
             return true;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM_EABI)) {
-            cpuAbi = Constants::ARM_EABI;
-            soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM_EABI);
+        if (bundleExtractor.IsDirExist(ServiceConstants::LIBS + ServiceConstants::ARM_EABI)) {
+            cpuAbi = ServiceConstants::ARM_EABI;
+            soRelativePath = ServiceConstants::LIBS + ServiceConstants::ABI_MAP.at(ServiceConstants::ARM_EABI);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
             return true;
         }
@@ -2150,10 +2151,11 @@ bool ParserNativeSo(
 
     for (const auto &abi : abiList) {
         std::string libsPath;
-        libsPath.append(Constants::LIBS).append(abi).append(Constants::PATH_SEPARATOR);
-        if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end() && bundleExtractor.IsDirExist(libsPath)) {
+        libsPath.append(ServiceConstants::LIBS).append(abi).append(ServiceConstants::PATH_SEPARATOR);
+        if (ServiceConstants::ABI_MAP.find(abi) != ServiceConstants::ABI_MAP.end() &&
+            bundleExtractor.IsDirExist(libsPath)) {
             cpuAbi = abi;
-            soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(abi);
+            soRelativePath = ServiceConstants::LIBS + ServiceConstants::ABI_MAP.at(abi);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
             return true;
         }
@@ -2201,7 +2203,7 @@ bool ToApplicationInfo(
     }
 
     applicationInfo.debug = configJson.deveicConfig.defaultDevice.debug;
-    applicationInfo.deviceId = Constants::CURRENT_DEVICE_ID;
+    applicationInfo.deviceId = ServiceConstants::CURRENT_DEVICE_ID;
     applicationInfo.distributedNotificationEnabled = true;
     applicationInfo.entityType = Profile::APP_ENTITY_TYPE_DEFAULT_VALUE;
     applicationInfo.process = configJson.deveicConfig.defaultDevice.process;
@@ -2300,7 +2302,7 @@ bool CheckDefinePermissions(const std::vector<DefinePermission> &definePermissio
     for (const auto &definePermission : definePermissions) {
         if (!definePermission.availableType.empty() &&
             definePermission.availableType != Profile::DEFINEPERMISSION_AVAILABLE_TYPE_MDM) {
-            APP_LOGE("availableType(%{public}s) is invalid", definePermission.availableType.c_str());
+            APP_LOGE("availableType(%{public}s) invalid", definePermission.availableType.c_str());
             return false;
         }
     }
@@ -2419,7 +2421,7 @@ bool ToAbilityInfo(
     abilityInfo.deviceTypes = configJson.module.deviceType;
     abilityInfo.deviceCapabilities = ability.deviceCapability;
     if (iterType->second == AbilityType::DATA &&
-        ability.uri.find(Constants::DATA_ABILITY_URI_PREFIX) == std::string::npos) {
+        ability.uri.find(ServiceConstants::DATA_ABILITY_URI_PREFIX) == std::string::npos) {
         APP_LOGE("ability uri invalid.");
         return false;
     }
@@ -2580,7 +2582,8 @@ bool ToInnerBundleInfo(
                         configJson.app.bundleName, configJson.module.distro.moduleName, ability.labelId);
                     find = true;
                 }
-                if (std::find(skill.entities.begin(), skill.entities.end(), Constants::FLAG_HOME_INTENT_FROM_SYSTEM) !=
+                if (std::find(skill.entities.begin(), skill.entities.end(),
+                    ServiceConstants::FLAG_HOME_INTENT_FROM_SYSTEM) !=
                     skill.entities.end() && transformParam.isPreInstallApp &&
                     (abilityInfo.type == AbilityType::PAGE)) {
                     applicationInfo.isLauncherApp = true;
@@ -2592,7 +2595,7 @@ bool ToInnerBundleInfo(
     }
     if ((!find || !isExistPageAbility) && !transformParam.isPreInstallApp) {
         applicationInfo.needAppDetail = true;
-        if (BundleUtil::IsExistDir(Constants::SYSTEM_LIB64)) {
+        if (BundleUtil::IsExistDir(ServiceConstants::SYSTEM_LIB64)) {
             applicationInfo.appDetailAbilityLibraryPath = Profile::APP_DETAIL_ABILITY_LIBRARY_PATH_64;
         } else {
             applicationInfo.appDetailAbilityLibraryPath = Profile::APP_DETAIL_ABILITY_LIBRARY_PATH;
@@ -2630,7 +2633,7 @@ ErrCode BundleProfile::TransformTo(
         ProfileReader::g_parseResult = ERR_OK;
         configJson = jsonObject.get<ProfileReader::ConfigJson>();
         if (ProfileReader::g_parseResult != ERR_OK) {
-            APP_LOGE("g_parseResult is %{public}d", ProfileReader::g_parseResult);
+            APP_LOGE("g_parseResult %{public}d", ProfileReader::g_parseResult);
             int32_t ret = ProfileReader::g_parseResult;
             // need recover parse result to ERR_OK
             ProfileReader::g_parseResult = ERR_OK;

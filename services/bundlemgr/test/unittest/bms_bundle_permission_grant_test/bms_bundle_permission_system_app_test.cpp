@@ -226,6 +226,19 @@ HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_0500
 }
 
 /**
+ * @tc.number: BmsBundleSyetemAppFalseTest_0600
+ * @tc.name: test CleanBundleCacheFilesAutomatic of BundleMgrHostImpl
+ * @tc.desc: 1. system running normally
+ *           2. CleanBundleCacheFilesAutomatic false by cacheSize is 0
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_0600, Function | SmallTest | Level0)
+{
+    uint64_t cacheSize = 0;
+    ErrCode ret = bundleMgrHostImpl_->CleanBundleCacheFilesAutomatic(cacheSize);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+}
+
+/**
  * @tc.number: BmsBundleSyetemAppFalseTest_0700
  * @tc.name: test GetBundleInfoV9 of BundleMgrHostImpl
  * @tc.desc: 1. system running normally
@@ -678,8 +691,11 @@ HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_4000
     Want want;
     std::vector<AbilityInfo> abilityInfos;
     std::vector<ExtensionAbilityInfo> extensionInfos;
-    bool ret = bundleMgrHostImpl_->ImplicitQueryInfos(want, FLAGS, USERID, true, abilityInfos, extensionInfos);
+    bool findDefaultApp = false;
+    bool ret = bundleMgrHostImpl_->ImplicitQueryInfos(want, FLAGS, USERID, true, abilityInfos, extensionInfos,
+        findDefaultApp);
     EXPECT_EQ(ret, true);
+    EXPECT_EQ(findDefaultApp, false);
 }
 
 /**
@@ -1432,5 +1448,51 @@ HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, GetCloneBundleInfoTest, Function
     BundleInfo bundleInfo;
     auto result = bundleMgrProxy->GetCloneBundleInfo("", FLAGS, FLAGS, bundleInfo, USERID);
     EXPECT_NE(result, ERR_OK);
+}
+
+/**
+ * @tc.number: CleanBundleCacheFilesAutomaticTest
+ * @tc.name: test CleanBundleCacheFilesAutomatic of BundleMgrProxy
+ * @tc.desc: system running normally
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, CleanBundleCacheFilesAutomaticTest, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    uint64_t cacheSize = 0;
+    auto result = bundleMgrProxy->CleanBundleCacheFilesAutomatic(cacheSize);
+    EXPECT_EQ(result, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+}
+
+/**
+ * @tc.number: GetAllBundleInfoByDeveloperIdTest
+ * @tc.name: test GetAllBundleInfoByDeveloperId of BundleMgrProxy
+ * @tc.desc: system running normally
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, GetAllBundleInfoByDeveloperIdTest, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    std::string developerId = "testDev";
+    std::vector<BundleInfo> bundleInfos;
+    int32_t userId = 100;
+    auto result = bundleMgrProxy->GetAllBundleInfoByDeveloperId(developerId, bundleInfos, userId);
+    EXPECT_NE(result, ERR_OK);
+}
+
+/**
+ * @tc.number: GetDeveloperIdsTest
+ * @tc.name: test GetDeveloperIds of BundleMgrProxy
+ * @tc.desc: system running normally
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, GetDeveloperIdsTest, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    std::string appDistributionType = "none";
+    std::vector<std::string> developerIdList;
+    int32_t userId = 100;
+    auto result = bundleMgrProxy->GetDeveloperIds(appDistributionType, developerIdList, userId);
+    EXPECT_EQ(result, ERR_OK);
 }
 } // OHOS

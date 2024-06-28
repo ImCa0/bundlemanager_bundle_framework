@@ -32,10 +32,11 @@ namespace AppExecFwk {
 namespace {
 const std::string DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
 const std::string COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
+const std::string PATCH_DIR = "patch/";
 }
 
-QuickFixDeployer::QuickFixDeployer(const std::vector<std::string> &bundleFilePaths,
-    bool isDebug) : patchPaths_(bundleFilePaths), isDebug_(isDebug)
+QuickFixDeployer::QuickFixDeployer(const std::vector<std::string> &bundleFilePaths, bool isDebug,
+    const std::string &targetPath) : patchPaths_(bundleFilePaths), isDebug_(isDebug), targetPath_(targetPath)
 {}
 
 ErrCode QuickFixDeployer::Execute()
@@ -57,11 +58,12 @@ ErrCode QuickFixDeployer::DeployQuickFix()
     std::vector<std::string> realFilePaths;
     ErrCode ret = ProcessBundleFilePaths(patchPaths_, realFilePaths);
     if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_QUICK_FIX, "ProcessBundleFilePaths failed");
         return ret;
     }
     ScopeGuard guardRemovePath([realFilePaths] {
         for (const auto &path: realFilePaths) {
-            std::string tempPath = path.substr(0, path.rfind(Constants::PATH_SEPARATOR));
+            std::string tempPath = path.substr(0, path.rfind(ServiceConstants::PATH_SEPARATOR));
             if (InstalldClient::GetInstance()->RemoveDir(tempPath) != ERR_OK) {
                 LOG_E(BMS_TAG_QUICK_FIX, "RemovePatchFile failed path: %{private}s", tempPath.c_str());
             }
@@ -70,8 +72,7 @@ ErrCode QuickFixDeployer::DeployQuickFix()
     // parse check multi hqf files, update status DEPLOY_START
     InnerAppQuickFix newInnerAppQuickFix;
     InnerAppQuickFix oldInnerAppQuickFix;
-    ret = ToDeployStartStatus(realFilePaths, newInnerAppQuickFix, oldInnerAppQuickFix);
-    if (ret != ERR_OK) {
+    if ((ret = ToDeployStartStatus(realFilePaths, newInnerAppQuickFix, oldInnerAppQuickFix)) != ERR_OK) {
         return ret;
     }
     // extract diff files, apply diff patch and copy hqf, update status DEPLOY_END
@@ -88,12 +89,12 @@ ErrCode QuickFixDeployer::DeployQuickFix()
     // remove old deploying patch_versionCode
     const AppQuickFix &appQuick = oldInnerAppQuickFix.GetAppQuickFix();
     if (!appQuick.bundleName.empty()) {
-        std::string oldPath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR +
-            appQuick.bundleName + Constants::PATH_SEPARATOR;
+        std::string oldPath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR +
+            appQuick.bundleName + ServiceConstants::PATH_SEPARATOR;
         if (appQuick.deployingAppqfInfo.type == QuickFixType::HOT_RELOAD) {
-            oldPath += Constants::HOT_RELOAD_PATH + std::to_string(appQuick.deployingAppqfInfo.versionCode);
+            oldPath += ServiceConstants::HOT_RELOAD_PATH + std::to_string(appQuick.deployingAppqfInfo.versionCode);
         } else {
-            oldPath += Constants::PATCH_PATH + std::to_string(appQuick.deployingAppqfInfo.versionCode);
+            oldPath += ServiceConstants::PATCH_PATH + std::to_string(appQuick.deployingAppqfInfo.versionCode);
         }
         if (InstalldClient::GetInstance()->RemoveDir(oldPath)) {
             LOG_E(BMS_TAG_QUICK_FIX, "delete %{private}s failed", oldPath.c_str());
@@ -308,6 +309,11 @@ void QuickFixDeployer::ProcessNativeLibraryPath(const std::string &patchPath, In
         }
     }
 
+    if (appQuickFix.deployingAppqfInfo.nativeLibraryPath.empty() && !targetPath_.empty()) {
+        LOG_I(BMS_TAG_QUICK_FIX, "nativeLibraryPath is empty, set nativeLibraryPath to targetPath");
+        appQuickFix.deployingAppqfInfo.nativeLibraryPath = PATCH_DIR + targetPath_;
+    }
+
     innerAppQuickFix.SetAppQuickFix(appQuickFix);
 }
 
@@ -316,7 +322,7 @@ void QuickFixDeployer::ProcessNativeLibraryPath(
 {
     bool isSoExist = false;
     auto libraryPath = nativeLibraryPath;
-    std::string soPath = patchPath + Constants::PATH_SEPARATOR + libraryPath;
+    std::string soPath = patchPath + ServiceConstants::PATH_SEPARATOR + libraryPath;
     if (InstalldClient::GetInstance()->IsExistDir(soPath, isSoExist) != ERR_OK) {
         LOG_E(BMS_TAG_QUICK_FIX, "ProcessNativeLibraryPath IsExistDir(%{public}s) failed", soPath.c_str());
         return;
@@ -324,8 +330,13 @@ void QuickFixDeployer::ProcessNativeLibraryPath(
 
     AppQuickFix appQuickFix = innerAppQuickFix.GetAppQuickFix();
     if (isSoExist) {
-        nativeLibraryPath = Constants::PATCH_PATH +
-            std::to_string(appQuickFix.deployingAppqfInfo.versionCode) + Constants::PATH_SEPARATOR + libraryPath;
+        if (!targetPath_.empty()) {
+            nativeLibraryPath = PATCH_DIR + targetPath_ + ServiceConstants::PATH_SEPARATOR + libraryPath;
+        } else {
+            nativeLibraryPath = ServiceConstants::PATCH_PATH
+                + std::to_string(appQuickFix.deployingAppqfInfo.versionCode)
+                + ServiceConstants::PATH_SEPARATOR + libraryPath;
+        }
     } else {
         LOG_I(BMS_TAG_QUICK_FIX, "So(%{public}s) is not exist and set nativeLibraryPath(%{public}s) empty",
             soPath.c_str(), nativeLibraryPath.c_str());
@@ -335,8 +346,14 @@ void QuickFixDeployer::ProcessNativeLibraryPath(
 
 ErrCode QuickFixDeployer::ProcessPatchDeployEnd(const AppQuickFix &appQuickFix, std::string &patchPath)
 {
-    patchPath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + appQuickFix.bundleName +
-        Constants::PATH_SEPARATOR + Constants::PATCH_PATH + std::to_string(appQuickFix.deployingAppqfInfo.versionCode);
+    if (!targetPath_.empty()) {
+        patchPath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + appQuickFix.bundleName
+            + ServiceConstants::PATH_SEPARATOR + PATCH_DIR + targetPath_;
+    } else {
+        patchPath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + appQuickFix.bundleName
+            + ServiceConstants::PATH_SEPARATOR + ServiceConstants::PATCH_PATH
+            + std::to_string(appQuickFix.deployingAppqfInfo.versionCode);
+    }
     if (InstalldClient::GetInstance()->CreateBundleDir(patchPath) != ERR_OK) {
         LOG_E(BMS_TAG_QUICK_FIX, "error: creat patch path failed");
         return ERR_BUNDLEMANAGER_QUICK_FIX_CREATE_PATCH_PATH_FAILED;
@@ -352,8 +369,8 @@ ErrCode QuickFixDeployer::ProcessPatchDeployEnd(const AppQuickFix &appQuickFix, 
     if (isDebug_ && (bundleInfo.applicationInfo.appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG)) {
         return ExtractQuickFixSoFile(appQuickFix, patchPath, bundleInfo);
     }
-    std::string oldSoPath = Constants::HAP_COPY_PATH + Constants::PATH_SEPARATOR +
-        appQuickFix.bundleName + Constants::TMP_SUFFIX + Constants::LIBS;
+    std::string oldSoPath = ServiceConstants::HAP_COPY_PATH + ServiceConstants::PATH_SEPARATOR +
+        appQuickFix.bundleName + ServiceConstants::TMP_SUFFIX + ServiceConstants::LIBS;
     ScopeGuard guardRemoveOldSoPath([oldSoPath] {InstalldClient::GetInstance()->RemoveDir(oldSoPath);});
 
     ret = ExtractSoAndApplyDiff(appQuickFix, bundleInfo, patchPath);
@@ -366,8 +383,8 @@ ErrCode QuickFixDeployer::ProcessPatchDeployEnd(const AppQuickFix &appQuickFix, 
 
 ErrCode QuickFixDeployer::ProcessHotReloadDeployEnd(const AppQuickFix &appQuickFix, std::string &patchPath)
 {
-    patchPath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + appQuickFix.bundleName +
-        Constants::PATH_SEPARATOR + Constants::HOT_RELOAD_PATH +
+    patchPath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + appQuickFix.bundleName +
+        ServiceConstants::PATH_SEPARATOR + ServiceConstants::HOT_RELOAD_PATH +
         std::to_string(appQuickFix.deployingAppqfInfo.versionCode);
     ErrCode ret = InstalldClient::GetInstance()->CreateBundleDir(patchPath);
     if (ret != ERR_OK) {
@@ -436,7 +453,7 @@ void QuickFixDeployer::ResetNativeSoAttrs(AppQuickFix &appQuickFix)
 
     appqfInfo.hqfInfos[0].cpuAbi = appqfInfo.cpuAbi;
     appqfInfo.hqfInfos[0].nativeLibraryPath =
-        appqfInfo.hqfInfos[0].moduleName + Constants::PATH_SEPARATOR + appqfInfo.nativeLibraryPath;
+        appqfInfo.hqfInfos[0].moduleName + ServiceConstants::PATH_SEPARATOR + appqfInfo.nativeLibraryPath;
     appqfInfo.nativeLibraryPath.clear();
 }
 
@@ -588,15 +605,15 @@ ErrCode QuickFixDeployer::MoveHqfFiles(InnerAppQuickFix &innerAppQuickFix, const
     QuickFixMark mark = innerAppQuickFix.GetQuickFixMark();
     AppQuickFix appQuickFix = innerAppQuickFix.GetAppQuickFix();
     std::string path = targetPath;
-    if (path.back() != Constants::FILE_SEPARATOR_CHAR) {
-        path.push_back(Constants::FILE_SEPARATOR_CHAR);
+    if (path.back() != ServiceConstants::FILE_SEPARATOR_CHAR) {
+        path.push_back(ServiceConstants::FILE_SEPARATOR_CHAR);
     }
     for (HqfInfo &info : appQuickFix.deployingAppqfInfo.hqfInfos) {
         if (info.hqfFilePath.empty()) {
             LOG_E(BMS_TAG_QUICK_FIX, "error hapFilePath is empty");
             return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
         }
-        std::string realPath = path + info.moduleName + Constants::QUICK_FIX_FILE_SUFFIX;
+        std::string realPath = path + info.moduleName + ServiceConstants::QUICK_FIX_FILE_SUFFIX;
         ErrCode ret = InstalldClient::GetInstance()->CopyFile(info.hqfFilePath, realPath);
         if (ret != ERR_OK) {
             LOG_E(BMS_TAG_QUICK_FIX, "error CopyFile failed, errcode: %{public}d", ret);
@@ -662,12 +679,12 @@ ErrCode QuickFixDeployer::ProcessBundleFilePaths(const std::vector<std::string> 
     std::vector<std::string> &realFilePaths)
 {
     for (const auto &path : bundleFilePaths) {
-        if (path.find(Constants::RELATIVE_PATH) != std::string::npos) {
+        if (path.find(ServiceConstants::RELATIVE_PATH) != std::string::npos) {
             LOG_E(BMS_TAG_QUICK_FIX, "ProcessBundleFilePaths path is illegal.");
             return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
         }
-        if (path.find(Constants::HAP_COPY_PATH + Constants::PATH_SEPARATOR +
-            Constants::SECURITY_QUICK_FIX_PATH + Constants::PATH_SEPARATOR) != 0) {
+        if (path.find(ServiceConstants::HAP_COPY_PATH + ServiceConstants::PATH_SEPARATOR +
+            ServiceConstants::SECURITY_QUICK_FIX_PATH + ServiceConstants::PATH_SEPARATOR) != 0) {
             LOG_E(BMS_TAG_QUICK_FIX, "ProcessBundleFilePaths path is illegal.");
             return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
         }
@@ -678,7 +695,7 @@ ErrCode QuickFixDeployer::ProcessBundleFilePaths(const std::vector<std::string> 
         return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
     }
     for (const auto &path : realFilePaths) {
-        if (!BundleUtil::CheckFileType(path, Constants::QUICK_FIX_FILE_SUFFIX)) {
+        if (!BundleUtil::CheckFileType(path, ServiceConstants::QUICK_FIX_FILE_SUFFIX)) {
             LOG_E(BMS_TAG_QUICK_FIX, "ProcessBundleFilePaths CheckFileType failed.");
             return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
         }
@@ -726,7 +743,7 @@ ErrCode QuickFixDeployer::ExtractQuickFixSoFile(
             LOG_D(BMS_TAG_QUICK_FIX, "no so file");
             continue;
         }
-        std::string soPath = hqfSoPath + Constants::PATH_SEPARATOR + libraryPath;
+        std::string soPath = hqfSoPath + ServiceConstants::PATH_SEPARATOR + libraryPath;
         ExtractParam extractParam;
         extractParam.extractFileType = ExtractFileType::SO;
         extractParam.srcPath = hqf.hqfFilePath;
@@ -747,8 +764,8 @@ ErrCode QuickFixDeployer::ExtractSoAndApplyDiff(const AppQuickFix &appQuickFix, 
     auto &appQfInfo = appQuickFix.deployingAppqfInfo;
     for (const auto &hqf : appQfInfo.hqfInfos) {
         // if hap has no so file then continue
-        std::string tmpSoPath = Constants::HAP_COPY_PATH + Constants::PATH_SEPARATOR +
-            appQuickFix.bundleName + Constants::TMP_SUFFIX + Constants::LIBS;
+        std::string tmpSoPath = ServiceConstants::HAP_COPY_PATH + ServiceConstants::PATH_SEPARATOR +
+            appQuickFix.bundleName + ServiceConstants::TMP_SUFFIX + ServiceConstants::LIBS;
 
         InnerBundleInfo innerBundleInfo;
         if (!FetchInnerBundleInfo(appQuickFix.bundleName, innerBundleInfo)) {
@@ -802,11 +819,12 @@ bool QuickFixDeployer::ExtractSoFiles(
         nativeLibraryPath = iter->nativeLibraryPath;
     }
     if (nativeLibraryPath.empty()) {
+        LOG_W(BMS_TAG_QUICK_FIX, "nativeLibraryPath is empty");
         return false;
     }
 
-    tmpSoPath = (tmpSoPath.back() == Constants::PATH_SEPARATOR[0]) ? (tmpSoPath + moduleName) :
-        (tmpSoPath + Constants::PATH_SEPARATOR + moduleName);
+    tmpSoPath = (tmpSoPath.back() == ServiceConstants::PATH_SEPARATOR[0]) ? (tmpSoPath + moduleName) :
+        (tmpSoPath + ServiceConstants::PATH_SEPARATOR + moduleName);
     ExtractParam extractParam;
     extractParam.extractFileType = ExtractFileType::SO;
     extractParam.srcPath = iter->hapPath;
@@ -830,8 +848,8 @@ ErrCode QuickFixDeployer::ProcessApplyDiffPatch(const AppQuickFix &appQuickFix, 
         return ERR_OK;
     }
     // extract diff so, diff so path
-    std::string diffFilePath = Constants::HAP_COPY_PATH + Constants::PATH_SEPARATOR +
-        appQuickFix.bundleName + Constants::TMP_SUFFIX;
+    std::string diffFilePath = ServiceConstants::HAP_COPY_PATH + ServiceConstants::PATH_SEPARATOR +
+        appQuickFix.bundleName + ServiceConstants::TMP_SUFFIX;
     ScopeGuard guardRemoveDiffPath([diffFilePath] { InstalldClient::GetInstance()->RemoveDir(diffFilePath); });
     // extract diff so to targetPath
     auto ret = InstalldClient::GetInstance()->ExtractDiffFiles(hqf.hqfFilePath, diffFilePath, cpuAbi);
@@ -840,7 +858,7 @@ ErrCode QuickFixDeployer::ProcessApplyDiffPatch(const AppQuickFix &appQuickFix, 
         return ERR_BUNDLEMANAGER_QUICK_FIX_EXTRACT_DIFF_FILES_FAILED;
     }
     // apply diff patch
-    std::string newSoPath = patchPath + Constants::PATH_SEPARATOR + libraryPath;
+    std::string newSoPath = patchPath + ServiceConstants::PATH_SEPARATOR + libraryPath;
     ret = InstalldClient::GetInstance()->ApplyDiffPatch(oldSoPath, diffFilePath, newSoPath, uid);
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_QUICK_FIX, "ApplyDiffPatch failed, bundleName:%{public}s, errcode: %{public}d",
@@ -868,17 +886,18 @@ bool QuickFixDeployer::ExtractEncryptedSoFiles(const BundleInfo &bundleInfo, con
         nativeLibraryPath = iter->nativeLibraryPath;
     }
     if (nativeLibraryPath.empty()) {
+        LOG_W(BMS_TAG_QUICK_FIX, "nativeLibraryPath is empty");
         return false;
     }
     std::string hapPath = iter->hapPath;
     std::string realSoFilesPath;
     if (iter->compressNativeLibs) {
-        realSoFilesPath.append(Constants::BUNDLE_CODE_DIR).append(Constants::PATH_SEPARATOR)
-            .append(bundleInfo.name).append(Constants::PATH_SEPARATOR).append(nativeLibraryPath)
-            .append(Constants::PATH_SEPARATOR);
+        realSoFilesPath.append(Constants::BUNDLE_CODE_DIR).append(ServiceConstants::PATH_SEPARATOR)
+            .append(bundleInfo.name).append(ServiceConstants::PATH_SEPARATOR).append(nativeLibraryPath)
+            .append(ServiceConstants::PATH_SEPARATOR);
     }
-    tmpSoPath = (tmpSoPath.back() == Constants::PATH_SEPARATOR[0]) ? (tmpSoPath + moduleName) :
-        (tmpSoPath + Constants::PATH_SEPARATOR + moduleName + Constants::PATH_SEPARATOR);
+    tmpSoPath = (tmpSoPath.back() == ServiceConstants::PATH_SEPARATOR[0]) ? (tmpSoPath + moduleName) :
+        (tmpSoPath + ServiceConstants::PATH_SEPARATOR + moduleName + ServiceConstants::PATH_SEPARATOR);
     LOG_D(BMS_TAG_QUICK_FIX, "real so path is %{public}s tmpSoPath is %{public}s",
         realSoFilesPath.c_str(), tmpSoPath.c_str());
     return InstalldClient::GetInstance()->ExtractEncryptedSoFiles(hapPath, realSoFilesPath, cpuAbi, tmpSoPath, uid) ==
@@ -895,7 +914,7 @@ void QuickFixDeployer::PrepareCodeSignatureParam(const AppQuickFix &appQuickFix,
         LOG_I(BMS_TAG_QUICK_FIX, "no so file");
         codeSignatureParam.targetSoPath = "";
     } else {
-        std::string soPath = hqfSoPath.substr(0, hqfSoPath.rfind(Constants::PATH_SEPARATOR) + 1) + libraryPath;
+        std::string soPath = hqfSoPath.substr(0, hqfSoPath.rfind(ServiceConstants::PATH_SEPARATOR) + 1) + libraryPath;
         codeSignatureParam.targetSoPath = soPath;
     }
     codeSignatureParam.cpuAbi = cpuAbi;
@@ -983,8 +1002,9 @@ ErrCode QuickFixDeployer::ExtractQuickFixResFile(const AppQuickFix &appQuickFix,
             continue;
         }
 
-        std::string targetPath = Constants::BUNDLE_CODE_DIR + Constants::PATH_SEPARATOR + appQuickFix.bundleName +
-            Constants::PATH_SEPARATOR + hqf.moduleName + Constants::PATH_SEPARATOR + Constants::RES_FILE_PATH;
+        std::string targetPath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + appQuickFix.bundleName
+            + ServiceConstants::PATH_SEPARATOR + hqf.moduleName + ServiceConstants::PATH_SEPARATOR
+            + ServiceConstants::RES_FILE_PATH;
         ExtractParam extractParam;
         extractParam.extractFileType = ExtractFileType::RES_FILE;
         extractParam.srcPath = hqf.hqfFilePath;

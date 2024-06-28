@@ -87,6 +87,7 @@ const std::map<std::string, IsolationMode> ISOLATION_MODE_MAP = {
     {"nonisolationOnly", IsolationMode::NONISOLATION_ONLY},
     {"isolationFirst", IsolationMode::ISOLATION_FIRST},
 };
+constexpr const char* COM_OHOS_CONTACTS = "com.ohos.contacts";
 
 inline CompileMode ConvertCompileMode(const std::string& compileMode)
 {
@@ -132,7 +133,7 @@ void from_json(const nlohmann::json &jsonObject, ExtendResourceInfo &extendResou
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read ExtendResourceInfo from json error, error code : %{public}d", parseResult);
+        APP_LOGE("read ExtendResourceInfo from json error code : %{public}d", parseResult);
     }
 }
 
@@ -577,7 +578,7 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read InnerBundleInfo from database error, error code : %{public}d", parseResult);
+        APP_LOGE("read InnerBundleInfo from database error code : %{public}d", parseResult);
     }
     return parseResult;
 }
@@ -587,7 +588,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(
 {
     auto it = innerModuleInfos_.find(modulePackage);
     if (it == innerModuleInfos_.end()) {
-        APP_LOGE("can not find module %{public}s", modulePackage.c_str());
+        APP_LOGE("not find module %{public}s", modulePackage.c_str());
         return std::nullopt;
     }
     HapModuleInfo hapInfo;
@@ -645,7 +646,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(
     }
     hapInfo.metadata = it->second.metadata;
     for (auto &ability : baseAbilityInfos_) {
-        if (ability.second.name == Constants::APP_DETAIL_ABILITY) {
+        if (ability.second.name == ServiceConstants::APP_DETAIL_ABILITY) {
             continue;
         }
         if (ability.first.find(key) != std::string::npos) {
@@ -748,7 +749,7 @@ std::optional<std::vector<AbilityInfo>> InnerBundleInfo::FindAbilityInfos(int32_
 
     std::vector<AbilityInfo> abilitys;
     for (const auto &ability : baseAbilityInfos_) {
-        if (ability.second.name == Constants::APP_DETAIL_ABILITY) {
+        if (ability.second.name == ServiceConstants::APP_DETAIL_ABILITY) {
             continue;
         }
         auto abilityInfo = ability.second;
@@ -814,7 +815,7 @@ bool InnerBundleInfo::AddModuleInfo(const InnerBundleInfo &newInfo)
         return false;
     }
     if (FindModule(newInfo.currentPackage_)) {
-        APP_LOGE("current package %{public}s is exist", currentPackage_.c_str());
+        APP_LOGE("current package %{public}s exist", currentPackage_.c_str());
         return false;
     }
     AddInnerModuleInfo(newInfo.innerModuleInfos_);
@@ -913,7 +914,9 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(
     UpdateDebug(applicationInfo.debug, isEntry);
     baseApplicationInfo_->organization = applicationInfo.organization;
     baseApplicationInfo_->multiProjects = applicationInfo.multiProjects;
-    baseApplicationInfo_->multiAppMode = applicationInfo.multiAppMode;
+    baseApplicationInfo_->appEnvironments = applicationInfo.appEnvironments;
+    baseApplicationInfo_->maxChildProcess = applicationInfo.maxChildProcess;
+    baseApplicationInfo_->installSource = applicationInfo.installSource;
 }
 
 ErrCode InnerBundleInfo::GetApplicationEnabledV9(int32_t userId, bool &isEnabled, int32_t appIndex) const
@@ -926,7 +929,7 @@ ErrCode InnerBundleInfo::GetApplicationEnabledV9(int32_t userId, bool &isEnabled
     if (appIndex == 0) {
         isEnabled = innerBundleUserInfo.bundleUserInfo.enabled;
         return ERR_OK;
-    } else {
+    } else if (appIndex > 0 && appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX) {
         const std::map<std::string, InnerBundleCloneInfo> mpCloneInfos = innerBundleUserInfo.cloneInfos;
         std::string key = InnerBundleUserInfo::AppIndexToKey(appIndex);
         if (mpCloneInfos.find(key) == mpCloneInfos.end()) {
@@ -934,6 +937,8 @@ ErrCode InnerBundleInfo::GetApplicationEnabledV9(int32_t userId, bool &isEnabled
         }
         isEnabled = mpCloneInfos.at(key).enabled;
         return ERR_OK;
+    } else {
+        return ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE;
     }
 }
 
@@ -944,7 +949,7 @@ void InnerBundleInfo::UpdateAppDetailAbilityAttrs()
         baseApplicationInfo_->appDetailAbilityLibraryPath = Constants::EMPTY_STRING;
     }
     for (auto iter = baseAbilityInfos_.begin(); iter != baseAbilityInfos_.end(); ++iter) {
-        if (iter->second.name == Constants::APP_DETAIL_ABILITY) {
+        if (iter->second.name == ServiceConstants::APP_DETAIL_ABILITY) {
             baseAbilityInfos_.erase(iter);
             return;
         }
@@ -1034,7 +1039,7 @@ bool InnerBundleInfo::GetMaxVerBaseSharedBundleInfo(const std::string &moduleNam
 {
     auto it = innerSharedModuleInfos_.find(moduleName);
     if (it == innerSharedModuleInfos_.end()) {
-        APP_LOGE("The shared module(%{public}s) infomation does not exist", moduleName.c_str());
+        APP_LOGE("The shared module(%{public}s) infomation not exist", moduleName.c_str());
         return false;
     }
     auto sharedModuleInfoVector = it->second;
@@ -1062,7 +1067,7 @@ bool InnerBundleInfo::GetBaseSharedBundleInfo(const std::string &moduleName, uin
 {
     auto it = innerSharedModuleInfos_.find(moduleName);
     if (it == innerSharedModuleInfos_.end()) {
-        APP_LOGE("The shared module(%{public}s) infomation does not exist", moduleName.c_str());
+        APP_LOGE("The shared module(%{public}s) infomation not exist", moduleName.c_str());
         return false;
     }
     auto sharedModuleInfoVector = it->second;
@@ -1086,7 +1091,7 @@ bool InnerBundleInfo::GetBaseSharedBundleInfo(const std::string &moduleName, uin
             return true;
         }
     }
-    APP_LOGE("GetBaseSharedBundleInfo failed, the version(%{public}d) is not exists for this module(%{public}s)",
+    APP_LOGE("GetBaseSharedBundleInfo failed, the version(%{public}d) not exists for this module(%{public}s)",
         versionCode, moduleName.c_str());
     return false;
 }
@@ -1131,7 +1136,7 @@ void InnerBundleInfo::SetSharedModuleNativeLibraryPath(const std::string &native
     auto moduleInfoIterator = innerModuleInfos_.find(currentPackage_);
     if ((sharedModuleInfoIterator == innerSharedModuleInfos_.end()) ||
         (moduleInfoIterator == innerModuleInfos_.end())) {
-        APP_LOGE("The shared module(%{public}s) infomation does not exist", currentPackage_.c_str());
+        APP_LOGE("The shared module(%{public}s) infomation not exist", currentPackage_.c_str());
         return;
     }
     auto &innerModuleInfoVector = sharedModuleInfoIterator->second;
@@ -1175,7 +1180,7 @@ bool InnerBundleInfo::GetSharedDependencies(const std::string &moduleName,
         dependencies = innerModuleInfos_.at(moduleName).dependencies;
         return true;
     }
-    APP_LOGE("GetSharedDependencies can not find module %{public}s", moduleName.c_str());
+    APP_LOGE("GetSharedDependencies not find module %{public}s", moduleName.c_str());
     return false;
 }
 
@@ -1214,7 +1219,7 @@ void InnerBundleInfo::RemoveModuleInfo(const std::string &modulePackage)
 {
     auto it = innerModuleInfos_.find(modulePackage);
     if (it == innerModuleInfos_.end()) {
-        APP_LOGE("The module(%{public}s) infomation does not exist", modulePackage.c_str());
+        APP_LOGE("The module(%{public}s) infomation not exist", modulePackage.c_str());
         return;
     }
 
@@ -1317,6 +1322,9 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
             moduleInfo.moduleSourceDir = info.second.modulePath;
             appInfo.moduleSourceDirs.emplace_back(info.second.modulePath);
         }
+        if (info.second.hnpPackages.size() > 0) {
+            appInfo.hnpPackages[info.second.moduleName] = info.second.hnpPackages;
+        }
         moduleInfo.preloads = info.second.preloads;
         appInfo.moduleInfos.emplace_back(moduleInfo);
         if (deCompress && info.second.isEntry) {
@@ -1345,6 +1353,9 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
     if (!appInfo.permissions.empty()) {
         RemoveDuplicateName(appInfo.permissions);
     }
+    appInfo.appIndex = appIndex;
+    // The label and icon are first used under main ability
+    AdaptMainLauncherResourceInfo(appInfo);
 }
 
 ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, ApplicationInfo &appInfo,
@@ -1368,6 +1379,9 @@ ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, App
         if (deCompress) {
             moduleInfo.moduleSourceDir = info.second.modulePath;
             appInfo.moduleSourceDirs.emplace_back(info.second.modulePath);
+        }
+        if (info.second.hnpPackages.size() > 0) {
+            appInfo.hnpPackages[info.second.moduleName] = info.second.hnpPackages;
         }
         moduleInfo.preloads = info.second.preloads;
         appInfo.moduleInfos.emplace_back(moduleInfo);
@@ -1396,6 +1410,8 @@ ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, App
     if (!appInfo.permissions.empty()) {
         RemoveDuplicateName(appInfo.permissions);
     }
+    // The label and icon are first used under main ability
+    AdaptMainLauncherResourceInfo(appInfo);
     return ERR_OK;
 }
 
@@ -1455,8 +1471,8 @@ bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
         }
         bundleInfo.reqPermissionDetails = GetAllRequestPermissions();
     }
-    GetBundleWithAbilities(flags, bundleInfo, userId);
-    GetBundleWithExtension(flags, bundleInfo, userId);
+    GetBundleWithAbilities(flags, bundleInfo, appIndex, userId);
+    GetBundleWithExtension(flags, bundleInfo, appIndex, userId);
     return true;
 }
 
@@ -1515,6 +1531,7 @@ void InnerBundleInfo::ProcessBundleFlags(
                 bundleInfo.applicationInfo, appIndex);
         }
     }
+    bundleInfo.applicationInfo.appIndex = appIndex;
     GetBundleWithReqPermissionsV9(flags, userId, bundleInfo, appIndex);
     ProcessBundleWithHapModuleInfoFlag(flags, bundleInfo, userId, appIndex);
     if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SIGNATURE_INFO))
@@ -1548,7 +1565,7 @@ void InnerBundleInfo::GetBundleWithReqPermissionsV9(
     }
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-        APP_LOGE("can not find userId %{public}d when get applicationInfo", userId);
+        APP_LOGE("not find userId %{public}d when get applicationInfo", userId);
         return;
     }
     uint32_t tokenId = innerBundleUserInfo.accessTokenId;
@@ -1580,7 +1597,7 @@ void InnerBundleInfo::GetModuleWithHashValue(
 
     auto it = innerModuleInfos_.find(modulePackage);
     if (it == innerModuleInfos_.end()) {
-        APP_LOGE("can not find module %{public}s", modulePackage.c_str());
+        APP_LOGE("not find module %{public}s", modulePackage.c_str());
         return;
     }
 
@@ -1601,7 +1618,7 @@ void InnerBundleInfo::ProcessBundleWithHapModuleInfoFlag(
             HapModuleInfo hapModuleInfo = *hapmoduleinfo;
             auto it = innerModuleInfos_.find(info.second.modulePackage);
             if (it == innerModuleInfos_.end()) {
-                APP_LOGE("can not find module %{public}s", info.second.modulePackage.c_str());
+                APP_LOGE("not find module %{public}s", info.second.modulePackage.c_str());
             } else {
                 hapModuleInfo.hashValue = it->second.hashValue;
             }
@@ -1614,7 +1631,7 @@ void InnerBundleInfo::ProcessBundleWithHapModuleInfoFlag(
             }
 
             GetBundleWithAbilitiesV9(flags, hapModuleInfo, userId, appIndex);
-            GetBundleWithExtensionAbilitiesV9(flags, hapModuleInfo);
+            GetBundleWithExtensionAbilitiesV9(flags, hapModuleInfo, appIndex);
             bundleInfo.hapModuleInfos.emplace_back(hapModuleInfo);
         }
     }
@@ -1631,17 +1648,18 @@ void InnerBundleInfo::GetBundleWithAbilitiesV9(
     APP_LOGD("Get bundleInfo with abilities.");
     for (auto &ability : baseAbilityInfos_) {
         if ((ability.second.moduleName != hapModuleInfo.moduleName) ||
-            (ability.second.name == Constants::APP_DETAIL_ABILITY)) {
+            (ability.second.name == ServiceConstants::APP_DETAIL_ABILITY)) {
             continue;
         }
         bool isEnabled = IsAbilityEnabled(ability.second, userId, appIndex);
         if (!(static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE))
             && !isEnabled) {
-            APP_LOGW("%{public}s is disabled,", ability.second.name.c_str());
+            APP_LOGW("%{public}s disabled,", ability.second.name.c_str());
             continue;
         }
         AbilityInfo abilityInfo = ability.second;
         abilityInfo.enabled = isEnabled;
+        abilityInfo.appIndex = appIndex;
 
         if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA))
             != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA)) {
@@ -1657,7 +1675,8 @@ void InnerBundleInfo::GetBundleWithAbilitiesV9(
     }
 }
 
-void InnerBundleInfo::GetBundleWithExtensionAbilitiesV9(int32_t flags, HapModuleInfo &hapModuleInfo) const
+void InnerBundleInfo::GetBundleWithExtensionAbilitiesV9(
+    int32_t flags, HapModuleInfo &hapModuleInfo, int32_t appIndex) const
 {
     hapModuleInfo.extensionInfos.clear();
     if ((static_cast<uint32_t>(flags) &
@@ -1671,6 +1690,7 @@ void InnerBundleInfo::GetBundleWithExtensionAbilitiesV9(int32_t flags, HapModule
             continue;
         }
         ExtensionAbilityInfo info = extensionInfo.second;
+        info.appIndex = appIndex;
 
         if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA))
             != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA)) {
@@ -1684,18 +1704,19 @@ void InnerBundleInfo::GetBundleWithExtensionAbilitiesV9(int32_t flags, HapModule
     }
 }
 
-void InnerBundleInfo::GetBundleWithAbilities(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
+void InnerBundleInfo::GetBundleWithAbilities(
+    int32_t flags, BundleInfo &bundleInfo, int32_t appIndex, int32_t userId) const
 {
     APP_LOGD("bundleName:%{public}s userid:%{public}d", bundleInfo.name.c_str(), userId);
     if (static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_ABILITIES) {
         for (auto &ability : baseAbilityInfos_) {
-            if (ability.second.name == Constants::APP_DETAIL_ABILITY) {
+            if (ability.second.name == ServiceConstants::APP_DETAIL_ABILITY) {
                 continue;
             }
             bool isEnabled = IsAbilityEnabled(ability.second, userId);
             if (!(static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_DISABLE)
                 && !isEnabled) {
-                APP_LOGW("%{public}s is disabled,", ability.second.name.c_str());
+                APP_LOGW("%{public}s disabled,", ability.second.name.c_str());
                 continue;
             }
             AbilityInfo abilityInfo = ability.second;
@@ -1703,12 +1724,14 @@ void InnerBundleInfo::GetBundleWithAbilities(int32_t flags, BundleInfo &bundleIn
             if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_SKILL) != GET_BUNDLE_WITH_SKILL) {
                 abilityInfo.skills.clear();
             }
+            abilityInfo.appIndex = appIndex;
             bundleInfo.abilityInfos.emplace_back(abilityInfo);
         }
     }
 }
 
-void InnerBundleInfo::GetBundleWithExtension(int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
+void InnerBundleInfo::GetBundleWithExtension(
+    int32_t flags, BundleInfo &bundleInfo, int32_t appIndex, int32_t userId) const
 {
     APP_LOGD("get bundleInfo with extensionInfo begin");
     if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_EXTENSION_INFO) == GET_BUNDLE_WITH_EXTENSION_INFO) {
@@ -1720,6 +1743,7 @@ void InnerBundleInfo::GetBundleWithExtension(int32_t flags, BundleInfo &bundleIn
             if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_SKILL) != GET_BUNDLE_WITH_SKILL) {
                 info.skills.clear();
             }
+            info.appIndex = appIndex;
             bundleInfo.extensionInfos.emplace_back(info);
         }
     }
@@ -1833,6 +1857,30 @@ std::optional<InnerModuleInfo> InnerBundleInfo::GetInnerModuleInfoByModuleName(c
     return std::nullopt;
 }
 
+std::optional<std::vector<HnpPackage>> InnerBundleInfo::GetInnerModuleInfoHnpInfo(const std::string &moduleName) const
+{
+    for (const auto &innerModuleInfo : innerModuleInfos_) {
+        if (!(innerModuleInfo.second.hnpPackages.empty())) {
+            if (innerModuleInfo.second.moduleName == moduleName) {
+                return innerModuleInfo.second.hnpPackages;
+            }
+        }
+    }
+    return std::nullopt;
+}
+
+std::string InnerBundleInfo::GetInnerModuleInfoHnpPath(const std::string &moduleName) const
+{
+    for (const auto &innerModuleInfo : innerModuleInfos_) {
+        if (!(innerModuleInfo.second.hnpPackages.empty())) {
+            if (innerModuleInfo.second.moduleName == moduleName) {
+                return innerModuleInfo.second.moduleHnpsPath;
+            }
+        }
+    }
+    return "";
+}
+
 void InnerBundleInfo::GetModuleNames(std::vector<std::string> &moduleNames) const
 {
     for (const auto &innerModuleInfo : innerModuleInfos_) {
@@ -1893,7 +1941,7 @@ void InnerBundleInfo::AddInnerBundleUserInfo(
 bool InnerBundleInfo::GetInnerBundleUserInfo(
     int32_t userId, InnerBundleUserInfo& innerBundleUserInfo) const
 {
-    if (userId == Constants::NOT_EXIST_USERID) {
+    if (userId == ServiceConstants::NOT_EXIST_USERID) {
         return true;
     }
 
@@ -1964,6 +2012,17 @@ void InnerBundleInfo::SetAccessTokenIdEx(
     infoItem->second.accessTokenIdEx = accessTokenIdEx.tokenIDEx;
 }
 
+void InnerBundleInfo::SetkeyId(const int32_t userId, const std::string &keyId)
+{
+    auto& key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        APP_LOGE("SetkeyId failed, not find userInfo for userId %{public}d", userId);
+        return;
+    }
+    infoItem->second.keyId = keyId;
+}
+
 void InnerBundleInfo::SetBundleUpdateTime(const int64_t time, int32_t userId)
 {
     auto& key = NameAndUserIdToKey(GetBundleName(), userId);
@@ -1978,13 +2037,13 @@ void InnerBundleInfo::SetBundleUpdateTime(const int64_t time, int32_t userId)
 bool InnerBundleInfo::IsAbilityEnabled(const AbilityInfo &abilityInfo, int32_t userId, int32_t appIndex) const
 {
     APP_LOGD("IsAbilityEnabled bundleName:%{public}s, userId:%{public}d", abilityInfo.bundleName.c_str(), userId);
-    if (userId == Constants::NOT_EXIST_USERID) {
+    if (userId == ServiceConstants::NOT_EXIST_USERID) {
         return true;
     }
     auto& key = NameAndUserIdToKey(abilityInfo.bundleName, userId);
     auto infoItem = innerBundleUserInfos_.find(key);
     if (infoItem == innerBundleUserInfos_.end()) {
-        APP_LOGE("innerBundleUserInfos find key:%{public}s, error", key.c_str());
+        APP_LOGD("innerBundleUserInfos find key:%{public}s, error", key.c_str());
         return false;
     }
 
@@ -2064,7 +2123,7 @@ void InnerBundleInfo::SetOverlayModuleState(const std::string &moduleName, int32
 bool InnerBundleInfo::GetOverlayModuleState(const std::string &moduleName, int32_t userId, int32_t &state) const
 {
     APP_LOGD("start to get overlay state of moduleName:%{public}s, userId:%{public}d", moduleName.c_str(), userId);
-    if (userId == Constants::NOT_EXIST_USERID) {
+    if (userId == ServiceConstants::NOT_EXIST_USERID) {
         APP_LOGE("invalid userId %{public}d", userId);
         return false;
     }
@@ -2112,7 +2171,7 @@ ErrCode InnerBundleInfo::IsAbilityEnabledV9(const AbilityInfo &abilityInfo,
     int32_t userId, bool &isEnable, int32_t appIndex) const
 {
     APP_LOGD("IsAbilityEnabled bundleName:%{public}s, userId:%{public}d", abilityInfo.bundleName.c_str(), userId);
-    if (userId == Constants::NOT_EXIST_USERID) {
+    if (userId == ServiceConstants::NOT_EXIST_USERID) {
         isEnable = true;
         return ERR_OK;
     }
@@ -2181,6 +2240,43 @@ ErrCode InnerBundleInfo::SetAbilityEnabled(
     return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
 }
 
+ErrCode InnerBundleInfo::SetCloneAbilityEnabled(const std::string &moduleName, const std::string &abilityName,
+    bool isEnabled, int32_t userId, int32_t appIndex)
+{
+    APP_LOGD("SetAbilityEnabled : %{public}s, %{public}s, %{public}d for appIndex %{public}d",
+        moduleName.c_str(), abilityName.c_str(), userId, appIndex);
+    for (const auto &ability : baseAbilityInfos_) {
+        if ((ability.second.name == abilityName) &&
+            (moduleName.empty() || (ability.second.moduleName == moduleName))) {
+            auto &key = NameAndUserIdToKey(GetBundleName(), userId);
+            auto infoItem = innerBundleUserInfos_.find(key);
+            if (infoItem == innerBundleUserInfos_.end()) {
+                APP_LOGE("SetAbilityEnabled find innerBundleUserInfo failed");
+                return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+            }
+
+            auto cloneIter = infoItem->second.cloneInfos.find(std::to_string(appIndex));
+            if (cloneIter == infoItem->second.cloneInfos.end()) {
+                APP_LOGW("appIndex %{public}d invalid", appIndex);
+                return ERR_APPEXECFWK_SANDBOX_INSTALL_INVALID_APP_INDEX;
+            }
+
+            auto iter = std::find(cloneIter->second.disabledAbilities.begin(),
+                                  cloneIter->second.disabledAbilities.end(),
+                                  abilityName);
+            if (iter != cloneIter->second.disabledAbilities.end() && isEnabled) {
+                cloneIter->second.disabledAbilities.erase(iter);
+            }
+            if (iter == cloneIter->second.disabledAbilities.end() && !isEnabled) {
+                cloneIter->second.disabledAbilities.push_back(abilityName);
+            }
+            return ERR_OK;
+        }
+    }
+    APP_LOGW("SetCloneAbilityEnabled find abilityInfo failed");
+    return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
+}
+
 void InnerBundleInfo::RemoveDuplicateName(std::vector<std::string> &name) const
 {
     std::sort(name.begin(), name.end());
@@ -2188,10 +2284,31 @@ void InnerBundleInfo::RemoveDuplicateName(std::vector<std::string> &name) const
     name.erase(iter, name.end());
 }
 
+void InnerBundleInfo::SetInnerModuleNeedDelete(const std::string &moduleName, const bool needDelete)
+{
+    if (innerModuleInfos_.find(moduleName) == innerModuleInfos_.end()) {
+        APP_LOGE("innerBundleInfo does not contain the module module %{public}s", moduleName.c_str());
+        return;
+    }
+    innerModuleInfos_.at(moduleName).needDelete = needDelete;
+}
+
+bool InnerBundleInfo::GetInnerModuleNeedDelete(const std::string &moduleName)
+{
+    if (innerModuleInfos_.find(moduleName) == innerModuleInfos_.end()) {
+        APP_LOGE("innerBundleInfo does not contain the module %{public}s", moduleName.c_str());
+        return true;
+    }
+    return innerModuleInfos_.at(moduleName).needDelete;
+}
+
 std::vector<DefinePermission> InnerBundleInfo::GetAllDefinePermissions() const
 {
     std::vector<DefinePermission> definePermissions;
     for (const auto &info : innerModuleInfos_) {
+        if (info.second.needDelete) {
+            continue;
+        }
         std::transform(info.second.definePermissions.begin(),
             info.second.definePermissions.end(),
             std::back_inserter(definePermissions),
@@ -2215,6 +2332,9 @@ std::vector<RequestPermission> InnerBundleInfo::GetAllRequestPermissions() const
 {
     std::vector<RequestPermission> requestPermissions;
     for (const auto &info : innerModuleInfos_) {
+        if (info.second.needDelete) {
+            continue;
+        }
         for (auto item : info.second.requestPermissions) {
             item.moduleName = info.second.moduleName;
             requestPermissions.push_back(item);
@@ -2242,7 +2362,7 @@ ErrCode InnerBundleInfo::SetApplicationEnabled(bool enabled, int32_t userId)
     auto& key = NameAndUserIdToKey(GetBundleName(), userId);
     auto infoItem = innerBundleUserInfos_.find(key);
     if (infoItem == innerBundleUserInfos_.end()) {
-        APP_LOGE("SetApplicationEnabled can not find:%{public}s bundleUserInfo in userId: %{public}d",
+        APP_LOGE("SetApplicationEnabled not find:%{public}s bundleUserInfo in userId: %{public}d",
             GetBundleName().c_str(), userId);
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
@@ -2251,7 +2371,27 @@ ErrCode InnerBundleInfo::SetApplicationEnabled(bool enabled, int32_t userId)
     return ERR_OK;
 }
 
-const std::string &InnerBundleInfo::GetCurModuleName() const
+ErrCode InnerBundleInfo::SetCloneApplicationEnabled(bool enabled, int32_t appIndex, int32_t userId)
+{
+    auto& key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        APP_LOGE("SetApplicationEnabled not find:%{public}s bundleUserInfo in userId: %{public}d",
+            GetBundleName().c_str(), userId);
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+
+    auto iter = infoItem->second.cloneInfos.find(std::to_string(appIndex));
+    if (iter == infoItem->second.cloneInfos.end()) {
+        APP_LOGE("SetApplicationEnabled not find:%{public}d appIndex in userId: %{public}d",
+            appIndex, userId);
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_INVALID_APP_INDEX;
+    }
+    iter->second.enabled = enabled;
+    return ERR_OK;
+}
+
+const std::string InnerBundleInfo::GetCurModuleName() const
 {
     if (innerModuleInfos_.find(currentPackage_) != innerModuleInfos_.end()) {
         return innerModuleInfos_.at(currentPackage_).moduleName;
@@ -2340,7 +2480,7 @@ bool InnerBundleInfo::IsUserExistModule(const std::string &moduleName, int32_t u
 
     auto item = modInfoItem->isRemovable.find(std::to_string(userId));
     if (item == modInfoItem->isRemovable.end()) {
-        APP_LOGE("userId:%{public}d has not moduleName:%{public}s", userId, moduleName.c_str());
+        APP_LOGE("userId:%{public}d not moduleName:%{public}s", userId, moduleName.c_str());
         return false;
     }
 
@@ -2360,7 +2500,7 @@ ErrCode InnerBundleInfo::IsModuleRemovable(
 
     auto item = modInfoItem->isRemovable.find(std::to_string(userId));
     if (item == modInfoItem->isRemovable.end()) {
-        APP_LOGW("userId:%{public}d has not moduleName:%{public}s", userId, moduleName.c_str());
+        APP_LOGW("userId:%{public}d not moduleName:%{public}s", userId, moduleName.c_str());
         isRemovable = false;
         return ERR_OK;
     }
@@ -2492,7 +2632,7 @@ bool InnerBundleInfo::GetDependentModuleNames(const std::string &moduleName,
             return true;
         }
     }
-    APP_LOGE("GetDependentModuleNames can not find module %{public}s", moduleName.c_str());
+    APP_LOGE("GetDependentModuleNames not find module %{public}s", moduleName.c_str());
     return false;
 }
 
@@ -2634,7 +2774,7 @@ bool InnerBundleInfo::FetchNativeSoAttrs(
 {
     auto moduleIter = innerModuleInfos_.find(requestPackage);
     if (moduleIter == innerModuleInfos_.end()) {
-        APP_LOGE("requestPackage(%{public}s) is not exist", requestPackage.c_str());
+        APP_LOGE("requestPackage(%{public}s) not exist", requestPackage.c_str());
         return false;
     }
 
@@ -2671,7 +2811,7 @@ std::vector<std::string> InnerBundleInfo::GetDeviceType(const std::string &packa
 {
     auto it = innerModuleInfos_.find(packageName);
     if (it == innerModuleInfos_.end()) {
-        APP_LOGW("%{public}s is not existed", packageName.c_str());
+        APP_LOGW("%{public}s not existed", packageName.c_str());
         return std::vector<std::string>();
     }
     return innerModuleInfos_.at(packageName).deviceTypes;
@@ -2775,7 +2915,7 @@ void InnerBundleInfo::SetModuleHapPath(const std::string &hapPath)
         }
         if (!innerModuleInfos_.at(currentPackage_).compressNativeLibs &&
             !innerModuleInfos_.at(currentPackage_).nativeLibraryPath.empty()) {
-            auto pos = hapPath.rfind(Constants::PATH_SEPARATOR);
+            auto pos = hapPath.rfind(ServiceConstants::PATH_SEPARATOR);
             if (pos != std::string::npos) {
                 innerModuleInfos_.at(currentPackage_).nativeLibraryPath =
                     hapPath.substr(pos + 1, hapPath.length() - pos - 1) + NATIVE_LIBRARY_PATH_SYMBOL +
@@ -2803,7 +2943,7 @@ void InnerBundleInfo::SetNativeLibraryFileNames(const std::string &moduleName,
     const std::vector<std::string> &fileNames)
 {
     if (innerModuleInfos_.find(moduleName) == innerModuleInfos_.end()) {
-        APP_LOGE("innerBundleInfo does not contain the module: %{public}s.", moduleName.c_str());
+        APP_LOGE("innerBundleInfo not contain the module: %{public}s.", moduleName.c_str());
         return;
     }
     innerModuleInfos_.at(moduleName).nativeLibraryFileNames = fileNames;
@@ -2815,7 +2955,7 @@ void InnerBundleInfo::UpdateSharedModuleInfo()
     auto moduleInfoIter = innerModuleInfos_.find(currentPackage_);
     if ((sharedModuleInfoIter == innerSharedModuleInfos_.end()) ||
         (moduleInfoIter == innerModuleInfos_.end())) {
-        APP_LOGE("The shared module(%{public}s) infomation does not exist", currentPackage_.c_str());
+        APP_LOGE("The shared module(%{public}s) infomation not exist", currentPackage_.c_str());
         return;
     }
     auto &innerModuleInfoVector = sharedModuleInfoIter->second;
@@ -2934,7 +3074,7 @@ ErrCode InnerBundleInfo::GetAppServiceHspInfo(BundleInfo &bundleInfo) const
         }
     }
     if (bundleInfo.hapModuleInfos.empty()) {
-        APP_LOGE("bundleName:%{public}s has no hsp module info", baseApplicationInfo_->bundleName.c_str());
+        APP_LOGE("bundleName:%{public}s no hsp module info", baseApplicationInfo_->bundleName.c_str());
         return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
     }
     return ERR_OK;
@@ -3152,11 +3292,11 @@ std::optional<AbilityInfo> InnerBundleInfo::FindAbilityInfoByUri(const std::stri
     APP_LOGD("Uri is %{public}s", abilityUri.c_str());
     for (const auto &ability : baseAbilityInfos_) {
         auto abilityInfo = ability.second;
-        if (abilityInfo.uri.size() < strlen(Constants::DATA_ABILITY_URI_PREFIX)) {
+        if (abilityInfo.uri.size() < strlen(ServiceConstants::DATA_ABILITY_URI_PREFIX)) {
             continue;
         }
 
-        auto configUri = abilityInfo.uri.substr(strlen(Constants::DATA_ABILITY_URI_PREFIX));
+        auto configUri = abilityInfo.uri.substr(strlen(ServiceConstants::DATA_ABILITY_URI_PREFIX));
         APP_LOGD("configUri is %{public}s", configUri.c_str());
         if (configUri == abilityUri) {
             return abilityInfo;
@@ -3183,15 +3323,15 @@ bool InnerBundleInfo::FindExtensionAbilityInfoByUri(
 void InnerBundleInfo::FindAbilityInfosByUri(
     const std::string &abilityUri, std::vector<AbilityInfo> &abilityInfos,  int32_t userId)
 {
-    APP_LOGI("Uri is %{public}s", abilityUri.c_str());
+    APP_LOGI("Uri %{public}s", abilityUri.c_str());
     for (auto &ability : baseAbilityInfos_) {
         auto abilityInfo = ability.second;
-        if (abilityInfo.uri.size() < strlen(Constants::DATA_ABILITY_URI_PREFIX)) {
+        if (abilityInfo.uri.size() < strlen(ServiceConstants::DATA_ABILITY_URI_PREFIX)) {
             continue;
         }
 
-        auto configUri = abilityInfo.uri.substr(strlen(Constants::DATA_ABILITY_URI_PREFIX));
-        APP_LOGI("configUri is %{public}s", configUri.c_str());
+        auto configUri = abilityInfo.uri.substr(strlen(ServiceConstants::DATA_ABILITY_URI_PREFIX));
+        APP_LOGI("configUri %{public}s", configUri.c_str());
         if (configUri == abilityUri) {
             GetApplicationInfo(ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION,
                 userId, abilityInfo.applicationInfo);
@@ -3359,51 +3499,60 @@ void InnerBundleInfo::SetUninstallState(const bool &uninstallState)
     uninstallState_ = uninstallState;
 }
 
-std::set<std::string> InnerBundleInfo::GetAllExtensionDirsInSpecifiedModule(
-    const std::string &moduleName, int32_t userId) const
+std::vector<std::string> InnerBundleInfo::GetAllExtensionDirsInSpecifiedModule(const std::string &moduleName) const
 {
-    std::set<std::string> dirSet;
+    std::vector<std::string> dirVec;
     auto extensionInfoMap = GetInnerExtensionInfos();
     for (auto item : extensionInfoMap) {
         if (item.second.moduleName != moduleName || !item.second.needCreateSandbox) {
             continue;
         }
-        auto iter = item.second.sandboxPath.find(std::to_string(userId));
-        if (iter == item.second.sandboxPath.end()) {
-            continue;
-        }
-        dirSet.emplace(iter->second);
+        std::string dir = ServiceConstants::EXTENSION_DIR + item.second.moduleName +
+            ServiceConstants::FILE_SEPARATOR_LINE + item.second.name +
+            ServiceConstants::FILE_SEPARATOR_PLUS + item.second.bundleName;
+        dirVec.emplace_back(dir);
     }
-    return dirSet;
+    return dirVec;
 }
 
-std::set<std::string> InnerBundleInfo::GetAllExtensionDirs(int32_t userId) const
+std::vector<std::string> InnerBundleInfo::GetAllExtensionDirs() const
 {
-    std::set<std::string> dirSet;
+    std::vector<std::string> dirVec;
     auto extensionInfoMap = GetInnerExtensionInfos();
     for (auto item : extensionInfoMap) {
         if (!item.second.needCreateSandbox) {
             continue;
         }
-        auto iter = item.second.sandboxPath.find(std::to_string(userId));
-        if (iter == item.second.sandboxPath.end()) {
-            continue;
-        }
-        dirSet.emplace(iter->second);
+        // eg: +extension-entry-inputMethodExtAbility+com.example.myapplication
+        std::string dir = ServiceConstants::EXTENSION_DIR + item.second.moduleName +
+            ServiceConstants::FILE_SEPARATOR_LINE + item.second.name +
+            ServiceConstants::FILE_SEPARATOR_PLUS + item.second.bundleName;
+        dirVec.emplace_back(dir);
     }
-    return dirSet;
+    return dirVec;
 }
 
-void InnerBundleInfo::UpdateExtensionDirInfo(const std::string &key,
-    int32_t userId, const std::string &sandBoxPath, const std::vector<std::string>& dataGroupIds)
+void InnerBundleInfo::UpdateExtensionSandboxInfo(const std::vector<std::string> &typeList)
+{
+    for (auto &extensionItem : baseExtensionInfos_) {
+        extensionItem.second.needCreateSandbox = false;
+        std::string typeName = extensionItem.second.extensionTypeName;
+        auto it = std::find(typeList.begin(), typeList.end(), typeName);
+        if (it != typeList.end()) {
+            extensionItem.second.needCreateSandbox = true;
+        }
+    }
+}
+
+void InnerBundleInfo::UpdateExtensionDataGroupInfo(
+    const std::string &key, const std::vector<std::string>& dataGroupIds)
 {
     auto it = baseExtensionInfos_.find(key);
     if (it == baseExtensionInfos_.end()) {
-        APP_LOGW("UpdateExtensionSandboxPath not find key: %{public}s", key.c_str());
+        APP_LOGW("UpdateExtensionDataGroupInfo not find key: %{public}s", key.c_str());
         return;
     }
     it->second.validDataGroupIds = dataGroupIds;
-    it->second.sandboxPath[std::to_string(userId)] = sandBoxPath;
 }
 
 ErrCode InnerBundleInfo::AddCloneBundle(const InnerBundleCloneInfo &attr)
@@ -3419,13 +3568,13 @@ ErrCode InnerBundleInfo::AddCloneBundle(const InnerBundleCloneInfo &attr)
     InnerBundleUserInfo &userInfo = innerBundleUserInfos_.find(key)->second;
     std::map<std::string, InnerBundleCloneInfo> &cloneInfos = userInfo.cloneInfos;
 
-    if (appIndex < Constants::CLONE_APP_INDEX_MIN || appIndex > Constants::CLONE_APP_INDEX_MAX) {
+    if (appIndex < ServiceConstants::CLONE_APP_INDEX_MIN || appIndex > ServiceConstants::CLONE_APP_INDEX_MAX) {
         APP_LOGE("Add Clone Bundle Fail, appIndex: %{public}d not in valid range", appIndex);
         return ERR_APPEXECFWK_CLONE_INSTALL_INVALID_APP_INDEX;
     }
     std::string appIndexKey = InnerBundleUserInfo::AppIndexToKey(appIndex);
     if (cloneInfos.find(appIndexKey) != cloneInfos.end()) {
-        APP_LOGE("Add Clone Bundle Fail, appIndex: %{public}d had existed", appIndex);
+        APP_LOGE("Add Clone Bundle Fail, appIndex: %{public}d existed", appIndex);
         return ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXISTED;
     }
 
@@ -3435,15 +3584,12 @@ ErrCode InnerBundleInfo::AddCloneBundle(const InnerBundleCloneInfo &attr)
     // copy from user
     cloneInfo.enabled = userInfo.bundleUserInfo.enabled;
     cloneInfo.disabledAbilities = userInfo.bundleUserInfo.disabledAbilities;
-    cloneInfo.overlayModulesState = userInfo.bundleUserInfo.overlayModulesState;
     cloneInfo.accessTokenId = attr.accessTokenId;
     cloneInfo.accessTokenIdEx = attr.accessTokenIdEx;
     cloneInfo.uid = attr.uid;
     cloneInfo.gids = attr.gids;
     int64_t now = BundleUtil::GetCurrentTime();
     cloneInfo.installTime = now;
-    cloneInfo.updateTime = now;
-    cloneInfo.isRemovable = userInfo.isRemovable;
 
     cloneInfos[appIndexKey] = cloneInfo;
     APP_LOGD("Add clone app userId: %{public}d appIndex: %{public}d in bundle: %{public}s",
@@ -3462,7 +3608,7 @@ ErrCode InnerBundleInfo::RemoveCloneBundle(const int32_t userId, const int32_t a
     InnerBundleUserInfo &userInfo = innerBundleUserInfos_.find(key)->second;
     std::map<std::string, InnerBundleCloneInfo> &cloneInfos = userInfo.cloneInfos;
 
-    if (appIndex < Constants::CLONE_APP_INDEX_MIN || appIndex > Constants::CLONE_APP_INDEX_MAX) {
+    if (appIndex < ServiceConstants::CLONE_APP_INDEX_MIN || appIndex > ServiceConstants::CLONE_APP_INDEX_MAX) {
         APP_LOGE("Remove Clone Bundle Fail, appIndex: %{public}d not in valid range", appIndex);
         return ERR_APPEXECFWK_CLONE_INSTALL_INVALID_APP_INDEX;
     }
@@ -3529,9 +3675,6 @@ bool InnerBundleInfo::GetApplicationInfoAdaptBundleClone(
         APP_LOGE("appIndex %{public}d not exist", appIndex);
         return false;
     }
-    if (appInfo.removable && !iter->second.isRemovable) {
-        appInfo.removable = false;
-    }
     appInfo.accessTokenId = iter->second.accessTokenId;
     appInfo.accessTokenIdEx = iter->second.accessTokenIdEx;
     appInfo.enabled = iter->second.enabled;
@@ -3564,7 +3707,7 @@ bool InnerBundleInfo::GetBundleInfoAdaptBundleClone(
     bundleInfo.uid = iter->second.uid;
     bundleInfo.gid = iter->second.uid; // no gids, need add
     bundleInfo.installTime = iter->second.installTime;
-    bundleInfo.updateTime = iter->second.updateTime;
+    bundleInfo.updateTime = innerBundleUserInfo.updateTime;
     bundleInfo.appIndex = appIndex;
     return true;
 }
@@ -3573,7 +3716,7 @@ ErrCode InnerBundleInfo::VerifyAndAckCloneAppIndex(int32_t userId, int32_t &appI
 {
     auto multiAppModeData = this->baseApplicationInfo_->multiAppMode;
     if (multiAppModeData.multiAppModeType != MultiAppModeType::APP_CLONE) {
-        APP_LOGE("bundleName:%{public}s is not clone app", GetBundleName().c_str());
+        APP_LOGE("bundleName:%{public}s not clone app", GetBundleName().c_str());
         return ERR_APPEXECFWK_CLONE_INSTALL_APP_NOT_SUPPORTED_MULTI_TYPE;
     }
 
@@ -3594,17 +3737,59 @@ ErrCode InnerBundleInfo::VerifyAndAckCloneAppIndex(int32_t userId, int32_t &appI
             return isExistedRes;
         }
         if (found == true) {
-            APP_LOGE("AppIndex %{public}d had been existed in userId %{public}d", appIndex, userId);
+            APP_LOGE("AppIndex %{public}d existed in userId %{public}d", appIndex, userId);
             return ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXISTED;
         }
     }
-    int32_t maxCount = std::min(multiAppModeData.maxCount, Constants::CLONE_APP_INDEX_MAX);
+    int32_t maxCount = std::min(multiAppModeData.maxCount, ServiceConstants::CLONE_APP_INDEX_MAX);
     if (appIndex > maxCount) {
-        APP_LOGE("AppIndex %{public}d exceed the max limit %{public}d in userId: %{public}d",
+        APP_LOGE("AppIndex %{public}d exceed max limit %{public}d in userId: %{public}d",
             appIndex, maxCount, userId);
         return ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXCEED_MAX_NUMBER;
     }
     return ERR_OK;
+}
+
+void InnerBundleInfo::UpdateMultiAppMode(const InnerBundleInfo &newInfo)
+{
+    std::string moduleType = newInfo.GetModuleTypeByPackage(newInfo.GetCurrentModulePackage());
+    if (moduleType == Profile::MODULE_TYPE_ENTRY || moduleType == Profile::MODULE_TYPE_FEATURE) {
+        baseApplicationInfo_->multiAppMode = newInfo.GetBaseApplicationInfo().multiAppMode;
+    }
+}
+
+void InnerBundleInfo::AdaptMainLauncherResourceInfo(ApplicationInfo &applicationInfo) const
+{
+    if (GetBundleName() == COM_OHOS_CONTACTS) {
+        APP_LOGI("com.ohos.contacts no need to process");
+        return;
+    }
+    OHOS::AAFwk::Want want;
+    want.SetAction(OHOS::AAFwk::Want::ACTION_HOME);
+    want.AddEntity(OHOS::AAFwk::Want::ENTITY_HOME);
+    for (const auto& abilityInfoPair : baseAbilityInfos_) {
+        auto skillsPair = skillInfos_.find(abilityInfoPair.first);
+        if (skillsPair == skillInfos_.end()) {
+            continue;
+        }
+        for (const Skill& skill : skillsPair->second) {
+            if (skill.MatchLauncher(want) && (abilityInfoPair.second.type == AbilityType::PAGE)) {
+                if (abilityInfoPair.second.labelId != 0) {
+                    applicationInfo.labelId = abilityInfoPair.second.labelId;
+                    applicationInfo.labelResource.id = abilityInfoPair.second.labelId;
+                    applicationInfo.labelResource.moduleName = abilityInfoPair.second.moduleName;
+                    applicationInfo.labelResource.bundleName = abilityInfoPair.second.bundleName;
+                }
+                if (abilityInfoPair.second.iconId != 0) {
+                    applicationInfo.iconId = abilityInfoPair.second.iconId;
+                    applicationInfo.iconResource.id = abilityInfoPair.second.iconId;
+                    applicationInfo.iconResource.moduleName = abilityInfoPair.second.moduleName;
+                    applicationInfo.iconResource.bundleName = abilityInfoPair.second.bundleName;
+                }
+                return;
+            }
+        }
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -33,7 +33,28 @@ ErrCode InstalldClient::ExtractFiles(const ExtractParam &extractParam)
     return 0;
 }
 
-ErrCode InstalldClient::ExecuteAOT(const AOTArgs &aotArgs)
+ErrCode InstalldClient::ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam)
+{
+    return 0;
+}
+
+ErrCode InstalldClient::ProcessBundleInstallNative(const std::string &userId, const std::string &hnpRootPath,
+    const std::string &hapPath, const std::string &cpuAbi, const std::string &packageName)
+{
+    return 0;
+}
+
+ErrCode InstalldClient::ProcessBundleUnInstallNative(const std::string &userId, const std::string &packageName)
+{
+    return 0;
+}
+
+ErrCode InstalldClient::ExecuteAOT(const AOTArgs &aotArgs, std::vector<uint8_t> &pendSignData)
+{
+    return 0;
+}
+
+ErrCode InstalldClient::PendSignAOT(const std::string &anFileName, const std::vector<uint8_t> &signData)
 {
     return 0;
 }
@@ -79,12 +100,17 @@ ErrCode InstalldClient::RemoveDir(const std::string &dir)
     return 0;
 }
 
+int64_t InstalldClient::GetDiskUsage(const std::string &dir, bool isRealPath)
+{
+    return 0;
+}
+
 ErrCode InstalldClient::CleanBundleDataDir(const std::string &bundleDir)
 {
     return 0;
 }
 
-ErrCode InstalldClient::CleanBundleDataDirByName(const std::string &bundleName, const int userid)
+ErrCode InstalldClient::CleanBundleDataDirByName(const std::string &bundleName, const int userid, const int appIndex)
 {
     if (bundleName.empty()) {
         return -1;
@@ -92,8 +118,8 @@ ErrCode InstalldClient::CleanBundleDataDirByName(const std::string &bundleName, 
     return 0;
 }
 
-ErrCode InstalldClient::GetBundleStats(
-    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t uid)
+ErrCode InstalldClient::GetBundleStats(const std::string &bundleName, const int32_t userId,
+    std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex)
 {
     return 0;
 }
@@ -244,6 +270,37 @@ ErrCode InstalldClient::DeliverySignProfile(const std::string &bundleName, int32
 }
 
 ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
+    const int32_t userId, std::string &keyId)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::DeleteEncryptionKeyId(const std::string &keyId)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::RemoveExtensionDir(int32_t userId, const std::vector<std::string> &extensionBundleDirs)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::IsExistExtensionDir(int32_t userId, const std::string &extensionBundleDir, bool &isExist)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::CreateExtensionDataDir(const CreateDirParam &createDirParam)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::GetExtensionSandboxTypeList(std::vector<std::string> &typeList)
 {
     return ERR_OK;
 }

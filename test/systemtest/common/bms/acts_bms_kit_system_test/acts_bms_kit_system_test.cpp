@@ -77,6 +77,8 @@ const std::string ROUTER_INDEX_ZERO_BUILD_FUNCTION = "myFunction";
 const std::string ROUTER_INDEX_ONE_URL = "DynamicPage2";
 const std::string ROUTER_INDEX_ONE_BUILD_FUNCTION = "myBuilder";
 const std::string CONTROL_MESSAGE = "msg1_cantRun";
+const std::string CURRENT_DEVICE_ID = "PHONE-001";
+const std::string EMPTY_STRING = "";
 const int COMPATIBLEVERSION = 3;
 const int TARGETVERSION = 3;
 const int32_t USERID = 100;
@@ -91,8 +93,12 @@ const int32_t PERMS_INDEX_THREE = 3;
 const int32_t PERMS_INDEX_FORE = 4;
 const int32_t PERMS_INDEX_FIVE = 5;
 const int32_t PERMS_INDEX_SIX = 6;
+const int32_t PERMS_INDEX_SEVEN = 7;
+const int32_t PERMS_INDEX_EIGHT = 8;
 const size_t ODID_LENGTH = 36;
 const int32_t TEST_INSTALLER_UID = 100;
+const int32_t TEST_APP_INDEX1 = 1;
+const int32_t TEST_APP_INDEX2 = 2;
 }  // namespace
 
 namespace OHOS {
@@ -293,7 +299,7 @@ void ActsBmsKitSystemTest::TearDown()
 
 void ActsBmsKitSystemTest::StartProcess()
 {
-    const int32_t permsNum = 7;
+    const int32_t permsNum = 9;
     uint64_t tokenId;
     const char *perms[permsNum];
     perms[PERMS_INDEX_ZERO] = "ohos.permission.GET_DEFAULT_APPLICATION";
@@ -303,6 +309,8 @@ void ActsBmsKitSystemTest::StartProcess()
     perms[PERMS_INDEX_FORE] = "ohos.permission.CHANGE_ABILITY_ENABLED_STATE";
     perms[PERMS_INDEX_FIVE] = "ohos.permission.GET_BUNDLE_INFO_PRIVILEGED";
     perms[PERMS_INDEX_SIX] = "ohos.permission.CHANGE_BUNDLE_UNINSTALL_STATE";
+    perms[PERMS_INDEX_SEVEN] = "ohos.permission.INSTALL_CLONE_BUNDLE";
+    perms[PERMS_INDEX_EIGHT] = "ohos.permission.UNINSTALL_CLONE_BUNDLE";
     NativeTokenInfoParams infoInstance = {
         .dcapsNum = 0,
         .permsNum = permsNum,
@@ -2476,6 +2484,25 @@ HWTEST_F(ActsBmsKitSystemTest, GetUidByBundleName_0500, Function | MediumTest | 
 }
 
 /**
+ * @tc.number: GetUidByBundleName_0600
+ * @tc.name: test query UID
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
+ *           2.install the hap
+ *           3.query UID by empty bundleName
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetUidByBundleName_0600, Function | MediumTest | Level1)
+{
+    std::cout << "START GetUidByBundleName_0600" << std::endl;
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string bundleName = "";
+    int uid = bundleMgrProxy->GetUidByBundleName(bundleName, USERID, 0);
+    EXPECT_EQ(uid, Constants::INVALID_UID);
+    std::cout << "END GetUidByBundleName_0600" << std::endl;
+}
+
+/**
  * @tc.number: GetAppType_0100
  * @tc.name: test GetAppType interface
  * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
@@ -2499,7 +2526,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppType_0100, Function | MediumTest | Level1)
         ASSERT_NE(bundleMgrProxy, nullptr);
 
         std::string appType = bundleMgrProxy->GetAppType(appName);
-        EXPECT_EQ(appType, Constants::EMPTY_STRING);
+        EXPECT_EQ(appType, EMPTY_STRING);
         resvec.clear();
         Uninstall(appName, resvec);
         std::string uninstallResult = commonTool.VectorToStr(resvec);
@@ -2536,7 +2563,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppType_0200, Function | MediumTest | Level1)
         ASSERT_NE(bundleMgrProxy, nullptr);
 
         std::string appType = bundleMgrProxy->GetAppType(SYSTEM_SETTINGS_BUNDLE_NAME);
-        EXPECT_EQ(appType, Constants::EMPTY_STRING);
+        EXPECT_EQ(appType, EMPTY_STRING);
 
         if (std::strcmp(appType.c_str(), "") != 0) {
             APP_LOGI("GetAppType_0200 failed - cycle count: %{public}d", i);
@@ -2577,13 +2604,13 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppType_0300, Function | MediumTest | Level2)
         ASSERT_NE(bundleMgrProxy, nullptr);
 
         std::string appType = bundleMgrProxy->GetAppType(errName);
-        EXPECT_EQ(appType, Constants::EMPTY_STRING);
+        EXPECT_EQ(appType, EMPTY_STRING);
         resvec.clear();
         Uninstall(appName, resvec);
         std::string uninstallResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
 
-        if (std::strcmp(appType.c_str(), Constants::EMPTY_STRING) != 0) {
+        if (std::strcmp(appType.c_str(), (EMPTY_STRING).c_str()) != 0) {
             APP_LOGI("GetAppType_0300 failed - cycle count: %{public}d", i);
             break;
         }
@@ -2610,7 +2637,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppType_0400, Function | MediumTest | Level2)
         ASSERT_NE(bundleMgrProxy, nullptr);
 
         std::string appType = bundleMgrProxy->GetAppType("");
-        EXPECT_EQ(appType, Constants::EMPTY_STRING);
+        EXPECT_EQ(appType, EMPTY_STRING);
 }
 
 /**
@@ -2637,9 +2664,9 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppType_0500, Function | MediumTest | Level2)
         ASSERT_NE(bundleMgrProxy, nullptr);
 
         std::string appType = bundleMgrProxy->GetAppType(appName);
-        EXPECT_EQ(appType, Constants::EMPTY_STRING);
+        EXPECT_EQ(appType, EMPTY_STRING);
 
-        if (std::strcmp(appType.c_str(), Constants::EMPTY_STRING) != 0) {
+        if (std::strcmp(appType.c_str(), (EMPTY_STRING).c_str()) != 0) {
             APP_LOGI("GetAppType_0500 failed - cycle count: %{public}d", i);
             break;
         }
@@ -2729,14 +2756,14 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0300, Function | MediumTest | Lev
         std::string errAppName = BASE_BUNDLE_NAME + "e";
         std::string abilityLabel = bundleMgrProxy->GetAbilityLabel(errAppName, abilityName);
         ErrCode abilityLabel1 = bundleMgrProxy->GetAbilityLabel("", abilityName, BASE_MODULE_NAME, label);
-        EXPECT_EQ(abilityLabel, Constants::EMPTY_STRING);
+        EXPECT_EQ(abilityLabel, EMPTY_STRING);
         EXPECT_NE(abilityLabel1, ERR_OK);
         resvec.clear();
         Uninstall(appName, resvec);
         std::string uninstallResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
 
-        if (std::strcmp(abilityLabel.c_str(), Constants::EMPTY_STRING) != 0) {
+        if (std::strcmp(abilityLabel.c_str(), (EMPTY_STRING).c_str()) != 0) {
             APP_LOGI("GetAbilityLabel_0300 failed - cycle count: %{public}d", i);
             break;
         }
@@ -2775,13 +2802,13 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0400, Function | MediumTest | Lev
         ASSERT_NE(bundleMgrProxy, nullptr);
 
         std::string abilityLabel = bundleMgrProxy->GetAbilityLabel(appName, errAbilityName);
-        EXPECT_EQ(abilityLabel, Constants::EMPTY_STRING);
+        EXPECT_EQ(abilityLabel, EMPTY_STRING);
         resvec.clear();
         Uninstall(appName, resvec);
         std::string uninstallResult = commonTool.VectorToStr(resvec);
         EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
 
-        if (std::strcmp(abilityLabel.c_str(), Constants::EMPTY_STRING) != 0) {
+        if (std::strcmp(abilityLabel.c_str(), (EMPTY_STRING).c_str()) != 0) {
             APP_LOGI("GetAbilityLabel_0400 failed - cycle count: %{public}d", i);
             break;
         }
@@ -2808,7 +2835,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0500, Function | MediumTest | Lev
     ASSERT_NE(bundleMgrProxy, nullptr);
 
     std::string abilityLabel = bundleMgrProxy->GetAbilityLabel("", "");
-    EXPECT_EQ(abilityLabel, Constants::EMPTY_STRING);
+    EXPECT_EQ(abilityLabel, EMPTY_STRING);
 }
 
 /**
@@ -2836,9 +2863,9 @@ HWTEST_F(ActsBmsKitSystemTest, GetAbilityLabel_0600, Function | MediumTest | Lev
         ASSERT_NE(bundleMgrProxy, nullptr);
 
         std::string abilityLabel = bundleMgrProxy->GetAbilityLabel(appName, abilityName);
-        EXPECT_EQ(abilityLabel, Constants::EMPTY_STRING);
+        EXPECT_EQ(abilityLabel, EMPTY_STRING);
 
-        if (std::strcmp(abilityLabel.c_str(), Constants::EMPTY_STRING) != 0) {
+        if (std::strcmp(abilityLabel.c_str(), (EMPTY_STRING).c_str()) != 0) {
             APP_LOGI("GetAbilityLabel_0600 failed - cycle count: %{public}d", i);
             break;
         }
@@ -4687,7 +4714,7 @@ HWTEST_F(ActsBmsKitSystemTest, ApplicationInfo_0200, Function | MediumTest | Lev
         appInfo.bundleName = "com.third.hiworld.example_02";
         appInfo.label = "bmsThirdBundle_A1 Ability";
         appInfo.description = "example helloworld";
-        appInfo.deviceId = Constants::CURRENT_DEVICE_ID;
+        appInfo.deviceId = CURRENT_DEVICE_ID;
         appInfo.isSystemApp = false;
 
         ApplicationInfo *pAppInfo = &appInfo;
@@ -5453,6 +5480,64 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfos_0200, Function | MediumTest | L
 }
 
 /**
+ * @tc.number: QueryAbilityInfos_0300
+ * @tc.name: test QueryAbilityInfos proxy
+ * @tc.desc: 1.install clone app
+ *           2.query main and clone app's ability infos
+ */
+HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfos_0300, Function | MediumTest | Level1)
+{
+    StartProcess();
+    std::cout << "START QueryAbilityInfos_0300" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient1.hap";
+    std::string appName = "com.example.ohosproject.hmservice";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+    ASSERT_NE(installerProxy, nullptr);
+    int appIndex1 = TEST_APP_INDEX1;
+    ErrCode ret = installerProxy->InstallCloneApp(appName, USERID, appIndex1);
+    EXPECT_EQ(ret, ERR_OK);
+    int appIndex2 = TEST_APP_INDEX2;
+    ret = installerProxy->InstallCloneApp(appName, USERID, appIndex2);
+    EXPECT_EQ(ret, ERR_OK);
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string abilityName = "MainAbility";
+    Want want;
+    ElementName name;
+    name.SetAbilityName(abilityName);
+    name.SetBundleName(appName);
+    want.SetElement(name);
+    std::vector<AbilityInfo> abilityInfos;
+    auto queryRes = bundleMgrProxy->QueryAbilityInfos(want, GET_ABILITY_INFO_DEFAULT, USERID, abilityInfos);
+    EXPECT_TRUE(queryRes);
+    size_t expectedSize = 3;
+    EXPECT_EQ(abilityInfos.size(), expectedSize);
+    int index = 0;
+    for (const auto &item : abilityInfos) {
+        EXPECT_EQ(item.appIndex, index++);
+    }
+
+    ret = installerProxy->UninstallCloneApp(appName, USERID, appIndex2);
+    EXPECT_EQ(ret, ERR_OK);
+    ret = installerProxy->UninstallCloneApp(appName, USERID, appIndex1);
+    EXPECT_EQ(ret, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    std::cout << "END QueryAbilityInfos_0300" << std::endl;
+}
+
+/**
  * @tc.number: QueryAbilityInfosV9_0100
  * @tc.name: test QueryAbilityInfosV9 proxy
  * @tc.desc: 1.query ability infos
@@ -5487,6 +5572,64 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfosV9_0100, Function | MediumTest |
     std::string uninstallResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
     std::cout << "END QueryAbilityInfos_0100" << std::endl;
+}
+
+/**
+ * @tc.number: QueryAbilityInfosV9_0200
+ * @tc.name: test QueryAbilityInfosV9 proxy
+ * @tc.desc: 1.query ability infos
+ */
+HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfosV9_0200, Function | MediumTest | Level1)
+{
+    StartProcess();
+    std::cout << "START QueryAbilityInfosV9_0200" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient1.hap";
+    std::string appName = "com.example.ohosproject.hmservice";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+    ASSERT_NE(installerProxy, nullptr);
+    int appIndex1 = TEST_APP_INDEX1;
+    ErrCode ret = installerProxy->InstallCloneApp(appName, USERID, appIndex1);
+    EXPECT_EQ(ret, ERR_OK);
+    int appIndex2 = TEST_APP_INDEX2;
+    ret = installerProxy->InstallCloneApp(appName, USERID, appIndex2);
+    EXPECT_EQ(ret, ERR_OK);
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string abilityName = "MainAbility";
+    Want want;
+    ElementName name;
+    name.SetAbilityName(abilityName);
+    name.SetBundleName(appName);
+    want.SetElement(name);
+    std::vector<AbilityInfo> abilityInfos;
+    ret = bundleMgrProxy->QueryAbilityInfosV9(want, static_cast<int32_t>(
+        GetAbilityInfoFlag::GET_ABILITY_INFO_DEFAULT), USERID, abilityInfos);
+    EXPECT_EQ(ret, ERR_OK);
+    size_t expectedSize = 3;
+    EXPECT_EQ(abilityInfos.size(), expectedSize);
+    int index = 0;
+    for (const auto &item : abilityInfos) {
+        EXPECT_EQ(item.appIndex, index++);
+    }
+
+    ret = installerProxy->UninstallCloneApp(appName, USERID, appIndex2);
+    EXPECT_EQ(ret, ERR_OK);
+    ret = installerProxy->UninstallCloneApp(appName, USERID, appIndex1);
+    EXPECT_EQ(ret, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    std::cout << "END QueryAbilityInfosV9_0200" << std::endl;
 }
 
 /**
@@ -5738,6 +5881,7 @@ HWTEST_F(ActsBmsKitSystemTest, ImplicitQueryInfos_0100, Function | SmallTest | L
 
     std::vector<AbilityInfo> abilityInfos;
     std::vector<ExtensionAbilityInfo> extensionInfos;
+    bool findDefaultApp = false;
     Want want;
     ElementName name;
     name.SetAbilityName(BASE_ABILITY_NAME);
@@ -5747,8 +5891,9 @@ HWTEST_F(ActsBmsKitSystemTest, ImplicitQueryInfos_0100, Function | SmallTest | L
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
     bool testRet = bundleMgrProxy->ImplicitQueryInfos(
-        want, BundleFlag::GET_BUNDLE_DEFAULT, USERID, true, abilityInfos, extensionInfos);
+        want, BundleFlag::GET_BUNDLE_DEFAULT, USERID, true, abilityInfos, extensionInfos, findDefaultApp);
     EXPECT_EQ(false, testRet);
+    EXPECT_EQ(findDefaultApp, false);
 
     resvec.clear();
     Uninstall(appName, resvec);
@@ -5941,6 +6086,46 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleStats_0100, Function | SmallTest | Level
 }
 
 /**
+ * @tc.number: GetBundleStats_0200
+ * @tc.name: test can get the bundle stats info
+ * @tc.desc: 1.system run normally
+ *           2.install the clone app
+ *           3.get bundle stats info with appIndex successfully
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetBundleStats_0200, Function | SmallTest | Level1)
+{
+    StartProcess();
+    std::cout << "START GetBundleStats_0200" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient1.hap";
+    std::string appName = "com.example.ohosproject.hmservice";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+    ASSERT_NE(installerProxy, nullptr);
+    int appIndex1 = TEST_APP_INDEX1;
+    ErrCode ret = installerProxy->InstallCloneApp(appName, USERID, appIndex1);
+    EXPECT_EQ(ret, ERR_OK);
+
+    std::vector<int64_t> bundleStats;
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    auto res = bundleMgrProxy->GetBundleStats(appName, USERID, bundleStats, appIndex1);
+    EXPECT_TRUE(res);
+
+    ret = installerProxy->UninstallCloneApp(appName, USERID, appIndex1);
+    EXPECT_EQ(ret, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    std::cout << "END GetBundleStats_0200" << std::endl;
+}
+/**
  * @tc.number: GetStringById_0100
  * @tc.name: test can get the string info
  * @tc.desc: 1.system run normally
@@ -6032,13 +6217,13 @@ HWTEST_F(ActsBmsKitSystemTest, GetIconById_0200, Function | SmallTest | Level1)
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
     auto res = bundleMgrProxy->GetIconById("", BASE_MODULE_NAME, RESID, 0, USERID);
-    EXPECT_EQ(res, Constants::EMPTY_STRING);
+    EXPECT_EQ(res, EMPTY_STRING);
 
     res = bundleMgrProxy->GetIconById(BASE_MODULE_NAME, "", RESID, 0, USERID);
-    EXPECT_EQ(res, Constants::EMPTY_STRING);
+    EXPECT_EQ(res, EMPTY_STRING);
 
     res = bundleMgrProxy->GetIconById("", "", RESID, 0, USERID);
-    EXPECT_EQ(res, Constants::EMPTY_STRING);
+    EXPECT_EQ(res, EMPTY_STRING);
 }
 
 /**
@@ -6285,6 +6470,48 @@ HWTEST_F(ActsBmsKitSystemTest, CheckAbilityEnabled_0400, Function | SmallTest | 
 }
 
 /**
+ * @tc.number: CheckCloneAbilityEnabled_0100
+ * @tc.name: test SetCloneAbilityEnabled and IsCloneAbilityEnabled proxy
+ * @tc.desc: 1.system run normally
+ *           2.set ability enabled
+ *           3.get ability enabled
+ */
+HWTEST_F(ActsBmsKitSystemTest, CheckCloneAbilityEnabled_0100, Function | SmallTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    AbilityInfo abilityInfo;
+    abilityInfo.name = BASE_ABILITY_NAME;
+    abilityInfo.bundleName = ROUTER_MAP_TEST_BUNDLE_NAME;
+    abilityInfo.moduleName = BASE_MODULE_NAME;
+    int32_t testRet = bundleMgrProxy->SetCloneAbilityEnabled(abilityInfo, 1, false, USERID);
+    EXPECT_NE(0, testRet);
+    bool isEnable = false;
+    int32_t testRet1 = bundleMgrProxy->IsCloneAbilityEnabled(abilityInfo, 1, isEnable);
+    EXPECT_NE(0, testRet1);
+}
+
+/**
+ * @tc.number: CheckCloneApplicationEnabled_0100
+ * @tc.name: test SetCloneAbilityEnabled and IsCloneAbilityEnabled proxy
+ * @tc.desc: 1.system run normally
+ *           2.set ability enabled
+ *           3.get ability enabled
+ */
+HWTEST_F(ActsBmsKitSystemTest, CheckCloneApplicationEnabled_0100, Function | SmallTest | Level1)
+{
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    int32_t testRet = bundleMgrProxy->SetCloneApplicationEnabled(BASE_ABILITY_NAME, 1, false, USERID);
+    EXPECT_NE(0, testRet);
+    bool isEnable = false;
+    int32_t testRet1 = bundleMgrProxy->IsCloneApplicationEnabled(BASE_ABILITY_NAME, 1, isEnable);
+    EXPECT_NE(0, testRet1);
+}
+
+/**
  * @tc.number: GetAllBundleInfoByDeveloperId_0001
  * @tc.name: test query bundle information
  * @tc.desc: 1.get information failed
@@ -6309,7 +6536,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetDeveloperIds_0001, Function | MediumTest | Lev
 {
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
-    std::string appDistributionType = "none";
+    std::string appDistributionType = "invalidType";
     std::vector<std::string> developerIdList;
     auto res = bundleMgrProxy->GetDeveloperIds(appDistributionType, developerIdList, USERID);
     EXPECT_EQ(res, ERR_OK);
@@ -6387,8 +6614,9 @@ HWTEST_F(ActsBmsKitSystemTest, UninstallAndRecover_0200, Function | MediumTest |
 HWTEST_F(ActsBmsKitSystemTest, InstallCloneApp_0100, Function | MediumTest | Level1)
 {
     sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+    ASSERT_NE(installerProxy, nullptr);
     std::string bundleName = "";
-    int32_t appIndex = 1;
+    int32_t appIndex = TEST_APP_INDEX1;
     ErrCode ret = installerProxy->InstallCloneApp(bundleName, TEST_INSTALLER_UID, appIndex);
     EXPECT_EQ(ret, ERR_APPEXECFWK_CLONE_INSTALL_PARAM_ERROR);
 }
@@ -7027,8 +7255,12 @@ HWTEST_F(ActsBmsKitSystemTest, ImplicitQueryInfos_0200, Function | SmallTest | L
     int32_t userId = 100;
     std::vector<AbilityInfo> abilityInfos;
     std::vector<ExtensionAbilityInfo> extensionInfos;
-    bool ret = bundleMgrProxy->ImplicitQueryInfos(want, flags, userId, true, abilityInfos, extensionInfos);
+    bool findDefaultApp = false;
+    bool ret = bundleMgrProxy->ImplicitQueryInfos(want, flags, userId, true, abilityInfos, extensionInfos,
+        findDefaultApp);
     EXPECT_TRUE(ret);
+    EXPECT_EQ(findDefaultApp, false);
+
     ret = !abilityInfos.empty() || !extensionInfos.empty();
     EXPECT_TRUE(ret);
 }
@@ -7058,7 +7290,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetSandboxAbilityInfo_0100, Function | SmallTest 
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
     Want want;
-    int32_t appIndex = 1;
+    int32_t appIndex = TEST_APP_INDEX1;
     int32_t flags = 0;
     int32_t userId = 100;
     AbilityInfo abilityInfo;
@@ -7083,7 +7315,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetSandboxExtAbilityInfos_0100, Function | SmallT
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
     Want want;
-    int32_t appIndex = 1;
+    int32_t appIndex = TEST_APP_INDEX1;
     int32_t flags = 0;
     int32_t userId = 100;
     std::vector<ExtensionAbilityInfo> extensionInfos;
@@ -7108,7 +7340,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetSandboxHapModuleInfo_0100, Function | SmallTes
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
     AbilityInfo abilityInfo;
-    int32_t appIndex = 1;
+    int32_t appIndex = TEST_APP_INDEX1;
     int32_t userId = 100;
     HapModuleInfo hapModuleInfo;
     ErrCode ret = bundleMgrProxy->GetSandboxHapModuleInfo(abilityInfo, appIndex, userId, hapModuleInfo);
@@ -7521,7 +7753,7 @@ HWTEST_F(ActsBmsKitSystemTest, bundle_installer_0600, Function | MediumTest | Le
     std::string bundlePath = THIRD_BUNDLE_PATH + "bmsThirdBundle24.hap";
     int32_t dlpType = 1;
     int32_t userId = 100;
-    int32_t appIndex = 1;
+    int32_t appIndex = TEST_APP_INDEX1;
     auto res = installerProxy.InstallSandboxApp(bundlePath, dlpType, userId, appIndex);
     EXPECT_EQ(res, ERR_APPEXECFWK_SANDBOX_INSTALL_SEND_REQUEST_ERROR);
     std::cout << "test bundle_installer_0600 done" << std::endl;
@@ -8272,9 +8504,9 @@ HWTEST_F(ActsBmsKitSystemTest, ResetAOTCompileStatus_0200, Function | SmallTest 
     std::string moduleName = "moduleName";
     int32_t triggerMode = 0;
 
-    ErrCode ret = bundleMgrProxy->ResetAOTCompileStatus(Constants::EMPTY_STRING, moduleName, triggerMode);
+    ErrCode ret = bundleMgrProxy->ResetAOTCompileStatus(EMPTY_STRING, moduleName, triggerMode);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
-    ret = bundleMgrProxy->ResetAOTCompileStatus(bundleName, Constants::EMPTY_STRING, triggerMode);
+    ret = bundleMgrProxy->ResetAOTCompileStatus(bundleName, EMPTY_STRING, triggerMode);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
     APP_LOGI("ResetAOTCompileStatus_0200 end");
 }
@@ -8995,6 +9227,125 @@ HWTEST_F(ActsBmsKitSystemTest, QueryAbilityInfoByContinueType_0004, Function | M
     EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
 
     std::cout << "END QueryAbilityInfoByContinueType_0004" << std::endl;
+}
+
+/**
+ * @tc.number: InstallCloneAppTest001_AppNotExist
+ * @tc.name: test install clone app failed: app not exists
+ * @tc.desc: 1.use a invalid bundleName when install clone app
+ *           2.get the result
+ */
+HWTEST_F(ActsBmsKitSystemTest, InstallCloneAppTest001_AppNotExist, Function | MediumTest | Level1)
+{
+    StartProcess();
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+    if (!installerProxy) {
+        APP_LOGE("get bundle installer Failure.");
+        return;
+    }
+    const std::string bundleName = "ohos.samples.appnotfound";
+    const int32_t userId = 100;
+    int32_t appIndex = TEST_APP_INDEX1;
+    auto result = installerProxy->InstallCloneApp(bundleName, userId, appIndex);
+
+    EXPECT_TRUE(result == ERR_APPEXECFWK_CLONE_INSTALL_APP_NOT_EXISTED
+        || result == ERR_APPEXECFWK_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: InstallCloneAppTest002_UserNotFound
+ * @tc.name: test install clone app failed: user not exists
+ * @tc.desc: 1.use a userId not in system when install clone app
+ *           2.get the result
+ */
+HWTEST_F(ActsBmsKitSystemTest, InstallCloneAppTest002_UserNotFound, Function | MediumTest | Level1)
+{
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+    if (!installerProxy) {
+        APP_LOGE("get bundle installer Failure.");
+        return;
+    }
+    const std::string bundleName = "ohos.samples.etsclock";
+    const int32_t userId = 200; // ensure userId 200 not in system
+    int32_t appIndex = TEST_APP_INDEX1;
+    auto result = installerProxy->InstallCloneApp(bundleName, userId, appIndex);
+    EXPECT_TRUE(result == ERR_APPEXECFWK_CLONE_INSTALL_USER_NOT_EXIST
+        || result == ERR_APPEXECFWK_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: GetCloneAppIndexes_0001
+ * @tc.name: test query clone app's indexes
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
+ *           2.install the clone app
+ *           3.get clone app's indexes
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetCloneAppIndexes_0001, Function | MediumTest | Level1)
+{
+    std::cout << "START GetCloneAppIndexes_0001" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient1.hap";
+    std::string appName = "com.example.ohosproject.hmservice";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    int32_t appIndex = TEST_APP_INDEX1;
+    sptr<IBundleInstaller> installerProxy = GetInstallerProxy();
+    ASSERT_NE(installerProxy, nullptr);
+    ErrCode ret = installerProxy->InstallCloneApp(appName, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    std::vector<int32_t> appIndexes;
+    ret = bundleMgrProxy->GetCloneAppIndexes(appName, appIndexes, USERID);
+    EXPECT_EQ(ret, ERR_OK) << "GetCloneAppIndexes fail!";
+    EXPECT_EQ(appIndexes.size(), 1);
+
+    ret = installerProxy->UninstallCloneApp(appName, USERID, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+
+    std::cout << "END GetCloneAppIndexes_0001" << std::endl;
+}
+
+/**
+ * @tc.number: GetNameAndIndexForUid_0100
+ * @tc.name: test get name and appIndex by uid
+ * @tc.desc: 1.get bundleName and appIndex by uid
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetNameAndIndexForUid_0100, Function | MediumTest | Level1)
+{
+    std::cout << "START GetNameAndIndexForUid_0100" << std::endl;
+    CommonTool commonTool;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient1.hap";
+    std::string appName = "com.example.ohosproject.hmservice";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    BundleInfo bundleInfo;
+    bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
+
+    std::string name;
+    int32_t testAppIndex = -1;
+    ErrCode ret = bundleMgrProxy->GetNameAndIndexForUid(bundleInfo.uid, name, testAppIndex);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(name, appName);
+    EXPECT_EQ(testAppIndex, 0);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    std::cout << "END GetNameAndIndexForUid_0100" << std::endl;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

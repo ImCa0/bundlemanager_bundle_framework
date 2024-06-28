@@ -66,6 +66,7 @@ enum class ExtensionAbilityType {
     ADS_SERVICE = 20,
     EMBEDDED_UI = 21,
     INSIGHT_INTENT_UI = 22,
+    PHOTO_EDITOR = 23,
     UNSPECIFIED = 255,
     UI = 256,
     HMS_ACCOUNT = 257,
@@ -94,10 +95,12 @@ enum class ExtensionAbilityType {
     SYSPICKER_NAVIGATION = 406,
     SYSPICKER_APPSELECTOR = 407,
     SYSPICKER_FILEPICKER = 408,
+    SYSPICKER_AUDIOPICKER = 409,
     SYS_COMMON_UI = 500,
     AUTO_FILL_PASSWORD = 501,
     VPN = 502,
-    AUTO_FILL_SMART = 503
+    AUTO_FILL_SMART = 503,
+    SYSPICKER_PHOTOEDITOR = 504
 };
 
 enum class CompileMode {
@@ -156,14 +159,13 @@ struct ExtensionAbilityInfo : public Parcelable {
     CompileMode compileMode = CompileMode::JS_BUNDLE;
     // for NAPI, save self query cache
     int32_t uid = -1;
+    int32_t appIndex = 0;
 
     // for Check flags, add to abilityInfo and extensionAbilityInfo
     std::vector<SkillUriForAbilityAndExtension> skillUri;
     std::vector<Skill> skills;
 
     bool needCreateSandbox = false;
-    // key:userId, value:dirPath
-    std::map<std::string, std::string> sandboxPath;
     std::vector<std::string> dataGroupIds;
     std::vector<std::string> validDataGroupIds;
 

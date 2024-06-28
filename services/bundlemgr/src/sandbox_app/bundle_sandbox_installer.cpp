@@ -36,6 +36,10 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+namespace {
+const int32_t DLP_SANDBOX_APP_INDEX = 1000;
+} // namespace
+
 using namespace OHOS::Security;
 
 BundleSandboxInstaller::BundleSandboxInstaller()
@@ -258,14 +262,15 @@ ErrCode BundleSandboxInstaller::CreateSandboxDataDir(
     createDirParam.gid = uid;
     createDirParam.apl = info.GetAppPrivilegeLevel();
     createDirParam.isPreInstallApp = info.GetIsPreInstallApp();
-    createDirParam.debug = info.GetBaseApplicationInfo().debug;
+    createDirParam.debug = info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
+    createDirParam.isDlpSandbox = (appIndex > DLP_SANDBOX_APP_INDEX);
     auto result = InstalldClient::GetInstance()->CreateBundleDataDir(createDirParam);
     if (result != ERR_OK) {
         APP_LOGE("fail to create sandbox data dir, error is %{public}d", result);
         return result;
     }
-    std::string dataBaseDir = Constants::BUNDLE_APP_DATA_BASE_DIR + Constants::BUNDLE_EL[1] +
-        Constants::DATABASE + innerDataDir;
+    std::string dataBaseDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
+        ServiceConstants::DATABASE + innerDataDir;
     info.SetAppDataBaseDir(dataBaseDir);
     APP_LOGI("CreateSandboxDataDir successfully");
     return result;
@@ -328,6 +333,9 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
                 return;
             }
             auto userInfos = info.second.GetInnerBundleUserInfos();
+            if (userInfos.empty()) {
+                return;
+            }
             auto specifiedUserId = (userInfos.begin()->second).bundleUserInfo.userId;
             if (specifiedUserId == userId || userId == Constants::INVALID_USERID) {
                 if (this->UninstallSandboxApp(bundleName, appIndex, specifiedUserId) != ERR_OK) {

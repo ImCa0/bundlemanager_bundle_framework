@@ -60,10 +60,14 @@ ohos_unittest("BmsBundleParserTest") {
     "hitrace:hitrace_meter",
     "init:libbegetutil",
     "ipc:ipc_core",
+    "zlib:shared_libz",
   ]
   defines = []
   if (ability_runtime_enable) {
-    external_deps += [ "ability_runtime:ability_manager" ]
+    external_deps += [
+      "ability_runtime:ability_manager",
+      "ability_runtime:ability_start_options",
+    ]
     defines += [ "ABILITY_RUNTIME_ENABLE" ]
   }
   if (global_resmgr_enable) {

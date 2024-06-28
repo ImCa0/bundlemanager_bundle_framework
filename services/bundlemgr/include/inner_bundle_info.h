@@ -19,6 +19,7 @@
 #include "nocopyable.h"
 
 #include "aot/aot_args.h"
+#include "bundle_service_constants.h"
 #include "inner_app_quick_fix.h"
 #include "inner_bundle_clone_info.h"
 #include "inner_bundle_user_info.h"
@@ -32,12 +33,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-namespace InnerConstant {
-constexpr const char* ASSETS_DIR = "assets";
-constexpr const char* RESOURCES_INDEX = "resources.index";
-constexpr int32_t INVALID_GID = -1;
-const std::string EMPTY_STRING = "";
-}
 struct ExtendResourceInfo {
     std::string moduleName;
     int32_t iconId;
@@ -227,6 +222,7 @@ public:
         int32_t appIndex = 0) const;
 
     ErrCode SetApplicationEnabled(bool enabled, int32_t userId = Constants::UNSPECIFIED_USERID);
+    ErrCode SetCloneApplicationEnabled(bool enabled, int32_t appIndex, int32_t userId);
 
     void InsertInnerModuleInfo(const std::string &modulePackage, const InnerModuleInfo &innerModuleInfo)
     {
@@ -365,11 +361,11 @@ public:
     {
         InnerBundleUserInfo innerBundleUserInfo;
         if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-            return InnerConstant::INVALID_GID;
+            return ServiceConstants::INVALID_GID;
         }
 
         if (innerBundleUserInfo.gids.empty()) {
-            return InnerConstant::INVALID_GID;
+            return ServiceConstants::INVALID_GID;
         }
 
         return innerBundleUserInfo.gids[0];
@@ -403,11 +399,11 @@ public:
         if (innerModuleInfos_.count(currentPackage_) == 1) {
             std::string moduleResPath;
             if (isNewVersion_) {
-                moduleResPath = moduleSrcDir + Constants::PATH_SEPARATOR + InnerConstant::RESOURCES_INDEX;
+                moduleResPath = moduleSrcDir + ServiceConstants::PATH_SEPARATOR + ServiceConstants::RESOURCES_INDEX;
             } else {
-                moduleResPath = moduleSrcDir + Constants::PATH_SEPARATOR + InnerConstant::ASSETS_DIR +
-                    Constants::PATH_SEPARATOR +innerModuleInfos_.at(currentPackage_).distro.moduleName +
-                    Constants::PATH_SEPARATOR + InnerConstant::RESOURCES_INDEX;
+                moduleResPath = moduleSrcDir + ServiceConstants::PATH_SEPARATOR + ServiceConstants::ASSETS_DIR +
+                    ServiceConstants::PATH_SEPARATOR +innerModuleInfos_.at(currentPackage_).distro.moduleName +
+                    ServiceConstants::PATH_SEPARATOR + ServiceConstants::RESOURCES_INDEX;
             }
 
             innerModuleInfos_.at(currentPackage_).moduleResPath = moduleResPath;
@@ -420,26 +416,35 @@ public:
         }
     }
 
+    void AddModuleHnpsPath(const std::string &moduleSrcDir)
+    {
+        if (innerModuleInfos_.count(currentPackage_) == 1) {
+            std::string moduleHnpsPath = moduleSrcDir +  ServiceConstants::PATH_SEPARATOR +
+                ServiceConstants::HNPS_FILE_PATH;
+            innerModuleInfos_.at(currentPackage_).moduleHnpsPath = moduleHnpsPath;
+        }
+    }
+
     void SetModuleHapPath(const std::string &hapPath);
-    const std::string &GetModuleHapPath(const std::string &modulePackage) const
+    const std::string GetModuleHapPath(const std::string &modulePackage) const
     {
         if (innerModuleInfos_.find(modulePackage) != innerModuleInfos_.end()) {
             return innerModuleInfos_.at(modulePackage).hapPath;
         }
 
-        return InnerConstant::EMPTY_STRING;
+        return Constants::EMPTY_STRING;
     }
 
-    const std::string &GetModuleName(const std::string &modulePackage) const
+    const std::string GetModuleName(const std::string &modulePackage) const
     {
         if (innerModuleInfos_.find(modulePackage) != innerModuleInfos_.end()) {
             return innerModuleInfos_.at(modulePackage).moduleName;
         }
 
-        return InnerConstant::EMPTY_STRING;
+        return Constants::EMPTY_STRING;
     }
 
-    const std::string &GetCurModuleName() const;
+    const std::string GetCurModuleName() const;
 
     std::vector<DefinePermission> GetDefinePermissions() const
     {
@@ -487,7 +492,7 @@ public:
         if (innerModuleInfos_.find(modulePackage) != innerModuleInfos_.end()) {
             return innerModuleInfos_.at(modulePackage).modulePath;
         }
-        return InnerConstant::EMPTY_STRING;
+        return Constants::EMPTY_STRING;
     }
 
     std::string GetModuleDataDir(std::string modulePackage) const
@@ -495,7 +500,7 @@ public:
         if (innerModuleInfos_.find(modulePackage) != innerModuleInfos_.end()) {
             return innerModuleInfos_.at(modulePackage).moduleDataDir;
         }
-        return InnerConstant::EMPTY_STRING;
+        return Constants::EMPTY_STRING;
     }
 
     bool IsDisabled() const
@@ -591,6 +596,8 @@ public:
         const std::string &abilityName,
         bool isEnabled,
         int32_t userId);
+    ErrCode SetCloneAbilityEnabled(const std::string &moduleName, const std::string &abilityName,
+        bool isEnabled, int32_t userId, int32_t appIndex);
     ErrCode SetModuleUpgradeFlag(std::string moduleName, int32_t upgradeFlag);
     int32_t GetModuleUpgradeFlag(std::string moduleName) const;
     void GetApplicationInfo(int32_t flags, int32_t userId, ApplicationInfo &appInfo, int32_t appIndex = 0) const;
@@ -605,6 +612,8 @@ public:
     void GetShortcutInfos(std::vector<ShortcutInfo> &shortcutInfos) const;
     void GetCommonEvents(const std::string &eventKey, std::vector<CommonEventInfo> &commonEvents) const;
     std::optional<InnerModuleInfo> GetInnerModuleInfoByModuleName(const std::string &moduleName) const;
+    std::optional<std::vector<HnpPackage>> GetInnerModuleInfoHnpInfo(const std::string &moduleName) const;
+    std::string GetInnerModuleInfoHnpPath(const std::string &moduleName) const;
     void GetModuleNames(std::vector<std::string> &moduleNames) const;
     const std::map<std::string, InnerModuleInfo> &GetInnerModuleInfos() const
     {
@@ -730,7 +739,7 @@ public:
         baseBundleInfo_->entryInstallationFree = installationFree;
         if (installationFree) {
             baseApplicationInfo_->needAppDetail = false;
-            baseApplicationInfo_->appDetailAbilityLibraryPath = InnerConstant::EMPTY_STRING;
+            baseApplicationInfo_->appDetailAbilityLibraryPath = Constants::EMPTY_STRING;
         }
     }
 
@@ -771,7 +780,7 @@ public:
         baseApplicationInfo_->hideDesktopIcon = hideDesktopIcon;
         if (hideDesktopIcon) {
             baseApplicationInfo_->needAppDetail = false;
-            baseApplicationInfo_->appDetailAbilityLibraryPath = InnerConstant::EMPTY_STRING;
+            baseApplicationInfo_->appDetailAbilityLibraryPath = Constants::EMPTY_STRING;
         }
     }
 
@@ -891,11 +900,25 @@ public:
         baseApplicationInfo_->applicationReservedFlag &= ~flag;
     }
 
-    std::set<std::string> GetAllExtensionDirsInSpecifiedModule(
-        const std::string &moduleName, int32_t userId) const;
-    std::set<std::string> GetAllExtensionDirs(int32_t userId) const;
-    void UpdateExtensionDirInfo(const std::string &key,
-        int32_t userId, const std::string &sandBoxPath, const std::vector<std::string>& dataGroupIds);
+    int32_t GetMultiAppMaxCount() const
+    {
+        return baseApplicationInfo_->multiAppMode.maxCount;
+    }
+
+    MultiAppModeType GetMultiAppModeType() const
+    {
+        return baseApplicationInfo_->multiAppMode.multiAppModeType;
+    }
+
+    void SetInstallSource(const std::string &installSource)
+    {
+        baseApplicationInfo_->installSource = installSource;
+    }
+
+    void UpdateExtensionSandboxInfo(const std::vector<std::string> &typeList);
+    std::vector<std::string> GetAllExtensionDirsInSpecifiedModule(const std::string &moduleName) const;
+    std::vector<std::string> GetAllExtensionDirs() const;
+    void UpdateExtensionDataGroupInfo(const std::string &key, const std::vector<std::string> &dataGroupIds);
     void SetAppDistributionType(const std::string &appDistributionType);
     std::string GetAppDistributionType() const;
     void SetAppProvisionType(const std::string &appProvisionType);
@@ -932,6 +955,10 @@ public:
     void SetOverlayModuleState(const std::string &moduleName, int32_t state, int32_t userId);
     void SetOverlayModuleState(const std::string &moduleName, int32_t state);
     void ClearOverlayModuleStates(const std::string &moduleName);
+
+    void SetInnerModuleNeedDelete(const std::string &moduleName, const bool needDelete);
+
+    bool GetInnerModuleNeedDelete(const std::string &moduleName);
 
     bool GetBaseSharedBundleInfo(const std::string &moduleName, uint32_t versionCode,
         BaseSharedBundleInfo &baseSharedBundleInfo) const;
@@ -977,6 +1004,7 @@ public:
     bool IsGwpAsanEnabled() const;
     bool GetUninstallState() const;
     void SetUninstallState(const bool &uninstallState);
+    void UpdateMultiAppMode(const InnerBundleInfo &newInfo);
     ErrCode AddCloneBundle(const InnerBundleCloneInfo &attr);
     ErrCode RemoveCloneBundle(const int32_t userId, const int32_t appIndex);
     ErrCode GetAvailableCloneAppIndex(const int32_t userId, int32_t &appIndex);
@@ -986,12 +1014,15 @@ public:
     bool GetBundleInfoAdaptBundleClone(const InnerBundleUserInfo &innerBundleUserInfo, int32_t appIndex,
         BundleInfo &bundleInfo) const;
     ErrCode VerifyAndAckCloneAppIndex(int32_t userId, int32_t &appIndex);
+    void SetkeyId(const int32_t userId, const std::string &keyId);
+    void AdaptMainLauncherResourceInfo(ApplicationInfo &applicationInfo) const;
+
 private:
     bool IsExistLauncherAbility() const;
     void GetBundleWithAbilities(
-        int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+        int32_t flags, BundleInfo &bundleInfo, int32_t appIndex, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     void GetBundleWithExtension(
-        int32_t flags, BundleInfo &bundleInfo, int32_t userId = Constants::UNSPECIFIED_USERID) const;
+        int32_t flags, BundleInfo &bundleInfo, int32_t appIndex, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     void RemoveDuplicateName(std::vector<std::string> &name) const;
     void GetBundleWithReqPermissionsV9(
         int32_t flags, int32_t userId, BundleInfo &bundleInfo, int32_t appIndex = 0) const;
@@ -1001,7 +1032,7 @@ private:
         int32_t flags, BundleInfo &bundleInfo, int32_t userId, int32_t appIndex = 0) const;
     void GetBundleWithAbilitiesV9(
         int32_t flags, HapModuleInfo &hapModuleInfo, int32_t userId, int32_t appIndex = 0) const;
-    void GetBundleWithExtensionAbilitiesV9(int32_t flags, HapModuleInfo &hapModuleInfo) const;
+    void GetBundleWithExtensionAbilitiesV9(int32_t flags, HapModuleInfo &hapModuleInfo, int32_t appIndex = 0) const;
     IsolationMode GetIsolationMode(const std::string &isolationMode) const;
     void UpdateIsCompressNativeLibs();
     void InnerProcessShortcut(const Shortcut &oldShortcut, ShortcutInfo &shortcutInfo) const;

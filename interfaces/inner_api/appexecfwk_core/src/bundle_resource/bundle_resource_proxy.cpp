@@ -58,7 +58,8 @@ BundleResourceProxy::BundleResourceProxy(const sptr<IRemoteObject>& object) : IR
 
 ErrCode BundleResourceProxy::GetBundleResourceInfo(const std::string &bundleName,
     const uint32_t flags,
-    BundleResourceInfo &bundleResourceInfo)
+    BundleResourceInfo &bundleResourceInfo,
+    const int32_t appIndex)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start, bundleName:%{public}s, flags:%{public}u", bundleName.c_str(), flags);
@@ -79,13 +80,18 @@ ErrCode BundleResourceProxy::GetBundleResourceInfo(const std::string &bundleName
         APP_LOGE("fail to write flags");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
+    if (!data.WriteInt32(appIndex)) {
+        APP_LOGE("fail to write flags");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
     return GetParcelInfo<BundleResourceInfo>(
         BundleResourceInterfaceCode::GET_BUNDLE_RESOURCE_INFO, data, bundleResourceInfo);
 }
 
 ErrCode BundleResourceProxy::GetLauncherAbilityResourceInfo(const std::string &bundleName,
     const uint32_t flags,
-    std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfo)
+    std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfo,
+    const int32_t appIndex)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start, bundleName:%{public}s, flags:%{public}u", bundleName.c_str(), flags);
@@ -104,6 +110,10 @@ ErrCode BundleResourceProxy::GetLauncherAbilityResourceInfo(const std::string &b
     }
     if (!data.WriteUint32(flags)) {
         APP_LOGE("fail to write flags");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(appIndex)) {
+        APP_LOGE("fail to write appIndex");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -159,13 +169,13 @@ ErrCode BundleResourceProxy::GetParcelInfo(BundleResourceInterfaceCode code, Mes
     }
     ErrCode ret = reply.ReadInt32();
     if (ret != ERR_OK) {
-        APP_LOGE("host reply ErrCode : %{public}d", ret);
+        APP_LOGE("host reply err: %{public}d", ret);
         return ret;
     }
     size_t dataSize = reply.ReadUint32();
     void *buffer = nullptr;
     if (!GetData(buffer, dataSize, reply.ReadRawData(dataSize))) {
-        APP_LOGE("GetData failed, dataSize : %{public}zu", dataSize);
+        APP_LOGE("GetData failed dataSize: %{public}zu", dataSize);
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -196,7 +206,7 @@ ErrCode BundleResourceProxy::GetVectorParcelInfo(
 
     ErrCode res = reply.ReadInt32();
     if (res != ERR_OK) {
-        APP_LOGE("failed, ErrCode : %{public}d", res);
+        APP_LOGE("failed err %{public}d", res);
         return res;
     }
 
@@ -208,7 +218,7 @@ ErrCode BundleResourceProxy::GetVectorParcelInfo(
 
     void *buffer = nullptr;
     if (!GetData(buffer, dataSize, reply.ReadRawData(dataSize))) {
-        APP_LOGE("Fail to read raw data, length = %{public}zu", dataSize);
+        APP_LOGE("read raw data fail, length %{public}zu", dataSize);
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -240,12 +250,12 @@ bool BundleResourceProxy::SendRequest(BundleResourceInterfaceCode code,
 
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        APP_LOGE("fail to send transact cmd %{public}d due to remote object", code);
+        APP_LOGE("fail send transact cmd %{public}d due to remote object", code);
         return false;
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);
     if (result != NO_ERROR) {
-        APP_LOGE("receive error transact code %{public}d in transact cmd %{public}d", result, code);
+        APP_LOGE("receive error %{public}d in transact cmd %{public}d", result, code);
         return false;
     }
     return true;

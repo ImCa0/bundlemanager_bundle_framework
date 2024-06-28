@@ -70,7 +70,6 @@
                 "selinux_adapter",
                 "syscap_codec",
                 "storage_service",
-                "user_status_awareness",
                 "window_manager",
                 "distributed_bundle_framework",
                 "relational_store",
@@ -79,10 +78,11 @@
                 "code_signature",
                 "udmf",
                 "ace_engine",
-                "code_crypto_metadata_process",
                 "ets_runtime",
                 "json",
-                "zlib"
+                "zlib",
+                "appspawn",
+                "bounds_checking_function"
             ],
             "third_party": [
                 "libuv",

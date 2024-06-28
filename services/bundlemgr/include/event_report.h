@@ -87,6 +87,8 @@ struct EventInfo {
     std::string bundleName;
     std::string moduleName;
     std::string abilityName;
+    std::string packageName;
+    std::string applicationVersion;
     int64_t timeStamp = 0;
     uint32_t versionCode = 0;
 
@@ -132,6 +134,9 @@ struct EventInfo {
     bool compileResult = false;
     std::string failureReason;
     int64_t costTimeSeconds = 0;
+    int32_t sceneId = 0;
+    std::string processName;
+    int32_t appIndex = 0;
 
     void Reset()
     {
@@ -139,6 +144,8 @@ struct EventInfo {
         bundleName.clear();
         moduleName.clear();
         abilityName.clear();
+        packageName.clear();
+        applicationVersion.clear();
         versionCode = 0;
         timeStamp = 0;
         preBundleScene = InstallScene::NORMAL;
@@ -164,6 +171,9 @@ struct EventInfo {
         compileResult = false;
         failureReason.clear();
         costTimeSeconds = 0;
+        sceneId = 0;
+        processName.clear();
+        appIndex = 0;
     }
 };
 
@@ -186,10 +196,20 @@ public:
      * @param abilityName Indicates the abilityName.
      * @param userId Indicates the userId.
      * @param isEnable Indicates the isEnable.
-     * @param exception Indicates the exception.
+     * @param appIndex Indicates the app index for clone app.
+     */
+    static void SendComponentStateSysEventForException(const std::string &bundleName,
+        const std::string &abilityName, int32_t userId, bool isEnable, int32_t appIndex);
+    /**
+     * @brief Send component diable or enable system events.
+     * @param bundleName Indicates the bundleName.
+     * @param abilityName Indicates the abilityName.
+     * @param userId Indicates the userId.
+     * @param isEnable Indicates the isEnable.
+     * @param appIndex Indicates the app index for clone app.
      */
     static void SendComponentStateSysEvent(const std::string &bundleName,
-        const std::string &abilityName, int32_t userId, bool isEnable, bool exception);
+        const std::string &abilityName, int32_t userId, bool isEnable, int32_t appIndex);
     /**
      * @brief Send clean cache system events.
      * @param bundleName Indicates the bundleName.
@@ -199,6 +219,16 @@ public:
      */
     static void SendCleanCacheSysEvent(
         const std::string &bundleName, int32_t userId, bool isCleanCache, bool exception);
+    /**
+     * @brief Send clean cache system events.
+     * @param bundleName Indicates the bundleName.
+     * @param userId Indicates the userId.
+     * @param appIndex Indicates the appIndex.
+     * @param isCleanCache Indicates the isCleanCache.
+     * @param exception Indicates the exception.
+     */
+    static void SendCleanCacheSysEventWithIndex(
+        const std::string &bundleName, int32_t userId, int32_t appIndex, bool isCleanCache, bool exception);
     /**
      * @brief Send system events.
      * @param eventType Indicates the bms eventInfo.
@@ -220,6 +250,8 @@ public:
      */
     static void SendQueryAbilityInfoByContinueTypeSysEvent(const std::string &bundleName,
         const std::string &abilityName, ErrCode errCode, int32_t userId, const std::string &continueType);
+
+    static void SendCpuSceneEvent(const std::string &processName, const int32_t sceneId);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

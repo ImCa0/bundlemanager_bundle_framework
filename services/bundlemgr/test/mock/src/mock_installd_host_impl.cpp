@@ -40,6 +40,22 @@ ErrCode InstalldHostImpl::ExtractModuleFiles(const std::string &srcModulePath, c
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::ProcessBundleInstallNative(const std::string &userId, const std::string &hnpRootPath,
+    const std::string &hapPath, const std::string &cpuAbi, const std::string &packageName)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::ProcessBundleUnInstallNative(const std::string &userId, const std::string &packageName)
+{
+    return ERR_OK;
+}
+
 ErrCode InstalldHostImpl::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
     return ERR_OK;
@@ -70,12 +86,18 @@ ErrCode InstalldHostImpl::RemoveDir(const std::string &dir)
     return ERR_OK;
 }
 
+int64_t InstalldHostImpl::GetDiskUsage(const std::string &dir, bool isRealPath)
+{
+    return 0;
+}
+
 ErrCode InstalldHostImpl::CleanBundleDataDir(const std::string &dataDir)
 {
     return ERR_OK;
 }
 
-ErrCode InstalldHostImpl::CleanBundleDataDirByName(const std::string &bundleName, const int userid)
+ErrCode InstalldHostImpl::CleanBundleDataDirByName(const std::string &bundleName, const int userid,
+    const int appIndex)
 {
     return ERR_OK;
 }
@@ -86,7 +108,8 @@ std::string InstalldHostImpl::GetBundleDataDir(const std::string &el, const int 
 }
 
 ErrCode InstalldHostImpl::GetBundleStats(
-    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t uid)
+    const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t uid,
+    const int32_t appIndex)
 {
     return ERR_OK;
 }
@@ -183,7 +206,12 @@ ErrCode InstalldHostImpl::ExtractFiles(const ExtractParam &extractParam)
     return ERR_OK;
 }
 
-ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs)
+ErrCode InstalldHostImpl::ExecuteAOT(const AOTArgs &aotArgs, std::vector<uint8_t> &pendSignData)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::PendSignAOT(const std::string &anFileName, const std::vector<uint8_t> &signData)
 {
     return ERR_OK;
 }
@@ -238,6 +266,37 @@ ErrCode InstalldHostImpl::DeliverySignProfile(const std::string &bundleName, int
 }
 
 ErrCode InstalldHostImpl::RemoveSignProfile(const std::string &bundleName)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
+    const int32_t userId, std::string &keyId)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::DeleteEncryptionKeyId(const std::string &keyId)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::RemoveExtensionDir(int32_t userId, const std::vector<std::string> &extensionBundleDirs)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::IsExistExtensionDir(int32_t userId, const std::string &extensionBundleDir, bool &isExist)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::CreateExtensionDataDir(const CreateDirParam &createDirParam)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::GetExtensionSandboxTypeList(std::vector<std::string> &typeList)
 {
     return ERR_OK;
 }

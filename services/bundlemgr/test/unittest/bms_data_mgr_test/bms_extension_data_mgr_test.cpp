@@ -380,6 +380,23 @@ HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0015, Function | SmallTest
 }
 
 /**
+ * @tc.number: BmsExtensionDataMgr_0016
+ * @tc.name: GetBundleNameByUid
+ * @tc.desc: GetBundleNameByUid
+ */
+HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDataMgr_0016, Function | SmallTest | Level0)
+{
+    BmsExtensionDataMgr bmsExtensionDataMgr;
+    bool pass = false;
+    ErrCode res = bmsExtensionDataMgr.VerifyActivationLock(pass);
+    #ifdef USE_EXTENSION_DATA
+    EXPECT_NE(res, ERR_OK);
+    #else
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR);
+    #endif
+}
+
+/**
  * @tc.number: BmsExtensionProfile_0001
  * @tc.name: TransformTo
  * @tc.desc: TransformTo

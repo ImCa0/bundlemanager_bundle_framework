@@ -41,6 +41,8 @@ ohos_unittest("BmsEventHandlerTest") {
 
   external_deps = [
     "ability_base:want",
+    "ability_runtime:app_manager",
+    "access_token:el5_filekey_manager_sdk",
     "access_token:libprivacy_sdk",
     "access_token:libtokenid_sdk",
     "appverify:libhapverify",
@@ -113,7 +115,7 @@ ohos_unittest("BmsEventHandlerTest") {
   }
   if (udmf_enabled) {
     defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
-    external_deps += [ "udmf:udmf_client" ]
+    external_deps += [ "udmf:utd_client" ]
   }
 
   if (bms_device_info_manager_part_enabled) {
@@ -122,6 +124,12 @@ ohos_unittest("BmsEventHandlerTest") {
       "device_info_manager:distributed_device_profile_sdk",
     ]
     defines += [ "BMS_DEVICE_INFO_MANAGER_ENABLE" ]
+  }
+
+  if (code_signature_enable) {
+    sources +=
+        [ "${services_path}/bundlemgr/src/aot/aot_sign_data_cache_mgr.cpp" ]
+    defines += [ "CODE_SIGNATURE_ENABLE" ]
   }
 }
 
@@ -150,6 +158,8 @@ ohos_unittest("BmsEventHandlerUnLockedTest") {
   deps += bundle_install_deps
   external_deps = [
     "ability_base:want",
+    "ability_runtime:app_manager",
+    "access_token:el5_filekey_manager_sdk",
     "access_token:libprivacy_sdk",
     "access_token:libtokenid_sdk",
     "appverify:libhapverify",
@@ -216,7 +226,7 @@ ohos_unittest("BmsEventHandlerUnLockedTest") {
   }
   if (udmf_enabled) {
     defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
-    external_deps += [ "udmf:udmf_client" ]
+    external_deps += [ "udmf:utd_client" ]
   }
 
   if (bms_device_info_manager_part_enabled) {
@@ -225,6 +235,12 @@ ohos_unittest("BmsEventHandlerUnLockedTest") {
       "device_info_manager:distributed_device_profile_sdk",
     ]
     defines += [ "BMS_DEVICE_INFO_MANAGER_ENABLE" ]
+  }
+
+  if (code_signature_enable) {
+    sources +=
+        [ "${services_path}/bundlemgr/src/aot/aot_sign_data_cache_mgr.cpp" ]
+    defines += [ "CODE_SIGNATURE_ENABLE" ]
   }
 }
 

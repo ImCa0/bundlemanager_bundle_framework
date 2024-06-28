@@ -53,7 +53,22 @@ public:
      */
     virtual ErrCode ExtractFiles(const ExtractParam &extractParam) override;
 
-    virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs) override;
+    /**
+     * @brief Extract the hnpFiles.
+     * @param hnpPackageInfo Indicates the hnpPackageInfo.
+     * @param extractParam Indicates the extractParam.
+     * @return Returns ERR_OK if the HAP file extracted successfully; returns error code otherwise.
+     */
+    virtual ErrCode ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam) override;
+
+    virtual ErrCode ProcessBundleInstallNative(const std::string &userId, const std::string &hnpRootPath,
+        const std::string &hapPath, const std::string &cpuAbi, const std::string &packageName) override;
+
+    virtual ErrCode ProcessBundleUnInstallNative(const std::string &userId, const std::string &bundleName) override;
+
+    virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs, std::vector<uint8_t> &pendSignData) override;
+
+    virtual ErrCode PendSignAOT(const std::string &anFileName, const std::vector<uint8_t> &signData) override;
 
     virtual ErrCode StopAOT() override;
     /**
@@ -69,7 +84,7 @@ public:
      * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
      */
     virtual ErrCode CreateBundleDataDir(const CreateDirParam &createDirPara) override;
-    
+
     virtual ErrCode CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams) override;
     /**
      * @brief Remove a bundle data directory through a proxy object.
@@ -92,6 +107,13 @@ public:
      */
     virtual ErrCode RemoveDir(const std::string &dir) override;
     /**
+     * @brief Get disk usage for dir.
+     * @param dir Indicates the directory.
+     * @param isRealPath Indicates isRealPath.
+     * @return Returns true if successfully; returns false otherwise.
+     */
+    virtual int64_t GetDiskUsage(const std::string &dir, bool isRealPath = false) override;
+    /**
      * @brief Clean all files in a bundle data directory through a proxy object.
      * @param bundleDir Indicates the data directory path that to be cleaned.
      * @return Returns ERR_OK if the data directory cleaned successfully; returns error code otherwise.
@@ -101,9 +123,11 @@ public:
      * @brief Clean a bundle data directory through a proxy object.
      * @param bundleName Indicates the bundleName data directory path that to be cleaned.
      * @param userid Indicates userid to be set to the directory.
+     * @param appIndex Indicates app index to be set to the directory.
      * @return Returns ERR_OK if the bundle data directory cleaned successfully; returns error code otherwise.
      */
-    virtual ErrCode CleanBundleDataDirByName(const std::string &bundleName, const int userid) override;
+    virtual ErrCode CleanBundleDataDirByName(const std::string &bundleName, const int userid,
+        const int appIndex = 0) override;
     /**
      * @brief Get bundle Stats.
      * @param bundleName Indicates the bundle name.
@@ -112,7 +136,8 @@ public:
      * @return Returns ERR_OK if get stats successfully; returns error code otherwise.
      */
     virtual ErrCode GetBundleStats(const std::string &bundleName, const int32_t userId,
-        std::vector<int64_t> &bundleStats, const int32_t uid = Constants::INVALID_UID) override;
+        std::vector<int64_t> &bundleStats, const int32_t uid = Constants::INVALID_UID,
+        const int32_t appIndex = 0) override;
 
     virtual ErrCode GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
         std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids) override;
@@ -188,6 +213,19 @@ public:
         const unsigned char *profileBlock) override;
 
     virtual ErrCode RemoveSignProfile(const std::string &bundleName) override;
+
+    virtual ErrCode SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
+        const int32_t userId, std::string &keyId) override;
+
+    virtual ErrCode DeleteEncryptionKeyId(const std::string &keyId) override;
+
+    virtual ErrCode RemoveExtensionDir(int32_t userId, const std::vector<std::string> &extensionBundleDirs) override;
+
+    virtual ErrCode IsExistExtensionDir(int32_t userId, const std::string &extensionBundleDir, bool &isExist) override;
+
+    virtual ErrCode CreateExtensionDataDir(const CreateDirParam &createDirParam) override;
+
+    virtual ErrCode GetExtensionSandboxTypeList(std::vector<std::string> &typeList) override;
 
 private:
     ErrCode TransactInstalldCmd(InstalldInterfaceCode code, MessageParcel &data, MessageParcel &reply,

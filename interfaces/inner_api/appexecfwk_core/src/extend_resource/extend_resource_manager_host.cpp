@@ -65,7 +65,7 @@ int ExtendResourceManagerHost::OnRemoteRequest(uint32_t code, MessageParcel& dat
         case static_cast<uint32_t>(ExtendResourceManagerInterfaceCode::CREATE_FD):
             return HandleCreateFd(data, reply);
         default:
-            APP_LOGW("ExtendResourceManagerHost receive unknown code, code = %{public}d", code);
+            APP_LOGW("ExtendResourceManagerHost receive unknown code %{public}d", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
 }
@@ -157,7 +157,7 @@ ErrCode ExtendResourceManagerHost::HandleGetDynamicIcon(MessageParcel& data, Mes
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret != ERR_OK) {
-        return ret;
+        return ERR_OK;
     }
     if (!reply.WriteString(moduleName)) {
         APP_LOGE("write moduleName failed");

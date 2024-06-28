@@ -38,6 +38,9 @@ public:
     // parse icon resource by hapPath
     bool ParseIconResourceByPath(const std::string &hapPath, const int32_t iconId, ResourceInfo &resourceInfo);
 
+    // parse clone bundle resource info
+    bool ParserCloneResourceInfo(const int32_t appIndex, std::vector<ResourceInfo> &resourceInfos);
+
 private:
     // for defaultIconPath is empty, icon and label exist in same hap.
     bool ParseResourceInfoWithSameHap(const int32_t userId, ResourceInfo &resourceInfo);
@@ -65,10 +68,7 @@ private:
     bool GetMediaDataById(const std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
         const uint32_t iconId, const int32_t density, std::vector<uint8_t> &data);
 
-    bool ParseThemeIcon(const std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
-        const int32_t density, ResourceInfo &resourceInfo);
-
-    void ProcessResourceInfoWhenParseFailed(const ResourceInfo &oldResourceInfo, ResourceInfo &newResourceInfo);
+    bool IsNeedToParseResourceInfo(const ResourceInfo &newResourceInfo, const ResourceInfo &oldResourceInfo);
 };
 } // AppExecFwk
 } // OHOS

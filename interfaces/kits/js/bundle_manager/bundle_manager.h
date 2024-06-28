@@ -58,6 +58,11 @@ struct GetBundleNameByUidCallbackInfo : public BaseCallbackInfo {
     int32_t uid = 0;
     std::string bundleName;
 };
+struct GetAppCloneIdentityCallbackInfo : public GetBundleNameByUidCallbackInfo {
+    explicit GetAppCloneIdentityCallbackInfo(napi_env env) : GetBundleNameByUidCallbackInfo(env) {}
+
+    int32_t appIndex = 0;
+};
 struct AbilityCallbackInfo : public BaseCallbackInfo {
     explicit AbilityCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
 
@@ -117,6 +122,7 @@ struct ApplicationEnableCallbackInfo : public BaseCallbackInfo {
     explicit ApplicationEnableCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
     std::string bundleName;
     bool isEnable = false;
+    int32_t appIndex = 0;
 };
 
 struct LaunchWantCallbackInfo : public BaseCallbackInfo {
@@ -159,6 +165,7 @@ struct AbilityEnableCallbackInfo : public BaseCallbackInfo {
     explicit AbilityEnableCallbackInfo(napi_env napiEnv) : BaseCallbackInfo(napiEnv) {}
     AbilityInfo abilityInfo;
     bool isEnable = false;
+    int32_t appIndex = 0;
 };
 
 struct ApplicationInfoCallbackInfo : public BaseCallbackInfo {
@@ -263,6 +270,25 @@ struct PreinstalledApplicationInfosCallbackInfo : public BaseCallbackInfo {
     std::vector<PreinstalledApplicationInfo> preinstalledApplicationInfos;
 };
 
+struct CloneAppBundleInfoCallbackInfo : public BaseCallbackInfo {
+    explicit CloneAppBundleInfoCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+
+    std::string bundleName;
+    int32_t appIndex = 0;
+    int32_t bundleFlags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    BundleInfo bundleInfo;
+};
+
+struct CloneAppBundleInfosCallbackInfo : public BaseCallbackInfo {
+    explicit CloneAppBundleInfosCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+
+    std::string bundleName;
+    int32_t bundleFlags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    std::vector<BundleInfo> bundleInfos;
+};
+
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
 napi_value GetBundleNameByUid(napi_env env, napi_callback_info info);
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
@@ -308,6 +334,9 @@ napi_value GetAllPreinstalledApplicationInfos(napi_env env, napi_callback_info i
 napi_value GetAllBundleInfoByDeveloperId(napi_env env, napi_callback_info info);
 napi_value GetDeveloperIds(napi_env env, napi_callback_info info);
 napi_value SwitchUninstallState(napi_env env, napi_callback_info info);
+napi_value GetAppCloneBundleInfo(napi_env env, napi_callback_info info);
+napi_value GetAllAppCloneBundleInfo(napi_env env, napi_callback_info info);
+napi_value GetAppCloneIdentity(napi_env env, napi_callback_info info);
 void CreateApplicationFlagObject(napi_env env, napi_value value);
 void CreateAbilityFlagObject(napi_env env, napi_value value);
 void CreateExtensionAbilityFlagObject(napi_env env, napi_value value);

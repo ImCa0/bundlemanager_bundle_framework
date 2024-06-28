@@ -147,7 +147,7 @@ bool RecentlyUnuseBundleAgingHandler::CleanCache(const AgingBundleInfo &agingBun
         APP_LOGD("cache path: %{public}s", cache.c_str());
         ErrCode ret = InstalldClient::GetInstance()->CleanBundleDataDir(cache);
         if (ret != ERR_OK) {
-            APP_LOGE("CleanBundleDataDir failed, path: %{private}s", cache.c_str());
+            APP_LOGE("CleanBundleDataDir failed, path %{private}s", cache.c_str());
             continue;
         }
 
@@ -170,7 +170,7 @@ bool RecentlyUnuseBundleAgingHandler::GetCachePath(
 
     std::vector<InnerBundleUserInfo> innerBundleUserInfos;
     if (!dataMgr->GetInnerBundleUserInfos(agingBundle.GetBundleName(), innerBundleUserInfos)) {
-        APP_LOGE("GetInnerBundleUserInfos failed bundle: %{public}s",
+        APP_LOGE("GetInnerBundleUserInfos failed bundle %{public}s",
             agingBundle.GetBundleName().c_str());
         return false;
     }
@@ -178,11 +178,11 @@ bool RecentlyUnuseBundleAgingHandler::GetCachePath(
     std::vector<std::string> rootDir;
     for (const auto &innerBundleUserInfo : innerBundleUserInfos) {
         int32_t userId = innerBundleUserInfo.bundleUserInfo.userId;
-        for (const auto &el : Constants::BUNDLE_EL) {
+        for (const auto &el : ServiceConstants::BUNDLE_EL) {
             std::string dataDir =
-                Constants::BUNDLE_APP_DATA_BASE_DIR + el +
-                Constants::PATH_SEPARATOR + std::to_string(userId) +
-                Constants::BASE + agingBundle.GetBundleName();
+                ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + el +
+                ServiceConstants::PATH_SEPARATOR + std::to_string(userId) +
+                ServiceConstants::BASE + agingBundle.GetBundleName();
             rootDir.emplace_back(dataDir);
         }
     }
@@ -190,7 +190,7 @@ bool RecentlyUnuseBundleAgingHandler::GetCachePath(
     for (const auto &st : rootDir) {
         std::vector<std::string> cache;
         if (InstalldClient::GetInstance()->GetBundleCachePath(st, cache) != ERR_OK) {
-            APP_LOGW("GetBundleCachePath failed, path: %{public}s", st.c_str());
+            APP_LOGW("GetBundleCachePath failed, path %{public}s", st.c_str());
             continue;
         }
 
@@ -204,6 +204,7 @@ bool RecentlyUnuseBundleAgingHandler::UnInstallBundle(const std::string &bundleN
 {
     auto bms = DelayedSingleton<BundleMgrService>::GetInstance();
     if (bms == nullptr) {
+        APP_LOGE("bms is nullptr.");
         return false;
     }
 
@@ -215,6 +216,7 @@ bool RecentlyUnuseBundleAgingHandler::UnInstallBundle(const std::string &bundleN
 
     sptr<AgingUninstallReceiveImpl> unInstallReceiverImpl(new (std::nothrow) AgingUninstallReceiveImpl());
     if (unInstallReceiverImpl == nullptr) {
+        APP_LOGE("unInstallReceiverImpl is null.");
         return false;
     }
 

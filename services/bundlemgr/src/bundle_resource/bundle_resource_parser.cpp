@@ -20,18 +20,29 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_resource_configuration.h"
+#include "bundle_resource_image_info.h"
 #include "bundle_system_state.h"
 #include "bundle_resource_drawable.h"
 #include "json_util.h"
+
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+#include "image_source.h"
+#include "pixel_map.h"
+#endif
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const char* TYPE_JSON = "json";
+const char* TYPE_PNG = "png";
 const char* FOREGROUND = "foreground";
 const char* BACKGROUND = "background";
 const char CHAR_COLON = ':';
 const char* LAYERED_IMAGE = "layered-image";
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+const std::string OHOS_CLONE_APP_BADGE_RESOURCE = "clone_app_badge_";
+const int32_t BADGE_SIZE = 62;
+#endif
 
 struct LayeredImage {
     std::string foreground;
@@ -48,6 +59,49 @@ void from_json(const nlohmann::json &jsonObject, LayeredImage &layeredImage)
     GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, BACKGROUND, layeredImage.background,
         JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
 }
+
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+bool GetBadgeResource(const std::string &resourceName, std::shared_ptr<Media::PixelMap> &badgePixelMap)
+{
+    std::shared_ptr<Global::Resource::ResourceManager> resMgr(Global::Resource::CreateResourceManager());
+    if (resMgr == nullptr) {
+        APP_LOGE("resMgr is nullptr");
+        return false;
+    }
+    std::unique_ptr<Global::Resource::ResConfig> resConfig(Global::Resource::CreateResConfig());
+    if (resConfig == nullptr) {
+        APP_LOGE("resConfig is nullptr");
+        return false;
+    }
+    resMgr->UpdateResConfig(*resConfig);
+
+    std::unique_ptr<uint8_t[]> badgeResourceData;
+    size_t badgeResourceDataLength = 0;
+    auto ret = resMgr->GetMediaDataByName(resourceName.c_str(), badgeResourceDataLength, badgeResourceData);
+    if (ret != Global::Resource::RState::SUCCESS) {
+        APP_LOGE("get (%{public}s) failed, errorCode:%{public}d", resourceName.c_str(), static_cast<int32_t>(ret));
+        return false;
+    }
+
+    Media::SourceOptions opts;
+    uint32_t errorCode = 0;
+    std::unique_ptr<Media::ImageSource> imageSource =
+        Media::ImageSource::CreateImageSource(badgeResourceData.get(), badgeResourceDataLength, opts, errorCode);
+    Media::DecodeOptions decodeOpts;
+    decodeOpts.desiredPixelFormat = Media::PixelFormat::BGRA_8888;
+    decodeOpts.desiredSize.width = BADGE_SIZE;
+    decodeOpts.desiredSize.height = BADGE_SIZE;
+    if (imageSource) {
+        auto pixelMapPtr = imageSource->CreatePixelMap(decodeOpts, errorCode);
+        badgePixelMap = std::shared_ptr<Media::PixelMap>(pixelMapPtr.release());
+    }
+    if (errorCode != 0 || (badgePixelMap == nullptr)) {
+        APP_LOGE("get badge failed, errorCode:%{public}u", errorCode);
+        return false;
+    }
+    return true;
+}
+#endif
 }
 
 BundleResourceParser::BundleResourceParser()
@@ -75,10 +129,12 @@ bool BundleResourceParser::ParseResourceInfos(const int32_t userId, std::vector<
     size_t size = resourceInfos.size();
     for (size_t index = 0; index < size; ++index) {
         if (!resourceInfos[index].iconNeedParse_ && !resourceInfos[index].labelNeedParse_) {
-            APP_LOGI("%{public}s does not need parse", resourceInfos[index].bundleName_.c_str());
+            APP_LOGI("%{public}s no need parse", resourceInfos[index].bundleName_.c_str());
             continue;
         }
-
+        if ((index > 0) && !IsNeedToParseResourceInfo(resourceInfos[index], resourceInfos[0])) {
+            continue;
+        }
         auto resourceManager = resourceManagerMap[resourceInfos[index].moduleName_];
         if (resourceManager == nullptr) {
             std::unique_ptr<Global::Resource::ResConfig> resConfig(Global::Resource::CreateResConfig());
@@ -92,24 +148,41 @@ bool BundleResourceParser::ParseResourceInfos(const int32_t userId, std::vector<
                     resourceInfos[index].hapPath_, resourceInfos[index].overlayHapPaths_, *resConfig, 0, userId));
             resourceManagerMap[resourceInfos[index].moduleName_] = resourceManager;
             if (!BundleResourceConfiguration::InitResourceGlobalConfig(
-                resourceInfos[index].hapPath_, resourceInfos[index].overlayHapPaths_, resourceManager)) {
+                resourceInfos[index].hapPath_, resourceInfos[index].overlayHapPaths_, resourceManager,
+                resourceInfos[index].iconNeedParse_, resourceInfos[index].labelNeedParse_)) {
                 APP_LOGW("InitResourceGlobalConfig failed, key:%{public}s", resourceInfos[index].GetKey().c_str());
             }
         }
 
         if (!ParseResourceInfoByResourceManager(resourceManager, resourceInfos[index])) {
-            APP_LOGE("ParseResourceInfo failed, key:%{public}s", resourceInfos[index].GetKey().c_str());
-            if (index > 0) {
-                ProcessResourceInfoWhenParseFailed(resourceInfos[0], resourceInfos[index]);
-            }
+            APP_LOGW("ParseResourceInfo failed, key:%{public}s", resourceInfos[index].GetKey().c_str());
         }
     }
-    if (resourceInfos[0].label_.empty() || resourceInfos[0].icon_.empty()) {
+    if ((resourceInfos[0].labelNeedParse_ && resourceInfos[0].label_.empty()) ||
+        (resourceInfos[0].iconNeedParse_ && resourceInfos[0].icon_.empty())) {
         APP_LOGE("bundleName:%{public}s moduleName:%{public}s prase resource failed",
             resourceInfos[0].bundleName_.c_str(), resourceInfos[0].moduleName_.c_str());
         return false;
     }
     APP_LOGD("end");
+    return true;
+}
+
+bool BundleResourceParser::IsNeedToParseResourceInfo(
+    const ResourceInfo &newResourceInfo, const ResourceInfo &oldResourceInfo)
+{
+    // same labelId and iconId no need to parse again
+    if (newResourceInfo.moduleName_ == oldResourceInfo.moduleName_) {
+        if ((newResourceInfo.labelId_ == oldResourceInfo.labelId_) &&
+            (newResourceInfo.iconId_ == oldResourceInfo.iconId_)) {
+            return false;
+        }
+    }
+    if ((newResourceInfo.labelId_ <= 0) && (newResourceInfo.iconId_ <= 0)) {
+        // no need to process icon and label
+        APP_LOGW("key:%{public}s label and icon both equal 0", newResourceInfo.GetKey().c_str());
+        return false;
+    }
     return true;
 }
 
@@ -165,7 +238,7 @@ bool BundleResourceParser::ParseLabelResourceByPath(
         return false;
     }
     if (!ParseLabelResourceByResourceManager(resourceManager, labelId, label)) {
-        APP_LOGE("ParseLabelResource failed, label: %{public}d", labelId);
+        APP_LOGE("ParseLabelResource failed, label %{public}d", labelId);
         return false;
     }
     return true;
@@ -189,7 +262,7 @@ bool BundleResourceParser::ParseIconResourceByPath(const std::string &hapPath, c
     }
     resourceInfo.iconId_ = iconId;
     if (!ParseIconResourceByResourceManager(resourceManager, resourceInfo)) {
-        APP_LOGE("failed, iconId: %{public}d", iconId);
+        APP_LOGE("failed, iconId %{public}d", iconId);
         return false;
     }
     return true;
@@ -206,12 +279,12 @@ bool BundleResourceParser::ParseResourceInfoByResourceManager(
     bool ans = true;
     if (resourceInfo.labelNeedParse_ && !ParseLabelResourceByResourceManager(
         resourceManager, resourceInfo.labelId_, resourceInfo.label_)) {
-        APP_LOGE("ParseLabelResource failed, key: %{public}s", resourceInfo.GetKey().c_str());
+        APP_LOGE("ParseLabelResource failed, key %{public}s", resourceInfo.GetKey().c_str());
         ans = false;
     }
 
     if (resourceInfo.iconNeedParse_ && !ParseIconResourceByResourceManager(resourceManager, resourceInfo)) {
-        APP_LOGE("ParseIconResource failed, key: %{public}s", resourceInfo.GetKey().c_str());
+        APP_LOGE("ParseIconResource failed, key %{public}s", resourceInfo.GetKey().c_str());
         ans = false;
     }
 
@@ -232,7 +305,7 @@ bool BundleResourceParser::ParseLabelResourceByResourceManager(
     }
     auto ret = resourceManager->GetStringById(static_cast<uint32_t>(labelId), label);
     if (ret != OHOS::Global::Resource::RState::SUCCESS) {
-        APP_LOGE("GetStringById failed errcode: %{public}d, labelId: %{public}d",
+        APP_LOGE("GetStringById failed %{public}d, labelId %{public}d",
             static_cast<int32_t>(ret), labelId);
         return false;
     }
@@ -251,32 +324,38 @@ bool BundleResourceParser::ParseIconResourceByResourceManager(
         APP_LOGE("iconId is 0 or less than 0");
         return false;
     }
-    // density 0
-    BundleResourceDrawable drawable;
-    if (!drawable.GetIconResourceByDrawable(resourceInfo.iconId_, 0, resourceManager, resourceInfo)) {
-        APP_LOGE("key:%{public}s parse image failed iconId:%{public}d, ", resourceInfo.GetKey().c_str(),
-            resourceInfo.iconId_);
-        return false;
-    }
-    if (!resourceInfo.foreground_.empty() && !resourceInfo.background_.empty()) {
-        return true;
-    }
     // parse json
     std::string type;
     size_t len;
     std::unique_ptr<uint8_t[]> jsonBuf;
     Global::Resource::RState state = resourceManager->GetDrawableInfoById(resourceInfo.iconId_, type, len, jsonBuf, 0);
     if (state != Global::Resource::SUCCESS) {
-        APP_LOGE("bundleName:%{public}s Failed to get drawable id:%{public}d", resourceInfo.bundleName_.c_str(),
+        APP_LOGE("%{public}s failed to get id:%{public}d", resourceInfo.bundleName_.c_str(),
             resourceInfo.iconId_);
         return false;
     }
     transform(type.begin(), type.end(), type.begin(), ::tolower);
-    if (type == TYPE_JSON) {
-        // first parse theme resource, if theme not exist, then parse normal resource
-        if (ParseThemeIcon(resourceManager, 0, resourceInfo)) {
-            return true;
+    if (type == TYPE_PNG) {
+        resourceInfo.foreground_.resize(len);
+        for (size_t index = 0; index < len; ++index) {
+            resourceInfo.foreground_[index] = jsonBuf[index];
         }
+        BundleResourceImageInfo bundleResourceImageInfo;
+        // encode base64
+        return bundleResourceImageInfo.ConvertToBase64(std::move(jsonBuf), len, resourceInfo.icon_);
+    }
+    APP_LOGI("%{public}s icon is not png, parse by drawable descriptor", resourceInfo.GetKey().c_str());
+    // density 0
+    BundleResourceDrawable drawable;
+    if (!drawable.GetIconResourceByDrawable(resourceInfo.iconId_, 0, resourceManager, resourceInfo)) {
+        APP_LOGE("key:%{public}s parse failed iconId:%{public}d", resourceInfo.GetKey().c_str(), resourceInfo.iconId_);
+        return false;
+    }
+    if (!resourceInfo.foreground_.empty()) {
+        return true;
+    }
+
+    if (type == TYPE_JSON) {
         return ParseForegroundAndBackgroundResource(resourceManager,
             std::string(reinterpret_cast<char*>(jsonBuf.get()), len), 0, resourceInfo);
     } else {
@@ -293,7 +372,7 @@ bool BundleResourceParser::ParseIconIdFromJson(
 {
     nlohmann::json jsonObject = nlohmann::json::parse(jsonBuff, nullptr, false);
     if (jsonObject.is_discarded()) {
-        APP_LOGE("failed to parse jsonBuff: %{public}s.", jsonBuff.c_str());
+        APP_LOGE("failed to parse jsonBuff %{public}s.", jsonBuff.c_str());
         return false;
     }
     const auto &jsonObjectEnd = jsonObject.end();
@@ -303,19 +382,20 @@ bool BundleResourceParser::ParseIconIdFromJson(
         JsonType::OBJECT, false, parseResult, ArrayType::NOT_ARRAY);
 
     if (layerImage.foreground.empty() && layerImage.background.empty()) {
-        APP_LOGE("foreground and background are empty, buffer is %{public}s", jsonBuff.c_str());
+        APP_LOGE("foreground background empty, buffer %{public}s", jsonBuff.c_str());
         return false;
     }
     auto pos = layerImage.foreground.find(CHAR_COLON);
     if (pos != std::string::npos) {
         int32_t foregroundLength = static_cast<int32_t>(layerImage.foreground.length());
-        foregroundId = atoi(layerImage.foreground.substr(pos + 1, foregroundLength - pos - 1).c_str());
+        foregroundId = static_cast<uint32_t>(
+            atoi(layerImage.foreground.substr(pos + 1, foregroundLength - pos - 1).c_str()));
     }
     pos = layerImage.background.find(CHAR_COLON);
     if (pos != std::string::npos) {
         int32_t backgroundLength = static_cast<int32_t>(layerImage.background.length());
-        backgroundId = atoi(layerImage.background.substr(pos + 1,
-            backgroundLength - pos - 1).c_str());
+        backgroundId = static_cast<uint32_t>(atoi(layerImage.background.substr(pos + 1,
+            backgroundLength - pos - 1).c_str()));
     }
     APP_LOGD("succeed, foregroundId:%{public}u, backgroundId:%{public}u", foregroundId, backgroundId);
     return true;
@@ -334,7 +414,7 @@ bool BundleResourceParser::GetMediaDataById(
     std::unique_ptr<uint8_t[]> jsonBuf;
     Global::Resource::RState state = resourceManager->GetDrawableInfoById(iconId, type, len, jsonBuf, density);
     if (state != Global::Resource::SUCCESS) {
-        APP_LOGE("Failed to get drawable info from resourceManager, iconId:%{public}u", iconId);
+        APP_LOGE("Failed get drawable info, iconId %{public}u", iconId);
         return false;
     }
     data.resize(len);
@@ -350,7 +430,7 @@ bool BundleResourceParser::ParseForegroundAndBackgroundResource(
     const int32_t density,
     ResourceInfo &resourceInfo)
 {
-    APP_LOGD("start");
+    APP_LOGI("key:%{public}s start parse layered-image", resourceInfo.GetKey().c_str());
     if (resourceManager == nullptr) {
         APP_LOGE("resourceManager is nullptr");
         return false;
@@ -364,7 +444,7 @@ bool BundleResourceParser::ParseForegroundAndBackgroundResource(
     // parse foreground
     bool ans = true;
     if (!GetMediaDataById(resourceManager, foregroundId, density, resourceInfo.foreground_)) {
-        APP_LOGE("parse foreground failed iconId: %{public}u", foregroundId);
+        APP_LOGE("parse foreground failed iconId %{public}u", foregroundId);
         ans = false;
     }
     // parse background
@@ -377,43 +457,50 @@ bool BundleResourceParser::ParseForegroundAndBackgroundResource(
     return ans;
 }
 
-bool BundleResourceParser::ParseThemeIcon(const std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
-    const int32_t density,
-    ResourceInfo &resourceInfo)
+bool BundleResourceParser::ParserCloneResourceInfo(
+    const int32_t appIndex, std::vector<ResourceInfo> &resourceInfos)
 {
-    if (resourceManager == nullptr) {
-        APP_LOGE("resourceManager is nullptr");
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+    // 1. get badge resource media
+    std::string resourceName = OHOS_CLONE_APP_BADGE_RESOURCE + std::to_string(appIndex);
+    APP_LOGI("parse clone info appIndex:%{public}d resourceName:%{public}s start", appIndex, resourceName.c_str());
+    std::shared_ptr<Media::PixelMap> badgePixelMap;
+    if (!GetBadgeResource(resourceName, badgePixelMap) || (badgePixelMap == nullptr)) {
+        APP_LOGE("resourceName:%{public}s get failed", resourceName.c_str());
         return false;
     }
-    std::pair<std::unique_ptr<uint8_t[]>, size_t> foregroundInfo;
-    std::pair<std::unique_ptr<uint8_t[]>, size_t> backgroundInfo;
-    Global::Resource::RState state = resourceManager->GetThemeIcons(resourceInfo.iconId_,
-        foregroundInfo, backgroundInfo, 0);
-    if (state == Global::Resource::SUCCESS) {
-        resourceInfo.foreground_.resize(foregroundInfo.second);
-        for (size_t index = 0; index < foregroundInfo.second; ++index) {
-            resourceInfo.foreground_[index] = foregroundInfo.first[index];
+    bool ans = true;
+    // 2. base64 to pixelMap
+    for (auto &resourceInfo : resourceInfos) {
+        uint32_t errorCode = 0;
+        Media::SourceOptions opts;
+        std::unique_ptr<Media::ImageSource> imageSource =
+            Media::ImageSource::CreateImageSource(resourceInfo.icon_, opts, errorCode); // base64 to image
+        Media::DecodeOptions decodeOpts;
+        decodeOpts.desiredPixelFormat = Media::PixelFormat::BGRA_8888;
+        std::shared_ptr<Media::PixelMap> baseIconResource;
+        if (imageSource) {
+            auto pixelMapPtr = imageSource->CreatePixelMap(decodeOpts, errorCode);
+            baseIconResource = std::shared_ptr<Media::PixelMap>(pixelMapPtr.release());
         }
-        resourceInfo.background_.resize(backgroundInfo.second);
-        for (size_t index = 0; index < backgroundInfo.second; ++index) {
-            resourceInfo.background_[index] = backgroundInfo.first[index];
+        if ((errorCode != 0) || (baseIconResource == nullptr)) {
+            APP_LOGW("get base icon resource failed, key:%{public}s", resourceInfo.GetKey().c_str());
+            ans = false;
+            continue;
         }
-        return true;
+        // base icon and badge icon resource
+        BundleResourceDrawable drawable;
+        if (!drawable.GetBadgedIconResource(baseIconResource, badgePixelMap, resourceInfo)) {
+            APP_LOGE("get badge failed, key:%{public}s", resourceInfo.GetKey().c_str());
+            ans = false;
+        }
     }
-    APP_LOGD("bundleName:%{public}s theme is not exist", resourceInfo.bundleName_.c_str());
+    APP_LOGI("parse clone resource info appIndex:%{public}d end", appIndex);
+    return ans;
+#else
+    APP_LOGI("not support pixel map");
     return false;
-}
-
-void BundleResourceParser::ProcessResourceInfoWhenParseFailed(
-    const ResourceInfo &oldResourceInfo, ResourceInfo &newResourceInfo)
-{
-    newResourceInfo.label_ = newResourceInfo.label_.empty() ? oldResourceInfo.label_ : newResourceInfo.label_;
-    newResourceInfo.icon_ = newResourceInfo.icon_.empty() ? oldResourceInfo.icon_ :newResourceInfo.icon_;
-
-    newResourceInfo.foreground_ = newResourceInfo.foreground_.empty() ? oldResourceInfo.foreground_ :
-        newResourceInfo.foreground_;
-    newResourceInfo.background_ = newResourceInfo.background_.empty() ? oldResourceInfo.background_ :
-        newResourceInfo.background_;
+#endif
 }
 } // AppExecFwk
 } // OHOS

@@ -22,6 +22,7 @@
 #include "bundle_constants.h"
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
+#include "bundle_resource_helper.h"
 #include "bundle_sandbox_data_mgr.h"
 #include "bundle_util.h"
 #include "common_event_manager.h"
@@ -29,6 +30,7 @@
 #include "datetime_ex.h"
 #include "hitrace_meter.h"
 #include "installd_client.h"
+#include "inner_bundle_clone_common.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
 #include "string_ex.h"
@@ -37,16 +39,6 @@
 namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS::Security;
-
-std::string GetCloneDataDir(const std::string &bundleName, const int32_t appIndex)
-{
-    return Constants::CLONE_BUNDLE_PREFIX + bundleName + Constants::FILE_SEPARATOR_CHAR + std::to_string(appIndex);
-}
-
-std::string GetCloneBundleIdKey(const std::string &bundleName, const int32_t appIndex)
-{
-    return std::to_string(appIndex) + Constants::CLONE_BUNDLE_PREFIX + bundleName;
-}
 
 BundleCloneInstaller::BundleCloneInstaller()
 {
@@ -123,7 +115,7 @@ ErrCode BundleCloneInstaller::UninstallAllCloneApps(const std::string &bundleNam
         return ERR_APPEXECFWK_CLONE_UNINSTALL_INTERNAL_ERROR;
     }
     if (!dataMgr_->HasUserId(userId)) {
-        APP_LOGE("the user %{public}d does not exist when install clone application.", userId);
+        APP_LOGE("install clone app user %{public}d not exist.", userId);
         return ERR_APPEXECFWK_CLONE_UNINSTALL_USER_NOT_EXIST;
     }
     ScopeGuard bundleEnabledGuard([&] { dataMgr_->EnableBundle(bundleName); });
@@ -141,7 +133,7 @@ ErrCode BundleCloneInstaller::UninstallAllCloneApps(const std::string &bundleNam
     ErrCode result = ERR_OK;
     for (auto it = userInfo.cloneInfos.begin(); it != userInfo.cloneInfos.end(); it++) {
         if (UninstallCloneApp(bundleName, userId, std::stoi(it->first)) != ERR_OK) {
-            APP_LOGE("UninstallCloneApp failed, appIndex: %{public}s", it->first.c_str());
+            APP_LOGE("UninstallCloneApp failed, appIndex %{public}s", it->first.c_str());
             result = ERR_APPEXECFWK_CLONE_UNINSTALL_INTERNAL_ERROR;
         }
     }
@@ -170,11 +162,11 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
 
     // 2. obtain userId
     if (userId < Constants::DEFAULT_USERID) {
-        APP_LOGE("userId(%{public}d) is invalid.", userId);
+        APP_LOGE("userId(%{public}d) invalid.", userId);
         return ERR_APPEXECFWK_CLONE_INSTALL_USER_NOT_EXIST;
     }
     if (!dataMgr->HasUserId(userId)) {
-        APP_LOGE("the user %{public}d does not exist when install clone application.", userId);
+        APP_LOGE("install clone app user %{public}d not exist.", userId);
         return ERR_APPEXECFWK_CLONE_INSTALL_USER_NOT_EXIST;
     }
 
@@ -187,12 +179,12 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
 
     ErrCode ackRes = info.VerifyAndAckCloneAppIndex(userId, appIndex);
     if (ackRes != ERR_OK) {
-        APP_LOGE("installCloneApp fail for verifyAndAck res: %{public}d", ackRes);
+        APP_LOGE("installCloneApp fail for verifyAndAck res %{public}d", ackRes);
         return ackRes;
     }
 
     // uid
-    std::string cloneBundleName = GetCloneBundleIdKey(bundleName, appIndex);
+    std::string cloneBundleName = BundleCloneCommonHelper::GetCloneBundleIdKey(bundleName, appIndex);
     InnerBundleUserInfo tmpUserInfo;
     tmpUserInfo.bundleName = cloneBundleName;
     tmpUserInfo.bundleUserInfo.userId = userId;
@@ -235,6 +227,11 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
     }
     ScopeGuard createCloneDataDirGuard([&] { RemoveCloneDataDir(bundleName, userId, appIndex); });
 
+    // process icon and label
+    if (!BundleResourceHelper::AddCloneBundleResourceInfo(bundleName, appIndex, userId)) {
+        APP_LOGW("add clone bundle resource info failed, bundleName:%{public}s appIndex:%{public}d",
+            bundleName.c_str(), appIndex);
+    }
     // total to commit, avoid rollback
     applyAccessTokenGuard.Dismiss();
     createCloneDataDirGuard.Dismiss();
@@ -250,7 +247,7 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleUninstall(const std::string &bun
         APP_LOGE("UninstallCloneApp failed due to empty bundle name");
         return ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_BUNDLE_NAME;
     }
-    if (appIndex < Constants::CLONE_APP_INDEX_MIN || appIndex > Constants::CLONE_APP_INDEX_MAX) {
+    if (appIndex < ServiceConstants::CLONE_APP_INDEX_MIN || appIndex > ServiceConstants::CLONE_APP_INDEX_MAX) {
         APP_LOGE("Add Clone Bundle Fail, appIndex: %{public}d not in valid range", appIndex);
         return ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_APP_INDEX;
     }
@@ -259,12 +256,11 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleUninstall(const std::string &bun
         return ERR_APPEXECFWK_CLONE_UNINSTALL_INTERNAL_ERROR;
     }
     if (!dataMgr_->HasUserId(userId)) {
-        APP_LOGE("the user %{public}d does not exist when install clone application.", userId);
+        APP_LOGE("install clone app user %{public}d not exist.", userId);
         return ERR_APPEXECFWK_CLONE_UNINSTALL_USER_NOT_EXIST;
     }
-    ScopeGuard bundleEnabledGuard([&] { dataMgr_->EnableBundle(bundleName); });
     InnerBundleInfo info;
-    bool isExist = dataMgr_->GetInnerBundleInfo(bundleName, info);
+    bool isExist = dataMgr_->FetchInnerBundleInfo(bundleName, info);
     if (!isExist) {
         APP_LOGE("the bundle is not installed");
         return ERR_APPEXECFWK_CLONE_UNINSTALL_APP_NOT_EXISTED;
@@ -281,6 +277,9 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleUninstall(const std::string &bun
     }
     uid_ = it->second.uid;
     accessTokenId_ = it->second.accessTokenId;
+    if (!AbilityManagerHelper::UninstallApplicationProcesses(bundleName, uid_, false, appIndex)) {
+        APP_LOGE("fail to kill running application");
+    }
     if (dataMgr_->RemoveCloneBundle(bundleName, userId, appIndex)) {
         APP_LOGE("RemoveCloneBundle failed");
         return ERR_APPEXECFWK_CLONE_UNINSTALL_INTERNAL_ERROR;
@@ -288,6 +287,18 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleUninstall(const std::string &bun
     if (RemoveCloneDataDir(bundleName, userId, appIndex) != ERR_OK) {
         APP_LOGW("RemoveCloneDataDir failed");
     }
+    // process icon and label
+    if (!BundleResourceHelper::DeleteCloneBundleResourceInfo(bundleName, appIndex, userId)) {
+        APP_LOGW("delete clone resource failed %{public}s appIndex %{public}d",
+            bundleName.c_str(), appIndex);
+    }
+#ifdef BUNDLE_FRAMEWORK_APP_CONTROL
+    std::shared_ptr<AppControlManager> appControlMgr = DelayedSingleton<AppControlManager>::GetInstance();
+    if (appControlMgr != nullptr) {
+        APP_LOGD("Delete disposed rule when bundleName :%{public}s uninstall", bundleName.c_str());
+        appControlMgr->DeleteAllDisposedRuleByBundle(info, appIndex, userId);
+    }
+#endif
     APP_LOGD("UninstallCloneApp %{public}s _ %{public}d succesfully", bundleName.c_str(), appIndex);
     return ERR_OK;
 }
@@ -296,7 +307,7 @@ ErrCode BundleCloneInstaller::CreateCloneDataDir(InnerBundleInfo &info,
     const int32_t userId, const int32_t &uid, const int32_t &appIndex) const
 {
     APP_LOGD("CreateCloneDataDir %{public}s _ %{public}d begin", info.GetBundleName().c_str(), appIndex);
-    std::string innerDataDir = GetCloneDataDir(info.GetBundleName(), appIndex);
+    std::string innerDataDir = BundleCloneCommonHelper::GetCloneDataDir(info.GetBundleName(), appIndex);
     CreateDirParam createDirParam;
     createDirParam.bundleName = innerDataDir;
     createDirParam.userId = userId;
@@ -304,7 +315,7 @@ ErrCode BundleCloneInstaller::CreateCloneDataDir(InnerBundleInfo &info,
     createDirParam.gid = uid;
     createDirParam.apl = info.GetAppPrivilegeLevel();
     createDirParam.isPreInstallApp = info.GetIsPreInstallApp();
-    createDirParam.debug = info.GetBaseApplicationInfo().debug;
+    createDirParam.debug = info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
     auto result = InstalldClient::GetInstance()->CreateBundleDataDir(createDirParam);
     if (result != ERR_OK) {
         APP_LOGE("fail to create sandbox data dir, error is %{public}d", result);
@@ -316,7 +327,7 @@ ErrCode BundleCloneInstaller::CreateCloneDataDir(InnerBundleInfo &info,
 
 ErrCode BundleCloneInstaller::RemoveCloneDataDir(const std::string bundleName, int32_t userId, int32_t appIndex)
 {
-    std::string key = GetCloneDataDir(bundleName, appIndex);
+    std::string key = BundleCloneCommonHelper::GetCloneDataDir(bundleName, appIndex);
     if (InstalldClient::GetInstance()->RemoveBundleDataDir(key, userId) != ERR_OK) {
         APP_LOGW("CloneApp cannot remove the data dir");
         return ERR_APPEXECFWK_CLONE_INSTALL_INTERNAL_ERROR;

@@ -67,9 +67,36 @@ public:
         return ERR_OK;
     }
 
-    virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs)
+    /**
+     * @brief Extract the hnpFiles.
+     * @param hnpPackageInfo Indicates the hnpPackageInfo.
+     * @param extractParam Indicates the extractParam.
+     * @return Returns ERR_OK if the HAP file extracted successfully; returns error code otherwise.
+     */
+    virtual ErrCode ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode ProcessBundleInstallNative(const std::string &userId, const std::string &hnpRootPath,
+        const std::string &hapPath, const std::string &cpuAbi, const std::string &packageName)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode ProcessBundleUnInstallNative(const std::string &userId, const std::string &bundleName)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs, std::vector<uint8_t> &pendSignData)
     {
         return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
+    }
+
+    virtual ErrCode PendSignAOT(const std::string &anFileName, const std::vector<uint8_t> &signData)
+    {
+        return ERR_APPEXECFWK_INSTALLD_SIGN_AOT_FAILED;
     }
 
     virtual ErrCode StopAOT()
@@ -130,6 +157,16 @@ public:
         return ERR_OK;
     }
     /**
+     * @brief Get disk usage for dir.
+     * @param dir Indicates the directory.
+     * @param isRealPath Indicates isRealPath.
+     * @return Returns true if successfully; returns false otherwise.
+     */
+    virtual int64_t GetDiskUsage(const std::string &dir, bool isRealPath = false)
+    {
+        return 0;
+    }
+    /**
      * @brief Clean all files in a bundle data directory.
      * @param bundleDir Indicates the data directory path that to be cleaned.
      * @return Returns ERR_OK if the data directory cleaned successfully; returns error code otherwise.
@@ -142,9 +179,10 @@ public:
      * @brief Clean a bundle data directory.
      * @param bundleName Indicates the bundleName data directory path that to be cleaned.
      * @param userid Indicates userid to be set to the directory.
+     * @param appIndex Indicates userid to be set to the directory.
      * @return Returns ERR_OK if the bundle data directory cleaned successfully; returns error code otherwise.
      */
-    virtual ErrCode CleanBundleDataDirByName(const std::string &bundleName, const int userid)
+    virtual ErrCode CleanBundleDataDirByName(const std::string &bundleName, const int userid, const int appIndex = 0)
     {
         return ERR_OK;
     }
@@ -155,8 +193,8 @@ public:
      * @param bundleStats Indicates the bundle Stats.
      * @return Returns ERR_OK if get stats successfully; returns error code otherwise.
      */
-    virtual ErrCode GetBundleStats(
-        const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t uid)
+    virtual ErrCode GetBundleStats(const std::string &bundleName, const int32_t userId,
+        std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex = 0)
     {
         return ERR_OK;
     }
@@ -343,6 +381,37 @@ public:
     }
 
     virtual ErrCode RemoveSignProfile(const std::string &bundleName)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
+        const int32_t userId, std::string &keyId)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode DeleteEncryptionKeyId(const std::string &keyId)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode RemoveExtensionDir(int32_t userId, const std::vector<std::string> &extensionBundleDirs)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode IsExistExtensionDir(int32_t userId, const std::string &extensionBundleDir, bool &isExist)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode CreateExtensionDataDir(const CreateDirParam &createDirParam)
+    {
+        return ERR_OK;
+    }
+
+    virtual ErrCode GetExtensionSandboxTypeList(std::vector<std::string> &typeList)
     {
         return ERR_OK;
     }

@@ -65,7 +65,7 @@ AppProvisionInfoManagerRdb::AppProvisionInfoManagerRdb()
 {
     APP_LOGD("create AppProvisionInfoManagerRdb.");
     BmsRdbConfig bmsRdbConfig;
-    bmsRdbConfig.dbName = Constants::BUNDLE_RDB_NAME;
+    bmsRdbConfig.dbName = ServiceConstants::BUNDLE_RDB_NAME;
     bmsRdbConfig.tableName = APP_PROVISION_INFO_RDB_TABLE_NAME;
     bmsRdbConfig.createTableSql = std::string(
         "CREATE TABLE IF NOT EXISTS "
@@ -126,6 +126,7 @@ bool AppProvisionInfoManagerRdb::AddAppProvisionInfo(const std::string &bundleNa
 bool AppProvisionInfoManagerRdb::DeleteAppProvisionInfo(const std::string &bundleName)
 {
     if (bundleName.empty()) {
+        APP_LOGE("DeleteAppProvisionInfo failed, bundleName is empty");
         return false;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_PROVISION_INFO_RDB_TABLE_NAME);
@@ -137,6 +138,7 @@ bool AppProvisionInfoManagerRdb::GetAppProvisionInfo(const std::string &bundleNa
     AppProvisionInfo &appProvisionInfo)
 {
     if (bundleName.empty()) {
+        APP_LOGE("GetAppProvisionInfo failed, bundleName is empty");
         return false;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_PROVISION_INFO_RDB_TABLE_NAME);
@@ -218,6 +220,7 @@ bool AppProvisionInfoManagerRdb::SetSpecifiedDistributionType(
     const std::string &bundleName, const std::string &specifiedDistributionType)
 {
     if (bundleName.empty()) {
+        APP_LOGE("SetSpecifiedDistributionType failed, bundleName is empty");
         return false;
     }
     NativeRdb::ValuesBucket valuesBucket;
@@ -225,7 +228,7 @@ bool AppProvisionInfoManagerRdb::SetSpecifiedDistributionType(
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_PROVISION_INFO_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(BUNDLE_NAME, bundleName);
     if (!rdbDataManager_->UpdateData(valuesBucket, absRdbPredicates)) {
-        APP_LOGE("bundleName: %{public}s SetSpecifiedDistributionType failed.", bundleName.c_str());
+        APP_LOGE("bundleName %{public}s SetSpecifiedDistributionType failed.", bundleName.c_str());
         return false;
     }
     return true;
@@ -235,25 +238,25 @@ bool AppProvisionInfoManagerRdb::GetSpecifiedDistributionType(
     const std::string &bundleName, std::string &specifiedDistributionType)
 {
     if (bundleName.empty()) {
+        APP_LOGE("GetSpecifiedDistributionType failed, bundleName is empty");
         return false;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_PROVISION_INFO_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(BUNDLE_NAME, bundleName);
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGW("bundleName: %{public}s, GetSpecifiedDistributionType QueryData failed.", bundleName.c_str());
+        APP_LOGW("bundleName %{public}s GetSpecifiedDistributionType QueryData failed.", bundleName.c_str());
         return false;
     }
     ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
     auto ret = absSharedResultSet->GoToFirstRow();
     if (ret != NativeRdb::E_OK) {
-        APP_LOGW("bundleName: %{public}s, AppProvisionInfoManagerRdb GetSpecifiedDistributionType failed.",
-            bundleName.c_str());
+        APP_LOGW("bundleName: %{public}s GetSpecifiedDistributionType failed.", bundleName.c_str());
         return false;
     }
     ret = absSharedResultSet->GetString(INDEX_SPECIFIED_DISTRIBUTED_TYPE, specifiedDistributionType);
     if (ret != NativeRdb::E_OK) {
-        APP_LOGE("bundleName: %{public}s GetSpecifiedDistributionType GetString failed.", bundleName.c_str());
+        APP_LOGE("bundleName %{public}s GetString failed.", bundleName.c_str());
         return false;
     }
     return true;
@@ -263,6 +266,7 @@ bool AppProvisionInfoManagerRdb::SetAdditionalInfo(
     const std::string &bundleName, const std::string &additionalInfo)
 {
     if (bundleName.empty()) {
+        APP_LOGE("SetAdditionalInfo failed, bundleName is empty");
         return false;
     }
     NativeRdb::ValuesBucket valuesBucket;
@@ -270,7 +274,7 @@ bool AppProvisionInfoManagerRdb::SetAdditionalInfo(
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_PROVISION_INFO_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(BUNDLE_NAME, bundleName);
     if (!rdbDataManager_->UpdateData(valuesBucket, absRdbPredicates)) {
-        APP_LOGE("bundleName: %{public}s SetAdditionalInfo failed.", bundleName.c_str());
+        APP_LOGE("bundleName %{public}s SetAdditionalInfo failed.", bundleName.c_str());
         return false;
     }
     return true;
@@ -280,24 +284,25 @@ bool AppProvisionInfoManagerRdb::GetAdditionalInfo(
     const std::string &bundleName, std::string &additionalInfo)
 {
     if (bundleName.empty()) {
+        APP_LOGE("GetAdditionalInfo failed, bundleName is empty");
         return false;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_PROVISION_INFO_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(BUNDLE_NAME, bundleName);
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGW("bundleName: %{public}s, GetAdditionalInfo QueryData failed.", bundleName.c_str());
+        APP_LOGW("bundleName %{public}s, GetAdditionalInfo QueryData failed.", bundleName.c_str());
         return false;
     }
     ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
     auto ret = absSharedResultSet->GoToFirstRow();
     if (ret != NativeRdb::E_OK) {
-        APP_LOGW("bundleName: %{public}s, AppProvisionInfoManagerRdb GetAdditionalInfo failed.", bundleName.c_str());
+        APP_LOGW("bundleName %{public}s GetAdditionalInfo failed.", bundleName.c_str());
         return false;
     }
     ret = absSharedResultSet->GetString(INDEX_ADDITIONAL_INFO, additionalInfo);
     if (ret != NativeRdb::E_OK) {
-        APP_LOGE("bundleName: %{public}s, AppProvisionInfoManagerRdb GetAdditionalInfo failed.", bundleName.c_str());
+        APP_LOGE("bundleName %{public}s GetAdditionalInfo failed.", bundleName.c_str());
         return false;
     }
     return true;

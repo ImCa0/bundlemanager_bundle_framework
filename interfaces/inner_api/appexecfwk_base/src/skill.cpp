@@ -22,6 +22,10 @@
 #include "json_util.h"
 #include <fcntl.h>
 #include "nlohmann/json.hpp"
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
+#include "type_descriptor.h"
+#include "utd_client.h"
+#endif
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -49,10 +53,18 @@ constexpr const char* PATH_SEPARATOR = "/";
 constexpr const char* TYPE_WILDCARD = "*/*";
 const char WILDCARD = '*';
 constexpr const char* TYPE_ONLY_MATCH_WILDCARD = "reserved/wildcard";
+const std::string LINK_FEATURE = "linkFeature";
+const std::string GENERAL_OBJECT = "general.object";
 }; // namespace
 
 bool Skill::Match(const OHOS::AAFwk::Want &want) const
 {
+    std::string linkFeature = want.GetStringParam(LINK_FEATURE);
+    if (!linkFeature.empty()) {
+        size_t matchUriIndex = 0;
+        return MatchLinkFeature(linkFeature, want, matchUriIndex);
+    }
+
     if (!MatchActionAndEntities(want)) {
         APP_LOGD("Action or entities does not match");
         return false;
@@ -77,10 +89,16 @@ bool Skill::Match(const OHOS::AAFwk::Want &want) const
 
 bool Skill::Match(const OHOS::AAFwk::Want &want, size_t &matchUriIndex) const
 {
+    std::string linkFeature = want.GetStringParam(LINK_FEATURE);
+    if (!linkFeature.empty()) {
+        return MatchLinkFeature(linkFeature, want, matchUriIndex);
+    }
+
     if (!MatchActionAndEntities(want)) {
         APP_LOGD("Action or entities does not match");
         return false;
     }
+
     std::vector<std::string> vecTypes = want.GetStringArrayParam(OHOS::AAFwk::Want::PARAM_ABILITY_URITYPES);
     if (vecTypes.size() > 0) {
         for (std::string strType : vecTypes) {
@@ -221,6 +239,51 @@ bool Skill::MatchUriAndType(const std::string &uriString, const std::string &typ
     }
 }
 
+bool Skill::MatchLinkFeature(const std::string &linkFeature, const OHOS::AAFwk::Want &want, size_t &matchUriIndex) const
+{
+    std::string paramUriString = want.GetUriString();
+    std::string paramType = want.GetType();
+    // only linkFeature
+    if (paramUriString.empty() && paramType.empty()) {
+        for (size_t uriIndex = 0; uriIndex < uris.size(); ++uriIndex) {
+            const SkillUri &skillUri = uris[uriIndex];
+            if (linkFeature == skillUri.linkFeature) {
+                matchUriIndex = uriIndex;
+                return true;
+            }
+        }
+        return false;
+    }
+    // linkFeature + uri + type
+    bool onlyUri = !paramUriString.empty() && paramType.empty();
+    for (size_t uriIndex = 0; uriIndex < uris.size(); ++uriIndex) {
+        const SkillUri &skillUri = uris[uriIndex];
+        if (linkFeature != skillUri.linkFeature) {
+            continue;
+        }
+        if (MatchUri(paramUriString, skillUri) && MatchType(paramType, skillUri.type)) {
+            matchUriIndex = uriIndex;
+            return true;
+        }
+        if (!onlyUri) {
+            continue;
+        }
+        std::vector<std::string> mimeTypes;
+        if (!MimeTypeMgr::GetMimeTypeByUri(paramUriString, mimeTypes)) {
+            continue;
+        }
+        for (const auto &mimeType : mimeTypes) {
+            if ((MatchUri(paramUriString, skillUri) ||
+                (skillUri.scheme.empty() && paramUriString.find(SCHEME_SEPARATOR) == std::string::npos)) &&
+                MatchType(mimeType, skillUri.type)) {
+                matchUriIndex = uriIndex;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 bool Skill::MatchUriAndType(const std::string &uriString, const std::string &type, size_t &matchUriIndex) const
 {
     if (uriString.empty() && type.empty()) {
@@ -290,8 +353,11 @@ std::string Skill::GetOptParamUri(const std::string &uriString) const
 
 bool Skill::MatchUri(const std::string &uriString, const SkillUri &skillUri) const
 {
-    if (skillUri.scheme.empty()) {
-        return uriString.empty();
+    if (uriString.empty() && skillUri.scheme.empty()) {
+        return true;
+    }
+    if (uriString.empty() || skillUri.scheme.empty()) {
+        return false;
     }
     if (skillUri.host.empty()) {
         // config uri is : scheme
@@ -361,14 +427,24 @@ bool Skill::MatchUri(const std::string &uriString, const SkillUri &skillUri) con
 
 bool Skill::MatchType(const std::string &type, const std::string &skillUriType) const
 {
-    // type is not empty
-    if (skillUriType.empty()) {
+    if (type.empty() && skillUriType.empty()) {
+        return true;
+    }
+    if (type.empty() || skillUriType.empty()) {
         return false;
     }
-    // only match */*
+
+    // only match */* or general.object
     if (type == TYPE_ONLY_MATCH_WILDCARD) {
-        return skillUriType == TYPE_WILDCARD;
+        return skillUriType == TYPE_WILDCARD || skillUriType == GENERAL_OBJECT;
     }
+
+    bool containsUtd = false;
+    bool matchUtdRet = MatchUtd(type, skillUriType, containsUtd);
+    if (containsUtd) {
+        return matchUtdRet;
+    }
+
     if (type == TYPE_WILDCARD || skillUriType == TYPE_WILDCARD) {
         // param is */* or config is */*
         return true;
@@ -389,6 +465,73 @@ bool Skill::MatchType(const std::string &type, const std::string &skillUriType) 
     }
 }
 
+bool Skill::MatchUtd(const std::string &paramType, const std::string &skillUriType, bool &containsUtd) const
+{
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
+    bool isParamUtd = IsUtd(paramType);
+    bool isSkillUtd = IsUtd(skillUriType);
+
+    containsUtd = isParamUtd || isSkillUtd;
+
+    if (!isParamUtd && !isSkillUtd) {
+        // 1.param : mimeType, skill : mimeType
+        return false;
+    } else if (isParamUtd && isSkillUtd) {
+        // 2.param : utd, skill : utd
+        return IsUtdMatch(paramType, skillUriType);
+    } else if (!isParamUtd && isSkillUtd) {
+        // 3.param : mimeType, skill : utd
+        std::string paramUtd;
+        auto ret = UDMF::UtdClient::GetInstance().GetUniformDataTypeByMIMEType(paramType, paramUtd);
+        if (ret != ERR_OK) {
+            return false;
+        }
+        return IsUtdMatch(paramUtd, skillUriType);
+    } else {
+        // 4.param : utd, skill : mimeType
+        std::string skillUtd;
+        auto ret = UDMF::UtdClient::GetInstance().GetUniformDataTypeByMIMEType(skillUriType, skillUtd);
+        if (ret != ERR_OK) {
+            return false;
+        }
+        return IsUtdMatch(paramType, skillUtd);
+    }
+#else
+    containsUtd = false;
+    return false;
+#endif
+}
+
+bool Skill::IsUtdMatch(const std::string &paramUtd, const std::string &skillUtd) const
+{
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
+    std::shared_ptr<UDMF::TypeDescriptor> paramTypeDescriptor;
+    auto ret = UDMF::UtdClient::GetInstance().GetTypeDescriptor(paramUtd, paramTypeDescriptor);
+    if (ret != ERR_OK || paramTypeDescriptor == nullptr) {
+        return false;
+    }
+    bool isMatch = false;
+    ret = paramTypeDescriptor->BelongsTo(skillUtd, isMatch);
+    if (ret != ERR_OK) {
+        return false;
+    }
+    return isMatch;
+#else
+    return false;
+#endif
+}
+
+bool Skill::IsUtd(const std::string &param) const
+{
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
+    bool isUtd = false;
+    auto ret = UDMF::UtdClient::GetInstance().IsUtd(param, isUtd);
+    return ret == ERR_OK && isUtd;
+#else
+    return false;
+#endif
+}
+
 bool Skill::MatchMimeType(const std::string & uriString) const
 {
     std::vector<std::string> mimeTypes;
@@ -407,6 +550,7 @@ bool Skill::MatchMimeType(const std::string & uriString) const
     }
     return false;
 }
+
 
 bool Skill::MatchMimeType(const std::string & uriString, size_t &matchUriIndex) const
 {
@@ -526,7 +670,7 @@ void Skill::Dump(std::string prefix, int fd)
     }
     int flags = fcntl(fd, F_GETFL);
     if (flags < 0) {
-        APP_LOGE("dump Skill fcntl error, errno : %{public}d", errno);
+        APP_LOGE("dump Skill fcntl error : %{public}d", errno);
         return;
     }
     uint uflags = static_cast<uint>(flags);
@@ -538,7 +682,7 @@ void Skill::Dump(std::string prefix, int fd)
         result.append(jsonObject.dump(Constants::DUMP_INDENT));
         int ret = TEMP_FAILURE_RETRY(write(fd, result.c_str(), result.size()));
         if (ret < 0) {
-            APP_LOGE("dump Abilityinfo write error, errno : %{public}d", errno);
+            APP_LOGE("dump Abilityinfo write error : %{public}d", errno);
         }
     }
     return;

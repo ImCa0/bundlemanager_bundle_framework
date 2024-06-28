@@ -56,8 +56,20 @@ private:
      * @return Returns true if called successfully; returns false otherwise.
      */
     bool HandleExtractFiles(MessageParcel &data, MessageParcel &reply);
+    /**
+     * @brief Handles the HandleExtractHnpFiles function called from a IInstalld proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns true if called successfully; returns false otherwise.
+     */
+    bool HandleExtractHnpFiles(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleProcessBundleInstallNative(MessageParcel &data, MessageParcel &reply);
+    bool HandleProcessBundleUnInstallNative(MessageParcel &data, MessageParcel &reply);
 
     bool HandleExecuteAOT(MessageParcel &data, MessageParcel &reply);
+
+    bool HandlePendSignAOT(MessageParcel &data, MessageParcel &reply);
 
     bool HandleStopAOT(MessageParcel &data, MessageParcel &reply);
     /**
@@ -97,6 +109,13 @@ private:
      * @return Returns true if called successfully; returns false otherwise.
      */
     bool HandleRemoveDir(MessageParcel &data, MessageParcel &reply);
+    /**
+     * @brief Handles the GetDiskUsage function called from a IInstalld proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns true if called successfully; returns false otherwise.
+     */
+    bool HandleGetDiskUsage(MessageParcel &data, MessageParcel &reply);
     /**
      * @brief Handles the CleanBundleDataDir function called from a IInstalld proxy object.
      * @param data Indicates the data to be read.
@@ -184,6 +203,18 @@ private:
     bool HandDeliverySignProfile(MessageParcel &data, MessageParcel &reply);
 
     bool HandRemoveSignProfile(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleSetEncryptionDir(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleDeleteEncryptionKeyId(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleRemoveExtensionDir(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleIsExistExtensionDir(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleCreateExtensionDataDir(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleGetExtensionSandboxTypeList(MessageParcel &data, MessageParcel &reply);
 
     void AddCloseInstalldTask();
 

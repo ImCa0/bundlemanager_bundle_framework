@@ -161,6 +161,7 @@ public:
      * @return Returns result.
      */
     static bool DeleteDir(const std::string &path);
+    static bool IsUtd(const std::string &param);
     static std::string GetBoolStrVal(bool val);
     static void MakeFsConfig(const std::string &bundleName, int32_t bundleId, const std::string &configPath);
     static void RemoveFsConfig(const std::string &bundleName, const std::string &configPath);
@@ -184,6 +185,8 @@ public:
     static std::string GetHexHash(const std::string &s);
     static void RecursiveHash(std::string& s);
     static std::string ExtractGroupIdByDevelopId(const std::string &developerId);
+    static std::string ToString(const std::vector<std::string> &vector);
+    static std::string GenerateUuidByKey(const std::string &key);
 private:
     static std::mutex g_mutex;
 };

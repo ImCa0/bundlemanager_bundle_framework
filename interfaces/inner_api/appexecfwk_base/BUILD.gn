@@ -41,7 +41,6 @@ ohos_shared_library("appexecfwk_base") {
     "src/app_running_control_rule.cpp",
     "src/app_running_control_rule_result.cpp",
     "src/application_info.cpp",
-    "src/bundle_constants.cpp",
     "src/bundle_info.cpp",
     "src/bundle_pack_info.cpp",
     "src/bundle_resource/bundle_resource_info.cpp",
@@ -89,11 +88,14 @@ ohos_shared_library("appexecfwk_base") {
 
   all_dependent_configs = [ ":bundle_all_dependent_config" ]
 
+  public_configs += [ ":bundle_all_dependent_config" ]
+
   defines = [
     "APP_LOG_TAG = \"BundleMgrService\"",
     "LOG_DOMAIN = 0xD001120",
   ]
-  cflags = []
+  cflags = [ "-Os" ]
+  cflags_cc = [ "-Os" ]
   use_exceptions = true
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
@@ -106,6 +108,11 @@ ohos_shared_library("appexecfwk_base") {
     "hilog:libhilog",
     "ipc:ipc_single",
   ]
+
+  if (udmf_enabled) {
+    defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
+    external_deps += [ "udmf:utd_client" ]
+  }
 
   public_external_deps = [ "json:nlohmann_json_static" ]
 

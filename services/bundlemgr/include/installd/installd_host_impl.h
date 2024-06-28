@@ -20,6 +20,7 @@
 #include "code_sign_helper.h"
 #include "ipc/installd_host.h"
 #include "installd/installd_operator.h"
+#include "nlohmann/json.hpp"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -50,7 +51,22 @@ public:
      */
     virtual ErrCode ExtractFiles(const ExtractParam &extractParam) override;
 
-    virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs) override;
+    /**
+     * @brief Extract the hnpFiles.
+     * @param hnpPackageInfo Indicates the hnpPackageInfo.
+     * @param extractParam Indicates the extractParam.
+     * @return Returns ERR_OK if the HAP file extracted successfully; returns error code otherwise.
+     */
+    virtual ErrCode ExtractHnpFiles(const std::string &hnpPackageInfo, const ExtractParam &extractParam) override;
+
+    virtual ErrCode ProcessBundleInstallNative(const std::string &userId, const std::string &hnpRootPath,
+        const std::string &hapPath, const std::string &cpuAbi, const std::string &packageName) override;
+
+    virtual ErrCode ProcessBundleUnInstallNative(const std::string &userId, const std::string &bundleName) override;
+
+    virtual ErrCode ExecuteAOT(const AOTArgs &aotArgs, std::vector<uint8_t> &pendSignData) override;
+
+    virtual ErrCode PendSignAOT(const std::string &anFileName, const std::vector<uint8_t> &signData) override;
 
     virtual ErrCode StopAOT() override;
     /**
@@ -66,7 +82,7 @@ public:
      * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
      */
     virtual ErrCode CreateBundleDataDir(const CreateDirParam &createDirParam) override;
-    
+
     virtual ErrCode CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams) override;
     /**
      * @brief Remove a bundle data directory.
@@ -90,6 +106,13 @@ public:
      */
     virtual ErrCode RemoveDir(const std::string &dir) override;
     /**
+     * @brief Get disk usage for dir.
+     * @param dir Indicates the directory.
+     * @param isRealPath Indicates isRealPath.
+     * @return Returns true if successfully; returns false otherwise.
+     */
+    virtual int64_t GetDiskUsage(const std::string &dir, bool isRealPath = false) override;
+    /**
      * @brief Clean all files in a bundle data directory.
      * @param bundleDir Indicates the data directory path that to be cleaned.
      * @return Returns ERR_OK if the data directory cleaned successfully; returns error code otherwise.
@@ -99,9 +122,11 @@ public:
      * @brief Clean a bundle data directory.
      * @param bundleName Indicates the bundleName data directory path that to be cleaned.
      * @param userid Indicates userid to be set to the directory.
+     * @param appIndex Indicates app index to be set to the directory.
      * @return Returns ERR_OK if the bundle data directory cleaned successfully; returns error code otherwise.
      */
-    virtual ErrCode CleanBundleDataDirByName(const std::string &bundleName, const int userid) override;
+    virtual ErrCode CleanBundleDataDirByName(const std::string &bundleName, const int userid,
+        const int appIndex = 0) override;
     /**
      * @brief Get bundle Stats.
      * @param bundleName Indicates the bundle name.
@@ -110,7 +135,8 @@ public:
      * @return Returns ERR_OK if get stats successfully; returns error code otherwise.
      */
     virtual ErrCode GetBundleStats(const std::string &bundleName, const int32_t userId,
-        std::vector<int64_t> &bundleStats, const int32_t uid = Constants::INVALID_UID) override;
+        std::vector<int64_t> &bundleStats, const int32_t uid = Constants::INVALID_UID,
+        const int32_t appIndex = 0) override;
 
     virtual ErrCode GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
         std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids) override;
@@ -191,11 +217,38 @@ public:
 
     virtual ErrCode RemoveSignProfile(const std::string &bundleName) override;
 
+    virtual ErrCode SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
+        const int32_t userId, std::string &keyId) override;
+
+    virtual ErrCode DeleteEncryptionKeyId(const std::string &keyId) override;
+
+    virtual ErrCode RemoveExtensionDir(int32_t userId, const std::vector<std::string> &extensionBundleDirs) override;
+
+    virtual ErrCode IsExistExtensionDir(int32_t userId, const std::string &extensionBundleDir, bool &isExist) override;
+
+    virtual ErrCode CreateExtensionDataDir(const CreateDirParam &createDirParam) override;
+
+    virtual ErrCode GetExtensionSandboxTypeList(std::vector<std::string> &typeList) override;
+
 private:
+    ErrCode CreateExtensionDir(const CreateDirParam &createDirParam, const std::string& parentDir,
+        int32_t mode, int32_t gid, bool isLog = false);
+    ErrCode RemoveExtensionDir(int32_t userId, const std::string &extensionBundleDir);
     std::string GetBundleDataDir(const std::string &el, const int userid) const;
     bool CheckPathValid(const std::string &path, const std::string &prefix);
 
     ErrCode ChmodBundleDataDir(const CreateDirParam &createDirParam);
+    ErrCode SetDirApl(const std::string &dir, const std::string &bundleName, const std::string &apl,
+        unsigned int hapFlags);
+    unsigned int GetHapFlags(const bool isPreInstallApp, const bool debug, const bool isDlpSandbox);
+    std::string GetAppDataPath(const std::string &bundleName, const std::string &el,
+        const int32_t userId, const int32_t appIndex);
+    int64_t HandleAppDataSizeStats(const std::string &bundleName,
+        const int32_t userId, const int32_t appIndex, std::vector<std::string> &cachePath);
+    std::string GetExtensionConfigPath() const;
+    void LoadNeedCreateSandbox(const nlohmann::json &object, std::vector<std::string> &typeList);
+    bool LoadExtensionNeedCreateSandbox(const nlohmann::json &object, std::string extensionTypeName);
+    bool ReadFileIntoJson(const std::string &filePath, nlohmann::json &jsonBuf);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

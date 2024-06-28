@@ -20,6 +20,8 @@
 #include "appexecfwk_errors.h"
 #include "bundle_common_event.h"
 #include "bundle_constants.h"
+#include "bundle_resource_change_type.h"
+#include "bundle_service_constants.h"
 #include "bundle_util.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
@@ -41,6 +43,7 @@ constexpr const char* UID = "uid";
 constexpr const char* SANDBOX_APP_INDEX = "sandbox_app_index";
 constexpr const char* BUNDLE_TYPE = "bundleType";
 constexpr const char* ATOMIC_SERVICE_MODULE_UPGRADE = "atomicServiceModuleUpgrade";
+constexpr const char* BUNDLE_RESOURCE_CHANGE_TYPE = "bundleResourceChangeType";
 }
 
 BundleCommonEventMgr::BundleCommonEventMgr()
@@ -102,6 +105,8 @@ void BundleCommonEventMgr::NotifyBundleStatus(const NotifyBundleEvents &installR
     }
 
     if (installResult.resultCode != ERR_OK || installResult.isBmsExtensionUninstalled) {
+        APP_LOGI("install ret: %{public}d, extension: %{public}d",
+            installResult.resultCode, installResult.isBmsExtensionUninstalled);
         return;
     }
     int32_t bundleUserId = BundleUtil::GetUserIdByUid(installResult.uid);
@@ -193,30 +198,31 @@ std::string BundleCommonEventMgr::GetCommonEventData(const NotifyType &type)
 }
 
 void BundleCommonEventMgr::NotifySetDiposedRule(
-    const std::string &appId, int32_t userId, const std::string &data)
+    const std::string &appId, int32_t userId, const std::string &data, int32_t appIndex)
 {
     OHOS::AAFwk::Want want;
     want.SetAction(DISPOSED_RULE_ADDED);
-
     want.SetParam(Constants::USER_ID, userId);
     want.SetParam(APP_ID, appId);
+    want.SetParam(APP_INDEX, appIndex);
     EventFwk::CommonEventData commonData { want };
     commonData.SetData(data);
     EventFwk::CommonEventPublishInfo publishInfo;
-    std::vector<std::string> permissionVec { Constants::PERMISSION_MANAGE_DISPOSED_APP_STATUS };
+    std::vector<std::string> permissionVec { ServiceConstants::PERMISSION_MANAGE_DISPOSED_APP_STATUS };
     publishInfo.SetSubscriberPermissions(permissionVec);
     EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
 }
 
-void BundleCommonEventMgr::NotifyDeleteDiposedRule(const std::string &appId, int32_t userId)
+void BundleCommonEventMgr::NotifyDeleteDiposedRule(const std::string &appId, int32_t userId, int32_t appIndex)
 {
     OHOS::AAFwk::Want want;
     want.SetAction(DISPOSED_RULE_DELETED);
     want.SetParam(Constants::USER_ID, userId);
     want.SetParam(APP_ID, appId);
+    want.SetParam(APP_INDEX, appIndex);
     EventFwk::CommonEventData commonData { want };
     EventFwk::CommonEventPublishInfo publishInfo;
-    std::vector<std::string> permissionVec { Constants::PERMISSION_MANAGE_DISPOSED_APP_STATUS };
+    std::vector<std::string> permissionVec { ServiceConstants::PERMISSION_MANAGE_DISPOSED_APP_STATUS };
     publishInfo.SetSubscriberPermissions(permissionVec);
     EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
 }
@@ -237,14 +243,15 @@ void BundleCommonEventMgr::NotifyDynamicIconEvent(
     EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
 }
 
-void BundleCommonEventMgr::NotifyBundleResourcesChanged(int32_t userId)
+void BundleCommonEventMgr::NotifyBundleResourcesChanged(const int32_t userId, const uint32_t type)
 {
     OHOS::AAFwk::Want want;
     want.SetAction(BUNDLE_RESOURCES_CHANGED);
     want.SetParam(Constants::USER_ID, userId);
+    want.SetParam(BUNDLE_RESOURCE_CHANGE_TYPE, static_cast<int32_t>(type));
     EventFwk::CommonEventData commonData { want };
     EventFwk::CommonEventPublishInfo publishInfo;
-    std::vector<std::string> permissionVec { Constants::PERMISSION_GET_BUNDLE_RESOURCES };
+    std::vector<std::string> permissionVec { ServiceConstants::PERMISSION_GET_BUNDLE_RESOURCES };
     publishInfo.SetSubscriberPermissions(permissionVec);
     EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
 }

@@ -61,9 +61,12 @@ ohos_unittest("BmsBundleOverlayCheckerTest") {
 
   external_deps = [
     "ability_base:want",
+    "access_token:el5_filekey_manager_sdk",
     "access_token:libprivacy_sdk",
     "access_token:libtokenid_sdk",
+    "appspawn:hnpapi",
     "appverify:libhapverify",
+    "bounds_checking_function:libsec_shared",
     "common_event_service:cesfwk_innerkits",
     "eventhandler:libeventhandler",
     "hilog:libhilog",
@@ -72,12 +75,28 @@ ohos_unittest("BmsBundleOverlayCheckerTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
+
+  external_deps += [
+    "ability_runtime:ability_manager",
+    "ability_runtime:app_manager",
+    "battery_manager:batterysrv_client",
+    "device_usage_statistics:usagestatsinner",
+    "display_manager:displaymgr",
+    "ffrt:libffrt",
+    "power_manager:powermgr_client",
+    "syscap_codec:syscap_interface_shared",
+  ]
+
   external_deps += bundle_install_external_deps
 
   if (code_signature_enable) {
-    sources += [ "${services_path}/bundlemgr/src/code_sign_helper.cpp" ]
+    sources += [
+      "${services_path}/bundlemgr/src/aot/aot_sign_data_cache_mgr.cpp",
+      "${services_path}/bundlemgr/src/code_sign_helper.cpp",
+    ]
     include_dirs += [ "${services_path}/bundlemgr/include" ]
     external_deps += [
+      "bounds_checking_function:libsec_shared",
       "code_signature:libcode_sign_utils",
       "ets_runtime:libcompiler_service",
     ]
@@ -124,7 +143,7 @@ ohos_unittest("BmsBundleOverlayCheckerTest") {
   }
   if (udmf_enabled) {
     defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
-    external_deps += [ "udmf:udmf_client" ]
+    external_deps += [ "udmf:utd_client" ]
   }
 }
 
@@ -157,6 +176,17 @@ ohos_unittest("BmsBundleOverlayInfoTest") {
     "c_utils:utils",
     "hilog:libhilog",
     "ipc:ipc_single",
+  ]
+
+  external_deps += [
+    "ability_runtime:ability_manager",
+    "ability_runtime:app_manager",
+    "battery_manager:batterysrv_client",
+    "device_usage_statistics:usagestatsinner",
+    "display_manager:displaymgr",
+    "ffrt:libffrt",
+    "power_manager:powermgr_client",
+    "syscap_codec:syscap_interface_shared",
   ]
 
   if (bundle_framework_power_mgr_enable) {
@@ -236,6 +266,7 @@ ohos_unittest("BmsBundleOverlayIpcTest") {
 
   external_deps = [
     "ability_base:want",
+    "access_token:el5_filekey_manager_sdk",
     "access_token:libprivacy_sdk",
     "access_token:libtokenid_sdk",
     "appverify:libhapverify",
@@ -247,6 +278,18 @@ ohos_unittest("BmsBundleOverlayIpcTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
+
+  external_deps += [
+    "ability_runtime:ability_manager",
+    "ability_runtime:app_manager",
+    "battery_manager:batterysrv_client",
+    "device_usage_statistics:usagestatsinner",
+    "display_manager:displaymgr",
+    "ffrt:libffrt",
+    "power_manager:powermgr_client",
+    "syscap_codec:syscap_interface_shared",
+  ]
+
   external_deps += bundle_install_external_deps
 
   if (bundle_framework_power_mgr_enable) {
@@ -303,7 +346,12 @@ ohos_unittest("BmsBundleOverlayIpcTest") {
   }
   if (udmf_enabled) {
     defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
-    external_deps += [ "udmf:udmf_client" ]
+    external_deps += [ "udmf:utd_client" ]
+  }
+  if (code_signature_enable) {
+    sources +=
+        [ "${services_path}/bundlemgr/src/aot/aot_sign_data_cache_mgr.cpp" ]
+    defines += [ "CODE_SIGNATURE_ENABLE" ]
   }
 }
 
@@ -351,6 +399,7 @@ ohos_unittest("BmsBundleManagerOverlayIpcTest") {
 
   external_deps = [
     "ability_base:want",
+    "access_token:el5_filekey_manager_sdk",
     "access_token:libprivacy_sdk",
     "access_token:libtokenid_sdk",
     "appverify:libhapverify",
@@ -362,6 +411,18 @@ ohos_unittest("BmsBundleManagerOverlayIpcTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
+
+  external_deps += [
+    "ability_runtime:ability_manager",
+    "ability_runtime:app_manager",
+    "battery_manager:batterysrv_client",
+    "device_usage_statistics:usagestatsinner",
+    "display_manager:displaymgr",
+    "ffrt:libffrt",
+    "power_manager:powermgr_client",
+    "syscap_codec:syscap_interface_shared",
+  ]
+
   external_deps += bundle_install_external_deps
 
   if (bundle_framework_power_mgr_enable) {
@@ -417,7 +478,12 @@ ohos_unittest("BmsBundleManagerOverlayIpcTest") {
   }
   if (udmf_enabled) {
     defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
-    external_deps += [ "udmf:udmf_client" ]
+    external_deps += [ "udmf:utd_client" ]
+  }
+  if (code_signature_enable) {
+    sources +=
+        [ "${services_path}/bundlemgr/src/aot/aot_sign_data_cache_mgr.cpp" ]
+    defines += [ "CODE_SIGNATURE_ENABLE" ]
   }
 }
 
@@ -467,6 +533,7 @@ ohos_unittest("BmsBundleSetOverlayEnabledTest") {
 
   external_deps = [
     "ability_base:want",
+    "access_token:el5_filekey_manager_sdk",
     "access_token:libprivacy_sdk",
     "access_token:libtokenid_sdk",
     "appverify:libhapverify",
@@ -478,6 +545,18 @@ ohos_unittest("BmsBundleSetOverlayEnabledTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
+
+  external_deps += [
+    "ability_runtime:ability_manager",
+    "ability_runtime:app_manager",
+    "battery_manager:batterysrv_client",
+    "device_usage_statistics:usagestatsinner",
+    "display_manager:displaymgr",
+    "ffrt:libffrt",
+    "power_manager:powermgr_client",
+    "syscap_codec:syscap_interface_shared",
+  ]
+
   external_deps += bundle_install_external_deps
 
   if (bundle_framework_power_mgr_enable) {
@@ -533,7 +612,12 @@ ohos_unittest("BmsBundleSetOverlayEnabledTest") {
   }
   if (udmf_enabled) {
     defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
-    external_deps += [ "udmf:udmf_client" ]
+    external_deps += [ "udmf:utd_client" ]
+  }
+  if (code_signature_enable) {
+    sources +=
+        [ "${services_path}/bundlemgr/src/aot/aot_sign_data_cache_mgr.cpp" ]
+    defines += [ "CODE_SIGNATURE_ENABLE" ]
   }
 }
 
@@ -583,6 +667,7 @@ ohos_unittest("BmsBundleGetOverlayModuleInfoTest") {
 
   external_deps = [
     "ability_base:want",
+    "access_token:el5_filekey_manager_sdk",
     "access_token:libprivacy_sdk",
     "access_token:libtokenid_sdk",
     "appverify:libhapverify",
@@ -594,6 +679,18 @@ ohos_unittest("BmsBundleGetOverlayModuleInfoTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
   ]
+
+  external_deps += [
+    "ability_runtime:ability_manager",
+    "ability_runtime:app_manager",
+    "battery_manager:batterysrv_client",
+    "device_usage_statistics:usagestatsinner",
+    "display_manager:displaymgr",
+    "ffrt:libffrt",
+    "power_manager:powermgr_client",
+    "syscap_codec:syscap_interface_shared",
+  ]
+
   external_deps += bundle_install_external_deps
 
   if (bundle_framework_power_mgr_enable) {
@@ -649,7 +746,12 @@ ohos_unittest("BmsBundleGetOverlayModuleInfoTest") {
   }
   if (udmf_enabled) {
     defines += [ "BUNDLE_FRAMEWORK_UDMF_ENABLED" ]
-    external_deps += [ "udmf:udmf_client" ]
+    external_deps += [ "udmf:utd_client" ]
+  }
+  if (code_signature_enable) {
+    sources +=
+        [ "${services_path}/bundlemgr/src/aot/aot_sign_data_cache_mgr.cpp" ]
+    defines += [ "CODE_SIGNATURE_ENABLE" ]
   }
 }
 

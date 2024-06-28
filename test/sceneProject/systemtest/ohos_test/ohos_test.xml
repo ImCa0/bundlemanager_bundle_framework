@@ -16,11 +16,6 @@
 <configuration ver="2.0">
   <target name="BmsUninstallSystemTest">
     <preparer>
-      <option name="push" value="bundle_hsp/hsp_A.hap -> /data/test/testHapSo/hsp_A" src="res" />
-      <option name="push" value="bundle_hsp/hspASystemtestFeature1.hap -> /data/test/testHapSo/hspASystemtestFeature1" src="res" />
-      <option name="push" value="bundle_hsp/hspASystemtestFeature2.hap -> /data/test/testHapSo/hspASystemtestFeature2" src="res" />
-      <option name="push" value="bundle_hsp/hspASystemtestFeature3.hap -> /data/test/testHapSo/hspASystemtestFeature3" src="res" />
-      <option name="push" value="bundle_hsp/hspASystemtestFeature4.hap -> /data/test/testHapSo/hspASystemtestFeature4" src="res" />
       <option name="push" value="stSystemBundle/bmsSystemBundle1.hap -> /system/app/" src="res" />
       <option name="push" value="stThirdBundle/bmsThirdBundle1.hap -> /data/test/bms_bundle/" src="res" />
       <option name="push" value="stThirdBundle/bmsThirdBundle4.hap -> /data/test/bms_bundle/" src="res" />
@@ -35,7 +30,6 @@
   </target>
   <target name="BmsInstallSystemTest">
     <preparer>
-      <option name="push" value="bundle_hsp/hsp_A.hap -> /data/test/testHapSo/hsp_A" src="res" />
       <option name="push" value="stSystemBundle/bmsSystemBundle1.hap -> /system/app/" src="res" />
       <option name="push" value="stThirdBundle/bmsThirdBundle1.hap -> /data/test/bms_bundle/" src="res" />
       <option name="push" value="stThirdBundle/bmsThirdBundle2.hap -> /data/test/bms_bundle/" src="res" />
@@ -255,6 +249,26 @@
     <option name="push" value="testOverlay/internal/higher_version_entry_hapB.hap -> /data/test/bms_bundle/" src="res" />
     <option name="push" value="multiUser/lower_versionCode_entry_hap.hap -> /data/test/bms_bundle/" src="res" />
     <option name="push" value="multiUser/lower_versionCode_entry_hapB.hap -> /data/test/bms_bundle/" src="res" />
+    </preparer>
+  </target>
+  <target name="BmsInstallExtensionSystemTest">
+    <preparer>
+      <option name="push" value="extensionDirTest/version1_withoutExtension_entry_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version1_withoutExtension_entry_form_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version1_withoutExtension_feature_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version2_withoutExtension_entry_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version2_withoutExtension_entry_form_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version2_withoutExtension_feature_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version1_oneExtension_entry_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version1_oneExtension2_entry_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version1_oneExtension_feature_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version2_oneExtension_entry_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version2_oneExtension2_entry_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version2_oneExtension_feature_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version1_twoExtension_entry_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version1_twoExtension_feature_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version2_twoExtension_entry_hap.hap -> /data/test/bms_bundle/" src="res" />
+      <option name="push" value="extensionDirTest/version2_twoExtension_feature_hap.hap -> /data/test/bms_bundle/" src="res" />
     </preparer>
   </target>
 </configuration>

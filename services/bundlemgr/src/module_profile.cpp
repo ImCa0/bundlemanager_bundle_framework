@@ -22,6 +22,7 @@
 #include "app_log_wrapper.h"
 #include "app_privilege_capability.h"
 #include "bundle_constants.h"
+#include "bundle_service_constants.h"
 #include "bundle_util.h"
 #include "common_profile.h"
 #include "parameter.h"
@@ -39,7 +40,7 @@ bool IsSupportCompressNativeLibs()
     char compressNativeLibs[THRESHOLD_VAL_LEN] = {0};
     int32_t ret = GetParameter(COMPRESS_NATIVE_LIBS.c_str(), "", compressNativeLibs, THRESHOLD_VAL_LEN);
     if (ret <= 0) {
-        APP_LOGE("GetParameter %{public}s failed.", COMPRESS_NATIVE_LIBS.c_str());
+        APP_LOGD("GetParameter %{public}s failed.", COMPRESS_NATIVE_LIBS.c_str());
         return false;
     }
     if (std::strcmp(compressNativeLibs, "true") == 0) {
@@ -147,6 +148,11 @@ struct Metadata {
     std::string resource;
 };
 
+struct HnpPackage {
+    std::string package;
+    std::string type;
+};
+
 struct Ability {
     std::string name;
     std::string srcEntrance;
@@ -210,7 +216,7 @@ struct Extension {
 
 struct MultiAppMode {
     std::string multiAppModeType;
-    int32_t maxCount;
+    int32_t maxCount = 0;
 };
 
 struct App {
@@ -247,7 +253,7 @@ struct App {
     bool tsanEnabled = false;
     std::vector<ApplicationEnvironment> appEnvironments;
     MultiAppMode multiAppMode;
-    int32_t maxChildProcess = OHOS::system::GetIntParameter(MAX_CHILD_PROCESS, 0);
+    int32_t maxChildProcess = OHOS::system::GetIntParameter(MAX_CHILD_PROCESS, 1);
 };
 
 struct Module {
@@ -264,6 +270,7 @@ struct Module {
     std::string virtualMachine = MODULE_VIRTUAL_MACHINE_DEFAULT_VALUE;
     std::string pages;
     std::vector<Metadata> metadata;
+    std::vector<HnpPackage> hnpPackages;
     std::vector<Ability> abilities;
     std::vector<Extension> extensionAbilities;
     std::vector<RequestPermission> requestPermissions;
@@ -315,6 +322,28 @@ void from_json(const nlohmann::json &jsonObject, Metadata &metadata)
         jsonObjectEnd,
         META_DATA_RESOURCE,
         metadata.resource,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+}
+
+void from_json(const nlohmann::json &jsonObject, HnpPackage &hnpPackage)
+{
+    APP_LOGD("read hnppackage tag from module.json");
+    const auto &jsonObjectEnd = jsonObject.end();
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        HNP_PACKAGE,
+        hnpPackage.package,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        HNP_TYPE,
+        hnpPackage.type,
         JsonType::STRING,
         false,
         g_parseResult,
@@ -1409,6 +1438,14 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
         false,
         g_parseResult,
         ArrayType::OBJECT);
+    GetValueIfFindKey<std::vector<HnpPackage>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_HNP_PACKAGE,
+        module.hnpPackages,
+        JsonType::ARRAY,
+        false,
+        g_parseResult,
+        ArrayType::OBJECT);
     GetValueIfFindKey<std::vector<Ability>>(jsonObject,
         jsonObjectEnd,
         MODULE_ABILITIES,
@@ -1612,12 +1649,24 @@ void GetMetadata(std::vector<Metadata> &metadata, const std::vector<Profile::Met
     }
 }
 
+void GetHnpPackage(std::vector<HnpPackage> &hnpPackage, const std::vector<Profile::HnpPackage> &profileHnpPackage)
+{
+    for (const Profile::HnpPackage &item : profileHnpPackage) {
+        HnpPackage tmpHnpPackage;
+        tmpHnpPackage.package = item.package;
+        tmpHnpPackage.type = item.type;
+        hnpPackage.emplace_back(tmpHnpPackage);
+    }
+}
+
 bool CheckBundleNameIsValid(const std::string &bundleName)
 {
     if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty");
         return false;
     }
     if (bundleName.size() < Constants::MIN_BUNDLE_NAME || bundleName.size() > Constants::MAX_BUNDLE_NAME) {
+        APP_LOGE("bundleName size too long or too short");
         return false;
     }
     char head = bundleName.at(0);
@@ -1635,15 +1684,17 @@ bool CheckBundleNameIsValid(const std::string &bundleName)
 bool CheckModuleNameIsValid(const std::string &moduleName)
 {
     if (moduleName.empty()) {
+        APP_LOGE("bundleName is empty");
         return false;
     }
     if (moduleName.size() > MAX_MODULE_NAME) {
+        APP_LOGE("bundleName size too long");
         return false;
     }
-    if (moduleName.find(Constants::RELATIVE_PATH) != std::string::npos) {
+    if (moduleName.find(ServiceConstants::RELATIVE_PATH) != std::string::npos) {
         return false;
     }
-    if (moduleName.find(Constants::MODULE_NAME_SEPARATOR) != std::string::npos) {
+    if (moduleName.find(ServiceConstants::MODULE_NAME_SEPARATOR) != std::string::npos) {
         APP_LOGE("module name should not contain ,");
         return false;
     }
@@ -1665,8 +1716,8 @@ void UpdateNativeSoAttrs(
             innerBundleInfo.SetNativeLibraryPath(soRelativePath);
         }
         if (!soRelativePath.empty()) {
-            innerBundleInfo.SetModuleNativeLibraryPath(Constants::LIBS + cpuAbi);
-            innerBundleInfo.SetSharedModuleNativeLibraryPath(Constants::LIBS + cpuAbi);
+            innerBundleInfo.SetModuleNativeLibraryPath(ServiceConstants::LIBS + cpuAbi);
+            innerBundleInfo.SetSharedModuleNativeLibraryPath(ServiceConstants::LIBS + cpuAbi);
         }
         innerBundleInfo.SetModuleCpuAbi(cpuAbi);
         return;
@@ -1677,9 +1728,9 @@ void UpdateNativeSoAttrs(
     }
 
     innerBundleInfo.SetModuleNativeLibraryPath(
-        innerBundleInfo.GetCurModuleName() + Constants::PATH_SEPARATOR + soRelativePath);
+        innerBundleInfo.GetCurModuleName() + ServiceConstants::PATH_SEPARATOR + soRelativePath);
     innerBundleInfo.SetSharedModuleNativeLibraryPath(
-        innerBundleInfo.GetCurModuleName() + Constants::PATH_SEPARATOR + soRelativePath);
+        innerBundleInfo.GetCurModuleName() + ServiceConstants::PATH_SEPARATOR + soRelativePath);
     innerBundleInfo.SetModuleCpuAbi(cpuAbi);
 }
 
@@ -1690,29 +1741,29 @@ bool ParserNativeSo(
 {
     std::string abis = GetAbiList();
     std::vector<std::string> abiList;
-    SplitStr(abis, Constants::ABI_SEPARATOR, abiList, false, false);
+    SplitStr(abis, ServiceConstants::ABI_SEPARATOR, abiList, false, false);
     if (abiList.empty()) {
         APP_LOGD("Abi is empty");
         return false;
     }
 
     bool isDefault =
-        std::find(abiList.begin(), abiList.end(), Constants::ABI_DEFAULT) != abiList.end();
-    bool isSystemLib64Exist = BundleUtil::IsExistDir(Constants::SYSTEM_LIB64);
+        std::find(abiList.begin(), abiList.end(), ServiceConstants::ABI_DEFAULT) != abiList.end();
+    bool isSystemLib64Exist = BundleUtil::IsExistDir(ServiceConstants::SYSTEM_LIB64);
     APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
     std::string cpuAbi;
     std::string soRelativePath;
-    bool soExist = bundleExtractor.IsDirExist(Constants::LIBS);
+    bool soExist = bundleExtractor.IsDirExist(ServiceConstants::LIBS);
     if (!soExist) {
         APP_LOGD("so not exist");
         if (isDefault) {
-            cpuAbi = isSystemLib64Exist ? Constants::ARM64_V8A : Constants::ARM_EABI_V7A;
+            cpuAbi = isSystemLib64Exist ? ServiceConstants::ARM64_V8A : ServiceConstants::ARM_EABI_V7A;
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, false, innerBundleInfo);
             return true;
         }
 
         for (const auto &abi : abiList) {
-            if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end()) {
+            if (ServiceConstants::ABI_MAP.find(abi) != ServiceConstants::ABI_MAP.end()) {
                 cpuAbi = abi;
                 UpdateNativeSoAttrs(cpuAbi, soRelativePath, false, innerBundleInfo);
                 return true;
@@ -1726,9 +1777,9 @@ bool ParserNativeSo(
     bool isLibIsolated = moduleJson.module.isLibIsolated;
     if (isDefault) {
         if (isSystemLib64Exist) {
-            if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM64_V8A)) {
-                cpuAbi = Constants::ARM64_V8A;
-                soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM64_V8A);
+            if (bundleExtractor.IsDirExist(ServiceConstants::LIBS + ServiceConstants::ARM64_V8A)) {
+                cpuAbi = ServiceConstants::ARM64_V8A;
+                soRelativePath = ServiceConstants::LIBS + ServiceConstants::ABI_MAP.at(ServiceConstants::ARM64_V8A);
                 UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
                 return true;
             }
@@ -1736,16 +1787,16 @@ bool ParserNativeSo(
             return false;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM_EABI_V7A)) {
-            cpuAbi = Constants::ARM_EABI_V7A;
-            soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM_EABI_V7A);
+        if (bundleExtractor.IsDirExist(ServiceConstants::LIBS + ServiceConstants::ARM_EABI_V7A)) {
+            cpuAbi = ServiceConstants::ARM_EABI_V7A;
+            soRelativePath = ServiceConstants::LIBS + ServiceConstants::ABI_MAP.at(ServiceConstants::ARM_EABI_V7A);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
             return true;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::LIBS + Constants::ARM_EABI)) {
-            cpuAbi = Constants::ARM_EABI;
-            soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(Constants::ARM_EABI);
+        if (bundleExtractor.IsDirExist(ServiceConstants::LIBS + ServiceConstants::ARM_EABI)) {
+            cpuAbi = ServiceConstants::ARM_EABI;
+            soRelativePath = ServiceConstants::LIBS + ServiceConstants::ABI_MAP.at(ServiceConstants::ARM_EABI);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
             return true;
         }
@@ -1755,10 +1806,11 @@ bool ParserNativeSo(
 
     for (const auto &abi : abiList) {
         std::string libsPath;
-        libsPath.append(Constants::LIBS).append(abi).append(Constants::PATH_SEPARATOR);
-        if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end() && bundleExtractor.IsDirExist(libsPath)) {
+        libsPath.append(ServiceConstants::LIBS).append(abi).append(ServiceConstants::PATH_SEPARATOR);
+        if (ServiceConstants::ABI_MAP.find(abi) != ServiceConstants::ABI_MAP.end() &&
+            bundleExtractor.IsDirExist(libsPath)) {
             cpuAbi = abi;
-            soRelativePath = Constants::LIBS + Constants::ABI_MAP.at(abi);
+            soRelativePath = ServiceConstants::LIBS + ServiceConstants::ABI_MAP.at(abi);
             UpdateNativeSoAttrs(cpuAbi, soRelativePath, isLibIsolated, innerBundleInfo);
             return true;
         }
@@ -1777,6 +1829,7 @@ bool ParserAtomicModuleConfig(const nlohmann::json &jsonObject, InnerBundleInfo 
         if (moduleAtomicObj.contains(Profile::MODULE_ATOMIC_SERVICE_PRELOADS)) {
             nlohmann::json preloadObj = moduleAtomicObj.at(Profile::MODULE_ATOMIC_SERVICE_PRELOADS);
             if (preloadObj.empty()) {
+                APP_LOGD("preloadObj is empty");
                 return true;
             }
             if (preloadObj.size() > Constants::MAX_JSON_ARRAY_LENGTH) {
@@ -1836,17 +1889,17 @@ bool ParserArkNativeFilePath(
 {
     std::string abis = GetAbiList();
     std::vector<std::string> abiList;
-    SplitStr(abis, Constants::ABI_SEPARATOR, abiList, false, false);
+    SplitStr(abis, ServiceConstants::ABI_SEPARATOR, abiList, false, false);
     if (abiList.empty()) {
         APP_LOGD("Abi is empty");
         return false;
     }
 
     bool isDefault =
-        std::find(abiList.begin(), abiList.end(), Constants::ABI_DEFAULT) != abiList.end();
-    bool isSystemLib64Exist = BundleUtil::IsExistDir(Constants::SYSTEM_LIB64);
+        std::find(abiList.begin(), abiList.end(), ServiceConstants::ABI_DEFAULT) != abiList.end();
+    bool isSystemLib64Exist = BundleUtil::IsExistDir(ServiceConstants::SYSTEM_LIB64);
     APP_LOGD("abi list : %{public}s, isDefault : %{public}d", abis.c_str(), isDefault);
-    bool anExist = bundleExtractor.IsDirExist(Constants::AN);
+    bool anExist = bundleExtractor.IsDirExist(ServiceConstants::AN);
     if (!anExist) {
         APP_LOGD("an not exist");
         return true;
@@ -1855,21 +1908,21 @@ bool ParserArkNativeFilePath(
     APP_LOGD("an exist");
     if (isDefault) {
         if (isSystemLib64Exist) {
-            if (bundleExtractor.IsDirExist(Constants::AN + Constants::ARM64_V8A)) {
-                innerBundleInfo.SetArkNativeFileAbi(Constants::ARM64_V8A);
+            if (bundleExtractor.IsDirExist(ServiceConstants::AN + ServiceConstants::ARM64_V8A)) {
+                innerBundleInfo.SetArkNativeFileAbi(ServiceConstants::ARM64_V8A);
                 return true;
             }
 
             return false;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::AN + Constants::ARM_EABI_V7A)) {
-            innerBundleInfo.SetArkNativeFileAbi(Constants::ARM_EABI_V7A);
+        if (bundleExtractor.IsDirExist(ServiceConstants::AN + ServiceConstants::ARM_EABI_V7A)) {
+            innerBundleInfo.SetArkNativeFileAbi(ServiceConstants::ARM_EABI_V7A);
             return true;
         }
 
-        if (bundleExtractor.IsDirExist(Constants::AN + Constants::ARM_EABI)) {
-            innerBundleInfo.SetArkNativeFileAbi(Constants::ARM_EABI);
+        if (bundleExtractor.IsDirExist(ServiceConstants::AN + ServiceConstants::ARM_EABI)) {
+            innerBundleInfo.SetArkNativeFileAbi(ServiceConstants::ARM_EABI);
             return true;
         }
 
@@ -1878,8 +1931,9 @@ bool ParserArkNativeFilePath(
 
     for (const auto &abi : abiList) {
         std::string libsPath;
-        libsPath.append(Constants::AN).append(abi).append(Constants::PATH_SEPARATOR);
-        if (Constants::ABI_MAP.find(abi) != Constants::ABI_MAP.end() && bundleExtractor.IsDirExist(libsPath)) {
+        libsPath.append(ServiceConstants::AN).append(abi).append(ServiceConstants::PATH_SEPARATOR);
+        if (ServiceConstants::ABI_MAP.find(abi) != ServiceConstants::ABI_MAP.end() &&
+            bundleExtractor.IsDirExist(libsPath)) {
             innerBundleInfo.SetArkNativeFileAbi(abi);
             return true;
         }
@@ -1947,7 +2001,7 @@ bool ToApplicationInfo(
 
     applicationInfo.apiReleaseType = app.apiReleaseType;
     applicationInfo.debug = app.debug;
-    applicationInfo.deviceId = Constants::CURRENT_DEVICE_ID;
+    applicationInfo.deviceId = ServiceConstants::CURRENT_DEVICE_ID;
     applicationInfo.distributedNotificationEnabled = true;
     applicationInfo.entityType = Profile::APP_ENTITY_TYPE_DEFAULT_VALUE;
     applicationInfo.vendor = app.vendor;
@@ -2000,13 +2054,17 @@ bool ToApplicationInfo(
     applicationInfo.gwpAsanEnabled = app.gwpAsanEnabled;
     applicationInfo.tsanEnabled = app.tsanEnabled;
     applicationInfo.appEnvironments = app.appEnvironments;
-
-    applicationInfo.multiAppMode.multiAppModeType = ToMultiAppModeType(app.multiAppMode.multiAppModeType);
-    applicationInfo.multiAppMode.maxCount = app.multiAppMode.maxCount;
-    if (applicationInfo.multiAppMode.multiAppModeType == MultiAppModeType::APP_CLONE) {
-        int32_t maxNumber = applicationInfo.multiAppMode.maxCount;
-        if (maxNumber <= Constants::INITIAL_APP_INDEX || maxNumber > Constants::CLONE_APP_INDEX_MAX) {
-            return false;
+    // bundleType is app && moduleType is entry or feature
+    if (applicationInfo.bundleType == BundleType::APP &&
+        (moduleJson.module.type == Profile::MODULE_TYPE_ENTRY ||
+        moduleJson.module.type == Profile::MODULE_TYPE_FEATURE)) {
+        applicationInfo.multiAppMode.multiAppModeType = ToMultiAppModeType(app.multiAppMode.multiAppModeType);
+        applicationInfo.multiAppMode.maxCount = app.multiAppMode.maxCount;
+        if (applicationInfo.multiAppMode.multiAppModeType == MultiAppModeType::APP_CLONE) {
+            int32_t maxNumber = applicationInfo.multiAppMode.maxCount;
+            if (maxNumber <= Constants::INITIAL_APP_INDEX || maxNumber > ServiceConstants::CLONE_APP_INDEX_MAX) {
+                return false;
+            }
         }
     }
     applicationInfo.maxChildProcess = app.maxChildProcess;
@@ -2208,7 +2266,6 @@ bool ToExtensionInfo(
 
     extensionInfo.compileMode = ConvertCompileMode(moduleJson.module.compileMode);
     extensionInfo.extensionProcessMode = ConvertToExtensionProcessMode(extension.extensionProcessMode);
-    extensionInfo.UpdateNeedCreateSandbox();
     for (const std::string &dataGroup : extension.dataGroupIds) {
         extensionInfo.dataGroupIds.emplace_back(dataGroup);
     }
@@ -2235,7 +2292,7 @@ bool GetPermissions(
             }
             if (!definePermission.availableType.empty() &&
                 definePermission.availableType != Profile::DEFINEPERMISSION_AVAILABLE_TYPE_MDM) {
-                APP_LOGE("availableType(%{public}s) is invalid", definePermission.availableType.c_str());
+                APP_LOGE("availableType(%{public}s) invalid", definePermission.availableType.c_str());
                 return false;
             }
             innerModuleInfo.definePermissions.emplace_back(definePermission);
@@ -2263,6 +2320,7 @@ bool ToInnerModuleInfo(
     innerModuleInfo.description = moduleJson.module.description;
     innerModuleInfo.descriptionId = moduleJson.module.descriptionId;
     GetMetadata(innerModuleInfo.metadata, moduleJson.module.metadata);
+    GetHnpPackage(innerModuleInfo.hnpPackages, moduleJson.module.hnpPackages);
     innerModuleInfo.distro.deliveryWithInstall = moduleJson.module.deliveryWithInstall;
     innerModuleInfo.distro.installationFree = moduleJson.module.installationFree;
     innerModuleInfo.distro.moduleName = moduleJson.module.name;
@@ -2299,7 +2357,7 @@ bool ToInnerModuleInfo(
     innerModuleInfo.isLibIsolated = moduleJson.module.isLibIsolated;
     innerModuleInfo.targetModuleName = moduleJson.module.targetModule;
     if (overlayMsg.type != NON_OVERLAY_TYPE && !overlayMsg.isModulePriorityExisted) {
-        innerModuleInfo.targetPriority = Constants::OVERLAY_MINIMUM_PRIORITY;
+        innerModuleInfo.targetPriority = ServiceConstants::OVERLAY_MINIMUM_PRIORITY;
     } else {
         innerModuleInfo.targetPriority = moduleJson.module.targetPriority;
     }
@@ -2422,7 +2480,7 @@ bool ToInnerBundleInfo(
                 innerModuleInfo.labelId = ability.labelId;
                 // get launcher application and ability
                 bool isLauncherEntity = std::find(skill.entities.begin(), skill.entities.end(),
-                    Constants::FLAG_HOME_INTENT_FROM_SYSTEM) != skill.entities.end();
+                    ServiceConstants::FLAG_HOME_INTENT_FROM_SYSTEM) != skill.entities.end();
                 if (isLauncherEntity && transformParam.isPreInstallApp) {
                     applicationInfo.isLauncherApp = true;
                     abilityInfo.isLauncherAbility = true;
@@ -2455,7 +2513,7 @@ bool ToInnerBundleInfo(
                 bool isEntryEntity = std::find(skill.entities.cbegin(), skill.entities.cend(),
                     Constants::ENTITY_HOME) != skill.entities.cend();
                 bool isLauncherEntity = std::find(skill.entities.cbegin(), skill.entities.cend(),
-                    Constants::FLAG_HOME_INTENT_FROM_SYSTEM) != skill.entities.cend();
+                    ServiceConstants::FLAG_HOME_INTENT_FROM_SYSTEM) != skill.entities.cend();
                 if (isEntryAction && isEntryEntity && isLauncherEntity) {
                     applicationInfo.isLauncherApp = true;
                     break;
@@ -2474,7 +2532,7 @@ bool ToInnerBundleInfo(
     }
     if (!findEntry && !transformParam.isPreInstallApp) {
         applicationInfo.needAppDetail = true;
-        if (BundleUtil::IsExistDir(Constants::SYSTEM_LIB64)) {
+        if (BundleUtil::IsExistDir(ServiceConstants::SYSTEM_LIB64)) {
             applicationInfo.appDetailAbilityLibraryPath = Profile::APP_DETAIL_ABILITY_LIBRARY_PATH_64;
         } else {
             applicationInfo.appDetailAbilityLibraryPath = Profile::APP_DETAIL_ABILITY_LIBRARY_PATH;
@@ -2499,12 +2557,13 @@ bool ToInnerBundleInfo(
     innerBundleInfo.SetOverlayType(overlayMsg.type);
 
     if (overlayMsg.type == OVERLAY_EXTERNAL_BUNDLE && !overlayMsg.isAppPriorityExisted) {
-        innerBundleInfo.SetTargetPriority(Constants::OVERLAY_MINIMUM_PRIORITY);
+        innerBundleInfo.SetTargetPriority(ServiceConstants::OVERLAY_MINIMUM_PRIORITY);
     } else {
         innerBundleInfo.SetTargetPriority(moduleJson.app.targetPriority);
     }
-    int32_t overlayState = overlayMsg.type == OVERLAY_EXTERNAL_BUNDLE ? Constants::DEFAULT_OVERLAY_ENABLE_STATUS :
-        Constants::DEFAULT_OVERLAY_DISABLE_STATUS;
+    int32_t overlayState = overlayMsg.type == OVERLAY_EXTERNAL_BUNDLE ?
+        ServiceConstants::DEFAULT_OVERLAY_ENABLE_STATUS :
+        ServiceConstants::DEFAULT_OVERLAY_DISABLE_STATUS;
     innerBundleInfo.SetOverlayState(overlayState);
     return true;
 }
@@ -2534,7 +2593,7 @@ OverlayMsg ModuleProfile::ObtainOverlayType(const nlohmann::json &jsonObject) co
     auto isModulePriorityExisted = moduleJson.contains(Profile::MODULE_TARGET_PRIORITY);
     if (!isTargetBundleExisted && !isAppPriorityExisted && !isTargetModuleNameExisted &&
         !isModulePriorityExisted) {
-        APP_LOGW("current hap is not overlayed hap");
+        APP_LOGW("current hap not overlayed hap");
         return overlayMsg;
     }
     if (!isTargetModuleNameExisted) {
@@ -2578,14 +2637,14 @@ ErrCode ModuleProfile::TransformTo(
         if ((overlayMsg.type == NON_OVERLAY_TYPE) && (Profile::g_parseResult != ERR_OK)) {
             int32_t ret = Profile::g_parseResult;
             Profile::g_parseResult = ERR_OK;
-            APP_LOGE("ObtainOverlayType g_parseResult is %{public}d", ret);
+            APP_LOGE("ObtainOverlayType g_parseResult %{public}d", ret);
             return ret;
         }
         APP_LOGD("overlay type of the hap is %{public}d", overlayMsg.type);
         Profile::g_parseResult = ERR_OK;
         moduleJson = jsonObject.get<Profile::ModuleJson>();
         if (Profile::g_parseResult != ERR_OK) {
-            APP_LOGE("g_parseResult is %{public}d", Profile::g_parseResult);
+            APP_LOGE("g_parseResult %{public}d", Profile::g_parseResult);
             int32_t ret = Profile::g_parseResult;
             // need recover parse result to ERR_OK
             Profile::g_parseResult = ERR_OK;
