@@ -6331,6 +6331,19 @@ bool BundleDataMgr::IsPreInstallApp(const std::string &bundleName)
     return item->second.GetIsPreInstallApp();
 }
 
+bool BundleDataMgr::GetBundleType(const std::string &bundleName, BundleType &bundleType)const
+{
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGW("GetBundleType failed, can not find bundle %{public}s", bundleName.c_str());
+        return false;
+    }
+    bundleType = item->second.GetApplicationBundleType();
+    APP_LOGI("bundle %{public}s bundleType is %{public}d", bundleName.c_str(), bundleType);
+    return true;
+}
+
 ErrCode BundleDataMgr::GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName,
     int32_t userId, std::vector<ProxyData> &proxyDatas) const
 {

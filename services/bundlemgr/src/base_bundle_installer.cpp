@@ -979,6 +979,10 @@ ErrCode BaseBundleInstaller::CheckAppService(
             LOG_W(BMS_TAG_INSTALLER, "Bundle(%{public}s) type is not same.", newInfo.GetBundleName().c_str());
             return ERR_APPEXECFWK_BUNDLE_TYPE_NOT_SAME;
         }
+        if (isAppService_ && (oldInfo.GetVersionCode() < newInfo.GetVersionCode())) {
+            APP_LOGW("upgrade must first upgrade the hsp, cannot upgrade hap first");
+            return ERR_APP_SERVICE_FWK_INSTALL_TYPE_FAILED;
+        }
     }
     return ERR_OK;
 }

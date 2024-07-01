@@ -73,6 +73,7 @@ const std::string MODULE_PREFIX = "module_";
 const std::string PRE_INSTALL_HSP_PATH = "/shared_bundles/";
 const std::string BMS_TEST_UPGRADE = "persist.bms.test-upgrade";
 const std::string FINGERPRINT = "fingerprint";
+const std::string SHARED_MODULE_TYPE = "shared";
 const std::string UNKNOWN = "";
 const std::string VALUE_TRUE = "true";
 const int32_t VERSION_LEN = 64;
@@ -1076,6 +1077,7 @@ void BMSEventHandler::ProcessRebootBundle()
     DeleteAllBundleResourceInfo();
     ProcessRebootBundleInstall();
     ProcessRebootBundleUninstall();
+    ProcessRebootAppServiceUninstall();
     ProcessRebootQuickFixBundleInstall(QUICK_FIX_APP_PATH, true);
     ProcessRebootQuickFixUnInstallAndRecover(QUICK_FIX_APP_RECOVER_FILE);
     ProcessBundleResourceInfo();
@@ -1748,17 +1750,118 @@ void BMSEventHandler::InnerProcessRebootSystemHspInstall(const std::list<std::st
             continue;
         }
         if (oldBundleInfo.GetVersionCode() == versionCode) {
+            bool needUpdate = false;
             for (const auto &item : infos) {
-                if (!IsNeedToUpdateSharedHspByHash(oldBundleInfo, item.second)) {
-                    LOG_D(BMS_TAG_START, "the installed version is up-to-date");
-                    continue;
+                if (IsNeedToUpdateSharedHspByHash(oldBundleInfo, item.second)) {
+                    needUpdate = true;
+                    break;
                 }
+            }
+            if (!needUpdate) {
+                LOG_I(BMS_TAG_START, "the installed version is up-to-date");
+                continue;
             }
         }
         if (OTAInstallSystemHsp({scanPath}) != ERR_OK) {
             LOG_E(BMS_TAG_START, "OTA update shared bundle(%{public}s) error.", bundleName.c_str());
         }
     }
+}
+
+void BMSEventHandler::ProcessRebootAppServiceUninstall()
+{
+    APP_LOGI("Reboot scan and OTA uninstall for appServiceFwk start");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return;
+    }
+    for (auto &loadIter : loadExistData_) {
+        std::string bundleName = loadIter.first;
+        auto listIter = hapParseInfoMap_.find(bundleName);
+        if (listIter == hapParseInfoMap_.end()) {
+            continue;
+        }
+
+        InnerBundleInfo info;
+        if (!dataMgr->FetchInnerBundleInfo(bundleName, info)) {
+            APP_LOGW("app(%{public}s) maybe has been uninstall.", bundleName.c_str());
+            continue;
+        }
+        if (info.GetApplicationBundleType() != BundleType::APP_SERVICE_FWK) {
+            continue;
+        }
+        // Check the installed module
+        bool isDownGrade = false;
+        if (InnerProcessUninstallAppServiceModule(info, listIter->second, isDownGrade)) {
+            APP_LOGI("bundleName:%{public}s need delete module", bundleName.c_str());
+        }
+        if (isDownGrade) {
+            LOG_I(BMS_TAG_START, "bundleName:%{public}s is being downgraded for ota", bundleName.c_str());
+            continue;
+        }
+        // Check the preInstall path in Db.
+        // If the corresponding Hap does not exist, it should be deleted.
+        auto parserInfoMap = listIter->second;
+        for (auto preBundlePath : loadIter.second.GetBundlePaths()) {
+            auto parserInfoIter = parserInfoMap.find(preBundlePath);
+            if (parserInfoIter != parserInfoMap.end()) {
+                APP_LOGI("OTA uninstall app(%{public}s) module path(%{public}s) exits.",
+                    bundleName.c_str(), preBundlePath.c_str());
+                continue;
+            }
+
+            APP_LOGI("OTA app(%{public}s) delete path(%{public}s).",
+                bundleName.c_str(), preBundlePath.c_str());
+            DeletePreInfoInDb(bundleName, preBundlePath, false);
+        }
+    }
+    APP_LOGI("Reboot scan and OTA uninstall for appServiceFwk success");
+}
+
+bool BMSEventHandler::InnerProcessUninstallAppServiceModule(const InnerBundleInfo &innerBundleInfo,
+    const std::unordered_map<std::string, InnerBundleInfo> &infos, bool &isDownGrade)
+{
+    if (infos.empty()) {
+        APP_LOGI("bundleName:%{public}s infos is empty", innerBundleInfo.GetBundleName().c_str());
+        return false;
+    }
+    if (innerBundleInfo.GetVersionCode() > infos.begin()->second.GetVersionCode()) {
+        APP_LOGI("bundleName:%{public}s version code is bigger than new pre-hap",
+            innerBundleInfo.GetBundleName().c_str());
+        isDownGrade = true;
+        return false;
+    }
+    std::vector<std::string> moduleNameList;
+    innerBundleInfo.GetModuleNames(moduleNameList);
+    if (moduleNameList.size() <= 1) {
+        APP_LOGI("bundleName:%{public}s can not be uninstalled module", innerBundleInfo.GetBundleName().c_str());
+        return false;
+    }
+    // Check the installed module.
+    // If the corresponding module does not exist, it should be uninstalled.
+    std::vector<std::string> moduleNeedUnsinstall;
+    for (auto moduleName : moduleNameList) {
+        bool isModuleExist = false;
+        for (auto parserInfoIter : infos) {
+            auto parserModuleNames = parserInfoIter.second.GetModuleNameVec();
+            if (!parserModuleNames.empty() && moduleName == parserModuleNames[0]) {
+                isModuleExist = true;
+                break;
+            }
+        }
+
+        if (!isModuleExist) {
+            APP_LOGI("ProcessRebootBundleUninstall OTA app(%{public}s) uninstall module(%{public}s).",
+                innerBundleInfo.GetBundleName().c_str(), moduleName.c_str());
+            moduleNeedUnsinstall.emplace_back(moduleName);
+        }
+    }
+    if (moduleNeedUnsinstall.empty()) {
+        return ERR_OK;
+    }
+    AppServiceFwkInstaller installer;
+    return installer.UnInstall(innerBundleInfo.GetBundleName(), moduleNeedUnsinstall) == ERR_OK;
 }
 
 ErrCode BMSEventHandler::OTAInstallSystemHsp(const std::vector<std::string> &filePaths)
@@ -1929,7 +2032,7 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
     for (auto &loadIter : loadExistData_) {
         std::string bundleName = loadIter.first;
         auto listIter = hapParseInfoMap_.find(bundleName);
-        if (listIter == hapParseInfoMap_.end()) {
+        if (listIter == hapParseInfoMap_.end() || CheckNeedToUninstallSystemHsp(bundleName, listIter->second)) {
             LOG_I(BMS_TAG_START, "ProcessRebootBundleUninstall OTA uninstall app(%{public}s).", bundleName.c_str());
             SystemBundleInstaller installer;
             if (!installer.UninstallSystemBundle(bundleName)) {
@@ -1951,8 +2054,13 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
             continue;
         }
         // Check the installed module
-        if (InnerProcessUninstallModule(hasInstalledInfo, listIter->second)) {
+        bool isDownGrade = false;
+        if (InnerProcessUninstallModule(hasInstalledInfo, listIter->second, isDownGrade)) {
             LOG_I(BMS_TAG_START, "bundleName:%{public}s need delete module", bundleName.c_str());
+        }
+        if (isDownGrade) {
+            LOG_I(BMS_TAG_START, "bundleName:%{public}s is being downgraded for ota", bundleName.c_str());
+            continue;
         }
         // Check the preInstall path in Db.
         // If the corresponding Hap does not exist, it should be deleted.
@@ -1974,8 +2082,36 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
     LOG_I(BMS_TAG_START, "Reboot scan and OTA uninstall success");
 }
 
-bool BMSEventHandler::InnerProcessUninstallModule(const BundleInfo &bundleInfo,
+bool BMSEventHandler::CheckNeedToUninstallSystemHsp(const std::string &bundleName,
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_START, "DataMgr is nullptr");
+        return false;
+    }
+    BundleType type;
+    if (dataMgr->GetBundleType(bundleName, type) && (type != BundleType::APP_SERVICE_FWK)) {
+        return false;
+    }
+    if (infos.empty()) {
+        LOG_E(BMS_TAG_START, "new innerbundle infos is empty");
+        return false;
+    }
+    for (const auto &item : infos) {
+        if (item.second.GetApplicationBundleType() != BundleType::APP_SERVICE_FWK) {
+            return false;
+        }
+        if (item.second.GetModuleTypeByPackage(item.second.GetCurrentModulePackage()) == SHARED_MODULE_TYPE) {
+            return false;
+        }
+    }
+    APP_LOGI("appService %{public}s has no hsp, so it need to uninstalled", bundleName.c_str());
+    return true;
+}
+
+bool BMSEventHandler::InnerProcessUninstallModule(const BundleInfo &bundleInfo,
+    const std::unordered_map<std::string, InnerBundleInfo> &infos, bool &isDownGrade)
 {
     if (infos.empty()) {
         LOG_I(BMS_TAG_START, "bundleName:%{public}s infos is empty", bundleInfo.name.c_str());
@@ -1983,6 +2119,7 @@ bool BMSEventHandler::InnerProcessUninstallModule(const BundleInfo &bundleInfo,
     }
     if (bundleInfo.versionCode > infos.begin()->second.GetVersionCode()) {
         LOG_I(BMS_TAG_START, "bundleName:%{public}s version code is bigger than new pre-hap", bundleInfo.name.c_str());
+        isDownGrade = true;
         return false;
     }
     for (const auto &hapModuleInfo : bundleInfo.hapModuleInfos) {

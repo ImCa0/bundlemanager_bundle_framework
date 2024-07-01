@@ -348,6 +348,11 @@ private:
      */
     void ProcessRebootBundleUninstall();
     /**
+     * @brief Reboot uninstall appFwkService bundles.
+     * @return
+     */
+    void ProcessRebootAppServiceUninstall();
+    /**
      * @brief Get bundle dir by scan.
      * @param bundleDirs Indicates the return bundleDirs.
      * @return
@@ -494,6 +499,10 @@ private:
     void InnerProcessCheckCloudShaderDir();
 
     bool InnerProcessUninstallModule(const BundleInfo &bundleInfo,
+        const std::unordered_map<std::string, InnerBundleInfo> &infos, bool &isDownGrade);
+    bool InnerProcessUninstallAppServiceModule(const InnerBundleInfo &innerBundleInfo,
+        const std::unordered_map<std::string, InnerBundleInfo> &infos, bool &isDownGrade);
+    bool CheckNeedToUninstallSystemHsp(const std::string &bundleName,
         const std::unordered_map<std::string, InnerBundleInfo> &infos);
 
     bool IsSystemUpgrade();
