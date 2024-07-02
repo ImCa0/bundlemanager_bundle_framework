@@ -102,7 +102,7 @@ ErrCode AppServiceFwkInstaller::UnInstall(const std::string &bundleName)
 {
     APP_LOGI("Uninstall bundle %{public}s", bundleName.c_str());
     if (BeforeUninstall(bundleName) != ERR_OK) {
-        APP_LOGE("check bundleType failed");
+        APP_LOGE("check bundleType failed for bundle %{public}s", bundleName.c_str());
         return ERR_APPEXECFWK_UNINSTALL_PARAM_ERROR;
     }
     if (!dataMgr_->UpdateBundleInstallState(bundleName, InstallState::UNINSTALL_START)) {
@@ -117,7 +117,7 @@ ErrCode AppServiceFwkInstaller::UnInstall(const std::string &bundleName)
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     if (!dataMgr_->UpdateBundleInstallState(bundleName, InstallState::UNINSTALL_SUCCESS)) {
-        APP_LOGE("delete inner info failed");
+        APP_LOGE("delete inner info failed for bundle %{public}s", bundleName.c_str());
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     PreInstallBundleInfo preInstallBundleInfo;

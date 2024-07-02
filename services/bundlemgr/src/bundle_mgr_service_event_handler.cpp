@@ -1750,16 +1750,11 @@ void BMSEventHandler::InnerProcessRebootSystemHspInstall(const std::list<std::st
             continue;
         }
         if (oldBundleInfo.GetVersionCode() == versionCode) {
-            bool needUpdate = false;
             for (const auto &item : infos) {
-                if (IsNeedToUpdateSharedHspByHash(oldBundleInfo, item.second)) {
-                    needUpdate = true;
-                    break;
+                if (!IsNeedToUpdateSharedHspByHash(oldBundleInfo, item.second)) {
+                    LOG_D(BMS_TAG_START, "the installed version is up-to-date");
+                    continue;
                 }
-            }
-            if (!needUpdate) {
-                LOG_I(BMS_TAG_START, "the installed version is up-to-date");
-                continue;
             }
         }
         if (OTAInstallSystemHsp({scanPath}) != ERR_OK) {
@@ -1776,7 +1771,7 @@ void BMSEventHandler::ProcessRebootAppServiceUninstall()
         APP_LOGE("DataMgr is nullptr");
         return;
     }
-    for (auto &loadIter : loadExistData_) {
+    for (const auto &loadIter : loadExistData_) {
         std::string bundleName = loadIter.first;
         auto listIter = hapParseInfoMap_.find(bundleName);
         if (listIter == hapParseInfoMap_.end()) {
@@ -1803,7 +1798,7 @@ void BMSEventHandler::ProcessRebootAppServiceUninstall()
         // Check the preInstall path in Db.
         // If the corresponding Hap does not exist, it should be deleted.
         auto parserInfoMap = listIter->second;
-        for (auto preBundlePath : loadIter.second.GetBundlePaths()) {
+        for (const auto &preBundlePath : loadIter.second.GetBundlePaths()) {
             auto parserInfoIter = parserInfoMap.find(preBundlePath);
             if (parserInfoIter != parserInfoMap.end()) {
                 APP_LOGI("OTA uninstall app(%{public}s) module path(%{public}s) exits.",
@@ -1841,9 +1836,9 @@ bool BMSEventHandler::InnerProcessUninstallAppServiceModule(const InnerBundleInf
     // Check the installed module.
     // If the corresponding module does not exist, it should be uninstalled.
     std::vector<std::string> moduleNeedUnsinstall;
-    for (auto moduleName : moduleNameList) {
+    for (const auto &moduleName : moduleNameList) {
         bool isModuleExist = false;
-        for (auto parserInfoIter : infos) {
+        for (const auto &parserInfoIter : infos) {
             auto parserModuleNames = parserInfoIter.second.GetModuleNameVec();
             if (!parserModuleNames.empty() && moduleName == parserModuleNames[0]) {
                 isModuleExist = true;
