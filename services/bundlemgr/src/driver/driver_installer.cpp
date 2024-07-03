@@ -16,6 +16,7 @@
 #include "driver_installer.h"
 
 #include "base_bundle_installer.h"
+#include "hitrace_meter.h"
 #include "installd_client.h"
 
 namespace OHOS {
@@ -30,6 +31,9 @@ const std::string TEMP_PREFIX = "temp_";
 ErrCode DriverInstaller::CopyAllDriverFile(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     const InnerBundleInfo &oldInfo) const
 {
+    uint64_t level = 0x0200180000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     ErrCode result = ERR_OK;
     for (const auto &info : newInfos) {
         bool isModuleExisted = oldInfo.FindModule(info.second.GetCurrentModulePackage());

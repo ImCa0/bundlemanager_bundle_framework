@@ -43,6 +43,7 @@
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
 #endif
+#include "hitrace_meter.h"
 #include "inner_bundle_clone_common.h"
 #include "installd_client.h"
 #include "ipc_skeleton.h"
@@ -236,6 +237,9 @@ void BundleDataMgr::ResetBundleStateData()
 
 bool BundleDataMgr::UpdateBundleInstallState(const std::string &bundleName, const InstallState state)
 {
+    uint64_t level = 0x0400100A01000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (bundleName.empty()) {
         APP_LOGW("update result:fail, reason:bundle name is empty");
         return false;
@@ -274,6 +278,9 @@ bool BundleDataMgr::UpdateBundleInstallState(const std::string &bundleName, cons
 
 bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info)
 {
+    uint64_t level = 0x0400100A05000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     APP_LOGD("to save info:%{public}s", info.GetBundleName().c_str());
     if (bundleName.empty()) {
         APP_LOGW("save info fail, empty bundle name");
@@ -4580,6 +4587,9 @@ bool BundleDataMgr::GetAllCommonEventInfo(const std::string &eventKey,
 bool BundleDataMgr::SavePreInstallBundleInfo(
     const std::string &bundleName, const PreInstallBundleInfo &preInstallBundleInfo)
 {
+    uint64_t level = 0x0300100200000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (preInstallDataStorage_ == nullptr) {
         APP_LOGW("preInstallDataStorage_ is nullptr");
         return false;

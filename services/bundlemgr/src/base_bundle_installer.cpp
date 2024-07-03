@@ -167,6 +167,9 @@ ErrCode BaseBundleInstaller::InstallBundle(
 void BaseBundleInstaller::sendStartInstallNotify(const InstallParam &installParam,
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    uint64_t level = 0x02000B0000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (!installParam.needSendEvent) {
         LOG_W(BMS_TAG_INSTALLER, "sendStartInstallNotify needSendEvent is false");
         return;
@@ -577,12 +580,13 @@ bool BaseBundleInstaller::UninstallAppControl(const std::string &appId, int32_t 
 #endif
 }
 
-ErrCode BaseBundleInstaller::InstallNormalAppControl(
-    const std::string &installAppId,
-    int32_t userId,
+ErrCode BaseBundleInstaller::InstallNormalAppControl(const std::string &installAppId, int32_t userId,
     bool isPreInstallApp)
 {
     LOG_D(BMS_TAG_INSTALLER, "InstallNormalAppControl start ");
+    uint64_t level = 0x02000E0000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
     if (isPreInstallApp) {
         LOG_D(BMS_TAG_INSTALLER, "the preInstalled app does not support app control feature");
@@ -673,6 +677,9 @@ void BaseBundleInstaller::SaveOldRemovableInfo(
 void BaseBundleInstaller::CheckEnableRemovable(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     InnerBundleInfo &oldInfo, int32_t &userId, bool isFreeInstallFlag, bool isAppExist)
 {
+    uint64_t level = 0x0300100300000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     for (auto &item : newInfos) {
         std::map<std::string, InnerModuleInfo> &moduleInfo = item.second.FetchInnerModuleInfos();
         bool hasInstalledInUser = oldInfo.HasInnerBundleUserInfo(userId);
@@ -732,7 +739,12 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     InnerBundleInfo &oldInfo, const InstallParam &installParam, int32_t &uid)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+
     LOG_I(BMS_TAG_INSTALLER, "bundleName %{public}s, userId is %{public}d", bundleName_.c_str(), userId_);
+
+    uint64_t level = 0x0200100000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, true, level);
+
     // try to get the bundle info to decide use install or update. Always keep other exceptions below this line.
     if (!GetInnerBundleInfo(oldInfo, isAppExist_)) {
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
@@ -1011,6 +1023,8 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
 {
     LOG_D(BMS_TAG_INSTALLER, "ProcessBundleInstall bundlePath install paths=%{public}s, hspPaths=%{public}s",
         GetJsonStrFromInfo(inBundlePaths).c_str(), GetJsonStrFromInfo(installParam.sharedBundleDirPaths).c_str());
+    uint64_t level = 0x0100000000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, true, level);
     if (dataMgr_ == nullptr) {
         dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
         if (dataMgr_ == nullptr) {
@@ -1844,6 +1858,9 @@ ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info, bool isKeepData
 
 ErrCode BaseBundleInstaller::ProcessBundleInstallNative(InnerBundleInfo &info, int32_t &userId)
 {
+    uint64_t level = 0x0400100A04000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (auto hnpPackageInfos = info.GetInnerModuleInfoHnpInfo(info.GetCurModuleName())) {
         std::string moduleHnpsPath = info.GetInnerModuleInfoHnpPath(info.GetCurModuleName());
         std::string hapPath = modulePath_;
@@ -1876,6 +1893,9 @@ ErrCode BaseBundleInstaller::ProcessBundleUnInstallNative(InnerBundleInfo &info,
 
 ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, int32_t &uid)
 {
+    uint64_t level = 0x0300100A00000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, true, level);
+
     modulePackage_ = info.GetCurrentModulePackage();
     LOG_D(BMS_TAG_INSTALLER, "ProcessBundleInstallStatus with bundleName %{public}s and packageName %{public}s",
         bundleName_.c_str(), modulePackage_.c_str());
@@ -2232,6 +2252,9 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
 void BaseBundleInstaller::ProcessQuickFixWhenInstallNewModule(const InstallParam &installParam,
     const std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
+    uint64_t level = 0x02001F0000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     // hqf extract diff file or apply diff patch failed does not affect the hap installation
     InnerBundleInfo bundleInfo;
@@ -2577,6 +2600,9 @@ ErrCode BaseBundleInstaller::SetDirApl(const InnerBundleInfo &info)
 
 ErrCode BaseBundleInstaller::CreateBundleAndDataDir(InnerBundleInfo &info) const
 {
+    uint64_t level = 0x0400100A02000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     ErrCode result = CreateBundleCodeDir(info);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "fail to create bundle code dir, error is %{public}d", result);
@@ -2737,6 +2763,9 @@ ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
 ErrCode BaseBundleInstaller::CreateDataGroupDirs(
     const std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo)
 {
+    uint64_t level = 0x0200160000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     for (auto iter = newInfos.begin(); iter != newInfos.end(); iter++) {
         auto result = GetGroupDirsChange(iter->second, oldInfo, isAppExist_);
         CHECK_RESULT(result, "GetGroupDirsChange failed %{public}d");
@@ -2784,6 +2813,9 @@ ErrCode BaseBundleInstaller::GetRemoveDataGroupDirs(
 
 ErrCode BaseBundleInstaller::RemoveOldGroupDirs() const
 {
+    uint64_t level = 0x02001D0000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     for (const std::string &dir : removeGroupDirs_) {
         LOG_D(BMS_TAG_INSTALLER, "RemoveOldGroupDirs %{public}s", dir.c_str());
         auto result = InstalldClient::GetInstance()->RemoveDir(dir);
@@ -2866,6 +2898,9 @@ void BaseBundleInstaller::CreateScreenLockProtectionExistDirs(const InnerBundleI
 void BaseBundleInstaller::CreateScreenLockProtectionDir()
 {
     LOG_I(BMS_TAG_INSTALLER, "CreateScreenLockProtectionDir start");
+    uint64_t level = 0x0200170000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     InnerBundleInfo info;
     bool isExist = false;
     if (!GetInnerBundleInfo(info, isExist) || !isExist) {
@@ -3046,6 +3081,9 @@ ErrCode BaseBundleInstaller::DeleteArkProfile(const std::string &bundleName, int
 
 ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::string &modulePath)
 {
+    uint64_t level = 0x0400100A03000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     auto result = InnerProcessNativeLibs(info, modulePath);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "fail to InnerProcessNativeLibs, error is %{public}d", result);
@@ -3201,6 +3239,9 @@ ErrCode BaseBundleInstaller::ExtractArkNativeFile(InnerBundleInfo &info, const s
 
 ErrCode BaseBundleInstaller::ExtractAllArkProfileFile(const InnerBundleInfo &oldInfo, bool checkRepeat) const
 {
+    uint64_t level = 0x0300100900000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (!oldInfo.GetIsNewVersion()) {
         return ERR_OK;
     }
@@ -3372,6 +3413,9 @@ ErrCode BaseBundleInstaller::RemoveModuleAndDataDir(
     const InnerBundleInfo &info, const std::string &modulePackage, int32_t userId, bool isKeepData) const
 {
     LOG_D(BMS_TAG_INSTALLER, "RemoveModuleAndDataDir with package name %{public}s", modulePackage.c_str());
+    uint64_t level = 0x0300150200000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     auto moduleDir = info.GetModuleDir(modulePackage);
     auto result = RemoveModuleDir(moduleDir);
     if (result != ERR_OK) {
@@ -3423,6 +3467,9 @@ ErrCode BaseBundleInstaller::RenameModuleDir(const InnerBundleInfo &info) const
 ErrCode BaseBundleInstaller::CheckSysCap(const std::vector<std::string> &bundlePaths)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+
+    uint64_t level = 0x0200040000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
     return bundleInstallChecker_->CheckSysCap(bundlePaths);
 }
 
@@ -3432,6 +3479,9 @@ ErrCode BaseBundleInstaller::CheckMultipleHapsSignInfo(
     std::vector<Security::Verify::HapVerifyResult>& hapVerifyRes)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+
+    uint64_t level = 0x0200050000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
     return bundleInstallChecker_->CheckMultipleHapsSignInfo(bundlePaths, hapVerifyRes);
 }
 
@@ -3443,6 +3493,10 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
     std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+
+    uint64_t level = 0x0200060000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     InstallCheckParam checkParam;
     checkParam.isPreInstallApp = installParam.isPreInstallApp;
     checkParam.crowdtestDeadline = installParam.crowdtestDeadline;
@@ -3515,12 +3569,18 @@ void BaseBundleInstaller::GetValidDataGroupIds(const std::vector<std::string> &e
 void BaseBundleInstaller::GetExtensionDirsChange(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     const InnerBundleInfo &oldInfo)
 {
+    uint64_t level = 0x0300100500000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     GetCreateExtensionDirs(newInfos);
     GetRemoveExtensionDirs(newInfos, oldInfo);
 }
 
 void BaseBundleInstaller::CreateExtensionDataDir(InnerBundleInfo &info) const
 {
+    uint64_t level = 0x0300100B00000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (createExtensionDirs_.empty()) {
         return;
     }
@@ -3659,6 +3719,9 @@ void BaseBundleInstaller::RemoveCreatedExtensionDirsForException() const
 
 void BaseBundleInstaller::RemoveOldExtensionDirs() const
 {
+    uint64_t level = 0x02001E0000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (removeExtensionDirs_.empty()) {
         LOG_D(BMS_TAG_INSTALLER, "no need to remove old extension sandbox dir");
         return;
@@ -3760,6 +3823,9 @@ ErrCode BaseBundleInstaller::CheckInstallCondition(
     std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
     std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    uint64_t level = 0x0200070000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     ErrCode ret = bundleInstallChecker_->CheckDeviceType(infos);
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "CheckDeviceType failed due to errorCode : %{public}d", ret);
@@ -3797,6 +3863,8 @@ ErrCode BaseBundleInstaller::CheckInstallPermission(const InstallParam &installP
 ErrCode BaseBundleInstaller::CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos,
     const SharedBundleInstaller &sharedBundleInstaller)
 {
+    uint64_t level = 0x0200080000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
     for (const auto &info : infos) {
         if (!sharedBundleInstaller.CheckDependency(info.second)) {
             LOG_E(BMS_TAG_INSTALLER, "cross-app dependency check failed");
@@ -3811,11 +3879,16 @@ ErrCode BaseBundleInstaller::CheckHapHashParams(
     std::unordered_map<std::string, InnerBundleInfo> &infos,
     std::map<std::string, std::string> hashParams)
 {
+    uint64_t level = 0x0200090000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
     return bundleInstallChecker_->CheckHapHashParams(infos, hashParams);
 }
 
 ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    uint64_t level = 0x02000A0000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     for (const auto &info : infos) {
         if (info.second.GetApplicationBundleType() == BundleType::SHARED) {
             LOG_E(BMS_TAG_INSTALLER, "installing cross-app shared library");
@@ -3854,12 +3927,17 @@ bool BaseBundleInstaller::CheckApiInfo(const std::unordered_map<std::string, Inn
 ErrCode BaseBundleInstaller::CheckMultiNativeFile(
     std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    uint64_t level = 0x02000C0000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
     return bundleInstallChecker_->CheckMultiNativeFile(infos);
 }
 
 ErrCode BaseBundleInstaller::CheckProxyDatas(
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    uint64_t level = 0x02000D0000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (!CheckDuplicateProxyData(infos)) {
         LOG_E(BMS_TAG_INSTALLER, "duplicated uri in proxyDatas");
         return ERR_APPEXECFWK_INSTALL_CHECK_PROXY_DATA_URI_FAILED;
@@ -3906,6 +3984,9 @@ ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &ins
 
 bool BaseBundleInstaller::GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppExist)
 {
+    uint64_t level = 0x0300100100000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (dataMgr_ == nullptr) {
         dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
         if (dataMgr_ == nullptr) {
@@ -3983,6 +4064,9 @@ ErrCode BaseBundleInstaller::CheckVersionCompatibilityForHmService(const InnerBu
 ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std::string> &packageVec, bool noSkipsKill)
 {
     LOG_D(BMS_TAG_INSTALLER, "start to uninstall lower version feature hap");
+    uint64_t level = 0x0200150000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, true, level);
+
     InnerBundleInfo info;
     bool isExist = false;
     if (!GetInnerBundleInfo(info, isExist) || !isExist) {
@@ -4085,6 +4169,10 @@ ErrCode BaseBundleInstaller::CreateBundleUserData(InnerBundleInfo &innerBundleIn
 {
     LOG_I(BMS_TAG_INSTALLER, "CreateNewUserData %{public}s userId: %{public}d.",
         innerBundleInfo.GetBundleName().c_str(), userId_);
+
+    uint64_t level = 0x0300100800000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (!innerBundleInfo.HasInnerBundleUserInfo(userId_)) {
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
@@ -4119,6 +4207,9 @@ ErrCode BaseBundleInstaller::UninstallAllSandboxApps(const std::string &bundleNa
 {
     // All sandbox will be uninstalled when the original application is updated or uninstalled
     LOG_D(BMS_TAG_INSTALLER, "UninstallAllSandboxApps begin");
+    uint64_t level = 0x02000F0000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (bundleName.empty()) {
         LOG_E(BMS_TAG_INSTALLER, "UninstallAllSandboxApps failed due to empty bundle name");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
@@ -4140,6 +4231,10 @@ ErrCode BaseBundleInstaller::CheckNativeFileWithOldInfo(
     const InnerBundleInfo &oldInfo, std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
     LOG_D(BMS_TAG_INSTALLER, "CheckNativeFileWithOldInfo begin");
+
+    uint64_t level = 0x0300100600000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (HasAllOldModuleUpdate(oldInfo, newInfos)) {
         LOG_D(BMS_TAG_INSTALLER, "All installed haps will be updated");
         return ERR_OK;
@@ -4380,6 +4475,9 @@ ErrCode BaseBundleInstaller::CheckInstallationFree(const InnerBundleInfo &innerB
 void BaseBundleInstaller::SaveHapPathToRecords(
     bool isPreInstallApp, const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    uint64_t level = 0x0200110000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (isPreInstallApp) {
         LOG_D(BMS_TAG_INSTALLER, "PreInstallApp do not need to save hap path to record");
         return;
@@ -4408,6 +4506,9 @@ void BaseBundleInstaller::SaveHapPathToRecords(
 
 ErrCode BaseBundleInstaller::SaveHapToInstallPath(const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    uint64_t level = 0x0200120000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     // size of code signature files should be same with the size of hap and hsp
     if (!signatureFileMap_.empty() && (signatureFileMap_.size() != hapPathRecords_.size())) {
         LOG_E(BMS_TAG_INSTALLER, "each hap or hsp needs to be verified code signature");
@@ -4913,6 +5014,9 @@ ErrCode BaseBundleInstaller::CheckSoEncryption(InnerBundleInfo &info, const std:
 void BaseBundleInstaller::ProcessOldNativeLibraryPath(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     uint32_t oldVersionCode, const std::string &oldNativeLibraryPath) const
 {
+    uint64_t level = 0x0200190000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (((oldVersionCode >= versionCode_) && !otaInstall_) || oldNativeLibraryPath.empty()) {
         return;
     }
@@ -4934,6 +5038,9 @@ void BaseBundleInstaller::ProcessOldNativeLibraryPath(const std::unordered_map<s
 
 void BaseBundleInstaller::ProcessAOT(bool isOTA, const std::unordered_map<std::string, InnerBundleInfo> &infos) const
 {
+    uint64_t level = 0x02001A0000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (isOTA) {
         LOG_D(BMS_TAG_INSTALLER, "is OTA, no need to AOT");
         return;
@@ -4944,6 +5051,9 @@ void BaseBundleInstaller::ProcessAOT(bool isOTA, const std::unordered_map<std::s
 void BaseBundleInstaller::RemoveOldHapIfOTA(bool isOTA,
     const std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo) const
 {
+    uint64_t level = 0x02001B0000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (!isOTA) {
         return;
     }
@@ -4961,6 +5071,9 @@ void BaseBundleInstaller::RemoveOldHapIfOTA(bool isOTA,
 ErrCode BaseBundleInstaller::CopyHapsToSecurityDir(const InstallParam &installParam,
     std::vector<std::string> &bundlePaths)
 {
+    uint64_t level = 0x0200030000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     if (!installParam.withCopyHaps) {
         LOG_D(BMS_TAG_INSTALLER, "no need to copy preInstallApp to secure dir");
         return ERR_OK;
@@ -4993,6 +5106,10 @@ ErrCode BaseBundleInstaller::CopyHapsToSecurityDir(const InstallParam &installPa
 ErrCode BaseBundleInstaller::RenameAllTempDir(const std::unordered_map<std::string, InnerBundleInfo> &newInfos) const
 {
     LOG_D(BMS_TAG_INSTALLER, "begin to rename all temp dir");
+
+    uint64_t level = 0x0200140000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     ErrCode ret = ERR_OK;
     for (const auto &info : newInfos) {
         if (info.second.GetOnlyCreateBundleUser()) {
@@ -5141,6 +5258,10 @@ ErrCode BaseBundleInstaller::MoveSoFileToRealInstallationDir(
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
     LOG_D(BMS_TAG_INSTALLER, "start to move so file to real installation dir");
+
+    uint64_t level = 0x0200130000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     for (const auto &info : infos) {
         if (info.second.IsLibIsolated(info.second.GetCurModuleName()) ||
             !info.second.IsCompressNativeLibs(info.second.GetCurModuleName())) {
@@ -5198,6 +5319,9 @@ ErrCode BaseBundleInstaller::MoveSoFileToRealInstallationDir(
 
 void BaseBundleInstaller::UpdateAppInstallControlled(int32_t userId)
 {
+    uint64_t level = 0x02001C0000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
     if (!DelayedSingleton<AppControlManager>::GetInstance()->IsAppInstallControlEnabled()) {
         LOG_D(BMS_TAG_INSTALLER, "app control feature is disabled");
@@ -5302,6 +5426,10 @@ ErrCode BaseBundleInstaller::InstallEntryMoudleFirst(std::unordered_map<std::str
     InnerBundleInfo &bundleInfo, const InnerBundleUserInfo &innerBundleUserInfo, const InstallParam &installParam)
 {
     LOG_D(BMS_TAG_INSTALLER, "start to install entry firstly");
+
+    uint64_t level = 0x0300100C00000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);  // for circle treat confilction
+
     if (!isAppExist_ || isEntryInstalled_) {
         LOG_D(BMS_TAG_INSTALLER, "no need to install entry firstly");
         return ERR_OK;
@@ -5446,6 +5574,9 @@ ErrCode BaseBundleInstaller::UpdateHapToken(bool needUpdateToken, InnerBundleInf
 
 void BaseBundleInstaller::ForceWriteToDisk() const
 {
+    uint64_t level = 0x0200220000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     auto task = []() {
         LOG_I(BMS_TAG_INSTALLER, "sync begin");
         sync();
@@ -5482,6 +5613,9 @@ void BaseBundleInstaller::PrepareSkillUri(const std::vector<Skill> &skills,
 
 void BaseBundleInstaller::VerifyDomain()
 {
+    uint64_t level = 0x0200210000000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
 #ifdef APP_DOMAIN_VERIFY_ENABLED
     LOG_D(BMS_TAG_INSTALLER, "start to verify domain");
     InnerBundleInfo bundleInfo;

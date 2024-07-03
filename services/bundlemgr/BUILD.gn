@@ -82,6 +82,7 @@ ohos_source_set("parser_common") {
   external_deps = [
     "c_utils:utils",
     "hilog:libhilog",
+    "hitrace:hitrace_meter",
     "zlib:shared_libz",
   ]
 
@@ -152,6 +153,7 @@ ohos_source_set("bundle_parser") {
     "access_token:libaccesstoken_sdk",
     "c_utils:utils",
     "hilog:libhilog",
+    "hitrace:hitrace_meter",
     "init:libbegetutil",
     "ipc:ipc_single",
   ]

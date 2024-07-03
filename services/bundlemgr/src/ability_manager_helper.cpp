@@ -18,6 +18,7 @@
 #include "app_log_wrapper.h"
 #include "bundle_mgr_service.h"
 #include "element.h"
+#include "hitrace_meter.h"
 #include "system_ability_helper.h"
 #include "system_ability_definition.h"
 
@@ -32,6 +33,9 @@ namespace AppExecFwk {
 bool AbilityManagerHelper::UninstallApplicationProcesses(
     const std::string &bundleName, const int uid, bool isUpgradeApp, int32_t appIndex)
 {
+    uint64_t level = 0x0300150100000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
 #ifdef ABILITY_RUNTIME_ENABLE
     APP_LOGI("uninstall kill running processes, app name is %{public}s, isUpgradeApp : %{public}d",
         bundleName.c_str(), isUpgradeApp);

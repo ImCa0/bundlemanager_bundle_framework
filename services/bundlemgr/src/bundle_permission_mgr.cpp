@@ -19,6 +19,7 @@
 #include "app_log_wrapper.h"
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"
+#include "hitrace_meter.h"
 #include "ipc_skeleton.h"
 #include "parameter.h"
 #include "privacy_kit.h"
@@ -654,6 +655,10 @@ int32_t BundlePermissionMgr::InitHapToken(const InnerBundleInfo &innerBundleInfo
     const int32_t dlpType, Security::AccessToken::AccessTokenIDEx& tokenIdeEx)
 {
     LOG_I(BMS_TAG_SECURE, "start, init hap token bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
+
+    uint64_t level = 0x0300100700000000;
+    HITRACE_METER_PERF(HITRACE_TAG_APP, __PRETTY_FUNCTION__, false, level);
+
     AccessToken::HapInfoParams hapInfo = CreateHapInfoParams(innerBundleInfo, userId, dlpType);
     AccessToken::HapPolicyParams hapPolicy = CreateHapPolicyParam(innerBundleInfo);
     auto ret = AccessToken::AccessTokenKit::InitHapToken(hapInfo, hapPolicy, tokenIdeEx);
