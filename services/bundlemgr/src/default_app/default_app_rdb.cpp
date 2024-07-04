@@ -20,6 +20,7 @@
 #include "bundle_data_mgr.h"
 #include "bundle_mgr_service.h"
 #include "bundle_parser.h"
+#include "default_app_mgr.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -37,6 +38,7 @@ DefaultAppRdb::DefaultAppRdb()
     bmsRdbConfig.tableName = DEFAULT_APP_RDB_TABLE_NAME;
     rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
     rdbDataManager_->CreateTable();
+    RebuildDB();
     LoadDefaultApplicationConfig();
     LoadBackUpDefaultApplicationConfig();
 }
@@ -153,6 +155,33 @@ bool DefaultAppRdb::DeleteDefaultApplicationInfo(int32_t userId, const std::stri
 
     LOG_D(BMS_TAG_DEFAULT_APP, "DeleteDefaultApplicationInfo success.");
     return true;
+}
+
+void DefaultAppRdb::RebuildDB()
+{
+    std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_W(BMS_TAG_DEFAULT_APP, "get dataMgr failed");
+        return;
+    }
+    std::set<int32_t> allUsers = dataMgr->GetAllUser();
+    allUsers.insert(INITIAL_USER_ID);
+    allUsers.insert(ServiceConstants::BACKUP_DEFAULT_APP_KEY);
+
+    for (int32_t userId : allUsers) {
+        std::map<std::string, Element> infos;
+        GetDefaultApplicationInfos(userId, infos);
+        std::map<std::string, Element> newInfos;
+        for (const auto& item : infos) {
+            std::string normalizedType = DefaultAppMgr::Normalize(item.first);
+            if (normalizedType.empty()) {
+                LOG_W(BMS_TAG_DEFAULT_APP, "normalize %{public}s failed", item.first);
+                continue;
+            }
+            newInfos.emplace(normalizedType, item.second);
+        }
+        SetDefaultApplicationInfos(userId, newInfos);
+    }
 }
 
 bool DefaultAppRdb::ParseConfig(const std::string& relativePath, DefaultAppData& defaultAppData)

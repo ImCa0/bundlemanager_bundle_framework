@@ -20,6 +20,7 @@
 #include "app_log_tag_wrapper.h"
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
+#include "bundle_util.h"
 #include "common_profile.h"
 #include "default_app_mgr.h"
 #include "nlohmann/json.hpp"
@@ -95,7 +96,12 @@ void DefaultAppData::ParseDefaultApplicationConfig(const nlohmann::json& jsonObj
             LOG_W(BMS_TAG_DEFAULT_APP, "bad element format.");
             continue;
         }
-        infos.try_emplace(element.type, element);
+        std::string normalizedType = DefaultAppMgr::Normalize(element.type);
+        if (normalizedType.empty()) {
+            LOG_W(BMS_TAG_DEFAULT_APP, "Normalize failed");
+            continue;
+        }
+        infos.try_emplace(normalizedType, element);
     }
 }
 

@@ -104,43 +104,26 @@ ErrCode DefaultAppMgr::IsDefaultApplication(int32_t userId, const std::string& t
 {
     LOG_I(BMS_TAG_DEFAULT_APP,
         "IsDefaultApplication begin, userId : %{public}d, type : %{public}s", userId, type.c_str());
-    if (!BundleUtil::IsUtd(type)) {
-        return IsDefaultApplicationInternal(userId, type, isDefaultApp);
-    }
-    std::vector<std::string> mimeTypes = GetMimeTypes(type);
-    if (mimeTypes.empty()) {
-        LOG_E(BMS_TAG_DEFAULT_APP, "get mimeTypes by utd failed");
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::string normalizedType = Normalize(type);
+    if (normalizedType.empty()) {
+        LOG_E(BMS_TAG_DEFAULT_APP, "param normalize failed");
         isDefaultApp = false;
         return ERR_OK;
     }
-    LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
-    for (const auto& mimeType : mimeTypes) {
-        (void)IsDefaultApplicationInternal(userId, mimeType, isDefaultApp);
-        if (!isDefaultApp) {
-            break;
-        }
-    }
-    return ERR_OK;
-}
-
-ErrCode DefaultAppMgr::IsDefaultApplicationInternal(int32_t userId, const std::string& type, bool& isDefaultApp) const
-{
-    std::lock_guard<std::mutex> lock(mutex_);
-    std::string mimeType = type;
-    ConvertTypeBySuffix(mimeType);
-    if (VerifyUserIdAndType(userId, mimeType) != ERR_OK) {
+    if (VerifyUserIdAndType(userId, normalizedType) != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT_APP, "VerifyUserIdAndType failed.");
         isDefaultApp = false;
         return ERR_OK;
     }
     Element element;
-    bool ret = defaultAppDb_->GetDefaultApplicationInfo(userId, mimeType, element);
+    bool ret = defaultAppDb_->GetDefaultApplicationInfo(userId, normalizedType, element);
     if (!ret) {
         LOG_W(BMS_TAG_DEFAULT_APP, "GetDefaultApplicationInfo failed.");
         isDefaultApp = false;
         return ERR_OK;
     }
-    ret = IsElementValid(userId, mimeType, element);
+    ret = IsElementValid(userId, normalizedType, element);
     if (!ret) {
         LOG_W(BMS_TAG_DEFAULT_APP, "Element is invalid.");
         isDefaultApp = false;
@@ -170,40 +153,14 @@ ErrCode DefaultAppMgr::GetDefaultApplication(
 {
     LOG_I(BMS_TAG_DEFAULT_APP, "GetDefaultApplication begin, userId : %{public}d, \
         type : %{public}s, backup : %{public}d", userId, type.c_str(), backup);
-    if (!BundleUtil::IsUtd(type)) {
-        return GetDefaultApplicationInternal(userId, type, bundleInfo, backup);
-    }
-    std::vector<std::string> mimeTypes = GetMimeTypes(type);
-    if (mimeTypes.empty()) {
-        LOG_E(BMS_TAG_DEFAULT_APP, "get mimeTypes by utd failed");
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::string normalizedType = Normalize(type);
+    if (normalizedType.empty()) {
+        LOG_E(BMS_TAG_DEFAULT_APP, "param normalize failed");
         return ERR_BUNDLE_MANAGER_INVALID_TYPE;
     }
-    LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
-    std::vector<BundleInfo> bundleInfos;
-    for (const auto& mimeType : mimeTypes) {
-        BundleInfo info;
-        ErrCode ret = GetDefaultApplicationInternal(userId, mimeType, info, backup);
-        if (ret != ERR_OK) {
-            return ret;
-        }
-        bundleInfos.emplace_back(info);
-    }
-    if (bundleInfos.empty() || !IsSameDefaultApp(bundleInfos)) {
-        return ERR_BUNDLE_MANAGER_DEFAULT_APP_NOT_EXIST;
-    }
-    bundleInfo = bundleInfos[0];
-    return ERR_OK;
-}
 
-ErrCode DefaultAppMgr::GetDefaultApplicationInternal(
-    int32_t userId, const std::string& type, BundleInfo& bundleInfo, bool backup) const
-{
-    LOG_D(BMS_TAG_DEFAULT_APP, "begin, backup(bool) : %{public}d", backup);
-    std::lock_guard<std::mutex> lock(mutex_);
-    std::string mimeType = type;
-    ConvertTypeBySuffix(mimeType);
-
-    ErrCode errCode = VerifyUserIdAndType(userId, mimeType);
+    ErrCode errCode = VerifyUserIdAndType(userId, normalizedType);
     if (errCode != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT_APP, "VerifyUserIdAndType failed.");
         return errCode;
@@ -218,47 +175,28 @@ ErrCode DefaultAppMgr::GetDefaultApplicationInternal(
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
 
-    if (IsAppType(mimeType)) {
-        return GetBundleInfoByAppType(userId, mimeType, bundleInfo, backup);
-    } else if (IsFileType(mimeType)) {
-        return GetBundleInfoByFileType(userId, mimeType, bundleInfo, backup);
+    if (IsAppType(normalizedType)) {
+        return GetBundleInfoByAppType(userId, normalizedType, bundleInfo, backup);
+    } else if (IsFileType(normalizedType)) {
+        return GetBundleInfoByFileType(userId, normalizedType, bundleInfo, backup);
     } else {
         LOG_W(BMS_TAG_DEFAULT_APP, "invalid type, not app type or file type.");
         return ERR_BUNDLE_MANAGER_INVALID_TYPE;
     }
 }
 
-ErrCode DefaultAppMgr::SetDefaultApplication(
-    int32_t userId, const std::string& type, const Element& element) const
+ErrCode DefaultAppMgr::SetDefaultApplication(int32_t userId, const std::string& type, const Element& element) const
 {
     LOG_I(BMS_TAG_DEFAULT_APP,
         "SetDefaultApplication begin, userId : %{public}d, type : %{public}s", userId, type.c_str());
-    if (!BundleUtil::IsUtd(type)) {
-        return SetDefaultApplicationInternal(userId, type, element);
-    }
-    std::vector<std::string> mimeTypes = GetMimeTypes(type);
-    if (mimeTypes.empty()) {
-        LOG_E(BMS_TAG_DEFAULT_APP, "get mimeTypes by utd failed");
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::string normalizedType = Normalize(type);
+    if (normalizedType.empty()) {
+        LOG_E(BMS_TAG_DEFAULT_APP, "param normalize failed");
         return ERR_BUNDLE_MANAGER_INVALID_TYPE;
     }
-    LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
-    for (const auto& mimeType : mimeTypes) {
-        ErrCode ret = SetDefaultApplicationInternal(userId, mimeType, element);
-        if (ret != ERR_OK) {
-            return ret;
-        }
-    }
-    return ERR_OK;
-}
 
-ErrCode DefaultAppMgr::SetDefaultApplicationInternal(
-    int32_t userId, const std::string& type, const Element& element) const
-{
-    std::lock_guard<std::mutex> lock(mutex_);
-    std::string mimeType = type;
-    ConvertTypeBySuffix(mimeType);
-
-    ErrCode errCode = VerifyUserIdAndType(userId, mimeType);
+    ErrCode errCode = VerifyUserIdAndType(userId, normalizedType);
     if (errCode != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT_APP, "VerifyUserIdAndType failed.");
         return errCode;
@@ -277,7 +215,7 @@ ErrCode DefaultAppMgr::SetDefaultApplicationInternal(
     bool ret = IsElementEmpty(element);
     if (ret) {
         LOG_D(BMS_TAG_DEFAULT_APP, "clear default app.");
-        ret = defaultAppDb_->DeleteDefaultApplicationInfo(userId, mimeType);
+        ret = defaultAppDb_->DeleteDefaultApplicationInfo(userId, normalizedType);
         if (!ret) {
             LOG_W(BMS_TAG_DEFAULT_APP, "DeleteDefaultApplicationInfo failed.");
             return ERR_BUNDLE_MANAGER_ABILITY_AND_TYPE_MISMATCH;
@@ -285,12 +223,12 @@ ErrCode DefaultAppMgr::SetDefaultApplicationInternal(
         LOG_D(BMS_TAG_DEFAULT_APP, "SetDefaultApplication success.");
         return ERR_OK;
     }
-    ret = IsElementValid(userId, mimeType, element);
+    ret = IsElementValid(userId, normalizedType, element);
     if (!ret) {
         LOG_W(BMS_TAG_DEFAULT_APP, "Element is invalid.");
         return ERR_BUNDLE_MANAGER_ABILITY_AND_TYPE_MISMATCH;
     }
-    ret = defaultAppDb_->SetDefaultApplicationInfo(userId, mimeType, element);
+    ret = defaultAppDb_->SetDefaultApplicationInfo(userId, normalizedType, element);
     if (!ret) {
         LOG_W(BMS_TAG_DEFAULT_APP, "SetDefaultApplicationInfo failed.");
         return ERR_BUNDLE_MANAGER_ABILITY_AND_TYPE_MISMATCH;
@@ -303,31 +241,14 @@ ErrCode DefaultAppMgr::ResetDefaultApplication(int32_t userId, const std::string
 {
     LOG_I(BMS_TAG_DEFAULT_APP,
         "ResetDefaultApplication begin, userId : %{public}d, type : %{public}s", userId, type.c_str());
-    if (!BundleUtil::IsUtd(type)) {
-        return ResetDefaultApplicationInternal(userId, type);
-    }
-    std::vector<std::string> mimeTypes = GetMimeTypes(type);
-    if (mimeTypes.empty()) {
-        LOG_E(BMS_TAG_DEFAULT_APP, "get mimeTypes by utd failed");
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::string normalizedType = Normalize(type);
+    if (normalizedType.empty()) {
+        LOG_E(BMS_TAG_DEFAULT_APP, "param normalize failed");
         return ERR_BUNDLE_MANAGER_INVALID_TYPE;
     }
-    LOG_I(BMS_TAG_DEFAULT_APP, "mimeTypes : %{public}s", BundleUtil::ToString(mimeTypes).c_str());
-    for (const auto& mimeType : mimeTypes) {
-        ErrCode ret = ResetDefaultApplicationInternal(userId, mimeType);
-        if (ret != ERR_OK) {
-            return ret;
-        }
-    }
-    return ERR_OK;
-}
 
-ErrCode DefaultAppMgr::ResetDefaultApplicationInternal(int32_t userId, const std::string& type) const
-{
-    std::lock_guard<std::mutex> lock(mutex_);
-    std::string mimeType = type;
-    ConvertTypeBySuffix(mimeType);
-
-    ErrCode errCode = VerifyUserIdAndType(userId, mimeType);
+    ErrCode errCode = VerifyUserIdAndType(userId, normalizedType);
     if (errCode != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT_APP, "VerifyUserIdAndType failed.");
         return errCode;
@@ -343,20 +264,20 @@ ErrCode DefaultAppMgr::ResetDefaultApplicationInternal(int32_t userId, const std
     }
 
     Element element;
-    bool ret = defaultAppDb_->GetDefaultApplicationInfo(INITIAL_USER_ID, mimeType, element);
+    bool ret = defaultAppDb_->GetDefaultApplicationInfo(INITIAL_USER_ID, normalizedType, element);
     if (!ret) {
         LOG_D(BMS_TAG_DEFAULT_APP, "directly delete default info.");
-        if (defaultAppDb_->DeleteDefaultApplicationInfo(userId, mimeType)) {
+        if (defaultAppDb_->DeleteDefaultApplicationInfo(userId, normalizedType)) {
             return ERR_OK;
         }
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    ret = IsElementValid(userId, mimeType, element);
+    ret = IsElementValid(userId, normalizedType, element);
     if (!ret) {
         LOG_W(BMS_TAG_DEFAULT_APP, "Element is invalid.");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    ret = defaultAppDb_->SetDefaultApplicationInfo(userId, mimeType, element);
+    ret = defaultAppDb_->SetDefaultApplicationInfo(userId, normalizedType, element);
     if (!ret) {
         LOG_W(BMS_TAG_DEFAULT_APP, "SetDefaultApplicationInfo failed.");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
@@ -447,6 +368,30 @@ bool DefaultAppMgr::IsEmailWant(const Want& want) const
     return true;
 }
 
+std::string DefaultAppMgr::GetUtdByWant(const AAFwk::Want& want) const
+{
+    // get from type
+    std::string type = want.GetType();
+    if (!type.empty()) {
+        if (BundleUtil::IsUtd(type)) {
+            return type;
+        }
+        return BundleUtil::GetUtdByMimeType(type);
+    }
+    // get from uri
+    std::string uri = want.GetUriString();
+    if (uri.empty()) {
+        LOG_E(BMS_TAG_DEFAULT_APP, "uri is empty");
+        return Constants::EMPTY_STRING;
+    }
+    std::string utd;
+    if (!MimeTypeMgr::GetUtdByUri(uri, utd)) {
+        LOG_E(BMS_TAG_DEFAULT_APP, "get utd by uri failed");
+        return Constants::EMPTY_STRING;
+    }
+    return utd;
+}
+
 std::string DefaultAppMgr::GetType(const Want& want) const
 {
     if (IsBrowserWant(want)) {
@@ -455,24 +400,10 @@ std::string DefaultAppMgr::GetType(const Want& want) const
     if (IsEmailWant(want)) {
         return EMAIL;
     }
-    if (want.GetAction() == ACTION_VIEW_DATA) {
-        std::string type = want.GetType();
-        if (!type.empty()) {
-            return type;
-        }
-        std::string uri = want.GetUriString();
-        if (uri.empty()) {
-            LOG_E(BMS_TAG_DEFAULT_APP, "uri is empty");
-            return Constants::EMPTY_STRING;
-        }
-        std::string convertType;
-        if (MimeTypeMgr::GetMimeTypeByUri(uri, convertType)) {
-            LOG_D(BMS_TAG_DEFAULT_APP, "get type by uri success, convertType : %{public}s", convertType.c_str());
-            return convertType;
-        }
+    if (want.GetAction() != ACTION_VIEW_DATA) {
         return Constants::EMPTY_STRING;
     }
-    return Constants::EMPTY_STRING;
+    return GetUtdByWant(want);
 }
 
 bool DefaultAppMgr::GetDefaultApplication(const Want& want, const int32_t userId,
@@ -547,8 +478,7 @@ ErrCode DefaultAppMgr::GetBundleInfoByFileType(
     for (const auto& item : infos) {
         if (IsAppType(item.first)) {
             defaultAppTypeInfos.emplace(item.first, item.second);
-        }
-        if (IsFileType(item.first)) {
+        } else {
             defaultFileTypeInfos.emplace(item.first, item.second);
         }
     }
@@ -644,7 +574,7 @@ bool DefaultAppMgr::IsMatch(const std::string& type, const std::vector<Skill>& s
 {
     if (IsAppType(type)) {
         return MatchAppType(type, skills);
-    } else if (IsFileType(type)) {
+    } else if (BundleUtil::IsUtd(type)) {
         return MatchFileType(type, skills);
     } else {
         LOG_W(BMS_TAG_DEFAULT_APP, "invalid type.");
@@ -725,10 +655,10 @@ bool DefaultAppMgr::MatchFileType(const std::string& type, const std::vector<Ski
 
 bool DefaultAppMgr::IsTypeValid(const std::string& type) const
 {
-    return IsAppType(type) || IsFileType(type);
+    return IsAppType(type) || BundleUtil::IsSpecificUtd(type);
 }
 
-bool DefaultAppMgr::IsAppType(const std::string& type) const
+bool DefaultAppMgr::IsAppType(const std::string& type)
 {
     if (type.empty()) {
         LOG_E(BMS_TAG_DEFAULT_APP, "type is empty");
@@ -737,7 +667,7 @@ bool DefaultAppMgr::IsAppType(const std::string& type) const
     return supportAppTypes.find(type) != supportAppTypes.end();
 }
 
-bool DefaultAppMgr::IsFileType(const std::string& type) const
+bool DefaultAppMgr::IsFileType(const std::string& type)
 {
     // valid fileType format : type/subType
     if (type.empty() || type.find(WILDCARD) != type.npos) {
@@ -885,101 +815,20 @@ bool DefaultAppMgr::GetBrokerBundleInfo(const Element& element, BundleInfo& bund
     return true;
 }
 
-bool DefaultAppMgr::IsSameDefaultApp(const std::vector<BundleInfo>& bundleInfos) const
+std::string DefaultAppMgr::Normalize(const std::string& param)
 {
-    size_t size = bundleInfos.size();
-    if (size == 0) {
-        LOG_W(BMS_TAG_DEFAULT_APP, "size empty");
-        return false;
+    if (IsAppType(param) || BundleUtil::IsUtd(param)) {
+        return param;
     }
-    if (size == 1) {
-        return true;
+    if (IsFileType(param)) {
+        return BundleUtil::GetUtdByMimeType(type);
     }
-    return IsSameAbilityInfo(bundleInfos) || IsSameExtensionInfo(bundleInfos);
-}
-
-bool DefaultAppMgr::IsSameAbilityInfo(const std::vector<BundleInfo>& bundleInfos) const
-{
-    const BundleInfo& firstBundleInfo = bundleInfos[0];
-    if (firstBundleInfo.name.empty()) {
-        LOG_W(BMS_TAG_DEFAULT_APP, "bundleName empty");
-        return false;
+    std::string utd;
+    if (!MimeTypeMgr::GetUtdByUri(param, utd)) {
+        LOG_E(BMS_TAG_DEFAULT_APP, "get utd by uri failed");
+        return Constants::EMPTY_STRING;
     }
-    if (firstBundleInfo.abilityInfos.empty()) {
-        LOG_W(BMS_TAG_DEFAULT_APP, "abilityInfos empty");
-        return false;
-    }
-    std::string bundleName = firstBundleInfo.name;
-    std::string moduleName = firstBundleInfo.abilityInfos[0].moduleName;
-    std::string abilityName = firstBundleInfo.abilityInfos[0].name;
-    for (size_t i = 1; i < bundleInfos.size(); ++i) {
-        if (bundleInfos[i].name != bundleName) {
-            LOG_W(BMS_TAG_DEFAULT_APP, "bundleName not equal");
-            return false;
-        }
-        if (bundleInfos[i].abilityInfos.empty()) {
-            LOG_W(BMS_TAG_DEFAULT_APP, "abilityInfos empty");
-            return false;
-        }
-        if (bundleInfos[i].abilityInfos[0].moduleName != moduleName) {
-            LOG_W(BMS_TAG_DEFAULT_APP, "moduleName not equal");
-            return false;
-        }
-        if (bundleInfos[i].abilityInfos[0].name != abilityName) {
-            LOG_W(BMS_TAG_DEFAULT_APP, "abilityName not equal");
-            return false;
-        }
-    }
-    return true;
-}
-
-bool DefaultAppMgr::IsSameExtensionInfo(const std::vector<BundleInfo>& bundleInfos) const
-{
-    const BundleInfo& firstBundleInfo = bundleInfos[0];
-    if (firstBundleInfo.name.empty()) {
-        LOG_W(BMS_TAG_DEFAULT_APP, "bundleName empty");
-        return false;
-    }
-    if (firstBundleInfo.extensionInfos.empty()) {
-        LOG_W(BMS_TAG_DEFAULT_APP, "extensionInfos empty");
-        return false;
-    }
-    std::string bundleName = firstBundleInfo.name;
-    std::string moduleName = firstBundleInfo.extensionInfos[0].moduleName;
-    std::string extensionName = firstBundleInfo.extensionInfos[0].name;
-    for (size_t i = 1; i < bundleInfos.size(); ++i) {
-        if (bundleInfos[i].name != bundleName) {
-            LOG_W(BMS_TAG_DEFAULT_APP, "bundleName not equal");
-            return false;
-        }
-        if (bundleInfos[i].extensionInfos.empty()) {
-            LOG_W(BMS_TAG_DEFAULT_APP, "extensionInfos empty");
-            return false;
-        }
-        if (bundleInfos[i].extensionInfos[0].moduleName != moduleName) {
-            LOG_W(BMS_TAG_DEFAULT_APP, "moduleName not equal");
-            return false;
-        }
-        if (bundleInfos[i].extensionInfos[0].name != extensionName) {
-            LOG_W(BMS_TAG_DEFAULT_APP, "extensionName not equal");
-            return false;
-        }
-    }
-    return true;
-}
-
-std::vector<std::string> DefaultAppMgr::GetMimeTypes(const std::string& utd) const
-{
-#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
-    std::shared_ptr<UDMF::TypeDescriptor> typeDescriptor;
-    auto ret = UDMF::UtdClient::GetInstance().GetTypeDescriptor(utd, typeDescriptor);
-    if (ret != ERR_OK || typeDescriptor == nullptr) {
-        return {};
-    }
-    return typeDescriptor->GetMimeTypes();
-#else
-    return {};
-#endif
+    return utd;
 }
 }
 }
