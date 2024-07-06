@@ -841,9 +841,6 @@ private:
 
     ErrCode WriteBigString(const std::string &str, MessageParcel &reply) const;
 
-    using BundleMgrHostFunc = ErrCode (BundleMgrHost::*)(MessageParcel &, MessageParcel &);
-    std::unordered_map<uint32_t, BundleMgrHostFunc> funcMap_;
-
     std::mutex bundleAshmemMutex_;
     int32_t ashmemNum_ = 0;
     DISALLOW_COPY_AND_MOVE(BundleMgrHost);

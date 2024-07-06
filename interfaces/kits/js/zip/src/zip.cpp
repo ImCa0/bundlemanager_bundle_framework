@@ -313,6 +313,7 @@ ErrCode UnzipWithFilterCallback(
     }
     ErrCode ret = UnzipWithFilterAndWriters(zipFd,
         dest,
+        [std::placeholders::_1, std::placeholders::_2]{this->CreateFilePathWriterDelegate(std::placeholders::_1, std::placeholders::_2);},
         std::bind(&CreateFilePathWriterDelegate, std::placeholders::_1, std::placeholders::_2),
         std::bind(&CreateDirectory, std::placeholders::_1, std::placeholders::_2),
         unzipParam);

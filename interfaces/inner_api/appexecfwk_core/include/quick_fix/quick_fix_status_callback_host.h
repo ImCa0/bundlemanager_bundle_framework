@@ -37,9 +37,6 @@ private:
     void HandleOnPatchSwitched(MessageParcel &data, MessageParcel &reply);
     void HandleOnPatchDeleted(MessageParcel &data, MessageParcel &reply);
 
-    using QuickFixCallbackFunc = void (QuickFixStatusCallbackHost::*)(MessageParcel &, MessageParcel &);
-    std::unordered_map<uint32_t, QuickFixCallbackFunc> funcMap_;
-
     DISALLOW_COPY_AND_MOVE(QuickFixStatusCallbackHost);
 };
 }

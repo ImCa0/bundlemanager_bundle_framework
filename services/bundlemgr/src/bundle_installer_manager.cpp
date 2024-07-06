@@ -206,7 +206,7 @@ void BundleInstallerManager::AddTask(const ThreadPoolTask &task, const std::stri
         threadPool_ = std::make_shared<ThreadPool>(THREAD_POOL_NAME);
         threadPool_->Start(THREAD_NUMBER);
         threadPool_->SetMaxTaskNum(MAX_TASK_NUMBER);
-        auto delayCloseTask = std::bind(&BundleInstallerManager::DelayStopThreadPool, shared_from_this());
+        auto delayCloseTask = [shared_from_this()]{shared_from_this()->DelayStopThreadPool()};
         std::thread t(delayCloseTask);
         t.detach();
     }
