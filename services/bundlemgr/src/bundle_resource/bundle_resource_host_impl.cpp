@@ -16,9 +16,11 @@
 #include "bundle_resource_host_impl.h"
 
 #include "app_log_wrapper.h"
+#include "bms_extension_client.h"
 #include "bundle_constants.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_resource_manager.h"
+#include "bundle_mgr_service.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -141,6 +143,79 @@ ErrCode BundleResourceHostImpl::GetAllLauncherAbilityResourceInfo(const uint32_t
     }
     BundlePermissionMgr::AddPermissionUsedRecord(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST, 1, 0);
     return ERR_OK;
+}
+
+ErrCode BundleResourceHostImpl::AddResourceInfoByBundleName(const std::string &bundleName, int32_t userId)
+{
+    APP_LOGD("start");
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_GET_BUNDLE_RESOURCES)) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    if (!DelayedSingleton<BundleMgrService>::GetInstance()->IsBrokerServiceStarted()) {
+        APP_LOGE("broker is not started");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+    ErrCode ret = bmsExtensionClient->AddResourceInfoByBundleName(bundleName, userId);
+    if (ret != ERR_OK) {
+        APP_LOGE("bms extension client api add resource info by bundle name err");
+    }
+    return ret;
+}
+
+ErrCode BundleResourceHostImpl::AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
+        const std::string &abilityName, int32_t userId)
+{
+    APP_LOGD("start");
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_GET_BUNDLE_RESOURCES)) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    if (!DelayedSingleton<BundleMgrService>::GetInstance()->IsBrokerServiceStarted()) {
+        APP_LOGE("broker is not started");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+    ErrCode ret = bmsExtensionClient->AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId);
+    if (ret != ERR_OK) {
+        APP_LOGE("bms extension client api add resource info by ability name err");
+    }
+    return ret;
+}
+
+ErrCode BundleResourceHostImpl::DeleteResourceInfo(const std::string &key)
+{
+    APP_LOGD("start");
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_GET_BUNDLE_RESOURCES)) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    if (!DelayedSingleton<BundleMgrService>::GetInstance()->IsBrokerServiceStarted()) {
+        APP_LOGE("broker is not started");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+    ErrCode ret = bmsExtensionClient->DeleteResourceInfo(key);
+    if (ret != ERR_OK) {
+        APP_LOGE("bms extension client api delete by key err");
+    }
+    return ret;
 }
 
 ErrCode BundleResourceHostImpl::CheckBundleNameValid(const std::string &bundleName, int32_t appIndex)
