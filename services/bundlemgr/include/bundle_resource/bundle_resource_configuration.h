@@ -33,6 +33,8 @@ public:
         const std::vector<std::string> &overlayHaps,
         std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
         bool needParseIcon = true, bool needParseLabel = true);
+
+    static void LoadGlobalSystemResource(std::shared_ptr<Global::Resource::ResourceManager> resourceManager);
 };
 } // AppExecFwk
 } // OHOS
