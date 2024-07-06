@@ -5357,9 +5357,15 @@ HWTEST_F(BmsBundleInstallerTest, DeleteOldNativeLibraryPath_0020, TestSize.Level
     BundleInfo oldBundleInfo;
     oldBundleInfo.versionCode = 900;
     oldInfo.UpdateBaseBundleInfo(oldBundleInfo, true);
+    InnerBundleInfo oldInnerBundleInfo;
+    oldInnerBundleInfo.SetBaseBundleInfo(oldBundleInfo);
+    oldInfo.UpdateReleaseTypeAndVersionCode(oldInnerBundleInfo);
     BundleInfo newBundleInfo;
     newBundleInfo.versionCode = 1000;
     newInfo.UpdateBaseBundleInfo(newBundleInfo, true);
+    InnerBundleInfo newInnerBundleInfo;
+    newInnerBundleInfo.SetBaseBundleInfo(newBundleInfo);
+    newInfo.UpdateReleaseTypeAndVersionCode(newInnerBundleInfo);
     std::unordered_map<std::string, InnerBundleInfo> newInfo2;
     newInfo2.insert(std::pair<std::string, InnerBundleInfo>(BUNDLE_NAME_TEST, newInfo));
     ret = installer.NeedDeleteOldNativeLib(newInfo2, oldInfo);

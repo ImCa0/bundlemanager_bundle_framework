@@ -833,7 +833,6 @@ void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool is
 {
     baseBundleInfo_->name = bundleInfo.name;
 
-    baseBundleInfo_->versionCode = bundleInfo.versionCode;
     baseBundleInfo_->versionName = bundleInfo.versionName;
     baseBundleInfo_->minCompatibleVersionCode = bundleInfo.minCompatibleVersionCode;
 
@@ -863,7 +862,6 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(
     baseApplicationInfo_->name = applicationInfo.name;
     baseApplicationInfo_->bundleName = applicationInfo.bundleName;
 
-    baseApplicationInfo_->versionCode = applicationInfo.versionCode;
     baseApplicationInfo_->versionName = applicationInfo.versionName;
     baseApplicationInfo_->minCompatibleVersionCode = applicationInfo.minCompatibleVersionCode;
 
@@ -2683,13 +2681,14 @@ bool InnerBundleInfo::HasEntry() const
         });
 }
 
-bool InnerBundleInfo::IsReleaseHsp() const
+bool InnerBundleInfo::IsHsp() const
 {
-    bool allHsp = std::all_of(innerModuleInfos_.begin(), innerModuleInfos_.end(), [](const auto &item) {
+    if (!innerModuleInfos_.empty()) {
+        return std::all_of(innerModuleInfos_.begin(), innerModuleInfos_.end(), [](const auto &item) {
             return item.second.distro.moduleType == Profile::MODULE_TYPE_SHARED;
         });
-    return allHsp &&
-        BundleUtil::StartWith(baseApplicationInfo_->apiReleaseType, ServiceConstants::API_RELEASE_TYPE_RELEASE);
+    }
+    return false;
 }
 
 void InnerBundleInfo::SetAppDistributionType(const std::string &appDistributionType)
@@ -3764,13 +3763,17 @@ void InnerBundleInfo::UpdateMultiAppMode(const InnerBundleInfo &newInfo)
     }
 }
 
-void InnerBundleInfo::UpdateReleaseType(const InnerBundleInfo &newInfo)
+void InnerBundleInfo::UpdateReleaseTypeAndVersionCode(const InnerBundleInfo &newInfo)
 {
     if (baseBundleInfo_->releaseType.empty() ||
         baseApplicationInfo_->apiReleaseType.empty() ||
-        !newInfo.IsReleaseHsp()) {
+        !newInfo.IsHsp()) {
         baseBundleInfo_->releaseType = newInfo.GetBaseBundleInfo().releaseType;
         baseApplicationInfo_->apiReleaseType = newInfo.GetBaseApplicationInfo().apiReleaseType;
+    }
+    if (!newInfo.IsHsp() || newInfo.GetBaseBundleInfo().versionCode > baseBundleInfo_->versionCode) {
+        baseBundleInfo_->versionCode = newInfo.GetBaseBundleInfo().versionCode;
+        baseApplicationInfo_->versionCode = newInfo.GetBaseApplicationInfo().versionCode;
     }
 }
 

@@ -861,14 +861,17 @@ ErrCode BundleInstallChecker::CheckHapHashParams(
     return ERR_OK;
 }
 
-std::string BundleInstallChecker::GetValidReleaseType(const std::unordered_map<std::string, InnerBundleInfo> &infos)
+std::tuple<bool, std::string, uint32_t, std::string> BundleInstallChecker::GetValidVersionCodeAndReleaseType(
+    const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
     for (const auto &info : infos) {
-        if (!info.second.IsReleaseHsp()) {
-            return info.second.GetReleaseType();
+        if (!info.second.IsHsp()) {
+            return make_tuple(false, info.second.GetCurModuleName(),
+                info.second.GetVersionCode(), info.second.GetReleaseType());
         }
     }
-    return Constants::EMPTY_STRING;
+    return make_tuple(true, (infos.begin()->second).GetCurModuleName(),
+        (infos.begin()->second).GetVersionCode(), (infos.begin()->second).GetReleaseType());
 }
 
 ErrCode BundleInstallChecker::CheckAppLabelInfo(
@@ -877,10 +880,9 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
     LOG_D(BMS_TAG_INSTALLER, "Check APP label");
     ErrCode ret = ERR_OK;
     std::string bundleName = (infos.begin()->second).GetBundleName();
-    uint32_t versionCode = (infos.begin()->second).GetVersionCode();
     uint32_t minCompatibleVersionCode = (infos.begin()->second).GetMinCompatibleVersionCode();
     uint32_t target = (infos.begin()->second).GetTargetVersion();
-    std::string releaseType = GetValidReleaseType(infos);
+    auto [isHsp, moduleName, versionCode, releaseType] = GetValidVersionCodeAndReleaseType(infos);
     uint32_t compatible = (infos.begin()->second).GetCompatibleVersion();
     bool singleton = (infos.begin()->second).IsSingleton();
     Constants::AppType appType = (infos.begin()->second).GetAppType();
@@ -903,8 +905,12 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
         // check version
         if (bundleType != BundleType::SHARED) {
             if (versionCode != info.second.GetVersionCode()) {
-                LOG_E(BMS_TAG_INSTALLER, "versionCode not same");
-                return ERR_APPEXECFWK_INSTALL_VERSIONCODE_NOT_SAME;
+                LOG_W(BMS_TAG_INSTALLER, "versionCode not same: [%{public}s, %{public}d] vs [%{public}s, %{public}d]",
+                    moduleName.c_str(), versionCode,
+                    info.second.GetCurModuleName().c_str(), info.second.GetVersionCode());
+                if (!isHsp && !info.second.IsHsp()) {
+                    return ERR_APPEXECFWK_INSTALL_VERSIONCODE_NOT_SAME;
+                }
             }
             if (minCompatibleVersionCode != info.second.GetMinCompatibleVersionCode()) {
                 LOG_E(BMS_TAG_INSTALLER, "minCompatibleVersionCode not same");
@@ -920,9 +926,11 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
             LOG_E(BMS_TAG_INSTALLER, "compatible version not same");
             return ERR_APPEXECFWK_INSTALL_RELEASETYPE_COMPATIBLE_NOT_SAME;
         }
-        if (!releaseType.empty() && !info.second.IsReleaseHsp()) {
-            if (releaseType != info.second.GetReleaseType()) {
-                LOG_E(BMS_TAG_INSTALLER, "releaseType not same");
+        if (releaseType != info.second.GetReleaseType()) {
+            LOG_W(BMS_TAG_INSTALLER, "releaseType not same: [%{public}s, %{public}s] vs [%{public}s, %{public}s]",
+                moduleName.c_str(), releaseType.c_str(),
+                info.second.GetCurModuleName().c_str(), info.second.GetReleaseType().c_str());
+            if (!isHsp && !info.second.IsHsp()) {
                 return ERR_APPEXECFWK_INSTALL_RELEASETYPE_NOT_SAME;
             }
         }

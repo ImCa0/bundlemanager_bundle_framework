@@ -723,6 +723,7 @@ private:
     bool isAppExist_ = false;
     bool isContainEntry_ = false;
     uint32_t versionCode_ = 0;
+    bool isHsp_ = false;
     uint32_t accessTokenId_ = 0;
     bool isAppService_ = false;
     // value is packageName for uninstalling
