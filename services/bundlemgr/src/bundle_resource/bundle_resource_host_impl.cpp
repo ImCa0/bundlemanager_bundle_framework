@@ -154,11 +154,11 @@ ErrCode BundleResourceHostImpl::AddResourceInfoByBundleName(const std::string &b
     }
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr return unknown");
+        APP_LOGE("dataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     if (!dataMgr->HasUserId(userId)) {
-        APP_LOGE("user id not exist");
+        APP_LOGE("user id invalid");
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
     if (!BundlePermissionMgr::IsSystemApp()) {
@@ -177,7 +177,7 @@ ErrCode BundleResourceHostImpl::AddResourceInfoByBundleName(const std::string &b
     auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
     ErrCode ret = bmsExtensionClient->AddResourceInfoByBundleName(bundleName, userId);
     if (ret != ERR_OK) {
-        APP_LOGE("bms extension client api add resource info by bundle name err");
+        APP_LOGE("bms extension client api add resource info by bundle name error");
     }
     return ret;
 }
@@ -200,11 +200,11 @@ ErrCode BundleResourceHostImpl::AddResourceInfoByAbility(const std::string &bund
     }
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr return unknown");
+        APP_LOGE("dataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     if (!dataMgr->HasUserId(userId)) {
-        APP_LOGE("user id not exist");
+        APP_LOGE("user id invalid");
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
     if (!BundlePermissionMgr::IsSystemApp()) {
@@ -223,7 +223,7 @@ ErrCode BundleResourceHostImpl::AddResourceInfoByAbility(const std::string &bund
     auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
     ErrCode ret = bmsExtensionClient->AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId);
     if (ret != ERR_OK) {
-        APP_LOGE("bms extension client api add resource info by ability name err");
+        APP_LOGE("bms extension client api add resource info by ability name error");
     }
     return ret;
 }
@@ -251,7 +251,7 @@ ErrCode BundleResourceHostImpl::DeleteResourceInfo(const std::string &key)
     auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
     ErrCode ret = bmsExtensionClient->DeleteResourceInfo(key);
     if (ret != ERR_OK) {
-        APP_LOGE("bms extension client api delete by key err");
+        APP_LOGE("bms extension client api delete by key error");
     }
     return ret;
 }
