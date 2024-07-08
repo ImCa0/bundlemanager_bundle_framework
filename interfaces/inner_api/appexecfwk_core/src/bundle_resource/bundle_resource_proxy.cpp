@@ -162,6 +162,7 @@ ErrCode BundleResourceProxy::GetAllLauncherAbilityResourceInfo(const uint32_t fl
 ErrCode BundleResourceProxy::AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("start, bundleName:%{public}s userId:%{private}d", bundleName.c_str(), userId);
     MessageParcel data;
     MessageParcel reply;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
@@ -180,6 +181,11 @@ ErrCode BundleResourceProxy::AddResourceInfoByBundleName(const std::string &bund
     if (!SendRequest(BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_BUNDLE_NAME, data, reply)) {
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
+    ErrCode ret = reply.ReadInt32();
+    if (ret != ERR_OK) {
+        APP_LOGE("host reply err:%{public}d", ret);
+        return ret;
+    }
     return ERR_OK;
 }
 
@@ -187,6 +193,8 @@ ErrCode BundleResourceProxy::AddResourceInfoByAbility(const std::string &bundleN
     const std::string &abilityName, const int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("start, bundleName:%{public}s moduleName:%{public}s abilityName:%{public}s userId:%{private}d",
+        bundleName.c_str(), moduleName.c_str(), abilityName.c_str(), userId);
     MessageParcel data;
     MessageParcel reply;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
@@ -213,12 +221,18 @@ ErrCode BundleResourceProxy::AddResourceInfoByAbility(const std::string &bundleN
     if (!SendRequest(BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_ABILITY, data, reply)) {
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
+    ErrCode ret = reply.ReadInt32();
+    if (ret != ERR_OK) {
+        APP_LOGE("host reply err:%{public}d", ret);
+        return ret;
+    }
     return ERR_OK;
 }
 
 ErrCode BundleResourceProxy::DeleteResourceInfo(const std::string &key)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("start, key:%{private}s", key.c_str());
     MessageParcel data;
     MessageParcel reply;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
@@ -232,6 +246,11 @@ ErrCode BundleResourceProxy::DeleteResourceInfo(const std::string &key)
 
     if (!SendRequest(BundleResourceInterfaceCode::DELETE_RESOURCE_INFO, data, reply)) {
         return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    ErrCode ret = reply.ReadInt32();
+    if (ret != ERR_OK) {
+        APP_LOGE("host reply err:%{public}d", ret);
+        return ret;
     }
     return ERR_OK;
 }

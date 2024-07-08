@@ -326,7 +326,10 @@ ErrCode BmsExtensionDataMgr::AddResourceInfoByBundleName(const std::string &bund
         APP_LOGW("GetBundleMgrExt failed");
         return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
     }
-    return bundleMgrExtPtr->AddResourceInfoByBundleName(bundleName, userId);
+    ErrCode ret = bundleMgrExtPtr->AddResourceInfoByBundleName(bundleName, userId);
+    APP_LOGI("call bundle mgr ext return %{public}d by bundleName:%{public}s userId:%{private}d",
+        ret, bundleName.c_str(), userId);
+    return ret;
 }
 
 ErrCode BmsExtensionDataMgr::AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
@@ -342,7 +345,11 @@ ErrCode BmsExtensionDataMgr::AddResourceInfoByAbility(const std::string &bundleN
         APP_LOGW("GetBundleMgrExt failed");
         return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
     }
-    return bundleMgrExtPtr->AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId);
+    ErrCode ret = bundleMgrExtPtr->AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId);
+    APP_LOGI("call bundle mgr ext return %{public}d by bundleName:%{public}s moduleName:%{public}s \
+        abilityName:%{public}s userId:%{private}d",
+        ret, bundleName.c_str(), moduleName.c_str(), abilityName.c_str(), userId);
+    return ret;
 }
 
 ErrCode BmsExtensionDataMgr::DeleteResourceInfo(const std::string &key)
@@ -357,7 +364,9 @@ ErrCode BmsExtensionDataMgr::DeleteResourceInfo(const std::string &key)
         APP_LOGW("GetBundleMgrExt failed");
         return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
     }
-    return bundleMgrExtPtr->DeleteResourceInfo(key);
+    ErrCode ret = bundleMgrExtPtr->DeleteResourceInfo(key);
+    APP_LOGI("call bundle mgr ext return %{public}d by key:%{private}s", ret, key.c_str());
+    return ret;
 }
 } // AppExecFwk
 } // OHOS

@@ -147,7 +147,7 @@ ErrCode BundleResourceHostImpl::GetAllLauncherAbilityResourceInfo(const uint32_t
 
 ErrCode BundleResourceHostImpl::AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
 {
-    APP_LOGD("start");
+    APP_LOGD("start, bundleName:%{public}s userId:%{private}d", bundleName.c_str(), userId);
     if (bundleName.empty()) {
         APP_LOGE("bundleName is empty.");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
@@ -177,7 +177,7 @@ ErrCode BundleResourceHostImpl::AddResourceInfoByBundleName(const std::string &b
     auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
     ErrCode ret = bmsExtensionClient->AddResourceInfoByBundleName(bundleName, userId);
     if (ret != ERR_OK) {
-        APP_LOGE("bms extension client api add resource info by bundle name error");
+        APP_LOGE("bms extension client api add resource info by bundle name error:%{public}d", ret);
     }
     return ret;
 }
@@ -185,7 +185,8 @@ ErrCode BundleResourceHostImpl::AddResourceInfoByBundleName(const std::string &b
 ErrCode BundleResourceHostImpl::AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
     const std::string &abilityName, const int32_t userId)
 {
-    APP_LOGD("start");
+    APP_LOGD("start, bundleName:%{public}s moduleName:%{public}s abilityName:%{public}s userId:%{private}d",
+        bundleName.c_str(), moduleName.c_str(), abilityName.c_str(), userId);
     if (bundleName.empty()) {
         APP_LOGE("bundleName is empty.");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
@@ -223,14 +224,14 @@ ErrCode BundleResourceHostImpl::AddResourceInfoByAbility(const std::string &bund
     auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
     ErrCode ret = bmsExtensionClient->AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId);
     if (ret != ERR_OK) {
-        APP_LOGE("bms extension client api add resource info by ability name error");
+        APP_LOGE("bms extension client api add resource info by ability name error:%{public}d", ret);
     }
     return ret;
 }
 
 ErrCode BundleResourceHostImpl::DeleteResourceInfo(const std::string &key)
 {
-    APP_LOGD("start");
+    APP_LOGD("start, key:%{private}s", key.c_str());
     if (key.empty()) {
         APP_LOGE("key is empty.");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
@@ -251,7 +252,7 @@ ErrCode BundleResourceHostImpl::DeleteResourceInfo(const std::string &key)
     auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
     ErrCode ret = bmsExtensionClient->DeleteResourceInfo(key);
     if (ret != ERR_OK) {
-        APP_LOGE("bms extension client api delete by key error");
+        APP_LOGE("bms extension client api delete by key error:%{public}d", ret);
     }
     return ret;
 }
