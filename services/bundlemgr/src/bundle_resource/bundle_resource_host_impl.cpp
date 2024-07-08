@@ -148,6 +148,19 @@ ErrCode BundleResourceHostImpl::GetAllLauncherAbilityResourceInfo(const uint32_t
 ErrCode BundleResourceHostImpl::AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
 {
     APP_LOGD("start");
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty.");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+    std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("dataMgr is nullptr return unknown");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    if (!dataMgr->HasUserId(userId)) {
+        APP_LOGE("user id not exist");
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -173,6 +186,27 @@ ErrCode BundleResourceHostImpl::AddResourceInfoByAbility(const std::string &bund
     const std::string &abilityName, const int32_t userId)
 {
     APP_LOGD("start");
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty.");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+    if (moduleName.empty()) {
+        APP_LOGE("moduleName is empty.");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+    if (abilityName.empty()) {
+        APP_LOGE("abilityName is empty.");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+    std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("dataMgr is nullptr return unknown");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    if (!dataMgr->HasUserId(userId)) {
+        APP_LOGE("user id not exist");
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -197,6 +231,10 @@ ErrCode BundleResourceHostImpl::AddResourceInfoByAbility(const std::string &bund
 ErrCode BundleResourceHostImpl::DeleteResourceInfo(const std::string &key)
 {
     APP_LOGD("start");
+    if (key.empty()) {
+        APP_LOGE("key is empty.");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
