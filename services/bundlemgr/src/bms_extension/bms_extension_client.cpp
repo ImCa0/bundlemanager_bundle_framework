@@ -348,7 +348,7 @@ ErrCode BmsExtensionClient::GetBundleNameByUid(int32_t uid, std::string &bundleN
     return bmsExtensionImpl_->GetBundleNameByUid(uid, bundleName);
 }
 
-ErrCode BmsExtensionClient::AddResourceInfoByBundleName(const std::string &bundleName, int32_t userId)
+ErrCode BmsExtensionClient::AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
 {
     if (bmsExtensionImpl_ == nullptr) {
         APP_LOGW("bmsExtensionImpl_ is null");
@@ -358,7 +358,7 @@ ErrCode BmsExtensionClient::AddResourceInfoByBundleName(const std::string &bundl
 }
 
 ErrCode BmsExtensionClient::AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
-        const std::string &abilityName, int32_t userId)
+    const std::string &abilityName, const int32_t userId)
 {
     if (bmsExtensionImpl_ == nullptr) {
         APP_LOGW("bmsExtensionImpl_ is null");

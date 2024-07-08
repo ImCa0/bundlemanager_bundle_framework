@@ -145,7 +145,7 @@ ErrCode BundleResourceHostImpl::GetAllLauncherAbilityResourceInfo(const uint32_t
     return ERR_OK;
 }
 
-ErrCode BundleResourceHostImpl::AddResourceInfoByBundleName(const std::string &bundleName, int32_t userId)
+ErrCode BundleResourceHostImpl::AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
 {
     APP_LOGD("start");
     if (!BundlePermissionMgr::IsSystemApp()) {
@@ -170,7 +170,7 @@ ErrCode BundleResourceHostImpl::AddResourceInfoByBundleName(const std::string &b
 }
 
 ErrCode BundleResourceHostImpl::AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
-        const std::string &abilityName, int32_t userId)
+    const std::string &abilityName, const int32_t userId)
 {
     APP_LOGD("start");
     if (!BundlePermissionMgr::IsSystemApp()) {

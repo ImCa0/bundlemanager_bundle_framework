@@ -314,7 +314,7 @@ ErrCode BmsExtensionDataMgr::ClearBackupUninstallFile(int32_t userId)
     return bundleMgrExtPtr->ClearBackupUninstallFile(userId);
 }
 
-ErrCode BmsExtensionDataMgr::AddResourceInfoByBundleName(const std::string &bundleName, int32_t userId)
+ErrCode BmsExtensionDataMgr::AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
 {
     if (Init() != ERR_OK || handler_ == nullptr) {
         APP_LOGW("link failed");
@@ -330,7 +330,7 @@ ErrCode BmsExtensionDataMgr::AddResourceInfoByBundleName(const std::string &bund
 }
 
 ErrCode BmsExtensionDataMgr::AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
-        const std::string &abilityName, int32_t userId)
+    const std::string &abilityName, const int32_t userId)
 {
     if (Init() != ERR_OK || handler_ == nullptr) {
         APP_LOGW("link failed");
@@ -342,10 +342,10 @@ ErrCode BmsExtensionDataMgr::AddResourceInfoByAbility(const std::string &bundleN
         APP_LOGW("GetBundleMgrExt failed");
         return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
     }
-    return bundleMgrExtPtr->AddResourceInfoByActivity(bundleName, moduleName, abilityName, userId);
+    return bundleMgrExtPtr->AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId);
 }
 
-ErrCode BmsExtensionDataMgr:: DeleteResourceInfo(const std::string &key)
+ErrCode BmsExtensionDataMgr::DeleteResourceInfo(const std::string &key)
 {
     if (Init() != ERR_OK || handler_ == nullptr) {
         APP_LOGW("link failed");

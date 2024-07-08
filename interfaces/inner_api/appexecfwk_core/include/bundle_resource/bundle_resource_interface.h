@@ -51,13 +51,13 @@ public:
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 
-    virtual ErrCode AddResourceInfoByBundleName(const std::string &bundleName, int32_t userId)
+    virtual ErrCode AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 
     virtual ErrCode AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
-        const std::string &abilityName, int32_t userId)
+        const std::string &abilityName, const int32_t userId)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
