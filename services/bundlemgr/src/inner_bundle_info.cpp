@@ -3771,7 +3771,9 @@ void InnerBundleInfo::UpdateReleaseTypeAndVersionCode(const InnerBundleInfo &new
         baseBundleInfo_->releaseType = newInfo.GetBaseBundleInfo().releaseType;
         baseApplicationInfo_->apiReleaseType = newInfo.GetBaseApplicationInfo().apiReleaseType;
     }
-    if (!newInfo.IsHsp() || newInfo.GetBaseBundleInfo().versionCode > baseBundleInfo_->versionCode) {
+    if (baseBundleInfo_->versionCode == 0 ||
+        baseApplicationInfo_->versionCode == 0 ||
+        !newInfo.IsHsp()) {
         baseBundleInfo_->versionCode = newInfo.GetBaseBundleInfo().versionCode;
         baseApplicationInfo_->versionCode = newInfo.GetBaseApplicationInfo().versionCode;
     }

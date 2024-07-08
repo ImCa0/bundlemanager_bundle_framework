@@ -864,6 +864,10 @@ ErrCode BundleInstallChecker::CheckHapHashParams(
 std::tuple<bool, std::string, uint32_t, std::string> BundleInstallChecker::GetValidVersionCodeAndReleaseType(
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    if (infos.empty()) {
+        LOG_E(BMS_TAG_INSTALLER, "infos is empty");
+        return make_tuple(false, "", 0, "");
+    }
     for (const auto &info : infos) {
         if (!info.second.IsHsp()) {
             return make_tuple(false, info.second.GetCurModuleName(),
@@ -909,6 +913,7 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
                     moduleName.c_str(), versionCode,
                     info.second.GetCurModuleName().c_str(), info.second.GetVersionCode());
                 if (!isHsp && !info.second.IsHsp()) {
+                    LOG_E(BMS_TAG_INSTALLER, "versionCode not same");
                     return ERR_APPEXECFWK_INSTALL_VERSIONCODE_NOT_SAME;
                 }
             }
@@ -931,6 +936,7 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
                 moduleName.c_str(), releaseType.c_str(),
                 info.second.GetCurModuleName().c_str(), info.second.GetReleaseType().c_str());
             if (!isHsp && !info.second.IsHsp()) {
+                LOG_E(BMS_TAG_INSTALLER, "releaseType not same");
                 return ERR_APPEXECFWK_INSTALL_RELEASETYPE_NOT_SAME;
             }
         }
