@@ -1804,7 +1804,8 @@ void BundleDataMgr::GetMatchLauncherAbilityInfos(const Want& want,
     // get clone bundle info
     InnerBundleUserInfo bundleUserInfo;
     (void)info.GetInnerBundleUserInfo(responseUserId, bundleUserInfo);
-    if (info.GetBundleName() == ServiceConstants::COM_OHOS_CONTACTS) {
+    if (ServiceConstants::ALLOW_MULTI_ICON_BUNDLE.find(info.GetBundleName()) !=
+        ServiceConstants::ALLOW_MULTI_ICON_BUNDLE.end()) {
         GetMultiLauncherAbilityInfo(want, info, bundleUserInfo, installTime, abilityInfos);
         return;
     }
@@ -5909,6 +5910,20 @@ bool BundleDataMgr::FetchInnerBundleInfo(
     }
 
     innerBundleInfo = infoItem->second;
+    return true;
+}
+
+bool BundleDataMgr::GetInnerBundleInfoUsers(const std::string &bundleName, std::set<int32_t> &userIds)
+{
+    InnerBundleInfo info;
+    if (!FetchInnerBundleInfo(bundleName, info)) {
+        APP_LOGW("GetInnerBundleInfoUsers failed");
+        return false;
+    }
+    std::map<std::string, InnerBundleUserInfo> userInfos = info.GetInnerBundleUserInfos();
+    for (const auto &userInfo : userInfos) {
+        userIds.insert(userInfo.second.bundleUserInfo.userId);
+    }
     return true;
 }
 

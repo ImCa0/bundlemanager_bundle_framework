@@ -177,6 +177,10 @@ protected:
 
     void SetCheckResultMsg(const std::string checkResultMsg) const;
 
+    ErrCode RollbackHmpUserInfo(const std::string &bundleName);
+
+    ErrCode RollbackHmpCommonInfo(const std::string &bundleName);
+
 private:
     /**
      * @brief The real procedure for system and normal bundle install.
@@ -411,7 +415,7 @@ private:
      * @param installParam Indicates the install parameters.
      * @param infos .Indicates all innerBundleInfo for all haps need to be installed.
     */
-    void sendStartInstallNotify(const InstallParam &installParam,
+    void SendStartInstallNotify(const InstallParam &installParam,
         const std::unordered_map<std::string, InnerBundleInfo> &infos);
 
     ErrCode CheckSharedBundleLabelInfo(std::unordered_map<std::string, InnerBundleInfo> &infos);

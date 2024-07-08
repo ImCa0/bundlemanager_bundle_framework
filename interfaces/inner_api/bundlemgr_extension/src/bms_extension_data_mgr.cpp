@@ -342,10 +342,10 @@ ErrCode BmsExtensionDataMgr::AddResourceInfoByAbility(const std::string &bundleN
         APP_LOGW("GetBundleMgrExt failed");
         return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
     }
-    return bundleMgrExtPtr->AddResourceInfoByActivity(bundleName, moduleName, abilityName, userId);
+    return bundleMgrExtPtr->AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId);
 }
 
-ErrCode BmsExtensionDataMgr:: DeleteResourceInfo(const std::string &key)
+ErrCode BmsExtensionDataMgr::DeleteResourceInfo(const std::string &key)
 {
     if (Init() != ERR_OK || handler_ == nullptr) {
         APP_LOGW("link failed");

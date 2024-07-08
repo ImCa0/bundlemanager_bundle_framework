@@ -159,10 +159,11 @@ ErrCode BundleResourceProxy::GetAllLauncherAbilityResourceInfo(const uint32_t fl
         BundleResourceInterfaceCode::GET_ALL_LAUNCHER_ABILITY_RESOURCE_INFO, data, launcherAbilityResourceInfos);
 }
 
-ErrCode AddResourceInfoByBundleName(const std::string &bundleName, int32_t userId)
+ErrCode BundleResourceProxy::AddResourceInfoByBundleName(const std::string &bundleName, int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
+    MessageParcel reply;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("fail to write InterfaceToken");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -176,15 +177,18 @@ ErrCode AddResourceInfoByBundleName(const std::string &bundleName, int32_t userI
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    return GetVectorParcelInfo<int32_t>(
-        BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_BUNDLE_NAME, data, int32_t);
+    if (!SendRequest(BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_BUNDLE_NAME, data, reply)) {
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
 }
 
-ErrCode AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
+ErrCode BundleResourceProxy::AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
         const std::string &abilityName, int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
+    MessageParcel reply;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("fail to write InterfaceToken");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -206,14 +210,17 @@ ErrCode AddResourceInfoByAbility(const std::string &bundleName, const std::strin
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    return GetVectorParcelInfo<int32_t>(
-        BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_ABILITY, data, int32_t);
+    if (!SendRequest(BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_ABILITY, data, reply)) {
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
 }
 
-ErrCode DeleteResourceInfo(const std::string &key)
+ErrCode BundleResourceProxy::DeleteResourceInfo(const std::string &key)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
+    MessageParcel reply;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("fail to write InterfaceToken");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -223,8 +230,10 @@ ErrCode DeleteResourceInfo(const std::string &key)
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    return GetVectorParcelInfo<int32_t>(
-        BundleResourceInterfaceCode::DELETE_RESOURCE_INFO, data, int32_t);
+    if (!SendRequest(BundleResourceInterfaceCode::DELETE_RESOURCE_INFO, data, reply)) {
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
 }
 
 template<typename T>

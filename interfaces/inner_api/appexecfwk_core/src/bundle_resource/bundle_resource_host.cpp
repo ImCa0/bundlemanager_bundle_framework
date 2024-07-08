@@ -45,7 +45,7 @@ BundleResourceHost::BundleResourceHost()
     funcMap_.emplace(static_cast<uint32_t>(BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_ABILITY),
         &BundleResourceHost::HandleAddResourceInfoByAbility);
     funcMap_.emplace(static_cast<uint32_t>(BundleResourceInterfaceCode::DELETE_RESOURCE_INFO),
-        &BundleResourceHost::DeleteResourceInfo);
+        &BundleResourceHost::HandleDeleteResourceInfo);
 }
 
 int32_t BundleResourceHost::OnRemoteRequest(uint32_t code, MessageParcel &data,
