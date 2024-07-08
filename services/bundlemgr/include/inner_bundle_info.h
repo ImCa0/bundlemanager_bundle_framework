@@ -544,7 +544,7 @@ public:
 
     bool HasEntry() const;
 
-    bool IsReleaseHsp() const;
+    bool IsHsp() const;
 
     void InsertFormInfos(const std::string &keyName, const std::vector<FormInfo> &formInfos)
     {
@@ -1007,7 +1007,7 @@ public:
     bool GetUninstallState() const;
     void SetUninstallState(const bool &uninstallState);
     void UpdateMultiAppMode(const InnerBundleInfo &newInfo);
-    void UpdateReleaseType(const InnerBundleInfo &newInfo);
+    void UpdateReleaseTypeAndVersionCode(const InnerBundleInfo &newInfo);
     ErrCode AddCloneBundle(const InnerBundleCloneInfo &attr);
     ErrCode RemoveCloneBundle(const int32_t userId, const int32_t appIndex);
     ErrCode GetAvailableCloneAppIndex(const int32_t userId, int32_t &appIndex);

@@ -3821,7 +3821,10 @@ ErrCode BaseBundleInstaller::CheckAppLabelInfo(const std::unordered_map<std::str
     }
 
     bundleName_ = (infos.begin()->second).GetBundleName();
-    versionCode_ = (infos.begin()->second).GetVersionCode();
+    auto [isHsp, moduleName, versionCode, releaseType] =
+        bundleInstallChecker_->GetValidVersionCodeAndReleaseType(infos);
+    isHsp_ = isHsp;
+    versionCode_ = versionCode;
     return ERR_OK;
 }
 
@@ -3926,6 +3929,15 @@ ErrCode BaseBundleInstaller::CheckVersionCompatibility(const InnerBundleInfo &ol
 ErrCode BaseBundleInstaller::CheckVersionCompatibilityForApplication(const InnerBundleInfo &oldInfo)
 {
     LOG_D(BMS_TAG_INSTALLER, "start to check version compatibility for application");
+    if (isHsp_ || oldInfo.IsHsp()) {
+        if (versionCode_ != oldInfo.GetVersionCode()) {
+            LOG_W(BMS_TAG_INSTALLER, "shared module versionCode not same: %{public}d vs %{public}d",
+                versionCode_, oldInfo.GetVersionCode());
+            LOG_D(BMS_TAG_INSTALLER, "finish to check version compatibility for application");
+            return ERR_OK;
+        }
+    }
+
     if (oldInfo.HasEntry()) {
         if (isContainEntry_ && versionCode_ < oldInfo.GetVersionCode()) {
             LOG_E(BMS_TAG_INSTALLER, "fail to update lower version bundle");
@@ -4289,10 +4301,15 @@ ErrCode BaseBundleInstaller::CheckAppLabel(const InnerBundleInfo &oldInfo, const
 bool BaseBundleInstaller::CheckReleaseTypeIsCompatible(
     const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const
 {
-    if (oldInfo.IsReleaseHsp() || newInfo.IsReleaseHsp()) {
-        return true;
+    if (oldInfo.GetReleaseType() != newInfo.GetReleaseType()) {
+        LOG_W(BMS_TAG_INSTALLER, "the releaseType not same: [%{public}s, %{public}s] vs [%{public}s, %{public}s]",
+            oldInfo.GetCurModuleName().c_str(), oldInfo.GetReleaseType().c_str(),
+            newInfo.GetCurModuleName().c_str(), newInfo.GetReleaseType().c_str());
+        if (!oldInfo.IsHsp() && !newInfo.IsHsp()) {
+            return false;
+        }
     }
-    return oldInfo.GetReleaseType() == newInfo.GetReleaseType();
+    return true;
 }
 
 ErrCode BaseBundleInstaller::CheckMaxCountForClone(const InnerBundleInfo &oldInfo,
