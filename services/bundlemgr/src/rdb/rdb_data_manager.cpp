@@ -60,8 +60,12 @@ std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
     rdbStoreConfig.SetWriteTime(WRITE_TIMEOUT);
     rdbStoreConfig.SetAllowRebuild(true);
     if (!isInitial_) {
+        APP_LOGI("wtt open rdb 001:%{public}s", bmsRdbConfig_.dbName.c_str());
         rdbStoreConfig.SetIntegrityCheck(NativeRdb::IntegrityCheck::FULL);
         isInitial_ = true;
+    } else {
+        APP_LOGI("wtt open rdb 002:%{public}s", bmsRdbConfig_.dbName.c_str());
+        rdbStoreConfig.SetIntegrityCheck(NativeRdb::IntegrityCheck::NONE);
     }
     // for check db exist or not
     if (access(rdbStoreConfig.GetPath().c_str(), F_OK) != 0) {
