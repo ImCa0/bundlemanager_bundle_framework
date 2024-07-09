@@ -522,7 +522,7 @@ ErrCode AppControlProxy::GetDisposedRule(const std::string &appId, DisposedRule 
 }
 
 ErrCode AppControlProxy::GetAbilityRunningControlRule(
-    const std::string &bundleName, int32_t userId, std::vector<DisposedRule> &rules)
+    const std::string &bundleName, int32_t userId, std::vector<DisposedRule> &rules, int32_t appIndex)
 {
     LOG_D(BMS_TAG_DEFAULT, "begin to call GetAbilityRunningControlRule.");
     MessageParcel data;
@@ -538,6 +538,11 @@ ErrCode AppControlProxy::GetAbilityRunningControlRule(
         LOG_E(BMS_TAG_DEFAULT, "write userId failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
+    if (!data.WriteInt32(appIndex)) {
+        LOG_E(BMS_TAG_APP_CONTROL, "write appIndex failed.");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
     return GetParcelableInfos(AppControlManagerInterfaceCode::GET_ABILITY_RUNNING_CONTROL_RULE, data, rules);
 }
 
