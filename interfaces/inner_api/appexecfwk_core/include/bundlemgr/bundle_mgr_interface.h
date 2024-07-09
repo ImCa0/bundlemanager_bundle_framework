@@ -1530,6 +1530,41 @@ public:
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
+
+    /**
+     * @brief Add the Resource information based on a given parameters.
+     * @param bundleName Indicates the application bundle name to be add.
+     * @param userId Indicates the user ID.
+     * @return Returns ERR_OK if the application is successfully add; returns error code otherwise.
+     */
+    virtual ErrCode AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    /**
+     * @brief Add the Resource information based on a given parameters.
+     * @param bundleName Indicates the application bundle name to be add.
+     * @param moduleName Indicates the application module name to be add.
+     * @param abilityName Indicates the application ability name to be add.
+     * @param userId Indicates the user ID.
+     * @return Returns ERR_OK if the application is successfully add; returns error code otherwise.
+     */
+    virtual ErrCode AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
+        const std::string &abilityName, const int32_t userId)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    /**
+     * @brief Delete the Resource information based on a given parameters.
+     * @param key Indicates the key to be delete.
+     * @return Returns ERR_OK if the application is successfully delete; returns error code otherwise.
+     */
+    virtual ErrCode DeleteResourceInfo(const std::string &key)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
 };
 
 #define WRITE_PARCEL(func)                                             \
