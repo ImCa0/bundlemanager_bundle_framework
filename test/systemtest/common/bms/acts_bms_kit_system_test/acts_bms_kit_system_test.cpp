@@ -9391,7 +9391,8 @@ HWTEST_F(ActsBmsKitSystemTest, AddResourceInfoByAbility_0001, Function | SmallTe
         EXPECT_NE(proxy, nullptr);
         if (proxy != nullptr) {
             std::cout << "START AddResourceInfoByAbility_0001 2" << std::endl;
-            ErrCode ret = proxy->AddResourceInfoByAbility(EMPTY_BUNDLE_NAME, BASE_MODULE_NAME, BASE_ABILITY_NAME, USERID);
+            ErrCode ret = proxy->AddResourceInfoByAbility(EMPTY_BUNDLE_NAME, BASE_MODULE_NAME, BASE_ABILITY_NAME,
+                USERID);
             EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
             ret = proxy->AddResourceInfoByAbility(BASE_BUNDLE_NAME, "", BASE_ABILITY_NAME, USERID);
             EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
