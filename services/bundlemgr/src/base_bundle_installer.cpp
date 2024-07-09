@@ -2851,7 +2851,6 @@ void BaseBundleInstaller::CreateScreenLockProtectionExistDirs(const InnerBundleI
 
 void BaseBundleInstaller::CreateScreenLockProtectionDir()
 {
-    LOG_I(BMS_TAG_INSTALLER, "CreateScreenLockProtectionDir start");
     InnerBundleInfo info;
     bool isExist = false;
     if (!GetInnerBundleInfo(info, isExist) || !isExist) {
@@ -3016,7 +3015,6 @@ ErrCode BaseBundleInstaller::CreateArkProfile(
     std::string arkProfilePath;
     arkProfilePath.append(ARK_PROFILE_PATH).append(std::to_string(userId))
         .append(ServiceConstants::PATH_SEPARATOR).append(bundleName);
-    LOG_I(BMS_TAG_INSTALLER, "CreateArkProfile %{public}s", arkProfilePath.c_str());
     int32_t mode = (uid == gid) ? S_IRWXU : (S_IRWXU | S_IRGRP | S_IXGRP);
     return InstalldClient::GetInstance()->Mkdir(arkProfilePath, mode, uid, gid);
 }
@@ -3026,7 +3024,6 @@ ErrCode BaseBundleInstaller::DeleteArkProfile(const std::string &bundleName, int
     std::string arkProfilePath;
     arkProfilePath.append(ARK_PROFILE_PATH).append(std::to_string(userId))
         .append(ServiceConstants::PATH_SEPARATOR).append(bundleName);
-    LOG_I(BMS_TAG_INSTALLER, "DeleteArkProfile %{public}s", arkProfilePath.c_str());
     return InstalldClient::GetInstance()->RemoveDir(arkProfilePath);
 }
 
@@ -5553,7 +5550,7 @@ ErrCode BaseBundleInstaller::CreateShaderCache(const std::string &bundleName, in
         LOG_D(BMS_TAG_INSTALLER, "shaderCachePath is exist");
         return ERR_OK;
     }
-    LOG_I(BMS_TAG_INSTALLER, "CreateShaderCache %{public}s", shaderCachePath.c_str());
+    LOG_D(BMS_TAG_INSTALLER, "CreateShaderCache %{public}s", shaderCachePath.c_str());
     return InstalldClient::GetInstance()->Mkdir(shaderCachePath, S_IRWXU, uid, gid);
 }
 

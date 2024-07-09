@@ -58,4 +58,10 @@
 #define LOG_E(label, fmt, ...) APPEXECFWK_PRINT_LOG(LOG_ERROR, label, fmt, ##__VA_ARGS__)
 #define LOG_F(label, fmt, ...) APPEXECFWK_PRINT_LOG(LOG_FATAL, label, fmt, ##__VA_ARGS__)
 
+#define APPEXECFWK_PRINT_NOFUNC_LOG(level, label, fmt, ...)                                    \
+        ((void)HILOG_IMPL(LOG_CORE, level, label.first, label.second, fmt, ##__VA_ARGS__))
+
+#define LOG_I_NOFUNC(label, fmt, ...) APPEXECFWK_PRINT_LOG(LOG_INFO, label, fmt, ##__VA_ARGS__)
+#define LOG_E_NOFUNC(label, fmt, ...) APPEXECFWK_PRINT_LOG(LOG_ERROR, label, fmt, ##__VA_ARGS__)
+
 #endif  // OHOS_APPEXECFWK_HILOG_TAG_WRAPPER_H

@@ -3482,7 +3482,7 @@ napi_value GetApplicationInfoSync(napi_env env, napi_callback_info info)
     ErrCode ret = CommonFunc::ConvertErrCode(
         iBundleMgr->GetApplicationInfoV9(bundleName, flags, userId, appInfo));
     if (ret != NO_ERROR) {
-        APP_LOGE_NOFUNC("GetApplicationInfo failed, bundleName: %{public}s, flags: %{public}d, userId: %{public}d",
+        APP_LOGE_NOFUNC("GetApplicationInfo fail: %{public}s, %{public}d, %{public}d",
             bundleName.c_str(), flags, userId);
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, GET_BUNDLE_INFO_SYNC, BUNDLE_PERMISSIONS);
