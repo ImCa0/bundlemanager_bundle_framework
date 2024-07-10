@@ -169,7 +169,7 @@ ErrCode BundleResourceProxy::GetParcelInfo(BundleResourceInterfaceCode code, Mes
     }
     ErrCode ret = reply.ReadInt32();
     if (ret != ERR_OK) {
-        APP_LOGE("host reply err: %{public}d", ret);
+        APP_LOGE_NOFUNC("host reply err: %{public}d", ret);
         return ret;
     }
     size_t dataSize = reply.ReadUint32();

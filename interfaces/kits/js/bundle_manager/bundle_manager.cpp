@@ -2508,7 +2508,7 @@ ErrCode InnerGetDynamicIcon(const std::string &bundleName, std::string &moduleNa
 
     ErrCode ret = extResourceManager->GetDynamicIcon(bundleName, moduleName);
     if (ret != ERR_OK) {
-        APP_LOGE("GetDynamicIcon failed");
+        APP_LOGE_NOFUNC("GetDynamicIcon failed");
     }
 
     return CommonFunc::ConvertErrCode(ret);
@@ -3408,11 +3408,11 @@ static void CheckToCache(napi_env env, int32_t uid, int32_t callingUid, const Qu
         APP_LOGD("uid %{public}d and callingUid %{public}d not equal", uid, callingUid);
         return;
     }
-    APP_LOGI("put applicationInfo to cache");
+    APP_LOGD("put applicationInfo to cache");
     napi_ref cacheApplicationInfo = nullptr;
     NAPI_CALL_RETURN_VOID(env, napi_create_reference(env, jsObject, NAPI_RETURN_ONE, &cacheApplicationInfo));
     std::unique_lock<std::shared_mutex> lock(g_cacheMutex);
-    APP_LOGI("put applicationInfo to cache locked");
+    APP_LOGD("put applicationInfo to cache locked");
     cache[query] = cacheApplicationInfo;
 }
 
@@ -3482,7 +3482,7 @@ napi_value GetApplicationInfoSync(napi_env env, napi_callback_info info)
     ErrCode ret = CommonFunc::ConvertErrCode(
         iBundleMgr->GetApplicationInfoV9(bundleName, flags, userId, appInfo));
     if (ret != NO_ERROR) {
-        APP_LOGE_NOFUNC("GetApplicationInfo failed, bundleName: %{public}s, flags: %{public}d, userId: %{public}d",
+        APP_LOGE_NOFUNC("GetApplicationInfo failed: %{public}s, %{public}d, %{public}d",
             bundleName.c_str(), flags, userId);
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, GET_BUNDLE_INFO_SYNC, BUNDLE_PERMISSIONS);

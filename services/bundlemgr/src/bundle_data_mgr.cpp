@@ -4667,7 +4667,7 @@ bool BundleDataMgr::GetPreInstallBundleInfo(
         return false;
     }
     if (!preInstallDataStorage_->LoadPreInstallBundleInfo(bundleName, preInstallBundleInfo)) {
-        APP_LOGW("get preInstall bundleInfo failed by bundle(%{public}s).", bundleName.c_str());
+        APP_LOGW_NOFUNC("%{public}s get preInstall bundleInfo failed.", bundleName.c_str());
         return false;
     }
     return true;

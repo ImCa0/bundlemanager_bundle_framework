@@ -45,7 +45,7 @@ ErrCode BundleResourceHostImpl::GetBundleResourceInfo(const std::string &bundleN
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     if (!manager->GetBundleResourceInfo(bundleName, flags, bundleResourceInfo, appIndex)) {
-        APP_LOGE("get resource failed, bundleName:%{public}s, flags:%{public}u", bundleName.c_str(), flags);
+        APP_LOGE_NOFUNC("%{public}s get resource failed, flags:%{public}u", bundleName.c_str(), flags);
         return CheckBundleNameValid(bundleName, appIndex);
     }
     return ERR_OK;
