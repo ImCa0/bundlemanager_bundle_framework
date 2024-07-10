@@ -31,7 +31,8 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-class BundleResourceManager : public DelayedSingleton<BundleResourceManager> {
+class BundleResourceManager :
+    public DelayedSingleton<BundleResourceManager>, public std::enable_shared_from_this<BundleResourceManager> {
 public:
     BundleResourceManager();
 
@@ -136,9 +137,15 @@ private:
     void DeleteNotExistResourceInfo(const std::string &bundleName,
         const int32_t appIndex, const std::vector<ResourceInfo> &resourceInfos);
 
+    void InitGlobalSystemResource();
+    void UnInitGlobalSystemResource();
+
     std::shared_ptr<BundleResourceRdb> bundleResourceRdb_;
     std::mutex mutex_;
     std::atomic_uint currentTaskNum_ = 0;
+    // used for clear system resource
+    std::atomic_bool isSystemResourceReady_ = false;
+    std::atomic_uint usingSystemResourceCount_ = 0;
 };
 } // AppExecFwk
 } // OHOS
