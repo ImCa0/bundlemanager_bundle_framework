@@ -317,7 +317,7 @@ std::shared_ptr<ResourceManager> BundleMgrClientImpl::InitResMgr(const std::stri
     resMgr->UpdateResConfig(*resConfig);
 
     APP_LOGD("resourcePath is %{private}s", resourcePath.c_str());
-    if (!resourcePath.empty() && !resMgr->AddResource(resourcePath.c_str())) {
+    if (!resourcePath.empty() && !resMgr->AddResource(resourcePath.c_str(), Global::Resource::SELECT_STRING)) {
         APP_LOGE("InitResMgr AddResource failed");
         return nullptr;
     }
