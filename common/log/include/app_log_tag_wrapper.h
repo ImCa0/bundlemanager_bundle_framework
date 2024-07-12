@@ -36,6 +36,26 @@
 #define BMS_TAG_INSTALLD std::make_pair(0xD0011D0, "BMSInstalld")
 #endif
 
+#ifndef TAG_GET_DISPOSED_RULE_NAPI
+#define TAG_GET_DISPOSED_RULE_NAPI std::make_pair(0xD001120, "BMSGetDisposedRuleNapi")
+#endif
+
+#ifndef TAG_GET_DISPOSED_RULE_PROXY
+#define TAG_GET_DISPOSED_RULE_PROXY std::make_pair(0xD001120, "BMSGetDisposedRuleProxy")
+#endif
+
+#ifndef TAG_GET_DISPOSED_RULE_HOST
+#define TAG_GET_DISPOSED_RULE_HOST std::make_pair(0xD001120, "BMSGetDisposedRuleHost")
+#endif
+
+#ifndef TAG_GET_DISPOSED_RULE_IMPL
+#define TAG_GET_DISPOSED_RULE_IMPL std::make_pair(0xD001120, "BMSGetDisposedRuleImpl")
+#endif
+
+#ifndef TAG_GET_DISPOSED_RULE_MGR
+#define TAG_GET_DISPOSED_RULE_MGR std::make_pair(0xD001120, "BMSGetDisposedRuleMgr")
+#endif
+
 #ifndef APPEXECFWK_FUNC_FMT
 #define APPEXECFWK_FUNC_FMT "%{public}s:%{public}s:%{public}d "
 #endif
