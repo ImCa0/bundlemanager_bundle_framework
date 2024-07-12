@@ -56,6 +56,10 @@
 #define TAG_GET_DISPOSED_RULE_MGR std::make_pair(0xD001120, "BMSGetDisposedRuleMgr")
 #endif
 
+#ifndef TAG_GET_DISPOSED_RULE_RDB
+#define TAG_GET_DISPOSED_RULE_RDB std::make_pair(0xD001120, "BMSGetDisposedRuleRdb")
+#endif
+
 #ifndef APPEXECFWK_FUNC_FMT
 #define APPEXECFWK_FUNC_FMT "%{public}s:%{public}s:%{public}d "
 #endif

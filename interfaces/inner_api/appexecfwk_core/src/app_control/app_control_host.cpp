@@ -375,12 +375,12 @@ ErrCode AppControlHost::HandleGetDisposedRule(MessageParcel& data, MessageParcel
     DisposedRule rule;
     ErrCode ret = GetDisposedRule(appId, rule, userId);
     if (!reply.WriteInt32(ret)) {
-        LOG_E(BMS_TAG_DEFAULT, "write ret failed");
+        LOG_E(TAG_GET_DISPOSED_RULE_HOST, "write ret failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret == ERR_OK) {
         if (!reply.WriteParcelable(&rule)) {
-            LOG_E(BMS_TAG_DEFAULT, "write failed");
+            LOG_E(TAG_GET_DISPOSED_RULE_HOST, "write failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }

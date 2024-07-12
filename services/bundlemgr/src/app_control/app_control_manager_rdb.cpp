@@ -513,7 +513,6 @@ ErrCode AppControlManagerRdb::DeleteAllDisposedRuleByBundle(const std::string &a
 ErrCode AppControlManagerRdb::GetDisposedRule(const std::string &callingName,
     const std::string &appId, DisposedRule &rule, int32_t appIndex, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "rdb begin to GetDisposedRule");
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(CALLING_NAME, callingName);
     absRdbPredicates.EqualTo(APP_CONTROL_LIST, DISPOSED_RULE);
@@ -522,29 +521,29 @@ ErrCode AppControlManagerRdb::GetDisposedRule(const std::string &callingName,
     absRdbPredicates.EqualTo(APP_INDEX, std::to_string(appIndex));
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "GetAppInstallControlRule failed.");
+        LOG_E(TAG_GET_DISPOSED_RULE_RDB, "get failed.");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     ScopeGuard stateGuard([&] { absSharedResultSet->Close(); });
     int32_t count;
     int ret = absSharedResultSet->GetRowCount(count);
     if (ret != NativeRdb::E_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "GetRowCount failed, ret: %{public}d", ret);
+        LOG_E(TAG_GET_DISPOSED_RULE_RDB, "GetRowCount failed, ret: %{public}d", ret);
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     if (count == 0) {
-        LOG_D(BMS_TAG_DEFAULT, "GetDisposedRule size 0");
+        LOG_D(TAG_GET_DISPOSED_RULE_RDB, "GetDisposedRule size 0");
         return ERR_OK;
     }
     ret = absSharedResultSet->GoToFirstRow();
     if (ret != NativeRdb::E_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "GoToFirstRow failed, ret: %{public}d", ret);
+        LOG_E(TAG_GET_DISPOSED_RULE_RDB, "GoToFirstRow failed, ret: %{public}d", ret);
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     std::string ruleString;
     ret = absSharedResultSet->GetString(DISPOSED_STATUS_INDEX, ruleString);
     if (ret != NativeRdb::E_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "GetString DisposedStatus failed, ret: %{public}d", ret);
+        LOG_E(TAG_GET_DISPOSED_RULE_RDB, "GetString failed: %{public}d", ret);
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     DisposedRule::FromString(ruleString, rule);
