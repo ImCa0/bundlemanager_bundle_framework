@@ -82,7 +82,8 @@
                 "json",
                 "zlib",
                 "appspawn",
-                "bounds_checking_function"
+                "bounds_checking_function",
+                "input"
             ],
             "third_party": [
                 "libuv",
