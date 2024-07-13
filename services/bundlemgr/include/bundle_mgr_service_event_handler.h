@@ -495,6 +495,10 @@ private:
     void InnerProcessCheckCloudShaderDir();
     void ProcessNewBackupDir();
 
+    void PrepareBundleDirQuota(const std::string &bundleName, const int32_t uid,
+        const std::string &bundleDataDirPath, const int32_t limitSize) const;
+    void RefreshQuotaForAllUid();
+
     bool InnerProcessUninstallModule(const BundleInfo &bundleInfo,
         const std::unordered_map<std::string, InnerBundleInfo> &infos);
 
@@ -542,8 +546,6 @@ private:
     void CheckALLResourceInfo();
     // Used to add bundle resource Info that does not exist in rdb when OTA.
     void static ProcessBundleResourceInfo();
-    // Used to delete all bundle resource Info
-    void DeleteAllBundleResourceInfo();
     // Used to send update failed event
     void SendBundleUpdateFailedEvent(const BundleInfo &bundleInfo);
     void UpdatePreinstallDBForUninstalledBundle(const std::string &bundleName,

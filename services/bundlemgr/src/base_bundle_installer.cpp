@@ -27,6 +27,7 @@
 #endif
 #include "aot/aot_handler.h"
 #include "app_control_constants.h"
+#include "app_mgr_client.h"
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
 #endif
@@ -115,6 +116,8 @@ const std::set<std::string> SINGLETON_WHITE_LIST = {
 constexpr const char* DATA_EXTENSION_PATH = "/extension/";
 const std::string INSTALL_SOURCE_PREINSTALL = "pre-installed";
 const std::string INSTALL_SOURCE_UNKNOWN = "unknown";
+const std::string ARK_WEB_BUNDLE_NAME_PARAM = "persist.arkwebcore.package_name";
+const std::string ARK_WEB_BUNDLE_NAME = "com.ohos.nweb";
 
 std::string GetHapPath(const InnerBundleInfo &info, const std::string &moduleName)
 {
@@ -372,7 +375,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
 
 ErrCode BaseBundleInstaller::CheckUninstallInnerBundleInfo(const InnerBundleInfo &info, const std::string &bundleName)
 {
-    if (!info.GetRemovable()) {
+    if (!info.IsRemovable()) {
         LOG_E(BMS_TAG_INSTALLER, "uninstall system app");
         return ERR_APPEXECFWK_UNINSTALL_SYSTEM_APP_ERROR;
     }
@@ -738,6 +741,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     LOG_I(BMS_TAG_INSTALLER, "flag:%{public}d, userId:%{public}d, isAppExist:%{public}d",
         installParam.installFlag, userId_, isAppExist_);
 
+    KillRelatedProcessIfArkWeb(bundleName_, isAppExist_, installParam.isOTA);
     ErrCode result = ERR_OK;
     result = CheckAppService(newInfos.begin()->second, oldInfo, isAppExist_);
     CHECK_RESULT(result, "Check appService failed %{public}d");
@@ -755,7 +759,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 #ifdef USE_PRE_BUNDLE_PROFILE
         preInstallBundleInfo.SetRemovable(installParam.removable);
 #else
-        preInstallBundleInfo.SetRemovable(newInfos.begin()->second.GetRemovable());
+        preInstallBundleInfo.SetRemovable(newInfos.begin()->second.IsRemovable());
 #endif
         for (const auto &innerBundleInfo : newInfos) {
             auto applicationInfo = innerBundleInfo.second.GetBaseApplicationInfo();
@@ -961,6 +965,21 @@ void BaseBundleInstaller::SetAtomicServiceModuleUpgrade(const InnerBundleInfo &o
             return;
         }
     }
+}
+
+void BaseBundleInstaller::KillRelatedProcessIfArkWeb(const std::string &bundleName, bool isAppExist, bool isOta)
+{
+    std::string arkWebName = OHOS::system::GetParameter(ARK_WEB_BUNDLE_NAME_PARAM, ARK_WEB_BUNDLE_NAME);
+    if (bundleName != arkWebName || !isAppExist || isOta) {
+        return;
+    }
+    auto appMgrClient = DelayedSingleton<AppMgrClient>::GetInstance();
+    if (appMgrClient == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "AppMgrClient is nullptr, kill ark web process failed");
+        return;
+    }
+    LOG_I(BMS_TAG_INSTALLER, "start to kill ark web related process");
+    appMgrClient->KillProcessDependedOnWeb();
 }
 
 ErrCode BaseBundleInstaller::CheckAppService(
@@ -1350,7 +1369,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         LOG_W(BMS_TAG_INSTALLER, "uninstall bundle info missing");
         return ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE;
     }
-    if (installParam.isUninstallAndRecover && !oldInfo.GetIsPreInstallApp()) {
+    if (installParam.isUninstallAndRecover && !oldInfo.IsPreInstallApp()) {
         LOG_E(BMS_TAG_INSTALLER, "UninstallAndRecover bundle is not pre-install app.");
         return ERR_APPEXECFWK_UNINSTALL_AND_RECOVER_NOT_PREINSTALLED_BUNDLE;
     }
@@ -1372,7 +1391,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     uid = curInnerBundleUserInfo.uid;
     if (!installParam.forceExecuted &&
-        !oldInfo.GetRemovable() && installParam.noSkipsKill && !installParam.isUninstallAndRecover) {
+        !oldInfo.IsRemovable() && installParam.noSkipsKill && !installParam.isUninstallAndRecover) {
         LOG_E(BMS_TAG_INSTALLER, "uninstall system app");
         return ERR_APPEXECFWK_UNINSTALL_SYSTEM_APP_ERROR;
     }
@@ -1481,7 +1500,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     // remove drive so file
     std::shared_ptr driverInstaller = std::make_shared<DriverInstaller>();
     driverInstaller->RemoveDriverSoFile(oldInfo, "", false);
-    if (oldInfo.GetIsPreInstallApp()) {
+    if (oldInfo.IsPreInstallApp()) {
         LOG_I(BMS_TAG_INSTALLER, "Pre-installed app %{public}s detected, Marking as uninstalled", bundleName.c_str());
         MarkPreInstallState(bundleName, true);
     }
@@ -1538,7 +1557,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     uid = curInnerBundleUserInfo.uid;
     if (!installParam.forceExecuted
-        && !oldInfo.GetRemovable() && installParam.noSkipsKill) {
+        && !oldInfo.IsRemovable() && installParam.noSkipsKill) {
         LOG_E(BMS_TAG_INSTALLER, "uninstall system app");
         return ERR_APPEXECFWK_UNINSTALL_SYSTEM_APP_ERROR;
     }
@@ -1623,7 +1642,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
                 return result;
             }
 
-            if (oldInfo.GetIsPreInstallApp()) {
+            if (oldInfo.IsPreInstallApp()) {
                 LOG_I(BMS_TAG_INSTALLER, "%{public}s detected, Marking as uninstalled", bundleName.c_str());
                 MarkPreInstallState(bundleName, true);
             }
@@ -1792,7 +1811,7 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
         pathVec = preInstallBundleInfo.GetBundlePaths();
     }
     innerInstallParam.isPreInstallApp = true;
-    innerInstallParam.removable = preInstallBundleInfo.GetRemovable();
+    innerInstallParam.removable = preInstallBundleInfo.IsRemovable();
     innerInstallParam.copyHapToInstallPath = false;
     return ProcessBundleInstall(pathVec, innerInstallParam, preInstallBundleInfo.GetAppType(), uid);
 }
@@ -1944,10 +1963,10 @@ ErrCode BaseBundleInstaller::ProcessBundleUpdateStatus(
     }
 
     if (oldInfo.IsSingleton() != newInfo.IsSingleton()) {
-        if ((oldInfo.IsSingleton() && !newInfo.IsSingleton()) && newInfo.GetIsPreInstallApp()
+        if ((oldInfo.IsSingleton() && !newInfo.IsSingleton()) && newInfo.IsPreInstallApp()
             && AllowSingletonChange(newInfo.GetBundleName())) {
             singletonState_ = SingletonState::SINGLETON_TO_NON;
-        } else if ((!oldInfo.IsSingleton() && newInfo.IsSingleton()) && newInfo.GetIsPreInstallApp()
+        } else if ((!oldInfo.IsSingleton() && newInfo.IsSingleton()) && newInfo.IsPreInstallApp()
             && AllowSingletonChange(newInfo.GetBundleName())) {
             singletonState_ = SingletonState::NON_TO_SINGLETON;
         } else {
@@ -2001,16 +2020,10 @@ bool BaseBundleInstaller::CheckAppIdentifier(InnerBundleInfo &oldInfo, InnerBund
             return false;
         }
     }
-
-    if (oldInfo.GetAppIdentifier().empty() || newInfo.GetAppIdentifier().empty()) {
-        if (oldInfo.GetProvisionId() != newInfo.GetProvisionId()) {
-            LOG_E(BMS_TAG_INSTALLER, "the signature of the new bundle is not the same as old one");
-            return false;
-        }
-        return true;
-    }
-    if (oldInfo.GetAppIdentifier() != newInfo.GetAppIdentifier()) {
-        LOG_E(BMS_TAG_INSTALLER, "the appIdentifier of the new bundle is not the same as old one");
+    // for versionCode update
+    if ((oldInfo.GetAppIdentifier() != newInfo.GetAppIdentifier()) &&
+        (oldInfo.GetProvisionId() != newInfo.GetProvisionId())) {
+        LOG_E(BMS_TAG_INSTALLER, "the appIdentifier or appId of the new bundle is not the same as old one");
         return false;
     }
     return true;
@@ -2542,7 +2555,7 @@ ErrCode BaseBundleInstaller::SetDirApl(const InnerBundleInfo &info)
             continue;
         }
         result = InstalldClient::GetInstance()->SetDirApl(
-            baseDataDir, info.GetBundleName(), info.GetAppPrivilegeLevel(), info.GetIsPreInstallApp(),
+            baseDataDir, info.GetBundleName(), info.GetAppPrivilegeLevel(), info.IsPreInstallApp(),
             info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG);
         if (result != ERR_OK) {
             LOG_E(BMS_TAG_INSTALLER, "fail to SetDirApl baseDir dir, error is %{public}d", result);
@@ -2550,7 +2563,7 @@ ErrCode BaseBundleInstaller::SetDirApl(const InnerBundleInfo &info)
         }
         std::string databaseDataDir = baseBundleDataDir + ServiceConstants::DATABASE + info.GetBundleName();
         result = InstalldClient::GetInstance()->SetDirApl(
-            databaseDataDir, info.GetBundleName(), info.GetAppPrivilegeLevel(), info.GetIsPreInstallApp(),
+            databaseDataDir, info.GetBundleName(), info.GetAppPrivilegeLevel(), info.IsPreInstallApp(),
             info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG);
         if (result != ERR_OK) {
             LOG_E(BMS_TAG_INSTALLER, "fail to SetDirApl databaseDir dir, error is %{public}d", result);
@@ -2671,7 +2684,7 @@ ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
     createDirParam.uid = newInnerBundleUserInfo.uid;
     createDirParam.gid = newInnerBundleUserInfo.uid;
     createDirParam.apl = info.GetAppPrivilegeLevel();
-    createDirParam.isPreInstallApp = info.GetIsPreInstallApp();
+    createDirParam.isPreInstallApp = info.IsPreInstallApp();
     createDirParam.debug = info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
 
     auto result = InstalldClient::GetInstance()->CreateBundleDataDir(createDirParam);
@@ -2842,7 +2855,7 @@ void BaseBundleInstaller::CreateScreenLockProtectionExistDirs(const InnerBundleI
         LOG_W(BMS_TAG_INSTALLER, "create Screen Lock Protection dir %{public}s failed.", dir.c_str());
     }
     ErrCode result = InstalldClient::GetInstance()->SetDirApl(
-        dir, info.GetBundleName(), info.GetAppPrivilegeLevel(), info.GetIsPreInstallApp(),
+        dir, info.GetBundleName(), info.GetAppPrivilegeLevel(), info.IsPreInstallApp(),
         info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG);
     if (result != ERR_OK) {
         LOG_W(BMS_TAG_INSTALLER, "fail to SetDirApl dir %{public}s, error is %{public}d", dir.c_str(), result);
@@ -3075,7 +3088,7 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
         }
     }
 
-    if (info.GetIsPreInstallApp()) {
+    if (info.IsPreInstallApp()) {
         info.SetModuleHapPath(modulePath_);
     } else {
         info.SetModuleHapPath(GetHapPath(info));
@@ -3092,7 +3105,7 @@ void BaseBundleInstaller::ExtractResourceFiles(const InnerBundleInfo &info, cons
 {
     LOG_D(BMS_TAG_INSTALLER, "ExtractResourceFiles begin");
     int32_t apiTargetVersion = info.GetBaseApplicationInfo().apiTargetVersion;
-    if (info.GetIsPreInstallApp() || apiTargetVersion > ServiceConstants::API_VERSION_NINE) {
+    if (info.IsPreInstallApp() || apiTargetVersion > ServiceConstants::API_VERSION_NINE) {
         LOG_D(BMS_TAG_INSTALLER, "no need to extract resource files");
         return;
     }
@@ -3522,7 +3535,7 @@ void BaseBundleInstaller::CreateExtensionDataDir(InnerBundleInfo &info) const
     createDirParam.uid = newInnerBundleUserInfo.uid;
     createDirParam.gid = newInnerBundleUserInfo.uid;
     createDirParam.apl = info.GetAppPrivilegeLevel();
-    createDirParam.isPreInstallApp = info.GetIsPreInstallApp();
+    createDirParam.isPreInstallApp = info.IsPreInstallApp();
     createDirParam.debug = info.GetBaseApplicationInfo().debug;
     createDirParam.extensionDirs.assign(createExtensionDirs_.begin(), createExtensionDirs_.end());
 
@@ -4036,14 +4049,16 @@ ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std:
 int32_t BaseBundleInstaller::GetConfirmUserId(
     const int32_t &userId, std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
-    if (userId != Constants::UNSPECIFIED_USERID || newInfos.size() <= 0) {
-        return userId;
-    }
-
     bool isSingleton = newInfos.begin()->second.IsSingleton();
     LOG_I(BMS_TAG_INSTALLER, "The userId is Unspecified and app is singleton(%{public}d) when install.",
         static_cast<int32_t>(isSingleton));
-    return isSingleton ? Constants::DEFAULT_USERID : AccountHelper::GetCurrentActiveUserId();
+    if (isSingleton) {
+        return Constants::DEFAULT_USERID;
+    }
+    if (userId != Constants::UNSPECIFIED_USERID || newInfos.size() <= 0) {
+        return userId;
+    }
+    return AccountHelper::GetCurrentActiveUserId();
 }
 
 ErrCode BaseBundleInstaller::CheckUserId(const int32_t &userId) const
@@ -4852,7 +4867,7 @@ ErrCode BaseBundleInstaller::VerifyCodeSignatureForNativeFiles(InnerBundleInfo &
     codeSignatureParam.signatureFileDir = signatureFileDir;
     codeSignatureParam.isEnterpriseBundle = isEnterpriseBundle_;
     codeSignatureParam.appIdentifier = appIdentifier_;
-    codeSignatureParam.isPreInstalledBundle = info.GetIsPreInstallApp();
+    codeSignatureParam.isPreInstalledBundle = info.IsPreInstallApp();
     codeSignatureParam.isCompileSdkOpenHarmony = (compileSdkType == COMPILE_SDK_TYPE_OPEN_HARMONY);
     return InstalldClient::GetInstance()->VerifyCodeSignature(codeSignatureParam);
 }
@@ -4886,7 +4901,7 @@ ErrCode BaseBundleInstaller::VerifyCodeSignatureForHap(const std::unordered_map<
     codeSignatureParam.isEnterpriseBundle = isEnterpriseBundle_;
     codeSignatureParam.appIdentifier = appIdentifier_;
     codeSignatureParam.isCompileSdkOpenHarmony = (compileSdkType == COMPILE_SDK_TYPE_OPEN_HARMONY);
-    codeSignatureParam.isPreInstalledBundle = (iter->second).GetIsPreInstallApp();
+    codeSignatureParam.isPreInstalledBundle = (iter->second).IsPreInstallApp();
     return InstalldClient::GetInstance()->VerifyCodeSignatureForHap(codeSignatureParam);
 }
 
@@ -4999,7 +5014,7 @@ ErrCode BaseBundleInstaller::RenameAllTempDir(const std::unordered_map<std::stri
     LOG_D(BMS_TAG_INSTALLER, "begin to rename all temp dir");
     ErrCode ret = ERR_OK;
     for (const auto &info : newInfos) {
-        if (info.second.GetOnlyCreateBundleUser()) {
+        if (info.second.IsOnlyCreateBundleUser()) {
             continue;
         }
         if ((ret = RenameModuleDir(info.second)) != ERR_OK) {
@@ -5412,7 +5427,7 @@ bool BaseBundleInstaller::NeedDeleteOldNativeLib(
     }
 
     for (const auto &info : newInfos) {
-        if (info.second.GetOnlyCreateBundleUser()) {
+        if (info.second.IsOnlyCreateBundleUser()) {
             LOG_D(BMS_TAG_INSTALLER, "Some hap no update module.");
             return false;
         }
