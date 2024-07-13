@@ -28,6 +28,7 @@
 #include "bundle_resource_process.h"
 #include "bundle_system_state.h"
 #include "event_report.h"
+#include "scope_guard.h"
 #include "thread_pool.h"
 
 namespace OHOS {
@@ -45,6 +46,7 @@ const std::string THEME_ICONS_B = "/b/app/icons/";
 const std::string INNER_UNDER_LINE = "_";
 const std::string THEME_ICONS_A_FLAG = "/a/app/flag";
 const std::string THEME_ICONS_B_FLAG = "/b/app/flag";
+const int32_t CLOSE_TIME = 60; // delay 60s stop rdbStore
 }
 
 BundleResourceManager::BundleResourceManager()
@@ -80,6 +82,10 @@ bool BundleResourceManager::AddResourceInfo(const InnerBundleInfo &innerBundleIn
 bool BundleResourceManager::AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
 {
     APP_LOGD("start, bundleName:%{public}s", bundleName.c_str());
+    InitGlobalSystemResource();
+    ++usingSystemResourceCount_;
+    ScopeGuard stateGuard([this] {
+        if(this->usingSystemResourceCount_ > 0) { --this->usingSystemResourceCount_; } });
     std::vector<ResourceInfo> resourceInfos;
     if (!BundleResourceProcess::GetResourceInfoByBundleName(bundleName, userId, resourceInfos)) {
         APP_LOGE("bundleName %{public}s GetResourceInfoByBundleName failed", bundleName.c_str());
@@ -134,6 +140,10 @@ bool BundleResourceManager::AddResourceInfoByAbility(const std::string &bundleNa
     const std::string &abilityName, const int32_t userId)
 {
     APP_LOGD("start, bundleName:%{public}s", bundleName.c_str());
+    InitGlobalSystemResource();
+    ++usingSystemResourceCount_;
+    ScopeGuard stateGuard([this] {
+        if(this->usingSystemResourceCount_ > 0) { --this->usingSystemResourceCount_; } });
     ResourceInfo resourceInfo;
     if (!BundleResourceProcess::GetLauncherResourceInfoByAbilityName(bundleName, moduleName, abilityName,
         userId, resourceInfo)) {
@@ -153,6 +163,10 @@ bool BundleResourceManager::AddResourceInfoByAbility(const std::string &bundleNa
 
 bool BundleResourceManager::AddAllResourceInfo(const int32_t userId, const uint32_t type, const int32_t oldUserId)
 {
+    InitGlobalSystemResource();
+    ++usingSystemResourceCount_;
+    ScopeGuard stateGuard([this] {
+        if(this->usingSystemResourceCount_ > 0) { --this->usingSystemResourceCount_; } });
     EventReport::SendCpuSceneEvent(FOUNDATION_PROCESS_NAME, SCENE_ID_UPDATE_RESOURCE);
     ++currentTaskNum_;
     uint32_t tempTaskNum = currentTaskNum_;
@@ -636,6 +650,10 @@ bool BundleResourceManager::AddCloneBundleResourceInfo(
 {
     APP_LOGD("start add clone bundle resource info, bundleName:%{public}s appIndex:%{public}d",
         bundleName.c_str(), appIndex);
+    InitGlobalSystemResource();
+    ++usingSystemResourceCount_;
+    ScopeGuard stateGuard([this] {
+        if(this->usingSystemResourceCount_ > 0) { --this->usingSystemResourceCount_; } });
     // 1. get main bundle resource info
     std::vector<ResourceInfo> resourceInfos;
     if (!GetBundleResourceInfoForCloneBundle(bundleName, appIndex, resourceInfos)) {
@@ -737,6 +755,38 @@ bool BundleResourceManager::UpdateCloneBundleResourceInfo(
     }
     APP_LOGD("end, add clone bundle resource succeed");
     return true;
+}
+
+void BundleResourceManager::InitGlobalSystemResource()
+{
+    if (isSystemResourceReady_) {
+        return;
+    }
+    // need clear pre-resource
+    Global::Resource::ClearSystemResourceManager();
+    // init resource manager
+    if (Global::Resource::GetSystemResourceManagerNoSandBox() == nullptr) {
+        APP_LOGE("init no sand box resource manager failed");
+        return;
+    }
+    isSystemResourceReady_ = true;
+    std::thread clearGlobalSystemResourceThread(std::bind(&BundleResourceManager::UnInitGlobalSystemResource,
+        shared_from_this()));
+    clearGlobalSystemResourceThread.detach();
+}
+
+void BundleResourceManager::UnInitGlobalSystemResource()
+{
+    APP_LOGI("wtt RdbDataManager DelayCloseRdbStore thread begin");
+    do {
+        std::this_thread::sleep_for(std::chrono::seconds(CLOSE_TIME));
+        APP_LOGI("wtt is using");
+    } while (usingSystemResourceCount_ > 0);
+    if (isSystemResourceReady_) {
+        Global::Resource::ClearSystemResourceManager();
+        isSystemResourceReady_ = false;
+    }
+    APP_LOGI("wtt RdbDataManager DelayCloseRdbStore thread end");
 }
 } // AppExecFwk
 } // OHOS
