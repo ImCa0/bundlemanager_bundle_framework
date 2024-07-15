@@ -405,7 +405,7 @@ void GetDisposedStatusComplete(napi_env env, napi_status status, void *data)
     }
     CommonFunc::NapiReturnDeferred<DisposedStatus>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
-
+//
 napi_value GetDisposedStatus(napi_env env, napi_callback_info info)
 {
     APP_LOGD("NAPI GetDisposedStatus called");
@@ -452,6 +452,7 @@ napi_value GetDisposedStatus(napi_env env, napi_callback_info info)
     return promise;
 }
 
+//
 napi_value GetDisposedStatusSync(napi_env env, napi_callback_info info)
 {
     APP_LOGD("NAPI GetDisposedStatusSync called");
