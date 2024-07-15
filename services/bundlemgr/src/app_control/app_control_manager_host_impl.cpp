@@ -341,6 +341,11 @@ ErrCode AppControlManagerHostImpl::GetDisposedStatus(const std::string &appId, W
         LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
+    if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
+        Constants::PERMISSION_GET_BUNDLE_INFO})) {
+        LOG_E(BMS_TAG_QUERY, "verify permission failed.");
+        return false;
+    }
     if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({PERMISSION_DISPOSED_STATUS,
         PERMISSION_GET_DISPOSED_STATUS})) {
         LOG_W(BMS_TAG_DEFAULT, "verify get disposed status permission failed");
