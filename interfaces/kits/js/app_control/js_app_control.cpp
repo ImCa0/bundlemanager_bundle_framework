@@ -17,6 +17,7 @@
 #include <string>
 
 #include "app_log_wrapper.h"
+#include "app_log_tag_wrapper.h"
 #include "app_control_interface.h"
 #include "bundle_constants.h"
 #include "bundle_mgr_interface.h"
@@ -622,7 +623,7 @@ static napi_value InnerGetDisposedRule(napi_env env, std::string &appId, int32_t
     }
     auto appControlProxy = GetAppControlProxy();
     if (appControlProxy == nullptr) {
-        APP_LOGE("AppControlProxy is null");
+        LOG_E(TAG_GET_DISPOSED_RULE_NAPI, "AppControlProxy is null");
         napi_value error = BusinessError::CreateCommonError(env, ERROR_SYSTEM_ABILITY_NOT_FOUND,
             GET_DISPOSED_STATUS_SYNC);
         napi_throw(env, error);
@@ -637,7 +638,7 @@ static napi_value InnerGetDisposedRule(napi_env env, std::string &appId, int32_t
     }
     ret = CommonFunc::ConvertErrCode(ret);
     if (ret != ERR_OK) {
-        APP_LOGE("GetDisposedStatusSync failed");
+        LOG_E(TAG_GET_DISPOSED_RULE_NAPI, "GetDisposedStatusSync failed");
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, GET_DISPOSED_STATUS_SYNC, PERMISSION_DISPOSED_STATUS);
         napi_throw(env, businessError);
@@ -651,16 +652,16 @@ static napi_value InnerGetDisposedRule(napi_env env, std::string &appId, int32_t
 
 napi_value GetDisposedRule(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI GetDisposedRule called");
+    LOG_D(TAG_GET_DISPOSED_RULE_NAPI, "NAPI GetDisposedRule called");
     NapiArg args(env, info);
     if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_TWO)) {
-        APP_LOGE("param count invalid.");
+        LOG_E(TAG_GET_DISPOSED_RULE_NAPI, "param count invalid.");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
     std::string appId;
     if (!CommonFunc::ParseString(env, args[ARGS_POS_ZERO], appId)) {
-        APP_LOGE("appId %{public}s invalid!", appId.c_str());
+        LOG_E(TAG_GET_DISPOSED_RULE_NAPI, "appId %{public}s invalid!", appId.c_str());
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_ID, TYPE_STRING);
         return nullptr;
     }
@@ -670,11 +671,11 @@ napi_value GetDisposedRule(napi_env env, napi_callback_info info)
     }
     if (args.GetMaxArgc() == ARGS_SIZE_TWO) {
         if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], appIndex)) {
-            APP_LOGW("parse appIndex falied");
+            LOG_W(TAG_GET_DISPOSED_RULE_NAPI, "parse appIndex falied");
         }
         return InnerGetDisposedRule(env, appId, appIndex);
     }
-    APP_LOGE("parameter is invalid");
+    LOG_E(TAG_GET_DISPOSED_RULE_NAPI, "parameter is invalid");
     BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
     return nullptr;
 }

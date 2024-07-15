@@ -375,7 +375,7 @@ ErrCode AppControlManager::GetDisposedRule(
 {
     auto ret = appControlManagerDb_->GetDisposedRule(callerName, appId, rule, appIndex, userId);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "GetDisposedRule to rdb failed");
+        LOG_E(TAG_GET_DISPOSED_RULE_MGR, "get from rdb failed");
         return ret;
     }
     return ERR_OK;

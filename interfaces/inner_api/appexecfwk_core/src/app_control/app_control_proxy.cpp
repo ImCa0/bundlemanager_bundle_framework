@@ -499,23 +499,23 @@ ErrCode AppControlProxy::SetDisposedRule(
 
 ErrCode AppControlProxy::GetDisposedRule(const std::string &appId, DisposedRule &rule, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "proxy begin to GetDisposedRule.");
+    LOG_D(TAG_GET_DISPOSED_RULE_PROXY, "proxy begin to GetDisposedRule.");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed.");
+        LOG_E(TAG_GET_DISPOSED_RULE_PROXY, "WriteInterfaceToken failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(appId)) {
-        LOG_E(BMS_TAG_DEFAULT, "write appId failed.");
+        LOG_E(TAG_GET_DISPOSED_RULE_PROXY, "write appId failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_DEFAULT, "write userId failed.");
+        LOG_E(TAG_GET_DISPOSED_RULE_PROXY, "write userId failed.");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     ErrCode ret = GetParcelableInfo<DisposedRule>(AppControlManagerInterfaceCode::GET_DISPOSED_RULE, data, rule);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "host return error : %{public}d", ret);
+        LOG_E(TAG_GET_DISPOSED_RULE_PROXY, "host return error : %{public}d", ret);
         return ret;
     }
     return ERR_OK;
