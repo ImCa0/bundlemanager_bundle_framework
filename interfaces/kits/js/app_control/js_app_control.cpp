@@ -114,7 +114,7 @@ void SetDisposedStatusComplete(napi_env env, napi_status status, void *data)
 {
     DisposedStatus *asyncCallbackInfo = reinterpret_cast<DisposedStatus *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
@@ -122,7 +122,7 @@ void SetDisposedStatusComplete(napi_env env, napi_status status, void *data)
     if (asyncCallbackInfo->err == NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
     } else {
-        APP_LOGE("SetDisposedStatus err = %{public}d", asyncCallbackInfo->err);
+        APP_LOGE("SetDisposedStatus err %{public}d", asyncCallbackInfo->err);
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, SET_DISPOSED_STATUS, PERMISSION_DISPOSED_STATUS);
     }
@@ -219,7 +219,7 @@ napi_value SetDisposedStatusSync(napi_env env, napi_callback_info info)
     ErrCode ret = appControlProxy->SetDisposedStatus(appId, want);
     ret = CommonFunc::ConvertErrCode(ret);
     if (ret != NO_ERROR) {
-        APP_LOGE("SetDisposedStatusSync err = %{public}d", ret);
+        APP_LOGE("SetDisposedStatusSync err %{public}d", ret);
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, SET_DISPOSED_STATUS_SYNC, PERMISSION_DISPOSED_STATUS);
         napi_throw(env, businessError);
@@ -232,7 +232,7 @@ void DeleteDisposedStatusExec(napi_env env, void *data)
 {
     DisposedStatus *asyncCallbackInfo = reinterpret_cast<DisposedStatus *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     if (asyncCallbackInfo->err == NO_ERROR) {
@@ -244,7 +244,7 @@ void DeleteDisposedStatusComplete(napi_env env, napi_status, void *data)
 {
     DisposedStatus *asyncCallbackInfo = reinterpret_cast<DisposedStatus *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
@@ -252,7 +252,7 @@ void DeleteDisposedStatusComplete(napi_env env, napi_status, void *data)
     if (asyncCallbackInfo->err == NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
     } else {
-        APP_LOGE("DeleteDisposedStatus err = %{public}d", asyncCallbackInfo->err);
+        APP_LOGE("DeleteDisposedStatus err %{public}d", asyncCallbackInfo->err);
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, DELETE_DISPOSED_STATUS, PERMISSION_DISPOSED_STATUS);
     }
@@ -363,7 +363,7 @@ napi_value DeleteDisposedStatusSync(napi_env env, napi_callback_info info)
     }
     if (args.GetMaxArgc() == ARGS_SIZE_TWO) {
         if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], appIndex)) {
-            APP_LOGW("parse appIndex falied");
+            APP_LOGW("appIndex invalid!");
         }
         return InnerDeleteDisposedStatusSync(env, appId, appIndex);
     }
@@ -376,7 +376,7 @@ void GetDisposedStatusExec(napi_env env, void *data)
 {
     DisposedStatus *asyncCallbackInfo = reinterpret_cast<DisposedStatus *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     if (asyncCallbackInfo->err == NO_ERROR) {
@@ -389,7 +389,7 @@ void GetDisposedStatusComplete(napi_env env, napi_status status, void *data)
 {
     DisposedStatus *asyncCallbackInfo = reinterpret_cast<DisposedStatus *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
@@ -399,7 +399,7 @@ void GetDisposedStatusComplete(napi_env env, napi_status status, void *data)
         NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[1]));
         CommonFunc::ConvertWantInfo(env, result[1], asyncCallbackInfo->want);
     } else {
-        APP_LOGE("GetDisposedStatus err = %{public}d", asyncCallbackInfo->err);
+        APP_LOGE("GetDisposedStatus err %{public}d", asyncCallbackInfo->err);
         result[0] = BusinessError::CreateCommonError(
             env, asyncCallbackInfo->err, GET_DISPOSED_STATUS, PERMISSION_DISPOSED_STATUS);
     }
@@ -670,7 +670,7 @@ napi_value GetDisposedRule(napi_env env, napi_callback_info info)
     }
     if (args.GetMaxArgc() == ARGS_SIZE_TWO) {
         if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], appIndex)) {
-            APP_LOGW("parse appIndex falied");
+            APP_LOGW("appIndex invalid!");
         }
         return InnerGetDisposedRule(env, appId, appIndex);
     }
@@ -699,7 +699,7 @@ static napi_value InnerSetDisposedRule(napi_env env, std::string &appId, Dispose
     }
     ret = CommonFunc::ConvertErrCode(ret);
     if (ret != NO_ERROR) {
-        APP_LOGE("SetDisposedStatusSync err = %{public}d", ret);
+        APP_LOGE("SetDisposedStatusSync err %{public}d", ret);
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, SET_DISPOSED_STATUS_SYNC, PERMISSION_DISPOSED_STATUS);
         napi_throw(env, businessError);
@@ -742,7 +742,7 @@ napi_value SetDisposedRule(napi_env env, napi_callback_info info)
     }
     if (args.GetMaxArgc() == ARGS_SIZE_THREE) {
         if (!CommonFunc::ParseInt(env, args[ARGS_POS_TWO], appIndex)) {
-            APP_LOGW("parse appIndex falied");
+            APP_LOGW("appIndex invalid!");
         }
         return InnerSetDisposedRule(env, appId, rule, appIndex);
     }
