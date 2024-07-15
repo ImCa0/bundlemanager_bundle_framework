@@ -1872,6 +1872,11 @@ bool InstalldOperator::ExtractDriverSoFiles(const std::string &srcPath,
             LOG_E(BMS_TAG_INSTALLD, "the originalDir %{public}s is not existed in the hap", originalDir.c_str());
             return false;
         }
+        if (originalDir.find("..") != std::string::npos || destinedDir.find("..") != std::string::npos) {
+            LOG_E(BMS_TAG_INSTALLD, "Path traversal detected in %{public}s or %{public}s",
+                originalDir.c_str(), destinedDir.c_str());
+            return false;
+        }
         if (!BundleUtil::StartWith(originalDir, PREFIX_RESOURCE_PATH) ||
             !BundleUtil::StartWith(destinedDir, PREFIX_TARGET_PATH)) {
             LOG_E(BMS_TAG_INSTALLD, "the originalDir %{public}s and destined dir %{public}s are invalid",
