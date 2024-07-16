@@ -278,7 +278,7 @@ bool BundleResourceParser::ParseResourceInfoByResourceManager(
     bool ans = true;
     if (resourceInfo.labelNeedParse_ && !ParseLabelResourceByResourceManager(
         resourceManager, resourceInfo.labelId_, resourceInfo.label_)) {
-        APP_LOGE("ParseLabelResource failed, key %{public}s", resourceInfo.GetKey().c_str());
+        APP_LOGE_NOFUNC("ParseLabelResource failed, key %{public}s", resourceInfo.GetKey().c_str());
         ans = false;
     }
 
@@ -320,7 +320,7 @@ bool BundleResourceParser::ParseIconResourceByResourceManager(
         return false;
     }
     if (resourceInfo.iconId_ <= 0) {
-        APP_LOGE("iconId is 0 or less than 0");
+        APP_LOGE_NOFUNC("iconId is 0 or less than 0");
         return false;
     }
     // parse json
@@ -343,7 +343,7 @@ bool BundleResourceParser::ParseIconResourceByResourceManager(
         // encode base64
         return bundleResourceImageInfo.ConvertToBase64(std::move(jsonBuf), len, resourceInfo.icon_);
     }
-    APP_LOGI("%{public}s icon is not png, parse by drawable descriptor", resourceInfo.GetKey().c_str());
+    APP_LOGI_NOFUNC("%{public}s icon is not png.", resourceInfo.GetKey().c_str());
     // density 0
     BundleResourceDrawable drawable;
     if (!drawable.GetIconResourceByDrawable(resourceInfo.iconId_, 0, resourceManager, resourceInfo)) {

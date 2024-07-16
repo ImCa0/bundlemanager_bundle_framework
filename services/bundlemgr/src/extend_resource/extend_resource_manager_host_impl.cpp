@@ -632,7 +632,7 @@ ErrCode ExtendResourceManagerHostImpl::GetDynamicIcon(
 
     std::string curDynamicModule = info.GetCurDynamicIconModule();
     if (curDynamicModule.empty()) {
-        APP_LOGE("%{public}s no enabled dynamic icon", bundleName.c_str());
+        APP_LOGE_NOFUNC("%{public}s no enabled dynamic icon", bundleName.c_str());
         return ERR_EXT_RESOURCE_MANAGER_GET_DYNAMIC_ICON_FAILED;
     }
 

@@ -3905,7 +3905,7 @@ ErrCode BundleMgrHostImpl::GetUninstalledBundleInfo(const std::string bundleName
     }
     PreInstallBundleInfo preInstallBundleInfo;
     if (!dataMgr->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo)) {
-        APP_LOGE("get preinstallBundleInfo failed");
+        APP_LOGE_NOFUNC("get preinstallBundleInfo failed");
         return ERR_APPEXECFWK_FAILED_GET_BUNDLE_INFO;
     }
     if (!GetPreferableBundleInfoFromHapPaths(
