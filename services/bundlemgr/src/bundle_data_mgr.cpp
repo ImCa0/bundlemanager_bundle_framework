@@ -2324,9 +2324,7 @@ ErrCode BundleDataMgr::GetApplicationInfoV9(
     }
     auto ret = GetInnerBundleInfoWithBundleFlagsV9(appName, flag, innerBundleInfo, requestUserId);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_QUERY,
-            "GetApplicationInfoV9 failed, bundleName:%{public}s, requestUserId:%{public}d",
-            appName.c_str(), requestUserId);
+        LOG_E(BMS_TAG_QUERY, "failed: %{public}s, %{public}d", appName.c_str(), requestUserId);
         return ret;
     }
 
