@@ -1144,7 +1144,8 @@ protected:
                 },
                 "appIndex":0,
                 "maxChildProcess": 0,
-                "installSource": "unknown"
+                "installSource": "unknown",
+                "cloudFileSyncEnabled": false
             },
             "baseBundleInfo": {
                 "abilityInfos": [
