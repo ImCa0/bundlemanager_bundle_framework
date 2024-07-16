@@ -39,12 +39,12 @@ void AppDetailAbility::OnStart(const Want &want, sptr<AAFwk::SessionInfo> sessio
     newWant.SetParam(SETTINGS_PARAM_BUNDLE_NAME, bundleName);
     ErrCode errCode = AbilityManagerClient::GetInstance()->StartAbility(newWant);
     if (errCode != ERR_OK) {
-        APP_LOGE("AppDetailAbility bundleName: %{public}s start ability failed, errCode: %{public}d",
+        APP_LOGE("bundleName: %{public}s start ability failed, errCode: %{public}d",
             want.GetBundle().c_str(), errCode);
     }
     errCode = TerminateAbility();
     if (errCode != ERR_OK) {
-        APP_LOGE("AppDetailAbility bundleName: %{public}s terminate ability failed, errCode: %{public}d",
+        APP_LOGE("bundleName: %{public}s terminate ability failed, errCode: %{public}d",
             want.GetBundle().c_str(), errCode);
         return;
     }

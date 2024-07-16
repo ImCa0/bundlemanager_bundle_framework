@@ -56,7 +56,7 @@ static napi_value Init(napi_env env, napi_value exports)
         std::string nExporterName = product->GetClassName();
 #endif
         if (!product->Export()) {
-            APP_LOGE("Failed to export class %{public}s for module fileio", nExporterName.c_str());
+            APP_LOGE("Failed to export class %{public}s", nExporterName.c_str());
             return nullptr;
         }
     }
