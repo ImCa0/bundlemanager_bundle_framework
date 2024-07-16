@@ -81,7 +81,7 @@ void SetOverlayEnabledExec(napi_env env, void *data)
 {
     OverlayCallbackInfo *overlayCallbackInfo = reinterpret_cast<OverlayCallbackInfo *>(data);
     if (overlayCallbackInfo == nullptr) {
-        APP_LOGE("overlayCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("overlayCallbackInfo is null %{public}s", __func__);
         return;
     }
     if (overlayCallbackInfo->err == NO_ERROR) {
@@ -93,7 +93,7 @@ void SetOverlayEnabledComplete(napi_env env, napi_status status, void *data)
 {
     OverlayCallbackInfo *overlayCallbackInfo = reinterpret_cast<OverlayCallbackInfo *>(data);
     if (overlayCallbackInfo == nullptr) {
-        APP_LOGE("overlayCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("overlayCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<OverlayCallbackInfo> callbackPtr {overlayCallbackInfo};
@@ -101,7 +101,7 @@ void SetOverlayEnabledComplete(napi_env env, napi_status status, void *data)
     if (overlayCallbackInfo->err == NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
     } else {
-        APP_LOGE("SetOverlayEnabledComplete err = %{public}d", overlayCallbackInfo->err);
+        APP_LOGE("overlaycallbackinfo err = %{public}d", overlayCallbackInfo->err);
         result[0] = BusinessError::CreateCommonError(env, overlayCallbackInfo->err,
             SET_OVERLAY_ENABLED_BY_BUNDLE_NAME, Constants::PERMISSION_CHANGE_OVERLAY_ENABLED_STATE);
     }
@@ -193,7 +193,7 @@ napi_value SetOverlayEnabledByBundleName(napi_env env, napi_callback_info info)
             }
         } else if (i == ARGS_POS_TWO) {
             if (!CommonFunc::ParseBool(env, args[i], overlayCallbackInfo->isEnabled)) {
-                APP_LOGE("isEnabled is %{public}d invalid!", overlayCallbackInfo->isEnabled);
+                APP_LOGE("isEnabled %{public}d invalid!", overlayCallbackInfo->isEnabled);
                 BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, IS_ENABLED, TYPE_BOOLEAN);
                 return nullptr;
             }
@@ -257,7 +257,7 @@ void GetOverlayModuleInfoExec(napi_env env, void *data)
 {
     OverlayCallbackInfo *overlayCbInfo = reinterpret_cast<OverlayCallbackInfo *>(data);
     if (overlayCbInfo == nullptr) {
-        APP_LOGE("overlayCbInfo is null in %{public}s", __func__);
+        APP_LOGE("overlayCbInfo is null %{public}s", __func__);
         return;
     }
     if (overlayCbInfo->err == NO_ERROR) {
@@ -270,7 +270,7 @@ void GetOverlayModuleInfoComplete(napi_env env, napi_status status, void *data)
 {
     OverlayCallbackInfo *overlayCallbackInfo = reinterpret_cast<OverlayCallbackInfo *>(data);
     if (overlayCallbackInfo == nullptr) {
-        APP_LOGE("overlayCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("overlayCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<OverlayCallbackInfo> callbackPtr {overlayCallbackInfo};
@@ -340,7 +340,7 @@ void GetTargetOverlayModuleInfosComplete(napi_env env, napi_status status, void 
 {
     OverlayCallbackInfo *overlayCallbackInfo = reinterpret_cast<OverlayCallbackInfo *>(data);
     if (overlayCallbackInfo == nullptr) {
-        APP_LOGE("overlayCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("overlayCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<OverlayCallbackInfo> callbackPtr {overlayCallbackInfo};

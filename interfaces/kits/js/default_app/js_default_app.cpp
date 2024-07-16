@@ -259,7 +259,7 @@ void IsDefaultApplicationComplete(napi_env env, napi_status status, void *data)
 {
     DefaultAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<DefaultAppCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -406,7 +406,7 @@ void GetDefaultApplicationComplete(napi_env env, napi_status status, void *data)
 {
     DefaultAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<DefaultAppCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -525,7 +525,7 @@ napi_value GetDefaultApplicationSync(napi_env env, napi_callback_info info)
     ErrCode ret = defaultAppProxy->GetDefaultApplication(userId, type, bundleInfo);
     ret = CommonFunc::ConvertErrCode(ret);
     if (ret != ERR_OK) {
-        APP_LOGE("GetDefaultApplicationSync failed: %{public}d", ret);
+        APP_LOGE("failed: %{public}d", ret);
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, GET_DEFAULT_APPLICATION_SYNC, Constants::PERMISSION_GET_DEFAULT_APPLICATION);
         napi_throw(env, businessError);
@@ -569,7 +569,7 @@ void SetDefaultApplicationComplete(napi_env env, napi_status status, void *data)
 {
     DefaultAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<DefaultAppCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -701,7 +701,7 @@ napi_value SetDefaultApplicationSync(napi_env env, napi_callback_info info)
         type, want);
     ret = CommonFunc::ConvertErrCode(ret);
     if (ret != ERR_OK) {
-        APP_LOGE("SetDefaultApplicationSync failed: %{public}d", ret);
+        APP_LOGE("failed: %{public}d", ret);
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, SET_DEFAULT_APPLICATION_SYNC, Constants::PERMISSION_SET_DEFAULT_APPLICATION);
         napi_throw(env, businessError);
@@ -742,7 +742,7 @@ void ResetDefaultApplicationComplete(napi_env env, napi_status status, void *dat
 {
     DefaultAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<DefaultAppCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -860,7 +860,7 @@ napi_value ResetDefaultApplicationSync(napi_env env, napi_callback_info info)
     ErrCode ret = defaultAppProxy->ResetDefaultApplication(userId, type);
     ret = CommonFunc::ConvertErrCode(ret);
     if (ret != ERR_OK) {
-        APP_LOGE("ResetDefaultApplicationSync failed: %{public}d", ret);
+        APP_LOGE("ResetDefaultApplication failed: %{public}d", ret);
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, RESET_DEFAULT_APPLICATION_SYNC, Constants::PERMISSION_SET_DEFAULT_APPLICATION);
         napi_throw(env, businessError);

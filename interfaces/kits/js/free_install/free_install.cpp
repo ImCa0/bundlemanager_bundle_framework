@@ -61,7 +61,7 @@ static ErrCode InnerIsHapModuleRemovable(const std::string &bundleName,
     }
     auto result = iBundleMgr->IsModuleRemovable(bundleName, moduleName, isRemovable);
     if (result != ERR_OK) {
-        APP_LOGE("InnerIsHapModuleRemovable::IsModuleRemovable failed, bundleName is %{public}s", bundleName.c_str());
+        APP_LOGE("module remove failed, bundleName %{public}s", bundleName.c_str());
     }
     return CommonFunc::ConvertErrCode(result);
 }
@@ -81,7 +81,7 @@ void IsHapModuleRemovableComplete(napi_env env, napi_status status, void *data)
 {
     HapModuleRemovableCallbackInfo *asyncCallbackInfo = reinterpret_cast<HapModuleRemovableCallbackInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<HapModuleRemovableCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -151,7 +151,7 @@ static ErrCode InnerSetHapModuleUpgradeFlag(const std::string &bundleName,
     }
     auto result = iBundleMgr->SetModuleUpgradeFlag(bundleName, moduleName, upgradeFlag);
     if (result != ERR_OK) {
-        APP_LOGE("InnerSetHapModuleUpgradeFlag::SetModuleUpgradeFlag failed, bundleName is %{public}s",
+        APP_LOGE("module upgrade flag failed, bundleName %{public}s",
             bundleName.c_str());
     }
     return CommonFunc::ConvertErrCode(result);
@@ -174,7 +174,7 @@ void SetHapModuleUpgradeFlagComplete(napi_env env, napi_status status, void *dat
     SetHapModuleUpgradeFlagCallbackInfo *asyncCallbackInfo =
         reinterpret_cast<SetHapModuleUpgradeFlagCallbackInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<SetHapModuleUpgradeFlagCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -555,7 +555,7 @@ static ErrCode InnerGetBundlePackInfo(const std::string &bundleName, int32_t fla
     }
     auto ret = iBundleMgr->GetBundlePackInfo(bundleName, flags, bundlePackInfo);
     if (ret != ERR_OK) {
-        APP_LOGE("InnerGetBundlePackInfo failed, bundleName is %{public}s", bundleName.c_str());
+        APP_LOGE("bundle pack info failed, bundleName %{public}s", bundleName.c_str());
     }
     return CommonFunc::ConvertErrCode(ret);
 }
@@ -576,7 +576,7 @@ void GetBundlePackInfoComplete(napi_env env, napi_status status, void *data)
 {
     GetBundlePackInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetBundlePackInfoCallbackInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<GetBundlePackInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -689,7 +689,7 @@ void GetDispatchInfoComplete(napi_env env, napi_status status, void *data)
 {
     GetDispatchInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetDispatchInfoCallbackInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null in %{public}s", __func__);
+        APP_LOGE("asyncCallbackInfo is null %{public}s", __func__);
         return;
     }
     std::unique_ptr<GetDispatchInfoCallbackInfo> callbackPtr {asyncCallbackInfo};

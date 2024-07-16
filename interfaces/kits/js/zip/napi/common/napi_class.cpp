@@ -41,7 +41,7 @@ tuple<bool, napi_value> NapiClass::DefineClass(
         properties.data(),
         &classVal);
     if (stat != napi_ok) {
-        APP_LOGE("INNER BUG. Cannot define class %{public}s because of %{public}d", className.c_str(), stat);
+        APP_LOGE("INNER BUG. Cannot define class %{public}s because %{public}d", className.c_str(), stat);
     }
     return {stat == napi_ok, classVal};
 }
@@ -60,7 +60,7 @@ bool NapiClass::SaveClass(napi_env env, const string &className, napi_value exCl
     if (res == napi_ok) {
         nClass.exClassMap.insert({className, constructor});
     } else {
-        APP_LOGE("INNER BUG. Cannot ref class constructor %{public}s because of %{public}d", className.c_str(), res);
+        APP_LOGE("INNER BUG. Cannot ref class constructor %{public}s because %{public}d", className.c_str(), res);
     }
 
     return res == napi_ok;
@@ -79,14 +79,14 @@ napi_value NapiClass::InstantiateClass(napi_env env, const string &className, co
     napi_value cons = nullptr;
     napi_status status = napi_get_reference_value(env, it->second, &cons);
     if (status != napi_ok) {
-        APP_LOGE("INNER BUG. Cannot deref class %{public}s because of %{public}d", className.c_str(), status);
+        APP_LOGE("INNER BUG. Cannot deref class %{public}s because %{public}d", className.c_str(), status);
         return nullptr;
     }
 
     napi_value instance = nullptr;
     status = napi_new_instance(env, cons, args.size(), args.data(), &instance);
     if (status != napi_ok) {
-        APP_LOGE("INNER BUG. Cannot instantiate the class %{public}s because of %{public}d", className.c_str(), status);
+        APP_LOGE("INNER BUG. Cannot instantiate the class %{public}s because %{public}d", className.c_str(), status);
         return nullptr;
     }
 
