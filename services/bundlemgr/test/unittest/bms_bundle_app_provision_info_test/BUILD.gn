@@ -50,7 +50,12 @@ ohos_unittest("BmsBundleAppProvisionInfoTest") {
   sources += [ "bms_bundle_app_provision_info_test.cpp" ]
 
   configs = [ "${services_path}/bundlemgr/test:bundlemgr_test_config" ]
-  cflags = []
+
+  cflags = [
+    "-Dprivate=public",
+    "-Dprotected=public",
+  ]
+
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
