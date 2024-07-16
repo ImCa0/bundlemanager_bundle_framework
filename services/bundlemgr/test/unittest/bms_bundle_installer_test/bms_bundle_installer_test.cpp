@@ -5816,7 +5816,6 @@ HWTEST_F(BmsBundleInstallerTest, Install_0001, Function | SmallTest | Level0)
     SharedBundleInstaller bundleInstaller(installParam, appType);
 
     EventInfo eventTemplate;
-  //  EXPECT_NE(innerInstallers_.empty(), ERR_OK);
     ErrCode ret = bundleInstaller.Install(eventTemplate);
     EXPECT_EQ(ret, ERR_OK);
 }
