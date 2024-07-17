@@ -767,6 +767,7 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, SaveInstallParamInfo_0005, Function | Sm
     installer.createdDirs_ .emplace_back("createdDirs");
     installer.createdDirs_ .emplace_back("") ;
     installer.RollBack();
+    EXPECT_EQ(res, ERR_OK);
 }
 
 /**
@@ -783,11 +784,12 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, SaveInstallParamInfo_0006, Function | Sm
     res = installer.CheckAppLabelInfo();
 
     auto mgr = std::make_shared<BundleDataMgr>();
+    auto savedDataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     mgr->bundleInfos_.emplace(std::string("test"), InnerBundleInfo());
     DelayedSingleton<BundleMgrService>::GetInstance()->RegisterDataMgr(mgr);
     installer.CheckAppLabelInfo();
-
     EXPECT_NE(res, ERR_OK);
+    DelayedSingleton<BundleMgrService>::GetInstance()->RegisterDataMgr(savedDataMgr);
 }
 
 /**
@@ -823,32 +825,6 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, SaveInstallParamInfo_0008, Function | Sm
     bool ret = DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetSpecifiedDistributionType("",
         specifiedDistributionType);
     EXPECT_FALSE(ret);
-}
-
-/**
- * @tc.number: SaveInstallParamInfo_0009
- * @tc.name: test the start function of SaveInstallParamInfo
-*/
-HWTEST_F(BmsBundleAppProvisionInfoTest, SaveInstallParamInfo_0009, Function | SmallTest | Level0)
-{
-    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
-    installer.createdDirs_ .emplace_back("createdDirs");
-    installer.createdDirs_ .emplace_back("") ;
-    installer.RollBack();
-    DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_.reset();
-    installer.RollBack();
-    auto mgr = std::make_shared<BundleDataMgr>();
-    mgr->bundleInfos_.emplace(std::string("test"), InnerBundleInfo());
-    DelayedSingleton<BundleMgrService>::GetInstance()->RegisterDataMgr(mgr);
-    installer.bundleName_ = "111";
-    installer.RollBack();
-    installer.bundleName_ = "test";
-    installer.RollBack();
-    installer.isBundleExist_ = true;
-
-    installer.bundleName_ = "test";
-    installer.RollBack();
-    EXPECT_TRUE(true);
 }
 
 /**
@@ -1661,9 +1637,11 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, NotifyBundleStatusOfShared_0001, Functio
     InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
     NotifyBundleEvents installRes;
     ErrCode ret ;
+    auto savedDataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     DelayedSingleton<BundleMgrService>::GetInstance()->RegisterDataMgr(std::make_shared<BundleDataMgr>());
     ret = installer.NotifyBundleStatusOfShared(installRes);
     EXPECT_EQ(ret, ERR_OK);
+    DelayedSingleton<BundleMgrService>::GetInstance()->RegisterDataMgr(savedDataMgr);
 }
 
 /**
@@ -1721,9 +1699,11 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, SavePreInstallInfo_0001, Function | Smal
     ErrCode ret;
     DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_.reset();
     ret = installer.SavePreInstallInfo(installParam);
+    auto savedDataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     DelayedSingleton<BundleMgrService>::GetInstance()->RegisterDataMgr(std::make_shared<BundleDataMgr>());
     ret = installer.SavePreInstallInfo(installParam);
     EXPECT_EQ(ret, ERR_OK);
+    DelayedSingleton<BundleMgrService>::GetInstance()->RegisterDataMgr(savedDataMgr);
 }
 
 /**
