@@ -133,6 +133,7 @@ const std::string APPLICATION_APP_INDEX = "appIndex";
 const std::string APPLICATION_MAX_CHILD_PROCESS = "maxChildProcess";
 const std::string APPLICATION_INSTALL_SOURCE = "installSource";
 const std::string APPLICATION_HWASAN_ENABLED = "hwasanEnabled";
+const std::string APPLICATION_CONFIGURATION = "configuration";
 }
 
 bool MultiAppModeData::ReadFromParcel(Parcel &parcel)
@@ -582,6 +583,8 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     appIndex = parcel.ReadInt32();
     maxChildProcess = parcel.ReadInt32();
     installSource = Str16ToStr8(parcel.ReadString16());
+
+    configuration = Str16ToStr8(parcel.ReadString16());
     return true;
 }
 
@@ -753,6 +756,8 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, appIndex);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, maxChildProcess);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(installSource));
+
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(configuration));
     return true;
 }
 
@@ -1003,7 +1008,8 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_APP_INDEX, applicationInfo.appIndex},
         {APPLICATION_MAX_CHILD_PROCESS, applicationInfo.maxChildProcess},
         {APPLICATION_INSTALL_SOURCE, applicationInfo.installSource},
-        {APPLICATION_HWASAN_ENABLED, applicationInfo.hwasanEnabled}
+        {APPLICATION_HWASAN_ENABLED, applicationInfo.hwasanEnabled},
+        {APPLICATION_CONFIGURATION, applicationInfo.configuration}
     };
 }
 
@@ -1199,6 +1205,8 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         applicationInfo.installSource, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
     GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, APPLICATION_HWASAN_ENABLED,
         applicationInfo.hwasanEnabled, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, APPLICATION_CONFIGURATION,
+        applicationInfo.configuration, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("from_json error : %{public}d", parseResult);
     }
