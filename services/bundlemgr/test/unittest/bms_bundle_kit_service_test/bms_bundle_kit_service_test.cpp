@@ -8909,21 +8909,6 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleGids_0100, Function | MediumTest | Le
 }
 
 /**
- * @tc.number: GetBundleGidsByUid_0100
- * @tc.name: Test GetBundleGidsByUid
- * @tc.desc: 1.Test the GetBundleGidsByUid by BundleMgrHostImpl
- */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleGidsByUid_0100, Function | MediumTest | Level1)
-{
-    MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
-    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
-    std::vector<int> gids;
-    auto ret = hostImpl->GetBundleGidsByUid(BUNDLE_NAME_TEST, TEST_UID, gids);
-    EXPECT_EQ(ret, true);
-    MockUninstallBundle(BUNDLE_NAME_TEST);
-}
-
-/**
  * @tc.number: QueryAllAbilityInfos_0100
  * @tc.name: Test QueryAllAbilityInfos
  * @tc.desc: 1.Test the QueryAllAbilityInfos by BundleMgrHostImpl

@@ -143,9 +143,6 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_GIDS):
             errCode = this->HandleGetBundleGids(data, reply);
             break;
-        case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_GIDS_BY_UID):
-            errCode = this->HandleGetBundleGidsByUid(data, reply);
-            break;
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_INFOS_BY_METADATA):
             errCode = this->HandleGetBundleInfosByMetaData(data, reply);
             break;
@@ -1020,27 +1017,6 @@ ErrCode BundleMgrHost::HandleGetBundleGids(MessageParcel &data, MessageParcel &r
 
     std::vector<int> gids;
     bool ret = GetBundleGids(name, gids);
-    if (!reply.WriteBool(ret)) {
-        APP_LOGE("write failed");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (ret) {
-        if (!reply.WriteInt32Vector(gids)) {
-            APP_LOGE("write failed");
-            return ERR_APPEXECFWK_PARCEL_ERROR;
-        }
-    }
-    return ERR_OK;
-}
-
-ErrCode BundleMgrHost::HandleGetBundleGidsByUid(MessageParcel &data, MessageParcel &reply)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::string name = data.ReadString();
-    int uid = data.ReadInt32();
-
-    std::vector<int> gids;
-    bool ret = GetBundleGidsByUid(name, uid, gids);
     if (!reply.WriteBool(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;

@@ -5283,38 +5283,6 @@ HWTEST_F(ActsBmsKitSystemTest, GetAppIdByBundleName_0200, Function | MediumTest 
 }
 
 /**
- * @tc.number: GetBundleGidsByUid_0100
- * @tc.name: test GetBundleGidsByUid proxy
- * @tc.desc: 1.get BundleGids by uid
- */
-HWTEST_F(ActsBmsKitSystemTest, GetBundleGidsByUid_0100, Function | MediumTest | Level1)
-{
-    std::cout << "START GetBundleGidsByUid_0100" << std::endl;
-    std::vector<std::string> resvec;
-    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-    std::string appName = BASE_BUNDLE_NAME + "1";
-    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
-    CommonTool commonTool;
-    std::string installResult = commonTool.VectorToStr(resvec);
-    EXPECT_EQ(installResult, "Success") << "install fail!";
-
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    ASSERT_NE(bundleMgrProxy, nullptr);
-
-    std::vector<int> gids;
-    BundleInfo bundleInfo;
-    bundleMgrProxy->GetBundleInfo(appName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, USERID);
-    bool ret = bundleMgrProxy->GetBundleGidsByUid(appName, bundleInfo.uid, gids);
-    EXPECT_TRUE(ret);
-
-    resvec.clear();
-    Uninstall(appName, resvec);
-    std::string uninstallResult = commonTool.VectorToStr(resvec);
-    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-    std::cout << "END GetBundleGidsByUid_0100" << std::endl;
-}
-
-/**
  * @tc.number: GetBundleGids_0100
  * @tc.name: test GetBundleGids proxy
  * @tc.desc: 1.get BundleGids
@@ -5336,37 +5304,6 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleGids_0100, Function | MediumTest | Level
     std::vector<int> gids;
     bool ret = bundleMgrProxy->GetBundleGids(appName, gids);
     EXPECT_FALSE(ret);
-
-    resvec.clear();
-    Uninstall(appName, resvec);
-    std::string uninstallResult = commonTool.VectorToStr(resvec);
-    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
-    std::cout << "END GetBundleGids_0100" << std::endl;
-}
-
-/**
- * @tc.number: GetBundleGids_0200
- * @tc.name: test GetBundleGids proxy
- * @tc.desc: 1.get BundleGids
- */
-HWTEST_F(ActsBmsKitSystemTest, GetBundleGids_0200, Function | MediumTest | Level1)
-{
-    std::cout << "START GetBundleGids_0100" << std::endl;
-    std::vector<std::string> resvec;
-    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
-    std::string appName = BASE_BUNDLE_NAME + "1";
-    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
-    CommonTool commonTool;
-    std::string installResult = commonTool.VectorToStr(resvec);
-    EXPECT_EQ(installResult, "Success") << "install fail!";
-
-    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
-    ASSERT_NE(bundleMgrProxy, nullptr);
-
-    std::vector<int> gids;
-    int uid = bundleMgrProxy->GetUidByBundleName(appName, USERID);
-    bool ret = bundleMgrProxy->GetBundleGidsByUid(appName, uid, gids);
-    EXPECT_TRUE(ret);
 
     resvec.clear();
     Uninstall(appName, resvec);
