@@ -112,7 +112,8 @@ const std::set<std::string> SINGLETON_WHITE_LIST = {
     "com.ohos.sceneboard",
     "com.ohos.callui",
     "com.ohos.mms",
-    "com.ohos.FusionSearch"
+    "com.ohos.FusionSearch",
+    "com.huawei.hmos.aidispatchservice" // 分发进程
 };
 constexpr const char* DATA_EXTENSION_PATH = "/extension/";
 const std::string INSTALL_SOURCE_PREINSTALL = "pre-installed";
