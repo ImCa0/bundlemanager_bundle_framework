@@ -135,6 +135,19 @@ group("fuzztest") {
     "fuzztest_others/verifymanagerhostimplverify_fuzzer/:VerifyManagerHostImplVerifyFuzzTest",
     "fuzztest_others/verifymanagerhostimplverifyabc_fuzzer:VerifyManagerHostImplVerifyAbcFuzzTest",
     "fuzztest_others/zip_fuzzer:ZipFuzzTest",
+    "fuzztest_others/quickfixdeleter_fuzzer:QuickFixDeleterFuzzTest",
+    "fuzztest_others/quickfixmanagerhostipml_fuzzer:QuickFixManagerHostIpmlFuzzTest",
+    "fuzztest_others/quickfixmgr_fuzzer:QuickFixMgrFuzzTest",
+    "fuzztest_others/quickfix_fuzzer:QuickFixFuzzTest",
+    "fuzztest_others/quickfixswitcher_fuzzer:QuickFixSwitcherFuzzerTest",
+    "fuzztest_others/quickfixmanagerrdb_fuzzer:QuickFixManagerrDbFuzzerTest",
+    "fuzztest_others/quickfixdatamgr_fuzzer:QuickFixDataMgrFuzzerTest",
+    "fuzztest_others/bmsecologicalrulemgrserviceclient_fuzzer:BmsEcologicalRulemgrServiceClientFuzzerTest",
+    "fuzztest_others/aginghandlerchain_fuzzer:AgingHandlerChainFuzzerTest",
+    "fuzztest_others/agingrequest_fuzzer:AgingRequestFuzzerTest",
+    "fuzztest_others/agingutil_fuzzer:AgingUtilFuzzerTest",
+    "fuzztest_others/bundleagingmgr_fuzzer:BundleAgingMgrFuzzTest",
+    "fuzztest_others/innerappquickfix_fuzzer:InnerAppQuickFixFuzzerTest",
   ]
 
   if (bundle_framework_default_app) {
