@@ -132,6 +132,8 @@ const std::string APP_ENVIRONMENTS_VALUE = "value";
 const std::string APPLICATION_APP_INDEX = "appIndex";
 const std::string APPLICATION_MAX_CHILD_PROCESS = "maxChildProcess";
 const std::string APPLICATION_INSTALL_SOURCE = "installSource";
+const std::string APPLICATION_CONFIGURATION = "configuration";
+const std::string APPLICATION_CLOUD_FILE_SYNC_ENABLED = "cloudFileSyncEnabled";
 }
 
 bool MultiAppModeData::ReadFromParcel(Parcel &parcel)
@@ -351,7 +353,7 @@ void from_json(const nlohmann::json &jsonObject, ApplicationEnvironment &applica
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read ApplicationEnvironment from database error, error code : %{public}d", parseResult);
+        APP_LOGE("read database error : %{public}d", parseResult);
     }
 }
 
@@ -580,6 +582,9 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     appIndex = parcel.ReadInt32();
     maxChildProcess = parcel.ReadInt32();
     installSource = Str16ToStr8(parcel.ReadString16());
+
+    configuration = Str16ToStr8(parcel.ReadString16());
+    cloudFileSyncEnabled = parcel.ReadBool();
     return true;
 }
 
@@ -750,6 +755,9 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, appIndex);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, maxChildProcess);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(installSource));
+
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(configuration));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, cloudFileSyncEnabled);
     return true;
 }
 
@@ -762,7 +770,7 @@ void ApplicationInfo::Dump(std::string prefix, int fd)
     }
     int flags = fcntl(fd, F_GETFL);
     if (flags < 0) {
-        APP_LOGE("dump ApplicationInfo fcntl error, errno : %{public}d", errno);
+        APP_LOGE("dump fcntl error : %{public}d", errno);
         return;
     }
     uint uflags = static_cast<uint>(flags);
@@ -774,7 +782,7 @@ void ApplicationInfo::Dump(std::string prefix, int fd)
         result.append(jsonObject.dump(Constants::DUMP_INDENT));
         int ret = TEMP_FAILURE_RETRY(write(fd, result.c_str(), result.size()));
         if (ret < 0) {
-            APP_LOGE("dump ApplicationInfo write error, errno : %{public}d", errno);
+            APP_LOGE("dump write error : %{public}d", errno);
         }
     }
     return;
@@ -793,7 +801,7 @@ bool ApplicationInfo::CheckNeedPreload(const std::string &moduleName) const
         }
     }
     if (preloadModules.empty()) {
-        APP_LOGD("the module have no preloads.");
+        APP_LOGD("the module have no preloads");
         return false;
     }
     for (const ModuleInfo &moduleInfo : moduleInfos) {
@@ -803,10 +811,10 @@ bool ApplicationInfo::CheckNeedPreload(const std::string &moduleName) const
         }
     }
     if (preloadModules.empty()) {
-        APP_LOGD("all preload modules exist locally.");
+        APP_LOGD("all preload modules exist locally");
         return false;
     }
-    APP_LOGD("need to process preload.");
+    APP_LOGD("need to process preload");
     return true;
 }
 
@@ -848,7 +856,7 @@ void from_json(const nlohmann::json &jsonObject, Resource &resource)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read Resource from database error, error code : %{public}d", parseResult);
+        APP_LOGE("read Resource error : %{public}d", parseResult);
     }
 }
 
@@ -869,7 +877,7 @@ void from_json(const nlohmann::json &jsonObject, MultiAppModeData &multiAppMode)
     GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd, APPLICATION_MULTI_APP_MODE_MAX_ADDITIONAL_NUMBER,
         multiAppMode.maxCount, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("from_json error, error code : %{public}d", parseResult);
+        APP_LOGE("from_json error : %{public}d", parseResult);
     }
 }
 
@@ -902,7 +910,7 @@ void from_json(const nlohmann::json &jsonObject, HnpPackage &hnpPackage)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read Resource from database error, error code : %{public}d", parseResult);
+        APP_LOGE("read Resource error %{public}d", parseResult);
     }
 }
 
@@ -999,7 +1007,9 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_MULTI_APP_MODE, applicationInfo.multiAppMode},
         {APPLICATION_APP_INDEX, applicationInfo.appIndex},
         {APPLICATION_MAX_CHILD_PROCESS, applicationInfo.maxChildProcess},
-        {APPLICATION_INSTALL_SOURCE, applicationInfo.installSource}
+        {APPLICATION_INSTALL_SOURCE, applicationInfo.installSource},
+        {APPLICATION_CONFIGURATION, applicationInfo.configuration},
+        {APPLICATION_CLOUD_FILE_SYNC_ENABLED, applicationInfo.cloudFileSyncEnabled}
     };
 }
 
@@ -1193,8 +1203,12 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         applicationInfo.maxChildProcess, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, APPLICATION_INSTALL_SOURCE,
         applicationInfo.installSource, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, APPLICATION_CONFIGURATION,
+        applicationInfo.configuration, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, APPLICATION_CLOUD_FILE_SYNC_ENABLED,
+        applicationInfo.cloudFileSyncEnabled, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("from_json error, error code : %{public}d", parseResult);
+        APP_LOGE("from_json error : %{public}d", parseResult);
     }
 }
 

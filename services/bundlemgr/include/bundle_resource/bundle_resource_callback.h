@@ -29,7 +29,7 @@ public:
     ~BundleResourceCallback() = default;
 
     // for userId switched
-    bool OnUserIdSwitched(const int32_t userId,
+    bool OnUserIdSwitched(const int32_t oldUserId, const int32_t newUserId,
         const uint32_t type = static_cast<uint32_t>(BundleResourceChangeType::SYSTEM_USER_ID_CHANGE));
 
     // for colorMode changed
@@ -39,13 +39,6 @@ public:
     // for system language changed
     bool OnSystemLanguageChange(const std::string &language,
         const uint32_t type = static_cast<uint32_t>(BundleResourceChangeType::SYSTEM_LANGUE_CHANGE));
-
-    // for bundle enable or disable
-    bool OnBundleStatusChanged(const std::string &bundleName, bool enabled, const int32_t userId, int32_t appIndex = 0);
-
-    // for ability enable or disable
-    bool OnAbilityStatusChanged(const std::string &bundleName, const std::string &moduleName,
-        const std::string &abilityName, bool enabled, const int32_t userId);
 
     // for application theme changed
     bool OnApplicationThemeChanged(const std::string &theme,

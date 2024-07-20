@@ -34,6 +34,9 @@ namespace AppExecFwk {
 namespace {
 static constexpr int32_t MODE_BASE = 07777;
 static constexpr int32_t DATA_GROUP_DIR_MODE = 02770;
+const std::string BUNDLE_BACKUP_HOME_PATH_EL1_NEW = "/data/app/el1/%/base/";
+const std::string BUNDLE_BACKUP_HOME_PATH_EL2_NEW = "/data/app/el2/%/base/";
+const std::string BUNDLE_BACKUP_INNER_DIR = "/.backup";
 }
 UserUnlockedEventSubscriber::UserUnlockedEventSubscriber(
     const EventFwk::CommonEventSubscribeInfo &subscribeInfo) : EventFwk::CommonEventSubscriber(subscribeInfo)
@@ -47,7 +50,7 @@ void UserUnlockedEventSubscriber::OnReceiveEvent(const EventFwk::CommonEventData
     std::string action = data.GetWant().GetAction();
     if (action == EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED) {
         int32_t userId = data.GetCode();
-        APP_LOGI("UserUnlockedEventSubscriber userId %{public}d is unlocked", userId);
+        APP_LOGI("UserUnlockedEventSubscriber userId %{public}d unlocked", userId);
         std::lock_guard<std::mutex> lock(mutex_);
         if ((userId_ != userId)) {
             userId_ = userId;
@@ -60,20 +63,20 @@ void UserUnlockedEventSubscriber::OnReceiveEvent(const EventFwk::CommonEventData
     }
     if (action == EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED) {
         int32_t userId = data.GetCode();
-        APP_LOGI("UserUnlockedEventSubscriber userId %{public}d is switched", userId);
+        APP_LOGI("UserUnlockedEventSubscriber userId %{public}d switched", userId);
         std::lock_guard<std::mutex> lock(mutex_);
         if (AccountHelper::IsOsAccountVerified(userId) && (userId_ != userId)) {
-            APP_LOGI("UserUnlockedEventSubscriber userId:%{public}d has unlocked", userId);
+            APP_LOGI("UserUnlockedEventSubscriber userId:%{public}d unlocked", userId);
             userId_ = userId;
             std::thread updateDataDirThread(UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel, userId);
             updateDataDirThread.detach();
         }
 #if defined (BUNDLE_FRAMEWORK_SANDBOX_APP) && defined (DLP_PERMISSION_ENABLE)
-    APP_LOGI("RemoveUnreservedSandbox call ClearUnreservedSandbox");
-    Security::DlpPermission::DlpPermissionKit::ClearUnreservedSandbox();
+        APP_LOGI("RemoveUnreservedSandbox call ClearUnreservedSandbox");
+        Security::DlpPermission::DlpPermissionKit::ClearUnreservedSandbox();
 #endif
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
-    DelayedSingleton<AppControlManager>::GetInstance()->SetAppInstallControlStatus();
+        DelayedSingleton<AppControlManager>::GetInstance()->SetAppInstallControlStatus();
 #endif
     }
 }
@@ -104,7 +107,7 @@ bool UpdateAppDataMgr::CreateBundleDataDir(
         }
     }
     if (!isExist) {
-        APP_LOGI("path: %{public}s is not exist, need to create it", baseBundleDataDir.c_str());
+        APP_LOGI("path: %{public}s not exist, need create", baseBundleDataDir.c_str());
         CreateDirParam createDirParam;
         createDirParam.userId = userId;
         createDirParam.bundleName = bundleInfo.name;
@@ -142,45 +145,13 @@ void UpdateAppDataMgr::CreateDataGroupDir(const BundleInfo &bundleInfo, int32_t 
     for (const DataGroupInfo &dataGroupInfo : dataGroupInfos) {
         std::string dir = ServiceConstants::REAL_DATA_PATH + ServiceConstants::PATH_SEPARATOR
             + std::to_string(userId) + ServiceConstants::DATA_GROUP_PATH + dataGroupInfo.uuid;
-        bool dirExist = false;
-        auto result = InstalldClient::GetInstance()->IsExistDir(dir, dirExist);
-        if (result == ERR_OK && dirExist) {
-            continue;
-        }
         APP_LOGD("create group dir: %{public}s", dir.c_str());
-        result = InstalldClient::GetInstance()->Mkdir(dir,
+        auto result = InstalldClient::GetInstance()->Mkdir(dir,
             DATA_GROUP_DIR_MODE, dataGroupInfo.uid, dataGroupInfo.gid);
         if (result != ERR_OK) {
             APP_LOGW("create data group dir %{public}s userId %{public}d failed", dataGroupInfo.uuid.c_str(), userId);
         }
     }
-}
-
-void UpdateAppDataMgr::ChmodBundleDataDir(const std::vector<BundleInfo> &bundleInfos, int32_t userId)
-{
-    APP_LOGI("start chmod data dir");
-    std::vector<CreateDirParam> createDirParams;
-    for (const auto &bundleInfo : bundleInfos) {
-        CreateDirParam createDirParam;
-        createDirParam.bundleName = bundleInfo.name;
-        if (bundleInfo.singleton) {
-            createDirParam.userId = Constants::DEFAULT_USERID;
-        } else {
-            createDirParam.userId = userId;
-        }
-        createDirParam.uid = bundleInfo.uid;
-        createDirParam.gid = bundleInfo.gid;
-        createDirParam.apl = bundleInfo.applicationInfo.appPrivilegeLevel;
-        createDirParam.isPreInstallApp = bundleInfo.isPreInstallApp;
-        createDirParam.debug = bundleInfo.applicationInfo.appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
-        createDirParam.createDirFlag = CreateDirFlag::FIX_DIR_AND_FILES_PROPERTIES;
-        ProcessExtensionDir(bundleInfo, createDirParam.extensionDirs);
-        createDirParams.emplace_back(createDirParam);
-    }
-    if (InstalldClient::GetInstance()->CreateBundleDataDirWithVector(createDirParams) != ERR_OK) {
-        APP_LOGE("failed to chmod data dir");
-    }
-    APP_LOGI("end chmod data dir");
 }
 
 void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
@@ -204,7 +175,7 @@ void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
 #endif
     ProcessUpdateAppLogDir(bundleInfos, userId);
     ProcessFileManagerDir(bundleInfos, userId);
-    ChmodBundleDataDir(bundleInfos, userId);
+    ProcessNewBackupDir(bundleInfos, userId);
     APP_LOGI("UpdateAppDataDirSelinuxLabel userId:%{public}d end", userId);
 }
 
@@ -260,6 +231,52 @@ void UpdateAppDataMgr::ProcessUpdateAppLogDir(const std::vector<BundleInfo> &bun
         }
         if (!CreateBundleLogDir(bundleInfo, userId)) {
             APP_LOGD("log dir create failed or already exists");
+        }
+    }
+}
+
+void UpdateAppDataMgr::ProcessNewBackupDir(const std::vector<BundleInfo> &bundleInfos, int32_t userId)
+{
+    APP_LOGI("process new back up dir, start");
+    for (const auto &bundleInfo : bundleInfos) {
+        if (bundleInfo.appIndex > 0) {
+            APP_LOGI("bundleName:%{public}s appIndex %{public}d clone app no need to create",
+                bundleInfo.name.c_str(), bundleInfo.appIndex);
+            continue;
+        }
+        if (bundleInfo.singleton) {
+            CreateNewBackupDir(bundleInfo, Constants::DEFAULT_USERID);
+            continue;
+        }
+        if (userId != Constants::DEFAULT_USERID) {
+            CreateNewBackupDir(bundleInfo, userId);
+        }
+    }
+    APP_LOGI("process new back up dir, end");
+}
+
+void UpdateAppDataMgr::CreateNewBackupDir(const BundleInfo &bundleInfo, int32_t userId)
+{
+    std::string backupDirEl1 = BUNDLE_BACKUP_HOME_PATH_EL1_NEW + bundleInfo.name + BUNDLE_BACKUP_INNER_DIR;
+    backupDirEl1 = backupDirEl1.replace(backupDirEl1.find("%"), 1, std::to_string(userId));
+    std::vector<std::string> backupDirList;
+    backupDirList.emplace_back(backupDirEl1);
+    std::string backupDirEl2 = BUNDLE_BACKUP_HOME_PATH_EL2_NEW + bundleInfo.name + BUNDLE_BACKUP_INNER_DIR;
+    backupDirEl2 = backupDirEl2.replace(backupDirEl2.find("%"), 1, std::to_string(userId));
+    backupDirList.emplace_back(backupDirEl2);
+
+    for (const std::string &dir : backupDirList) {
+        bool isDirExisted = false;
+        auto result = InstalldClient::GetInstance()->IsExistDir(dir, isDirExisted);
+        if (result != ERR_OK || isDirExisted) {
+            continue;
+        }
+        APP_LOGI("bundle %{public}s not exist backup dir", bundleInfo.name.c_str());
+        result = InstalldClient::GetInstance()->Mkdir(dir, S_IRWXU | S_IRWXG | S_ISGID,
+            bundleInfo.uid, ServiceConstants::BACKU_HOME_GID);
+        if (result != ERR_OK) {
+            APP_LOGW("bundle %{public}s create backup dir for user %{public}d failed",
+                bundleInfo.name.c_str(), userId);
         }
     }
 }

@@ -58,13 +58,13 @@ bool BundleResourceProcess::GetResourceInfo(
     if (userId != Constants::DEFAULT_USERID) {
         int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
         if ((currentUserId > 0) && (currentUserId != userId)) {
-            APP_LOGW("userId not same, userId: %{public}d, currentUserId :%{public}d", userId, currentUserId);
+            APP_LOGW("userId:%{public}d current:%{public}d not same", userId, currentUserId);
             return false;
         }
     }
 
     if (!IsBundleExist(innerBundleInfo, userId)) {
-        APP_LOGW("bundle %{public}s is not exist in userId: %{public}d",
+        APP_LOGW("%{public}s not exist in userId %{public}d",
             innerBundleInfo.GetBundleName().c_str(), userId);
         return false;
     }
@@ -83,7 +83,7 @@ bool BundleResourceProcess::GetAllResourceInfo(
     }
     auto userIds = dataMgr->GetAllUser();
     if (userIds.find(userId) == userIds.end()) {
-        APP_LOGE("userId: %{public}d is not exist", userId);
+        APP_LOGE("userId %{public}d not exist", userId);
         return false;
     }
     const std::map<std::string, InnerBundleInfo> bundleInfos = dataMgr->GetAllInnerBundleInfos();
@@ -93,23 +93,14 @@ bool BundleResourceProcess::GetAllResourceInfo(
     }
 
     for (const auto &item : bundleInfos) {
-        if (item.second.IsDisabled()) {
-            APP_LOGD("bundle %{public}s is disabled", item.second.GetBundleName().c_str());
-            continue;
-        }
         if (!IsBundleExist(item.second, userId)) {
             APP_LOGD("bundle %{public}s is not exist in userId: %{public}d",
                 item.second.GetBundleName().c_str(), userId);
             continue;
         }
-        if (!item.second.GetApplicationEnabled(item.second.GetResponseUserId(userId))) {
-            APP_LOGD("bundle %{public}s is disabled in userId: %{public}d",
-                item.second.GetBundleName().c_str(), userId);
-            continue;
-        }
         std::vector<ResourceInfo> resourceInfos;
         if (!InnerGetResourceInfo(item.second, userId, resourceInfos)) {
-            APP_LOGW("bundle %{public}s resourceInfo is empty", item.second.GetBundleName().c_str());
+            APP_LOGW("%{public}s resourceInfo empty", item.second.GetBundleName().c_str());
         } else {
             resourceInfosMap[item.second.GetBundleName()] = resourceInfos;
         }
@@ -128,26 +119,18 @@ bool BundleResourceProcess::GetResourceInfoByBundleName(
         APP_LOGE("dataMgr is nullptr");
         return false;
     }
-    const std::map<std::string, InnerBundleInfo> bundleInfos = dataMgr->GetAllInnerBundleInfos();
-    auto item = bundleInfos.find(bundleName);
-    if (item == bundleInfos.end()) {
-        APP_LOGE("bundleName %{public}s is not exist", bundleName.c_str());
+    InnerBundleInfo innerBundleInfo;
+    if (!dataMgr->FetchInnerBundleInfo(bundleName, innerBundleInfo)) {
+        APP_LOGE("bundleName %{public}s not exist", bundleName.c_str());
         return false;
     }
 
-    if (!IsBundleExist(item->second, userId)) {
-        APP_LOGW("bundle %{public}s is not exist in userId: %{public}d",
-            item->second.GetBundleName().c_str(), userId);
+    if (!IsBundleExist(innerBundleInfo, userId)) {
+        APP_LOGW("bundle %{public}s not exist in userId %{public}d", innerBundleInfo.GetBundleName().c_str(), userId);
         return false;
     }
 
-    if (!item->second.GetApplicationEnabled(item->second.GetResponseUserId(userId))) {
-        APP_LOGW("bundle %{public}s is disabled in userId:%{public}d",
-            item->second.GetBundleName().c_str(), userId);
-        return false;
-    }
-
-    return InnerGetResourceInfo(item->second, userId, resourceInfo);
+    return InnerGetResourceInfo(innerBundleInfo, userId, resourceInfo);
 }
 
 bool BundleResourceProcess::GetLauncherResourceInfoByAbilityName(
@@ -164,23 +147,18 @@ bool BundleResourceProcess::GetLauncherResourceInfoByAbilityName(
         APP_LOGE("dataMgr is nullptr");
         return false;
     }
-    const std::map<std::string, InnerBundleInfo> bundleInfos = dataMgr->GetAllInnerBundleInfos();
-    auto item = bundleInfos.find(bundleName);
-    if (item == bundleInfos.end()) {
-        APP_LOGE("bundleName %{public}s is not exist", bundleName.c_str());
+    InnerBundleInfo innerBundleInfo;
+    if (!dataMgr->FetchInnerBundleInfo(bundleName, innerBundleInfo)) {
+        APP_LOGE("bundleName %{public}s not exist", bundleName.c_str());
         return false;
     }
-    if (!IsBundleExist(item->second, userId)) {
-        APP_LOGW("bundle %{public}s is not exist in userId: %{public}d",
-            item->second.GetBundleName().c_str(), userId);
-        return false;
-    }
-    if (item->second.IsDisabled()) {
-        APP_LOGD("bundle %{public}s is disabled", item->second.GetBundleName().c_str());
+
+    if (!IsBundleExist(innerBundleInfo, userId)) {
+        APP_LOGW("bundle %{public}s not exist in userId %{public}d", innerBundleInfo.GetBundleName().c_str(), userId);
         return false;
     }
     std::vector<ResourceInfo> resourceInfos;
-    if (GetAbilityResourceInfos(item->second, userId, resourceInfos)) {
+    if (GetAbilityResourceInfos(innerBundleInfo, userId, resourceInfos)) {
         for (const auto &info : resourceInfos) {
             if ((info.moduleName_ == moduleName) && (info.abilityName_ == abilityName)) {
                 resourceInfo = info;
@@ -188,7 +166,7 @@ bool BundleResourceProcess::GetLauncherResourceInfoByAbilityName(
             }
         }
     }
-    APP_LOGE("bundleName %{public}s, moduleName: %{public}s, abilityName:%{public}s is not exist",
+    APP_LOGE("bundleName %{public}s, moduleName %{public}s, abilityName %{public}s not exist",
         bundleName.c_str(), moduleName.c_str(), abilityName.c_str());
     return false;
 }
@@ -232,7 +210,7 @@ bool BundleResourceProcess::GetResourceInfoByColorModeChanged(
 
     for (const auto &bundleName : needAddResourceBundles) {
         if (!GetResourceInfoByBundleName(bundleName, userId, resourceInfos)) {
-            APP_LOGW("bundleName: %{public}s GetResourceInfoByBundleName failed.", bundleName.c_str());
+            APP_LOGW("bundleName %{public}s GetResourceInfoByBundleName failed", bundleName.c_str());
         }
     }
     return true;
@@ -261,7 +239,7 @@ bool BundleResourceProcess::GetDynamicIcon(
         innerBundleInfo.GetExtendResourceInfos();
     auto iter = extResourceInfos.find(curDynamicIconModule);
     if (iter == extResourceInfos.end()) {
-        APP_LOGE("Module not exist %{public}s when getDynamicIcon .",
+        APP_LOGE("Module not exist %{public}s",
             curDynamicIconModule.c_str());
         return false;
     }
@@ -280,6 +258,15 @@ bool BundleResourceProcess::InnerGetResourceInfo(
     const int32_t userId,
     std::vector<ResourceInfo> &resourceInfos)
 {
+    // for clone bundle
+    std::vector<int32_t> appIndexes;
+    InnerBundleUserInfo innerBundleUserInfo;
+    if (innerBundleInfo.GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
+        for (const auto &cloneInfo : innerBundleUserInfo.cloneInfos) {
+            appIndexes.emplace_back(cloneInfo.second.appIndex);
+        }
+    }
+
     ResourceInfo dynamicResourceInfo;
     bool hasDynamicIcon = GetDynamicIcon(innerBundleInfo, dynamicResourceInfo);
     if (!OnGetResourceInfo(innerBundleInfo, userId, resourceInfos)) {
@@ -289,12 +276,10 @@ bool BundleResourceProcess::InnerGetResourceInfo(
             return false;
         }
 
-        APP_LOGI("%{public}s does not have default icon, build new resourceInfo",
-            innerBundleInfo.GetBundleName().c_str());
+        APP_LOGI("%{public}s no default icon, build new", innerBundleInfo.GetBundleName().c_str());
         ResourceInfo defaultResourceInfo;
         defaultResourceInfo.bundleName_ = innerBundleInfo.GetBundleName();
         defaultResourceInfo.labelNeedParse_ = false;
-        defaultResourceInfo.label_ = innerBundleInfo.GetBundleName();
         defaultResourceInfo.iconNeedParse_ = false;
         defaultResourceInfo.icon_ = dynamicResourceInfo.icon_;
         defaultResourceInfo.foreground_ = dynamicResourceInfo.foreground_;
@@ -303,18 +288,10 @@ bool BundleResourceProcess::InnerGetResourceInfo(
     }
 
     if (hasDynamicIcon) {
-        APP_LOGI("bundle %{public}s has dynamicIcon",
-            innerBundleInfo.GetBundleName().c_str());
+        APP_LOGI("bundle %{public}s has dynamicIcon", innerBundleInfo.GetBundleName().c_str());
         ChangeDynamicIcon(resourceInfos, dynamicResourceInfo);
     }
     // for clone bundle
-    std::vector<int32_t> appIndexes;
-    InnerBundleUserInfo innerBundleUserInfo;
-    if (innerBundleInfo.GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-        for (const auto &cloneInfo : innerBundleUserInfo.cloneInfos) {
-            appIndexes.emplace_back(cloneInfo.second.appIndex);
-        }
-    }
     if (!appIndexes.empty()) {
         APP_LOGI("bundleName:%{public}s contains clone bundle", innerBundleInfo.GetBundleName().c_str());
         for (auto &info : resourceInfos) {
@@ -334,7 +311,7 @@ bool BundleResourceProcess::OnGetResourceInfo(
     // get bundle
     ResourceInfo bundleResourceInfo;
     if (!GetBundleResourceInfo(innerBundleInfo, userId, bundleResourceInfo)) {
-        APP_LOGW("bundleName: %{public}s get bundle resource failed", bundleName.c_str());
+        APP_LOGW("%{public}s get resource failed", bundleName.c_str());
         return false;
     }
     resourceInfos.push_back(bundleResourceInfo);
@@ -371,11 +348,13 @@ ResourceInfo BundleResourceProcess::ConvertToLauncherAbilityResourceInfo(const A
 
 ResourceInfo BundleResourceProcess::ConvertToBundleResourceInfo(const InnerBundleInfo &innerBundleInfo)
 {
+    ApplicationInfo appInfo = innerBundleInfo.GetBaseApplicationInfo();
+    innerBundleInfo.AdaptMainLauncherResourceInfo(appInfo);
     ResourceInfo resourceInfo;
     resourceInfo.bundleName_ = innerBundleInfo.GetBundleName();
-    resourceInfo.labelId_ = innerBundleInfo.GetBaseApplicationInfo().labelResource.id;
-    resourceInfo.iconId_ = innerBundleInfo.GetBaseApplicationInfo().iconResource.id;
-    const auto &moduleName = innerBundleInfo.GetBaseApplicationInfo().labelResource.moduleName;
+    resourceInfo.labelId_ = appInfo.labelResource.id;
+    resourceInfo.iconId_ = appInfo.iconResource.id;
+    const auto &moduleName = appInfo.labelResource.moduleName;
     const auto &moduleInfos = innerBundleInfo.GetInnerModuleInfos();
     for (const auto &iter : moduleInfos) {
         if (iter.second.moduleName == moduleName) {
@@ -395,7 +374,7 @@ bool BundleResourceProcess::GetLauncherAbilityResourceInfos(
 {
     APP_LOGD("start get ability, bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
     if (!CheckIsNeedProcessAbilityResource(innerBundleInfo)) {
-        APP_LOGW("bundleName:%{public}s no need add ability resource", innerBundleInfo.GetBundleName().c_str());
+        APP_LOGW("%{public}s no need add ability resource", innerBundleInfo.GetBundleName().c_str());
         return false;
     }
 
@@ -412,7 +391,7 @@ bool BundleResourceProcess::GetLauncherAbilityResourceInfos(
     dataMgr->GetMatchLauncherAbilityInfos(want, innerBundleInfo, abilityInfos, time, userId);
 
     if (abilityInfos.empty()) {
-        APP_LOGW("bundleName: %{public}s no launcher ability Info", innerBundleInfo.GetBundleName().c_str());
+        APP_LOGW("%{public}s no launcher ability Info", innerBundleInfo.GetBundleName().c_str());
         return false;
     }
     for (const auto &info : abilityInfos) {
@@ -420,7 +399,7 @@ bool BundleResourceProcess::GetLauncherAbilityResourceInfos(
             continue;
         }
         if (!innerBundleInfo.IsAbilityEnabled(info, innerBundleInfo.GetResponseUserId(userId))) {
-            APP_LOGW("abilityName: %{public}s is disabled", info.name.c_str());
+            APP_LOGW("abilityName %{public}s disable", info.name.c_str());
             continue;
         }
         resourceInfos.push_back(ConvertToLauncherAbilityResourceInfo(info));
@@ -472,7 +451,7 @@ bool BundleResourceProcess::GetOverlayModuleHapPaths(
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
     auto innerModuleInfo = innerBundleInfo.GetInnerModuleInfoByModuleName(moduleName);
     if (innerModuleInfo == std::nullopt) {
-        APP_LOGE("moduleName:%{public}s is not exist", moduleName.c_str());
+        APP_LOGE("moduleName %{public}s not exist", moduleName.c_str());
         return false;
     }
     if (innerModuleInfo->overlayModuleInfo.empty()) {
@@ -480,7 +459,7 @@ bool BundleResourceProcess::GetOverlayModuleHapPaths(
         return false;
     }
     std::string bundleName = innerBundleInfo.GetBundleName();
-    APP_LOGI("bundleName:%{public}s need add overlay hap path", bundleName.c_str());
+    APP_LOGI("bundleName %{public}s need add path", bundleName.c_str());
     auto overlayModuleInfos = innerModuleInfo->overlayModuleInfo;
     for (auto &info : overlayModuleInfos) {
         if (info.bundleName == bundleName) {
@@ -500,7 +479,7 @@ bool BundleResourceProcess::GetOverlayModuleHapPaths(
         }
     }
     if (overlayHapPaths.empty()) {
-        APP_LOGE("moduleName:%{public}s overlay hap path is empty", moduleName.c_str());
+        APP_LOGE("moduleName %{public}s overlay hap path empty", moduleName.c_str());
         return false;
     }
     return true;
@@ -546,11 +525,6 @@ bool BundleResourceProcess::GetAbilityResourceInfos(
     }
     std::map<std::string, AbilityInfo> abilityInfos = innerBundleInfo.GetInnerAbilityInfos();
     for (const auto &item : abilityInfos) {
-        if (!innerBundleInfo.IsAbilityEnabled(item.second, innerBundleInfo.GetResponseUserId(userId))) {
-            APP_LOGW("bundleName:%{public}s abilityName:%{public}s is disabled", item.second.bundleName.c_str(),
-                item.second.name.c_str());
-            continue;
-        }
         resourceInfos.emplace_back(ConvertToLauncherAbilityResourceInfo(item.second));
     }
     // process overlay hap paths

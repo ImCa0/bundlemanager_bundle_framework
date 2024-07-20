@@ -122,14 +122,14 @@ ErrCode InstalldClient::CreateBundleDataDirWithVector(const std::vector<CreateDi
 }
 
 ErrCode InstalldClient::RemoveBundleDataDir(
-    const std::string &bundleName, const int userid)
+    const std::string &bundleName, const int32_t userId, bool isAtomicService)
 {
-    if (bundleName.empty() || userid < 0) {
+    if (bundleName.empty() || userId < 0) {
         APP_LOGE("params are invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
-    return CallService(&IInstalld::RemoveBundleDataDir, bundleName, userid);
+    return CallService(&IInstalld::RemoveBundleDataDir, bundleName, userId, isAtomicService);
 }
 
 ErrCode InstalldClient::RemoveModuleDataDir(const std::string &ModuleName, const int userid)
@@ -231,6 +231,7 @@ ErrCode InstalldClient::GetBundleCachePath(const std::string &dir, std::vector<s
 
 void InstalldClient::ResetInstalldProxy()
 {
+    std::lock_guard<std::mutex> lock(mutex_);
     if ((installdProxy_ != nullptr) && (installdProxy_->AsObject() != nullptr)) {
         installdProxy_->AsObject()->RemoveDeathRecipient(recipient_);
     }
@@ -246,17 +247,17 @@ bool InstalldClient::LoadInstalldService()
     }
     auto systemAbilityMgr = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (systemAbilityMgr == nullptr) {
-        APP_LOGE("Failed to get SystemAbilityManager.");
+        APP_LOGE("Failed to get SystemAbilityManager");
         return false;
     }
     sptr<InstalldLoadCallback> loadCallback = new (std::nothrow) InstalldLoadCallback();
     if (loadCallback == nullptr) {
-        APP_LOGE("Create load callback failed.");
+        APP_LOGE("Create load callback failed");
         return false;
     }
     auto ret = systemAbilityMgr->LoadSystemAbility(INSTALLD_SERVICE_ID, loadCallback);
     if (ret != 0) {
-        APP_LOGE("Load system ability %{public}d failed with %{public}d.", INSTALLD_SERVICE_ID, ret);
+        APP_LOGE("Load system ability %{public}d failed with %{public}d", INSTALLD_SERVICE_ID, ret);
         return false;
     }
 
@@ -267,7 +268,7 @@ bool InstalldClient::LoadInstalldService()
                 return loadSaFinished_;
             });
         if (!waitStatus) {
-            APP_LOGE("Wait for load sa timeout.");
+            APP_LOGE("Wait for load sa timeout");
             return false;
         }
     }
@@ -541,7 +542,7 @@ ErrCode InstalldClient::DeleteEncryptionKeyId(const std::string &keyId)
 ErrCode InstalldClient::RemoveExtensionDir(int32_t userId, const std::vector<std::string> &extensionBundleDirs)
 {
     if (extensionBundleDirs.empty() || userId < 0) {
-        APP_LOGI("extensionBundleDirs is empty or userId is invalid");
+        APP_LOGI("extensionBundleDirs empty or userId invalid");
         return ERR_OK;
     }
     return CallService(&IInstalld::RemoveExtensionDir, userId, extensionBundleDirs);
@@ -565,6 +566,11 @@ ErrCode InstalldClient::CreateExtensionDataDir(const CreateDirParam &createDirPa
     }
 
     return CallService(&IInstalld::CreateExtensionDataDir, createDirParam);
+}
+
+ErrCode InstalldClient::GetExtensionSandboxTypeList(std::vector<std::string> &typeList)
+{
+    return CallService(&IInstalld::GetExtensionSandboxTypeList, typeList);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
