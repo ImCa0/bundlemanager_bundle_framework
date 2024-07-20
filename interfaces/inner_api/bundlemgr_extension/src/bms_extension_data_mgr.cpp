@@ -42,7 +42,7 @@ ErrCode BmsExtensionDataMgr::Init()
         BmsExtensionProfile bmsExtensionProfile;
         auto res = bmsExtensionProfile.ParseBmsExtension(BMS_EXTENSION_PATH, bmsExtension_);
         if (res != ERR_OK) {
-            APP_LOGW("ParseBmsExtension failed, errCode is %{public}d", res);
+            APP_LOGW("ParseBmsExtension failed %{public}d", res);
             return ERR_APPEXECFWK_PARSE_UNEXPECTED;
         }
         APP_LOGD("parse bms-extension.json success, which is: %{public}s", bmsExtension_.ToString().c_str());
@@ -59,18 +59,18 @@ bool BmsExtensionDataMgr::OpenHandler()
     APP_LOGD("OpenHandler start");
     auto handle = &handler_;
     if (handle == nullptr) {
-        APP_LOGE("OpenHandler error handle is nullptr.");
+        APP_LOGE("OpenHandler error handle is nullptr");
         return false;
     }
     auto libPath = bmsExtension_.bmsExtensionBundleMgr.libPath.c_str();
     auto lib64Path = bmsExtension_.bmsExtensionBundleMgr.lib64Path.c_str();
     *handle = dlopen(lib64Path, RTLD_NOW | RTLD_GLOBAL);
     if (*handle == nullptr) {
-        APP_LOGW("failed to open %{public}s, err:%{public}s", lib64Path, dlerror());
+        APP_LOGW("open %{public}s failed %{public}s", lib64Path, dlerror());
         *handle = dlopen(libPath, RTLD_NOW | RTLD_GLOBAL);
     }
     if (*handle == nullptr) {
-        APP_LOGE("failed to open %{public}s, err:%{public}s", libPath, dlerror());
+        APP_LOGE("open %{public}s failed %{public}s", libPath, dlerror());
         return false;
     }
     APP_LOGD("OpenHandler end");
@@ -85,10 +85,10 @@ bool BmsExtensionDataMgr::CheckApiInfo(const BundleInfo &bundleInfo, uint32_t sd
         if (bundleMgrExtPtr) {
             return bundleMgrExtPtr->CheckApiInfo(bundleInfo);
         }
-        APP_LOGE("create class: %{public}s failed.", bmsExtension_.bmsExtensionBundleMgr.extensionName.c_str());
+        APP_LOGE("create class: %{public}s failed", bmsExtension_.bmsExtensionBundleMgr.extensionName.c_str());
         return false;
     }
-    APP_LOGW("access bms-extension failed.");
+    APP_LOGW("access bms-extension failed");
     return CheckApiInfo(bundleInfo.compatibleVersion, sdkVersion);
 }
 
@@ -105,12 +105,12 @@ ErrCode BmsExtensionDataMgr::HapVerify(const std::string &filePath, Security::Ve
         auto bundleMgrExtPtr =
             BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
         if (bundleMgrExtPtr == nullptr) {
-            APP_LOGW("bundleMgrExtPtr is nullptr.");
+            APP_LOGW("bundleMgrExtPtr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
         return bundleMgrExtPtr->HapVerify(filePath, hapVerifyResult);
     }
-    APP_LOGW("access bms-extension failed.");
+    APP_LOGW("access bms-extension failed");
     return ERR_BUNDLEMANAGER_INSTALL_FAILED_SIGNATURE_EXTENSION_NOT_EXISTED;
 }
 
@@ -121,12 +121,12 @@ ErrCode BmsExtensionDataMgr::QueryAbilityInfos(const Want &want, int32_t userId,
         auto bundleMgrExtPtr =
             BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
         if (bundleMgrExtPtr == nullptr) {
-            LOG_W(BMS_TAG_QUERY_ABILITY, "bundleMgrExtPtr is nullptr.");
+            LOG_W(BMS_TAG_QUERY, "bundleMgrExtPtr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
         return bundleMgrExtPtr->QueryAbilityInfos(want, userId, abilityInfos);
     }
-    LOG_W(BMS_TAG_QUERY_ABILITY, "access bms-extension failed.");
+    LOG_W(BMS_TAG_QUERY, "access bms-extension failed");
     return ERR_BUNDLE_MANAGER_INSTALL_FAILED_BUNDLE_EXTENSION_NOT_EXISTED;
 }
 
@@ -137,12 +137,12 @@ ErrCode BmsExtensionDataMgr::QueryAbilityInfosWithFlag(const Want &want, int32_t
         auto bundleMgrExtPtr =
             BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
         if (bundleMgrExtPtr == nullptr) {
-            LOG_W(BMS_TAG_QUERY_ABILITY, "bundleMgrExtPtr is nullptr.");
+            LOG_W(BMS_TAG_QUERY, "bundleMgrExtPtr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
         return bundleMgrExtPtr->QueryAbilityInfosWithFlag(want, flags, userId, abilityInfos, isNewVersion);
     }
-    LOG_W(BMS_TAG_QUERY_ABILITY, "access bms-extension failed.");
+    LOG_W(BMS_TAG_QUERY, "access bms-extension failed");
     return ERR_BUNDLE_MANAGER_INSTALL_FAILED_BUNDLE_EXTENSION_NOT_EXISTED;
 }
 
@@ -153,12 +153,12 @@ ErrCode BmsExtensionDataMgr::GetBundleInfos(int32_t flags, std::vector<BundleInf
         auto bundleMgrExtPtr =
             BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
         if (bundleMgrExtPtr == nullptr) {
-            LOG_W(BMS_TAG_QUERY_BUNDLE, "bundleMgrExtPtr is nullptr.");
+            LOG_W(BMS_TAG_QUERY, "bundleMgrExtPtr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
         return bundleMgrExtPtr->GetBundleInfos(flags, bundleInfos, userId, isNewVersion);
     }
-    LOG_W(BMS_TAG_QUERY_BUNDLE, "access bms-extension failed.");
+    LOG_W(BMS_TAG_QUERY, "access bms-extension failed");
     return ERR_BUNDLE_MANAGER_INSTALL_FAILED_BUNDLE_EXTENSION_NOT_EXISTED;
 }
 
@@ -169,12 +169,12 @@ ErrCode BmsExtensionDataMgr::GetBundleInfo(const std::string &bundleName, int32_
         auto bundleMgrExtPtr =
             BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
         if (bundleMgrExtPtr == nullptr) {
-            LOG_W(BMS_TAG_QUERY_BUNDLE, "bundleMgrExtPtr is nullptr.");
+            LOG_W(BMS_TAG_QUERY, "bundleMgrExtPtr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
         return bundleMgrExtPtr->GetBundleInfo(bundleName, flags, userId, bundleInfo, isNewVersion);
     }
-    LOG_W(BMS_TAG_QUERY_BUNDLE, "access bms-extension failed.");
+    LOG_W(BMS_TAG_QUERY, "access bms-extension failed");
     return ERR_BUNDLE_MANAGER_INSTALL_FAILED_BUNDLE_EXTENSION_NOT_EXISTED;
 }
 
@@ -184,12 +184,12 @@ ErrCode BmsExtensionDataMgr::Uninstall(const std::string &bundleName)
         auto bundleMgrExtPtr =
             BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
         if (bundleMgrExtPtr == nullptr) {
-            APP_LOGW("bundleMgrExtPtr is nullptr.");
+            APP_LOGW("bundleMgrExtPtr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
         return bundleMgrExtPtr->Uninstall(bundleName);
     }
-    APP_LOGW("access bms-extension failed.");
+    APP_LOGW("access bms-extension failed");
     return ERR_BUNDLE_MANAGER_INSTALL_FAILED_BUNDLE_EXTENSION_NOT_EXISTED;
 }
 
@@ -282,6 +282,125 @@ ErrCode BmsExtensionDataMgr::VerifyActivationLock(bool &res)
         return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
     }
     return bundleMgrExtPtr->VerifyActivationLock(res);
+}
+
+ErrCode BmsExtensionDataMgr::GetBackupUninstallList(int32_t userId, std::set<std::string> &uninstallBundles)
+{
+    if (Init() != ERR_OK || handler_ == nullptr) {
+        APP_LOGW("link failed");
+        return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
+    }
+    auto bundleMgrExtPtr =
+        BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
+    if (bundleMgrExtPtr == nullptr) {
+        APP_LOGW("GetBundleMgrExt failed");
+        return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
+    }
+    return bundleMgrExtPtr->GetBackupUninstallList(userId, uninstallBundles);
+}
+
+ErrCode BmsExtensionDataMgr::ClearBackupUninstallFile(int32_t userId)
+{
+    if (Init() != ERR_OK || handler_ == nullptr) {
+        APP_LOGW("link failed");
+        return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
+    }
+    auto bundleMgrExtPtr =
+        BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
+    if (bundleMgrExtPtr == nullptr) {
+        APP_LOGW("GetBundleMgrExt failed");
+        return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
+    }
+    return bundleMgrExtPtr->ClearBackupUninstallFile(userId);
+}
+
+bool BmsExtensionDataMgr::IsAppInBlocklist(const std::string &bundleName)
+{
+    if ((Init() != ERR_OK) || handler_ == nullptr) {
+        APP_LOGW("link failed");
+        return false;
+    }
+    auto bundleMgrExtPtr =
+        BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
+    if (bundleMgrExtPtr == nullptr) {
+        APP_LOGW("GetBundleMgrExt failed");
+        return false;
+    }
+    return bundleMgrExtPtr->IsAppInBlocklist(bundleName);
+}
+
+ErrCode BmsExtensionDataMgr::AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
+{
+    if (Init() != ERR_OK || handler_ == nullptr) {
+        APP_LOGW("link failed");
+        return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
+    }
+    auto bundleMgrExtPtr =
+        BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
+    if (bundleMgrExtPtr == nullptr) {
+        APP_LOGW("GetBundleMgrExt failed");
+        return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
+    }
+    ErrCode ret = bundleMgrExtPtr->AddResourceInfoByBundleName(bundleName, userId);
+    APP_LOGD("call bundle mgr ext return %{public}d by bundleName:%{public}s userId:%{private}d",
+        ret, bundleName.c_str(), userId);
+    return ret;
+}
+
+ErrCode BmsExtensionDataMgr::AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
+    const std::string &abilityName, const int32_t userId)
+{
+    if (Init() != ERR_OK || handler_ == nullptr) {
+        APP_LOGW("link failed");
+        return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
+    }
+    auto bundleMgrExtPtr =
+        BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
+    if (bundleMgrExtPtr == nullptr) {
+        APP_LOGW("GetBundleMgrExt failed");
+        return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
+    }
+    ErrCode ret = bundleMgrExtPtr->AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId);
+    APP_LOGD("call bundle mgr ext return %{public}d by bundleName:%{public}s moduleName:%{public}s \
+        abilityName:%{public}s userId:%{private}d",
+        ret, bundleName.c_str(), moduleName.c_str(), abilityName.c_str(), userId);
+    return ret;
+}
+
+ErrCode BmsExtensionDataMgr::DeleteResourceInfo(const std::string &key)
+{
+    if (Init() != ERR_OK || handler_ == nullptr) {
+        APP_LOGW("link failed");
+        return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
+    }
+    auto bundleMgrExtPtr =
+        BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
+    if (bundleMgrExtPtr == nullptr) {
+        APP_LOGW("GetBundleMgrExt failed");
+        return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
+    }
+    ErrCode ret = bundleMgrExtPtr->DeleteResourceInfo(key);
+    APP_LOGD("call bundle mgr ext return %{public}d by key:%{private}s", ret, key.c_str());
+    return ret;
+}
+
+ErrCode BmsExtensionDataMgr::OptimizeDisposedPredicates(const std::string &callingName, const std::string &appId,
+    int32_t userId, int32_t appIndex, NativeRdb::AbsRdbPredicates &absRdbPredicates)
+{
+    if (Init() != ERR_OK || handler_ == nullptr) {
+        APP_LOGW("link failed");
+        return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
+    }
+    auto bundleMgrExtPtr =
+        BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
+    if (bundleMgrExtPtr == nullptr) {
+        APP_LOGW("GetBundleMgrExt failed");
+        return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
+    }
+    ErrCode ret = bundleMgrExtPtr->OptimizeDisposedPredicates(callingName, appId, userId, appIndex, absRdbPredicates);
+    APP_LOGD("call bundle mgr ext OptimizeDisposedPredicates, return %{public}d, result:%{private}s",
+        ret, absRdbPredicates.ToString().c_str());
+    return ret;
 }
 } // AppExecFwk
 } // OHOS

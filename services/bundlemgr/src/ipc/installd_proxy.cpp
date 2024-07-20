@@ -71,7 +71,7 @@ ErrCode InstalldProxy::ExtractFiles(const ExtractParam &extractParam)
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     if (!data.WriteParcelable(&extractParam)) {
-        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable extractParam failed.");
+        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable extractParam failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -86,7 +86,7 @@ ErrCode InstalldProxy::ExtractHnpFiles(const std::string &hnpPackageInfo, const 
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(hnpPackageInfo));
     if (!data.WriteParcelable(&extractParam)) {
-        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable extractParam failed.");
+        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable extractParam failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -123,7 +123,6 @@ ErrCode InstalldProxy::ProcessBundleUnInstallNative(const std::string &userId, c
     return TransactInstalldCmd(InstalldInterfaceCode::UNINSTALL_NATIVE, data, reply, option);
 }
 
-
 ErrCode InstalldProxy::ExecuteAOT(const AOTArgs &aotArgs, std::vector<uint8_t> &pendSignData)
 {
     MessageParcel data;
@@ -136,15 +135,14 @@ ErrCode InstalldProxy::ExecuteAOT(const AOTArgs &aotArgs, std::vector<uint8_t> &
     MessageParcel reply;
     MessageOption option;
     ErrCode ret = TransactInstalldCmd(InstalldInterfaceCode::EXECUTE_AOT, data, reply, option);
-    if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLD, "TransactInstalldCmd ExecuteAOT failed");
+    if (ret == ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE) {
+        LOG_E(BMS_TAG_INSTALLD, "TransactInstalldCmd ExecuteAOT failed when AOTSign disable");
         if (!reply.ReadUInt8Vector(&pendSignData)) {
             LOG_E(BMS_TAG_INSTALLD, "ReadUInt8Vector ExecuteAOT failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
-        return ret;
     }
-    return ERR_OK;
+    return ret;
 }
 
 ErrCode InstalldProxy::PendSignAOT(const std::string &anFileName, const std::vector<uint8_t> &signData)
@@ -189,7 +187,7 @@ ErrCode InstalldProxy::CreateBundleDataDir(const CreateDirParam &createDirParam)
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     if (!data.WriteParcelable(&createDirParam)) {
-        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable createDirParam failed.");
+        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable createDirParam failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -203,13 +201,13 @@ ErrCode InstalldProxy::CreateBundleDataDirWithVector(const std::vector<CreateDir
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     if (createDirParams.empty()) {
-        LOG_E(BMS_TAG_INSTALLD, "createDirParams size is empty.");
+        LOG_E(BMS_TAG_INSTALLD, "createDirParams size is empty");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
     INSTALLD_PARCEL_WRITE(data, Uint32, createDirParams.size());
     for (const auto &createDirParam : createDirParams) {
         if (!data.WriteParcelable(&createDirParam)) {
-            LOG_E(BMS_TAG_INSTALLD, "WriteParcelable createDirParam failed.");
+            LOG_E(BMS_TAG_INSTALLD, "WriteParcelable createDirParam failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }
@@ -219,12 +217,13 @@ ErrCode InstalldProxy::CreateBundleDataDirWithVector(const std::vector<CreateDir
     return TransactInstalldCmd(InstalldInterfaceCode::CREATE_BUNDLE_DATA_DIR_WITH_VECTOR, data, reply, option);
 }
 
-ErrCode InstalldProxy::RemoveBundleDataDir(const std::string &bundleName, const int userid)
+ErrCode InstalldProxy::RemoveBundleDataDir(const std::string &bundleName, const int userId, bool isAtomicService)
 {
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
-    INSTALLD_PARCEL_WRITE(data, Int32, userid);
+    INSTALLD_PARCEL_WRITE(data, Int32, userId);
+    INSTALLD_PARCEL_WRITE(data, Bool, isAtomicService);
 
     MessageParcel reply;
     MessageOption option;
@@ -329,11 +328,10 @@ ErrCode InstalldProxy::GetAllBundleStats(const std::vector<std::string> &bundleN
     MessageOption option(MessageOption::TF_SYNC);
     auto ret = TransactInstalldCmd(InstalldInterfaceCode::GET_ALL_BUNDLE_STATS, data, reply, option);
     if (ret == ERR_OK) {
-        if (reply.ReadInt64Vector(&bundleStats)) {
-            return ERR_OK;
-        } else {
+        if (!reply.ReadInt64Vector(&bundleStats)) {
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
+        return ERR_OK;
     }
     return ret;
 }
@@ -621,7 +619,7 @@ ErrCode InstalldProxy::VerifyCodeSignature(const CodeSignatureParam &codeSignatu
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     if (!data.WriteParcelable(&codeSignatureParam)) {
-        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable codeSignatureParam failed.");
+        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable codeSignatureParam failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -640,7 +638,7 @@ ErrCode InstalldProxy::CheckEncryption(const CheckEncryptionParam &checkEncrypti
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     if (!data.WriteParcelable(&checkEncryptionParam)) {
-        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable checkEncryptionParam failed.");
+        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable checkEncryptionParam failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     MessageParcel reply;
@@ -718,7 +716,7 @@ ErrCode InstalldProxy::VerifyCodeSignatureForHap(const CodeSignatureParam &codeS
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     if (!data.WriteParcelable(&codeSignatureParam)) {
-        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable codeSignatureParam failed.");
+        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable codeSignatureParam failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -865,12 +863,30 @@ ErrCode InstalldProxy::IsExistExtensionDir(int32_t userId, const std::string &ex
     return ERR_OK;
 }
 
+ErrCode InstalldProxy::GetExtensionSandboxTypeList(std::vector<std::string> &typeList)
+{
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+    auto ret = TransactInstalldCmd(InstalldInterfaceCode::GET_EXTENSION_SANDBOX_TYPE_LIST, data, reply, option);
+    if (ret != ERR_OK) {
+        APP_LOGE("TransactInstalldCmd failed");
+        return ret;
+    }
+    if (!reply.ReadStringVector(&typeList)) {
+        APP_LOGE("fail to GetExtensionSandboxTypeList from reply");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
 ErrCode InstalldProxy::CreateExtensionDataDir(const CreateDirParam &createDirParam)
 {
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     if (!data.WriteParcelable(&createDirParam)) {
-        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable createDirParam failed.");
+        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable createDirParam failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -890,7 +906,7 @@ ErrCode InstalldProxy::TransactInstalldCmd(InstalldInterfaceCode code, MessagePa
 
     if (remote->SendRequest(static_cast<uint32_t>(code), data, reply, option) != OHOS::NO_ERROR) {
         LOG_E(BMS_TAG_INSTALLD, "fail to send %{public}u request to service due to transact error", code);
-        return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
+        return ERR_APPEXECFWK_INSTALLD_SERVICE_DIED;
     }
     return reply.ReadInt32();
 }

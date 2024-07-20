@@ -41,6 +41,7 @@ const std::string TEST_DIFF_LIB_STRING = "libs/arm64/test.diff";
 const std::string TEST_CPU_ABI = "arm64";
 const std::string TEST_CPU_ARM = "arm";
 const std::string TEST_PATH = "/test/test/";
+const std::string TEST_PATH_ONE = "/data/test/";
 const std::string TEST_LIB_SO = "libs/arm64/test.so";
 const std::string TEST_LIB_SO_X = "libs/arm64/test.so.9";
 const std::string TEST_LIB_SO_XX = "libs/arm64/test.so.11";
@@ -756,7 +757,7 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_4300, Function | Sma
 */
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_4400, Function | SmallTest | Level0)
 {
-    auto ret = InstalldOperator::ChangeDirOwnerRecursively(TEST_PATH, 0, 0);
+    auto ret = InstalldOperator::ChangeDirOwnerRecursively(TEST_PATH_ONE, 0, 0);
     EXPECT_TRUE(ret);
     ret = InstalldOperator::ChangeDirOwnerRecursively("/system/etc/init/bootpic.zip", 0, 0);
     EXPECT_FALSE(ret);
@@ -1238,5 +1239,26 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7600, Function | Sma
     std::string keyId = "";
     bool res = InstalldOperator::GenerateKeyIdAndSetPolicy(0, "", 100, keyId);
     EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_7700
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling ExtractFiles of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7700, Function | SmallTest | Level0)
+{
+    ExtractParam extractParam;
+    std::string hnpPackageInfo;
+    auto ret = InstalldOperator::ExtractFiles(hnpPackageInfo, extractParam);
+    EXPECT_FALSE(ret);
+
+    extractParam.srcPath = HAP_FILE_PATH;
+    extractParam.targetPath = TEST_PATH;
+    extractParam.cpuAbi = TEST_CPU_ABI;
+    extractParam.extractFileType = ExtractFileType::HNPS_FILE;
+    ret = InstalldOperator::ExtractFiles(hnpPackageInfo, extractParam);
+    EXPECT_FALSE(ret);
 }
 } // OHOS

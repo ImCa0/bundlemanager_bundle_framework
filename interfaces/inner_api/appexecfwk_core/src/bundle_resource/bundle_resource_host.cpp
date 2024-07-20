@@ -32,14 +32,6 @@ constexpr size_t MAX_PARCEL_CAPACITY = 200 * 1024 * 1024; // 200M
 BundleResourceHost::BundleResourceHost()
 {
     APP_LOGD("start");
-    funcMap_.emplace(static_cast<uint32_t>(BundleResourceInterfaceCode::GET_BUNDLE_RESOURCE_INFO),
-        &BundleResourceHost::HandleGetBundleResourceInfo);
-    funcMap_.emplace(static_cast<uint32_t>(BundleResourceInterfaceCode::GET_LAUNCHER_ABILITY_RESOURCE_INFO),
-        &BundleResourceHost::HandleGetLauncherAbilityResourceInfo);
-    funcMap_.emplace(static_cast<uint32_t>(BundleResourceInterfaceCode::GET_ALL_BUNDLE_RESOURCE_INFO),
-        &BundleResourceHost::HandleGetAllBundleResourceInfo);
-    funcMap_.emplace(static_cast<uint32_t>(BundleResourceInterfaceCode::GET_ALL_LAUNCHER_ABILITY_RESOURCE_INFO),
-        &BundleResourceHost::HandleGetAllLauncherAbilityResourceInfo);
 }
 
 int32_t BundleResourceHost::OnRemoteRequest(uint32_t code, MessageParcel &data,
@@ -55,11 +47,31 @@ int32_t BundleResourceHost::OnRemoteRequest(uint32_t code, MessageParcel &data,
     }
 
     ErrCode errCode = ERR_OK;
-    if (funcMap_.find(code) != funcMap_.end() && funcMap_[code] != nullptr) {
-        errCode = (this->*funcMap_[code])(data, reply);
-    } else {
-        APP_LOGW("bundle resource host receives unknown code, code = %{public}u", code);
-        return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
+    switch (code) {
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::GET_BUNDLE_RESOURCE_INFO):
+            errCode = this->HandleGetBundleResourceInfo(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::GET_LAUNCHER_ABILITY_RESOURCE_INFO):
+            errCode = this->HandleGetLauncherAbilityResourceInfo(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::GET_ALL_BUNDLE_RESOURCE_INFO):
+            errCode = this->HandleGetAllBundleResourceInfo(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::GET_ALL_LAUNCHER_ABILITY_RESOURCE_INFO):
+            errCode = this->HandleGetAllLauncherAbilityResourceInfo(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_BUNDLE_NAME):
+            errCode = this->HandleAddResourceInfoByBundleName(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_ABILITY):
+            errCode = this->HandleAddResourceInfoByAbility(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::DELETE_RESOURCE_INFO):
+            errCode = this->HandleDeleteResourceInfo(data, reply);
+            break;
+        default:
+            APP_LOGW("bundle resource host receives unknown %{public}u", code);
+            return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
     APP_LOGD("bundle resource host finish to process message, errCode: %{public}d", errCode);
     return (errCode == ERR_OK) ? NO_ERROR : UNKNOWN_ERROR;
@@ -129,6 +141,46 @@ ErrCode BundleResourceHost::HandleGetAllLauncherAbilityResourceInfo(MessageParce
     }
     if (ret == ERR_OK) {
         return WriteVectorToParcel<LauncherAbilityResourceInfo>(launcherAbilityResourceInfos, reply);
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleResourceHost::HandleAddResourceInfoByBundleName(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    int32_t userId = data.ReadInt32();
+    ErrCode ret = AddResourceInfoByBundleName(bundleName, userId);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleResourceHost::HandleAddResourceInfoByAbility(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    std::string moduleName = data.ReadString();
+    std::string abilityName = data.ReadString();
+    int32_t userId = data.ReadInt32();
+    ErrCode ret = AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleResourceHost::HandleDeleteResourceInfo(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string key = data.ReadString();
+    ErrCode ret = DeleteResourceInfo(key);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
 }

@@ -43,14 +43,17 @@ private:
 
     ErrCode HandleGetAllLauncherAbilityResourceInfo(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleAddResourceInfoByBundleName(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleAddResourceInfoByAbility(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleDeleteResourceInfo(MessageParcel &data, MessageParcel &reply);
+
     template<typename T>
     ErrCode WriteParcelInfo(const T &parcelInfo, MessageParcel &reply) const;
 
     template<typename T>
     ErrCode WriteVectorToParcel(std::vector<T> &parcelVector, MessageParcel &reply);
-
-    using BundleResourceHostFunc = ErrCode (BundleResourceHost::*)(MessageParcel &, MessageParcel &);
-    std::unordered_map<uint32_t, BundleResourceHostFunc> funcMap_;
 
     DISALLOW_COPY_AND_MOVE(BundleResourceHost);
 };

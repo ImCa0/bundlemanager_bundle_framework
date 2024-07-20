@@ -76,13 +76,13 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
 
     // 2. obtain userId
     if (userId < Constants::DEFAULT_USERID) {
-        APP_LOGE("userId(%{public}d) is invalid.", userId);
+        APP_LOGE("userId(%{public}d) is invalid", userId);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     userId_ = userId;
 
     if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("the user %{public}d does not exist when when install sandbox application.", userId_);
+        APP_LOGE("the user %{public}d does not exist when when install sandbox application", userId_);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
     }
 
@@ -171,12 +171,12 @@ ErrCode BundleSandboxInstaller::UninstallSandboxApp(
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     if (userId < Constants::DEFAULT_USERID) {
-        APP_LOGE("userId(%{public}d) is invalid.", userId);
+        APP_LOGE("userId(%{public}d) is invalid", userId);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     userId_ = userId;
     if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("The user %{public}d does not exist when uninstall sandbox application.", userId_);
+        APP_LOGE("The user %{public}d does not exist when uninstall sandbox application", userId_);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
     }
 
@@ -261,7 +261,7 @@ ErrCode BundleSandboxInstaller::CreateSandboxDataDir(
     createDirParam.uid = uid;
     createDirParam.gid = uid;
     createDirParam.apl = info.GetAppPrivilegeLevel();
-    createDirParam.isPreInstallApp = info.GetIsPreInstallApp();
+    createDirParam.isPreInstallApp = info.IsPreInstallApp();
     createDirParam.debug = info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
     createDirParam.isDlpSandbox = (appIndex > DLP_SANDBOX_APP_INDEX);
     auto result = InstalldClient::GetInstance()->CreateBundleDataDir(createDirParam);
@@ -333,6 +333,10 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
                 return;
             }
             auto userInfos = info.second.GetInnerBundleUserInfos();
+            if (userInfos.empty()) {
+                APP_LOGE("userInfos is empty");
+                return;
+            }
             auto specifiedUserId = (userInfos.begin()->second).bundleUserInfo.userId;
             if (specifiedUserId == userId || userId == Constants::INVALID_USERID) {
                 if (this->UninstallSandboxApp(bundleName, appIndex, specifiedUserId) != ERR_OK) {

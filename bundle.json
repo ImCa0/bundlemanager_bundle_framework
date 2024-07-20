@@ -52,6 +52,7 @@
                 "display_manager",
                 "ecological_rule_manager",
                 "eventhandler",
+                "faultloggerd",
                 "ffrt",
                 "hisysevent",
                 "hitrace",
@@ -67,7 +68,6 @@
                 "safwk",
                 "resource_management",
                 "samgr",
-                "screenlock_mgr",
                 "selinux_adapter",
                 "syscap_codec",
                 "storage_service",
@@ -94,7 +94,7 @@
         "build": {
             "sub_component": [
                 "//foundation/bundlemanager/bundle_framework:bms_target",
-                "//foundation/bundlemanager/bundle_framework/etc:bms.para.dac"
+                "//foundation/bundlemanager/bundle_framework/etc:bms_para"
             ],
             "inner_kits": [
                 {

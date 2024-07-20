@@ -809,6 +809,8 @@ public:
         const std::string &bundleName, const ApplicationInfo &appInfo);
     bool FetchInnerBundleInfo(
         const std::string &bundleName, InnerBundleInfo &innerBundleInfo);
+    bool GetInnerBundleInfoUsers(const std::string &bundleName, std::set<int32_t> &userIds);
+    bool IsSystemHsp(const std::string &bundleName);
 
     bool UpdateQuickFixInnerBundleInfo(const std::string &bundleName, const InnerBundleInfo &innerBundleInfo);
 
@@ -982,11 +984,13 @@ private:
         std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
     bool CheckAbilityInfoFlagExist(int32_t flags, AbilityInfoFlag abilityInfoFlag) const;
     void GetMatchAbilityInfos(const Want &want, int32_t flags, const InnerBundleInfo &info,
-        int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
+        int32_t userId, std::vector<AbilityInfo> &abilityInfos,
+        const std::vector<std::string> &paramMimeTypes, int32_t appIndex = 0) const;
     void AddSkillUrisInfo(const std::vector<Skill> &skills, std::vector<SkillUriForAbilityAndExtension> &skillUris,
         std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex) const;
     void GetMatchAbilityInfosV9(const Want &want, int32_t flags, const InnerBundleInfo &info,
-        int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
+        int32_t userId, std::vector<AbilityInfo> &abilityInfos,
+        const std::vector<std::string> &paramMimeTypes, int32_t appIndex = 0) const;
     bool ExplicitQueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
         int32_t appIndex = 0) const;
     ErrCode ExplicitQueryAbilityInfoV9(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
@@ -1028,7 +1032,7 @@ private:
     void CompatibleOldBundleStateInKvDb();
     void ResetBundleStateData();
     bool QueryAbilityInfoWithFlags(const std::optional<AbilityInfo> &option, int32_t flags, int32_t userId,
-        const InnerBundleInfo &innerBundleInfo, AbilityInfo &info) const;
+        const InnerBundleInfo &innerBundleInfo, AbilityInfo &info, int32_t appIndex = 0) const;
     ErrCode QueryAbilityInfoWithFlagsV9(const std::optional<AbilityInfo> &option, int32_t flags, int32_t userId,
         const InnerBundleInfo &innerBundleInfo, AbilityInfo &info,
         int32_t appIndex = 0) const;
@@ -1061,7 +1065,7 @@ private:
         const int32_t userId, const int32_t requestUserId) const;
     void ModifyLauncherAbilityInfo(bool isStage, AbilityInfo &abilityInfo) const;
     bool MatchPrivateType(const Want &want, const std::vector<std::string> &supportExtNames,
-        const std::vector<std::string> &supportMimeTypes) const;
+        const std::vector<std::string> &supportMimeTypes, const std::vector<std::string> &paramMimeTypes) const;
     bool UpdateOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo);
     void ResetExternalOverlayModuleState(const std::string &bundleName, const std::string &modulePackage);
     void BuildExternalOverlayConnection(const std::string &moduleName, InnerBundleInfo &oldInfo, int32_t userId);
@@ -1097,6 +1101,12 @@ private:
     void GetBundleNameAndIndexByName(const std::string &keyName, std::string &bundleName, int32_t &appIndex) const;
     void GetCloneAbilityInfos(std::vector<AbilityInfo> &abilityInfos,
         const ElementName &element, int32_t flags, int32_t userId) const;
+    void GetCloneAbilityInfosV9(std::vector<AbilityInfo> &abilityInfos,
+        const ElementName &element, int32_t flags, int32_t userId) const;
+    ErrCode ExplicitQueryCloneAbilityInfo(const ElementName &element, int32_t flags, int32_t userId,
+        int32_t appIndex, AbilityInfo &abilityInfo) const;
+    ErrCode ExplicitQueryCloneAbilityInfoV9(const ElementName &element, int32_t flags, int32_t userId,
+        int32_t appIndex, AbilityInfo &abilityInfo) const;
     void ImplicitQueryCloneAbilityInfos(
         const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
     bool ImplicitQueryCurCloneAbilityInfos(const Want &want, int32_t flags, int32_t userId,
@@ -1118,6 +1128,10 @@ private:
         std::vector<ExtensionAbilityInfo> &infos) const;
     ErrCode ImplicitQueryAllCloneExtensionAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
         std::vector<ExtensionAbilityInfo> &abilityInfos) const;
+    void GetMultiLauncherAbilityInfo(const Want& want,
+        const InnerBundleInfo& info, const InnerBundleUserInfo &bundleUserInfo,
+        int64_t installTime, std::vector<AbilityInfo>& abilityInfos) const;
+
 private:
     mutable std::shared_mutex bundleInfoMutex_;
     mutable std::mutex stateMutex_;

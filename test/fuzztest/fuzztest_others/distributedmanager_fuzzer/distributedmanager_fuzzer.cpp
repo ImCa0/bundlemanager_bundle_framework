@@ -17,7 +17,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iostream>
-#include "bundle_manager_callback_proxy.h"
+#include "bundle_distributed_manager.h"
 #include "distributedmanager_fuzzer.h"
 #include "securec.h"
 

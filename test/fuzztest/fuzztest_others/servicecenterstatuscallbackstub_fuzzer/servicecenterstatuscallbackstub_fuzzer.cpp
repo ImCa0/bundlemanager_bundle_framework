@@ -57,7 +57,6 @@ bool DoSomethingInterestingWithMyAPI(const char* data, size_t size)
     MessageParcel reply;
     MessageOption option;
     serviceCenterStatusCallbackStub.OnRemoteRequest(code, datas, reply, option);
-    serviceCenterStatusCallbackStub.DISALLOW_COPY_AND_MOVE(serviceCenterStatusCallbackStub);
     return true;
 }
 }

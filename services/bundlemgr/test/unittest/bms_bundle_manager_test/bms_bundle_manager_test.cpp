@@ -83,8 +83,8 @@ const std::string MENU_VALUE = "value";
 constexpr const char* TYPE_ONLY_MATCH_WILDCARD = "reserved/wildcard";
 const size_t NUMBER_ONE = 1;
 const uint32_t BUNDLE_BACKUP_VERSION = 1000000;
-const uint32_t BUNDLE_BACKUP_LABEL_ID = 16777216;
-const uint32_t BUNDLE_BACKUP_ICON_ID = 16777220;
+const uint32_t BUNDLE_BACKUP_LABEL_ID = 16777218;
+const uint32_t BUNDLE_BACKUP_ICON_ID = 16777221;
 }  // namespace
 
 class BmsBundleManagerTest : public testing::Test {
@@ -276,13 +276,13 @@ void BmsBundleManagerTest::ResetDataMgr()
 
 void BmsBundleManagerTest::ClearConnectAbilityMgr()
 {
-    bundleMgrService_->connectAbilityMgr_ = nullptr;
+    bundleMgrService_->connectAbilityMgr_.clear();
 }
 
 void BmsBundleManagerTest::ResetConnectAbilityMgr()
 {
-    bundleMgrService_->connectAbilityMgr_ = std::make_shared<BundleConnectAbilityMgr>();
-    EXPECT_NE(bundleMgrService_->connectAbilityMgr_, nullptr);
+    auto ptr = bundleMgrService_->GetConnectAbility();
+    EXPECT_FALSE(bundleMgrService_->connectAbilityMgr_.empty());
 }
 
 void BmsBundleManagerTest::StopInstalldService() const
@@ -2946,6 +2946,18 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2800, Function | MediumTest | L
     EXPECT_EQ(ret, false);
 }
 
+/**
+ * @tc.number: BundleMgrHostImpl_2900
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.test CleanBundleCacheFilesAutomatic
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2900, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    uint64_t cacheSize = 0;
+    ErrCode ret = hostImpl->CleanBundleCacheFilesAutomatic(cacheSize);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+}
 
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 /**
@@ -4355,7 +4367,7 @@ HWTEST_F(BmsBundleManagerTest, SilentInstall_0200, Function | SmallTest | Level1
 
     AAFwk::Want want;
     bool ret = hostImpl->SilentInstall(want, USERID, nullptr);
-    EXPECT_EQ(ret, false);
+    EXPECT_EQ(ret, true);
 }
 #endif
 

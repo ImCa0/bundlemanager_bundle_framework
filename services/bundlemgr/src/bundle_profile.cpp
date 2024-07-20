@@ -39,7 +39,7 @@ bool IsSupportCompressNativeLibs()
     char compressNativeLibs[THRESHOLD_VAL_LEN] = {0};
     int32_t ret = GetParameter(COMPRESS_NATIVE_LIBS.c_str(), "", compressNativeLibs, THRESHOLD_VAL_LEN);
     if (ret <= 0) {
-        APP_LOGE("GetParameter %{public}s failed.", COMPRESS_NATIVE_LIBS.c_str());
+        APP_LOGE("GetParameter %{public}s failed", COMPRESS_NATIVE_LIBS.c_str());
         return false;
     }
     if (std::strcmp(compressNativeLibs, "true") == 0) {
@@ -2302,7 +2302,7 @@ bool CheckDefinePermissions(const std::vector<DefinePermission> &definePermissio
     for (const auto &definePermission : definePermissions) {
         if (!definePermission.availableType.empty() &&
             definePermission.availableType != Profile::DEFINEPERMISSION_AVAILABLE_TYPE_MDM) {
-            APP_LOGE("availableType(%{public}s) is invalid", definePermission.availableType.c_str());
+            APP_LOGE("availableType(%{public}s) invalid", definePermission.availableType.c_str());
             return false;
         }
     }
@@ -2395,7 +2395,7 @@ bool ToAbilityInfo(
     if (iterType != ProfileReader::ABILITY_TYPE_MAP.end()) {
         abilityInfo.type = iterType->second;
     } else {
-        APP_LOGE("ability type invalid.");
+        APP_LOGE("ability type invalid");
         return false;
     }
 
@@ -2422,7 +2422,7 @@ bool ToAbilityInfo(
     abilityInfo.deviceCapabilities = ability.deviceCapability;
     if (iterType->second == AbilityType::DATA &&
         ability.uri.find(ServiceConstants::DATA_ABILITY_URI_PREFIX) == std::string::npos) {
-        APP_LOGE("ability uri invalid.");
+        APP_LOGE("ability uri invalid");
         return false;
     }
     abilityInfo.uri = ability.uri;
@@ -2469,7 +2469,7 @@ bool ToInnerBundleInfo(
     }
 
     TransformParam transformParam;
-    transformParam.isPreInstallApp = innerBundleInfo.GetIsPreInstallApp();
+    transformParam.isPreInstallApp = innerBundleInfo.IsPreInstallApp();
 
     ApplicationInfo applicationInfo;
     applicationInfo.isSystemApp = innerBundleInfo.GetAppType() == Constants::AppType::SYSTEM_APP;
@@ -2633,7 +2633,7 @@ ErrCode BundleProfile::TransformTo(
         ProfileReader::g_parseResult = ERR_OK;
         configJson = jsonObject.get<ProfileReader::ConfigJson>();
         if (ProfileReader::g_parseResult != ERR_OK) {
-            APP_LOGE("g_parseResult is %{public}d", ProfileReader::g_parseResult);
+            APP_LOGE("g_parseResult %{public}d", ProfileReader::g_parseResult);
             int32_t ret = ProfileReader::g_parseResult;
             // need recover parse result to ERR_OK
             ProfileReader::g_parseResult = ERR_OK;
@@ -2645,7 +2645,7 @@ ErrCode BundleProfile::TransformTo(
         return ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR;
     }
     if (!ParserNativeSo(configJson, bundleExtractor, innerBundleInfo)) {
-        APP_LOGE("Parser native so failed.");
+        APP_LOGE("Parser native so failed");
         return ERR_APPEXECFWK_PARSE_NATIVE_SO_FAILED;
     }
     return ERR_OK;

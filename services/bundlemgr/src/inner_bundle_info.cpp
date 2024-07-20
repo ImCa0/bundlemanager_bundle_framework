@@ -17,6 +17,7 @@
 
 #include <algorithm>
 #include <deque>
+#include <regex>
 #include <unistd.h>
 #include "string_ex.h"
 
@@ -50,15 +51,62 @@ const std::string SKILL_INFOS = "skillInfos";
 const std::string USER_ID = "userId_";
 const std::string APP_FEATURE = "appFeature";
 const std::string NAME = "name";
+const std::string MODULE_PACKAGE = "modulePackage";
+const std::string MODULE_PATH = "modulePath";
+const std::string MODULE_NAME = "moduleName";
+const std::string MODULE_DESCRIPTION = "description";
+const std::string MODULE_DESCRIPTION_ID = "descriptionId";
+const std::string MODULE_ICON = "icon";
+const std::string MODULE_ICON_ID = "iconId";
+const std::string MODULE_LABEL = "label";
+const std::string MODULE_LABEL_ID = "labelId";
+const std::string MODULE_DESCRIPTION_INSTALLATION_FREE = "installationFree";
+const std::string MODULE_IS_REMOVABLE = "isRemovable";
+const std::string MODULE_UPGRADE_FLAG = "upgradeFlag";
+const std::string MODULE_IS_ENTRY = "isEntry";
+const std::string MODULE_METADATA = "metaData";
+const std::string MODULE_HNP_PACKAGE = "hnpPackage";
+const std::string MODULE_COLOR_MODE = "colorMode";
+const std::string MODULE_DISTRO = "distro";
+const std::string MODULE_REQ_CAPABILITIES = "reqCapabilities";
+const std::string MODULE_DATA_DIR = "moduleDataDir";
+const std::string MODULE_RES_PATH = "moduleResPath";
+const std::string MODULE_HAP_PATH = "hapPath";
+const std::string MODULE_ABILITY_KEYS = "abilityKeys";
+const std::string MODULE_SKILL_KEYS = "skillKeys";
 const std::string MODULE_FORMS = "formInfos";
 const std::string MODULE_SHORTCUT = "shortcutInfos";
 const std::string MODULE_COMMON_EVENT = "commonEvents";
+const std::string MODULE_MAIN_ABILITY = "mainAbility";
+const std::string MODULE_ENTRY_ABILITY_KEY = "entryAbilityKey";
+const std::string MODULE_DEPENDENCIES = "dependencies";
+const std::string MODULE_IS_LIB_ISOLATED = "isLibIsolated";
+const std::string MODULE_NATIVE_LIBRARY_PATH = "nativeLibraryPath";
+const std::string MODULE_CPU_ABI = "cpuAbi";
+const std::string NEW_BUNDLE_NAME = "newBundleName";
+const std::string MODULE_SRC_PATH = "srcPath";
+const std::string MODULE_HASH_VALUE = "hashValue";
 const std::string PORT_SEPARATOR = ":";
 const std::string PATH_SEPARATOR = "/";
+const std::string PARAM_SEPARATOR = "?";
 const std::string IS_PREINSTALL_APP = "isPreInstallApp";
 const std::string INSTALL_MARK = "installMark";
 const std::string INNER_BUNDLE_USER_INFOS = "innerBundleUserInfos";
+const std::string MODULE_PROCESS = "process";
+const std::string MODULE_SRC_ENTRANCE = "srcEntrance";
+const std::string MODULE_DEVICE_TYPES = "deviceTypes";
+const std::string MODULE_VIRTUAL_MACHINE = "virtualMachine";
+const std::string MODULE_UI_SYNTAX = "uiSyntax";
+const std::string MODULE_PAGES = "pages";
+const std::string MODULE_META_DATA = "metadata";
+const std::string MODULE_REQUEST_PERMISSIONS = "requestPermissions";
+const std::string MODULE_DEFINE_PERMISSIONS = "definePermissions";
+const std::string MODULE_EXTENSION_KEYS = "extensionKeys";
+const std::string MODULE_EXTENSION_SKILL_KEYS = "extensionSkillKeys";
+const std::string MODULE_IS_MODULE_JSON = "isModuleJson";
+const std::string MODULE_IS_STAGE_BASED_MODEL = "isStageBasedModel";
 const std::string BUNDLE_IS_NEW_VERSION = "isNewVersion";
+const std::string BUNDLE_IS_NEED_UPDATE = "upgradeFlag";
 const std::string BUNDLE_BASE_EXTENSION_INFOS = "baseExtensionInfos";
 const std::string BUNDLE_EXTENSION_SKILL_INFOS = "extensionSkillInfos";
 const std::string BUNDLE_EXTEND_RESOURCES = "extendResources";
@@ -68,25 +116,52 @@ const std::string ALLOWED_ACLS = "allowedAcls";
 const std::string META_DATA_SHORTCUTS_NAME = "ohos.ability.shortcuts";
 const std::string APP_INDEX = "appIndex";
 const std::string BUNDLE_IS_SANDBOX_APP = "isSandboxApp";
+const std::string BUNDLE_SANDBOX_PERSISTENT_INFO = "sandboxPersistentInfo";
+const std::string MODULE_COMPILE_MODE = "compileMode";
 const std::string BUNDLE_HQF_INFOS = "hqfInfos";
+const std::string MODULE_TARGET_MODULE_NAME = "targetModuleName";
+const std::string MODULE_TARGET_PRIORITY = "targetPriority";
+const std::string MODULE_OVERLAY_MODULE_INFO = "overlayModuleInfo";
 const std::string OVERLAY_BUNDLE_INFO = "overlayBundleInfo";
 const std::string OVERLAY_TYPE = "overlayType";
 const std::string APPLY_QUICK_FIX_FREQUENCY = "applyQuickFixFrequency";
+const std::string MODULE_PRELOADS = "preloads";
 const std::string INNER_SHARED_MODULE_INFO = "innerSharedModuleInfos";
+const std::string MODULE_BUNDLE_TYPE = "bundleType";
+const std::string MODULE_VERSION_CODE = "versionCode";
+const std::string MODULE_VERSION_NAME = "versionName";
+const std::string MODULE_PROXY_DATAS = "proxyDatas";
+const std::string MODULE_BUILD_HASH = "buildHash";
+const std::string MODULE_ISOLATION_MODE = "isolationMode";
+const std::string MODULE_COMPRESS_NATIVE_LIBS = "compressNativeLibs";
+const std::string MODULE_NATIVE_LIBRARY_FILE_NAMES = "nativeLibraryFileNames";
+const std::string MODULE_AOT_COMPILE_STATUS = "aotCompileStatus";
 const std::string DATA_GROUP_INFOS = "dataGroupInfos";
-const std::string DEVELOPER_ID = "developerId";
-const std::string ODID = "odid";
-const std::string UNINSTALL_STATE = "uninstallState";
-const std::string NATIVE_LIBRARY_PATH_SYMBOL = "!/";
+const std::string MODULE_FILE_CONTEXT_MENU = "fileContextMenu";
+const std::string MODULE_IS_ENCRYPTED = "isEncrypted";
+const std::string MODULE_ROUTER_MAP = "routerMap";
 const std::string EXT_RESOURCE_MODULE_NAME = "moduleName";
 const std::string EXT_RESOURCE_ICON_ID = "iconId";
 const std::string EXT_RESOURCE_FILE_PATH = "filePath";
+const std::string DEVELOPER_ID = "developerId";
+const std::string ODID = "odid";
+const std::string UNINSTALL_STATE = "uninstallState";
 const int32_t SINGLE_HSP_VERSION = 1;
 const std::map<std::string, IsolationMode> ISOLATION_MODE_MAP = {
     {"isolationOnly", IsolationMode::ISOLATION_ONLY},
     {"nonisolationOnly", IsolationMode::NONISOLATION_ONLY},
     {"isolationFirst", IsolationMode::ISOLATION_FIRST},
 };
+const std::string NATIVE_LIBRARY_PATH_SYMBOL = "!/";
+
+const std::string STR_PHONE = "phone";
+const std::string STR_DEFAULT = "default";
+const std::string MODULE_QUERY_SCHEMES = "querySchemes";
+const std::string MODULE_APP_ENVIRONMENTS = "appEnvironments";
+const std::string MODULE_ASAN_ENABLED = "asanEnabled";
+const std::string MODULE_GWP_ASAN_ENABLED = "gwpAsanEnabled";
+const std::string MODULE_PACKAGE_NAME = "packageName";
+const std::string MODULE_APP_STARTUP = "appStartup";
 
 inline CompileMode ConvertCompileMode(const std::string& compileMode)
 {
@@ -228,6 +303,7 @@ InnerBundleInfo &InnerBundleInfo::operator=(const InnerBundleInfo &info)
         return *this;
     }
     this->appType_ = info.appType_;
+
     this->userId_ = info.userId_;
     this->bundleStatus_ = info.bundleStatus_;
     this->appFeature_ = info.appFeature_;
@@ -279,6 +355,124 @@ InnerBundleInfo::~InnerBundleInfo()
     APP_LOGD("inner bundle info instance is destroyed");
 }
 
+void to_json(nlohmann::json &jsonObject, const Distro &distro)
+{
+    jsonObject = nlohmann::json {
+            {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_DELIVERY_WITH_INSTALL, distro.deliveryWithInstall},
+            {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MODULE_NAME, distro.moduleName},
+            {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MODULE_TYPE, distro.moduleType},
+            {ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MODULE_INSTALLATION_FREE, distro.installationFree}
+    };
+}
+
+void to_json(nlohmann::json &jsonObject, const DefinePermission &definePermission)
+{
+    jsonObject = nlohmann::json {
+        {Profile::DEFINEPERMISSION_NAME, definePermission.name},
+        {Profile::DEFINEPERMISSION_GRANT_MODE, definePermission.grantMode},
+        {Profile::DEFINEPERMISSION_AVAILABLE_LEVEL, definePermission.availableLevel},
+        {Profile::DEFINEPERMISSION_PROVISION_ENABLE, definePermission.provisionEnable},
+        {Profile::DEFINEPERMISSION_DISTRIBUTED_SCENE_ENABLE, definePermission.distributedSceneEnable},
+        {Profile::LABEL, definePermission.label},
+        {Profile::LABEL_ID, definePermission.labelId},
+        {Profile::DESCRIPTION, definePermission.description},
+        {Profile::DESCRIPTION_ID, definePermission.descriptionId},
+        {Profile::DEFINEPERMISSION_AVAILABLE_TYPE, definePermission.availableType}
+    };
+}
+
+void to_json(nlohmann::json &jsonObject, const Dependency &dependency)
+{
+    jsonObject = nlohmann::json {
+        {Profile::DEPENDENCIES_MODULE_NAME, dependency.moduleName},
+        {Profile::DEPENDENCIES_BUNDLE_NAME, dependency.bundleName},
+        {Profile::APP_VERSION_CODE, dependency.versionCode}
+    };
+}
+
+void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
+{
+    jsonObject = nlohmann::json {
+        {NAME, info.name},
+        {MODULE_PACKAGE, info.modulePackage},
+        {MODULE_NAME, info.moduleName},
+        {MODULE_PATH, info.modulePath},
+        {MODULE_DATA_DIR, info.moduleDataDir},
+        {MODULE_RES_PATH, info.moduleResPath},
+        {MODULE_IS_ENTRY, info.isEntry},
+        {MODULE_METADATA, info.metaData},
+        {MODULE_COLOR_MODE, info.colorMode},
+        {MODULE_DISTRO, info.distro},
+        {MODULE_DESCRIPTION, info.description},
+        {MODULE_DESCRIPTION_ID, info.descriptionId},
+        {MODULE_ICON, info.icon},
+        {MODULE_ICON_ID, info.iconId},
+        {MODULE_LABEL, info.label},
+        {MODULE_LABEL_ID, info.labelId},
+        {MODULE_DESCRIPTION_INSTALLATION_FREE, info.installationFree},
+        {MODULE_IS_REMOVABLE, info.isRemovable},
+        {MODULE_UPGRADE_FLAG, info.upgradeFlag},
+        {MODULE_REQ_CAPABILITIES, info.reqCapabilities},
+        {MODULE_ABILITY_KEYS, info.abilityKeys},
+        {MODULE_SKILL_KEYS, info.skillKeys},
+        {MODULE_MAIN_ABILITY, info.mainAbility},
+        {MODULE_ENTRY_ABILITY_KEY, info.entryAbilityKey},
+        {MODULE_SRC_PATH, info.srcPath},
+        {MODULE_HASH_VALUE, info.hashValue},
+        {MODULE_PROCESS, info.process},
+        {MODULE_SRC_ENTRANCE, info.srcEntrance},
+        {MODULE_DEVICE_TYPES, info.deviceTypes},
+        {MODULE_VIRTUAL_MACHINE, info.virtualMachine},
+        {MODULE_UI_SYNTAX, info.uiSyntax},
+        {MODULE_PAGES, info.pages},
+        {MODULE_META_DATA, info.metadata},
+        {MODULE_HNP_PACKAGE, info.hnpPackages},
+        {MODULE_REQUEST_PERMISSIONS, info.requestPermissions},
+        {MODULE_DEFINE_PERMISSIONS, info.definePermissions},
+        {MODULE_EXTENSION_KEYS, info.extensionKeys},
+        {MODULE_EXTENSION_SKILL_KEYS, info.extensionSkillKeys},
+        {MODULE_IS_MODULE_JSON, info.isModuleJson},
+        {MODULE_IS_STAGE_BASED_MODEL, info.isStageBasedModel},
+        {MODULE_DEPENDENCIES, info.dependencies},
+        {MODULE_IS_LIB_ISOLATED, info.isLibIsolated},
+        {MODULE_NATIVE_LIBRARY_PATH, info.nativeLibraryPath},
+        {MODULE_CPU_ABI, info.cpuAbi},
+        {MODULE_HAP_PATH, info.hapPath},
+        {MODULE_COMPILE_MODE, info.compileMode},
+        {MODULE_TARGET_MODULE_NAME, info.targetModuleName},
+        {MODULE_TARGET_PRIORITY, info.targetPriority},
+        {MODULE_OVERLAY_MODULE_INFO, info.overlayModuleInfo},
+        {MODULE_PRELOADS, info.preloads},
+        {MODULE_BUNDLE_TYPE, info.bundleType},
+        {MODULE_VERSION_CODE, info.versionCode},
+        {MODULE_VERSION_NAME, info.versionName},
+        {MODULE_PROXY_DATAS, info.proxyDatas},
+        {MODULE_BUILD_HASH, info.buildHash},
+        {MODULE_ISOLATION_MODE, info.isolationMode},
+        {MODULE_COMPRESS_NATIVE_LIBS, info.compressNativeLibs},
+        {MODULE_NATIVE_LIBRARY_FILE_NAMES, info.nativeLibraryFileNames},
+        {MODULE_AOT_COMPILE_STATUS, info.aotCompileStatus},
+        {MODULE_FILE_CONTEXT_MENU, info.fileContextMenu},
+        {MODULE_IS_ENCRYPTED, info.isEncrypted},
+        {MODULE_QUERY_SCHEMES, info.querySchemes},
+        {MODULE_ROUTER_MAP, info.routerMap},
+        {MODULE_APP_ENVIRONMENTS, info.appEnvironments},
+        {MODULE_ASAN_ENABLED, info.asanEnabled},
+        {MODULE_GWP_ASAN_ENABLED, info.gwpAsanEnabled},
+        {MODULE_PACKAGE_NAME, info.packageName},
+        {MODULE_APP_STARTUP, info.appStartup},
+    };
+}
+
+void to_json(nlohmann::json &jsonObject, const InstallMark &installMark)
+{
+    jsonObject = nlohmann::json {
+        {ProfileReader::BUNDLE_INSTALL_MARK_BUNDLE, installMark.bundleName},
+        {ProfileReader::BUNDLE_INSTALL_MARK_PACKAGE, installMark.packageName},
+        {ProfileReader::BUNDLE_INSTALL_MARK_STATUS, installMark.status}
+    };
+}
+
 void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
 {
     jsonObject[APP_TYPE] = appType_;
@@ -313,6 +507,757 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[DEVELOPER_ID] = developerId_;
     jsonObject[ODID] = odid_;
     jsonObject[UNINSTALL_STATE] = uninstallState_;
+}
+
+void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
+{
+    // these are not required fields.
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        NAME,
+        info.name,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_PACKAGE,
+        info.modulePackage,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_NAME,
+        info.moduleName,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_PATH,
+        info.modulePath,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_DATA_DIR,
+        info.moduleDataDir,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_HAP_PATH,
+        info.hapPath,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_RES_PATH,
+        info.moduleResPath,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_IS_ENTRY,
+        info.isEntry,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<MetaData>(jsonObject,
+        jsonObjectEnd,
+        MODULE_METADATA,
+        info.metaData,
+        JsonType::OBJECT,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<ModuleColorMode>(jsonObject,
+        jsonObjectEnd,
+        MODULE_COLOR_MODE,
+        info.colorMode,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<Distro>(jsonObject,
+        jsonObjectEnd,
+        MODULE_DISTRO,
+        info.distro,
+        JsonType::OBJECT,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_DESCRIPTION,
+        info.description,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        MODULE_DESCRIPTION_ID,
+        info.descriptionId,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ICON,
+        info.icon,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ICON_ID,
+        info.iconId,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_LABEL,
+        info.label,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        MODULE_LABEL_ID,
+        info.labelId,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_MAIN_ABILITY,
+        info.mainAbility,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ENTRY_ABILITY_KEY,
+        info.entryAbilityKey,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_SRC_PATH,
+        info.srcPath,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_HASH_VALUE,
+        info.hashValue,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_DESCRIPTION_INSTALLATION_FREE,
+        info.installationFree,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::map<std::string, bool>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_IS_REMOVABLE,
+        info.isRemovable,
+        JsonType::OBJECT,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        MODULE_UPGRADE_FLAG,
+        info.upgradeFlag,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_REQ_CAPABILITIES,
+        info.reqCapabilities,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ABILITY_KEYS,
+        info.abilityKeys,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_SKILL_KEYS,
+        info.skillKeys,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_PROCESS,
+        info.process,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_SRC_ENTRANCE,
+        info.srcEntrance,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_DEVICE_TYPES,
+        info.deviceTypes,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_VIRTUAL_MACHINE,
+        info.virtualMachine,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_UI_SYNTAX,
+        info.uiSyntax,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_PAGES,
+        info.pages,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<Metadata>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_META_DATA,
+        info.metadata,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+    GetValueIfFindKey<std::vector<HnpPackage>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_HNP_PACKAGE,
+        info.hnpPackages,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+    GetValueIfFindKey<std::vector<RequestPermission>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_REQUEST_PERMISSIONS,
+        info.requestPermissions,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+    GetValueIfFindKey<std::vector<DefinePermission>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_DEFINE_PERMISSIONS,
+        info.definePermissions,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_EXTENSION_KEYS,
+        info.extensionKeys,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_EXTENSION_SKILL_KEYS,
+        info.extensionSkillKeys,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_IS_MODULE_JSON,
+        info.isModuleJson,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_IS_STAGE_BASED_MODEL,
+        info.isStageBasedModel,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<Dependency>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_DEPENDENCIES,
+        info.dependencies,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_COMPILE_MODE,
+        info.compileMode,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_IS_LIB_ISOLATED,
+        info.isLibIsolated,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_NATIVE_LIBRARY_PATH,
+        info.nativeLibraryPath,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_CPU_ABI,
+        info.cpuAbi,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_TARGET_MODULE_NAME,
+        info.targetModuleName,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        MODULE_TARGET_PRIORITY,
+        info.targetPriority,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<OverlayModuleInfo>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_OVERLAY_MODULE_INFO,
+        info.overlayModuleInfo,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_PRELOADS,
+        info.preloads,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<BundleType>(jsonObject,
+        jsonObjectEnd,
+        MODULE_BUNDLE_TYPE,
+        info.bundleType,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        MODULE_VERSION_CODE,
+        info.versionCode,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_VERSION_NAME,
+        info.versionName,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<ProxyData>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_PROXY_DATAS,
+        info.proxyDatas,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_BUILD_HASH,
+        info.buildHash,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ISOLATION_MODE,
+        info.isolationMode,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_COMPRESS_NATIVE_LIBS,
+        info.compressNativeLibs,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_NATIVE_LIBRARY_FILE_NAMES,
+        info.nativeLibraryFileNames,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<AOTCompileStatus>(jsonObject,
+        jsonObjectEnd,
+        MODULE_AOT_COMPILE_STATUS,
+        info.aotCompileStatus,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_FILE_CONTEXT_MENU,
+        info.fileContextMenu,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_IS_ENCRYPTED,
+        info.isEncrypted,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_QUERY_SCHEMES,
+        info.querySchemes,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ROUTER_MAP,
+        info.routerMap,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<AppEnvironment>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_APP_ENVIRONMENTS,
+        info.appEnvironments,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ASAN_ENABLED,
+        info.asanEnabled,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_GWP_ASAN_ENABLED,
+        info.gwpAsanEnabled,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_PACKAGE_NAME,
+        info.packageName,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_APP_STARTUP,
+        info.appStartup,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    if (parseResult != ERR_OK) {
+        APP_LOGE("read InnerModuleInfo from database error code : %{public}d", parseResult);
+    }
+}
+
+void from_json(const nlohmann::json &jsonObject, Distro &distro)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ProfileReader::BUNDLE_MODULE_PROFILE_KEY_DELIVERY_WITH_INSTALL,
+        distro.deliveryWithInstall,
+        JsonType::BOOLEAN,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MODULE_NAME,
+        distro.moduleName,
+        JsonType::STRING,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MODULE_TYPE,
+        distro.moduleType,
+        JsonType::STRING,
+        true,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    // mustFlag decide by distro.moduleType
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        ProfileReader::BUNDLE_MODULE_PROFILE_KEY_MODULE_INSTALLATION_FREE,
+        distro.installationFree,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    if (parseResult != ERR_OK) {
+        APP_LOGE("Distro from_json error, error code : %{public}d", parseResult);
+    }
+}
+
+void from_json(const nlohmann::json &jsonObject, InstallMark &installMark)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        ProfileReader::BUNDLE_INSTALL_MARK_BUNDLE,
+        installMark.bundleName,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        ProfileReader::BUNDLE_INSTALL_MARK_PACKAGE,
+        installMark.packageName,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        ProfileReader::BUNDLE_INSTALL_MARK_STATUS,
+        installMark.status,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    if (parseResult != ERR_OK) {
+        APP_LOGE("InstallMark from_json error, error code : %{public}d", parseResult);
+    }
+}
+
+void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermission)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEFINEPERMISSION_NAME,
+        definePermission.name,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEFINEPERMISSION_GRANT_MODE,
+        definePermission.grantMode,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEFINEPERMISSION_AVAILABLE_LEVEL,
+        definePermission.availableLevel,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEFINEPERMISSION_PROVISION_ENABLE,
+        definePermission.provisionEnable,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEFINEPERMISSION_DISTRIBUTED_SCENE_ENABLE,
+        definePermission.distributedSceneEnable,
+        JsonType::BOOLEAN,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::LABEL,
+        definePermission.label,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        Profile::LABEL_ID,
+        definePermission.labelId,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::DESCRIPTION,
+        definePermission.description,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        Profile::DESCRIPTION_ID,
+        definePermission.descriptionId,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEFINEPERMISSION_AVAILABLE_TYPE,
+        definePermission.availableType,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    if (parseResult != ERR_OK) {
+        APP_LOGE("DefinePermission from_json error, error code : %{public}d", parseResult);
+    }
+}
+
+void from_json(const nlohmann::json &jsonObject, Dependency &dependency)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEPENDENCIES_MODULE_NAME,
+        dependency.moduleName,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        Profile::DEPENDENCIES_BUNDLE_NAME,
+        dependency.bundleName,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int>(jsonObject,
+        jsonObjectEnd,
+        Profile::APP_VERSION_CODE,
+        dependency.versionCode,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    if (parseResult != ERR_OK) {
+        APP_LOGE("Dependency from_json error, error code : %{public}d", parseResult);
+    }
 }
 
 int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
@@ -448,6 +1393,12 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         true,
         isOldVersion,
         ArrayType::NOT_ARRAY);
+    if (parseResult == ERR_OK && isOldVersion == ERR_APPEXECFWK_PARSE_PROFILE_MISSING_PROP) {
+        // To be compatible with the old database,
+        // if the old data does not have bundleUserInfos,
+        // the default user information needs to be constructed.
+        BuildDefaultUserInfo();
+    }
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
         BUNDLE_IS_NEW_VERSION,
@@ -577,9 +1528,24 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read InnerBundleInfo from database error, error code : %{public}d", parseResult);
+        APP_LOGE("read InnerBundleInfo from database error code : %{public}d", parseResult);
     }
     return parseResult;
+}
+
+void InnerBundleInfo::BuildDefaultUserInfo()
+{
+    APP_LOGD("BuildDefaultUserInfo: bundleName: %{public}s",
+        baseApplicationInfo_->bundleName.c_str());
+    InnerBundleUserInfo defaultInnerBundleUserInfo;
+    defaultInnerBundleUserInfo.bundleUserInfo.userId = GetUserId();
+    defaultInnerBundleUserInfo.uid = uid_;
+    defaultInnerBundleUserInfo.gids.emplace_back(gid_);
+    defaultInnerBundleUserInfo.installTime = baseBundleInfo_->installTime;
+    defaultInnerBundleUserInfo.updateTime = baseBundleInfo_->updateTime;
+    defaultInnerBundleUserInfo.bundleName = baseApplicationInfo_->bundleName;
+    defaultInnerBundleUserInfo.bundleUserInfo.enabled = baseApplicationInfo_->enabled;
+    AddInnerBundleUserInfo(defaultInnerBundleUserInfo);
 }
 
 std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(
@@ -587,7 +1553,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(
 {
     auto it = innerModuleInfos_.find(modulePackage);
     if (it == innerModuleInfos_.end()) {
-        APP_LOGE("can not find module %{public}s", modulePackage.c_str());
+        APP_LOGE("not find module %{public}s", modulePackage.c_str());
         return std::nullopt;
     }
     HapModuleInfo hapInfo;
@@ -814,7 +1780,7 @@ bool InnerBundleInfo::AddModuleInfo(const InnerBundleInfo &newInfo)
         return false;
     }
     if (FindModule(newInfo.currentPackage_)) {
-        APP_LOGE("current package %{public}s is exist", currentPackage_.c_str());
+        APP_LOGE("current package %{public}s exist", currentPackage_.c_str());
         return false;
     }
     AddInnerModuleInfo(newInfo.innerModuleInfos_);
@@ -847,7 +1813,6 @@ void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool is
     }
 
     baseBundleInfo_->vendor = bundleInfo.vendor;
-    baseBundleInfo_->releaseType = bundleInfo.releaseType;
     if (!baseBundleInfo_->isNativeApp) {
         baseBundleInfo_->isNativeApp = bundleInfo.isNativeApp;
     }
@@ -883,6 +1848,7 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(
     baseApplicationInfo_->singleton = applicationInfo.singleton;
     baseApplicationInfo_->userDataClearable = applicationInfo.userDataClearable;
     baseApplicationInfo_->accessible = applicationInfo.accessible;
+    baseApplicationInfo_->cloudFileSyncEnabled = applicationInfo.cloudFileSyncEnabled;
 
     if (!baseApplicationInfo_->isSystemApp) {
         baseApplicationInfo_->isSystemApp = applicationInfo.isSystemApp;
@@ -891,7 +1857,6 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(
         baseApplicationInfo_->isLauncherApp = applicationInfo.isLauncherApp;
     }
 
-    baseApplicationInfo_->apiReleaseType = applicationInfo.apiReleaseType;
     baseApplicationInfo_->deviceId = applicationInfo.deviceId;
     baseApplicationInfo_->distributedNotificationEnabled = applicationInfo.distributedNotificationEnabled;
     baseApplicationInfo_->entityType = applicationInfo.entityType;
@@ -916,6 +1881,7 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(
     baseApplicationInfo_->appEnvironments = applicationInfo.appEnvironments;
     baseApplicationInfo_->maxChildProcess = applicationInfo.maxChildProcess;
     baseApplicationInfo_->installSource = applicationInfo.installSource;
+    baseApplicationInfo_->configuration = applicationInfo.configuration;
 }
 
 ErrCode InnerBundleInfo::GetApplicationEnabledV9(int32_t userId, bool &isEnabled, int32_t appIndex) const
@@ -1038,7 +2004,7 @@ bool InnerBundleInfo::GetMaxVerBaseSharedBundleInfo(const std::string &moduleNam
 {
     auto it = innerSharedModuleInfos_.find(moduleName);
     if (it == innerSharedModuleInfos_.end()) {
-        APP_LOGE("The shared module(%{public}s) infomation does not exist", moduleName.c_str());
+        APP_LOGE("The shared module(%{public}s) infomation not exist", moduleName.c_str());
         return false;
     }
     auto sharedModuleInfoVector = it->second;
@@ -1048,7 +2014,7 @@ bool InnerBundleInfo::GetMaxVerBaseSharedBundleInfo(const std::string &moduleNam
     }
     InnerModuleInfo innerModuleInfo = sharedModuleInfoVector.front();
     if (innerModuleInfo.bundleType != BundleType::SHARED) {
-        APP_LOGE("GetMaxVerBaseSharedBundleInfo failed, bundleType is invalid!");
+        APP_LOGE("GetMaxVerBaseSharedBundleInfo failed, bundleType is invalid");
         return false;
     }
     baseSharedBundleInfo.bundleName = baseBundleInfo_->name;
@@ -1066,7 +2032,7 @@ bool InnerBundleInfo::GetBaseSharedBundleInfo(const std::string &moduleName, uin
 {
     auto it = innerSharedModuleInfos_.find(moduleName);
     if (it == innerSharedModuleInfos_.end()) {
-        APP_LOGE("The shared module(%{public}s) infomation does not exist", moduleName.c_str());
+        APP_LOGE("The shared module(%{public}s) infomation not exist", moduleName.c_str());
         return false;
     }
     auto sharedModuleInfoVector = it->second;
@@ -1076,7 +2042,7 @@ bool InnerBundleInfo::GetBaseSharedBundleInfo(const std::string &moduleName, uin
     }
     for (const auto &item : sharedModuleInfoVector) {
         if (item.bundleType != BundleType::SHARED) {
-            APP_LOGE("GetBaseSharedBundleInfo failed, bundleType is invalid!");
+            APP_LOGE("GetBaseSharedBundleInfo failed, bundleType is invalid");
             return false;
         }
         if (item.versionCode == versionCode) {
@@ -1090,7 +2056,7 @@ bool InnerBundleInfo::GetBaseSharedBundleInfo(const std::string &moduleName, uin
             return true;
         }
     }
-    APP_LOGE("GetBaseSharedBundleInfo failed, the version(%{public}d) is not exists for this module(%{public}s)",
+    APP_LOGE("GetBaseSharedBundleInfo failed, the version(%{public}d) not exists for this module(%{public}s)",
         versionCode, moduleName.c_str());
     return false;
 }
@@ -1135,7 +2101,7 @@ void InnerBundleInfo::SetSharedModuleNativeLibraryPath(const std::string &native
     auto moduleInfoIterator = innerModuleInfos_.find(currentPackage_);
     if ((sharedModuleInfoIterator == innerSharedModuleInfos_.end()) ||
         (moduleInfoIterator == innerModuleInfos_.end())) {
-        APP_LOGE("The shared module(%{public}s) infomation does not exist", currentPackage_.c_str());
+        APP_LOGE("The shared module(%{public}s) infomation not exist", currentPackage_.c_str());
         return;
     }
     auto &innerModuleInfoVector = sharedModuleInfoIterator->second;
@@ -1179,7 +2145,7 @@ bool InnerBundleInfo::GetSharedDependencies(const std::string &moduleName,
         dependencies = innerModuleInfos_.at(moduleName).dependencies;
         return true;
     }
-    APP_LOGE("GetSharedDependencies can not find module %{public}s", moduleName.c_str());
+    APP_LOGE("GetSharedDependencies not find module %{public}s", moduleName.c_str());
     return false;
 }
 
@@ -1218,7 +2184,7 @@ void InnerBundleInfo::RemoveModuleInfo(const std::string &modulePackage)
 {
     auto it = innerModuleInfos_.find(modulePackage);
     if (it == innerModuleInfos_.end()) {
-        APP_LOGE("The module(%{public}s) infomation does not exist", modulePackage.c_str());
+        APP_LOGE("The module(%{public}s) infomation not exist", modulePackage.c_str());
         return;
     }
 
@@ -1300,12 +2266,12 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
 {
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-        LOG_E(BMS_TAG_QUERY_APPLICATION, "can not find userId %{public}d when get applicationInfo", userId);
+        LOG_E(BMS_TAG_QUERY, "can not find userId %{public}d when get applicationInfo", userId);
         return;
     }
 
     if (baseApplicationInfo_ == nullptr) {
-        LOG_E(BMS_TAG_QUERY_APPLICATION, "baseApplicationInfo_ is nullptr");
+        LOG_E(BMS_TAG_QUERY, "baseApplicationInfo_ is nullptr");
         return;
     }
     appInfo = *baseApplicationInfo_;
@@ -1353,6 +2319,8 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
         RemoveDuplicateName(appInfo.permissions);
     }
     appInfo.appIndex = appIndex;
+    // The label and icon are first used under main ability
+    AdaptMainLauncherResourceInfo(appInfo);
 }
 
 ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, ApplicationInfo &appInfo,
@@ -1360,7 +2328,7 @@ ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, App
 {
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-        LOG_E(BMS_TAG_QUERY_APPLICATION, "can not find userId %{public}d when get applicationInfo", userId);
+        LOG_E(BMS_TAG_QUERY, "can not find userId %{public}d when get applicationInfo", userId);
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
@@ -1407,6 +2375,8 @@ ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, App
     if (!appInfo.permissions.empty()) {
         RemoveDuplicateName(appInfo.permissions);
     }
+    // The label and icon are first used under main ability
+    AdaptMainLauncherResourceInfo(appInfo);
     return ERR_OK;
 }
 
@@ -1414,14 +2384,14 @@ bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
 {
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-        LOG_E(BMS_TAG_QUERY_BUNDLE, "can not find userId %{public}d when GetBundleInfo bundleName:%{public}s",
+        LOG_E(BMS_TAG_QUERY, "can not find userId %{public}d when GetBundleInfo bundleName:%{public}s",
             userId, GetBundleName().c_str());
         return false;
     }
 
     bundleInfo = *baseBundleInfo_;
     if (!GetBundleInfoAdaptBundleClone(innerBundleUserInfo, appIndex, bundleInfo)) {
-        LOG_E(BMS_TAG_QUERY_BUNDLE, "userId %{public}d index %{public}d not exist", userId, appIndex);
+        LOG_E(BMS_TAG_QUERY, "userId %{public}d index %{public}d not exist", userId, appIndex);
         return false;
     }
     bundleInfo.overlayType = overlayType_;
@@ -1449,7 +2419,7 @@ bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
             bundleInfo.modulePublicDirs.emplace_back(info.second.moduleDataDir);
             bundleInfo.moduleResPaths.emplace_back(info.second.moduleResPath);
         } else {
-            LOG_E(BMS_TAG_QUERY_BUNDLE, "can not find hapmoduleinfo %{public}s", info.second.moduleName.c_str());
+            LOG_E(BMS_TAG_QUERY, "can not find hapmoduleinfo %{public}s", info.second.moduleName.c_str());
         }
     }
     if ((static_cast<uint32_t>(flags) & GET_BUNDLE_WITH_REQUESTED_PERMISSION)
@@ -1462,7 +2432,7 @@ bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
         }
         if (!BundlePermissionMgr::GetRequestPermissionStates(bundleInfo,
             bundleInfo.applicationInfo.accessTokenId, bundleInfo.applicationInfo.deviceId)) {
-            LOG_E(BMS_TAG_QUERY_BUNDLE, "get request permission state failed");
+            LOG_E(BMS_TAG_QUERY, "get request permission state failed");
         }
         bundleInfo.reqPermissionDetails = GetAllRequestPermissions();
     }
@@ -1476,13 +2446,13 @@ ErrCode InnerBundleInfo::GetBundleInfoV9(int32_t flags, BundleInfo &bundleInfo, 
 {
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-        LOG_E(BMS_TAG_QUERY_BUNDLE, "can not find userId %{public}d when GetBundleInfo", userId);
+        LOG_E(BMS_TAG_QUERY, "can not find userId %{public}d when GetBundleInfo", userId);
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
     bundleInfo = *baseBundleInfo_;
     if (!GetBundleInfoAdaptBundleClone(innerBundleUserInfo, appIndex, bundleInfo)) {
-        LOG_E(BMS_TAG_QUERY_BUNDLE, "userId %{public}d index %{public}d not exist", userId, appIndex);
+        LOG_E(BMS_TAG_QUERY, "userId %{public}d index %{public}d not exist", userId, appIndex);
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     bundleInfo.overlayType = overlayType_;
@@ -1497,7 +2467,7 @@ ErrCode InnerBundleInfo::GetBundleInfoV9(int32_t flags, BundleInfo &bundleInfo, 
             bundleInfo.modulePublicDirs.emplace_back(info.second.moduleDataDir);
             bundleInfo.moduleResPaths.emplace_back(info.second.moduleResPath);
         } else {
-            LOG_E(BMS_TAG_QUERY_BUNDLE, "can not find hapmoduleinfo %{public}s", info.second.moduleName.c_str());
+            LOG_E(BMS_TAG_QUERY, "can not find hapmoduleinfo %{public}s", info.second.moduleName.c_str());
         }
     }
     ProcessBundleFlags(flags, userId, bundleInfo, appIndex);
@@ -1560,7 +2530,7 @@ void InnerBundleInfo::GetBundleWithReqPermissionsV9(
     }
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-        APP_LOGE("can not find userId %{public}d when get applicationInfo", userId);
+        APP_LOGE("not find userId %{public}d when get applicationInfo", userId);
         return;
     }
     uint32_t tokenId = innerBundleUserInfo.accessTokenId;
@@ -1570,7 +2540,7 @@ void InnerBundleInfo::GetBundleWithReqPermissionsV9(
         const std::map<std::string, InnerBundleCloneInfo> &mpCloneInfos = innerBundleUserInfo.cloneInfos;
         std::string appIndexKey = InnerBundleUserInfo::AppIndexToKey(appIndex);
         if (mpCloneInfos.find(appIndexKey) == mpCloneInfos.end()) {
-            LOG_E(BMS_TAG_QUERY_APPLICATION,
+            LOG_E(BMS_TAG_QUERY,
                 "can not find userId %{public}d, appIndex %{public}d when get applicationInfo", userId, appIndex);
             return;
         }
@@ -1592,7 +2562,7 @@ void InnerBundleInfo::GetModuleWithHashValue(
 
     auto it = innerModuleInfos_.find(modulePackage);
     if (it == innerModuleInfos_.end()) {
-        APP_LOGE("can not find module %{public}s", modulePackage.c_str());
+        APP_LOGE("not find module %{public}s", modulePackage.c_str());
         return;
     }
 
@@ -1613,7 +2583,7 @@ void InnerBundleInfo::ProcessBundleWithHapModuleInfoFlag(
             HapModuleInfo hapModuleInfo = *hapmoduleinfo;
             auto it = innerModuleInfos_.find(info.second.modulePackage);
             if (it == innerModuleInfos_.end()) {
-                APP_LOGE("can not find module %{public}s", info.second.modulePackage.c_str());
+                APP_LOGE("not find module %{public}s", info.second.modulePackage.c_str());
             } else {
                 hapModuleInfo.hashValue = it->second.hashValue;
             }
@@ -1640,7 +2610,7 @@ void InnerBundleInfo::GetBundleWithAbilitiesV9(
         != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_ABILITY)) {
         return;
     }
-    APP_LOGD("Get bundleInfo with abilities.");
+    APP_LOGD("Get bundleInfo with abilities");
     for (auto &ability : baseAbilityInfos_) {
         if ((ability.second.moduleName != hapModuleInfo.moduleName) ||
             (ability.second.name == ServiceConstants::APP_DETAIL_ABILITY)) {
@@ -1649,7 +2619,7 @@ void InnerBundleInfo::GetBundleWithAbilitiesV9(
         bool isEnabled = IsAbilityEnabled(ability.second, userId, appIndex);
         if (!(static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE))
             && !isEnabled) {
-            APP_LOGW("%{public}s is disabled,", ability.second.name.c_str());
+            APP_LOGW("%{public}s disabled,", ability.second.name.c_str());
             continue;
         }
         AbilityInfo abilityInfo = ability.second;
@@ -1679,7 +2649,7 @@ void InnerBundleInfo::GetBundleWithExtensionAbilitiesV9(
         != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_EXTENSION_ABILITY)) {
         return;
     }
-    APP_LOGD("Get bundleInfo with extensionAbilities.");
+    APP_LOGD("Get bundleInfo with extensionAbilities");
     for (const auto &extensionInfo : baseExtensionInfos_) {
         if (extensionInfo.second.moduleName != hapModuleInfo.moduleName || !extensionInfo.second.enabled) {
             continue;
@@ -1711,7 +2681,7 @@ void InnerBundleInfo::GetBundleWithAbilities(
             bool isEnabled = IsAbilityEnabled(ability.second, userId);
             if (!(static_cast<uint32_t>(flags) & GET_ABILITY_INFO_WITH_DISABLE)
                 && !isEnabled) {
-                APP_LOGW("%{public}s is disabled,", ability.second.name.c_str());
+                APP_LOGW("%{public}s disabled,", ability.second.name.c_str());
                 continue;
             }
             AbilityInfo abilityInfo = ability.second;
@@ -1801,7 +2771,7 @@ void InnerBundleInfo::GetShortcutInfos(std::vector<ShortcutInfo> &shortcutInfos)
                 return;
             }
             if (rawJson.size() == 0) {
-                APP_LOGD("rawJson size 0. skip.");
+                APP_LOGD("rawJson size 0. skip");
                 return;
             }
             nlohmann::json jsonObject = nlohmann::json::parse(rawJson[0], nullptr, false);
@@ -2012,7 +2982,7 @@ void InnerBundleInfo::SetkeyId(const int32_t userId, const std::string &keyId)
     auto& key = NameAndUserIdToKey(GetBundleName(), userId);
     auto infoItem = innerBundleUserInfos_.find(key);
     if (infoItem == innerBundleUserInfos_.end()) {
-        APP_LOGE("SetkeyId failed, cannot find userInfo for userId %{public}d", userId);
+        APP_LOGE("SetkeyId failed, not find userInfo for userId %{public}d", userId);
         return;
     }
     infoItem->second.keyId = keyId;
@@ -2252,7 +3222,7 @@ ErrCode InnerBundleInfo::SetCloneAbilityEnabled(const std::string &moduleName, c
 
             auto cloneIter = infoItem->second.cloneInfos.find(std::to_string(appIndex));
             if (cloneIter == infoItem->second.cloneInfos.end()) {
-                APP_LOGW("appIndex %{public}d is invalid", appIndex);
+                APP_LOGW("appIndex %{public}d invalid", appIndex);
                 return ERR_APPEXECFWK_SANDBOX_INSTALL_INVALID_APP_INDEX;
             }
 
@@ -2357,7 +3327,7 @@ ErrCode InnerBundleInfo::SetApplicationEnabled(bool enabled, int32_t userId)
     auto& key = NameAndUserIdToKey(GetBundleName(), userId);
     auto infoItem = innerBundleUserInfos_.find(key);
     if (infoItem == innerBundleUserInfos_.end()) {
-        APP_LOGE("SetApplicationEnabled can not find:%{public}s bundleUserInfo in userId: %{public}d",
+        APP_LOGE("SetApplicationEnabled not find:%{public}s bundleUserInfo in userId: %{public}d",
             GetBundleName().c_str(), userId);
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
@@ -2371,14 +3341,14 @@ ErrCode InnerBundleInfo::SetCloneApplicationEnabled(bool enabled, int32_t appInd
     auto& key = NameAndUserIdToKey(GetBundleName(), userId);
     auto infoItem = innerBundleUserInfos_.find(key);
     if (infoItem == innerBundleUserInfos_.end()) {
-        APP_LOGE("SetApplicationEnabled can not find:%{public}s bundleUserInfo in userId: %{public}d",
+        APP_LOGE("SetApplicationEnabled not find:%{public}s bundleUserInfo in userId: %{public}d",
             GetBundleName().c_str(), userId);
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
 
     auto iter = infoItem->second.cloneInfos.find(std::to_string(appIndex));
     if (iter == infoItem->second.cloneInfos.end()) {
-        APP_LOGE("SetApplicationEnabled can not find:%{public}d appIndex in userId: %{public}d",
+        APP_LOGE("SetApplicationEnabled not find:%{public}d appIndex in userId: %{public}d",
             appIndex, userId);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INVALID_APP_INDEX;
     }
@@ -2397,7 +3367,7 @@ const std::string InnerBundleInfo::GetCurModuleName() const
 
 bool InnerBundleInfo::IsBundleRemovable() const
 {
-    if (GetIsPreInstallApp()) {
+    if (IsPreInstallApp()) {
         APP_LOGE("PreInstallApp should not be cleaned");
         return false;
     }
@@ -2475,7 +3445,7 @@ bool InnerBundleInfo::IsUserExistModule(const std::string &moduleName, int32_t u
 
     auto item = modInfoItem->isRemovable.find(std::to_string(userId));
     if (item == modInfoItem->isRemovable.end()) {
-        APP_LOGE("userId:%{public}d has not moduleName:%{public}s", userId, moduleName.c_str());
+        APP_LOGE("userId:%{public}d not moduleName:%{public}s", userId, moduleName.c_str());
         return false;
     }
 
@@ -2495,7 +3465,7 @@ ErrCode InnerBundleInfo::IsModuleRemovable(
 
     auto item = modInfoItem->isRemovable.find(std::to_string(userId));
     if (item == modInfoItem->isRemovable.end()) {
-        APP_LOGW("userId:%{public}d has not moduleName:%{public}s", userId, moduleName.c_str());
+        APP_LOGW("userId:%{public}d not moduleName:%{public}s", userId, moduleName.c_str());
         isRemovable = false;
         return ERR_OK;
     }
@@ -2587,7 +3557,7 @@ int32_t InnerBundleInfo::GetModuleUpgradeFlag(std::string moduleName) const
 int32_t InnerBundleInfo::GetResponseUserId(int32_t requestUserId) const
 {
     if (innerBundleUserInfos_.empty()) {
-        APP_LOGD("user map is empty.");
+        APP_LOGD("user map is empty");
         return Constants::INVALID_USERID;
     }
 
@@ -2600,7 +3570,7 @@ int32_t InnerBundleInfo::GetResponseUserId(int32_t requestUserId) const
     }
 
     if (requestUserId < Constants::START_USERID) {
-        APP_LOGD("requestUserId(%{public}d) less than start userId.", requestUserId);
+        APP_LOGD("requestUserId(%{public}d) less than start userId", requestUserId);
         return Constants::INVALID_USERID;
     }
 
@@ -2612,7 +3582,7 @@ int32_t InnerBundleInfo::GetResponseUserId(int32_t requestUserId) const
         }
     }
 
-    APP_LOGD("requestUserId(%{public}d) and responseUserId(%{public}d).", requestUserId, responseUserId);
+    APP_LOGD("requestUserId(%{public}d) and responseUserId(%{public}d)", requestUserId, responseUserId);
     return responseUserId;
 }
 
@@ -2627,7 +3597,7 @@ bool InnerBundleInfo::GetDependentModuleNames(const std::string &moduleName,
             return true;
         }
     }
-    APP_LOGE("GetDependentModuleNames can not find module %{public}s", moduleName.c_str());
+    APP_LOGE("GetDependentModuleNames not find module %{public}s", moduleName.c_str());
     return false;
 }
 
@@ -2679,6 +3649,16 @@ bool InnerBundleInfo::HasEntry() const
     return std::any_of(innerModuleInfos_.begin(), innerModuleInfos_.end(), [](const auto &item) {
             return item.second.isEntry;
         });
+}
+
+bool InnerBundleInfo::IsHsp() const
+{
+    if (!innerModuleInfos_.empty()) {
+        return std::all_of(innerModuleInfos_.begin(), innerModuleInfos_.end(), [](const auto &item) {
+            return item.second.distro.moduleType == Profile::MODULE_TYPE_SHARED;
+        });
+    }
+    return false;
 }
 
 void InnerBundleInfo::SetAppDistributionType(const std::string &appDistributionType)
@@ -2769,7 +3749,7 @@ bool InnerBundleInfo::FetchNativeSoAttrs(
 {
     auto moduleIter = innerModuleInfos_.find(requestPackage);
     if (moduleIter == innerModuleInfos_.end()) {
-        APP_LOGE("requestPackage(%{public}s) is not exist", requestPackage.c_str());
+        APP_LOGE("requestPackage(%{public}s) not exist", requestPackage.c_str());
         return false;
     }
 
@@ -2795,7 +3775,7 @@ bool InnerBundleInfo::IsLibIsolated(const std::string &moduleName) const
 {
     auto moduleInfo = GetInnerModuleInfoByModuleName(moduleName);
     if (!moduleInfo) {
-        APP_LOGE("Get moduleInfo(%{public}s) failed.", moduleName.c_str());
+        APP_LOGE("Get moduleInfo(%{public}s) failed", moduleName.c_str());
         return false;
     }
 
@@ -2806,7 +3786,7 @@ std::vector<std::string> InnerBundleInfo::GetDeviceType(const std::string &packa
 {
     auto it = innerModuleInfos_.find(packageName);
     if (it == innerModuleInfos_.end()) {
-        APP_LOGW("%{public}s is not existed", packageName.c_str());
+        APP_LOGW("%{public}s not existed", packageName.c_str());
         return std::vector<std::string>();
     }
     return innerModuleInfos_.at(packageName).deviceTypes;
@@ -2927,7 +3907,7 @@ bool InnerBundleInfo::IsCompressNativeLibs(const std::string &moduleName) const
 {
     auto moduleInfo = GetInnerModuleInfoByModuleName(moduleName);
     if (!moduleInfo) {
-        APP_LOGE("Get moduleInfo(%{public}s) failed.", moduleName.c_str());
+        APP_LOGE("Get moduleInfo(%{public}s) failed", moduleName.c_str());
         return true; // compressNativeLibs default true
     }
 
@@ -2938,7 +3918,7 @@ void InnerBundleInfo::SetNativeLibraryFileNames(const std::string &moduleName,
     const std::vector<std::string> &fileNames)
 {
     if (innerModuleInfos_.find(moduleName) == innerModuleInfos_.end()) {
-        APP_LOGE("innerBundleInfo does not contain the module: %{public}s.", moduleName.c_str());
+        APP_LOGE("innerBundleInfo not contain the module: %{public}s", moduleName.c_str());
         return;
     }
     innerModuleInfos_.at(moduleName).nativeLibraryFileNames = fileNames;
@@ -2950,7 +3930,7 @@ void InnerBundleInfo::UpdateSharedModuleInfo()
     auto moduleInfoIter = innerModuleInfos_.find(currentPackage_);
     if ((sharedModuleInfoIter == innerSharedModuleInfos_.end()) ||
         (moduleInfoIter == innerModuleInfos_.end())) {
-        APP_LOGE("The shared module(%{public}s) infomation does not exist", currentPackage_.c_str());
+        APP_LOGE("The shared module(%{public}s) infomation not exist", currentPackage_.c_str());
         return;
     }
     auto &innerModuleInfoVector = sharedModuleInfoIter->second;
@@ -3052,7 +4032,7 @@ ErrCode InnerBundleInfo::DelMimeType(
 ErrCode InnerBundleInfo::GetAppServiceHspInfo(BundleInfo &bundleInfo) const
 {
     if (baseApplicationInfo_->bundleType != BundleType::APP_SERVICE_FWK) {
-        APP_LOGD("bundle is not app service hsp.");
+        APP_LOGD("bundle is not app service hsp");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     bundleInfo = *baseBundleInfo_;
@@ -3069,7 +4049,7 @@ ErrCode InnerBundleInfo::GetAppServiceHspInfo(BundleInfo &bundleInfo) const
         }
     }
     if (bundleInfo.hapModuleInfos.empty()) {
-        APP_LOGE("bundleName:%{public}s has no hsp module info", baseApplicationInfo_->bundleName.c_str());
+        APP_LOGE("bundleName:%{public}s no hsp module info", baseApplicationInfo_->bundleName.c_str());
         return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
     }
     return ERR_OK;
@@ -3190,220 +4170,6 @@ void InnerBundleInfo::AddOldAppId(const std::string &appId)
 std::vector<std::string> InnerBundleInfo::GetOldAppIds() const
 {
     return baseBundleInfo_->oldAppIds;
-}
-
-void InnerBundleInfo::AddOverlayModuleInfo(const OverlayModuleInfo &overlayModuleInfo)
-{
-    auto iterator = innerModuleInfos_.find(overlayModuleInfo.targetModuleName);
-    if (iterator == innerModuleInfos_.end()) {
-        return;
-    }
-    auto innerModuleInfo = iterator->second;
-    auto overlayModuleInfoIt = std::find_if(innerModuleInfo.overlayModuleInfo.begin(),
-        innerModuleInfo.overlayModuleInfo.end(), [&overlayModuleInfo](const auto &overlayInfo) {
-        return (overlayInfo.moduleName == overlayModuleInfo.moduleName) &&
-            (overlayInfo.bundleName == overlayModuleInfo.bundleName);
-    });
-    if (overlayModuleInfoIt != innerModuleInfo.overlayModuleInfo.end()) {
-        innerModuleInfo.overlayModuleInfo.erase(overlayModuleInfoIt);
-    }
-    innerModuleInfo.overlayModuleInfo.emplace_back(overlayModuleInfo);
-    innerModuleInfos_.erase(iterator);
-    innerModuleInfos_.try_emplace(overlayModuleInfo.targetModuleName, innerModuleInfo);
-}
-
-void InnerBundleInfo::RemoveOverlayModuleInfo(const std::string &targetModuleName,
-    const std::string &bundleName, const std::string &moduleName)
-{
-    auto iterator = innerModuleInfos_.find(targetModuleName);
-    if (iterator == innerModuleInfos_.end()) {
-        return;
-    }
-    auto innerModuleInfo = iterator->second;
-    auto overlayModuleInfoIt = std::find_if(innerModuleInfo.overlayModuleInfo.begin(),
-        innerModuleInfo.overlayModuleInfo.end(), [&moduleName, &bundleName](const auto &overlayInfo) {
-        return (overlayInfo.moduleName == moduleName) && (overlayInfo.bundleName == bundleName);
-    });
-    if (overlayModuleInfoIt == innerModuleInfo.overlayModuleInfo.end()) {
-        return;
-    }
-    innerModuleInfo.overlayModuleInfo.erase(overlayModuleInfoIt);
-    innerModuleInfos_.erase(iterator);
-    innerModuleInfos_.try_emplace(targetModuleName, innerModuleInfo);
-}
-
-void InnerBundleInfo::RemoveAllOverlayModuleInfo(const std::string &bundleName)
-{
-    for (auto &innerModuleInfo : innerModuleInfos_) {
-        innerModuleInfo.second.overlayModuleInfo.erase(std::remove_if(
-            innerModuleInfo.second.overlayModuleInfo.begin(),
-            innerModuleInfo.second.overlayModuleInfo.end(),
-            [&bundleName](const auto &overlayInfo) {
-                return overlayInfo.bundleName == bundleName;
-            }), innerModuleInfo.second.overlayModuleInfo.end());
-    }
-}
-
-void InnerBundleInfo::CleanAllOverlayModuleInfo()
-{
-    for (auto &innerModuleInfo : innerModuleInfos_) {
-        innerModuleInfo.second.overlayModuleInfo.clear();
-    }
-}
-
-bool InnerBundleInfo::isOverlayModule(const std::string &moduleName) const
-{
-    if (innerModuleInfos_.find(moduleName) == innerModuleInfos_.end()) {
-        return true;
-    }
-    return !innerModuleInfos_.at(moduleName).targetModuleName.empty();
-}
-
-bool InnerBundleInfo::isExistedOverlayModule() const
-{
-    for (const auto &innerModuleInfo : innerModuleInfos_) {
-        if (!innerModuleInfo.second.targetModuleName.empty()) {
-            return true;
-        }
-    }
-    return false;
-}
-
-void InnerBundleInfo::KeepOldOverlayConnection(InnerBundleInfo &info)
-{
-    auto &newInnerModuleInfos = info.FetchInnerModuleInfos();
-    for (const auto &innerModuleInfo : innerModuleInfos_) {
-        if ((!innerModuleInfo.second.overlayModuleInfo.empty()) &&
-            (newInnerModuleInfos.find(innerModuleInfo.second.moduleName) != newInnerModuleInfos.end())) {
-            newInnerModuleInfos[innerModuleInfo.second.moduleName].overlayModuleInfo =
-                innerModuleInfo.second.overlayModuleInfo;
-            return;
-        }
-    }
-}
-
-std::optional<AbilityInfo> InnerBundleInfo::FindAbilityInfoByUri(const std::string &abilityUri) const
-{
-    APP_LOGD("Uri is %{public}s", abilityUri.c_str());
-    for (const auto &ability : baseAbilityInfos_) {
-        auto abilityInfo = ability.second;
-        if (abilityInfo.uri.size() < strlen(ServiceConstants::DATA_ABILITY_URI_PREFIX)) {
-            continue;
-        }
-
-        auto configUri = abilityInfo.uri.substr(strlen(ServiceConstants::DATA_ABILITY_URI_PREFIX));
-        APP_LOGD("configUri is %{public}s", configUri.c_str());
-        if (configUri == abilityUri) {
-            return abilityInfo;
-        }
-    }
-    return std::nullopt;
-}
-
-bool InnerBundleInfo::FindExtensionAbilityInfoByUri(
-    const std::string &uri, ExtensionAbilityInfo &extensionAbilityInfo) const
-{
-    for (const auto &item : baseExtensionInfos_) {
-        if (uri == item.second.uri) {
-            extensionAbilityInfo = item.second;
-            APP_LOGD("find target extension, bundle: %{public}s, module: %{public}s, name: %{public}s",
-                extensionAbilityInfo.bundleName.c_str(), extensionAbilityInfo.moduleName.c_str(),
-                extensionAbilityInfo.name.c_str());
-            return true;
-        }
-    }
-    return false;
-}
-
-void InnerBundleInfo::FindAbilityInfosByUri(
-    const std::string &abilityUri, std::vector<AbilityInfo> &abilityInfos,  int32_t userId)
-{
-    APP_LOGI("Uri is %{public}s", abilityUri.c_str());
-    for (auto &ability : baseAbilityInfos_) {
-        auto abilityInfo = ability.second;
-        if (abilityInfo.uri.size() < strlen(ServiceConstants::DATA_ABILITY_URI_PREFIX)) {
-            continue;
-        }
-
-        auto configUri = abilityInfo.uri.substr(strlen(ServiceConstants::DATA_ABILITY_URI_PREFIX));
-        APP_LOGI("configUri is %{public}s", configUri.c_str());
-        if (configUri == abilityUri) {
-            GetApplicationInfo(ApplicationFlag::GET_APPLICATION_INFO_WITH_PERMISSION,
-                userId, abilityInfo.applicationInfo);
-            abilityInfos.emplace_back(abilityInfo);
-        }
-    }
-    return;
-}
-
-void InnerBundleInfo::AddDataGroupInfo(const std::string &dataGroupId, const DataGroupInfo &info)
-{
-    APP_LOGD("AddDataGroupInfo, dataGroupId: %{public}s, dataGroupInfo: %{public}s",
-        dataGroupId.c_str(), info.ToString().c_str());
-    auto dataGroupInfosItem = dataGroupInfos_.find(dataGroupId);
-    if (dataGroupInfosItem == dataGroupInfos_.end()) {
-        APP_LOGD("AddDataGroupInfo add new dataGroupInfo for dataGroupId: %{public}s",
-            dataGroupId.c_str());
-        dataGroupInfos_[dataGroupId] = std::vector<DataGroupInfo> { info };
-        return;
-    }
-
-    int32_t userId = info.userId;
-    auto iter = std::find_if(
-        std::begin(dataGroupInfos_[dataGroupId]), std::end(dataGroupInfos_[dataGroupId]),
-        [userId](const DataGroupInfo &dataGroupinfo) { return dataGroupinfo.userId == userId; });
-    if (iter != std::end(dataGroupInfos_[dataGroupId])) {
-        return;
-    }
-
-    APP_LOGD("AddDataGroupInfo add new dataGroupInfo for user: %{public}d", info.userId);
-    dataGroupInfos_[dataGroupId].emplace_back(info);
-}
-
-void InnerBundleInfo::RemoveGroupInfos(int32_t userId, const std::string &dataGroupId)
-{
-    auto iter = dataGroupInfos_.find(dataGroupId);
-    if (iter == dataGroupInfos_.end()) {
-        return;
-    }
-    for (auto dataGroupIter = iter->second.begin();dataGroupIter != iter->second.end(); dataGroupIter++) {
-        if (dataGroupIter->userId == userId) {
-            iter->second.erase(dataGroupIter);
-            return;
-        }
-    }
-}
-
-void InnerBundleInfo::UpdateDataGroupInfos(
-    const std::unordered_map<std::string, std::vector<DataGroupInfo>> &dataGroupInfos)
-{
-    std::set<int32_t> userIdList;
-    for (auto item = dataGroupInfos.begin(); item != dataGroupInfos.end(); item++) {
-        for (const DataGroupInfo &info : item->second) {
-            userIdList.insert(info.userId);
-        }
-    }
-
-    std::vector<std::string> deletedGroupIds;
-    for (auto &item : dataGroupInfos_) {
-        if (dataGroupInfos.find(item.first) == dataGroupInfos.end()) {
-            for (int32_t userId : userIdList) {
-                RemoveGroupInfos(userId, item.first);
-            }
-        }
-        if (item.second.empty()) {
-            deletedGroupIds.emplace_back(item.first);
-        }
-    }
-    for (std::string groupId : deletedGroupIds) {
-        dataGroupInfos_.erase(groupId);
-    }
-    for (auto item = dataGroupInfos.begin(); item != dataGroupInfos.end(); item++) {
-        std::string dataGroupId = item->first;
-        for (const DataGroupInfo &info : item->second) {
-            AddDataGroupInfo(dataGroupId, info);
-        }
-    }
 }
 
 std::vector<std::string> InnerBundleInfo::GetQuerySchemes() const
@@ -3527,6 +4293,18 @@ std::vector<std::string> InnerBundleInfo::GetAllExtensionDirs() const
     return dirVec;
 }
 
+void InnerBundleInfo::UpdateExtensionSandboxInfo(const std::vector<std::string> &typeList)
+{
+    for (auto &extensionItem : baseExtensionInfos_) {
+        extensionItem.second.needCreateSandbox = false;
+        std::string typeName = extensionItem.second.extensionTypeName;
+        auto it = std::find(typeList.begin(), typeList.end(), typeName);
+        if (it != typeList.end()) {
+            extensionItem.second.needCreateSandbox = true;
+        }
+    }
+}
+
 void InnerBundleInfo::UpdateExtensionDataGroupInfo(
     const std::string &key, const std::vector<std::string>& dataGroupIds)
 {
@@ -3557,7 +4335,7 @@ ErrCode InnerBundleInfo::AddCloneBundle(const InnerBundleCloneInfo &attr)
     }
     std::string appIndexKey = InnerBundleUserInfo::AppIndexToKey(appIndex);
     if (cloneInfos.find(appIndexKey) != cloneInfos.end()) {
-        APP_LOGE("Add Clone Bundle Fail, appIndex: %{public}d had existed", appIndex);
+        APP_LOGE("Add Clone Bundle Fail, appIndex: %{public}d existed", appIndex);
         return ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXISTED;
     }
 
@@ -3720,13 +4498,13 @@ ErrCode InnerBundleInfo::VerifyAndAckCloneAppIndex(int32_t userId, int32_t &appI
             return isExistedRes;
         }
         if (found == true) {
-            APP_LOGE("AppIndex %{public}d had been existed in userId %{public}d", appIndex, userId);
+            APP_LOGE("AppIndex %{public}d existed in userId %{public}d", appIndex, userId);
             return ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXISTED;
         }
     }
     int32_t maxCount = std::min(multiAppModeData.maxCount, ServiceConstants::CLONE_APP_INDEX_MAX);
     if (appIndex > maxCount) {
-        APP_LOGE("AppIndex %{public}d exceed the max limit %{public}d in userId: %{public}d",
+        APP_LOGE("AppIndex %{public}d exceed max limit %{public}d in userId: %{public}d",
             appIndex, maxCount, userId);
         return ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXCEED_MAX_NUMBER;
     }
@@ -3738,6 +4516,37 @@ void InnerBundleInfo::UpdateMultiAppMode(const InnerBundleInfo &newInfo)
     std::string moduleType = newInfo.GetModuleTypeByPackage(newInfo.GetCurrentModulePackage());
     if (moduleType == Profile::MODULE_TYPE_ENTRY || moduleType == Profile::MODULE_TYPE_FEATURE) {
         baseApplicationInfo_->multiAppMode = newInfo.GetBaseApplicationInfo().multiAppMode;
+    }
+}
+
+void InnerBundleInfo::UpdateReleaseType(const InnerBundleInfo &newInfo)
+{
+    if (baseBundleInfo_->releaseType.empty() ||
+        baseApplicationInfo_->apiReleaseType.empty() ||
+        !newInfo.IsHsp()) {
+        baseBundleInfo_->releaseType = newInfo.GetBaseBundleInfo().releaseType;
+        baseApplicationInfo_->apiReleaseType = newInfo.GetBaseApplicationInfo().apiReleaseType;
+    }
+}
+
+void InnerBundleInfo::AdaptMainLauncherResourceInfo(ApplicationInfo &applicationInfo) const
+{
+    if (ServiceConstants::ALLOW_MULTI_ICON_BUNDLE.find(GetBundleName()) !=
+        ServiceConstants::ALLOW_MULTI_ICON_BUNDLE.end()) {
+        return;
+    }
+    AbilityInfo mainAbilityInfo;
+    GetMainAbilityInfo(mainAbilityInfo);
+    if ((mainAbilityInfo.labelId != 0) && (mainAbilityInfo.iconId != 0)) {
+        applicationInfo.labelId = mainAbilityInfo.labelId ;
+        applicationInfo.labelResource.id = mainAbilityInfo.labelId;
+        applicationInfo.labelResource.moduleName = mainAbilityInfo.moduleName;
+        applicationInfo.labelResource.bundleName = mainAbilityInfo.bundleName;
+
+        applicationInfo.iconId = mainAbilityInfo.iconId ;
+        applicationInfo.iconResource.id = mainAbilityInfo.iconId;
+        applicationInfo.iconResource.moduleName = mainAbilityInfo.moduleName;
+        applicationInfo.iconResource.bundleName = mainAbilityInfo.bundleName;
     }
 }
 }  // namespace AppExecFwk

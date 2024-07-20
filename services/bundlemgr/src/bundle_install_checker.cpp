@@ -150,9 +150,9 @@ bool IsSystemExtensionAbilityType(ExtensionAbilityType type)
 
 ErrCode BundleInstallChecker::CheckSysCap(const std::vector<std::string> &bundlePaths)
 {
-    LOG_D(BMS_TAG_INSTALLER, "check hap syscaps start.");
+    LOG_D(BMS_TAG_INSTALLER, "check hap syscaps start");
     if (bundlePaths.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "check hap syscaps failed due to empty bundlePaths!");
+        LOG_E(BMS_TAG_INSTALLER, "check hap syscaps failed due to empty bundlePaths");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
 
@@ -186,7 +186,7 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
 {
     LOG_D(BMS_TAG_INSTALLER, "Check multiple haps signInfo");
     if (bundlePaths.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "check hap sign info failed due to empty bundlePaths!");
+        LOG_E(BMS_TAG_INSTALLER, "check hap sign info failed due to empty bundlePaths");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
     for (const std::string &bundlePath : bundlePaths) {
@@ -202,7 +202,7 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
     }
 
     if (hapVerifyRes.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "no sign info in the all haps!");
+        LOG_E(BMS_TAG_INSTALLER, "no sign info in the all haps");
         return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
     }
 
@@ -344,8 +344,7 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         InnerBundleInfo newInfo;
         BundlePackInfo packInfo;
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
-        bool isSystemApp = provisionInfo.bundleInfo.appFeature == ServiceConstants::HOS_SYSTEM_APP;
-        if (isSystemApp) {
+        if (provisionInfo.bundleInfo.appFeature == ServiceConstants::HOS_SYSTEM_APP) {
             newInfo.SetAppType(Constants::AppType::SYSTEM_APP);
         } else {
             newInfo.SetAppType(Constants::AppType::THIRD_PARTY_APP);
@@ -366,7 +365,7 @@ ErrCode BundleInstallChecker::ParseHapFiles(
 #endif
         if (newInfo.HasEntry()) {
             if (isContainEntry_) {
-                LOG_E(BMS_TAG_INSTALLER, "more than one entry hap in the direction!");
+                LOG_E(BMS_TAG_INSTALLER, "more than one entry hap in the direction");
                 return ERR_APPEXECFWK_INSTALL_INVALID_NUMBER_OF_ENTRY_HAP;
             }
             isContainEntry_ = true;
@@ -533,27 +532,23 @@ ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, In
         InnerModuleInfo moduleInfo = info.second.GetInnerModuleInfos().begin()->second;
         LOG_D(BMS_TAG_INSTALLER, "current module:%{public}s, dependencies = %{public}s", moduleInfo.moduleName.c_str(),
             GetJsonStrFromInfo(moduleInfo.dependencies).c_str());
-        bool isModuleExist = false;
         for (const auto &dependency : moduleInfo.dependencies) {
             if (!NeedCheckDependency(dependency, info.second)) {
-                LOG_D(BMS_TAG_INSTALLER, "deliveryWithInstall is false, do not check whether the dependency exists.");
+                LOG_D(BMS_TAG_INSTALLER, "deliveryWithInstall is false, do not check whether the dependency exists");
                 continue;
             }
-
             std::string bundleName =
                 dependency.bundleName.empty() ? info.second.GetBundleName() : dependency.bundleName;
-            isModuleExist = FindModuleInInstallingPackage(dependency.moduleName, bundleName, infos);
-            if (!isModuleExist) {
-                LOG_W(BMS_TAG_INSTALLER, "The depend module:%{public}s is not exist in installing package.",
-                    dependency.moduleName.c_str());
-                isModuleExist = FindModuleInInstalledPackage(dependency.moduleName, bundleName,
-                    info.second.GetVersionCode());
-                if (!isModuleExist) {
-                    LOG_E(BMS_TAG_INSTALLER, "The depend :%{public}s is not exist.", dependency.moduleName.c_str());
-                    SetCheckResultMsg(
-                        moduleInfo.moduleName + "'s dependent module: " + dependency.moduleName + " does not exist.");
-                    return ERR_APPEXECFWK_INSTALL_DEPENDENT_MODULE_NOT_EXIST;
-                }
+            if (FindModuleInInstallingPackage(dependency.moduleName, bundleName, infos)) {
+                continue;
+            }
+            LOG_W(BMS_TAG_INSTALLER, "The depend module:%{public}s is not exist in installing package",
+                dependency.moduleName.c_str());
+            if (!FindModuleInInstalledPackage(dependency.moduleName, bundleName, info.second.GetVersionCode())) {
+                LOG_E(BMS_TAG_INSTALLER, "The depend :%{public}s is not exist", dependency.moduleName.c_str());
+                SetCheckResultMsg(
+                    moduleInfo.moduleName + "'s dependent module: " + dependency.moduleName + " does not exist");
+                return ERR_APPEXECFWK_INSTALL_DEPENDENT_MODULE_NOT_EXIST;
             }
         }
     }
@@ -563,16 +558,16 @@ ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, In
 
 bool BundleInstallChecker::NeedCheckDependency(const Dependency &dependency, const InnerBundleInfo &info)
 {
-    LOG_D(BMS_TAG_INSTALLER, "NeedCheckDependency the moduleName is %{public}s, the bundleName is %{public}s.",
+    LOG_D(BMS_TAG_INSTALLER, "NeedCheckDependency the moduleName is %{public}s, the bundleName is %{public}s",
         dependency.moduleName.c_str(), dependency.bundleName.c_str());
 
     if (!dependency.bundleName.empty() && dependency.bundleName != info.GetBundleName()) {
-        LOG_D(BMS_TAG_INSTALLER, "Cross-app dependencies, check dependency with shared bundle installer.");
+        LOG_D(BMS_TAG_INSTALLER, "Cross-app dependencies, check dependency with shared bundle installer");
         return false;
     }
     std::vector<PackageModule> modules = info.GetBundlePackInfo().summary.modules;
     if (modules.empty()) {
-        LOG_D(BMS_TAG_INSTALLER, "NeedCheckDependency modules is empty, need check dependency.");
+        LOG_D(BMS_TAG_INSTALLER, "NeedCheckDependency modules is empty, need check dependency");
         return true;
     }
     for (const auto &module : modules) {
@@ -581,7 +576,7 @@ bool BundleInstallChecker::NeedCheckDependency(const Dependency &dependency, con
         }
     }
 
-    LOG_D(BMS_TAG_INSTALLER, "NeedCheckDependency the module not found, need check dependency.");
+    LOG_D(BMS_TAG_INSTALLER, "NeedCheckDependency the module not found, need check dependency");
     return true;
 }
 
@@ -590,7 +585,7 @@ bool BundleInstallChecker::FindModuleInInstallingPackage(
     const std::string &bundleName,
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
-    LOG_D(BMS_TAG_INSTALLER, "moduleName is %{public}s, the bundleName is %{public}s.",
+    LOG_D(BMS_TAG_INSTALLER, "moduleName is %{public}s, the bundleName is %{public}s",
         moduleName.c_str(), bundleName.c_str());
     for (const auto &info : infos) {
         if (info.second.GetBundleName() == bundleName) {
@@ -866,6 +861,22 @@ ErrCode BundleInstallChecker::CheckHapHashParams(
     return ERR_OK;
 }
 
+std::tuple<bool, std::string, std::string> BundleInstallChecker::GetValidReleaseType(
+    const std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    if (infos.empty()) {
+        LOG_E(BMS_TAG_INSTALLER, "infos is empty");
+        return std::make_tuple(false, "", "");
+    }
+    for (const auto &info : infos) {
+        if (!info.second.IsHsp()) {
+            return std::make_tuple(false, info.second.GetCurModuleName(), info.second.GetReleaseType());
+        }
+    }
+    return std::make_tuple(true, (infos.begin()->second).GetCurModuleName(),
+        (infos.begin()->second).GetReleaseType());
+}
+
 ErrCode BundleInstallChecker::CheckAppLabelInfo(
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
@@ -875,7 +886,7 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
     uint32_t versionCode = (infos.begin()->second).GetVersionCode();
     uint32_t minCompatibleVersionCode = (infos.begin()->second).GetMinCompatibleVersionCode();
     uint32_t target = (infos.begin()->second).GetTargetVersion();
-    std::string releaseType = (infos.begin()->second).GetReleaseType();
+    auto [isHsp, moduleName, releaseType] = GetValidReleaseType(infos);
     uint32_t compatible = (infos.begin()->second).GetCompatibleVersion();
     bool singleton = (infos.begin()->second).IsSingleton();
     Constants::AppType appType = (infos.begin()->second).GetAppType();
@@ -916,8 +927,13 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
             return ERR_APPEXECFWK_INSTALL_RELEASETYPE_COMPATIBLE_NOT_SAME;
         }
         if (releaseType != info.second.GetReleaseType()) {
-            LOG_E(BMS_TAG_INSTALLER, "releaseType not same");
-            return ERR_APPEXECFWK_INSTALL_RELEASETYPE_NOT_SAME;
+            LOG_W(BMS_TAG_INSTALLER, "releaseType not same: [%{public}s, %{public}s] vs [%{public}s, %{public}s]",
+                moduleName.c_str(), releaseType.c_str(),
+                info.second.GetCurModuleName().c_str(), info.second.GetReleaseType().c_str());
+            if (!isHsp && !info.second.IsHsp()) {
+                LOG_E(BMS_TAG_INSTALLER, "releaseType not same");
+                return ERR_APPEXECFWK_INSTALL_RELEASETYPE_NOT_SAME;
+            }
         }
         if (singleton != info.second.IsSingleton()) {
             LOG_E(BMS_TAG_INSTALLER, "singleton not same");
@@ -945,7 +961,7 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
             return ERR_APPEXECFWK_BUNDLE_TYPE_NOT_SAME;
         }
         if (isHmService != info.second.GetEntryInstallationFree()) {
-            LOG_E(BMS_TAG_INSTALLER, "application and hm service are not allowed installed simultaneously.");
+            LOG_E(BMS_TAG_INSTALLER, "application and hm service are not allowed installed simultaneously");
             return ERR_APPEXECFWK_INSTALL_TYPE_ERROR;
         }
         if (debug != info.second.GetBaseApplicationInfo().debug) {
@@ -1142,7 +1158,7 @@ ErrCode BundleInstallChecker::CheckMainElement(const InnerBundleInfo &info)
         return ERR_OK;
     }
     if (info.GetEntryInstallationFree() && innerModuleInfos.cbegin()->second.mainAbility.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "atomic service's mainElement can't be empty.");
+        LOG_E(BMS_TAG_INSTALLER, "atomic service's mainElement can't be empty");
         return ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR;
     }
     return ERR_OK;
@@ -1229,7 +1245,7 @@ bool BundleInstallChecker::MatchOldSignatures(const std::string &bundleName,
     std::vector<std::string> oldAppIds;
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr->GetOldAppIds(bundleName, oldAppIds)) {
-        LOG_D(BMS_TAG_INSTALLER, "Get OldAppIds failed.");
+        LOG_D(BMS_TAG_INSTALLER, "Get OldAppIds failed");
         return false;
     }
     for (const auto &signature : appSignatures) {
@@ -1491,12 +1507,12 @@ bool CheckSupportIsolation(const char *szIsolationModeThresholdMb, const std::st
     if ((std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE.c_str()) == 0) ||
         (std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE_BOOL.c_str()) == 0)) {
         if (isolationMode == NONISOLATION_ONLY) {
-            LOG_E(BMS_TAG_INSTALLER, "check isolation mode failed.");
+            LOG_E(BMS_TAG_INSTALLER, "check isolation mode failed");
             return false;
         }
     } else {
         if (isolationMode == ISOLATION_ONLY) {
-            LOG_E(BMS_TAG_INSTALLER, "check isolation mode failed.");
+            LOG_E(BMS_TAG_INSTALLER, "check isolation mode failed");
             return false;
         }
     }
@@ -1516,7 +1532,7 @@ ErrCode BundleInstallChecker::CheckIsolationMode(const std::unordered_map<std::s
                 LOG_W(BMS_TAG_INSTALLER, "GetParameter failed");
             }
             if (!CheckSupportIsolation(szIsolationModeThresholdMb, isolationMode)) {
-                LOG_E(BMS_TAG_INSTALLER, "check isolation mode failed.");
+                LOG_E(BMS_TAG_INSTALLER, "check isolation mode failed");
                 return ERR_APPEXECFWK_INSTALL_ISOLATION_MODE_FAILED;
             }
         }

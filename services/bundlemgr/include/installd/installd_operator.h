@@ -237,6 +237,9 @@ public:
     static bool GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
         std::vector<std::string> &fileNames);
 
+    static bool GetAtomicServiceBundleDataDir(const std::string &bundleName,
+        const int32_t userId, std::vector<std::string> &allPathNames);
+
 #if defined(CODE_SIGNATURE_ENABLE)
     static bool PrepareEntryMap(const CodeSignatureParam &codeSignatureParam,
         const std::vector<std::string> &soEntryFiles, Security::CodeSign::EntryMap &entryMap);
@@ -266,10 +269,6 @@ public:
 
     static bool CopyDriverSoFiles(const BundleExtractor &extractor, const std::string &originalDir,
         const std::string &destinedDir);
-
-    static void ChangeDirProperties(const std::string &path, int32_t uid, int32_t gid);
-
-    static bool ChangeDirPropertiesRecursively(const std::string &path, int32_t uid, int32_t gid);
 
 #if defined(CODE_ENCRYPTION_ENABLE)
     static ErrCode ExtractSoFilesToTmpHapPath(const std::string &hapPath, const std::string &cpuAbi,
