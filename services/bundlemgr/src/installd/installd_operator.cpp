@@ -45,6 +45,7 @@
 #include "bundle_service_constants.h"
 #include "bundle_util.h"
 #include "directory_ex.h"
+#include "el5_filekey_manager_error.h"
 #include "el5_filekey_manager_kit.h"
 #include "parameters.h"
 #include "securec.h"
@@ -2127,12 +2128,16 @@ int32_t InstalldOperator::CallIoctl(int32_t flag, int32_t associatedFlag, int32_
 #endif
 
 bool InstalldOperator::GenerateKeyIdAndSetPolicy(int32_t uid, const std::string &bundleName,
-    const int32_t userId, std::string &keyId)
+    const int32_t userId, std::string &keyId, const uint32_t accessTokenId)
 {
-    LOG_D(BMS_TAG_INSTALLD, "GenerateKeyId uid is %{public}d, bundleName is %{public}s, userId is %{public}d",
-        uid, bundleName.c_str(), userId);
+    LOG_D(BMS_TAG_INSTALLD, "GenerateKeyId uid is %{public}d, bundleName is %{public}s, userId is %{public}d, "
+        "accessTokenId is %{public}d", uid, bundleName.c_str(), userId, accessTokenId);
     auto ret = Security::AccessToken::El5FilekeyManagerKit::GenerateAppKey(
-        static_cast<uint32_t>(uid), bundleName, keyId);
+        static_cast<uint32_t>(uid), bundleName, accessTokenId, keyId);
+    if (ret == Security::AccessToken::EFM_ERR_KEYID_EXISTED) {
+        LOG_I(BMS_TAG_INSTALLD, "key id is existed");
+        return true;
+    }
     if (ret != 0) {
         LOG_E(BMS_TAG_INSTALLD, "Call GenerateAppKey failed ret = %{public}d", ret);
         return false;
@@ -2178,10 +2183,10 @@ bool InstalldOperator::GenerateKeyIdAndSetPolicy(int32_t uid, const std::string 
     return true;
 }
 
-bool InstalldOperator::DeleteKeyId(const std::string &keyId)
+bool InstalldOperator::DeleteKeyId(const uint32_t accessTokenId)
 {
-    LOG_D(BMS_TAG_INSTALLD, "DeleteKeyId keyId is %{public}s", keyId.c_str());
-    auto ret = Security::AccessToken::El5FilekeyManagerKit::DeleteAppKey(keyId);
+    LOG_D(BMS_TAG_INSTALLD, "DeleteKeyId accessTokenId is %{public}d", accessTokenId);
+    auto ret = Security::AccessToken::El5FilekeyManagerKit::DeleteAppKey(accessTokenId);
     if (ret != 0) {
         LOG_E(BMS_TAG_INSTALLD, "Call DeleteAppKey failed ret = %{public}d", ret);
         return false;

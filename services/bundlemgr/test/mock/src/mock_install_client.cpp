@@ -275,12 +275,12 @@ ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
 }
 
 ErrCode InstalldClient::SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
-    const int32_t userId, std::string &keyId)
+    const int32_t userId, std::string &keyId, const uint32_t accessTokenId)
 {
     return ERR_OK;
 }
 
-ErrCode InstalldClient::DeleteEncryptionKeyId(const std::string &keyId)
+ErrCode InstalldClient::DeleteEncryptionKeyId(const uint32_t accessTokenId)
 {
     return ERR_OK;
 }

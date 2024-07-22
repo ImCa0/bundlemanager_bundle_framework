@@ -774,13 +774,14 @@ ErrCode InstalldProxy::RemoveSignProfile(const std::string &bundleName)
 }
 
 ErrCode InstalldProxy::SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
-    const int32_t userId, std::string &keyId)
+    const int32_t userId, std::string &keyId, const uint32_t accessTokenId)
 {
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     INSTALLD_PARCEL_WRITE(data, Int32, uid);
     INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
     INSTALLD_PARCEL_WRITE(data, Int32, userId);
+    INSTALLD_PARCEL_WRITE(data, Uint32, accessTokenId);
 
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
@@ -793,11 +794,11 @@ ErrCode InstalldProxy::SetEncryptionPolicy(int32_t uid, const std::string &bundl
     return ERR_OK;
 }
 
-ErrCode InstalldProxy::DeleteEncryptionKeyId(const std::string &keyId)
+ErrCode InstalldProxy::DeleteEncryptionKeyId(const uint32_t accessTokenId)
 {
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
-    INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(keyId));
+    INSTALLD_PARCEL_WRITE(data, Uint32, accessTokenId);
 
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);

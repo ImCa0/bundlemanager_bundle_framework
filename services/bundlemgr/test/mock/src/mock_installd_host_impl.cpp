@@ -271,12 +271,12 @@ ErrCode InstalldHostImpl::RemoveSignProfile(const std::string &bundleName)
 }
 
 ErrCode InstalldHostImpl::SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
-    const int32_t userId, std::string &keyId)
+    const int32_t userId, std::string &keyId, const uint32_t accessTokenId)
 {
     return ERR_OK;
 }
 
-ErrCode InstalldHostImpl::DeleteEncryptionKeyId(const std::string &keyId)
+ErrCode InstalldHostImpl::DeleteEncryptionKeyId(const uint32_t accessTokenId)
 {
     return ERR_OK;
 }

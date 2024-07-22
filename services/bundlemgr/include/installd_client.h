@@ -221,9 +221,9 @@ public:
     ErrCode RemoveSignProfile(const std::string &bundleName);
 
     ErrCode SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
-        const int32_t userId, std::string &keyId);
+        const int32_t userId, std::string &keyId, const uint32_t accessTokenId);
 
-    ErrCode DeleteEncryptionKeyId(const std::string &keyId);
+    ErrCode DeleteEncryptionKeyId(const uint32_t accessTokenId);
 
     ErrCode RemoveExtensionDir(int32_t userId, const std::vector<std::string> &extensionBundleDirs);
 
