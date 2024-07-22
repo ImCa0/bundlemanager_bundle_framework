@@ -1237,7 +1237,7 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7500, Function | Sma
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7600, Function | SmallTest | Level0)
 {
     std::string keyId = "";
-    bool res = InstalldOperator::GenerateKeyIdAndSetPolicy(0, "", 100, keyId);
+    bool res = InstalldOperator::GenerateKeyIdAndSetPolicy(0, "", 100, keyId, 0);
     EXPECT_EQ(res, false);
 }
 

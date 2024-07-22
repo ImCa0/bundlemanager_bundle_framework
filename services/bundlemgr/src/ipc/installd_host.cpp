@@ -804,9 +804,10 @@ bool InstalldHost::HandleSetEncryptionDir(MessageParcel &data, MessageParcel &re
     int32_t uid = data.ReadInt32();
     std::string bundleName = Str16ToStr8(data.ReadString16());
     int32_t userId = data.ReadInt32();
+    uint32_t accessTokenId = data.ReadUint32();
     std::string keyId = "";
 
-    ErrCode result = SetEncryptionPolicy(uid, bundleName, userId, keyId);
+    ErrCode result = SetEncryptionPolicy(uid, bundleName, userId, keyId, accessTokenId);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteString(keyId)) {
         APP_LOGE("write keyId failed");
@@ -817,9 +818,9 @@ bool InstalldHost::HandleSetEncryptionDir(MessageParcel &data, MessageParcel &re
 
 bool InstalldHost::HandleDeleteEncryptionKeyId(MessageParcel &data, MessageParcel &reply)
 {
-    std::string keyId = Str16ToStr8(data.ReadString16());
+    uint32_t accessTokenId = data.ReadUint32();
 
-    ErrCode result = DeleteEncryptionKeyId(keyId);
+    ErrCode result = DeleteEncryptionKeyId(accessTokenId);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }

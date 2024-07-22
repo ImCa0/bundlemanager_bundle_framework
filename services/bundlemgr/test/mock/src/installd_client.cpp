@@ -419,13 +419,13 @@ ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
 }
 
 ErrCode InstalldClient::SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
-    const int32_t userId, std::string &keyId)
+    const int32_t userId, std::string &keyId, const uint32_t accessTokenId)
 {
     if (bundleName.empty()) {
         APP_LOGE("bundleName is empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    return CallService(&IInstalld::SetEncryptionPolicy, uid, bundleName, userId, keyId);
+    return CallService(&IInstalld::SetEncryptionPolicy, uid, bundleName, userId, keyId, accessTokenId);
 }
 
 ErrCode InstalldClient::RemoveExtensionDir(int32_t userId, const std::vector<std::string> &extensionBundleDirs)
@@ -457,13 +457,9 @@ ErrCode InstalldClient::CreateExtensionDataDir(const CreateDirParam &createDirPa
     return CallService(&IInstalld::CreateExtensionDataDir, createDirParam);
 }
 
-ErrCode InstalldClient::DeleteEncryptionKeyId(const std::string &keyId)
+ErrCode InstalldClient::DeleteEncryptionKeyId(const uint32_t accessTokenId)
 {
-    if (keyId.empty()) {
-        APP_LOGE("keyId is empty");
-        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
-    }
-    return CallService(&IInstalld::DeleteEncryptionKeyId, keyId);
+    return CallService(&IInstalld::DeleteEncryptionKeyId, accessTokenId);
 }
 
 bool InstalldClient::StartInstalldService()

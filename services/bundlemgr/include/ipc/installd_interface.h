@@ -387,12 +387,12 @@ public:
     }
 
     virtual ErrCode SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
-        const int32_t userId, std::string &keyId)
+        const int32_t userId, std::string &keyId, const uint32_t accessTokenId)
     {
         return ERR_OK;
     }
 
-    virtual ErrCode DeleteEncryptionKeyId(const std::string &keyId)
+    virtual ErrCode DeleteEncryptionKeyId(const uint32_t accessTokenId)
     {
         return ERR_OK;
     }

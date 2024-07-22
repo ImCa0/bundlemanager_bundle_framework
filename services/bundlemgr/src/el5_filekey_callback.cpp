@@ -29,7 +29,7 @@ void El5FilekeyCallback::OnRegenerateAppKey(std::vector<Security::AccessToken::A
     for (auto &info : infos) {
         std::string keyId = "";
         auto result = InstalldClient::GetInstance()->SetEncryptionPolicy(
-            info.uid, info.bundleName, info.userId, keyId);
+            info.uid, info.bundleName, info.userId, keyId, info.accessTokenId);
         if (result != ERR_OK) {
             APP_LOGE("SetEncryptionPolicy failed for %{public}s", info.bundleName.c_str());
         }

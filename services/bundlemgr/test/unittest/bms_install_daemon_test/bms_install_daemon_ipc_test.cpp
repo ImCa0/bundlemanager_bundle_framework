@@ -826,7 +826,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_4100, Function | SmallTest |
     std::string bundleName = TEST_STRING;
     int32_t userId = 100;
     std::string keyId = "";
-    auto ret = proxy->SetEncryptionPolicy(uid, bundleName, userId, keyId);
+    auto ret = proxy->SetEncryptionPolicy(uid, bundleName, userId, keyId, 0);
     EXPECT_EQ(ret, ERR_OK);
 }
 
@@ -840,7 +840,7 @@ HWTEST_F(BmsInstallDaemonIpcTest, InstalldProxyTest_4200, Function | SmallTest |
     auto proxy = GetInstallProxy();
     EXPECT_NE(proxy, nullptr);
 
-    auto ret = proxy->DeleteEncryptionKeyId(TEST_STRING);
+    auto ret = proxy->DeleteEncryptionKeyId(0);
     EXPECT_EQ(ret, ERR_OK);
 }
 } // OHOS

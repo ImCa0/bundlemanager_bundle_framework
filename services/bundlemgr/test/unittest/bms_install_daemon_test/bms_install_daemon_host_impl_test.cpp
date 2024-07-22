@@ -905,7 +905,7 @@ HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_5100, Function | Sma
     auto hostImpl = GetInstalldHostImpl();
     ASSERT_NE(hostImpl, nullptr);
     std::string keyId = "";
-    auto ret = hostImpl->SetEncryptionPolicy(0, "", 100, keyId);
+    auto ret = hostImpl->SetEncryptionPolicy(0, "", 100, keyId, 0);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
 }
 
@@ -919,7 +919,7 @@ HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_5200, Function | Sma
 {
     auto hostImpl = GetInstalldHostImpl();
     ASSERT_NE(hostImpl, nullptr);
-    auto ret = hostImpl->DeleteEncryptionKeyId("");
+    auto ret = hostImpl->DeleteEncryptionKeyId(0);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
 }
 

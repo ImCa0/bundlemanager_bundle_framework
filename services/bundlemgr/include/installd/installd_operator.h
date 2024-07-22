@@ -286,9 +286,9 @@ public:
 #endif
 
     static bool GenerateKeyIdAndSetPolicy(int32_t uid, const std::string &bundleName,
-        const int32_t userId, std::string &keyId);
+        const int32_t userId, std::string &keyId, const uint32_t accessTokenId);
 
-    static bool DeleteKeyId(const std::string &keyId);
+    static bool DeleteKeyId(const uint32_t accessTokenId);
 
 private:
     static bool OpenHandle(void **handle);
