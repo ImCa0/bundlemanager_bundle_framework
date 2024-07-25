@@ -26,10 +26,38 @@ namespace {
     constexpr size_t ARGS_ONE = 1;
 }
 
-ZlibCallbackInfo::ZlibCallbackInfo(napi_env env, napi_ref callback, napi_deferred deferred, bool isCallback)
-    : env_(env), callback_(callback), deferred_(deferred), isCallBack_(isCallback) {}
+void ZlibCallbackInfo::EnvCallback(void *arg)
+{
+    APP_LOGI("EnvCallback.");
+    if (arg != nullptr) {
+        ZlibCallbackInfo *info = static_cast<ZlibCallbackInfo *>(arg);
+        info->CleanEnv();
+    }
+}
 
-ZlibCallbackInfo::~ZlibCallbackInfo() {}
+void ZlibCallbackInfo::CleanEnv()
+{
+    APP_LOGI("CleanEnv.");
+    std::lock_guard<std::mutex> lock(validMutex_);
+    valid_ = false;
+    env_ = nullptr;
+}
+
+ZlibCallbackInfo::ZlibCallbackInfo(napi_env env, napi_ref callback, napi_deferred deferred, bool isCallback)
+    : env_(env), callback_(callback), deferred_(deferred), isCallBack_(isCallback)
+{
+    napi_add_env_cleanup_hook(env_, EnvCallback, this);
+    APP_LOGI("add env cleanup hook.");
+}
+
+ZlibCallbackInfo::~ZlibCallbackInfo()
+{
+    if (env_ != nullptr) {
+        napi_remove_env_cleanup_hook(env_, EnvCallback, nullptr);
+        APP_LOGI("remove env cleanup hook.");
+    }
+    
+}
 
 int32_t ZlibCallbackInfo::ExcuteWork(uv_loop_s* loop, uv_work_t* work)
 {
@@ -99,6 +127,10 @@ void ZlibCallbackInfo::OnZipUnZipFinish(ErrCode result)
 
     // do callback or promise
     uv_loop_s* loop = nullptr;
+    if (env_ == nullptr) {
+        APP_LOGE("%{public}s, env is invalid.", __func__);
+        return;
+    }
     napi_get_uv_event_loop(env_, &loop);
     if (loop == nullptr) {
         APP_LOGE("loop is nullptr");
