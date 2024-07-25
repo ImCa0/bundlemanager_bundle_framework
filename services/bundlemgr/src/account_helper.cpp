@@ -43,7 +43,7 @@ int32_t AccountHelper::GetCurrentActiveUserId()
     int32_t localId;
     int32_t ret = AccountSA::OsAccountManager::GetForegroundOsAccountLocalId(localId);
     if (ret != 0) {
-        APP_LOGE("GetForegroundOsAccountLocalId failed ret:%{public}d", ret);
+        APP_LOGE("GetForegroundOsAccountLocalId failed:%{public}d", ret);
         return Constants::INVALID_USERID;
     }
     return localId;
@@ -59,7 +59,7 @@ bool AccountHelper::IsOsAccountVerified(const int32_t userId)
     bool isOsAccountVerified = false;
     int32_t ret = AccountSA::OsAccountManager::IsOsAccountVerified(userId, isOsAccountVerified);
     if (ret != 0) {
-        APP_LOGE("IsOsAccountVerified failed ret:%{public}d", ret);
+        APP_LOGE("IsOsAccountVerified failed:%{public}d", ret);
         return false;
     }
     return isOsAccountVerified;
