@@ -67,5 +67,10 @@ napi_value NapiArg::operator[](size_t pos) const
 {
     return GetArgv(pos);
 }
+
+napi_value NapiArg::GetArg() const
+{
+    return thisArg_;
+}
 }
 }
