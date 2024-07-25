@@ -45,7 +45,7 @@ ErrCode OverlayDataMgr::UpdateOverlayInfo(const InnerBundleInfo &newInfo, InnerB
 bool OverlayDataMgr::IsExistedNonOverlayHap(const std::string &bundleName)
 {
     if (bundleName.empty()) {
-        APP_LOGW("bundle name %{public}s is invalid", bundleName.c_str());
+        APP_LOGW("%{public}s invalid", bundleName.c_str());
         return false;
     }
 
@@ -54,12 +54,12 @@ bool OverlayDataMgr::IsExistedNonOverlayHap(const std::string &bundleName)
     }
     InnerBundleInfo innerBundleInfo;
     if (!dataMgr_->QueryOverlayInnerBundleInfo(bundleName, innerBundleInfo)) {
-        APP_LOGW("no bundle with bundleName %{public}s installed", bundleName.c_str());
+        APP_LOGW("%{public}s not found", bundleName.c_str());
         return false;
     }
     const auto &innerModuleInfos = innerBundleInfo.GetInnerModuleInfos();
     if (innerModuleInfos.empty()) {
-        APP_LOGW("innerModuleInfo in innerBundleInfo is empty");
+        APP_LOGW("innerModuleInfo is empty");
         return false;
     }
     for (const auto &innerModuleInfo : innerModuleInfos) {
@@ -177,7 +177,7 @@ void OverlayDataMgr::BuildInternalOverlayConnection(const std::string &moduleNam
     for (const auto &innerUserId : userSet) {
         InnerBundleUserInfo userInfo;
         if (!oldInfo.GetInnerBundleUserInfo(innerUserId, userInfo)) {
-            APP_LOGW("no userInfo of bundleName %{public}s under userId %{public}d", oldInfo.GetBundleName().c_str(),
+            APP_LOGW("bundleName %{public}s no userInfo in userId %{public}d", oldInfo.GetBundleName().c_str(),
                 innerUserId);
             continue;
         }
@@ -235,7 +235,7 @@ ErrCode OverlayDataMgr::RemoveOverlayModuleConnection(const InnerBundleInfo &new
         InnerBundleInfo targetInnerBundleInfo;
         const auto &targetBundleName = oldInfo.GetTargetBundleName();
         if (!dataMgr_->QueryOverlayInnerBundleInfo(targetBundleName, targetInnerBundleInfo)) {
-            APP_LOGW("no bundle with bundleName %{public}s installed", targetBundleName.c_str());
+            APP_LOGW("%{public}s not found", targetBundleName.c_str());
             return ERR_OK;
         }
         // external overlay bundle change target bundle name
@@ -316,7 +316,7 @@ bool OverlayDataMgr::QueryOverlayInnerBundleInfo(const std::string &bundleName, 
         return false;
     }
     if (!dataMgr_->QueryOverlayInnerBundleInfo(bundleName, info)) {
-        APP_LOGW("target bundle %{public}s is not installed", bundleName.c_str());
+        APP_LOGW("%{public}s not found", bundleName.c_str());
         return false;
     }
     return true;
@@ -327,7 +327,7 @@ ErrCode OverlayDataMgr::GetBundleDataMgr()
     if (dataMgr_ == nullptr) {
         dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
         if (dataMgr_ == nullptr) {
-            APP_LOGW("overlayDataMgr gets data mgr ptr failed");
+            APP_LOGW("overlayDataMgr GetDataMgr ptr failed");
             return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_SERVICE_EXCEPTION;
         }
     }
@@ -345,7 +345,7 @@ ErrCode OverlayDataMgr::SaveInternalOverlayModuleState(const OverlayModuleInfo &
         APP_LOGD("start to save internal overlay module state under %{public}d", userId);
         InnerBundleUserInfo userInfo;
         if (!innerBundleInfo.GetInnerBundleUserInfo(userId, userInfo)) {
-            APP_LOGW("no userInfo of bundleName %{public}s under userId %{public}d",
+            APP_LOGW("bundleName %{public}s not userInfo in userId %{public}d",
                 innerBundleInfo.GetBundleName().c_str(), userId);
             continue;
         }
@@ -385,7 +385,7 @@ ErrCode OverlayDataMgr::SaveExternalOverlayModuleState(const OverlayModuleInfo &
     }
     InnerBundleUserInfo userInfo;
     if (!innerBundleInfo.GetInnerBundleUserInfo(userId, userInfo)) {
-        APP_LOGW("no userInfo of bundleName %{public}s under userId %{public}d",
+        APP_LOGW("bundleName not userInfo %{public}s in userId %{public}d",
             innerBundleInfo.GetBundleName().c_str(), userId);
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR;
     }
@@ -419,7 +419,7 @@ ErrCode OverlayDataMgr::GetAllOverlayModuleInfo(const std::string &bundleName,
     }
     InnerBundleUserInfo userInfo;
     if (!info.GetInnerBundleUserInfo(userId, userInfo)) {
-        APP_LOGW("the bundle %{public}s is not installed at user %{public}d", bundleName.c_str(), userId);
+        APP_LOGW("bundle %{public}s is not installed at user %{public}d", bundleName.c_str(), userId);
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_BUNDLE_NOT_INSTALLED_AT_SPECIFIED_USERID;
     }
 
@@ -466,7 +466,7 @@ ErrCode OverlayDataMgr::GetOverlayModuleInfo(const std::string &bundleName, cons
     }
     InnerBundleUserInfo userInfo;
     if (!info.GetInnerBundleUserInfo(userId, userInfo)) {
-        APP_LOGW("the bundle %{public}s is not installed at user %{public}d", bundleName.c_str(), userId);
+        APP_LOGW("bundle %{public}s is not installed at user %{public}d", bundleName.c_str(), userId);
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_BUNDLE_NOT_INSTALLED_AT_SPECIFIED_USERID;
     }
 
@@ -476,7 +476,7 @@ ErrCode OverlayDataMgr::GetOverlayModuleInfo(const std::string &bundleName, cons
     }
 
     if (!info.FindModule(moduleName)) {
-        APP_LOGW("overlay bundle %{public}s does not contain module %{public}s", bundleName.c_str(),
+        APP_LOGW("overlay bundle %{public}s have not module %{public}s", bundleName.c_str(),
             moduleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_MISSING_OVERLAY_MODULE;
     }
@@ -498,7 +498,7 @@ ErrCode OverlayDataMgr::GetOverlayModuleInfo(const std::string &bundleName, cons
     overlayModuleInfo.hapPath = info.GetModuleHapPath(moduleInfo.moduleName);
     overlayModuleInfo.priority = moduleInfo.targetPriority;
     if (!info.GetOverlayModuleState(moduleName, userId, overlayModuleInfo.state)) {
-        APP_LOGW("GetOverlayModuleState failed of bundleName %{public}s and moduleName %{public}s",
+        APP_LOGW("GetOverlayModuleState failed bundleName %{public}s,moduleName %{public}s",
             bundleName.c_str(), moduleName.c_str());
     }
     return ERR_OK;
@@ -518,7 +518,7 @@ ErrCode OverlayDataMgr::GetOverlayBundleInfoForTarget(const std::string &targetB
     }
     InnerBundleUserInfo userInfo;
     if (!targetInnerBundleInfo.GetInnerBundleUserInfo(userId, userInfo)) {
-        APP_LOGW("the bundle %{public}s is not installed at user %{public}d", targetBundleName.c_str(), userId);
+        APP_LOGW("bundle %{public}s is not installed at user %{public}d", targetBundleName.c_str(), userId);
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_BUNDLE_NOT_INSTALLED_AT_SPECIFIED_USERID;
     }
 
@@ -538,17 +538,17 @@ ErrCode OverlayDataMgr::GetOverlayModuleInfoForTarget(const std::string &targetB
     }
     InnerBundleInfo targetInnerBundleInfo;
     if (!dataMgr_->QueryOverlayInnerBundleInfo(targetBundleName, targetInnerBundleInfo)) {
-        APP_LOGW("target bundle is not existed %{public}s", targetBundleName.c_str());
+        APP_LOGW("%{public}s not exist", targetBundleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_TARGET_BUNDLE_NOT_EXISTED;
     }
 
     if (targetInnerBundleInfo.GetOverlayType() == OVERLAY_EXTERNAL_BUNDLE) {
-        APP_LOGW("the bundle %{public}s is external overlay bundle", targetBundleName.c_str());
+        APP_LOGW("bundle %{public}s is external overlay bundle", targetBundleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_TARGET_BUNDLE_IS_OVERLAY_BUNDLE;
     }
     InnerBundleUserInfo userInfo;
     if (!targetInnerBundleInfo.GetInnerBundleUserInfo(userId, userInfo)) {
-        APP_LOGW("the bundle %{public}s is not installed at user %{public}d", targetBundleName.c_str(), userId);
+        APP_LOGW("bundle %{public}s is not installed at user %{public}d", targetBundleName.c_str(), userId);
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_BUNDLE_NOT_INSTALLED_AT_SPECIFIED_USERID;
     }
     if (targetModuleName.empty()) {
@@ -562,7 +562,7 @@ ErrCode OverlayDataMgr::GetOverlayModuleInfoForTarget(const std::string &targetB
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_TARGET_MODULE_NOT_EXISTED;
     }
     if (targetInnerBundleInfo.isOverlayModule(targetModuleName)) {
-        APP_LOGW("the target module %{public}s is overlay module", targetModuleName.c_str());
+        APP_LOGW("target module %{public}s is overlay module", targetModuleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_TARGET_MODULE_IS_OVERLAY_MODULE;
     }
     auto targetModuleInfo = targetInnerBundleInfo.GetInnerModuleInfoByModuleName(targetModuleName);
@@ -579,7 +579,7 @@ ErrCode OverlayDataMgr::GetOverlayModuleInfoForTarget(const std::string &targetB
     for (auto &overlayInfo : overlayModuleInfo) {
         auto res = ObtainOverlayModuleState(overlayInfo, userId);
         if (res != ERR_OK) {
-            APP_LOGW("failed to obtain the state of overlay module %{public}s", overlayInfo.moduleName.c_str());
+            APP_LOGW("obtain the state of module %{public}s fail", overlayInfo.moduleName.c_str());
             return res;
         }
     }
@@ -614,7 +614,7 @@ std::map<std::string, int32_t> OverlayDataMgr::GetModulesStateFromUserInfo(
     std::map<std::string, int32_t> statesMap;
     const auto &overlayStates = userInfo.bundleUserInfo.overlayModulesState;
     if (overlayStates.empty()) {
-        APP_LOGW("no overlay states info in innerUserInfo");
+        APP_LOGW("overlay states is empty");
         return statesMap;
     }
 
@@ -642,7 +642,7 @@ ErrCode OverlayDataMgr::ObtainOverlayModuleState(OverlayModuleInfo &overlayModul
     }
     InnerBundleInfo innerBundleInfo;
     if (!dataMgr_->QueryOverlayInnerBundleInfo(overlayModuleInfo.bundleName, innerBundleInfo)) {
-        APP_LOGW("target bundle is not existed %{public}s", overlayModuleInfo.bundleName.c_str());
+        APP_LOGW("%{public}s not exist", overlayModuleInfo.bundleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_MISSING_OVERLAY_BUNDLE;
     }
 
@@ -668,18 +668,18 @@ ErrCode OverlayDataMgr::SetOverlayEnabled(const std::string &bundleName, const s
     // 1. whether the specified bundle is installed under the specified userid
     InnerBundleUserInfo userInfo;
     if (!innerBundleInfo.GetInnerBundleUserInfo(userId, userInfo)) {
-        APP_LOGW("no userInfo of bundleName %{public}s under userId %{public}d",
+        APP_LOGW("bundleName %{public}s no userInfo in userId %{public}d",
             innerBundleInfo.GetBundleName().c_str(), userId);
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_BUNDLE_NOT_INSTALLED_AT_SPECIFIED_USERID;
     }
     // 2. whether bundle is overlay bundle
     if ((GetCallingBundleName() != bundleName) && innerBundleInfo.GetOverlayType() == NON_OVERLAY_TYPE) {
-        APP_LOGW("current bundle %{public}s is non-overlay bundle", bundleName.c_str());
+        APP_LOGW("bundle %{public}s is non-overlay bundle", bundleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_NON_OVERLAY_BUNDLE;
     }
 
     if (!innerBundleInfo.FindModule(moduleName)) {
-        APP_LOGW("overlay bundle %{public}s does not contain module %{public}s", bundleName.c_str(),
+        APP_LOGW("overlay bundle %{public}s not contain module %{public}s", bundleName.c_str(),
             moduleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_MISSING_OVERLAY_MODULE;
     }
@@ -724,7 +724,7 @@ std::string OverlayDataMgr::GetCallingBundleName()
     }
     bool ret = dataMgr_->GetBundleNameForUid(IPCSkeleton::GetCallingUid(), callingBundleName);
     if (!ret || callingBundleName.empty()) {
-        APP_LOGW("calling GetBundleNameForUid failed by calling uid %{public}d", IPCSkeleton::GetCallingUid());
+        APP_LOGW("GetBundleNameForUid failed by calling uid %{public}d", IPCSkeleton::GetCallingUid());
     }
     return callingBundleName;
 }
@@ -745,7 +745,7 @@ void OverlayDataMgr::AddOverlayModuleStates(const InnerBundleInfo &innerBundleIn
         }
         InnerBundleUserInfo innerUserInfo;
         if (!innerBundleInfo.GetInnerBundleUserInfo(userId, innerUserInfo)) {
-            APP_LOGW("no userInfo of bundleName %{public}s under userId %{public}d",
+            APP_LOGW("bundleName %{public}s no userInfo in userId %{public}d",
                 innerBundleInfo.GetBundleName().c_str(), userId);
             continue;
         }

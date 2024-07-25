@@ -816,17 +816,17 @@ ErrCode InstalldProxy::RemoveExtensionDir(int32_t userId, const std::vector<std:
     INSTALLD_PARCEL_WRITE(data, Int32, userId);
     const auto size = extensionBundleDirs.size();
     if (size > MAX_VEC_SIZE) {
-        APP_LOGE("fail to RemoveExtensionDir due to extensionBundleDirs size %{public}zu is too big", size);
+        APP_LOGE("extensionBundleDirs size %{public}zu too big", size);
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     INSTALLD_PARCEL_WRITE(data, Int32, size);
     for (size_t i = 0; i < size; i++) {
         if (extensionBundleDirs[i].size() > MAX_STRING_SIZE) {
-            APP_LOGE("extensionBundleDirs %{public}zu is too long", i);
+            APP_LOGE("extensionBundleDirs %{public}zu too long", i);
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
         if (!data.WriteString(extensionBundleDirs[i])) {
-            APP_LOGE("fail to RemoveExtensionDir due to write extensionBundleDirs %{public}zu fail", i);
+            APP_LOGE("write extensionBundleDirs %{public}zu fail", i);
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }
@@ -847,7 +847,7 @@ ErrCode InstalldProxy::IsExistExtensionDir(int32_t userId, const std::string &ex
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     INSTALLD_PARCEL_WRITE(data, Int32, userId);
     if (extensionBundleDir.size() > MAX_STRING_SIZE) {
-        APP_LOGE("extensionBundleDir is too long");
+        APP_LOGE("extensionBundleDir too long");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(extensionBundleDir));

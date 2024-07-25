@@ -65,7 +65,7 @@ void BundleSandboxDataMgr::DeleteSandboxAppInfo(const std::string &bundleName, c
     std::unique_lock<std::shared_mutex> lock(sandboxAppMutex_);
     auto ret = sandboxAppInfos_.erase(key);
     if (ret == 0) {
-        APP_LOGE("delete sandbox app info failed due to no sandbox app in the dataMgr");
+        APP_LOGE("no sandbox app in the dataMgr");
         return;
     }
     APP_LOGD("delete sandbox app %{public}s info successfully", key.c_str());
@@ -94,13 +94,13 @@ ErrCode BundleSandboxDataMgr::GetSandboxAppInfo(
         std::shared_lock<std::shared_mutex> lock(sandboxAppMutex_);
         auto it = sandboxAppInfos_.find(key);
         if (it == sandboxAppInfos_.end()) {
-            APP_LOGE("GetSandboxAppInfo no sandbox app info can be found");
+            APP_LOGE("no sandbox app info can be found");
             return ERR_APPEXECFWK_SANDBOX_INSTALL_NO_SANDBOX_APP_INFO;
         }
 
         InnerBundleUserInfo userInfo;
         if (!(it->second).GetInnerBundleUserInfo(userId, userInfo)) {
-            APP_LOGE("the sandbox app is not installed at this user %{public}d", userId);
+            APP_LOGE("sandbox app is not installed at this user %{public}d", userId);
             return ERR_APPEXECFWK_SANDBOX_INSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID;
         }
         info = it->second;
@@ -118,7 +118,7 @@ ErrCode BundleSandboxDataMgr::GetSandboxAppBundleInfo(
     int32_t requestUserId = userId;
     ErrCode result = ERR_OK;
     if ((result = GetSandboxAppInfo(bundleName, appIndex, requestUserId, innerBundleInfo)) != ERR_OK) {
-        APP_LOGE("GetSandboxAppBundleInfo get sandbox app info failed");
+        APP_LOGE("get sandbox app info failed");
         return result;
     }
     InnerBundleUserInfo userInfo;
@@ -141,7 +141,7 @@ int32_t BundleSandboxDataMgr::GenerateSandboxAppIndex(const std::string &bundleN
 {
     APP_LOGI("GenerateSandboxAppIndex begin");
     if (bundleName.empty()) {
-        APP_LOGE("GenerateSandboxAppIndex bundleName is empty");
+        APP_LOGE("bundleName is empty");
         return Constants::INITIAL_SANDBOX_APP_INDEX;
     }
     std::unique_lock<std::mutex> lock(sandboxAppIndexMapMutex_);
@@ -170,7 +170,7 @@ int32_t BundleSandboxDataMgr::GenerateSandboxAppIndex(const std::string &bundleN
 
     int32_t newAppIndex = pre + 1;
     if (newAppIndex > Constants::MAX_SANDBOX_APP_INDEX) {
-        APP_LOGE("GenerateSandboxAppIndex failed due to exceed limitation of maximum appIndex");
+        APP_LOGE("exceed limitation of maximum appIndex");
         return Constants::INITIAL_SANDBOX_APP_INDEX;
     }
     firstIterator->second.insert(newAppIndex);
@@ -188,7 +188,7 @@ bool BundleSandboxDataMgr::DeleteSandboxAppIndex(const std::string &bundleName, 
     std::unique_lock<std::mutex> lock(sandboxAppIndexMapMutex_);
     auto it = sandboxAppIndexMap_.find(bundleName);
     if (it == sandboxAppIndexMap_.end() || it->second.empty()) {
-        APP_LOGE("no sandbox app can be found %{public}s", bundleName.c_str());
+        APP_LOGE("sandbox %{public}s not found", bundleName.c_str());
         return false;
     }
 
@@ -326,7 +326,7 @@ bool BundleSandboxDataMgr::RestoreSandboxAppIndex(const std::string &bundleName,
 {
     APP_LOGD("RestoreSandboxAppIndex begin");
     if (bundleName.empty()) {
-        APP_LOGE("RestoreSandboxAppIndex bundleName is empty");
+        APP_LOGE("bundleName is empty");
         return false;
     }
     std::unique_lock<std::mutex> lock(sandboxAppIndexMapMutex_);

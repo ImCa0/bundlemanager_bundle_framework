@@ -49,7 +49,7 @@ ErrCode OverlayManagerHostImpl::GetAllOverlayModuleInfo(const std::string &bundl
     APP_LOGD("calling userId is %{public}d", userId);
 
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
-        APP_LOGE("no permission to query overlay info of targetBundleName %{public}s", bundleName.c_str());
+        APP_LOGE("targetBundleName %{public}s no query overlay permission", bundleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED;
     }
     return BundleOverlayManager::GetInstance()->GetAllOverlayModuleInfo(bundleName, overlayModuleInfo, userId);
@@ -70,7 +70,7 @@ ErrCode OverlayManagerHostImpl::GetOverlayModuleInfo(const std::string &bundleNa
     APP_LOGD("calling userId is %{public}d", userId);
 
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
-        APP_LOGE("no permission to query overlay info of targetBundleName %{public}s", bundleName.c_str());
+        APP_LOGE("targetBundleName %{public}s no query overlay permission", bundleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED;
     }
     return BundleOverlayManager::GetInstance()->GetOverlayModuleInfo(bundleName, moduleName, overlayModuleInfo,
@@ -144,7 +144,7 @@ ErrCode OverlayManagerHostImpl::GetOverlayModuleInfoByBundleName(const std::stri
 
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED) &&
         !BundlePermissionMgr::IsBundleSelfCalling(bundleName)) {
-        APP_LOGE("no permission to query overlay info of bundleName %{public}s", bundleName.c_str());
+        APP_LOGE("bundleName %{public}s no query overlay permission", bundleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED;
     }
     if (moduleName.empty()) {
@@ -155,7 +155,7 @@ ErrCode OverlayManagerHostImpl::GetOverlayModuleInfoByBundleName(const std::stri
     ErrCode res = BundleOverlayManager::GetInstance()->GetOverlayModuleInfo(bundleName, moduleName, overlayModuleInfo,
         userId);
     if (res != ERR_OK) {
-        APP_LOGE("GetOverlayModuleInfo failed due to errcode %{public}d", res);
+        APP_LOGE("GetOverlayModuleInfo failed,errcode %{public}d", res);
         return res;
     }
     overlayModuleInfos.emplace_back(overlayModuleInfo);
@@ -176,7 +176,7 @@ ErrCode OverlayManagerHostImpl::GetOverlayBundleInfoForTarget(const std::string 
     APP_LOGD("calling userId is %{public}d", userId);
 
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
-        APP_LOGE("no permission to query overlay info of targetBundleName %{public}s", targetBundleName.c_str());
+        APP_LOGE("targetBundleName %{public}s no query overlay permission", targetBundleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED;
     }
     return BundleOverlayManager::GetInstance()->
@@ -204,7 +204,7 @@ ErrCode OverlayManagerHostImpl::GetOverlayModuleInfoForTarget(const std::string 
 
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED) &&
         !BundlePermissionMgr::IsBundleSelfCalling(targetBundleName)) {
-        APP_LOGE("no permission to query overlay info of targetBundleName %{public}s", targetBundleName.c_str());
+        APP_LOGE("targetBundleName %{public}s no query overlay permission", targetBundleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED;
     }
     return BundleOverlayManager::GetInstance()->GetOverlayModuleInfoForTarget(targetBundleName, targetModuleName,
@@ -250,7 +250,7 @@ ErrCode OverlayManagerHostImpl::SetOverlayEnabled(const std::string &bundleName,
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_CHANGE_OVERLAY_ENABLED_STATE) &&
         !BundlePermissionMgr::IsBundleSelfCalling(bundleName)) {
-        APP_LOGE("no permission to query overlay info of bundleName %{public}s", bundleName.c_str());
+        APP_LOGE("bundleName %{public}s no query overlay permission", bundleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PERMISSION_DENIED;
     }
     return BundleOverlayManager::GetInstance()->SetOverlayEnabled(bundleName, moduleName, isEnabled, userId);
