@@ -780,6 +780,17 @@ void CompressExcute(napi_env env, AsyncZipCallbackInfo *asyncZipCallbackInfo)
     }
 }
 
+void HandleCleanEnv(void *data)
+{
+    APP_LOGD("HandleCleanEnv: %{public}ld", (long)data);
+    if (data != nullptr) {
+        AsyncZipCallbackInfo *asyncZipCallbackInfo = static_cast<AsyncZipCallbackInfo *>(data);
+        if (asyncZipCallbackInfo->zlibCallbackInfo != nullptr) {
+            asyncZipCallbackInfo->zlibCallbackInfo->CleanEnv();
+        }
+    }
+}
+
 napi_value CompressFile(napi_env env, napi_callback_info info)
 {
     APP_LOGD("napi begin CompressFile");
@@ -805,6 +816,8 @@ napi_value CompressFile(napi_env env, napi_callback_info info)
     asyncZipCallbackInfo->zlibCallbackInfo =
                 std::make_shared<ZlibCallbackInfo>(env, nullptr, nullptr, false);
     asyncZipCallbackInfo->zlibCallbackInfo->SetDeliverErrCode(true);
+
+    napi_add_env_cleanup_hook(env, HandleCleanEnv, asyncZipCallbackInfo);
     if (args.GetMaxArgc() > PARAM3) {
         napi_valuetype valuetype = napi_undefined;
         NAPI_CALL_BASE(env, napi_typeof(env, args[PARAM3], &valuetype), nullptr);
