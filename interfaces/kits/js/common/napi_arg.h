@@ -39,6 +39,7 @@ public:
 
     napi_value operator[](size_t pos) const;
 
+    napi_value GetArg() const;
 private:
     napi_env env_ = nullptr;
     napi_callback_info info_ = nullptr;
