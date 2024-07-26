@@ -8096,5 +8096,38 @@ ErrCode BundleDataMgr::ImplicitQueryAllCloneExtensionAbilityInfosV9(const Want &
     FilterExtensionAbilityInfosByModuleName(want.GetElement().GetModuleName(), infos);
     return ERR_OK;
 }
+
+ErrCode BundleDataMgr::GetBundleInfoAppId(
+    const std::string &bundleName, std::string &appId) const
+{
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos.end()) {
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    const InnerBundleInfo &innerBundleInfo = item->second;
+    if (innerBundleInfo.IsDisabled()) {
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    int64_t userId = 0;
+    const std::map<std::string, InnerBundleUserInfo> &mp = innnerBundleInfo.GetInnerBundleUserInfos();
+    if (mp.empty()) {
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+    if (userId == Constants::ANY_USERID) {
+        userId = mp.begin()->second.bundleUserInfo.userId;
+    }
+    if (userId == Constants::UNSPECIFED_USERID) {
+        userId = GetUserIdByCallingUid();
+    }
+    InnerBundleUserInfo userInfo;
+    if (!innerBundleInfo.GetInnerBundleUserInfo(userId, userInfo)) {
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+
+    appId = innerBundleInfo.GetBaseBundleInfo().appId;
+    return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

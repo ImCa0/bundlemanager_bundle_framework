@@ -938,6 +938,8 @@ public:
         std::vector<ExtensionAbilityInfo> &infos) const;
     void QueryAllCloneExtensionInfosV9(const Want &want, int32_t flags, int32_t userId,
         std::vector<ExtensionAbilityInfo> &infos) const;
+
+    ErrCode GetBundleInfoAppId(const std::string &bundleName, std::string &appId) const;
 private:
     /**
      * @brief Init transferStates.
