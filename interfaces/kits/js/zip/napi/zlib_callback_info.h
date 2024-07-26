@@ -40,6 +40,7 @@ public:
     void SetDeferred(napi_deferred deferred);
     void SetDeliverErrCode(bool isDeliverErrCode);
     void SetValid(bool valid);
+    void CleanEnv();
 private:
     int32_t ExcuteWork(uv_loop_s* loop, uv_work_t* work);
 private:

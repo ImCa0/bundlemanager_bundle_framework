@@ -89,11 +89,21 @@ int32_t ZlibCallbackInfo::ExcuteWork(uv_loop_s* loop, uv_work_t* work)
     return ret;
 }
 
+void ZlibCallbackInfo::CleanEnv()
+{
+    std::lock_guard<std::mutex> lock(validMutex_);
+    env_ = nullptr;
+}
+
 void ZlibCallbackInfo::OnZipUnZipFinish(ErrCode result)
 {
     std::lock_guard<std::mutex> lock(validMutex_);
     if (!valid_) {
         APP_LOGE("module exported object is invalid");
+        return;
+    }
+    if (env_ == nullptr) {
+        APP_LOGE("env has cleanup");
         return;
     }
 
