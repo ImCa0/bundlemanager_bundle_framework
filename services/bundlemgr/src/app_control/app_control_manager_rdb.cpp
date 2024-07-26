@@ -21,6 +21,7 @@
 #include "appexecfwk_errors.h"
 #include "bms_extension_client.h"
 #include "bundle_util.h"
+#include "hitrace_meter.h"
 #include "scope_guard.h"
 
 namespace OHOS {
@@ -252,11 +253,14 @@ ErrCode AppControlManagerRdb::DeleteAppRunningControlRule(const std::string &cal
 ErrCode AppControlManagerRdb::GetAppRunningControlRule(const std::string &callingName,
     int32_t userId, std::vector<std::string> &appIds)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(CALLING_NAME, callingName);
     absRdbPredicates.EqualTo(APP_CONTROL_LIST, RUNNING_CONTROL);
     absRdbPredicates.EqualTo(USER_ID, std::to_string(userId));
+    StartTrace(HITRACE_TAG_APP, "RdbDataManager::QueryData");
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    FinishTrace(HITRACE_TAG_APP);
     if (absSharedResultSet == nullptr) {
         LOG_E(BMS_TAG_DEFAULT, "QueryData failed");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
