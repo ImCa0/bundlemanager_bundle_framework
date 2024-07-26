@@ -821,6 +821,18 @@ napi_value CompressFile(napi_env env, napi_callback_info info)
         NAPI_CALL(env, napi_create_promise(env, &deferred, &promise));
         asyncZipCallbackInfo->zlibCallbackInfo->SetDeferred(deferred);
     }
+
+    napi_value jsObj = args.GetArg();
+    std::shared_ptr<ZlibCallbackInfo>* cbInfo =
+        new std::shared_ptr<ZlibCallbackInfo>(asyncZipCallbackInfo->zlibCallbackInfo);
+    napi_wrap(env, jsObj, (void*)cbInfo, [](napi_env env, void* data, void* hint) {
+        std::shared_ptr<ZlibCallbackInfo>* cbInfo = static_cast<std::shared_ptr<ZlibCallbackInfo>*>(data);
+        if (cbInfo != nullptr && *cbInfo != nullptr) {
+            (*cbInfo)->SetValid(false);
+            delete cbInfo;
+        }
+    }, nullptr, nullptr);
+
     CompressExcute(env, asyncZipCallbackInfo);
     callbackPtr.release();
     return promise;
