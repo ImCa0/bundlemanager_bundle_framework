@@ -179,6 +179,7 @@ enum class BundleMgrInterfaceCode : uint32_t {
     IS_CLONE_APPLICATION_ENABLED,
     SET_CLONE_ABILITY_ENABLED,
     IS_CLONE_ABILITY_ENABLED,
+    GET_ODID_BY_BUNDLENAME,
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */

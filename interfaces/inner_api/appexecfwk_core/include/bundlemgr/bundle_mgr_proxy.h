@@ -1075,6 +1075,8 @@ public:
     virtual ErrCode QueryCloneExtensionAbilityInfoWithAppIndex(const ElementName &elementName, int32_t flags,
         int32_t appIndex, ExtensionAbilityInfo &extensionAbilityInfo,
         int32_t userId = Constants::UNSPECIFIED_USERID) override;
+
+    virtual ErrCode GetOdidByBundleName(const std::string &bundleName, std::string &odid);
 private:
     /**
      * @brief Send a command message from the proxy object.
