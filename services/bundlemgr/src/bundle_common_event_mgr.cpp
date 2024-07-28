@@ -230,8 +230,7 @@ void BundleCommonEventMgr::NotifyDeleteDiposedRule(const std::string &appId, int
 void BundleCommonEventMgr::NotifyDynamicIconEvent(
     const std::string &bundleName, bool isEnableDynamicIcon)
 {
-    APP_LOGI("NotifyDynamicIconEvent bundleName: %{public}s, %{public}d",
-        bundleName.c_str(), isEnableDynamicIcon);
+    APP_LOGI("NotifyDynamicIconEvent %{public}s, %{public}d",bundleName.c_str(), isEnableDynamicIcon);
     OHOS::AAFwk::Want want;
     want.SetAction(DYNAMIC_ICON_CHANGED);
     ElementName element;

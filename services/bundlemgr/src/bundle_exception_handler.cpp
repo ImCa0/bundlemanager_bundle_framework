@@ -54,21 +54,21 @@ bool BundleExceptionHandler::RemoveBundleAndDataDir(const std::string &bundleDir
 {
     ErrCode result = InstalldClient::GetInstance()->RemoveDir(bundleDir);
     if (result != ERR_OK) {
-        APP_LOGE("fail to remove bundle dir %{public}s, error is %{public}d", bundleDir.c_str(), result);
+        APP_LOGE("remove bundle dir fail %{public}s error %{public}d", bundleDir.c_str(), result);
         return false;
     }
 
     if (bundleOrMoudleDir.find(ServiceConstants::HAPS) != std::string::npos) {
         result = InstalldClient::GetInstance()->RemoveModuleDataDir(bundleOrMoudleDir, userId);
         if (result != ERR_OK) {
-            APP_LOGE("fail to remove module data dir %{public}s, error is %{public}d", bundleOrMoudleDir.c_str(),
+            APP_LOGE("remove module data dir fail %{public}s error %{public}d", bundleOrMoudleDir.c_str(),
                 result);
             return false;
         }
     } else {
         result = InstalldClient::GetInstance()->RemoveBundleDataDir(bundleOrMoudleDir, userId);
         if (result != ERR_OK) {
-            APP_LOGE("fail to remove bundle data dir %{public}s, error is %{public}d", bundleOrMoudleDir.c_str(),
+            APP_LOGE("remove bundle data dir fail %{public}s error %{public}d", bundleOrMoudleDir.c_str(),
                 result);
             return false;
         }
@@ -83,7 +83,7 @@ void BundleExceptionHandler::DeleteBundleInfoFromStorage(const InnerBundleInfo &
         APP_LOGD("remove bundle info of %{public}s from the storage", info.GetBundleName().c_str());
         storage->DeleteStorageBundleInfo(info);
     } else {
-        APP_LOGE(" fail to remove bundle info of %{public}s from the storage", info.GetBundleName().c_str());
+        APP_LOGE("remove bundle info %{public}s from storage fail", info.GetBundleName().c_str());
     }
 }
 
@@ -103,7 +103,7 @@ bool BundleExceptionHandler::IsBundleHapPathExist(const InnerBundleInfo &info)
                 continue;
             }
             if (!isExist) {
-                APP_LOGE("bundleName:%{public}s hap Path is not exist", info.GetBundleName().c_str());
+                APP_LOGE("bundleName:%{public}s hap Path not exist", info.GetBundleName().c_str());
                 return false;
             }
         }

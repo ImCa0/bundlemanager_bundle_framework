@@ -276,7 +276,7 @@ ErrCode BundleMgrHostImpl::GetBundleInfoV9(
 ErrCode BundleMgrHostImpl::BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
     std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
-    APP_LOGI("start BatchGetBundleInfo, bundleName : %{public}s, flags : %{public}d, userId : %{public}d",
+    APP_LOGI("start %{public}s, flags %{public}d, userId %{public}d",
         BundleUtil::ToString(bundleNames).c_str(), flags, userId);
     if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED})) {
         APP_LOGE("verify permission failed");
@@ -1082,7 +1082,7 @@ bool BundleMgrHostImpl::GetBundleArchiveInfo(
         BundleParser bundleParser;
         ret = bundleParser.Parse(realPath, info);
         if (ret != ERR_OK) {
-            APP_LOGE("parse bundle info failed, error: %{public}d", ret);
+            APP_LOGE("parse failed %{public}d", ret);
             return false;
         }
         APP_LOGD("verify permission success, begin to GetBundleArchiveInfo");
@@ -1118,14 +1118,14 @@ ErrCode BundleMgrHostImpl::GetBundleArchiveInfoV9(
     std::string realPath;
     ErrCode ret = BundleUtil::CheckFilePath(hapFilePath, realPath);
     if (ret != ERR_OK) {
-        APP_LOGE("GetBundleArchiveInfoV9 file path %{private}s invalid", hapFilePath.c_str());
+        APP_LOGE("file path %{private}s invalid", hapFilePath.c_str());
         return ERR_BUNDLE_MANAGER_INVALID_HAP_PATH;
     }
     InnerBundleInfo info;
     BundleParser bundleParser;
     ret = bundleParser.Parse(realPath, info);
     if (ret != ERR_OK) {
-        APP_LOGE("parse bundle info failed, error: %{public}d", ret);
+        APP_LOGE("parse failed %{public}d", ret);
         return ERR_BUNDLE_MANAGER_INVALID_HAP_PATH;
     }
     if ((static_cast<uint32_t>(flags) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_SIGNATURE_INFO))
@@ -1176,7 +1176,7 @@ ErrCode BundleMgrHostImpl::GetBundleArchiveInfoBySandBoxPath(const std::string &
     BundleParser bundleParser;
     ret = bundleParser.Parse(realPath, info);
     if (ret != ERR_OK) {
-        APP_LOGE("parse bundle info failed, error: %{public}d", ret);
+        APP_LOGE("parse failed %{public}d", ret);
         BundleUtil::DeleteDir(tempHapPath);
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
@@ -1272,9 +1272,9 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
 
     // Get current active userId
     int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
-    APP_LOGI("current active userId is %{public}d", currentUserId);
+    APP_LOGI("current active %{public}d", currentUserId);
     if (currentUserId == Constants::INVALID_USERID) {
-        APP_LOGE("currentUserId %{public}d is invalid", currentUserId);
+        APP_LOGE("currentUserId %{public}d invalid", currentUserId);
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
 
@@ -1329,7 +1329,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
             if (ret != ERR_OK) {
                 return ret;
             }
-            APP_LOGI("bundleName : %{public}s, cleanCacheSize: %{public}" PRIu64 "",
+            APP_LOGI("%{public}s cleanCacheSize %{public}" PRIu64 "",
                 useStat.bundleName_.c_str(), cleanCacheSize);
             cleanCacheSum += cleanCacheSize;
             if (cleanCacheSum >= cacheSize) {
@@ -1349,7 +1349,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
 ErrCode BundleMgrHostImpl::CleanBundleCacheFilesGetCleanSize(const std::string &bundleName,
     int32_t userId, uint64_t &cleanCacheSize)
 {
-    APP_LOGI("start CleanBundleCacheFilesGetCleanSize, bundleName : %{public}s, userId : %{public}d",
+    APP_LOGI("start %{public}s, userId %{public}d",
         bundleName.c_str(), userId);
 
     if (!BundlePermissionMgr::IsSystemApp()) {
@@ -1386,7 +1386,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesGetCleanSize(const std::string &
     }
 
     if (!applicationInfo.userDataClearable) {
-        APP_LOGE("can not clean cacheFiles of %{public}s due to userDataClearable is false", bundleName.c_str());
+        APP_LOGE("not clean %{public}s userDataClearable is false", bundleName.c_str());
         EventReport::SendCleanCacheSysEvent(bundleName, userId, true, true);
         return ERR_BUNDLE_MANAGER_CAN_NOT_CLEAR_USER_DATA;
     }
@@ -1409,7 +1409,7 @@ void BundleMgrHostImpl::CleanBundleCacheTaskGetCleanSize(const std::string &bund
     for (const auto &st : rootDir) {
         std::vector<std::string> cache;
         if (InstalldClient::GetInstance()->GetBundleCachePath(st, cache) != ERR_OK) {
-            APP_LOGE("GetBundleCachePath failed, path: %{public}s", st.c_str());
+            APP_LOGE("GetBundleCachePath failed %{public}s", st.c_str());
         }
         std::copy(cache.begin(), cache.end(), std::back_inserter(caches));
     }
@@ -1420,17 +1420,17 @@ void BundleMgrHostImpl::CleanBundleCacheTaskGetCleanSize(const std::string &bund
             int64_t cacheSize = InstalldClient::GetInstance()->GetDiskUsage(cache, true);
             ErrCode ret = InstalldClient::GetInstance()->CleanBundleDataDir(cache);
             if (ret != ERR_OK) {
-                APP_LOGE("CleanBundleDataDir failed, path: %{public}s", cache.c_str());
+                APP_LOGE("CleanBundleDataDir failed %{public}s", cache.c_str());
                 succeed = false;
             }
             cleanCacheSize += static_cast<uint64_t>(cacheSize);
         }
     }
     EventReport::SendCleanCacheSysEvent(bundleName, userId, true, !succeed);
-    APP_LOGI("CleanBundleCacheFiles with succeed %{public}d", succeed);
+    APP_LOGI("CleanBundleCacheFiles succeed %{public}d", succeed);
     InnerBundleUserInfo innerBundleUserInfo;
     if (!this->GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
-        APP_LOGE("Get calling userInfo in bundle(%{public}s) failed", bundleName.c_str());
+        APP_LOGE("Get calling userInfo (%{public}s) failed", bundleName.c_str());
         return;
     }
     NotifyBundleEvents installRes = {
@@ -1552,7 +1552,7 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
         for (const auto &st : rootDir) {
             std::vector<std::string> cache;
             if (InstalldClient::GetInstance()->GetBundleCachePath(st, cache) != ERR_OK) {
-                APP_LOGW("GetBundleCachePath failed, path: %{public}s", st.c_str());
+                APP_LOGW("GetBundleCachePath failed %{public}s", st.c_str());
             }
             std::copy(cache.begin(), cache.end(), std::back_inserter(caches));
         }
@@ -1562,7 +1562,7 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
             for (const auto& cache : caches) {
                 ErrCode ret = InstalldClient::GetInstance()->CleanBundleDataDir(cache);
                 if (ret != ERR_OK) {
-                    APP_LOGE("CleanBundleDataDir failed, path: %{private}s", cache.c_str());
+                    APP_LOGE("CleanBundleDataDir failed %{private}s", cache.c_str());
                     succeed = false;
                 }
             }
@@ -1572,7 +1572,7 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
         cleanCacheCallback->OnCleanCacheFinished(succeed);
         InnerBundleUserInfo innerBundleUserInfo;
         if (!this->GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
-            APP_LOGW("Get calling userInfo in bundle(%{public}s) failed", bundleName.c_str());
+            APP_LOGW("Get (%{public}s) failed", bundleName.c_str());
             return;
         }
         NotifyBundleEvents installRes;
@@ -1646,13 +1646,13 @@ bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, cons
         return false;
     }
     if (!applicationInfo.userDataClearable) {
-        APP_LOGE("can not clean dataFiles of %{public}s due to userDataClearable is false", bundleName.c_str());
+        APP_LOGE("not clean dataFiles %{public}s userDataClearable is false", bundleName.c_str());
         EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, false, true);
         return false;
     }
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetBundleUserInfo(bundleName, userId, innerBundleUserInfo)) {
-        APP_LOGE("%{public}s, userId:%{public}d, GetBundleUserInfo failed", bundleName.c_str(), userId);
+        APP_LOGE("%{public}s, %{public}d, GetBundleUserInfo failed", bundleName.c_str(), userId);
         EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, false, true);
         return false;
     }
@@ -1700,7 +1700,7 @@ bool BundleMgrHostImpl::RegisterBundleEventCallback(const sptr<IBundleEventCallb
     }
     auto uid = IPCSkeleton::GetCallingUid();
     if (uid != Constants::FOUNDATION_UID) {
-        APP_LOGE("verify calling uid failed, uid : %{public}d", uid);
+        APP_LOGE("verify calling uid failed %{public}d", uid);
         return false;
     }
     auto dataMgr = GetDataMgrFromService();
@@ -1720,7 +1720,7 @@ bool BundleMgrHostImpl::UnregisterBundleEventCallback(const sptr<IBundleEventCal
     }
     auto uid = IPCSkeleton::GetCallingUid();
     if (uid != Constants::FOUNDATION_UID) {
-        APP_LOGE("verify calling uid failed, uid : %{public}d", uid);
+        APP_LOGE("verify calling uid failed %{public}d", uid);
         return false;
     }
     auto dataMgr = GetDataMgrFromService();
@@ -2078,7 +2078,7 @@ ErrCode BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, 
 
     auto ret = dataMgr->SetApplicationEnabled(bundleName, 0, isEnable, userId);
     if (ret != ERR_OK) {
-        APP_LOGE("Set application(%{public}s) enabled value faile", bundleName.c_str());
+        APP_LOGE("Set application(%{public}s) enabled fail", bundleName.c_str());
         EventReport::SendComponentStateSysEventForException(bundleName, "", userId, isEnable, 0);
         return ret;
     }
@@ -2131,7 +2131,7 @@ ErrCode BundleMgrHostImpl::SetCloneApplicationEnabled(
 
     auto ret = dataMgr->SetApplicationEnabled(bundleName, appIndex, isEnable, userId);
     if (ret != ERR_OK) {
-        APP_LOGE("Set application(%{public}s) enabled value fail", bundleName.c_str());
+        APP_LOGE("Set application(%{public}s) enabled fail", bundleName.c_str());
         EventReport::SendComponentStateSysEventForException(bundleName, "", userId, isEnable, appIndex);
         return ret;
     }
@@ -2262,7 +2262,7 @@ ErrCode BundleMgrHostImpl::SetCloneAbilityEnabled(const AbilityInfo &abilityInfo
     }
     auto ret = dataMgr->SetAbilityEnabled(abilityInfo, appIndex, isEnabled, userId);
     if (ret != ERR_OK) {
-        APP_LOGE("Set ability(%{public}s) enabled value failed", abilityInfo.bundleName.c_str());
+        APP_LOGE("Set ability(%{public}s) enabled failed", abilityInfo.bundleName.c_str());
         EventReport::SendComponentStateSysEventForException(abilityInfo.bundleName, abilityInfo.name,
             userId, isEnabled, appIndex);
         return ret;
@@ -2990,7 +2990,7 @@ ErrCode BundleMgrHostImpl::GetSandboxBundleInfo(
     }
     // check appIndex
     if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
-        APP_LOGE("the appIndex %{public}d is invalid", appIndex);
+        APP_LOGE("appIndex %{public}d invalid", appIndex);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
@@ -3149,7 +3149,7 @@ ErrCode BundleMgrHostImpl::GetSandboxAbilityInfo(const Want &want, int32_t appIn
     APP_LOGD("start GetSandboxAbilityInfo appIndex : %{public}d, userId : %{public}d", appIndex, userId);
     // check appIndex
     if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
-        APP_LOGE("the appIndex %{public}d is invalid", appIndex);
+        APP_LOGE("appIndex %{public}d invalid", appIndex);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
@@ -3178,7 +3178,7 @@ ErrCode BundleMgrHostImpl::GetSandboxExtAbilityInfos(const Want &want, int32_t a
     APP_LOGD("start GetSandboxExtAbilityInfos appIndex : %{public}d, userId : %{public}d", appIndex, userId);
     // check appIndex
     if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
-        APP_LOGE("the appIndex %{public}d is invalid", appIndex);
+        APP_LOGE("appIndex %{public}d invalid", appIndex);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
@@ -3207,7 +3207,7 @@ ErrCode BundleMgrHostImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityInf
     APP_LOGD("start GetSandboxHapModuleInfo appIndex : %{public}d, userId : %{public}d", appIndex, userId);
     // check appIndex
     if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
-        APP_LOGE("the appIndex %{public}d is invalid", appIndex);
+        APP_LOGE("appIndex %{public}d invalid", appIndex);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
@@ -3433,7 +3433,7 @@ bool BundleMgrHostImpl::VerifyDependency(const std::string &sharedBundleName)
         return dependency.bundleName == sharedBundleName;
     });
     if (iter == dependencies.end()) {
-        APP_LOGE("%{public}s is not dependent on %{public}s", callingBundleName.c_str(), sharedBundleName.c_str());
+        APP_LOGE("%{public}s not dependent on %{public}s", callingBundleName.c_str(), sharedBundleName.c_str());
         return false;
     }
     APP_LOGD("verify dependency successfully");
@@ -3864,7 +3864,7 @@ ErrCode BundleMgrHostImpl::GetUninstalledBundleInfo(const std::string bundleName
     }
     int32_t userId = AccountHelper::GetCurrentActiveUserId();
     if (userId == Constants::INVALID_USERID) {
-        APP_LOGE("userId %{public}d is invalid", userId);
+        APP_LOGE("%{public}d is invalid", userId);
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
     if (dataMgr->HasUserInstallInBundle(bundleName, Constants::DEFAULT_USERID) ||
@@ -3962,7 +3962,7 @@ ErrCode BundleMgrHostImpl::GetAllPreinstalledApplicationInfos(
 ErrCode BundleMgrHostImpl::GetAllBundleInfoByDeveloperId(const std::string &developerId,
     std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
-    APP_LOGI("start GetAllBundleInfoByDeveloperId for developerId: %{public}s with user: %{public}d",
+    APP_LOGI("start developerId %{public}s with %{public}d",
         developerId.c_str(), userId);
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
@@ -3984,8 +3984,7 @@ ErrCode BundleMgrHostImpl::GetAllBundleInfoByDeveloperId(const std::string &deve
 ErrCode BundleMgrHostImpl::GetDeveloperIds(const std::string &appDistributionType,
     std::vector<std::string> &developerIdList, int32_t userId)
 {
-    APP_LOGI("start GetDeveloperIds for appDistributionType: %{public}s with user: %{public}d",
-        appDistributionType.c_str(), userId);
+    APP_LOGI("start %{public}s with %{public}d", appDistributionType.c_str(), userId);
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -4123,7 +4122,7 @@ ErrCode BundleMgrHostImpl::QueryCloneAbilityInfo(const ElementName &element,
 ErrCode BundleMgrHostImpl::GetCloneBundleInfo(const std::string &bundleName, int32_t flags,
     int32_t appIndex, BundleInfo &bundleInfo, int32_t userId)
 {
-    APP_LOGI("start bundleName: %{public}s with user: %{public}d, appIndex: %{public}d, flag: %{public}d",
+    APP_LOGI("start %{public}s with %{public}d, appIndex %{public}d, flag %{public}d",
         bundleName.c_str(), userId, appIndex, flags);
 
     if (!BundlePermissionMgr::IsSystemApp()) {
@@ -4144,7 +4143,7 @@ ErrCode BundleMgrHostImpl::GetCloneBundleInfo(const std::string &bundleName, int
     auto res = dataMgr->GetCloneBundleInfo(bundleName, flags, appIndex, bundleInfo, userId);
     if (res != ERR_OK) {
         APP_LOGE(
-            "finish name: %{public}s user: %{public}d, appIndex: %{public}d, flag: %{public}d, err: %{public}d",
+            "finish %{public}s user %{public}d, appIndex %{public}d, flag %{public}d, err %{public}d",
             bundleName.c_str(), userId, appIndex, flags, res);
         return res;
     }
