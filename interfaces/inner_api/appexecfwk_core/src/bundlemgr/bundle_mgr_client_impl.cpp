@@ -49,7 +49,7 @@ BundleMgrClientImpl::BundleMgrClientImpl()
 }
 
 BundleMgrClientImpl(bool waitingSA){
-    watingSA_ = waitingSA;
+    waitingSA_ = waitingSA;
 }
 
 BundleMgrClientImpl::~BundleMgrClientImpl()
