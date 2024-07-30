@@ -48,7 +48,7 @@ BundleMgrClientImpl::BundleMgrClientImpl()
     APP_LOGD("create bundleMgrClientImpl");
 }
 
-BundleMgrClientImpl(bool waitingSA){
+BundleMgrClientImpl::BundleMgrClientImpl(bool waitingSA){
     waitingSA_ = waitingSA;
 }
 
