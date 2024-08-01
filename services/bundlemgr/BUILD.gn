@@ -40,6 +40,8 @@ config("bundlemgr_common_config") {
     "include/verify",
     "../../interfaces/inner_api/appexecfwk_base/include",
     "../../interfaces/inner_api/bundlemgr_extension/include",
+    "../../../../../base/security/access_token/interfaces/innerkits/el5filekeymanager/include/",
+    "../../../../../base/security/access_token/frameworks/el5filekeymanager/include",
   ]
 
   include_dirs += bundle_mgr_impl_include_dirs
