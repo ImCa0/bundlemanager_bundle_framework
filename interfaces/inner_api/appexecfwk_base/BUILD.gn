@@ -97,6 +97,7 @@ ohos_shared_library("appexecfwk_base") {
   cflags = [ "-Os" ]
   cflags_cc = [ "-Os" ]
   use_exceptions = true
+  use_rtti = true
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
