@@ -729,7 +729,7 @@ bool InstalldOperator::IsValidCodePath(const std::string &codePath)
 
 bool InstalldOperator::DeleteFiles(const std::string &dataPath)
 {
-    LOG_D(BMS_TAG_INSTALLD, "InstalldOperator::DeleteFiles start");
+    LOG_I(BMS_TAG_INSTALLD, "delFile %{public}s", dataPath.c_str());
     std::string subPath;
     bool ret = true;
     DIR *dir = opendir(dataPath.c_str());
@@ -761,7 +761,7 @@ bool InstalldOperator::DeleteFiles(const std::string &dataPath)
 
 bool InstalldOperator::DeleteFilesExceptDirs(const std::string &dataPath, const std::vector<std::string> &dirsToKeep)
 {
-    LOG_D(BMS_TAG_INSTALLD, "InstalldOperator::DeleteFilesExceptBundleDataDirs start");
+    LOG_I(BMS_TAG_INSTALLD, "delExcept %{public}s", dataPath.c_str());
     std::string filePath;
     DIR *dir = opendir(dataPath.c_str());
     if (dir == nullptr) {
