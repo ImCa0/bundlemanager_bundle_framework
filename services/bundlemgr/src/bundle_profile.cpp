@@ -224,6 +224,7 @@ struct Forms {
     int32_t updateDuration = 0;
     std::string deepLink;
     std::string formConfigAbility;
+    std::string formBindAbility;
     bool formVisibleNotify = false;
     std::string jsComponentName;
     FormsMetaData metaData;
@@ -1119,6 +1120,14 @@ void from_json(const nlohmann::json &jsonObject, Forms &forms)
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_FORMS_FORM_BIND_ABILITY,
+        forms.formBindAbility,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
         BUNDLE_MODULE_PROFILE_FORMS_FORM_VISIBLE_NOTIFY,
@@ -1991,6 +2000,7 @@ bool ConvertFormInfo(FormInfo &formInfo, const ProfileReader::Forms &form)
     formInfo.description = form.description;
     formInfo.descriptionId = form.descriptionId;
     formInfo.formConfigAbility = form.formConfigAbility;
+    formInfo.formBindAbility = form.formBindAbility;
     formInfo.formVisibleNotify = form.formVisibleNotify;
     formInfo.deepLink = form.deepLink;
     formInfo.defaultFlag = form.isDefault;

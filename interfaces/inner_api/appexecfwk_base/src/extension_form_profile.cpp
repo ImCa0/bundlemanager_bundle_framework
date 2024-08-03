@@ -75,6 +75,7 @@ struct ExtensionFormProfileInfo {
     Window window;
     std::string colorMode = "auto";
     std::string formConfigAbility;
+    std::string formBindAbility;
     std::string type = "JS";
     std::string uiSyntax = "hml";
     std::string scheduledUpdateTime = "";
@@ -194,6 +195,14 @@ void from_json(const nlohmann::json &jsonObject, ExtensionFormProfileInfo &exten
         jsonObjectEnd,
         ExtensionFormProfileReader::FORM_CONFIG_ABILITY,
         extensionFormProfileInfo.formConfigAbility,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        ExtensionFormProfileReader::FORM_BIND_ABILITY,
+        extensionFormProfileInfo.formBindAbility,
         JsonType::STRING,
         false,
         g_parseResult,
@@ -441,6 +450,7 @@ bool TransformToExtensionFormInfo(const ExtensionFormProfileInfo &form, Extensio
     }
 
     info.formConfigAbility = form.formConfigAbility;
+    info.formBindAbility = form.formBindAbility;
     info.formVisibleNotify = form.formVisibleNotify;
     info.isDefault = form.isDefault;
     info.updateEnabled = form.updateEnabled;

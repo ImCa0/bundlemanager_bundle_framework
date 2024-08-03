@@ -52,6 +52,7 @@ const char* JSON_KEY_TYPE = "type";
 const char* JSON_KEY_UI_SYNTAX = "uiSyntax";
 const char* JSON_KEY_LANDSCAPE_LAYOUTS = "landscapeLayouts";
 const char* JSON_KEY_FORMCONFIG_ABILITY = "formConfigAbility";
+const char* JSON_KEY_FORMBIND_ABILITY = "formBindAbility";
 const char* JSON_KEY_FORM_VISIBLE_NOTIFY = "formVisibleNotify";
 const char* JSON_KEY_RELATED_BUNDLE_NAME = "relatedBundleName";
 const char* JSON_KEY_DEFAULT_FLAG = "defaultFlag";
@@ -85,6 +86,7 @@ FormInfo::FormInfo(const ExtensionAbilityInfo &abilityInfo, const ExtensionFormI
     jsComponentName = "";
     deepLink = "";
     formConfigAbility = formInfo.formConfigAbility;
+    formBindAbility = formInfo.formBindAbility;
     scheduledUpdateTime = formInfo.scheduledUpdateTime;
     src = formInfo.src;
     window.designWidth = formInfo.window.designWidth;
@@ -146,6 +148,7 @@ bool FormInfo::ReadFromParcel(Parcel &parcel)
     displayName = Str16ToStr8(parcel.ReadString16());
     description = Str16ToStr8(parcel.ReadString16());
     formConfigAbility = Str16ToStr8(parcel.ReadString16());
+    formBindAbility = Str16ToStr8(parcel.ReadString16());
     scheduledUpdateTime = Str16ToStr8(parcel.ReadString16());
     jsComponentName = Str16ToStr8(parcel.ReadString16());
     relatedBundleName = Str16ToStr8(parcel.ReadString16());
@@ -240,6 +243,7 @@ bool FormInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(displayName));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(description));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(formConfigAbility));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(formBindAbility));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(scheduledUpdateTime));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(jsComponentName));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(relatedBundleName));
@@ -340,6 +344,7 @@ void to_json(nlohmann::json &jsonObject, const FormInfo &formInfo)
         {JSON_KEY_DEEP_LINK, formInfo.deepLink},
         {JSON_KEY_SRC, formInfo.src},
         {JSON_KEY_FORMCONFIG_ABILITY, formInfo.formConfigAbility},
+        {JSON_KEY_FORMBIND_ABILITY, formInfo.formBindAbility},
         {JSON_KEY_SCHEDULED_UPDATE_TIME, formInfo.scheduledUpdateTime},
         {JSON_KEY_ORIGINAL_BUNDLE_NAME, formInfo.originalBundleName},
         {JSON_KEY_DISPLAY_NAME_ID, formInfo.displayNameId},
@@ -507,6 +512,14 @@ void from_json(const nlohmann::json &jsonObject, FormInfo &formInfo)
         jsonObjectEnd,
         JSON_KEY_FORMCONFIG_ABILITY,
         formInfo.formConfigAbility,
+        JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_FORMBIND_ABILITY,
+        formInfo.formBindAbility,
         JsonType::STRING,
         false,
         parseResult,

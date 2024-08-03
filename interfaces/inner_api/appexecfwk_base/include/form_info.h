@@ -37,6 +37,7 @@ struct FormInfo : public Parcelable {
     std::string jsComponentName;
     std::string deepLink;
     std::string formConfigAbility;
+    std::string formBindAbility;
     std::string scheduledUpdateTime = "";
     std::string src;
     FormWindow window;

@@ -1011,6 +1011,11 @@ static void ConvertFormInfo(napi_env env, napi_value objformInfo, const FormInfo
         env, napi_create_string_utf8(env, formInfo.formConfigAbility.c_str(), NAPI_AUTO_LENGTH, &nFormConfigAbility));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "formConfigAbility", nFormConfigAbility));
 
+    napi_value nFormBindAbility;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, formInfo.formBindAbility.c_str(), NAPI_AUTO_LENGTH, &nFormBindAbility));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "formBindAbility", nFormBindAbility));
+
     napi_value nType;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(formInfo.type), &nType));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "type", nType));

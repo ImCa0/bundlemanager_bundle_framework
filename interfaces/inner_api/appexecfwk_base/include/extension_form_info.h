@@ -42,6 +42,7 @@ struct ExtensionFormInfo {
     std::string src;
     FormWindow window;
     std::string formConfigAbility;
+    std::string formBindAbility;
     int32_t updateDuration = 0;
     int32_t defaultDimension = 0;
     std::vector<int32_t> supportDimensions {};
