@@ -119,7 +119,8 @@ const std::unordered_map<std::string, ExtensionAbilityType> EXTENSION_TYPE_MAP =
     { "photoEditor", ExtensionAbilityType::PHOTO_EDITOR },
     { "sysPicker/photoEditor", ExtensionAbilityType::SYSPICKER_PHOTOEDITOR },
     { "sys/visualExtension", ExtensionAbilityType::SYS_VISUAL },
-    { "uiService", ExtensionAbilityType::UI_SERVICE }
+    { "uiService", ExtensionAbilityType::UI_SERVICE },
+    { "liveForm", ExtensionAbilityType::LIVE_FORM }
 };
 
 // the new extension type does not need to be added here
