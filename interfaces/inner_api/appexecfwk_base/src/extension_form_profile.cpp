@@ -19,6 +19,7 @@
 
 #include"extension_form_profile.h"
 #include "json_util.h"
+#include "parameter.h"
 #include "nlohmann/json.hpp"
 
 namespace OHOS {
@@ -29,6 +30,9 @@ std::mutex g_mutex;
 
 const int8_t MAX_FORM_NAME = 127;
 const int8_t DEFAULT_RECT_SHAPE = 1;
+const int32_t WEARABLE_DIMENSION_2_3 = 100;
+const int32_t WEARABLE_DIMENSION_3_3 = 101;
+const char* APP_WEARABLE = "wearable";
 const std::map<std::string, FormsColorMode> formColorModeMap = {
     {"auto",  FormsColorMode::AUTO_MODE},
     {"dark",  FormsColorMode::DARK_MODE},
@@ -41,7 +45,9 @@ const std::map<std::string, int32_t> dimensionMap = {
     {"4*4", 4},
     {"2*1", 5},
     {"1*1", 6},
-    {"6*4", 7}
+    {"6*4", 7},
+    {"2*3", 100},
+    {"3*3", 101}
 };
 const std::map<std::string, int32_t> shapeMap = {
     {"rect", 1},
@@ -357,6 +363,7 @@ bool CheckFormNameIsValid(const std::string &name)
 bool GetMetadata(const ExtensionFormProfileInfo &form, ExtensionFormInfo &info)
 {
     std::set<int32_t> supportDimensionSet {};
+    const char* deviceType = GetDeviceType();
     for (const auto &dimension: form.supportDimensions) {
         auto dimensionRes = std::find_if(std::begin(dimensionMap),
             std::end(dimensionMap),
@@ -364,6 +371,13 @@ bool GetMetadata(const ExtensionFormProfileInfo &form, ExtensionFormInfo &info)
         if (dimensionRes == dimensionMap.end()) {
             APP_LOGW("dimension invalid form %{public}s", form.name.c_str());
             continue;
+        }
+
+        int32_t dimensionItem = dimensionRes->second;
+        if (strcmp(deviceType, APP_WEARABLE) != 0 && (dimensionItem >= WEARABLE_DIMENSION_2_3 &&
+            dimensionItem <= WEARABLE_DIMENSION_3_3)) {
+                APP_LOGW("dimension invalid in wearable Device form %{public}d", dimensionItem);
+                continue;
         }
         supportDimensionSet.emplace(dimensionRes->second);
     }
