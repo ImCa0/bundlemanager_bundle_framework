@@ -34,6 +34,7 @@ using Want = OHOS::AAFwk::Want;
 class BundleMgrClientImpl : public std::enable_shared_from_this<BundleMgrClientImpl> {
 public:
     BundleMgrClientImpl();
+    BundleMgrClientImpl(bool waitingSA);
     virtual ~BundleMgrClientImpl();
 
     ErrCode GetNameForUid(const int uid, std::string &name);
@@ -81,6 +82,7 @@ private:
 
 private:
     std::mutex mutex_;
+    bool waitingSA_ = true;
     sptr<IBundleMgr> bundleMgr_;
     sptr<IBundleInstaller> bundleInstaller_;
     sptr<IRemoteObject::DeathRecipient> deathRecipient_ = nullptr;

@@ -48,6 +48,10 @@ BundleMgrClientImpl::BundleMgrClientImpl()
     APP_LOGD("create bundleMgrClientImpl");
 }
 
+BundleMgrClientImpl::BundleMgrClientImpl(bool waitingSA){
+    waitingSA_ = waitingSA;
+}
+
 BundleMgrClientImpl::~BundleMgrClientImpl()
 {
     APP_LOGD("destroy bundleMgrClientImpl");
@@ -561,7 +565,12 @@ ErrCode BundleMgrClientImpl::Connect()
             return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
         }
 
-        sptr<IRemoteObject> remoteObject_ = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+        sptr<IRemoteObject> remoteObject_;
+        if(waitingSA_) {
+            remoteObject_ = SystemAbilityManagerClient::GetInstance().GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+        } else {
+            remoteObject_ = SystemAbilityManagerClient::GetInstance().CheckSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+        }
         if (remoteObject_ == nullptr || (bundleMgr_ = iface_cast<IBundleMgr>(remoteObject_)) == nullptr) {
             APP_LOGE_NOFUNC("get bms sa failed");
             return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
