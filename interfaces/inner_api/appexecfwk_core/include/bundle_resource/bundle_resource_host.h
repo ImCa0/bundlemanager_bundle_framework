@@ -43,14 +43,26 @@ private:
 
     ErrCode HandleGetAllLauncherAbilityResourceInfo(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleAddResourceInfoByBundleName(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleAddResourceInfoByAbility(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleDeleteResourceInfo(MessageParcel &data, MessageParcel &reply);
+
+    void ClearAshmem(sptr<Ashmem> &optMem);
+
+    int32_t AllocatAshmemNum();
+
+    ErrCode WriteParcelableIntoAshmem(MessageParcel &tempParcel, MessageParcel &reply);
+
     template<typename T>
-    ErrCode WriteParcelInfo(const T &parcelInfo, MessageParcel &reply) const;
+    ErrCode WriteParcelInfo(const T &parcelInfo, MessageParcel &reply);
 
     template<typename T>
     ErrCode WriteVectorToParcel(std::vector<T> &parcelVector, MessageParcel &reply);
 
-    using BundleResourceHostFunc = ErrCode (BundleResourceHost::*)(MessageParcel &, MessageParcel &);
-    std::unordered_map<uint32_t, BundleResourceHostFunc> funcMap_;
+    std::mutex bundleAshmemMutex_;
+    int32_t ashmemNum_ = 0;
 
     DISALLOW_COPY_AND_MOVE(BundleResourceHost);
 };

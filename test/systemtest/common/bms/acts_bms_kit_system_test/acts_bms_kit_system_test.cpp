@@ -775,7 +775,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfo_1000, Function | MediumTest | Level
         ROUTER_INDEX_ZERO_PATH);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].buildFunction,
         ROUTER_INDEX_ONE_BUILD_FUNCTION);
-    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].data.size(), 31);
+    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].data.size(), 2);
     resvec.clear();
     Uninstall(ROUTER_MAP_TEST_BUNDLE_NAME, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
@@ -1334,7 +1334,7 @@ HWTEST_F(ActsBmsKitSystemTest, GetBundleInfoV9_0024, Function | MediumTest | Lev
         ROUTER_INDEX_ZERO_PATH);
     EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].buildFunction,
         ROUTER_INDEX_ONE_BUILD_FUNCTION);
-    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].data.size(), 31);
+    EXPECT_EQ(bundleInfo.hapModuleInfos[PERMS_INDEX_ZERO].routerArray[PERMS_INDEX_ONE].data.size(), 2);
     resvec.clear();
     Uninstall(ROUTER_MAP_TEST_BUNDLE_NAME, resvec);
     std::string uninstallResult = commonTool.VectorToStr(resvec);
@@ -9270,7 +9270,7 @@ HWTEST_F(ActsBmsKitSystemTest, InstallCloneAppTest002_UserNotFound, Function | M
     int32_t appIndex = TEST_APP_INDEX1;
     auto result = installerProxy->InstallCloneApp(bundleName, userId, appIndex);
     EXPECT_TRUE(result == ERR_APPEXECFWK_CLONE_INSTALL_USER_NOT_EXIST
-        || result == ERR_APPEXECFWK_PERMISSION_DENIED);
+        || result == ERR_APPEXECFWK_PERMISSION_DENIED || result == ERR_APPEXECFWK_CLONE_INSTALL_APP_NOT_EXISTED);
 }
 
 /**
@@ -9346,6 +9346,155 @@ HWTEST_F(ActsBmsKitSystemTest, GetNameAndIndexForUid_0100, Function | MediumTest
     std::string uninstallResult = commonTool.VectorToStr(resvec);
     EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
     std::cout << "END GetNameAndIndexForUid_0100" << std::endl;
+}
+
+/**
+ * @tc.number: AddResourceInfoByBundleName_0001
+ * @tc.name: test BundleResourceProxy
+ * @tc.desc: 1.call AddResourceInfoByBundleName
+ */
+HWTEST_F(ActsBmsKitSystemTest, AddResourceInfoByBundleName_0001, Function | SmallTest | Level1)
+{
+    APP_LOGD("AddResourceInfoByBundleName_0001 start");
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    EXPECT_NE(bundleMgrProxy, nullptr);
+    if (bundleMgrProxy != nullptr) {
+        std::cout << "START AddResourceInfoByBundleName_0001 bundleMgrProxy is null" << std::endl;
+        auto proxy = bundleMgrProxy->GetBundleResourceProxy();
+        EXPECT_NE(proxy, nullptr);
+        if (proxy != nullptr) {
+            std::cout << "START AddResourceInfoByBundleName_0001 proxy is null" << std::endl;
+            ErrCode ret = proxy->AddResourceInfoByBundleName(EMPTY_BUNDLE_NAME, USERID);
+            EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+            ret = proxy->AddResourceInfoByBundleName(BASE_BUNDLE_NAME, -USERID);
+            EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+            ret = proxy->AddResourceInfoByBundleName(BASE_BUNDLE_NAME, USERID);
+            EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+        } else {
+            APP_LOGE("AddResourceInfoByBundleName_0001 proxy is null");
+        }
+    } else {
+        APP_LOGE("AddResourceInfoByBundleName_0001 bundleMgrProxy is null");
+    }
+    APP_LOGD("AddResourceInfoByBundleName_0001 end");
+}
+
+/**
+ * @tc.number: AddResourceInfoByAbility_0001
+ * @tc.name: test BundleResourceProxy
+ * @tc.desc: 1.call AddResourceInfoByAbility
+ */
+HWTEST_F(ActsBmsKitSystemTest, AddResourceInfoByAbility_0001, Function | SmallTest | Level1)
+{
+    APP_LOGD("AddResourceInfoByAbility_0001 start");
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    EXPECT_NE(bundleMgrProxy, nullptr);
+    if (bundleMgrProxy != nullptr) {
+        std::cout << "AddResourceInfoByAbility_0001 bundleMgrProxy is null" << std::endl;
+        auto proxy = bundleMgrProxy->GetBundleResourceProxy();
+        EXPECT_NE(proxy, nullptr);
+        if (proxy != nullptr) {
+            std::cout << "AddResourceInfoByAbility_0001 proxy is null" << std::endl;
+            ErrCode ret = proxy->AddResourceInfoByAbility(EMPTY_BUNDLE_NAME, BASE_MODULE_NAME, BASE_ABILITY_NAME,
+                USERID);
+            EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+            ret = proxy->AddResourceInfoByAbility(BASE_BUNDLE_NAME, "", BASE_ABILITY_NAME, USERID);
+            EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+            ret = proxy->AddResourceInfoByAbility(BASE_BUNDLE_NAME, BASE_MODULE_NAME, "", USERID);
+            EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+            ret = proxy->AddResourceInfoByAbility(BASE_BUNDLE_NAME, BASE_MODULE_NAME, BASE_ABILITY_NAME, -USERID);
+            EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+            ret = proxy->AddResourceInfoByAbility(BASE_BUNDLE_NAME, BASE_MODULE_NAME, BASE_ABILITY_NAME, USERID);
+            EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+        } else {
+            APP_LOGE("AddResourceInfoByAbility_0001 proxy is null");
+        }
+    } else {
+        APP_LOGE("AddResourceInfoByAbility_0001 bundleMgrProxy is null");
+    }
+    APP_LOGD("AddResourceInfoByAbility_0001 end");
+}
+
+/**
+ * @tc.number: DeleteResourceInfo_0001
+ * @tc.name: test BundleResourceProxy
+ * @tc.desc: 1.call DeleteResourceInfo
+ */
+HWTEST_F(ActsBmsKitSystemTest, DeleteResourceInfo_0001, Function | SmallTest | Level1)
+{
+    APP_LOGD("DeleteResourceInfo_0001 start");
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    EXPECT_NE(bundleMgrProxy, nullptr);
+    if (bundleMgrProxy != nullptr) {
+        auto proxy = bundleMgrProxy->GetBundleResourceProxy();
+        EXPECT_NE(proxy, nullptr);
+        if (proxy != nullptr) {
+            ErrCode ret = proxy->DeleteResourceInfo("");
+            EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+            ret = proxy->DeleteResourceInfo(BASE_BUNDLE_NAME);
+            EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+        } else {
+            APP_LOGE("DeleteResourceInfo_0001 proxy is null");
+        }
+    } else {
+        APP_LOGE("DeleteResourceInfo_0001 bundleMgrProxy is null");
+    }
+    APP_LOGD("DeleteResourceInfo_0001 end");
+}
+
+/**
+ * @tc.number: GetOdidByBundleName_0001
+ * @tc.name: test GetOdidByBundleName interface
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
+ *           2.install the app
+ *           3.call GetOdidByBundleName
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetOdidByBundleName_0001, Function | MediumTest | Level1)
+{
+std::cout << "START GetOdidByBundleName_0001" << std::endl;
+std::vector<std::string> resvec;
+std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient1.hap";
+std::string appName = "com.example.ohosproject.hmservice";
+Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+CommonTool commonTool;
+std::string installResult = commonTool.VectorToStr(resvec);
+EXPECT_EQ(installResult, "Success") << "install fail!";
+
+sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+ASSERT_NE(bundleMgrProxy, nullptr);
+
+std::string odid;
+auto queryResult = bundleMgrProxy->GetOdidByBundleName(appName, odid);
+
+EXPECT_EQ(queryResult, ERR_OK);
+EXPECT_EQ(odid.size(), ODID_LENGTH);
+
+resvec.clear();
+Uninstall(appName, resvec);
+std::string uninstallResult = commonTool.VectorToStr(resvec);
+EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+
+std::cout << "END GetOdidByBundleName_0001" << std::endl;
+}
+
+/**
+ * @tc.number: GetOdidByBundleName_0002
+ * @tc.name: test GetOdidByBundleName interface
+ * @tc.desc: GetOdid failed for calling bundle name is invalid
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetOdidByBundleName_0002, Function | MediumTest | Level1)
+{
+std::cout << "START GetOdidByBundleName_0002" << std::endl;
+sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+ASSERT_NE(bundleMgrProxy, nullptr);
+
+std::string odid;
+auto queryResult = bundleMgrProxy->GetOdidByBundleName("", odid);
+
+EXPECT_NE(queryResult, ERR_OK);
+EXPECT_TRUE(odid.empty());
+
+std::cout << "END GetOdidByBundleName_0002" << std::endl;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

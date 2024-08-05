@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -44,6 +44,7 @@
 #include "inner_bundle_user_info.h"
 #include "module_info.h"
 #include "preinstall_data_storage_interface.h"
+#include "shortcut_data_storage_interface.h"
 #ifdef GLOBAL_RESMGR_ENABLE
 #include "resource_manager.h"
 #endif
@@ -809,6 +810,8 @@ public:
         const std::string &bundleName, const ApplicationInfo &appInfo);
     bool FetchInnerBundleInfo(
         const std::string &bundleName, InnerBundleInfo &innerBundleInfo);
+    bool GetInnerBundleInfoUsers(const std::string &bundleName, std::set<int32_t> &userIds);
+    bool IsSystemHsp(const std::string &bundleName);
 
     bool UpdateQuickFixInnerBundleInfo(const std::string &bundleName, const InnerBundleInfo &innerBundleInfo);
 
@@ -902,6 +905,7 @@ public:
     ErrCode CreateBundleDataDir(int32_t userId) const;
     void GenerateOdid(const std::string &developerId, std::string &odid) const;
     ErrCode GetOdid(std::string &odid) const;
+    ErrCode GetOdidByBundleName(const std::string &bundleName, std::string &odid) const;
 
     /**
      * @brief Check whether the link can be opened.
@@ -936,6 +940,15 @@ public:
         std::vector<ExtensionAbilityInfo> &infos) const;
     void QueryAllCloneExtensionInfosV9(const Want &want, int32_t flags, int32_t userId,
         std::vector<ExtensionAbilityInfo> &infos) const;
+
+    ErrCode GetAppIdByBundleName(const std::string &bundleName, std::string &appId) const;
+
+    ErrCode AddDesktopShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId);
+    ErrCode DeleteDesktopShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId);
+    ErrCode GetAllDesktopShortcutInfo(int32_t userId, std::vector<ShortcutInfo> &shortcutInfos);
+    ErrCode DeleteDesktopShortcutInfo(const std::string &bundleName);
+    ErrCode DeleteDesktopShortcutInfo(const std::string &bundleName, int32_t userId, int32_t appIndex);
+
 private:
     /**
      * @brief Init transferStates.
@@ -982,11 +995,13 @@ private:
         std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
     bool CheckAbilityInfoFlagExist(int32_t flags, AbilityInfoFlag abilityInfoFlag) const;
     void GetMatchAbilityInfos(const Want &want, int32_t flags, const InnerBundleInfo &info,
-        int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
+        int32_t userId, std::vector<AbilityInfo> &abilityInfos,
+        const std::vector<std::string> &paramMimeTypes, int32_t appIndex = 0) const;
     void AddSkillUrisInfo(const std::vector<Skill> &skills, std::vector<SkillUriForAbilityAndExtension> &skillUris,
         std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex) const;
     void GetMatchAbilityInfosV9(const Want &want, int32_t flags, const InnerBundleInfo &info,
-        int32_t userId, std::vector<AbilityInfo> &abilityInfos, int32_t appIndex = 0) const;
+        int32_t userId, std::vector<AbilityInfo> &abilityInfos,
+        const std::vector<std::string> &paramMimeTypes, int32_t appIndex = 0) const;
     bool ExplicitQueryAbilityInfo(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
         int32_t appIndex = 0) const;
     ErrCode ExplicitQueryAbilityInfoV9(const Want &want, int32_t flags, int32_t userId, AbilityInfo &abilityInfo,
@@ -1021,7 +1036,7 @@ private:
 #endif
 
     void FilterAbilityInfosByModuleName(const std::string &moduleName, std::vector<AbilityInfo> &abilityInfos) const;
-    void CreateGroupDir(int32_t userId, const std::string &bundleName) const;
+    void CreateGroupDir(const InnerBundleInfo &innerBundleInfo, int32_t userId) const;
 
     void FilterExtensionAbilityInfosByModuleName(const std::string &moduleName,
         std::vector<ExtensionAbilityInfo> &extensionInfos) const;
@@ -1050,43 +1065,6 @@ private:
         std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const;
     ErrCode ImplicitQueryAllExtensionInfos(uint32_t flags, int32_t userId,
         std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const;
-    ErrCode CheckInnerBundleInfoWithFlags(
-        const InnerBundleInfo &innerBundleInfo, const int32_t flags, int32_t userId, int32_t appIndex = 0) const;
-    ErrCode CheckInnerBundleInfoWithFlagsV9(
-        const InnerBundleInfo &innerBundleInfo, const int32_t flags, int32_t userId, int32_t appIndex = 0) const;
-    void AddAppDetailAbilityInfo(InnerBundleInfo &info) const;
-    void GetAllLauncherAbility(const Want &want, std::vector<AbilityInfo> &abilityInfos,
-        const int32_t userId, const int32_t requestUserId) const;
-    ErrCode GetLauncherAbilityByBundleName(const Want &want, std::vector<AbilityInfo> &abilityInfos,
-        const int32_t userId, const int32_t requestUserId) const;
-    void ModifyLauncherAbilityInfo(bool isStage, AbilityInfo &abilityInfo) const;
-    bool MatchPrivateType(const Want &want, const std::vector<std::string> &supportExtNames,
-        const std::vector<std::string> &supportMimeTypes) const;
-    bool UpdateOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo);
-    void ResetExternalOverlayModuleState(const std::string &bundleName, const std::string &modulePackage);
-    void BuildExternalOverlayConnection(const std::string &moduleName, InnerBundleInfo &oldInfo, int32_t userId);
-    void RemoveOverlayInfoAndConnection(const InnerBundleInfo &innerBundleInfo, const std::string &bundleName);
-    ErrCode FindAbilityInfoInBundleInfo(const InnerBundleInfo &innerBundleInfo, const std::string &moduleName,
-        const std::string &abilityName, AbilityInfo &abilityInfo) const;
-    void RestoreSandboxUidAndGid(std::map<int32_t, std::string> &bundleIdMap);
-    bool IsUpdateInnerBundleInfoSatisified(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
-    ErrCode ProcessBundleMenu(BundleInfo& bundleInfo, int32_t flag, bool clearData) const;
-    bool MatchShare(const Want &want, const std::vector<Skill> &skills) const;
-    std::vector<Skill> FindSkillsContainShareAction(const std::vector<Skill> &skills) const;
-    void EmplaceExtensionInfo(const InnerBundleInfo &info, const std::vector<Skill> &skills,
-        ExtensionAbilityInfo &extensionInfo, int32_t flags, int32_t userId, std::vector<ExtensionAbilityInfo> &infos,
-        std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex, int32_t appIndex = 0) const;
-    void EmplaceAbilityInfo(const InnerBundleInfo &info, const std::vector<Skill> &skills, AbilityInfo &abilityInfo,
-        int32_t flags, int32_t userId, std::vector<AbilityInfo> &infos,
-        std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex, int32_t appIndex = 0) const;
-    void AddAppHspBundleName(const BundleType type, const std::string &bundleName);
-    void ConvertServiceHspToSharedBundleInfo(const InnerBundleInfo &innerBundleInfo,
-        std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos) const;
-    void ProcessBundleRouterMap(BundleInfo& bundleInfo, int32_t flag) const;
-    void updateTsanEnabled(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const;
-    void ProcessAllowedAcls(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const;
-    void FilterAbilityInfosByAppLinking(const Want &want, int32_t flags,
-        std::vector<AbilityInfo> &abilityInfos) const;
     void GetMatchLauncherAbilityInfosForCloneInfos(const InnerBundleInfo& info, const AbilityInfo &abilityInfo,
         const InnerBundleUserInfo &bundleUserInfo, std::vector<AbilityInfo>& abilityInfos) const;
     void ModifyApplicationInfoByCloneInfo(const InnerBundleCloneInfo &cloneInfo,
@@ -1115,7 +1093,6 @@ private:
         std::vector<AbilityInfo> &abilityInfos) const;
     void ImplicitQueryAllCloneAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
         std::vector<AbilityInfo> &abilityInfos) const;
-
     bool ImplicitQueryCurCloneExtensionAbilityInfos(const Want &want, int32_t flags, int32_t userId,
         std::vector<ExtensionAbilityInfo> &abilityInfos) const;
     ErrCode ImplicitQueryCurCloneExtensionAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
@@ -1124,6 +1101,47 @@ private:
         std::vector<ExtensionAbilityInfo> &infos) const;
     ErrCode ImplicitQueryAllCloneExtensionAbilityInfosV9(const Want &want, int32_t flags, int32_t userId,
         std::vector<ExtensionAbilityInfo> &abilityInfos) const;
+    ErrCode CheckInnerBundleInfoWithFlags(
+        const InnerBundleInfo &innerBundleInfo, const int32_t flags, int32_t userId, int32_t appIndex = 0) const;
+    ErrCode CheckInnerBundleInfoWithFlagsV9(
+        const InnerBundleInfo &innerBundleInfo, const int32_t flags, int32_t userId, int32_t appIndex = 0) const;
+    void AddAppDetailAbilityInfo(InnerBundleInfo &info) const;
+    void GetAllLauncherAbility(const Want &want, std::vector<AbilityInfo> &abilityInfos,
+        const int32_t userId, const int32_t requestUserId) const;
+    ErrCode GetLauncherAbilityByBundleName(const Want &want, std::vector<AbilityInfo> &abilityInfos,
+        const int32_t userId, const int32_t requestUserId) const;
+    void ModifyLauncherAbilityInfo(bool isStage, AbilityInfo &abilityInfo) const;
+    bool MatchPrivateType(const Want &want, const std::vector<std::string> &supportExtNames,
+        const std::vector<std::string> &supportMimeTypes, const std::vector<std::string> &paramMimeTypes) const;
+    bool UpdateOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo);
+    void ResetExternalOverlayModuleState(const std::string &bundleName, const std::string &modulePackage);
+    void BuildExternalOverlayConnection(const std::string &moduleName, InnerBundleInfo &oldInfo, int32_t userId);
+    void RemoveOverlayInfoAndConnection(const InnerBundleInfo &innerBundleInfo, const std::string &bundleName);
+    ErrCode FindAbilityInfoInBundleInfo(const InnerBundleInfo &innerBundleInfo, const std::string &moduleName,
+        const std::string &abilityName, AbilityInfo &abilityInfo) const;
+    void RestoreSandboxUidAndGid(std::map<int32_t, std::string> &bundleIdMap);
+    bool IsUpdateInnerBundleInfoSatisified(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
+    ErrCode ProcessBundleMenu(BundleInfo& bundleInfo, int32_t flag, bool clearData) const;
+    bool MatchShare(const Want &want, const std::vector<Skill> &skills) const;
+    std::vector<Skill> FindSkillsContainShareAction(const std::vector<Skill> &skills) const;
+    void EmplaceExtensionInfo(const InnerBundleInfo &info, const std::vector<Skill> &skills,
+        ExtensionAbilityInfo &extensionInfo, int32_t flags, int32_t userId, std::vector<ExtensionAbilityInfo> &infos,
+        std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex, int32_t appIndex = 0) const;
+    void EmplaceAbilityInfo(const InnerBundleInfo &info, const std::vector<Skill> &skills, AbilityInfo &abilityInfo,
+        int32_t flags, int32_t userId, std::vector<AbilityInfo> &infos,
+        std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex, int32_t appIndex = 0) const;
+    void AddAppHspBundleName(const BundleType type, const std::string &bundleName);
+    void ConvertServiceHspToSharedBundleInfo(const InnerBundleInfo &innerBundleInfo,
+        std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos) const;
+    void ProcessBundleRouterMap(BundleInfo& bundleInfo, int32_t flag) const;
+    void updateTsanEnabled(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const;
+    void ProcessAllowedAcls(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const;
+    void FilterAbilityInfosByAppLinking(const Want &want, int32_t flags,
+        std::vector<AbilityInfo> &abilityInfos) const;
+    void GetMultiLauncherAbilityInfo(const Want& want,
+        const InnerBundleInfo& info, const InnerBundleUserInfo &bundleUserInfo,
+        int64_t installTime, std::vector<AbilityInfo>& abilityInfos) const;
+
 private:
     mutable std::shared_mutex bundleInfoMutex_;
     mutable std::mutex stateMutex_;
@@ -1161,6 +1179,7 @@ private:
     std::shared_ptr<BundleSandboxAppHelper> sandboxAppHelper_;
     mutable std::mutex hspBundleNameMutex_;
     std::set<std::string> appServiceHspBundleName_;
+    std::shared_ptr<IShortcutDataStorage> shortcutStorage_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

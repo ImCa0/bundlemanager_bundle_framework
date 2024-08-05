@@ -15,7 +15,6 @@
 
 #include "ipc/create_dir_param.h"
 
-#include "app_log_wrapper.h"
 #include "parcel_macro.h"
 #include "string_ex.h"
 
@@ -63,8 +62,10 @@ bool CreateDirParam::Marshalling(Parcel &parcel) const
 CreateDirParam *CreateDirParam::Unmarshalling(Parcel &parcel)
 {
     CreateDirParam *info = new (std::nothrow) CreateDirParam();
-    if (info) {
-        info->ReadFromParcel(parcel);
+    if (info != nullptr && !info->ReadFromParcel(parcel)) {
+        APP_LOGE("read from parcel failed");
+        delete info;
+        info = nullptr;
     }
     return info;
 }

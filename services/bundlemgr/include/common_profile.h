@@ -353,8 +353,10 @@ constexpr const char* APP_ATOMIC_SERVICE = "atomicService";
 constexpr const char* BUNDLE_TYPE = "bundleType";
 constexpr const char* APP_GWP_ASAN_ENABLED = "GWPAsanEnabled";
 constexpr const char* APP_TSAN_ENABLED = "tsanEnabled";
-constexpr const char* APP_MULTI_APP_MODE = "multiAppMode";
+constexpr const char* APP_CONFIGURATION = "configuration";
 // multiappmode
+constexpr const char* APP_MULTI_APP_MODE = "multiAppMode";
+constexpr const char* APP_CLOUD_FILE_SYNC_ENABLED = "cloudFileSyncEnabled";
 constexpr const char* MULTI_APP_MODE_TYPE = "multiAppModeType";
 constexpr const char* MULTI_APP_MODE_MAX_ADDITIONAL_NUMBER = "maxCount";
 constexpr const char* APP_MAX_CHILD_PROCESS = "maxChildProcess";
@@ -436,6 +438,7 @@ constexpr const char* ABILITY_PREFER_MULTI_WINDOW_ORIENTATION_MISSION = "preferM
 constexpr const char* ABILITY_RECOVERABLE = "recoverable";
 constexpr const char* ABILITY_ISOLATION_PROCESS = "isolationProcess";
 constexpr const char* ABILITY_CONTINUE_TYPE = "continueType";
+constexpr const char* ABILITY_ORIENTATION_ID = "orientationId";
 // extension ability
 constexpr const char* EXTENSION_ABILITY_NAME = "name";
 constexpr const char* EXTENSION_ABILITY_TYPE = "type";

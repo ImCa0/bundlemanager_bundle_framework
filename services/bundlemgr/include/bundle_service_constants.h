@@ -17,6 +17,7 @@
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_BUNDLE_SERVICE_CONSTANTS_H
 
 #include <map>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -51,6 +52,7 @@ const std::map<std::string, std::string> ABI_MAP = {
     {X86, "x86"},
     {X86_64, "x86_64"},
 };
+const std::string CLONE_BUNDLE_PREFIX = "clone_";
 constexpr const char* INSTALL_FILE_SUFFIX = ".hap";
 constexpr const char* HSP_FILE_SUFFIX = ".hsp";
 constexpr const char* QUICK_FIX_FILE_SUFFIX = ".hqf";
@@ -97,6 +99,7 @@ constexpr int32_t BMS_UID = 1000;
 constexpr int32_t SHELL_UID = 2000;
 constexpr int32_t BACKU_HOME_GID = 1089;
 constexpr int32_t ACCOUNT_UID = 3058;
+constexpr int32_t MODULE_UPDATE_UID = 6666;
 constexpr int32_t BMS_GID = 1000;
 constexpr int32_t DATABASE_DIR_GID = 3012;
 constexpr int32_t DFS_GID = 1009;
@@ -162,6 +165,14 @@ constexpr int32_t CLONE_APP_INDEX_MAX = 5;
 constexpr const char* SHADER_CACHE_PATH = "/data/local/shader_cache/local/";
 constexpr const char* CLOUD_SHADER_PATH = "/data/local/shader_cache/cloud/";
 constexpr const char* CLOUD_SHADER_OWNER = "const.appgallery.shaderowner.bundlename";
+// apiReleaseType
+const std::string API_RELEASE_TYPE_RELEASE = "Release";
+const std::string API_RELEASE_TYPE_BETA = "Beta";
+const std::string API_RELEASE_TYPE_CANARY = "Canary";
+// allow multi icon bundle
+const std::set<std::string> ALLOW_MULTI_ICON_BUNDLE = {
+    "com.ohos.contacts"
+};
 }  // namespace ServiceConstants
 }  // namespace AppExecFwk
 }  // namespace OHOS

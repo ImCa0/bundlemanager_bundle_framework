@@ -16,12 +16,7 @@
 #include "rdb_data_manager.h"
 
 #include "app_log_wrapper.h"
-#include "bundle_memory_guard.h"
-#include "bundle_util.h"
 #include "scope_guard.h"
-
-#include <thread>
-#include <unistd.h>
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -59,6 +54,10 @@ std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
     rdbStoreConfig.SetSecurityLevel(NativeRdb::SecurityLevel::S1);
     rdbStoreConfig.SetWriteTime(WRITE_TIMEOUT);
     rdbStoreConfig.SetAllowRebuild(true);
+    if (!isInitial_) {
+        rdbStoreConfig.SetIntegrityCheck(NativeRdb::IntegrityCheck::FULL);
+        isInitial_ = true;
+    }
     // for check db exist or not
     if (access(rdbStoreConfig.GetPath().c_str(), F_OK) != 0) {
         APP_LOGW("bms db :%{public}s is not exist, need to create. errno:%{public}d",
@@ -178,7 +177,7 @@ bool RdbDataManager::UpdateOrInsertData(
     int32_t rowId = -1;
     auto ret = rdbStore->Update(rowId, valuesBucket, absRdbPredicates);
     if ((ret == NativeRdb::E_OK) && (rowId == 0)) {
-        APP_LOGI("data not exist, need insert data");
+        APP_LOGI_NOFUNC("data not exist, need insert data");
         int64_t rowIdInsert = -1;
         ret = rdbStore->InsertWithConflictResolution(
             rowIdInsert, bmsRdbConfig_.tableName, valuesBucket, NativeRdb::ConflictResolution::ON_CONFLICT_REPLACE);
@@ -343,7 +342,7 @@ bool RdbDataManager::CreateTable()
     for (const auto &sql : bmsRdbConfig_.insertColumnSql) {
         int32_t insertRet = rdbStore->ExecuteSql(sql);
         if (insertRet != NativeRdb::E_OK) {
-            APP_LOGW("ExecuteSql insertColumnSql failed, insertRet: %{public}d", insertRet);
+            APP_LOGW_NOFUNC("ExecuteSql insertColumnSql failed ret: %{public}d", insertRet);
         }
     }
     return true;

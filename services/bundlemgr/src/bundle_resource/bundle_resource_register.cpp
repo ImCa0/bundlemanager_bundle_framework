@@ -17,7 +17,6 @@
 
 #include "app_log_wrapper.h"
 #include "bundle_resource_event_subscriber.h"
-#include "resource_info.h"
 #ifdef ABILITY_RUNTIME_ENABLE
 #include "app_mgr_client.h"
 #include "bundle_resource_observer.h"
@@ -59,7 +58,7 @@ void BundleResourceRegister::RegisterCommonEventSubscriber()
 
     auto subscriberPtr = std::make_shared<BundleResourceEventSubscriber>(subscribeInfo);
     if (!EventFwk::CommonEventManager::SubscribeCommonEvent(subscriberPtr)) {
-        APP_LOGE("subscribe common event %{public}s failed",
+        APP_LOGE("subscribe event %{public}s failed",
             EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED.c_str());
         return;
     }

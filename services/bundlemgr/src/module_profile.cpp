@@ -15,19 +15,10 @@
 
 #include "module_profile.h"
 
-#include <algorithm>
-#include <mutex>
 #include <sstream>
 
-#include "app_log_wrapper.h"
-#include "app_privilege_capability.h"
-#include "bundle_constants.h"
-#include "bundle_service_constants.h"
-#include "bundle_util.h"
-#include "common_profile.h"
 #include "parameter.h"
 #include "parameters.h"
-#include "string_ex.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -40,7 +31,7 @@ bool IsSupportCompressNativeLibs()
     char compressNativeLibs[THRESHOLD_VAL_LEN] = {0};
     int32_t ret = GetParameter(COMPRESS_NATIVE_LIBS.c_str(), "", compressNativeLibs, THRESHOLD_VAL_LEN);
     if (ret <= 0) {
-        APP_LOGD("GetParameter %{public}s failed.", COMPRESS_NATIVE_LIBS.c_str());
+        APP_LOGD("GetParameter %{public}s failed", COMPRESS_NATIVE_LIBS.c_str());
         return false;
     }
     if (std::strcmp(compressNativeLibs, "true") == 0) {
@@ -190,6 +181,7 @@ struct Ability {
     std::string preferMultiWindowOrientation = "default";
     bool isolationProcess = false;
     std::vector<std::string> continueType;
+    int32_t orientationId = 0;
 };
 
 struct Extension {
@@ -254,6 +246,8 @@ struct App {
     std::vector<ApplicationEnvironment> appEnvironments;
     MultiAppMode multiAppMode;
     int32_t maxChildProcess = OHOS::system::GetIntParameter(MAX_CHILD_PROCESS, 1);
+    std::string configuration;
+    bool cloudFileSyncEnabled = false;
 };
 
 struct Module {
@@ -663,6 +657,14 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         false,
         g_parseResult,
         ArrayType::STRING);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_ORIENTATION_ID,
+        ability.orientationId,
+        JsonType::NUMBER,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, Extension &extension)
@@ -1316,6 +1318,22 @@ void from_json(const nlohmann::json &jsonObject, App &app)
         false,
         g_parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        APP_CONFIGURATION,
+        app.configuration,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        APP_CLOUD_FILE_SYNC_ENABLED,
+        app.cloudFileSyncEnabled,
+        JsonType::BOOLEAN,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, Module &module)
@@ -1833,7 +1851,7 @@ bool ParserAtomicModuleConfig(const nlohmann::json &jsonObject, InnerBundleInfo 
                 return true;
             }
             if (preloadObj.size() > Constants::MAX_JSON_ARRAY_LENGTH) {
-                APP_LOGE("preloads config in module.json is oversize!");
+                APP_LOGE("preloads config in module.json is oversize");
                 return false;
             }
             for (const auto &preload : preloadObj) {
@@ -1841,7 +1859,7 @@ bool ParserAtomicModuleConfig(const nlohmann::json &jsonObject, InnerBundleInfo 
                     std::string preloadName = preload.at(Profile::PRELOADS_MODULE_NAME);
                     preloads.emplace_back(preloadName);
                 } else {
-                    APP_LOGE("preloads must have moduleName.");
+                    APP_LOGE("preloads must have moduleName");
                     return false;
                 }
             }
@@ -1876,7 +1894,7 @@ bool ParserAtomicConfig(const nlohmann::json &jsonObject, InnerBundleInfo &inner
 
     innerBundleInfo.SetApplicationBundleType(bundleType);
     if (!ParserAtomicModuleConfig(jsonObject, innerBundleInfo)) {
-        APP_LOGE("parse module atomicService failed.");
+        APP_LOGE("parse module atomicService failed");
         return false;
     }
     return true;
@@ -1949,6 +1967,35 @@ MultiAppModeType ToMultiAppModeType(const std::string &type)
         return iter->second;
     }
     return MultiAppModeType::UNSPECIFIED;
+}
+
+bool ToInnerProfileConfiguration(
+    const BundleExtractor &bundleExtractor,
+    const std::string &configuration,
+    std::string &result)
+{
+    constexpr const char* PROFILE_PATH = "resources/base/profile/";
+    constexpr const char* PROFILE_PREFIX = "$profile:";
+    constexpr const char* JSON_SUFFIX = ".json";
+    auto pos = configuration.find(PROFILE_PREFIX);
+    if (pos == std::string::npos) {
+        APP_LOGD("invalid profile configuration");
+        return false;
+    }
+    std::string profileConfiguration = configuration.substr(pos + strlen(PROFILE_PREFIX));
+    std::string profilePath = PROFILE_PATH + profileConfiguration + JSON_SUFFIX;
+
+    if (!bundleExtractor.HasEntry(profilePath)) {
+        APP_LOGE("profile not exist");
+        return false;
+    }
+    std::stringstream profileStream;
+    if (!bundleExtractor.ExtractByName(profilePath, profileStream)) {
+        APP_LOGE("extract profile failed");
+        return false;
+    }
+    result = profileStream.str();
+    return true;
 }
 
 bool ToApplicationInfo(
@@ -2068,6 +2115,13 @@ bool ToApplicationInfo(
         }
     }
     applicationInfo.maxChildProcess = app.maxChildProcess;
+    if (app.configuration != "") {
+        if (!ToInnerProfileConfiguration(bundleExtractor, app.configuration, applicationInfo.configuration)) {
+            APP_LOGE("parse profile configuration fail %{public}s", app.configuration.c_str());
+            return false;
+        }
+    }
+    applicationInfo.cloudFileSyncEnabled = app.cloudFileSyncEnabled;
     return true;
 }
 
@@ -2210,6 +2264,7 @@ bool ToAbilityInfo(
     } else {
         abilityInfo.continueType = ability.continueType;
     }
+    abilityInfo.orientationId = ability.orientationId;
     return true;
 }
 
@@ -2292,7 +2347,7 @@ bool GetPermissions(
             }
             if (!definePermission.availableType.empty() &&
                 definePermission.availableType != Profile::DEFINEPERMISSION_AVAILABLE_TYPE_MDM) {
-                APP_LOGE("availableType(%{public}s) is invalid", definePermission.availableType.c_str());
+                APP_LOGE("availableType(%{public}s) invalid", definePermission.availableType.c_str());
                 return false;
             }
             innerModuleInfo.definePermissions.emplace_back(definePermission);
@@ -2420,7 +2475,7 @@ bool ToInnerBundleInfo(
     }
 
     TransformParam transformParam;
-    transformParam.isPreInstallApp = innerBundleInfo.GetIsPreInstallApp();
+    transformParam.isPreInstallApp = innerBundleInfo.IsPreInstallApp();
 
     ApplicationInfo applicationInfo;
     applicationInfo.isSystemApp = innerBundleInfo.GetAppType() == Constants::AppType::SYSTEM_APP;
@@ -2450,12 +2505,14 @@ bool ToInnerBundleInfo(
     bool findEntry = false;
     for (const Profile::Ability &ability : moduleJson.module.abilities) {
         AbilityInfo abilityInfo;
+        bool isMainElement = false;
         ToAbilityInfo(moduleJson, ability, transformParam, abilityInfo);
         if (innerModuleInfo.mainAbility == abilityInfo.name) {
             innerModuleInfo.icon = abilityInfo.iconPath;
             innerModuleInfo.iconId = abilityInfo.iconId;
             innerModuleInfo.label = abilityInfo.label;
             innerModuleInfo.labelId = abilityInfo.labelId;
+            isMainElement = true;
         }
         std::string key;
         key.append(moduleJson.app.bundleName).append(".")
@@ -2465,7 +2522,7 @@ bool ToInnerBundleInfo(
         innerBundleInfo.InsertSkillInfo(key, ability.skills);
         ToAbilitySkills(ability.skills, abilityInfo);
         innerBundleInfo.InsertAbilitiesInfo(key, abilityInfo);
-        if (findEntry) {
+        if (findEntry && !isMainElement) {
             continue;
         }
         // get entry ability
@@ -2593,7 +2650,7 @@ OverlayMsg ModuleProfile::ObtainOverlayType(const nlohmann::json &jsonObject) co
     auto isModulePriorityExisted = moduleJson.contains(Profile::MODULE_TARGET_PRIORITY);
     if (!isTargetBundleExisted && !isAppPriorityExisted && !isTargetModuleNameExisted &&
         !isModulePriorityExisted) {
-        APP_LOGW("current hap is not overlayed hap");
+        APP_LOGW_NOFUNC("not overlayed hap");
         return overlayMsg;
     }
     if (!isTargetModuleNameExisted) {
@@ -2637,14 +2694,14 @@ ErrCode ModuleProfile::TransformTo(
         if ((overlayMsg.type == NON_OVERLAY_TYPE) && (Profile::g_parseResult != ERR_OK)) {
             int32_t ret = Profile::g_parseResult;
             Profile::g_parseResult = ERR_OK;
-            APP_LOGE("ObtainOverlayType g_parseResult is %{public}d", ret);
+            APP_LOGE("ObtainOverlayType g_parseResult %{public}d", ret);
             return ret;
         }
         APP_LOGD("overlay type of the hap is %{public}d", overlayMsg.type);
         Profile::g_parseResult = ERR_OK;
         moduleJson = jsonObject.get<Profile::ModuleJson>();
         if (Profile::g_parseResult != ERR_OK) {
-            APP_LOGE("g_parseResult is %{public}d", Profile::g_parseResult);
+            APP_LOGE("g_parseResult %{public}d", Profile::g_parseResult);
             int32_t ret = Profile::g_parseResult;
             // need recover parse result to ERR_OK
             Profile::g_parseResult = ERR_OK;
@@ -2656,15 +2713,15 @@ ErrCode ModuleProfile::TransformTo(
         return ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR;
     }
     if (!ParserAtomicConfig(jsonObject, innerBundleInfo)) {
-        APP_LOGE("Parser atomicService config failed.");
+        APP_LOGE("Parser atomicService config failed");
         return ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR;
     }
     if (!ParserNativeSo(moduleJson, bundleExtractor, innerBundleInfo)) {
-        APP_LOGE("Parser native so failed.");
+        APP_LOGE("Parser native so failed");
         return ERR_APPEXECFWK_PARSE_NATIVE_SO_FAILED;
     }
     if (!ParserArkNativeFilePath(moduleJson, bundleExtractor, innerBundleInfo)) {
-        APP_LOGE("Parser ark native file failed.");
+        APP_LOGE("Parser ark native file failed");
         return ERR_APPEXECFWK_PARSE_AN_FAILED;
     }
     return ERR_OK;

@@ -15,14 +15,9 @@
 
 #include "app_service_fwk_installer.h"
 
-#include "app_log_wrapper.h"
 #include "app_provision_info_manager.h"
-#include "bundle_constants.h"
 #include "bundle_mgr_service.h"
-#include "bundle_permission_mgr.h"
-#include "bundle_util.h"
 #include "installd_client.h"
-#include "preinstalled_application_info.h"
 #include "scope_guard.h"
 
 namespace OHOS {
@@ -74,12 +69,12 @@ void BuildCheckParam(
 AppServiceFwkInstaller::AppServiceFwkInstaller()
     : bundleInstallChecker_(std::make_unique<BundleInstallChecker>())
 {
-    APP_LOGI("AppServiceFwk installer instance is created");
+    APP_LOGI_NOFUNC("AppServiceFwk installer instance created");
 }
 
 AppServiceFwkInstaller::~AppServiceFwkInstaller()
 {
-    APP_LOGI("AppServiceFwk installer instance is destroyed");
+    APP_LOGI_NOFUNC("AppServiceFwk installer instance destroyed");
 }
 
 ErrCode AppServiceFwkInstaller::Install(
@@ -127,8 +122,13 @@ ErrCode AppServiceFwkInstaller::ProcessInstall(
     CHECK_RESULT(result, "CheckAndParseFiles failed %{public}d");
 
     InnerBundleInfo oldInfo;
-    if (!CheckNeedInstall(newInfos, oldInfo)) {
-        APP_LOGI("need not to install");
+    bool isDowngrade = false;
+    if (!CheckNeedInstall(newInfos, oldInfo, isDowngrade)) {
+        if (isDowngrade) {
+            APP_LOGE("version down grade install");
+            return ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE;
+        }
+        APP_LOGI_NOFUNC("fwk not need install");
         return ERR_OK;
     }
     ScopeGuard stateGuard([&] {
@@ -164,7 +164,7 @@ void AppServiceFwkInstaller::SavePreInstallBundleInfo(
     preInstallBundleInfo.SetVersionCode(versionCode_);
     preInstallBundleInfo.SetIsUninstalled(false);
     for (const std::string &bundlePath : deleteBundlePath_) {
-        APP_LOGI("preInstallBundleInfo delete path %{public}s", bundlePath.c_str());
+        APP_LOGI_NOFUNC("preInstallBundleInfo delete path %{public}s", bundlePath.c_str());
         preInstallBundleInfo.DeleteBundlePath(bundlePath);
     }
     for (const auto &item : newInfos) {
@@ -174,17 +174,20 @@ void AppServiceFwkInstaller::SavePreInstallBundleInfo(
 
     for (const auto &innerBundleInfo : newInfos) {
         auto applicationInfo = innerBundleInfo.second.GetBaseApplicationInfo();
+        innerBundleInfo.second.AdaptMainLauncherResourceInfo(applicationInfo);
         preInstallBundleInfo.SetLabelId(applicationInfo.labelResource.id);
         preInstallBundleInfo.SetIconId(applicationInfo.iconResource.id);
         preInstallBundleInfo.SetModuleName(applicationInfo.labelResource.moduleName);
+        preInstallBundleInfo.SetSystemApp(applicationInfo.isSystemApp);
         auto bundleInfo = innerBundleInfo.second.GetBaseBundleInfo();
+        preInstallBundleInfo.SetBundleType(BundleType::APP_SERVICE_FWK);
         if (!bundleInfo.hapModuleInfos.empty() &&
             bundleInfo.hapModuleInfos[0].moduleType == ModuleType::ENTRY) {
             break;
         }
     }
     if (!dataMgr_->SavePreInstallBundleInfo(bundleName_, preInstallBundleInfo)) {
-        APP_LOGE("SavePreInstallBundleInfo for bundleName_ failed.");
+        APP_LOGE("SavePreInstallBundleInfo for bundleName_ failed");
     }
 }
 
@@ -192,7 +195,6 @@ ErrCode AppServiceFwkInstaller::CheckAndParseFiles(
     const std::vector<std::string> &hspPaths, InstallParam &installParam,
     std::unordered_map<std::string, InnerBundleInfo> &newInfos)
 {
-    APP_LOGI("CheckAndParseFiles Start");
     InstallCheckParam checkParam;
     BuildCheckParam(installParam, checkParam);
 
@@ -207,7 +209,10 @@ ErrCode AppServiceFwkInstaller::CheckAndParseFiles(
 
     // check syscap
     result = bundleInstallChecker_->CheckSysCap(checkedHspPaths);
-    CHECK_RESULT(result, "Hsp syscap check failed %{public}d");
+    bool isSysCapValid = (result == ERR_OK) ? true : false;
+    if (!isSysCapValid) {
+        APP_LOGI("Hsp syscap check failed %{public}d", result);
+    }
 
     // verify signature info for all haps
     std::vector<Security::Verify::HapVerifyResult> hapVerifyResults;
@@ -228,8 +233,13 @@ ErrCode AppServiceFwkInstaller::CheckAndParseFiles(
     CHECK_RESULT(result, "Check hsp install condition failed %{public}d");
 
     // check device type
-    result = bundleInstallChecker_->CheckDeviceType(newInfos);
-    CHECK_RESULT(result, "Check device type failed %{public}d");
+    if (!isSysCapValid) {
+        result = bundleInstallChecker_->CheckDeviceType(newInfos);
+        if (result != ERR_OK) {
+            APP_LOGE("Check device type failed : %{public}d", result);
+            return ERR_BUNDLE_MANAGER_INSTALL_SYSCAP_OR_DEVICE_TYPE_ERROR;
+        }
+    }
 
     result = CheckAppLabelInfo(newInfos);
     CHECK_RESULT(result, "Check app label failed %{public}d");
@@ -250,7 +260,6 @@ ErrCode AppServiceFwkInstaller::CheckAndParseFiles(
 
     GenerateOdid(newInfos, hapVerifyResults);
     AddAppProvisionInfo(bundleName_, hapVerifyResults[0].GetProvisionInfo(), installParam);
-    APP_LOGI("CheckAndParseFiles End, newInfos size: %{public}zu", newInfos.size());
     return result;
 }
 
@@ -310,7 +319,7 @@ ErrCode AppServiceFwkInstaller::CheckAppLabelInfo(
 
     ErrCode ret = bundleInstallChecker_->CheckAppLabelInfo(infos);
     if (ret != ERR_OK) {
-        APP_LOGE("CheckAppLabelInfo failed, result: %{public}d", ret);
+        APP_LOGE("CheckAppLabelInfo failed, ret %{public}d", ret);
         return ret;
     }
 
@@ -327,20 +336,20 @@ void AppServiceFwkInstaller::AddAppProvisionInfo(
     AppProvisionInfo appProvisionInfo = bundleInstallChecker_->ConvertToAppProvisionInfo(provisionInfo);
     if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->AddAppProvisionInfo(
         bundleName, appProvisionInfo)) {
-        APP_LOGW("BundleName: %{public}s add appProvisionInfo failed.", bundleName.c_str());
+        APP_LOGW("BundleName %{public}s add appProvisionInfo failed", bundleName.c_str());
     }
 
     if (!installParam.specifiedDistributionType.empty()) {
         if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->SetSpecifiedDistributionType(
             bundleName, installParam.specifiedDistributionType)) {
-            APP_LOGW("BundleName: %{public}s SetSpecifiedDistributionType failed.", bundleName.c_str());
+            APP_LOGW("BundleName %{public}s SetSpecifiedDistributionType failed", bundleName.c_str());
         }
     }
 
     if (!installParam.additionalInfo.empty()) {
         if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->SetAdditionalInfo(
             bundleName, installParam.additionalInfo)) {
-            APP_LOGW("BundleName: %{public}s SetAdditionalInfo failed.", bundleName.c_str());
+            APP_LOGW("BundleName %{public}s SetAdditionalInfo failed", bundleName.c_str());
         }
     }
 }
@@ -370,7 +379,7 @@ ErrCode AppServiceFwkInstaller::InnerProcessInstall(
 ErrCode AppServiceFwkInstaller::ExtractModule(
     InnerBundleInfo &newInfo, const std::string &bundlePath)
 {
-    APP_LOGI("begin to ExtractModule with %{public}s bundlePath %{public}s",
+    APP_LOGI_NOFUNC("begin ExtractModule with %{public}s bundlePath %{public}s",
         newInfo.GetCurrentModulePackage().c_str(), bundlePath.c_str());
     ErrCode result = ERR_OK;
     std::string bundleDir =
@@ -433,7 +442,6 @@ ErrCode AppServiceFwkInstaller::ExtractModule(InnerBundleInfo &oldInfo,
 
 ErrCode AppServiceFwkInstaller::MkdirIfNotExist(const std::string &dir)
 {
-    APP_LOGI("mkdir for dir: %{public}s", dir.c_str());
     bool isDirExist = false;
     ErrCode result = InstalldClient::GetInstance()->IsExistDir(dir, isDirExist);
     CHECK_RESULT(result, "Check if dir exist failed %{public}d");
@@ -452,15 +460,12 @@ ErrCode AppServiceFwkInstaller::ProcessNativeLibrary(
     const std::string &versionDir,
     InnerBundleInfo &newInfo)
 {
-    APP_LOGI("ProcessNativeLibrary param %{public}s  %{public}s %{public}s %{public}s",
-        bundlePath.c_str(), moduleDir.c_str(), moduleName.c_str(), versionDir.c_str());
+    APP_LOGI_NOFUNC("ProcessNativeLibrary %{public}s %{public}s", bundlePath.c_str(), moduleDir.c_str());
     std::string cpuAbi;
     std::string nativeLibraryPath;
     if (!newInfo.FetchNativeSoAttrs(moduleName, cpuAbi, nativeLibraryPath)) {
         return ERR_OK;
     }
-    APP_LOGI("FetchNativeSoAttrs sucess with cpuAbi %{public}s nativeLibraryPath %{public}s",
-        cpuAbi.c_str(), nativeLibraryPath.c_str());
     if (newInfo.IsCompressNativeLibs(moduleName)) {
         std::string tempNativeLibraryPath = ObtainTempSoPath(moduleName, nativeLibraryPath);
         if (tempNativeLibraryPath.empty()) {
@@ -470,8 +475,7 @@ ErrCode AppServiceFwkInstaller::ProcessNativeLibrary(
 
         std::string tempSoPath =
             versionDir + AppExecFwk::ServiceConstants::PATH_SEPARATOR + tempNativeLibraryPath;
-        APP_LOGI("TempSoPath=%{public}s,cpuAbi=%{public}s, bundlePath=%{public}s",
-            tempSoPath.c_str(), cpuAbi.c_str(), bundlePath.c_str());
+        APP_LOGI_NOFUNC("TempSoPath %{public}s cpuAbi %{public}s", tempSoPath.c_str(), cpuAbi.c_str());
         auto result = InstalldClient::GetInstance()->ExtractModuleFiles(
             bundlePath, moduleDir, tempSoPath, cpuAbi);
         CHECK_RESULT(result, "Extract module files failed %{public}d");
@@ -511,7 +515,7 @@ ErrCode AppServiceFwkInstaller::SaveBundleInfoToStorage()
     if (!dataMgr_->AddInnerBundleInfo(bundleName_, newInnerBundleInfo_)) {
         dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UNINSTALL_START);
         dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UNINSTALL_SUCCESS);
-        APP_LOGE("Save bundle failed : %{public}s", bundleName_.c_str());
+        APP_LOGE("Save bundle failed %{public}s", bundleName_.c_str());
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
 
@@ -546,7 +550,7 @@ ErrCode AppServiceFwkInstaller::MoveSoToRealPath(
     }
     result = InstalldClient::GetInstance()->MoveFiles(tempSoPath, realSoPath);
     if (result != ERR_OK) {
-        APP_LOGE("Move file to real path failed %{public}d", result);
+        APP_LOGE("Move to real path failed %{public}d", result);
         return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
     }
 
@@ -555,7 +559,7 @@ ErrCode AppServiceFwkInstaller::MoveSoToRealPath(
         + moduleName + AppExecFwk::ServiceConstants::TMP_SUFFIX;
     result = InstalldClient::GetInstance()->RemoveDir(deleteTempDir);
     if (result != ERR_OK) {
-        APP_LOGW("Remove hsp temp so dir %{public}s failed, error is %{public}d",
+        APP_LOGW("Remove temp dir %{public}s failed %{public}d",
             deleteTempDir.c_str(), result);
     }
     return ERR_OK;
@@ -564,6 +568,10 @@ ErrCode AppServiceFwkInstaller::MoveSoToRealPath(
 void AppServiceFwkInstaller::RollBack()
 {
     APP_LOGI("RollBack: %{public}s", bundleName_.c_str());
+    if (newInnerBundleInfo_.IsPreInstallApp()) {
+        APP_LOGW("pre bundle: %{public}s no rollback", bundleName_.c_str());
+        return;
+    }
     // 1.RemoveBundleDir
     RemoveBundleCodeDir(newInnerBundleInfo_);
 
@@ -576,7 +584,7 @@ ErrCode AppServiceFwkInstaller::UpdateAppService(
     std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     InstallParam &installParam)
 {
-    APP_LOGI("UpdateAppService for bundle %{public}s", oldInfo.GetBundleName().c_str());
+    APP_LOGI_NOFUNC("UpdateAppService for bundle %{public}s", oldInfo.GetBundleName().c_str());
     auto oldVersionCode = oldInfo.GetVersionCode();
     // update
     ErrCode result = ERR_OK;
@@ -600,13 +608,13 @@ ErrCode AppServiceFwkInstaller::ProcessBundleUpdateStatus(InnerBundleInfo &oldIn
     InnerBundleInfo &newInfo, const std::string &hspPath)
 {
     std::string moduleName = newInfo.GetCurrentModulePackage();
-    APP_LOGI("ProcessBundleUpdateStatus for module %{public}s", moduleName.c_str());
+    APP_LOGI_NOFUNC("ProcessBundleUpdateStatus for module %{public}s", moduleName.c_str());
     if (moduleName.empty()) {
         APP_LOGE("get current package failed");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
     if (versionUpgrade_) {
-        APP_LOGI("uninstallModuleVec_ insert module %{public}s", moduleName.c_str());
+        APP_LOGI_NOFUNC("uninstallModuleVec_ insert module %{public}s", moduleName.c_str());
         uninstallModuleVec_.emplace_back(moduleName);
     }
     if (!dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UPDATING_START)) {
@@ -645,7 +653,7 @@ ErrCode AppServiceFwkInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
 
     std::string oldHspPath = oldInfo.GetModuleHapPath(moduleName);
     if (!oldHspPath.empty()) {
-        APP_LOGI("deleteBundlePath_ insert path %{public}s", oldHspPath.c_str());
+        APP_LOGI_NOFUNC("deleteBundlePath_ insert path %{public}s", oldHspPath.c_str());
         deleteBundlePath_.emplace_back(oldHspPath);
     }
 
@@ -706,7 +714,7 @@ ErrCode AppServiceFwkInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo
 
 ErrCode AppServiceFwkInstaller::UninstallLowerVersion(const std::vector<std::string> &moduleNameList)
 {
-    APP_LOGI("start to uninstall lower version module");
+    APP_LOGI_NOFUNC("start to uninstall lower version module");
     InnerBundleInfo info;
     bool isExist = false;
     if (!GetInnerBundleInfo(info, isExist) || !isExist) {
@@ -719,7 +727,6 @@ ErrCode AppServiceFwkInstaller::UninstallLowerVersion(const std::vector<std::str
     }
 
     std::vector<std::string> moduleVec = info.GetModuleNameVec();
-    APP_LOGI("bundleName: %{public}s moduleVec size: %{public}zu", bundleName_.c_str(), moduleVec.size());
     InnerBundleInfo oldInfo = info;
     for (const auto &package : moduleVec) {
         if (find(moduleNameList.begin(), moduleNameList.end(), package) == moduleNameList.end()) {
@@ -755,7 +762,7 @@ ErrCode AppServiceFwkInstaller::RemoveBundleCodeDir(const InnerBundleInfo &info)
 {
     auto result = InstalldClient::GetInstance()->RemoveDir(info.GetAppCodePath());
     if (result != ERR_OK) {
-        APP_LOGE("Fail to remove bundle code dir %{public}s, error is %{public}d",
+        APP_LOGE("Fail remove dir %{public}s, err %{public}d",
             info.GetAppCodePath().c_str(), result);
     }
     return result;
@@ -784,7 +791,7 @@ void AppServiceFwkInstaller::SendBundleSystemEvent(
 }
 
 bool AppServiceFwkInstaller::CheckNeedInstall(const std::unordered_map<std::string, InnerBundleInfo> &infos,
-    InnerBundleInfo &oldInfo)
+    InnerBundleInfo &oldInfo, bool &isDowngrade)
 {
     if (infos.empty()) {
         APP_LOGW("innerbundleinfos is empty");
@@ -794,16 +801,18 @@ bool AppServiceFwkInstaller::CheckNeedInstall(const std::unordered_map<std::stri
         APP_LOGD("bundleName %{public}s not existed local", bundleName_.c_str());
         return true;
     }
-    APP_LOGI("oldVersionCode: %{public}d, new version Code: %{public}d", oldInfo.GetVersionCode(), versionCode_);
+    APP_LOGI_NOFUNC("fwk install old version:%{public}d new version:%{public}d",
+        oldInfo.GetVersionCode(), versionCode_);
 
     if ((oldInfo.GetVersionCode() == versionCode_) &&
         oldInfo.GetApplicationBundleType() != BundleType::APP_SERVICE_FWK) {
-        APP_LOGW("bundle %{public}s type is not same, existing bundle type is %{public}d",
+        APP_LOGW("bundle %{public}s type is not same, existing type is %{public}d",
             bundleName_.c_str(), oldInfo.GetApplicationBundleType());
         return false;
     }
     if (oldInfo.GetVersionCode() > versionCode_) {
-        APP_LOGW("version code is lower than current app service.");
+        isDowngrade = true;
+        APP_LOGW("version code is lower than current app service");
         return false;
     }
 
@@ -819,10 +828,10 @@ bool AppServiceFwkInstaller::CheckNeedUpdate(const InnerBundleInfo &newInfo, con
 {
     auto oldVersionCode = oldInfo.GetVersionCode();
     if (oldVersionCode > versionCode_) {
-        APP_LOGW("version code is lower than current app service.");
+        APP_LOGW_NOFUNC("fwk new version code is lower than current");
         return false;
     } else if (oldVersionCode < versionCode_) {
-        APP_LOGW("upgrade, old version is %{public}d, new version is %{public}d", oldVersionCode, versionCode_);
+        APP_LOGW_NOFUNC("fwk upgrade old version:%{public}d new version: %{public}d", oldVersionCode, versionCode_);
         versionUpgrade_ = true;
         return true;
     }
@@ -856,7 +865,7 @@ ErrCode AppServiceFwkInstaller::RemoveLowerVersionSoDir(uint32_t versionCode)
         AppExecFwk::Constants::BUNDLE_CODE_DIR + AppExecFwk::ServiceConstants::PATH_SEPARATOR + bundleName_;
     std::string versionDir = bundleDir
         + AppExecFwk::ServiceConstants::PATH_SEPARATOR + HSP_VERSION_PREFIX + std::to_string(versionCode);
-    APP_LOGI("RemoveDir %{public}s", versionDir.c_str());
+    APP_LOGI_NOFUNC("RemoveLowerVersionSoDir %{public}s", versionDir.c_str());
     return InstalldClient::GetInstance()->RemoveDir(versionDir);
 }
 
@@ -886,7 +895,7 @@ ErrCode AppServiceFwkInstaller::DeliveryProfileToCodeSign(
         return ERR_OK;
     }
     if (hapVerifyResults.empty()) {
-        APP_LOGE("no sign info in the all haps!");
+        APP_LOGE("no sign info in the all haps");
         return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
     }
 

@@ -15,7 +15,6 @@
 
 #include "installd_client.h"
 
-#include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "installd_death_recipient.h"
 #include "system_ability_definition.h"
@@ -114,14 +113,14 @@ ErrCode InstalldClient::CreateBundleDataDirWithVector(const std::vector<CreateDi
 }
 
 ErrCode InstalldClient::RemoveBundleDataDir(
-    const std::string &bundleName, const int userid)
+    const std::string &bundleName, const int userId, bool isAtomicService)
 {
-    if (bundleName.empty() || userid < 0) {
+    if (bundleName.empty() || userId < 0) {
         APP_LOGE("params are invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
-    return CallService(&IInstalld::RemoveBundleDataDir, bundleName, userid);
+    return CallService(&IInstalld::RemoveBundleDataDir, bundleName, userId, isAtomicService);
 }
 
 ErrCode InstalldClient::RemoveModuleDataDir(const std::string &ModuleName, const int userid)
@@ -475,6 +474,11 @@ bool InstalldClient::StartInstalldService()
 ErrCode InstalldClient::GetExtensionSandboxTypeList(std::vector<std::string> &typeList)
 {
     return CallService(&IInstalld::GetExtensionSandboxTypeList, typeList);
+}
+
+int64_t InstalldClient::GetDiskUsage(const std::string& dir, bool isRealPath)
+{
+    return 0;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

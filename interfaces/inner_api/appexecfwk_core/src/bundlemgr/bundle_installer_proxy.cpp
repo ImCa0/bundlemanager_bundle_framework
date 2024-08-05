@@ -34,7 +34,7 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string SEPARATOR = "/";
+const char* SEPARATOR = "/";
 } // namespace
 
 BundleInstallerProxy::BundleInstallerProxy(const sptr<IRemoteObject> &object) : IRemoteProxy<IBundleInstaller>(object)
@@ -278,13 +278,13 @@ sptr<IBundleStreamInstaller> BundleInstallerProxy::CreateStreamInstaller(const I
 
     bool ret = data.WriteInterfaceToken(GetDescriptor());
     if (!ret) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to write interface token into the parcel!");
+        LOG_E(BMS_TAG_INSTALLER, "fail to write interface token into the parcel");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR, "");
         return nullptr;
     }
     ret = data.WriteParcelable(&installParam);
     if (!ret) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to write parameter into the parcel!");
+        LOG_E(BMS_TAG_INSTALLER, "fail to write parameter into the parcel");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR, "");
         return nullptr;
     }
@@ -756,6 +756,26 @@ ErrCode BundleInstallerProxy::UninstallCloneApp(const std::string &bundleName, i
     if (!ret) {
         LOG_E(BMS_TAG_INSTALLER, "uninstall clone app failed due to send request fail");
         return ERR_APPEXECFWK_CLONE_UNINSTALL_SEND_REQUEST_ERROR;
+    }
+    return reply.ReadInt32();
+}
+
+ErrCode BundleInstallerProxy::InstallHmpBundle(const std::string &filePath, bool isNeedRollback)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel reply;
+    MessageParcel data;
+    MessageOption option(MessageOption::TF_SYNC);
+
+    PARCEL_WRITE_INTERFACE_TOKEN(data, GetDescriptor());
+    PARCEL_WRITE(data, String16, Str8ToStr16(filePath));
+    PARCEL_WRITE(data, Bool, isNeedRollback);
+
+    auto ret =
+        SendInstallRequest(BundleInstallerInterfaceCode::INSTALL_HMP_BUNDLE, data, reply, option);
+    if (!ret) {
+        LOG_E(BMS_TAG_INSTALLER, "install hmp bundle failed due to send request fail");
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     return reply.ReadInt32();
 }

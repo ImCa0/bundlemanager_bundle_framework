@@ -25,11 +25,11 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string HQF_INFO_HAP_SHA256 = "hapSha256";
-const std::string HQF_INFO_HQF_FILE_PATH = "hqfFilePath";
-const std::string HQF_INFO_TYPE = "type";
-const std::string HQF_INFO_CPU_ABI = "cpuAbi";
-const std::string HQF_INFO_NATIVE_LIBRARY_PATH = "nativeLibraryPath";
+const char* HQF_INFO_HAP_SHA256 = "hapSha256";
+const char* HQF_INFO_HQF_FILE_PATH = "hqfFilePath";
+const char* HQF_INFO_TYPE = "type";
+const char* HQF_INFO_CPU_ABI = "cpuAbi";
+const char* HQF_INFO_NATIVE_LIBRARY_PATH = "nativeLibraryPath";
 }
 
 void to_json(nlohmann::json &jsonObject, const HqfInfo &hqfInfo)
@@ -97,7 +97,7 @@ void from_json(const nlohmann::json &jsonObject, HqfInfo &hqfInfo)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_QUICK_FIX, "read module hqfInfo from jsonObject error, error code : %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module hqfInfo from jsonObject error, error code : %{public}d", parseResult);
     }
 }
 
@@ -127,7 +127,7 @@ HqfInfo *HqfInfo::Unmarshalling(Parcel &parcel)
 {
     HqfInfo *info = new (std::nothrow) HqfInfo();
     if (info && !info->ReadFromParcel(parcel)) {
-        LOG_E(BMS_TAG_QUICK_FIX, "read from parcel failed");
+        LOG_E(BMS_TAG_DEFAULT, "read from parcel failed");
         delete info;
         info = nullptr;
     }

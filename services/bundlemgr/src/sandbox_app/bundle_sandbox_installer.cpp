@@ -16,23 +16,13 @@
 #include "bundle_sandbox_installer.h"
 
 #include "ability_manager_helper.h"
-#include "app_log_wrapper.h"
-#include "appexecfwk_errors.h"
-#include "bundle_common_event_mgr.h"
-#include "bundle_constants.h"
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
-#include "bundle_sandbox_data_mgr.h"
-#include "bundle_util.h"
-#include "common_event_manager.h"
-#include "common_event_support.h"
 #include "datetime_ex.h"
 #include "hitrace_meter.h"
 #include "installd_client.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
-#include "string_ex.h"
-#include "want.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -76,13 +66,13 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
 
     // 2. obtain userId
     if (userId < Constants::DEFAULT_USERID) {
-        APP_LOGE("userId(%{public}d) is invalid.", userId);
+        APP_LOGE("userId(%{public}d) is invalid", userId);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     userId_ = userId;
 
     if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("the user %{public}d does not exist when when install sandbox application.", userId_);
+        APP_LOGE("the user %{public}d does not exist when when install sandbox application", userId_);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
     }
 
@@ -171,12 +161,12 @@ ErrCode BundleSandboxInstaller::UninstallSandboxApp(
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     if (userId < Constants::DEFAULT_USERID) {
-        APP_LOGE("userId(%{public}d) is invalid.", userId);
+        APP_LOGE("userId(%{public}d) is invalid", userId);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     userId_ = userId;
     if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("The user %{public}d does not exist when uninstall sandbox application.", userId_);
+        APP_LOGE("The user %{public}d does not exist when uninstall sandbox application", userId_);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
     }
 
@@ -261,7 +251,7 @@ ErrCode BundleSandboxInstaller::CreateSandboxDataDir(
     createDirParam.uid = uid;
     createDirParam.gid = uid;
     createDirParam.apl = info.GetAppPrivilegeLevel();
-    createDirParam.isPreInstallApp = info.GetIsPreInstallApp();
+    createDirParam.isPreInstallApp = info.IsPreInstallApp();
     createDirParam.debug = info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
     createDirParam.isDlpSandbox = (appIndex > DLP_SANDBOX_APP_INDEX);
     auto result = InstalldClient::GetInstance()->CreateBundleDataDir(createDirParam);
@@ -307,7 +297,6 @@ void BundleSandboxInstaller::SandboxAppRollBack(InnerBundleInfo &info, const int
 ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundleName, int32_t userId)
 {
     // All sandbox will be uninstalled when the original application is updated or uninstalled
-    APP_LOGI("begin");
     if (bundleName.empty()) {
         APP_LOGE("UninstallAllSandboxApps failed due to empty bundle name");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
@@ -333,6 +322,10 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
                 return;
             }
             auto userInfos = info.second.GetInnerBundleUserInfos();
+            if (userInfos.empty()) {
+                APP_LOGE("userInfos is empty");
+                return;
+            }
             auto specifiedUserId = (userInfos.begin()->second).bundleUserInfo.userId;
             if (specifiedUserId == userId || userId == Constants::INVALID_USERID) {
                 if (this->UninstallSandboxApp(bundleName, appIndex, specifiedUserId) != ERR_OK) {
@@ -342,8 +335,6 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
             }
         }
     });
-
-    APP_LOGI("end");
     return ERR_OK;
 }
 

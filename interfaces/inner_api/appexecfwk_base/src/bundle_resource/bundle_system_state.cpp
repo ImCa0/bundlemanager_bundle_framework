@@ -21,9 +21,8 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string SEPARATOR = "/";
-const std::string JSON_KEY_COLOR_MODE = "colorMode";
-const std::string JSON_KEY_LANGUAGE = "language";
+const char* JSON_KEY_COLOR_MODE = "colorMode";
+const char* JSON_KEY_LANGUAGE = "language";
 }
 
 BundleSystemState::BundleSystemState()
@@ -76,7 +75,7 @@ bool BundleSystemState::FromString(const std::string &systemState)
 {
     nlohmann::json jsonObject = nlohmann::json::parse(systemState, nullptr, false);
     if (jsonObject.is_discarded()) {
-        APP_LOGE("failed parse SystemState: %{public}s.", systemState.c_str());
+        APP_LOGE("failed parse SystemState: %{public}s", systemState.c_str());
         return false;
     }
     const auto &jsonObjectEnd = jsonObject.end();

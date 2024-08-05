@@ -300,10 +300,10 @@ static void CreateBackupExtHomeDir(const std::string &bundleName, const int32_t 
     std::string &bundleBackupDir, const DirType dirType)
 {
     GetBackupExtDirByType(bundleBackupDir, bundleName, dirType);
-    LOG_D(BMS_TAG_INSTALLD, "CreateBackupExtHomeDir begin, type %{public}d, path %{public}s.",
+    LOG_D(BMS_TAG_INSTALLD, "CreateBackupExtHomeDir begin, type %{public}d, path %{public}s",
         dirType, bundleBackupDir.c_str());
     if (bundleBackupDir.empty()) {
-        LOG_W(BMS_TAG_INSTALLD, "CreateBackupExtHomeDir backup dir empty, type  %{public}d.", dirType);
+        LOG_W(BMS_TAG_INSTALLD, "CreateBackupExtHomeDir backup dir empty, type  %{public}d", dirType);
         return;
     }
     // Setup BackupExtensionAbility's home directory in a harmless way
@@ -322,10 +322,10 @@ static void CreateNewBackupExtHomeDir(const std::string &bundleName, const int32
     std::string &bundleBackupDir, const DirType dirType)
 {
     GetNewBackupExtDirByType(bundleBackupDir, bundleName, dirType);
-    LOG_D(BMS_TAG_INSTALLD, "CreateNewBackupExtHomeDir begin, type %{public}d, path %{public}s.",
+    LOG_D(BMS_TAG_INSTALLD, "CreateNewBackupExtHomeDir begin, type %{public}d, path %{public}s",
         dirType, bundleBackupDir.c_str());
     if (bundleBackupDir.empty()) {
-        LOG_W(BMS_TAG_INSTALLD, "CreateNewBackupExtHomeDir backup dir empty, type  %{public}d.", dirType);
+        LOG_W(BMS_TAG_INSTALLD, "CreateNewBackupExtHomeDir backup dir empty, type  %{public}d", dirType);
         return;
     }
     // Setup BackupExtensionAbility's home directory in a harmless way
@@ -381,58 +381,6 @@ ErrCode InstalldHostImpl::CreateBundleDataDirWithVector(const std::vector<Create
     return res;
 }
 
-ErrCode InstalldHostImpl::ChmodBundleDataDir(const CreateDirParam &createDirParam)
-{
-    LOG_I(BMS_TAG_INSTALLD, "start bundleName:%{public}s", createDirParam.bundleName.c_str());
-    for (const auto &el : ServiceConstants::BUNDLE_EL) {
-        // data/app/el<>/<userId>/database/<bundleName>
-        std::string databaseDir = GetBundleDataDir(el, createDirParam.userId) + ServiceConstants::DATABASE
-            + createDirParam.bundleName;
-        InstalldOperator::ChangeDirProperties(databaseDir, createDirParam.uid, ServiceConstants::DATABASE_DIR_GID);
-        InstalldOperator::ChangeDirPropertiesRecursively(databaseDir, createDirParam.uid,
-            ServiceConstants::DATABASE_DIR_GID);
-    }
-    std::string userId = std::to_string(createDirParam.userId);
-
-    // /data/service/el2/%/hmdfs/account/data/
-    std::string distributedfile = DISTRIBUTED_FILE + createDirParam.bundleName;
-    distributedfile = distributedfile.replace(distributedfile.find("%"), 1, userId);
-    InstalldOperator::ChangeDirProperties(distributedfile, createDirParam.uid, ServiceConstants::DFS_GID);
-    InstalldOperator::ChangeDirPropertiesRecursively(distributedfile, createDirParam.uid, ServiceConstants::DFS_GID);
-    // /data/service/el2/%/hmdfs/non_account/data/
-    distributedfile = DISTRIBUTED_FILE_NON_ACCOUNT + createDirParam.bundleName;
-    distributedfile = distributedfile.replace(distributedfile.find("%"), 1, userId);
-    InstalldOperator::ChangeDirProperties(distributedfile, createDirParam.uid, ServiceConstants::DFS_GID);
-    InstalldOperator::ChangeDirPropertiesRecursively(distributedfile, createDirParam.uid, ServiceConstants::DFS_GID);
-
-    // /data/service/el1/%/backup/bundles/
-    std::string bundleBackupDir = BUNDLE_BACKUP_HOME_PATH_EL1 + createDirParam.bundleName;
-    bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, userId);
-    InstalldOperator::ChangeDirProperties(bundleBackupDir, createDirParam.uid, ServiceConstants::BACKU_HOME_GID);
-    InstalldOperator::ChangeDirPropertiesRecursively(bundleBackupDir, createDirParam.uid,
-        ServiceConstants::BACKU_HOME_GID);
-    // /data/service/el2/%/backup/bundles/
-    bundleBackupDir = BUNDLE_BACKUP_HOME_PATH_EL2 + createDirParam.bundleName;
-    bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, userId);
-    InstalldOperator::ChangeDirProperties(bundleBackupDir, createDirParam.uid, ServiceConstants::BACKU_HOME_GID);
-    InstalldOperator::ChangeDirPropertiesRecursively(bundleBackupDir, createDirParam.uid,
-        ServiceConstants::BACKU_HOME_GID);
-
-    // /data/service/el2/%/share/
-    std::string bundleShareDir = SHARE_FILE_PATH + createDirParam.bundleName;
-    bundleShareDir = bundleShareDir.replace(bundleShareDir.find("%"), 1, userId);
-    InstalldOperator::ChangeDirProperties(bundleShareDir, createDirParam.uid, createDirParam.gid);
-    InstalldOperator::ChangeDirPropertiesRecursively(bundleShareDir, createDirParam.uid, createDirParam.gid);
-
-    // /data/service/el2/%/hmdfs/cloud/data/
-    std::string bundleCloudDir = CLOUD_FILE_PATH + createDirParam.bundleName;
-    bundleCloudDir = bundleCloudDir.replace(bundleCloudDir.find("%"), 1, userId);
-    InstalldOperator::ChangeDirProperties(bundleCloudDir, createDirParam.uid, ServiceConstants::DFS_GID);
-    InstalldOperator::ChangeDirPropertiesRecursively(bundleCloudDir, createDirParam.uid, ServiceConstants::DFS_GID);
-    LOG_I(BMS_TAG_INSTALLD, "end bundleName:%{public}s", createDirParam.bundleName.c_str());
-    return ERR_OK;
-}
-
 ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirParam)
 {
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
@@ -445,9 +393,6 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
             "userId %{public}d uid %{public}d gid %{public}d", createDirParam.bundleName.c_str(),
             createDirParam.userId, createDirParam.uid, createDirParam.gid);
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
-    }
-    if (createDirParam.createDirFlag == CreateDirFlag::FIX_DIR_AND_FILES_PROPERTIES) {
-        return ChmodBundleDataDir(createDirParam);
     }
     unsigned int hapFlags = GetHapFlags(createDirParam.isPreInstallApp, createDirParam.debug,
         createDirParam.isDlpSandbox);
@@ -601,10 +546,10 @@ static ErrCode RemoveBackupExtHomeDir(const std::string &bundleName, const int u
 {
     std::string bundleBackupDir;
     GetBackupExtDirByType(bundleBackupDir, bundleName, dirType);
-    LOG_D(BMS_TAG_INSTALLD, "RemoveBackupExtHomeDir begin, type %{public}d, path %{public}s.",
+    LOG_D(BMS_TAG_INSTALLD, "RemoveBackupExtHomeDir begin, type %{public}d, path %{public}s",
         dirType, bundleBackupDir.c_str());
     if (bundleBackupDir.empty()) {
-        LOG_W(BMS_TAG_INSTALLD, "RemoveBackupExtHomeDir backup dir empty, type  %{public}d.", dirType);
+        LOG_W(BMS_TAG_INSTALLD, "RemoveBackupExtHomeDir backup dir empty, type  %{public}d", dirType);
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
     bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, std::to_string(userid));
@@ -619,10 +564,10 @@ static ErrCode RemoveNewBackupExtHomeDir(const std::string &bundleName, const in
 {
     std::string bundleBackupDir;
     GetNewBackupExtDirByType(bundleBackupDir, bundleName, dirType);
-    LOG_D(BMS_TAG_INSTALLD, "RemoveNewBackupExtHomeDir begin, type %{public}d, path %{public}s.",
+    LOG_D(BMS_TAG_INSTALLD, "RemoveNewBackupExtHomeDir begin, type %{public}d, path %{public}s",
         dirType, bundleBackupDir.c_str());
     if (bundleBackupDir.empty()) {
-        LOG_W(BMS_TAG_INSTALLD, "RemoveNewBackupExtHomeDir backup dir empty, type  %{public}d.", dirType);
+        LOG_W(BMS_TAG_INSTALLD, "RemoveNewBackupExtHomeDir backup dir empty, type  %{public}d", dirType);
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
     bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, std::to_string(userid));
@@ -637,10 +582,10 @@ static void CleanBackupExtHomeDir(const std::string &bundleName, const int useri
 {
     std::string bundleBackupDir;
     GetBackupExtDirByType(bundleBackupDir, bundleName, dirType);
-    LOG_D(BMS_TAG_INSTALLD, "CleanBackupExtHomeDir begin, type %{public}d, path %{public}s.",
+    LOG_D(BMS_TAG_INSTALLD, "CleanBackupExtHomeDir begin, type %{public}d, path %{public}s",
         dirType, bundleBackupDir.c_str());
     if (bundleBackupDir.empty()) {
-        LOG_W(BMS_TAG_INSTALLD, "CleanBackupExtHomeDir backup dir empty, type %{public}d.", dirType);
+        LOG_W(BMS_TAG_INSTALLD, "CleanBackupExtHomeDir backup dir empty, type %{public}d", dirType);
         return;
     }
     bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, std::to_string(userid));
@@ -653,10 +598,10 @@ static void CleanNewBackupExtHomeDir(const std::string &bundleName, const int us
 {
     std::string bundleBackupDir;
     GetNewBackupExtDirByType(bundleBackupDir, bundleName, dirType);
-    LOG_D(BMS_TAG_INSTALLD, "CleanNewBackupExtHomeDir begin, type %{public}d, path %{public}s.",
+    LOG_D(BMS_TAG_INSTALLD, "CleanNewBackupExtHomeDir begin, type %{public}d, path %{public}s",
         dirType, bundleBackupDir.c_str());
     if (bundleBackupDir.empty()) {
-        LOG_W(BMS_TAG_INSTALLD, "CleanNewBackupExtHomeDir backup dir empty, type %{public}d.", dirType);
+        LOG_W(BMS_TAG_INSTALLD, "CleanNewBackupExtHomeDir backup dir empty, type %{public}d", dirType);
         return;
     }
     bundleBackupDir = bundleBackupDir.replace(bundleBackupDir.find("%"), 1, std::to_string(userid));
@@ -764,59 +709,24 @@ static void CleanBundleDataForEl2(const std::string &bundleName, const int useri
     }
 }
 
-ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, const int userid)
+ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, const int32_t userId,
+    bool isAtomicService)
 {
     LOG_D(BMS_TAG_INSTALLD, "InstalldHostImpl::RemoveBundleDataDir bundleName:%{public}s", bundleName.c_str());
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
-    if (bundleName.empty() || userid < 0) {
+    if (bundleName.empty() || userId < 0) {
         LOG_E(BMS_TAG_INSTALLD, "Calling the function CreateBundleDataDir with invalid param");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    for (const auto &el : ServiceConstants::BUNDLE_EL) {
-        std::string bundleDataDir = GetBundleDataDir(el, userid) + ServiceConstants::BASE + bundleName;
-        if (!InstalldOperator::DeleteDir(bundleDataDir)) {
-            LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed errno:%{public}d", bundleDataDir.c_str(), errno);
-            return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
-        }
-        std::string databaseDir = GetBundleDataDir(el, userid) + ServiceConstants::DATABASE + bundleName;
-        if (!InstalldOperator::DeleteDir(databaseDir)) {
-            LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed errno:%{public}d", databaseDir.c_str(), errno);
-            return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
-        }
-        if (el == ServiceConstants::BUNDLE_EL[1]) {
-            std::string logDir = GetBundleDataDir(el, userid) + ServiceConstants::LOG + bundleName;
-            if (!InstalldOperator::DeleteDir(logDir)) {
-                LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed errno:%{public}d", logDir.c_str(), errno);
-                return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
-            }
-        }
+    if (isAtomicService) {
+        LOG_I(BMS_TAG_INSTALLD, "bundleName:%{public}s is atomic service, need process", bundleName.c_str());
+        return InnerRemoveAtomicServiceBundleDataDir(bundleName, userId);
     }
-    if (RemoveShareDir(bundleName, userid) != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLD, "failed to remove share dir");
-        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
-    }
-    if (RemoveCloudDir(bundleName, userid) != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLD, "failed to remove cloud dir");
-        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
-    }
-    if (RemoveBackupExtHomeDir(bundleName, userid, DirType::DIR_EL2) != ERR_OK ||
-        RemoveBackupExtHomeDir(bundleName, userid, DirType::DIR_EL1) != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLD, "failed to remove backup ext home dir");
-        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
-    }
-    if (RemoveNewBackupExtHomeDir(bundleName, userid, DirType::DIR_EL2) != ERR_OK ||
-        RemoveNewBackupExtHomeDir(bundleName, userid, DirType::DIR_EL1) != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLD, "failed to remove new backup ext home dir");
-        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
-    }
-    if (RemoveDistributedDir(bundleName, userid) != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLD, "failed to remove distributed file dir");
-        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
-    }
-    return ERR_OK;
+    
+    return InnerRemoveBundleDataDir(bundleName, userId);
 }
 
 ErrCode InstalldHostImpl::RemoveModuleDataDir(const std::string &ModuleDir, const int userid)
@@ -1786,7 +1696,7 @@ ErrCode InstalldHostImpl::GetExtensionSandboxTypeList(std::vector<std::string> &
     nlohmann::json jsonBuf;
     std::string extensionConfigPath = GetExtensionConfigPath();
     if (!ReadFileIntoJson(extensionConfigPath, jsonBuf)) {
-        LOG_I(BMS_TAG_INSTALLD, "Parse file %{public}s failed.", extensionConfigPath.c_str());
+        LOG_I(BMS_TAG_INSTALLD, "Parse file %{public}s failed", extensionConfigPath.c_str());
         return ERR_APPEXECFWK_INSTALL_FAILED_PROFILE_PARSE_FAIL;
     }
     LoadNeedCreateSandbox(jsonBuf, typeList);
@@ -1810,7 +1720,7 @@ std::string InstalldHostImpl::GetExtensionConfigPath() const
 void InstalldHostImpl::LoadNeedCreateSandbox(const nlohmann::json &object, std::vector<std::string> &typeList)
 {
     if (!object.contains(EXTENSION_CONFIG_NAME) || !object.at(EXTENSION_CONFIG_NAME).is_array()) {
-        LOG_E(BMS_TAG_INSTALLD, "Extension config not existed.");
+        LOG_E(BMS_TAG_INSTALLD, "Extension config not existed");
         return;
     }
 
@@ -1830,7 +1740,7 @@ bool InstalldHostImpl::LoadExtensionNeedCreateSandbox(const nlohmann::json &obje
 {
     if (!object.contains(EXTENSION_SERVICE_NEED_CREATE_SANDBOX) ||
         !object.at(EXTENSION_SERVICE_NEED_CREATE_SANDBOX).is_boolean()) {
-        LOG_E(BMS_TAG_INSTALLD, "need create sandbox config not existed.");
+        LOG_NOFUNC_E(BMS_TAG_INSTALLD, "need create sandbox config not existed");
         return false;
     }
     return object.at(EXTENSION_SERVICE_NEED_CREATE_SANDBOX).get<bool>();
@@ -1838,6 +1748,18 @@ bool InstalldHostImpl::LoadExtensionNeedCreateSandbox(const nlohmann::json &obje
 
 bool InstalldHostImpl::ReadFileIntoJson(const std::string &filePath, nlohmann::json &jsonBuf)
 {
+    if (filePath.length() > PATH_MAX) {
+        LOG_E(BMS_TAG_INSTALLD, "path length(%{public}u) longer than max length(%{public}d)",
+            static_cast<unsigned int>(filePath.length()), PATH_MAX);
+        return false;
+    }
+    std::string realPath;
+    realPath.reserve(PATH_MAX);
+    realPath.resize(PATH_MAX - 1);
+    if (realpath(filePath.c_str(), &(realPath[0])) == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "transform real path error: %{public}d", errno);
+        return false;
+    }
     if (access(filePath.c_str(), F_OK) != 0) {
         LOG_D(BMS_TAG_INSTALLD, "access file %{public}s failed, error: %{public}s", filePath.c_str(), strerror(errno));
         return false;
@@ -1870,6 +1792,71 @@ bool InstalldHostImpl::ReadFileIntoJson(const std::string &filePath, nlohmann::j
     }
 
     return true;
+}
+
+ErrCode InstalldHostImpl::InnerRemoveAtomicServiceBundleDataDir(const std::string &bundleName, const int32_t userId)
+{
+    LOG_I(BMS_TAG_INSTALLD, "process atomic service bundleName:%{public}s", bundleName.c_str());
+    std::vector<std::string> pathName;
+    if (!InstalldOperator::GetAtomicServiceBundleDataDir(bundleName, userId, pathName)) {
+        LOG_W(BMS_TAG_INSTALLD, "atomic bundle %{public}s no other path", bundleName.c_str());
+    }
+    pathName.emplace_back(bundleName);
+    LOG_I(BMS_TAG_INSTALLD, "bundle %{public}s need delete path size:%{public}zu", bundleName.c_str(), pathName.size());
+    ErrCode result = ERR_OK;
+    for (const auto &name : pathName) {
+        ErrCode tmpResult = InnerRemoveBundleDataDir(name, userId);
+        if (tmpResult != ERR_OK) {
+            result = tmpResult;
+        }
+    }
+    return result;
+}
+
+ErrCode InstalldHostImpl::InnerRemoveBundleDataDir(const std::string &bundleName, const int32_t userId)
+{
+    for (const auto &el : ServiceConstants::BUNDLE_EL) {
+        std::string bundleDataDir = GetBundleDataDir(el, userId) + ServiceConstants::BASE + bundleName;
+        if (!InstalldOperator::DeleteDir(bundleDataDir)) {
+            LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed errno:%{public}d", bundleDataDir.c_str(), errno);
+            return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+        }
+        std::string databaseDir = GetBundleDataDir(el, userId) + ServiceConstants::DATABASE + bundleName;
+        if (!InstalldOperator::DeleteDir(databaseDir)) {
+            LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed errno:%{public}d", databaseDir.c_str(), errno);
+            return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+        }
+        if (el == ServiceConstants::BUNDLE_EL[1]) {
+            std::string logDir = GetBundleDataDir(el, userId) + ServiceConstants::LOG + bundleName;
+            if (!InstalldOperator::DeleteDir(logDir)) {
+                LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed errno:%{public}d", logDir.c_str(), errno);
+                return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+            }
+        }
+    }
+    if (RemoveShareDir(bundleName, userId) != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLD, "failed to remove share dir");
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    if (RemoveCloudDir(bundleName, userId) != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLD, "failed to remove cloud dir");
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    if (RemoveBackupExtHomeDir(bundleName, userId, DirType::DIR_EL2) != ERR_OK ||
+        RemoveBackupExtHomeDir(bundleName, userId, DirType::DIR_EL1) != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLD, "failed to remove backup ext home dir");
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    if (RemoveNewBackupExtHomeDir(bundleName, userId, DirType::DIR_EL2) != ERR_OK ||
+        RemoveNewBackupExtHomeDir(bundleName, userId, DirType::DIR_EL1) != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLD, "failed to remove new backup ext home dir");
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    if (RemoveDistributedDir(bundleName, userId) != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLD, "failed to remove distributed file dir");
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

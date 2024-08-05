@@ -29,13 +29,13 @@
 #include "string_ex.h"
 
 namespace {
-const std::string INSTALL_FILE_SUFFIX = ".hap";
-const std::string HSP_FILE_SUFFIX = ".hsp";
-const std::string QUICK_FIX_FILE_SUFFIX = ".hqf";
-const std::string CODE_SIGNATURE_SUFFIX = ".sig";
-const std::string ABC_FILE_SUFFIX = ".abc";
-const std::string PGO_SUFFIX = ".ap";
-const std::string PATH_SEPARATOR = "/";
+const char* INSTALL_FILE_SUFFIX = ".hap";
+const char* HSP_FILE_SUFFIX = ".hsp";
+const char* QUICK_FIX_FILE_SUFFIX = ".hqf";
+const char* CODE_SIGNATURE_SUFFIX = ".sig";
+const char* PGO_SUFFIX = ".ap";
+const char* ABC_FILE_SUFFIX = ".abc";
+const char* PATH_SEPARATOR = "/";
 constexpr int64_t ONE_GB = 1024 * 1024 * 1024;
 constexpr int64_t MAX_HAP_SIZE = ONE_GB * 4;  // 4GB
 constexpr int PATH_MAX_SIZE = 256;
@@ -54,8 +54,8 @@ bool BundleFileUtil::CheckFilePath(const std::string &bundlePath, std::string &r
     if (!CheckFileType(bundlePath, INSTALL_FILE_SUFFIX) &&
         !CheckFileType(bundlePath, HSP_FILE_SUFFIX) &&
         !CheckFileType(bundlePath, QUICK_FIX_FILE_SUFFIX) &&
-        !CheckFileType(bundlePath, CODE_SIGNATURE_SUFFIX) &&
         !CheckFileType(bundlePath, ABC_FILE_SUFFIX) &&
+        !CheckFileType(bundlePath, CODE_SIGNATURE_SUFFIX) &&
         !CheckFileType(bundlePath, PGO_SUFFIX)) {
         APP_LOGE("file is not hap, hsp or hqf or sig or ap");
         return false;
@@ -65,11 +65,11 @@ bool BundleFileUtil::CheckFilePath(const std::string &bundlePath, std::string &r
         return false;
     }
     if (access(realPath.c_str(), F_OK) != 0) {
-        APP_LOGE("can not access the bundle file path: %{public}s, errno:%{public}d", realPath.c_str(), errno);
+        APP_LOGE("access failed path: %{public}s errno %{public}d", realPath.c_str(), errno);
         return false;
     }
     if (!CheckFileSize(realPath, MAX_HAP_SIZE)) {
-        APP_LOGE("file size is larger than max hap size Max size is: %{public}" PRId64, MAX_HAP_SIZE);
+        APP_LOGE("file size larger than max hap size: %{public}" PRId64, MAX_HAP_SIZE);
         return false;
     }
     return true;
@@ -98,7 +98,7 @@ bool BundleFileUtil::CheckFilePath(const std::vector<std::string> &bundlePaths, 
             return true;
         }
         if (!GetHapFilesFromBundlePath(bundlePath, realPaths)) {
-            APP_LOGE("GetHapFilesFromBundlePath failed with bundlePath:%{public}s", bundlePaths.front().c_str());
+            APP_LOGE("GetHapFilesFromBundlePath failed :%{public}s", bundlePaths.front().c_str());
             return false;
         }
         return true;
@@ -139,7 +139,7 @@ bool BundleFileUtil::CheckFileName(const std::string &fileName)
         return false;
     }
     if (fileName.size() > PATH_MAX_SIZE) {
-        APP_LOGE("bundle file path length %{public}zu too long", fileName.size());
+        APP_LOGE("path length %{public}zu too long", fileName.size());
         return false;
     }
     return true;
@@ -169,7 +169,7 @@ bool BundleFileUtil::GetHapFilesFromBundlePath(const std::string &currentBundleP
     if (dir == nullptr) {
         char errMsg[256] = {0};
         strerror_r(errno, errMsg, sizeof(errMsg));
-        APP_LOGE("GetHapFilesFromBundlePath open bundle dir:%{public}s is failure due to %{public}s, errno:%{public}d",
+        APP_LOGE("open %{public}s failure due to %{public}s errno %{public}d",
             currentBundlePath.c_str(), errMsg, errno);
         return false;
     }
@@ -185,7 +185,7 @@ bool BundleFileUtil::GetHapFilesFromBundlePath(const std::string &currentBundleP
         const std::string hapFilePath = bundlePath + entry->d_name;
         std::string realPath = "";
         if (!CheckFilePath(hapFilePath, realPath)) {
-            APP_LOGE("find invalid hap path %{public}s", hapFilePath.c_str());
+            APP_LOGE("invalid hap path %{public}s", hapFilePath.c_str());
             closedir(dir);
             return false;
         }
@@ -193,7 +193,7 @@ bool BundleFileUtil::GetHapFilesFromBundlePath(const std::string &currentBundleP
         APP_LOGD("find hap path %{public}s", realPath.c_str());
 
         if (hapFileList.size() > MAX_HAP_NUMBER) {
-            APP_LOGE("reach the max hap number %{public}hhu, stop to add more.", MAX_HAP_NUMBER);
+            APP_LOGE("max hap number %{public}hhu, stop add", MAX_HAP_NUMBER);
             closedir(dir);
             return false;
         }
@@ -223,7 +223,7 @@ bool BundleFileUtil::IsExistFile(const std::string &filePath)
 
     struct stat result = {};
     if (stat(filePath.c_str(), &result) != 0) {
-        APP_LOGE("fail to stat errno:%{public}d", errno);
+        APP_LOGE("fail stat errno:%{public}d", errno);
         return false;
     }
 
@@ -238,7 +238,7 @@ bool BundleFileUtil::IsExistDir(const std::string &dirPath)
 
     struct stat result = {};
     if (stat(dirPath.c_str(), &result) != 0) {
-        APP_LOGE("fail to stat errno:%{public}d", errno);
+        APP_LOGE("fail stat errno %{public}d", errno);
         return false;
     }
 

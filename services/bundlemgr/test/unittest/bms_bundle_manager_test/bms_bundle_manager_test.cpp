@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 #define private public
+#define protected public
 
 #include <gtest/gtest.h>
 
@@ -276,13 +277,13 @@ void BmsBundleManagerTest::ResetDataMgr()
 
 void BmsBundleManagerTest::ClearConnectAbilityMgr()
 {
-    bundleMgrService_->connectAbilityMgr_ = nullptr;
+    bundleMgrService_->connectAbilityMgr_.clear();
 }
 
 void BmsBundleManagerTest::ResetConnectAbilityMgr()
 {
-    bundleMgrService_->connectAbilityMgr_ = std::make_shared<BundleConnectAbilityMgr>();
-    EXPECT_NE(bundleMgrService_->connectAbilityMgr_, nullptr);
+    auto ptr = bundleMgrService_->GetConnectAbility();
+    EXPECT_FALSE(bundleMgrService_->connectAbilityMgr_.empty());
 }
 
 void BmsBundleManagerTest::StopInstalldService() const
@@ -2946,6 +2947,18 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2800, Function | MediumTest | L
     EXPECT_EQ(ret, false);
 }
 
+/**
+ * @tc.number: BundleMgrHostImpl_2900
+ * @tc.name: test BundleMgrHostImpl
+ * @tc.desc: 1.test CleanBundleCacheFilesAutomatic
+ */
+HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_2900, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    uint64_t cacheSize = 0;
+    ErrCode ret = hostImpl->CleanBundleCacheFilesAutomatic(cacheSize);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+}
 
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 /**
@@ -4355,7 +4368,7 @@ HWTEST_F(BmsBundleManagerTest, SilentInstall_0200, Function | SmallTest | Level1
 
     AAFwk::Want want;
     bool ret = hostImpl->SilentInstall(want, USERID, nullptr);
-    EXPECT_EQ(ret, false);
+    EXPECT_EQ(ret, true);
 }
 #endif
 
@@ -5769,13 +5782,13 @@ HWTEST_F(BmsBundleManagerTest, GetDependentBundleInfo_0001, Function | MediumTes
         GetDependentBundleInfoFlag::GET_APP_CROSS_HSP_BUNDLE_INFO);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
 
-    ret = hostImpl->GetDependentBundleInfo(BUNDLE_NAME, bundleInfo,
+    auto ret1 = hostImpl->GetDependentBundleInfo(BUNDLE_NAME, bundleInfo,
         GetDependentBundleInfoFlag::GET_APP_SERVICE_HSP_BUNDLE_INFO);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+    EXPECT_EQ(ret1, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 
-    ret = hostImpl->GetDependentBundleInfo(BUNDLE_NAME, bundleInfo,
+    auto ret2 = hostImpl->GetDependentBundleInfo(BUNDLE_NAME, bundleInfo,
         GetDependentBundleInfoFlag::GET_ALL_DEPENDENT_BUNDLE_INFO);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+    EXPECT_EQ(ret2, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
 }
 
 /**
@@ -5844,6 +5857,11 @@ HWTEST_F(BmsBundleManagerTest, GetRecoverableApplicationInfo_0100, Function | Me
     PreInstallBundleInfo preInstallBundleInfo;
     std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
     preInstallBundleInfo.SetBundleName(BUNDLE_BACKUP_NAME);
+    preInstallBundleInfo.SetModuleName(MODULE_NAME);
+    preInstallBundleInfo.SetLabelId(BUNDLE_BACKUP_LABEL_ID);
+    preInstallBundleInfo.SetIconId(BUNDLE_BACKUP_ICON_ID);
+    preInstallBundleInfo.SetSystemApp(true);
+    preInstallBundleInfo.SetBundleType(BundleType::APP);
     preInstallBundleInfo.SetVersionCode(BUNDLE_BACKUP_VERSION);
     preInstallBundleInfo.AddBundlePath(bundlePath);
     preInstallBundleInfo.SetRemovable(true);
@@ -5867,5 +5885,34 @@ HWTEST_F(BmsBundleManagerTest, GetRecoverableApplicationInfo_0100, Function | Me
     }
     ret = preInstallDataStorage->DeletePreInstallStorageBundleInfo(preInstallBundleInfo);
     EXPECT_TRUE(ret);
+}
+
+/**
+* @tc.number: InitVerifyManager_0010
+* @tc.name: test InitVerifyManager
+* @tc.desc: 1.test initialize the verify manager
+*/
+HWTEST_F(BmsBundleManagerTest, InitVerifyManager_0010, Function | SmallTest | Level1)
+{
+    bool ret = DelayedSingleton<BundleMgrService>::GetInstance()->InitVerifyManager();
+    EXPECT_EQ(ret, true);
+    auto result = DelayedSingleton<BundleMgrService>::GetInstance()->GetVerifyManager();
+    EXPECT_NE(result, nullptr);
+}
+
+/**
+* @tc.number: InitExtendResourceManager_0010
+* @tc.name: test InitExtendResourceManager
+* @tc.desc: 1.test initialize the extended resource manager
+*/
+HWTEST_F(BmsBundleManagerTest, InitExtendResourceManager_0010, Function | SmallTest | Level1)
+{
+    bool ret = DelayedSingleton<BundleMgrService>::GetInstance()->InitExtendResourceManager();
+    EXPECT_EQ(ret, true);
+    int32_t systemAbilityId = COMMON_EVENT_SERVICE_ID;
+    std::string deviceId;
+    DelayedSingleton<BundleMgrService>::GetInstance()->OnAddSystemAbility(systemAbilityId, deviceId);
+    auto result = DelayedSingleton<BundleMgrService>::GetInstance()->GetExtendResourceManager();
+    EXPECT_NE(result, nullptr);
 }
 } // OHOS

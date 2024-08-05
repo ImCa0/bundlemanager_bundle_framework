@@ -26,7 +26,7 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-constexpr int MAX_DEVICETYPE_SIZE = 50;
+constexpr int8_t MAX_DEVICETYPE_SIZE = 50;
 }
 using namespace Constants;
 bool CompatibleAbilityInfo::ReadFromParcel(Parcel& parcel)
@@ -201,7 +201,7 @@ bool CompatibleAbilityInfo::Marshalling(Parcel& parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(bundleName));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(className));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(deviceId));
-    APP_LOGE("CompatibleAbilityInfo::Marshalling start to write application info.");
+    APP_LOGE("CompatibleAbilityInfo::Marshalling start to write application info");
     if (!parcel.WriteParcelable(&applicationInfo)) {
         return false;
     }

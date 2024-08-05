@@ -18,6 +18,7 @@
 
 #include <map>
 #include <string>
+
 #include "application_info.h"
 #include "parcel.h"
 #include "skill.h"
@@ -78,6 +79,7 @@ enum class ExtensionAbilityType {
     ACCOUNTLOGOUT = 263,
     STATUS_BAR_VIEW = 264,
     LIVEVIEW_LOCKSCREEN = 265,
+    UI_SERVICE = 269,
     SYSDIALOG_USERAUTH = 300,
     SYSDIALOG_COMMON = 301,
     SYSDIALOG_ATOMICSERVICEPANEL = 302,
@@ -100,7 +102,8 @@ enum class ExtensionAbilityType {
     AUTO_FILL_PASSWORD = 501,
     VPN = 502,
     AUTO_FILL_SMART = 503,
-    SYSPICKER_PHOTOEDITOR = 504
+    SYSPICKER_PHOTOEDITOR = 504,
+    SYS_VISUAL = 505
 };
 
 enum class CompileMode {
@@ -172,8 +175,8 @@ struct ExtensionAbilityInfo : public Parcelable {
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static ExtensionAbilityInfo *Unmarshalling(Parcel &parcel);
-    void UpdateNeedCreateSandbox();
     bool MarshallingSkillUri(Parcel &parcel, SkillUriForAbilityAndExtension uri) const;
+    void UpdateNeedCreateSandbox();
 };
 
 ExtensionAbilityType ConvertToExtensionAbilityType(const std::string &type);

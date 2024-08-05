@@ -15,24 +15,18 @@
 
 #include "bundle_util.h"
 
-#include <algorithm>
-#include <cerrno>
-#include <chrono>
 #include <cinttypes>
 #include <dirent.h>
 #include <fcntl.h>
 #include <fstream>
-#include <set>
 #include <sstream>
 #include <sys/sendfile.h>
-#include <sys/stat.h>
 #include <sys/statfs.h>
-#include <thread>
-#include <unistd.h>
 
-#include "app_log_wrapper.h"
-#include "bundle_constants.h"
 #include "bundle_service_constants.h"
+#ifdef CONFIG_POLOCY_ENABLE
+#include "config_policy_utils.h"
+#endif
 #include "directory_ex.h"
 #include "hitrace_meter.h"
 #include "installd_client.h"
@@ -48,8 +42,8 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const std::string::size_type EXPECT_SPLIT_SIZE = 2;
-const size_t ORIGIN_STRING_LENGTH = 32;
 constexpr char UUID_SEPARATOR = '-';
+const size_t ORIGIN_STRING_LENGTH = 32;
 const std::vector<int32_t> SEPARATOR_POSITIONS { 8, 13, 18, 23};
 const int64_t HALF_GB = 1024 * 1024 * 512; // 0.5GB
 const int64_t SPACE_NEED_DOUBLE = 2;
@@ -63,6 +57,12 @@ constexpr int64_t ONE_GB = 1024 * 1024 * 1024;
 constexpr int64_t MAX_HAP_SIZE = ONE_GB * 4;  // 4GB
 constexpr const char* ABC_FILE_PATH = "abc_files";
 constexpr const char* PGO_FILE_PATH = "pgo_files";
+#ifdef CONFIG_POLOCY_ENABLE
+const char* NO_DISABLING_CONFIG_PATH = "/etc/ability_runtime/resident_process_in_extreme_memory.json";
+#endif
+const char* NO_DISABLING_CONFIG_PATH_DEFAULT =
+    "/system/etc/ability_runtime/resident_process_in_extreme_memory.json";
+const std::string EMPTY_STRING = "";
 }
 
 std::mutex BundleUtil::g_mutex;
@@ -85,11 +85,11 @@ ErrCode BundleUtil::CheckFilePath(const std::string &bundlePath, std::string &re
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
     if (access(realPath.c_str(), F_OK) != 0) {
-        APP_LOGE("can not access the bundle file path: %{public}s, errno:%{public}d", realPath.c_str(), errno);
+        APP_LOGE("not access the bundle file path: %{public}s, errno:%{public}d", realPath.c_str(), errno);
         return ERR_APPEXECFWK_INSTALL_INVALID_BUNDLE_FILE;
     }
     if (!CheckFileSize(realPath, MAX_HAP_SIZE)) {
-        APP_LOGE("file size is larger than max hap size Max size is: %{public}" PRId64, MAX_HAP_SIZE);
+        APP_LOGE("file size larger than max hap size Max size is: %{public}" PRId64, MAX_HAP_SIZE);
         return ERR_APPEXECFWK_INSTALL_INVALID_HAP_SIZE;
     }
     return ERR_OK;
@@ -125,7 +125,7 @@ ErrCode BundleUtil::CheckFilePath(const std::vector<std::string> &bundlePaths, s
             }
             return ret;
         } else {
-            APP_LOGE("bundlePath is not existed with :%{public}s", bundlePaths.front().c_str());
+            APP_LOGE("bundlePath not existed with :%{public}s", bundlePaths.front().c_str());
             return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
         }
     } else {
@@ -216,7 +216,7 @@ bool BundleUtil::GetHapFilesFromBundlePath(const std::string& currentBundlePath,
     if (dir == nullptr) {
         char errMsg[256] = {0};
         strerror_r(errno, errMsg, sizeof(errMsg));
-        APP_LOGE("GetHapFilesFromBundlePath open bundle dir:%{public}s is failure due to %{public}s, errno:%{public}d",
+        APP_LOGE("GetHapFilesFromBundlePath open bundle dir:%{public}s failed due to %{public}s, errno:%{public}d",
             currentBundlePath.c_str(), errMsg, errno);
         return false;
     }
@@ -240,7 +240,7 @@ bool BundleUtil::GetHapFilesFromBundlePath(const std::string& currentBundlePath,
         APP_LOGD("find hap path %{public}s", realPath.c_str());
 
         if (!hapFileList.empty() && (hapFileList.size() > ServiceConstants::MAX_HAP_NUMBER)) {
-            APP_LOGE("reach the max hap number 128, stop to add more.");
+            APP_LOGE("reach the max hap number 128, stop to add more");
             closedir(dir);
             return false;
         }
@@ -312,7 +312,7 @@ int32_t BundleUtil::GetUserIdByCallingUid()
 int32_t BundleUtil::GetUserIdByUid(int32_t uid)
 {
     if (uid <= Constants::INVALID_UID) {
-        APP_LOGE("uid is illegal: %{public}d", uid);
+        APP_LOGE("uid illegal: %{public}d", uid);
         return Constants::INVALID_USERID;
     }
 
@@ -477,7 +477,21 @@ bool BundleUtil::IsExistFile(const std::string &path)
 
     struct stat buf = {};
     if (stat(path.c_str(), &buf) != 0) {
-        APP_LOGE("fail to stat errno:%{public}d", errno);
+        APP_LOGE("fail stat errno:%{public}d", errno);
+        return false;
+    }
+
+    return S_ISREG(buf.st_mode);
+}
+
+bool BundleUtil::IsExistFileNoLog(const std::string &path)
+{
+    if (path.empty()) {
+        return false;
+    }
+
+    struct stat buf = {};
+    if (stat(path.c_str(), &buf) != 0) {
         return false;
     }
 
@@ -492,7 +506,21 @@ bool BundleUtil::IsExistDir(const std::string &path)
 
     struct stat buf = {};
     if (stat(path.c_str(), &buf) != 0) {
-        APP_LOGE("fail to stat errno:%{public}d", errno);
+        APP_LOGE("fail stat errno:%{public}d", errno);
+        return false;
+    }
+
+    return S_ISDIR(buf.st_mode);
+}
+
+bool BundleUtil::IsExistDirNoLog(const std::string &path)
+{
+    if (path.empty()) {
+        return false;
+    }
+
+    struct stat buf = {};
+    if (stat(path.c_str(), &buf) != 0) {
         return false;
     }
 
@@ -546,6 +574,39 @@ bool BundleUtil::IsUtd(const std::string &param)
     return ret == ERR_OK && isUtd;
 #else
     return false;
+#endif
+}
+
+bool BundleUtil::IsSpecificUtd(const std::string &param)
+{
+    if (!IsUtd(param)) {
+        return false;
+    }
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
+    std::shared_ptr<UDMF::TypeDescriptor> typeDescriptor;
+    auto ret = UDMF::UtdClient::GetInstance().GetTypeDescriptor(param, typeDescriptor);
+    if (ret != ERR_OK || typeDescriptor == nullptr) {
+        return false;
+    }
+    std::vector<std::string> mimeTypes = typeDescriptor->GetMimeTypes();
+    std::vector<std::string> filenameExtensions = typeDescriptor->GetFilenameExtensions();
+    return !mimeTypes.empty() || !filenameExtensions.empty();
+#else
+    return false;
+#endif
+}
+
+std::string BundleUtil::GetUtdByMimeType(const std::string &mimeType)
+{
+#ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
+    std::string utd;
+    auto ret = UDMF::UtdClient::GetInstance().GetUniformDataTypeByMIMEType(mimeType, utd);
+    if (ret != ERR_OK) {
+        return Constants::EMPTY_STRING;
+    }
+    return utd;
+#else
+    return Constants::EMPTY_STRING;
 #endif
 }
 
@@ -662,7 +723,7 @@ bool BundleUtil::CreateDir(const std::string &dir)
     }
 
     if (chown(dir.c_str(), Constants::FOUNDATION_UID, ServiceConstants::BMS_GID) != 0) {
-        APP_LOGE("fail to change %{public}s ownership, errno:%{public}d", dir.c_str(), errno);
+        APP_LOGE("fail change %{public}s ownership, errno:%{public}d", dir.c_str(), errno);
         return false;
     }
 
@@ -842,6 +903,30 @@ std::string BundleUtil::GenerateUuid()
     return uuid;
 }
 
+std::string BundleUtil::GenerateUuidByKey(const std::string &key)
+{
+    std::string keyHash = GetHexHash(key);
+
+    char deviceId[UUID_LENGTH_MAX] = { 0 };
+    auto ret = GetDevUdid(deviceId, UUID_LENGTH_MAX);
+    std::string deviceUdid;
+    std::string deviceStr;
+    if (ret != 0) {
+        APP_LOGW("GetDevUdid failed");
+    } else {
+        deviceUdid = std::string{ deviceId };
+        deviceStr = GetHexHash(deviceUdid);
+    }
+
+    std::string uuid = keyHash + deviceStr;
+    RecursiveHash(uuid);
+
+    for (int32_t index : SEPARATOR_POSITIONS) {
+        uuid.insert(index, 1, UUID_SEPARATOR);
+    }
+    return uuid;
+}
+
 std::string BundleUtil::ExtractGroupIdByDevelopId(const std::string &developerId)
 {
     std::string::size_type dot_position = developerId.find('.');
@@ -864,6 +949,20 @@ std::string BundleUtil::ToString(const std::vector<std::string> &vector)
         ret.append(item).append(",");
     }
     return ret;
+}
+
+std::string BundleUtil::GetNoDisablingConfigPath()
+{
+#ifdef CONFIG_POLOCY_ENABLE
+    char buf[MAX_PATH_LEN] = { 0 };
+    char *configPath = GetOneCfgFile(NO_DISABLING_CONFIG_PATH, buf, MAX_PATH_LEN);
+    if (configPath == nullptr || configPath[0] == '\0' || strlen(configPath) > MAX_PATH_LEN) {
+        return NO_DISABLING_CONFIG_PATH_DEFAULT;
+    }
+    return configPath;
+#else
+    return NO_DISABLING_CONFIG_PATH_DEFAULT;
+#endif
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

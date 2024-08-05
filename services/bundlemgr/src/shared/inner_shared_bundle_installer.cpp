@@ -15,13 +15,9 @@
 
 #include "inner_shared_bundle_installer.h"
 
-#include "app_log_wrapper.h"
 #include "app_provision_info_manager.h"
 #include "bundle_mgr_service.h"
-#include "bundle_util.h"
 #include "installd_client.h"
-#include "preinstalled_application_info.h"
-#include "shared/base_shared_bundle_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -68,8 +64,10 @@ ErrCode InnerSharedBundleInstaller::ParseFiles(const InstallCheckParam &checkPar
 
     // check syscap
     result = bundleInstallChecker_->CheckSysCap(bundlePaths);
-    CHECK_RESULT(result, "hap syscap check failed %{public}d");
-
+    bool isSysCapValid = (result == ERR_OK) ? true : false;
+    if (!isSysCapValid) {
+        APP_LOGI("hap syscap check failed %{public}d", result);
+    }
     // verify signature info for all haps
     std::vector<Security::Verify::HapVerifyResult> hapVerifyResults;
     result = bundleInstallChecker_->CheckMultipleHapsSignInfo(bundlePaths, hapVerifyResults);
@@ -91,8 +89,13 @@ ErrCode InnerSharedBundleInstaller::ParseFiles(const InstallCheckParam &checkPar
     sendStartSharedBundleInstallNotify(checkParam, parsedBundles_);
 
     // check device type
-    result = bundleInstallChecker_->CheckDeviceType(parsedBundles_);
-    CHECK_RESULT(result, "check device type failed %{public}d");
+    if (!isSysCapValid) {
+        result = bundleInstallChecker_->CheckDeviceType(parsedBundles_);
+        if (result != ERR_OK) {
+            APP_LOGE("check device type failed %{public}d", result);
+            return ERR_BUNDLE_MANAGER_INSTALL_SYSCAP_OR_DEVICE_TYPE_ERROR;
+        }
+    }
 
     // check label info
     result = CheckAppLabelInfo();
@@ -203,7 +206,7 @@ void InnerSharedBundleInstaller::RollBack()
             APP_LOGE("rollback new bundle failed : %{public}s", bundleName_.c_str());
         }
         if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->DeleteAppProvisionInfo(bundleName_)) {
-            APP_LOGE("bundleName: %{public}s delete appProvisionInfo failed.", bundleName_.c_str());
+            APP_LOGE("bundleName: %{public}s delete appProvisionInfo failed", bundleName_.c_str());
         }
         return;
     }
@@ -338,7 +341,7 @@ ErrCode InnerSharedBundleInstaller::ExtractSharedBundles(const std::string &bund
     result = ProcessNativeLibrary(bundlePath, moduleDir, moduleName, versionDir, newInfo);
     CHECK_RESULT(result, "ProcessNativeLibrary failed %{public}d");
 
-    if (newInfo.GetIsPreInstallApp()) {
+    if (newInfo.IsPreInstallApp()) {
         // preInstallApp does not need to copy hsp
         newInfo.SetModuleHapPath(bundlePath);
     } else {
@@ -386,6 +389,7 @@ void InnerSharedBundleInstaller::MergeBundleInfos()
         if (newBundleInfo_.GetBaseBundleInfo().versionCode < currentBundle.GetBaseBundleInfo().versionCode) {
             newBundleInfo_.UpdateBaseBundleInfo(currentBundle.GetBaseBundleInfo(), false);
             newBundleInfo_.UpdateBaseApplicationInfo(currentBundle.GetBaseApplicationInfo(), false);
+            newBundleInfo_.UpdateReleaseType(currentBundle);
         }
     }
 
@@ -417,12 +421,15 @@ ErrCode InnerSharedBundleInstaller::SavePreInstallInfo(const InstallParam &insta
 #ifdef USE_PRE_BUNDLE_PROFILE
     preInstallBundleInfo.SetRemovable(installParam.removable);
 #else
-    preInstallBundleInfo.SetRemovable(newBundleInfo_.GetRemovable());
+    preInstallBundleInfo.SetRemovable(newBundleInfo_.IsRemovable());
 #endif
     auto applicationInfo = newBundleInfo_.GetBaseApplicationInfo();
+    newBundleInfo_.AdaptMainLauncherResourceInfo(applicationInfo);
     preInstallBundleInfo.SetLabelId(applicationInfo.labelResource.id);
     preInstallBundleInfo.SetIconId(applicationInfo.iconResource.id);
     preInstallBundleInfo.SetModuleName(applicationInfo.labelResource.moduleName);
+    preInstallBundleInfo.SetSystemApp(applicationInfo.isSystemApp);
+    preInstallBundleInfo.SetBundleType(BundleType::SHARED);
     dataMgr->SavePreInstallBundleInfo(bundleName_, preInstallBundleInfo);
     return ERR_OK;
 }
@@ -480,7 +487,7 @@ void InnerSharedBundleInstaller::AddAppProvisionInfo(const std::string &bundleNa
     AppProvisionInfo appProvisionInfo = bundleInstallChecker_->ConvertToAppProvisionInfo(provisionInfo);
     if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->AddAppProvisionInfo(
         bundleName, appProvisionInfo)) {
-        APP_LOGW("bundleName: %{public}s add appProvisionInfo failed.", bundleName.c_str());
+        APP_LOGW("bundleName: %{public}s add appProvisionInfo failed", bundleName.c_str());
     }
 }
 
@@ -490,13 +497,13 @@ void InnerSharedBundleInstaller::SaveInstallParamInfo(
     if (!installParam.specifiedDistributionType.empty()) {
         if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->SetSpecifiedDistributionType(
             bundleName, installParam.specifiedDistributionType)) {
-            APP_LOGW("bundleName: %{public}s SetSpecifiedDistributionType failed.", bundleName.c_str());
+            APP_LOGW("bundleName: %{public}s SetSpecifiedDistributionType failed", bundleName.c_str());
         }
     }
     if (!installParam.additionalInfo.empty()) {
         if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->SetAdditionalInfo(
             bundleName, installParam.additionalInfo)) {
-            APP_LOGW("bundleName: %{public}s SetAdditionalInfo failed.", bundleName.c_str());
+            APP_LOGW("bundleName: %{public}s SetAdditionalInfo failed", bundleName.c_str());
         }
     }
 }
@@ -667,11 +674,11 @@ ErrCode InnerSharedBundleInstaller::ProcessNativeLibrary(
         CHECK_RESULT(result, "extract module files failed %{public}d");
         // verify hap or hsp code signature for compressed so files
         result = VerifyCodeSignatureForNativeFiles(
-            bundlePath, cpuAbi, tempSoPath, signatureFileDir_, newInfo.GetIsPreInstallApp());
+            bundlePath, cpuAbi, tempSoPath, signatureFileDir_, newInfo.IsPreInstallApp());
         CHECK_RESULT(result, "fail to VerifyCodeSignature, error is %{public}d");
         cpuAbi_ = cpuAbi;
         tempSoPath_ = tempSoPath;
-        isPreInstalledBundle_ = newInfo.GetIsPreInstallApp();
+        isPreInstalledBundle_ = newInfo.IsPreInstallApp();
     } else {
         std::vector<std::string> fileNames;
         auto result = InstalldClient::GetInstance()->GetNativeLibraryFileNames(bundlePath, cpuAbi, fileNames);
@@ -729,7 +736,7 @@ ErrCode InnerSharedBundleInstaller::DeliveryProfileToCodeSign(
         return ERR_OK;
     }
     if (hapVerifyResults.empty()) {
-        APP_LOGE("no sign info in the all haps!");
+        APP_LOGE("no sign info in the all haps");
         return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
     }
 
