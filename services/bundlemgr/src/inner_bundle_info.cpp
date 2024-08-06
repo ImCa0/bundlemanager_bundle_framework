@@ -153,6 +153,7 @@ const std::string MODULE_ASAN_ENABLED = "asanEnabled";
 const std::string MODULE_GWP_ASAN_ENABLED = "gwpAsanEnabled";
 const std::string MODULE_PACKAGE_NAME = "packageName";
 const std::string MODULE_APP_STARTUP = "appStartup";
+const std::string MODULE_HWASAN_ENABLED = "hwasanEnabled";
 
 inline CompileMode ConvertCompileMode(const std::string& compileMode)
 {
@@ -452,6 +453,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_GWP_ASAN_ENABLED, info.gwpAsanEnabled},
         {MODULE_PACKAGE_NAME, info.packageName},
         {MODULE_APP_STARTUP, info.appStartup},
+        {MODULE_HWASAN_ENABLED, info.hwasanEnabled},
     };
 }
 
@@ -1046,6 +1048,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         MODULE_APP_STARTUP,
         info.appStartup,
         JsonType::STRING,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject,
+        jsonObjectEnd,
+        MODULE_HWASAN_ENABLED,
+        info.hwasanEnabled,
+        JsonType::BOOLEAN,
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
@@ -1794,7 +1804,9 @@ void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool is
     baseBundleInfo_->versionName = bundleInfo.versionName;
     baseBundleInfo_->minCompatibleVersionCode = bundleInfo.minCompatibleVersionCode;
 
-    baseBundleInfo_->compatibleVersion = bundleInfo.compatibleVersion;
+    if (bundleInfo.compatibleVersion > baseBundleInfo_->compatibleVersion) {
+        baseBundleInfo_->compatibleVersion = bundleInfo.compatibleVersion;
+    }
     baseBundleInfo_->targetVersion = bundleInfo.targetVersion;
 
     baseBundleInfo_->isKeepAlive = bundleInfo.isKeepAlive;
@@ -1824,7 +1836,9 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(
     baseApplicationInfo_->versionName = applicationInfo.versionName;
     baseApplicationInfo_->minCompatibleVersionCode = applicationInfo.minCompatibleVersionCode;
 
-    baseApplicationInfo_->apiCompatibleVersion = applicationInfo.apiCompatibleVersion;
+    if (applicationInfo.apiCompatibleVersion > baseApplicationInfo_->apiCompatibleVersion) {
+        baseApplicationInfo_->apiCompatibleVersion = applicationInfo.apiCompatibleVersion;
+    }
     baseApplicationInfo_->apiTargetVersion = applicationInfo.apiTargetVersion;
 
     baseApplicationInfo_->iconPath = applicationInfo.iconPath;
@@ -4284,6 +4298,23 @@ bool InnerBundleInfo::IsGwpAsanEnabled() const
     return false;
 }
 
+bool InnerBundleInfo::IsHwasanEnabled() const
+{
+    for (const auto &item : innerModuleInfos_) {
+        if (item.second.hwasanEnabled) {
+            return true;
+        }
+    }
+    for (const auto &[moduleName, modules] : innerSharedModuleInfos_) {
+        for (const auto &module : modules) {
+            if (module.hwasanEnabled) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 bool InnerBundleInfo::GetUninstallState() const
 {
     return uninstallState_;
@@ -4385,7 +4416,6 @@ ErrCode InnerBundleInfo::AddCloneBundle(const InnerBundleCloneInfo &attr)
     cloneInfo.gids = attr.gids;
     int64_t now = BundleUtil::GetCurrentTime();
     cloneInfo.installTime = now;
-
     cloneInfos[appIndexKey] = cloneInfo;
     APP_LOGD("Add clone app userId: %{public}d appIndex: %{public}d in bundle: %{public}s",
         userId, appIndex, GetBundleName().c_str());

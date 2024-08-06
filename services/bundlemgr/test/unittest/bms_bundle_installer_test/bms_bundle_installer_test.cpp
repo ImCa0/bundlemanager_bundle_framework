@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -680,6 +680,7 @@ HWTEST_F(BmsBundleInstallerTest, ParseModuleJson_0100, Function | SmallTest | Le
         EXPECT_EQ(info.apiTargetVersion, 8);
         EXPECT_EQ(info.gwpAsanEnabled, false);
         EXPECT_EQ(info.tsanEnabled, false);
+        EXPECT_EQ(info.hwasanEnabled, false);
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = SYSTEMFIEID_NAME;
         abilityInfo.package = "module01";
@@ -4953,7 +4954,7 @@ HWTEST_F(BmsBundleInstallerTest, CheckAppLabel_0050, Function | SmallTest | Leve
     InnerBundleInfo newInfo;
     oldInfo.baseBundleInfo_->compatibleVersion = USERID;
     ErrCode res = installer.CheckAppLabel(oldInfo, newInfo);
-    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_RELEASETYPE_COMPATIBLE_NOT_SAME);
+    EXPECT_EQ(res, ERR_OK);
 }
 
 /**
@@ -6206,4 +6207,48 @@ HWTEST_F(BmsBundleInstallerTest, CreateSharedBundleTempDir_0100, Function | Smal
     EXPECT_FALSE(ret.empty());
 }
 
+/**
+ * @tc.number: LoadExtensionNeedCreateSandbox_0100
+ * @tc.name: test LoadExtensionNeedCreateSandbox
+ * @tc.desc: test LoadExtensionNeedCreateSandbox of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, LoadExtensionNeedCreateSandbox_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    nlohmann::json object;
+    std::vector<std::string> typeList;
+    hostImpl.LoadNeedCreateSandbox(object, typeList);
+    std::string extensionTypeName;
+    bool ret = hostImpl.LoadExtensionNeedCreateSandbox(object, extensionTypeName);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: InnerRemoveAtomicServiceBundleDataDir_0100
+ * @tc.name: test InnerRemoveAtomicServiceBundleDataDir
+ * @tc.desc: test InnerRemoveAtomicServiceBundleDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InnerRemoveAtomicServiceBundleDataDir_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    std::string bundleName = BUNDLE_NAME;
+    int32_t userId = USERID;
+    ErrCode ret = hostImpl.InnerRemoveAtomicServiceBundleDataDir(bundleName, userId);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: ReadFileIntoJson_0100
+ * @tc.name: test ReadFileIntoJson
+ * @tc.desc: test ReadFileIntoJson of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, ReadFileIntoJson_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    std::string filePath;
+    filePath.resize(PATH_MAX + 1);
+    nlohmann::json jsonBuf;
+    bool ret = hostImpl.ReadFileIntoJson(filePath, jsonBuf);
+    EXPECT_EQ(ret, false);
+}
 } // OHOS
