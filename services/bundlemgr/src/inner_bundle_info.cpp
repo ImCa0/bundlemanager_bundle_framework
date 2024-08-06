@@ -1794,7 +1794,9 @@ void InnerBundleInfo::UpdateBaseBundleInfo(const BundleInfo &bundleInfo, bool is
     baseBundleInfo_->versionName = bundleInfo.versionName;
     baseBundleInfo_->minCompatibleVersionCode = bundleInfo.minCompatibleVersionCode;
 
-    baseBundleInfo_->compatibleVersion = bundleInfo.compatibleVersion;
+    if (bundleInfo.compatibleVersion > baseBundleInfo_->compatibleVersion) {
+        baseBundleInfo_->compatibleVersion = bundleInfo.compatibleVersion;
+    }
     baseBundleInfo_->targetVersion = bundleInfo.targetVersion;
 
     baseBundleInfo_->isKeepAlive = bundleInfo.isKeepAlive;
@@ -1824,7 +1826,9 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(
     baseApplicationInfo_->versionName = applicationInfo.versionName;
     baseApplicationInfo_->minCompatibleVersionCode = applicationInfo.minCompatibleVersionCode;
 
-    baseApplicationInfo_->apiCompatibleVersion = applicationInfo.apiCompatibleVersion;
+    if (applicationInfo.apiCompatibleVersion > baseApplicationInfo_->apiCompatibleVersion) {
+        baseApplicationInfo_->apiCompatibleVersion = applicationInfo.apiCompatibleVersion;
+    }
     baseApplicationInfo_->apiTargetVersion = applicationInfo.apiTargetVersion;
 
     baseApplicationInfo_->iconPath = applicationInfo.iconPath;
@@ -3474,7 +3478,7 @@ bool InnerBundleInfo::IsUserExistModule(const std::string &moduleName, int32_t u
 
     auto item = modInfoItem->isRemovable.find(std::to_string(userId));
     if (item == modInfoItem->isRemovable.end()) {
-        APP_LOGE("userId:%{public}d not moduleName:%{public}s", userId, moduleName.c_str());
+        APP_LOGE("-u %{public}d has not -m %{public}s", userId, moduleName.c_str());
         return false;
     }
 
@@ -4385,7 +4389,6 @@ ErrCode InnerBundleInfo::AddCloneBundle(const InnerBundleCloneInfo &attr)
     cloneInfo.gids = attr.gids;
     int64_t now = BundleUtil::GetCurrentTime();
     cloneInfo.installTime = now;
-
     cloneInfos[appIndexKey] = cloneInfo;
     APP_LOGD("Add clone app userId: %{public}d appIndex: %{public}d in bundle: %{public}s",
         userId, appIndex, GetBundleName().c_str());

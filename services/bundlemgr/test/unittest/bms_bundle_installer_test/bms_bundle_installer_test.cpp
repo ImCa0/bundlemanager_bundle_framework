@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -2025,6 +2025,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2200, Function | SmallTest 
 {
     BaseBundleInstaller installer;
     InnerBundleInfo info;
+    installer.InitDataMgr();
     ErrCode res = installer.RemoveBundle(info, false);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR);
 
@@ -4532,6 +4533,7 @@ HWTEST_F(BmsBundleInstallerTest, UninstallHspVersion_0010, TestSize.Level1)
     int32_t versionCode = 9;
     InnerBundleInfo info;
     std::string uninstallDir;
+    installer.InitDataMgr();
     auto ret = installer.UninstallHspVersion(uninstallDir, versionCode, info);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR);
 }
@@ -4728,6 +4730,7 @@ HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDir_0010, Function | SmallTest 
     BaseBundleInstaller installer;
     installer.userId_ = ServiceConstants::NOT_EXIST_USERID;
     InnerBundleInfo info;
+    installer.InitDataMgr();
     ErrCode res = installer.CreateBundleDataDir(info);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_GENERATE_UID_ERROR);
 }
@@ -4765,6 +4768,7 @@ HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDir_0020, Function | SmallTest 
     EXPECT_TRUE(ret3);
 
     BaseBundleInstaller installer;
+    installer.InitDataMgr();
     installer.userId_ = ServiceConstants::NOT_EXIST_USERID;
     ErrCode res = installer.CreateBundleDataDir(info);
     EXPECT_NE(res, ERR_OK);
@@ -4949,7 +4953,7 @@ HWTEST_F(BmsBundleInstallerTest, CheckAppLabel_0050, Function | SmallTest | Leve
     InnerBundleInfo newInfo;
     oldInfo.baseBundleInfo_->compatibleVersion = USERID;
     ErrCode res = installer.CheckAppLabel(oldInfo, newInfo);
-    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_RELEASETYPE_COMPATIBLE_NOT_SAME);
+    EXPECT_EQ(res, ERR_OK);
 }
 
 /**
@@ -6057,6 +6061,7 @@ HWTEST_F(BmsBundleInstallerTest, UpdateHapToken_0100, Function | SmallTest | Lev
     innerBundleUserInfos.try_emplace(BUNDLE_NAME, info);
     newInfo.innerBundleUserInfos_ = innerBundleUserInfos;
     BaseBundleInstaller installer;
+    installer.InitDataMgr();
     auto ret = installer.UpdateHapToken(true, newInfo);
     EXPECT_NE(ret, ERR_OK);
 
@@ -6201,4 +6206,48 @@ HWTEST_F(BmsBundleInstallerTest, CreateSharedBundleTempDir_0100, Function | Smal
     EXPECT_FALSE(ret.empty());
 }
 
+/**
+ * @tc.number: LoadExtensionNeedCreateSandbox_0100
+ * @tc.name: test LoadExtensionNeedCreateSandbox
+ * @tc.desc: test LoadExtensionNeedCreateSandbox of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, LoadExtensionNeedCreateSandbox_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    nlohmann::json object;
+    std::vector<std::string> typeList;
+    hostImpl.LoadNeedCreateSandbox(object, typeList);
+    std::string extensionTypeName;
+    bool ret = hostImpl.LoadExtensionNeedCreateSandbox(object, extensionTypeName);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: InnerRemoveAtomicServiceBundleDataDir_0100
+ * @tc.name: test InnerRemoveAtomicServiceBundleDataDir
+ * @tc.desc: test InnerRemoveAtomicServiceBundleDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InnerRemoveAtomicServiceBundleDataDir_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    std::string bundleName = BUNDLE_NAME;
+    int32_t userId = USERID;
+    ErrCode ret = hostImpl.InnerRemoveAtomicServiceBundleDataDir(bundleName, userId);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: ReadFileIntoJson_0100
+ * @tc.name: test ReadFileIntoJson
+ * @tc.desc: test ReadFileIntoJson of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, ReadFileIntoJson_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    std::string filePath;
+    filePath.resize(PATH_MAX + 1);
+    nlohmann::json jsonBuf;
+    bool ret = hostImpl.ReadFileIntoJson(filePath, jsonBuf);
+    EXPECT_EQ(ret, false);
+}
 } // OHOS
