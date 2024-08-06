@@ -1774,4 +1774,44 @@ HWTEST_F(BmsBundleDefaultAppTest, IsSpecificMimeType_0100, Function | SmallTest 
     ret = DefaultAppMgr::IsSpecificMimeType(notSpecificMimeType);
     EXPECT_FALSE(ret);
 }
+
+/**
+ * @tc.number: GetUtdByWant_0100
+ * @tc.name: test GetUtdByWant
+ * @tc.desc: 1.test GetUtdByWant
+ */
+HWTEST_F(BmsBundleDefaultAppTest, GetUtdByWant_0100, Function | SmallTest | Level1)
+{
+    DefaultAppMgr mgr;
+
+    Want want;
+    std::string ret = mgr.GetUtdByWant(want);
+    EXPECT_EQ(ret, Constants::EMPTY_STRING);
+
+    want.SetUri("/data/app/com.acts.example");
+    EXPECT_EQ(ret, Constants::EMPTY_STRING);
+
+    want.SetUri("/data/app/com.acts.example");
+    EXPECT_EQ(ret, "");
+}
+
+/**
+ * @tc.number: GetBrokerBundleInfo_0100
+ * @tc.name: test GetBrokerBundleInfo
+ * @tc.desc: 1.test GetBrokerBundleInfo
+ */
+HWTEST_F(BmsBundleDefaultAppTest, GetBrokerBundleInfo_0100, Function | SmallTest | Level1)
+{
+    DefaultAppMgr mgr;
+
+    Element element;
+    element.bundleName = BUNDLE_NAME;
+    element.moduleName = MODULE_NAME;
+    element.abilityName= ABILITY_NAME;
+    element.extensionName= "";
+    BundleInfo bundleInfo;
+    bool ret = mgr.GetBrokerBundleInfo(element, bundleInfo);
+    EXPECT_TRUE(ret);
+}
+
 } // OHOS
