@@ -1142,6 +1142,7 @@ private:
     void GetMultiLauncherAbilityInfo(const Want& want,
         const InnerBundleInfo& info, const InnerBundleUserInfo &bundleUserInfo,
         int64_t installTime, std::vector<AbilityInfo>& abilityInfos) const;
+    void GetBundleInfosForContinuation(int32_t flags, std::vector<BundleInfo> &bundleInfos) const;
 
 private:
     mutable std::shared_mutex bundleInfoMutex_;

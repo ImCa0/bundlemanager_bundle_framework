@@ -2904,8 +2904,11 @@ bool BundleDataMgr::GetBundleList(
 bool BundleDataMgr::GetBundleInfos(
     int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) const
 {
+    bool find = false;
     if (userId == Constants::ALL_USERID) {
-        return GetAllBundleInfos(flags, bundleInfos);
+        find = GetAllBundleInfos(flags, bundleInfos);
+        GetBundleInfosForContinuation(flags, bundleInfos);
+        return find;
     }
 
     int32_t requestUserId = GetUserId(userId);
@@ -2919,7 +2922,6 @@ bool BundleDataMgr::GetBundleInfos(
         return false;
     }
 
-    bool find = false;
     for (const auto &item : bundleInfos_) {
         const InnerBundleInfo &innerBundleInfo = item.second;
         if (innerBundleInfo.GetApplicationBundleType() == BundleType::SHARED) {
@@ -2944,9 +2946,29 @@ bool BundleDataMgr::GetBundleInfos(
         // flags convert
         GetCloneBundleInfos(innerBundleInfo, flags, responseUserId, bundleInfo, bundleInfos);
     }
+    GetBundleInfosForContinuation(flags, bundleInfos);
 
     LOG_D(BMS_TAG_QUERY, "get bundleInfos result(%{public}d) in user(%{public}d)", find, userId);
     return find;
+}
+
+void BundleDataMgr::GetBundleInfosForContinuation(int32_t flags, std::vector<BundleInfo> &bundleInfos) const
+{
+    if (bundleInfos.empty() || BundleFlag::GET_BUNDLE_WITH_CONTINUATION !=
+        (static_cast<uint32_t>(flags) & BundleFlag::GET_BUNDLE_WITH_CONTINUATION)) {
+        APP_LOGD("bundleInfos is empty or not GET_BUNDLE_WITH_CONTINUATION, flag is %{public}d",
+            static_cast<uint32_t>(flags));
+        return;
+    }
+
+    bundleInfos.erase(std::remove_if(bundleInfos.begin(), bundleInfos.end(), [](BundleInfo bundleInfo) {
+        for (auto abilityInfo : bundleInfo.abilityInfos) {
+            if (abilityInfo.continuable) {
+                return false;
+            }
+        }
+        return true;
+        }), bundleInfos.end());
 }
 
 ErrCode BundleDataMgr::CheckInnerBundleInfoWithFlags(
