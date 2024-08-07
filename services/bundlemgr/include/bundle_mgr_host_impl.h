@@ -239,14 +239,6 @@ public:
      */
     virtual bool GetBundleGids(const std::string &bundleName, std::vector<int> &gids) override;
     /**
-     * @brief Obtains an array of all group IDs associated with the given bundle name and UID.
-     * @param bundleName Indicates the bundle name.
-     * @param uid Indicates the uid.
-     * @param gids Indicates the group IDs associated with the specified bundle.
-     * @return Returns true if the gids is successfully obtained; returns false otherwise.
-     */
-    virtual bool GetBundleGidsByUid(const std::string &bundleName, const int &uid, std::vector<int> &gids) override;
-    /**
      * @brief Check whether the app is system app by it's UID.
      * @param uid Indicates the uid.
      * @return Returns true if the bundle is a system application; returns false otherwise.

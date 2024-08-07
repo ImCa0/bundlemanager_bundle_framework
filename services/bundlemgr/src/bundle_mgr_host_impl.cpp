@@ -568,22 +568,6 @@ bool BundleMgrHostImpl::GetBundleGids(const std::string &bundleName, std::vector
     return dataMgr->GetBundleGids(bundleName, gids);
 }
 
-bool BundleMgrHostImpl::GetBundleGidsByUid(const std::string &bundleName, const int &uid, std::vector<int> &gids)
-{
-    APP_LOGD("start GetBundleGidsByUid, bundleName : %{public}s, uid : %{public}d", bundleName.c_str(), uid);
-    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED) &&
-        !BundlePermissionMgr::IsBundleSelfCalling(bundleName)) {
-        APP_LOGE("verify token type failed");
-        return false;
-    }
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return false;
-    }
-    return dataMgr->GetBundleGidsByUid(bundleName, uid, gids);
-}
-
 bool BundleMgrHostImpl::CheckIsSystemAppByUid(const int uid)
 {
     APP_LOGD("start CheckIsSystemAppByUid, uid : %{public}d", uid);
