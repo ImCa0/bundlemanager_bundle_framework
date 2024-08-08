@@ -44,6 +44,7 @@ constexpr const char* SYSTEM_APP = "system";
 constexpr const char* THIRD_PARTY_APP = "third-party";
 constexpr const char* APP_LINKING = "applinking";
 constexpr const char* EMPTY_ABILITY_NAME = "";
+constexpr const char* ANCO_PENDING_REQUEST = "ancoPendingRequest";
 }
 
 bool BundleMgrHostImpl::GetApplicationInfo(
@@ -2884,12 +2885,13 @@ bool BundleMgrHostImpl::ImplicitQueryInfos(const Want &want, int32_t flags, int3
     findDefaultApp = false;
     auto ret = dataMgr->ImplicitQueryInfos(
         want, flags, userId, withDefault, abilityInfos, extensionInfos, findDefaultApp);
-    if (ret && findDefaultApp) {
+    bool isRequestFromAnco = want.GetParams().HasParam(ANCO_PENDING_REQUEST);
+    if (ret && findDefaultApp && !isRequestFromAnco) {
         APP_LOGD("default app has been found and unnecessary to find from bms extension");
         return ret;
     }
     auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
-    if (!IsAppLinking(flags) && isBrokerServiceExisted_ &&
+    if (!IsAppLinking(flags) && isBrokerServiceExisted_ && isRequestFromAnco &&
         bmsExtensionClient->ImplicitQueryAbilityInfos(want, flags, userId, abilityInfos, false) == ERR_OK) {
         APP_LOGD("implicitly query from bms extension successfully");
         FilterAbilityInfos(abilityInfos);
