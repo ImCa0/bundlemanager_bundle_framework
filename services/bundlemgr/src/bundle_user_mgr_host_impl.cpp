@@ -33,7 +33,7 @@
 #ifdef WINDOW_ENABLE
 #include "scene_board_judgement.h"
 #endif
-#include "status_receiver_host.h"
+#include "ipc_skeleton.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -100,7 +100,7 @@ ErrCode BundleUserMgrHostImpl::CreateNewUser(int32_t userId, const std::vector<s
     HITRACE_METER(HITRACE_TAG_APP);
     EventReport::SendUserSysEvent(UserEventType::CREATE_START, userId);
     EventReport::SendCpuSceneEvent(ACCESSTOKEN_PROCESS_NAME, 1 << 1); // second scene
-    APP_LOGI("CreateNewUser user(%{public}d) start", userId);
+    APP_LOGI("CreateNewUser user(%{public}d) start.", userId);
     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
     if (CheckInitialUser() != ERR_OK) {
         APP_LOGE("CheckInitialUser failed");
@@ -108,7 +108,6 @@ ErrCode BundleUserMgrHostImpl::CreateNewUser(int32_t userId, const std::vector<s
     }
     BeforeCreateNewUser(userId);
     OnCreateNewUser(userId, disallowList);
-    UninstallBackupUninstallList(userId);
     AfterCreateNewUser(userId);
     EventReport::SendUserSysEvent(UserEventType::CREATE_END, userId);
     APP_LOGI("CreateNewUser end userId: (%{public}d)", userId);
@@ -142,7 +141,7 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, const std::vector<st
     dataMgr->AddUserId(userId);
     std::set<PreInstallBundleInfo> preInstallBundleInfos;
     if (!GetAllPreInstallBundleInfos(disallowList, userId, preInstallBundleInfos)) {
-        APP_LOGE("GetAllPreInstallBundleInfos failed %{public}d", userId);
+        APP_LOGE("GetAllPreInstallBundleInfos failed %{public}d.", userId);
         return;
     }
 
@@ -242,13 +241,13 @@ ErrCode BundleUserMgrHostImpl::RemoveUser(int32_t userId)
     }
 
     if (!dataMgr->HasUserId(userId)) {
-        APP_LOGE("Has remove user %{public}d", userId);
+        APP_LOGE("Has remove user %{public}d.", userId);
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
     std::vector<BundleInfo> bundleInfos;
     if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId)) {
-        APP_LOGE("get all bundle info failed when userId %{public}d", userId);
+        APP_LOGE("get all bundle info failed when userId is %{public}d.", userId);
         RemoveArkProfile(userId);
         RemoveAsanLogDirectory(userId);
         dataMgr->RemoveUserId(userId);
@@ -294,11 +293,11 @@ ErrCode BundleUserMgrHostImpl::CheckInitialUser()
     }
 
     if (!dataMgr->HasInitialUserCreated()) {
-        APP_LOGI("Bms initial user do not created successfully and wait");
+        APP_LOGI("Bms initial user do not created successfully and wait.");
         std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
         dataMgr->SetBundlePromise(bundlePromise);
         bundlePromise->WaitForAllTasksExecute();
-        APP_LOGI("Bms initial user created successfully");
+        APP_LOGI("Bms initial user created successfully.");
     }
     return ERR_OK;
 }
@@ -402,43 +401,6 @@ void BundleUserMgrHostImpl::HandleSceneBoard(int32_t userId) const
     dataMgr->SetApplicationEnabled(Constants::SCENE_BOARD_BUNDLE_NAME, sceneBoardEnable, userId);
     dataMgr->SetApplicationEnabled(ServiceConstants::LAUNCHER_BUNDLE_NAME, !sceneBoardEnable, userId);
 #endif
-}
-
-void BundleUserMgrHostImpl::UninstallBackupUninstallList(int32_t userId)
-{
-    BmsExtensionDataMgr bmsExtensionDataMgr;
-    std::set<std::string> uninstallList;
-    bmsExtensionDataMgr.GetBackupUninstallList(userId, uninstallList);
-    if (uninstallList.empty()) {
-        APP_LOGI("userId : %{public}d, back uninstall list is empty", userId);
-        return;
-    }
-    auto installer = GetBundleInstaller();
-    if (installer == nullptr) {
-        APP_LOGE("installer is nullptr");
-        return;
-    }
-
-    std::string identity = IPCSkeleton::ResetCallingIdentity();
-    g_installedHapNum = 0;
-    std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
-    int32_t totalHapNum = static_cast<int32_t>(uninstallList.size());
-    for (const auto &bundleName : uninstallList) {
-        InstallParam installParam;
-        installParam.userId = userId;
-        installParam.needSendEvent = false;
-        installParam.isPreInstallApp = true;
-        sptr<UserReceiverImpl> userReceiverImpl(
-            new (std::nothrow) UserReceiverImpl(bundleName, false));
-        userReceiverImpl->SetBundlePromise(bundlePromise);
-        userReceiverImpl->SetTotalHapNum(totalHapNum);
-        installer->Uninstall(bundleName, installParam, userReceiverImpl);
-    }
-    if (static_cast<int32_t>(g_installedHapNum) < totalHapNum) {
-        bundlePromise->WaitForAllTasksExecute();
-    }
-    IPCSkeleton::SetCallingIdentity(identity);
-    bmsExtensionDataMgr.ClearBackupUninstallFile(userId);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
