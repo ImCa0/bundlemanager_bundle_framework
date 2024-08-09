@@ -15,6 +15,9 @@
 
 #include "bms_rdb_open_callback.h"
 
+#include <cerrno>
+#include <sys/stat.h>
+
 #include "app_log_wrapper.h"
 
 namespace OHOS {
@@ -24,7 +27,12 @@ BmsRdbOpenCallback::BmsRdbOpenCallback(const BmsRdbConfig &bmsRdbConfig)\
 
 int32_t BmsRdbOpenCallback::OnCreate(NativeRdb::RdbStore &rdbStore)
 {
-    APP_LOGI("OnCreate");
+    struct stat buf = {};
+    if (stat((bmsRdbConfig_.dbPath + bmsRdbConfig_.dbName).c_str(), &buf) != 0) {
+        APP_LOGW("fail to stat rdb file path, errno:%{public}d", errno);
+    }
+    APP_LOGI("OnCreate rdb name:%{public}s st_ino: %{public}u", bmsRdbConfig_.dbName.c_str(),
+        static_cast<uint32_t>(buf.st_ino));
     return NativeRdb::E_OK;
 }
 
