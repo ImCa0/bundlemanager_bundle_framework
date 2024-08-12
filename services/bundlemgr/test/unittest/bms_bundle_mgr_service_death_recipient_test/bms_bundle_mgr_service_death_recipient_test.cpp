@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -51,21 +51,6 @@ HWTEST_F(BmsBundleMgrServiceDeathRecipientTest, BundleMgrServiceDeathRecipient_0
     const std::function<void(const wptr<IRemoteObject>& object)> deathCallback;
     const wptr<IRemoteObject> object;
     BundleMgrServiceDeathRecipient bundleMgrServiceDeathRecipient(deathCallback);
-    bundleMgrServiceDeathRecipient.OnRemoteDied(object);
-    EXPECT_EQ(bundleMgrServiceDeathRecipient.deathCallback_, nullptr);
-}
-
-/**
- * @tc.number: BundleMgrServiceDeathRecipient_002
- * @tc.name: OnRemoteDied
- * @tc.desc: When deathCallback_ is empty, Successful case of verifying OnRemoteDied.
- */
-HWTEST_F(BmsBundleMgrServiceDeathRecipientTest, BundleMgrServiceDeathRecipient_002, TestSize.Level1)
-{
-    const wptr<IRemoteObject> object;
-    const std::function<void(const wptr<IRemoteObject>& object)> deathCallback;
-    BundleMgrServiceDeathRecipient bundleMgrServiceDeathRecipient(deathCallback);
-    bundleMgrServiceDeathRecipient.deathCallback_ = nullptr;
     bundleMgrServiceDeathRecipient.OnRemoteDied(object);
     EXPECT_EQ(bundleMgrServiceDeathRecipient.deathCallback_, nullptr);
 }

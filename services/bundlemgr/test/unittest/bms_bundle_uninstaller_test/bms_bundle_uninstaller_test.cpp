@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -325,8 +325,17 @@ ErrCode BmsBundleUninstallerTest::InstallMultipleBundles(const std::vector<std::
  */
 HWTEST_F(BmsBundleUninstallerTest, Bundle_Uninstall_0100, Function | SmallTest | Level0)
 {
+    std::vector<std::string> filePaths;
+    filePaths.emplace_back(RESOURCE_TEST_PATH);
+    ErrCode installRes = InstallMultipleBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+
     ErrCode result = UninstallBundle("", USERID);
     EXPECT_EQ(result, ERR_APPEXECFWK_UNINSTALL_INVALID_NAME);
+    ErrCode result1 = UninstallBundle(BUNDLE_NAME, INVALID_USERID);
+    EXPECT_NE(result1, ERR_OK);
+    ClearBundleInfo(BUNDLE_NAME);
 }
 
 /**
@@ -337,8 +346,18 @@ HWTEST_F(BmsBundleUninstallerTest, Bundle_Uninstall_0100, Function | SmallTest |
  */
 HWTEST_F(BmsBundleUninstallerTest, Bundle_Uninstall_0200, Function | SmallTest | Level0)
 {
+    std::vector<std::string> filePaths;
+    filePaths.emplace_back(RESOURCE_TEST_PATH);
+    ErrCode installRes = InstallMultipleBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
+
     ErrCode result = UninstallBundle(ERROR_BUNDLE_NAME, USERID);
     EXPECT_EQ(result, ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE);
+
+    ErrCode result1 = UninstallBundle(BUNDLE_NAME, INVALID_USERID);
+    EXPECT_NE(result1, ERR_OK);
+    ClearBundleInfo(BUNDLE_NAME);
 }
 
 /**
@@ -387,8 +406,17 @@ HWTEST_F(BmsBundleUninstallerTest, Bundle_Uninstall_0400, Function | SmallTest |
  */
 HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0100, Function | SmallTest | Level0)
 {
+    std::vector<std::string> filePaths;
+    filePaths.emplace_back(RESOURCE_TEST_PATH);
+    ErrCode installRes = InstallMultipleBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
     ErrCode result = UninstallModule("", MODULE_PACKAGE1, USERID);
     EXPECT_EQ(result, ERR_APPEXECFWK_UNINSTALL_INVALID_NAME);
+
+    installRes = UninstallModule(BUNDLE_NAME, MODULE_PACKAGE1, USERID);
+    EXPECT_EQ(installRes, ERR_OK);
+    ClearBundleInfo(BUNDLE_NAME);
 }
 
 /**
@@ -399,8 +427,17 @@ HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0100, Function | SmallTest |
  */
 HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0200, Function | SmallTest | Level0)
 {
+    std::vector<std::string> filePaths;
+    filePaths.emplace_back(RESOURCE_TEST_PATH);
+    ErrCode installRes = InstallMultipleBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
     ErrCode result = UninstallModule(ERROR_BUNDLE_NAME, MODULE_PACKAGE1, USERID);
     EXPECT_EQ(result, ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE);
+
+    installRes = UninstallModule(BUNDLE_NAME, MODULE_PACKAGE1, USERID);
+    EXPECT_EQ(installRes, ERR_OK);
+    ClearBundleInfo(BUNDLE_NAME);
 }
 
 /**
@@ -411,8 +448,17 @@ HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0200, Function | SmallTest |
  */
 HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0300, Function | SmallTest | Level0)
 {
+    std::vector<std::string> filePaths;
+    filePaths.emplace_back(RESOURCE_TEST_PATH);
+    ErrCode installRes = InstallMultipleBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
     ErrCode result = UninstallModule(BUNDLE_NAME, "", USERID);
     EXPECT_EQ(result, ERR_APPEXECFWK_UNINSTALL_INVALID_NAME);
+
+    installRes = UninstallModule(BUNDLE_NAME, MODULE_PACKAGE1, USERID);
+    EXPECT_EQ(installRes, ERR_OK);
+    ClearBundleInfo(BUNDLE_NAME);
 }
 
 /**
@@ -423,8 +469,17 @@ HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0300, Function | SmallTest |
  */
 HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0400, Function | SmallTest | Level0)
 {
+    std::vector<std::string> filePaths;
+    filePaths.emplace_back(RESOURCE_TEST_PATH);
+    ErrCode installRes = InstallMultipleBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
     ErrCode result = UninstallModule(BUNDLE_NAME, ERROR_MODULE_PACKAGE_NAME, USERID);
-    EXPECT_EQ(result, ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE);
+    EXPECT_EQ(result, ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_MODULE);
+
+    installRes = UninstallModule(BUNDLE_NAME, MODULE_PACKAGE1, USERID);
+    EXPECT_EQ(installRes, ERR_OK);
+    ClearBundleInfo(BUNDLE_NAME);
 }
 
 /**
@@ -435,8 +490,17 @@ HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0400, Function | SmallTest |
  */
 HWTEST_F(BmsBundleUninstallerTest, Module_Uninstall_0500, Function | SmallTest | Level0)
 {
+    std::vector<std::string> filePaths;
+    filePaths.emplace_back(RESOURCE_TEST_PATH);
+    ErrCode installRes = InstallMultipleBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+    CheckFileExist();
     ErrCode result = UninstallModule(BUNDLE_NAME, MODULE_PACKAGE1, INVALID_USERID);
     EXPECT_NE(result, ERR_OK);
+
+    installRes = UninstallModule(BUNDLE_NAME, MODULE_PACKAGE1, USERID);
+    EXPECT_EQ(installRes, ERR_OK);
+    ClearBundleInfo(BUNDLE_NAME);
 }
 
 /**

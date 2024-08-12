@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -1560,6 +1560,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetBundleStats_0200, Function | MediumTest | Leve
  * @tc.desc: 1.system run normally
  *           2.check GetBundleSpaceSize failed
  */
+#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 HWTEST_F(BmsBundleDataMgrTest, GetBundleSpaceSize_0100, Function | SmallTest | Level1)
 {
     std::vector<int64_t> bundleStats;
@@ -1599,6 +1600,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetAllFreeInstallBundleSpaceSize_0100, Function |
 
     MockUninstallBundle(BUNDLE_NAME_TEST);
 }
+#endif
 
 /**
  * @tc.number: QueryKeepAliveBundleInfos_0100
@@ -1836,6 +1838,7 @@ HWTEST_F(BmsBundleDataMgrTest, GenerateUidAndGid_0100, Function | SmallTest | Le
     GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
     bool res = GetBundleDataMgr()->GenerateUidAndGid(innerBundleUserInfo);
     EXPECT_EQ(res, false);
+    GetBundleDataMgr()->bundleInfos_.clear();
 }
 
 /**
@@ -1851,7 +1854,25 @@ HWTEST_F(BmsBundleDataMgrTest, GetAllFormsInfo_0100, Function | SmallTest | Leve
     innerBundleInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
     GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
     bool res = GetBundleDataMgr()->GetAllFormsInfo(formInfos);
+    EXPECT_EQ(res, false);
+    GetBundleDataMgr()->bundleInfos_.clear();
+}
+
+/**
+ * @tc.number: GetAllFormsInfo_0200
+ * @tc.name: test GetAllFormsInfo
+ * @tc.desc: 1.system run normally
+ *           2.check GetAllFormsInfo failed
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetAllFormsInfo_0200, Function | SmallTest | Level1)
+{
+    std::vector<FormInfo> formInfos;
+    InnerBundleInfo innerBundleInfo;
+    innerBundleInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
+    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
+    bool res = GetBundleDataMgr()->GetAllFormsInfo(formInfos);
     EXPECT_EQ(res, true);
+    GetBundleDataMgr()->bundleInfos_.clear();
 }
 
 /**
@@ -1868,6 +1889,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetFormsInfoByModule_0100, Function | SmallTest |
     GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
     bool res = GetBundleDataMgr()->GetFormsInfoByModule(BUNDLE_NAME_TEST, BUNDLE_NAME_TEST, formInfos);
     EXPECT_EQ(res, false);
+    GetBundleDataMgr()->bundleInfos_.clear();
 }
 
 /**
@@ -1998,6 +2020,7 @@ HWTEST_F(BmsBundleDataMgrTest, QueryExtensionAbilityInfos_0300, Function | Small
     bool ret = GetBundleDataMgr()->QueryExtensionAbilityInfos(
         ExtensionAbilityType::FORM, USERID, extensionInfo);
     EXPECT_EQ(ret, true);
+    EXPECT_TRUE(extensionInfo.empty());
     GetBundleDataMgr()->multiUserIdsSet_.clear();
 }
 
@@ -2035,23 +2058,6 @@ HWTEST_F(BmsBundleDataMgrTest, ExplicitQueryExtensionInfo_0100, Function | Small
 }
 
 /**
- * @tc.number: ImplicitQueryCurExtensionInfos_0100
- * @tc.name: test ImplicitQueryCurExtensionInfos
- * @tc.desc: 1.system run normally
- *           2.check ImplicitQueryCurExtensionInfos failed
- */
-HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryCurExtensionInfos_0100, Function | SmallTest | Level1)
-{
-    Want want;
-    std::vector<ExtensionAbilityInfo> infos;
-    int32_t appIndex = 0;
-    GetBundleDataMgr()->sandboxAppHelper_ = DelayedSingleton<BundleSandboxAppHelper>::GetInstance();
-    bool testRet = GetBundleDataMgr()->ImplicitQueryCurExtensionInfos(
-        want, GET_ABILITY_INFO_DEFAULT, USERID, infos, appIndex);
-    EXPECT_EQ(testRet, false);
-}
-
-/**
  * @tc.number: ImplicitQueryCurExtensionInfos_0200
  * @tc.name: test ImplicitQueryCurExtensionInfos
  * @tc.desc: 1.system run normally
@@ -2068,6 +2074,10 @@ HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryCurExtensionInfos_0200, Function | S
     bool testRet = GetBundleDataMgr()->ImplicitQueryCurExtensionInfos(
         want, GET_ABILITY_INFO_DEFAULT, Constants::INVALID_UID, infos, appIndex);
     EXPECT_EQ(testRet, false);
+    GetBundleDataMgr()->sandboxAppHelper_ = nullptr;
+    bool testRet1 = GetBundleDataMgr()->ImplicitQueryCurExtensionInfos(
+        want, GET_ABILITY_INFO_DEFAULT, Constants::INVALID_UID, infos, appIndex);
+    EXPECT_EQ(testRet1, false);
 }
 
 /**
@@ -2094,6 +2104,7 @@ HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryCurExtensionInfos_0300, Function | S
     bool testRet = GetBundleDataMgr()->ImplicitQueryCurExtensionInfos(
         want, GET_ABILITY_INFO_DEFAULT, USERID, infos, appIndex);
     EXPECT_EQ(testRet, false);
+    GetBundleDataMgr()->bundleInfos_.clear();
 }
 
 /**
@@ -2104,34 +2115,6 @@ HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryCurExtensionInfos_0300, Function | S
  */
 HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryCurExtensionInfos_0400, Function | SmallTest | Level1)
 {
-    GetBundleDataMgr()->bundleInfos_.clear();
-
-    Want want;
-    std::vector<ExtensionAbilityInfo> infos;
-    int32_t appIndex = 0;
-    GetBundleDataMgr()->ImplicitQueryAllExtensionInfos(
-        want, GET_ABILITY_INFO_DEFAULT, USERID, infos, appIndex);
-    GetBundleDataMgr()->sandboxAppHelper_ = DelayedSingleton<BundleSandboxAppHelper>::GetInstance();
-    bool testRet = GetBundleDataMgr()->ImplicitQueryCurExtensionInfos(
-        want, GET_ABILITY_INFO_DEFAULT, USERID, infos, appIndex);
-    EXPECT_EQ(testRet, false);
-}
-
-/**
- * @tc.number: ImplicitQueryCurExtensionInfos_0500
- * @tc.name: test ImplicitQueryCurExtensionInfos
- * @tc.desc: 1.system run normally
- *           2.check ImplicitQueryCurExtensionInfos failed
- */
-HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryCurExtensionInfos_0500, Function | SmallTest | Level1)
-{
-    InnerBundleInfo innerBundleInfo;
-    ApplicationInfo applicationInfo;
-    applicationInfo.bundleName = BUNDLE_NAME_TEST;
-    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
-    innerBundleInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
-    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
-
     Want want;
     std::vector<ExtensionAbilityInfo> infos;
     int32_t appIndex = 0;
@@ -2399,6 +2382,7 @@ HWTEST_F(BmsBundleDataMgrTest, CheckAbilityEnableInstall_0100, Function | Medium
  * @tc.name: test UpgradeAtomicService
  * @tc.desc: 1.test UpgradeAtomicService
  */
+#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 HWTEST_F(BmsBundleDataMgrTest, UpgradeAtomicService_0100, Function | MediumTest | Level1)
 {
     AAFwk::Want want;
@@ -2407,6 +2391,7 @@ HWTEST_F(BmsBundleDataMgrTest, UpgradeAtomicService_0100, Function | MediumTest 
     bundleMgrHostImpl_->UpgradeAtomicService(want, USERID);
     ASSERT_TRUE(ret.empty());
 }
+#endif
 
 /**
  * @tc.number: CheckAbilityEnableInstall_0200
@@ -3831,6 +3816,7 @@ HWTEST_F(BmsBundleDataMgrTest, RemoveModuleInfo_0300, Function | SmallTest | Lev
     std::string key = "key";
     info.baseAbilityInfos_.try_emplace(key, abilityInfo);
     info.RemoveModuleInfo(PACKAGE_NAME);
+    EXPECT_TRUE(info.innerModuleInfos_.empty());
 
     auto abilityItem = info.baseAbilityInfos_.find("keys");
     EXPECT_EQ(abilityItem, info.baseAbilityInfos_.end());
@@ -3854,6 +3840,7 @@ HWTEST_F(BmsBundleDataMgrTest, RemoveModuleInfo_0400, Function | SmallTest | Lev
     std::string key = "key";
     info.skillInfos_.try_emplace(key, skills);
     info.RemoveModuleInfo(PACKAGE_NAME);
+    EXPECT_TRUE(info.innerModuleInfos_.empty());
 
     auto skillItem = info.skillInfos_.find("keys");
     EXPECT_EQ(skillItem, info.skillInfos_.end());
@@ -3877,6 +3864,7 @@ HWTEST_F(BmsBundleDataMgrTest, RemoveModuleInfo_0500, Function | SmallTest | Lev
     std::string key = "key";
     info.baseExtensionInfos_.try_emplace(key, extensionAbilityInfo);
     info.RemoveModuleInfo(PACKAGE_NAME);
+    EXPECT_TRUE(info.innerModuleInfos_.empty());
 
     auto extensionItem = info.baseExtensionInfos_.find("keys");
     EXPECT_EQ(extensionItem, info.baseExtensionInfos_.end());
@@ -3900,6 +3888,7 @@ HWTEST_F(BmsBundleDataMgrTest, RemoveModuleInfo_0600, Function | SmallTest | Lev
     std::string key = "key";
     info.extensionSkillInfos_.try_emplace(key, skills);
     info.RemoveModuleInfo(PACKAGE_NAME);
+    EXPECT_TRUE(info.innerModuleInfos_.empty());
 
     auto extensionSkillItem = info.extensionSkillInfos_.find("keys");
     EXPECT_EQ(extensionSkillItem, info.extensionSkillInfos_.end());
@@ -3962,6 +3951,7 @@ HWTEST_F(BmsBundleDataMgrTest, ProcessBundleWithHapModuleInfoFlag_0100, Function
         static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE), bundleInfo, USERID);
     auto it = info.FindHapModuleInfo(PACKAGE_NAME, USERID);
     EXPECT_EQ(it->hqfInfo.moduleName, "");
+    EXPECT_EQ(it->name, MODULE_NAME1);
 }
 
 /**

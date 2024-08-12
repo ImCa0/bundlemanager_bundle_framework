@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -109,25 +109,6 @@ HWTEST_F(BmsBundleManagerIpcTest, BundleManagerIpcTest_0100, Function | SmallTes
  * @tc.require: issueI6F3H9
  */
 HWTEST_F(BmsBundleManagerIpcTest, BundleManagerOverlayIpcTest_0200, Function | SmallTest | Level0)
-{
-    sptr<BundleMgrHostImpl> bundleManagerHostImpl = new (std::nothrow) BundleMgrHostImpl();
-    EXPECT_NE(bundleManagerHostImpl, nullptr);
-    sptr<IBundleMgr> bundleManagerProxy = new (std::nothrow) BundleMgrProxy(bundleManagerHostImpl->AsObject());
-    EXPECT_NE(bundleManagerProxy, nullptr);
-
-    auto overlayProxy = bundleManagerProxy->GetOverlayManagerProxy();
-    EXPECT_NE(overlayProxy, nullptr);
-}
-
-/**
- * @tc.number: BundleManagerOverlayIpcTest_0300
- * @tc.name: test GetOverlayManagerProxy interface in BundleMgrProxy.
- * @tc.desc: 1.construct BundleMgrProxy instance.
- *           2.calling GetOverlayManagerProxy interface by using BundleMgrProxy instance.
- *           3.return overlay proxy.
- * @tc.require: issueI6F3H9
- */
-HWTEST_F(BmsBundleManagerIpcTest, BundleManagerOverlayIpcTest_0300, Function | SmallTest | Level0)
 {
     sptr<BundleMgrHostImpl> bundleManagerHostImpl = new (std::nothrow) BundleMgrHostImpl();
     EXPECT_NE(bundleManagerHostImpl, nullptr);

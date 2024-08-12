@@ -1467,24 +1467,30 @@ HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_2900, Function | SmallTest 
     moduleInfo.distro.moduleType = Profile::MODULE_TYPE_ENTRY;
     innerModuleInfos[TEST_PACK_AGE] = moduleInfo;
     oldInfo.AddInnerModuleInfo(innerModuleInfos);
+
     overlayDataMgr.RemoveOverlayBundleInfo(TEST_BUNDLE_NAME, targetInnerBundleInfo);
     overlayDataMgr.RemoveOverlayModuleInfo(TEST_BUNDLE_NAME, TEST_PACK_AGE, oldInfo, targetInnerBundleInfo);
 
     oldInfo.SetOverlayType(OVERLAY_INTERNAL_BUNDLE);
     overlayDataMgr.RemoveOverlayModuleInfo(TEST_BUNDLE_NAME, TEST_PACK_AGE, oldInfo, targetInnerBundleInfo);
+    EXPECT_EQ(oldInfo.GetOverlayType(), OVERLAY_INTERNAL_BUNDLE);
 
     oldInfo.SetTargetBundleName(TARGET_MODULE_NAME);
     overlayDataMgr.RemoveOverlayModuleInfo(TEST_BUNDLE_NAME, TEST_PACK_AGE, oldInfo, targetInnerBundleInfo);
+    EXPECT_EQ(oldInfo.GetTargetBundleName(), TARGET_MODULE_NAME);
 
     oldInfo.SetOverlayType(OVERLAY_EXTERNAL_BUNDLE);
     overlayDataMgr.RemoveOverlayModuleInfo(TEST_BUNDLE_NAME, TEST_PACK_AGE, oldInfo, targetInnerBundleInfo);
+    EXPECT_EQ(oldInfo.GetOverlayType(), OVERLAY_EXTERNAL_BUNDLE);
 
     oldInfo.SetTargetBundleName(TARGET_MODULE_NAME);
     overlayDataMgr.RemoveOverlayModuleInfo(TEST_BUNDLE_NAME, TEST_PACK_AGE, oldInfo, targetInnerBundleInfo);
+    EXPECT_EQ(oldInfo.GetTargetBundleName(), TARGET_MODULE_NAME);
 
     oldInfo.SetOverlayType(NON_OVERLAY_TYPE);
     overlayDataMgr.RemoveOverlayModuleInfo(TEST_BUNDLE_NAME, TEST_PACK_AGE, oldInfo, targetInnerBundleInfo);
     overlayDataMgr.RemoveOverlayModuleInfo("noExits", TEST_PACK_AGE, oldInfo, targetInnerBundleInfo);
+    EXPECT_EQ(oldInfo.GetOverlayType(), NON_OVERLAY_TYPE);
     UninstallBundleInfo();
 }
 
@@ -1842,8 +1848,10 @@ HWTEST_F(BmsBundleOverlayCheckerTest, OverlayDataMgr_4200, Function | SmallTest 
     moduleInfo.targetModuleName = TEST_PACK_AGE;
     innerModuleInfos[TEST_MODULE_NAME] = moduleInfo;
     oldInfo.AddInnerModuleInfo(innerModuleInfos);
+    EXPECT_EQ(oldInfo.GetOverlayType(), OVERLAY_INTERNAL_BUNDLE);
 
     ClearDataMgr();
+    EXPECT_EQ(bundleMgrService_->dataMgr_, nullptr);
     BuildInternalOverlayConnection(TEST_MODULE_NAME, oldInfo, USERID);
     ResetDataMgr();
 }
@@ -2662,10 +2670,13 @@ HWTEST_F(BmsBundleOverlayCheckerTest, TestOverlayByDataMgrFalse_1700, Function |
     OverlayDataMgr overlayDataMgr;
     InnerBundleInfo oldInfo;
     oldInfo.SetOverlayType(OVERLAY_EXTERNAL_BUNDLE);
+    EXPECT_EQ(oldInfo.GetOverlayType(), OVERLAY_EXTERNAL_BUNDLE);
 
     ClearDataMgr();
+    EXPECT_EQ(bundleMgrService_->dataMgr_, nullptr);
     BuildInternalOverlayConnection(TEST_MODULE_NAME, oldInfo, USERID);
     ResetDataMgr();
+    EXPECT_NE(bundleMgrService_->dataMgr_, nullptr);
 }
 
 /**
@@ -2681,8 +2692,10 @@ HWTEST_F(BmsBundleOverlayCheckerTest, TestOverlayByDataMgrFalse_1900, Function |
     InnerBundleInfo targetInnerBundleInfo;
 
     ClearDataMgr();
+    EXPECT_EQ(bundleMgrService_->dataMgr_, nullptr);
     RemoveOverlayBundleInfo(TEST_MODULE_NAME, targetInnerBundleInfo);
     ResetDataMgr();
+    EXPECT_NE(bundleMgrService_->dataMgr_, nullptr);
 }
 
 /**
@@ -2699,8 +2712,10 @@ HWTEST_F(BmsBundleOverlayCheckerTest, TestOverlayByDataMgrFalse_2300, Function |
     InnerBundleUserInfo userInfo;
 
     ClearDataMgr();
+    EXPECT_EQ(bundleMgrService_->dataMgr_, nullptr);
     AddOverlayModuleStates(newInfo, userInfo);
     ResetDataMgr();
+    EXPECT_NE(bundleMgrService_->dataMgr_, nullptr);
 }
 
 /**
