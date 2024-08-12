@@ -253,6 +253,7 @@ bool BundleResourceRdb::GetResourceNameByBundleName(
 
 bool BundleResourceRdb::DeleteAllResourceInfo()
 {
+    APP_LOGI_NOFUNC("DeleteAllResourceInfo start");
     NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
     // delete all resource info
     return rdbDataManager_->DeleteData(absRdbPredicates);
