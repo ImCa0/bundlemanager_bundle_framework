@@ -22,6 +22,7 @@
 #include "app_service_fwk_installer.h"
 #include "bundle_constants.h"
 #include "bundle_data_mgr.h"
+#include "bundle_parser.h"
 #include "bundle_service_constants.h"
 #include "bundle_mgr_service.h"
 
@@ -52,28 +53,33 @@ ErrCode HmpBundleInstaller::InstallHmpBundle(const std::string &filePath, bool i
     std::set<std::string> hapList = GetHmpBundleList(appBaseDir);
     std::set<std::string> rollbackHapList = GetRollbackHapList(hapList);
 
+    ErrCode installRes = ERR_OK;
     for (const auto &appServiceFwk : systemHspList) {
         APP_LOGI("Install appServiceFwk:%{public}s", appServiceFwk.c_str());
         ErrCode ret = InstallSystemHspInHmp(appServiceFwkBaseDir + ServiceConstants::PATH_SEPARATOR + appServiceFwk);
         if (ret != ERR_OK) {
             if (isNeedRollback) {
                 RollbackHmpBundle(systemHspList, rollbackHapList);
+                return ret;
             }
-            return ret;
+            installRes = ret;
         }
     }
 
     for (const auto &app : hapList) {
         APP_LOGI("Install app:%{public}s", app.c_str());
-        ErrCode ret = InstallNormalAppInHmp(appBaseDir + ServiceConstants::PATH_SEPARATOR + app);
+        bool isRemovable = GetIsRemovable(app);
+        ErrCode ret = InstallNormalAppInHmp(appBaseDir + ServiceConstants::PATH_SEPARATOR + app, isRemovable);
         if (ret != ERR_OK) {
             if (isNeedRollback) {
                 RollbackHmpBundle(systemHspList, rollbackHapList);
+                return ret;
             }
-            return ret;
+            installRes = ret;
         }
     }
-    return ERR_OK;
+    UpdateBundleInfoForHmp(filePath, hapList, systemHspList);
+    return installRes;
 }
 
 std::set<std::string> HmpBundleInstaller::GetHmpBundleList(const std::string &path) const
@@ -112,7 +118,7 @@ ErrCode HmpBundleInstaller::InstallSystemHspInHmp(const std::string &bundleDir) 
     return ret;
 }
 
-ErrCode HmpBundleInstaller::InstallNormalAppInHmp(const std::string &bundleDir)
+ErrCode HmpBundleInstaller::InstallNormalAppInHmp(const std::string &bundleDir, bool removable)
 {
     auto pos = bundleDir.rfind('/');
     auto bundleName = pos != std::string::npos ? bundleDir.substr(pos + 1) : "";
@@ -124,12 +130,22 @@ ErrCode HmpBundleInstaller::InstallNormalAppInHmp(const std::string &bundleDir)
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
     installParam.userId = Constants::DEFAULT_USERID;
+    installParam.installFlag = InstallFlag::REPLACE_EXISTING;
+    installParam.removable = removable;
     ErrCode ret = InstallBundle(bundleDir, installParam, Constants::AppType::SYSTEM_APP);
     ResetInstallProperties();
     if (ret == ERR_OK) {
         APP_LOGI("install hmp normal app %{public}s for user 0 success", bundleDir.c_str());
         return ret;
     }
+    if (!InitDataMgr()) {
+        return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
+    }
+    if (dataMgr_->IsSystemHsp(bundleName)) {
+        APP_LOGE("install hmp system hsp %{public}s error with code: %{public}d", bundleDir.c_str(), ret);
+        return ret;
+    }
+    bool installSuccess = false;
     for (auto userId : requiredUserIds) {
         if (userId == Constants::DEFAULT_USERID) {
             continue;
@@ -143,30 +159,29 @@ ErrCode HmpBundleInstaller::InstallNormalAppInHmp(const std::string &bundleDir)
             APP_LOGE("install hmp normal app %{public}s error with code: %{public}d", bundleDir.c_str(), ret);
             return ret;
         }
+        installSuccess = true;
     }
-    return ERR_OK;
+    return installSuccess ? ERR_OK : ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
 }
 
-std::set<int32_t> HmpBundleInstaller::GetRequiredUserIds(std::string bundleName) const
+std::set<int32_t> HmpBundleInstaller::GetRequiredUserIds(std::string bundleName)
 {
     std::set<int32_t> userIds;
-    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
-    if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+    if (!InitDataMgr()) {
         return userIds;
     }
     // if bundle exists, return the set of user ids that have installed the bundle
-    if (dataMgr->GetInnerBundleInfoUsers(bundleName, userIds)) {
+    if (dataMgr_->GetInnerBundleInfoUsers(bundleName, userIds)) {
         return userIds;
     }
     // if bundle does not exist, check whether the bundle is pre-installed
     // if so, it means the bundle is uninstalled by all users, return empty set
     PreInstallBundleInfo preInfo;
-    if (dataMgr->GetPreInstallBundleInfo(bundleName, preInfo)) {
+    if (dataMgr_->GetPreInstallBundleInfo(bundleName, preInfo)) {
         return userIds;
     }
     // if bundle does not exist and is not pre-installed, it means the bundle is new, return all user ids
-    for (auto userId : dataMgr->GetAllUser()) {
+    for (auto userId : dataMgr_->GetAllUser()) {
         if (userId >= Constants::START_USERID) {
             userIds.insert(userId);
         }
@@ -174,7 +189,7 @@ std::set<int32_t> HmpBundleInstaller::GetRequiredUserIds(std::string bundleName)
     return userIds;
 }
 
-std::set<std::string> HmpBundleInstaller::GetRollbackHapList(std::set<std::string> hapList) const
+std::set<std::string> HmpBundleInstaller::GetRollbackHapList(std::set<std::string> hapList)
 {
     std::set<std::string> rollbackHapList;
     for (const auto &bundleName : hapList) {
@@ -190,6 +205,9 @@ std::set<std::string> HmpBundleInstaller::GetRollbackHapList(std::set<std::strin
 void HmpBundleInstaller::RollbackHmpBundle(const std::set<std::string> &systemHspList,
     const std::set<std::string> &hapList)
 {
+    // If the update fails, the information of the application in the database needs to be deleted,
+    // but the user data directory and some settings set by the user,
+    // such as app control rules and default applications, cannot be deleted.
     std::set<std::string> normalBundleList;
     std::set_difference(hapList.begin(), hapList.end(), systemHspList.begin(), systemHspList.end(),
         std::inserter(normalBundleList, normalBundleList.begin()));
@@ -208,6 +226,231 @@ void HmpBundleInstaller::RollbackHmpBundle(const std::set<std::string> &systemHs
             APP_LOGE("RollbackHmpCommonInfo %{public}s error with code: %{public}d", bundleName.c_str(), ret);
         }
     }
+}
+
+bool HmpBundleInstaller::ParseHapFiles(
+    const std::string &hapFilePath,
+    std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    std::vector<std::string> hapFilePathVec { hapFilePath };
+    std::vector<std::string> realPaths;
+    auto ret = BundleUtil::CheckFilePath(hapFilePathVec, realPaths);
+    if (ret != ERR_OK) {
+        APP_LOGE("File path %{public}s invalid", hapFilePath.c_str());
+        return false;
+    }
+
+    BundleParser bundleParser;
+    for (auto realPath : realPaths) {
+        InnerBundleInfo innerBundleInfo;
+        ret = bundleParser.Parse(realPath, innerBundleInfo);
+        if (ret != ERR_OK) {
+            APP_LOGE("Parse bundle info failed, error: %{public}d", ret);
+            continue;
+        }
+
+        infos.emplace(realPath, innerBundleInfo);
+    }
+
+    if (infos.empty()) {
+        APP_LOGE("Parse hap(%{public}s) empty ", hapFilePath.c_str());
+        return false;
+    }
+
+    return true;
+}
+
+void HmpBundleInstaller::ParseInfos(const std::string &bundleDir, const std::string &hspDir,
+    std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    if (!bundleDir.empty()) {
+        if (!ParseHapFiles(bundleDir, infos) || infos.empty()) {
+            APP_LOGW("obtain bundleinfo failed : %{public}s ", bundleDir.c_str());
+        }
+    }
+    if (!hspDir.empty()) {
+        if (!ParseHapFiles(hspDir, infos) || infos.empty()) {
+            APP_LOGW("obtain appService bundleinfo failed : %{public}s ", hspDir.c_str());
+        }
+    }
+}
+
+void HmpBundleInstaller::UpdateBundleInfo(const std::string &bundleName,
+    const std::string &bundleDir, const std::string &hspDir)
+{
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    ParseInfos(bundleDir, hspDir, infos);
+    UpdateInnerBundleInfo(bundleName, infos);
+    UpdatePreInfoInDb(bundleName, infos);
+}
+
+void HmpBundleInstaller::UpdateInnerBundleInfo(const std::string &bundleName,
+    const std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    if (!InitDataMgr()) {
+        return;
+    }
+    InnerBundleInfo oldBundleInfo;
+    bool hasInstalled = dataMgr_->FetchInnerBundleInfo(bundleName, oldBundleInfo);
+    if (!hasInstalled) {
+        APP_LOGW("app(%{public}s) has been uninstalled", bundleName.c_str());
+        return;
+    }
+    auto innerModuleInfos = oldBundleInfo.GetInnerModuleInfos();
+    std::set<std::string> newModulePackages;
+    for (const auto &item : infos) {
+        newModulePackages.insert(item.second.GetCurrentModulePackage());
+    }
+    for (const auto &item : innerModuleInfos) {
+        if (newModulePackages.find(item.first) == newModulePackages.end()) {
+            APP_LOGI("module package (%{public}s) need to be removed.", item.first.c_str());
+            if (!UninstallSystemBundle(bundleName, item.first)) {
+                APP_LOGW("uninstall module %{public}s for bundle %{public}s failed",
+                    item.first.c_str(), bundleName.c_str());
+            }
+        }
+    }
+}
+
+bool HmpBundleInstaller::UninstallSystemBundle(const std::string &bundleName, const std::string &modulePackage)
+{
+    if (!InitDataMgr()) {
+        return false;
+    }
+
+    InstallParam installParam;
+    bool uninstallResult = false;
+    for (auto userId : dataMgr_->GetAllUser()) {
+        installParam.userId = userId;
+        installParam.needSavePreInstallInfo = true;
+        installParam.isPreInstallApp = true;
+        installParam.noSkipsKill = false;
+        installParam.needSendEvent = false;
+        MarkPreBundleSyeEventBootTag(false);
+        ErrCode result = UninstallBundle(bundleName, modulePackage, installParam);
+        ResetInstallProperties();
+        if (result != ERR_OK) {
+            APP_LOGW("uninstall system bundle fail for userId %{public}d, error: %{public}d", userId, result);
+            continue;
+        }
+        APP_LOGI("uninstall module %{public}s success", modulePackage.c_str());
+        uninstallResult = true;
+    }
+    CheckUninstallSystemHsp(bundleName);
+
+    return uninstallResult;
+}
+
+void HmpBundleInstaller::CheckUninstallSystemHsp(const std::string &bundleName)
+{
+    if (!InitDataMgr()) {
+        return;
+    }
+    InnerBundleInfo info;
+    if (!(dataMgr_->FetchInnerBundleInfo(bundleName, info))) {
+        APP_LOGD("bundleName %{public}s not existed local", bundleName.c_str());
+        return;
+    }
+    if (info.GetApplicationBundleType() != BundleType::APP_SERVICE_FWK) {
+        APP_LOGD("bundleName %{public}s is not a system hsp", bundleName.c_str());
+        return;
+    }
+    bool isExistHsp = false;
+    for (const auto &item : info.GetInnerModuleInfos()) {
+        if (item.second.distro.moduleType == "shared") {
+            isExistHsp = true;
+            return;
+        }
+    }
+    APP_LOGI("appService %{public}s does not have any hsp, so it need to be uninstalled.", bundleName.c_str());
+    if (!isExistHsp) {
+        InstallParam installParam;
+        installParam.userId = Constants::DEFAULT_USERID;
+        installParam.needSavePreInstallInfo = true;
+        installParam.isPreInstallApp = true;
+        installParam.noSkipsKill = false;
+        installParam.needSendEvent = false;
+        installParam.isKeepData = true;
+        MarkPreBundleSyeEventBootTag(false);
+        ErrCode result = UninstallBundle(bundleName, installParam);
+        if (result != ERR_OK) {
+            APP_LOGW("uninstall system bundle fail, error: %{public}d", result);
+            return;
+        }
+        PreInstallBundleInfo preInstallBundleInfo;
+        if ((dataMgr_->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo))) {
+            dataMgr_->DeletePreInstallBundleInfo(bundleName, preInstallBundleInfo);
+        }
+    }
+}
+
+void HmpBundleInstaller::UpdatePreInfoInDb(const std::string &bundleName,
+    const std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    if (!InitDataMgr()) {
+        return;
+    }
+    PreInstallBundleInfo preInstallBundleInfo;
+    dataMgr_->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo);
+    auto bundlePathList = preInstallBundleInfo.GetBundlePaths();
+    for (const std::string &bundlePath : bundlePathList) {
+        if (infos.find(bundlePath) == infos.end()) {
+            APP_LOGI("bundlePath %{public}s need to be deleted", bundlePath.c_str());
+            preInstallBundleInfo.DeleteBundlePath(bundlePath);
+        }
+    }
+    if (preInstallBundleInfo.GetBundlePaths().empty()) {
+        dataMgr_->DeletePreInstallBundleInfo(bundleName, preInstallBundleInfo);
+    } else {
+        dataMgr_->SavePreInstallBundleInfo(bundleName, preInstallBundleInfo);
+    }
+}
+
+void HmpBundleInstaller::UpdateBundleInfoForHmp(const std::string &filePath, std::set<std::string> hapList,
+    std::set<std::string> systemHspList)
+{
+    std::string appBaseDir = filePath + APP_DIR;
+    std::string appServiceFwkBaseDir = filePath + APP_DIR + ServiceConstants::PATH_SEPARATOR + APP_SERVICE_FWK_DIR;
+    for (const auto &bundleName : hapList) {
+        std::string bundleDir = appBaseDir + ServiceConstants::PATH_SEPARATOR + bundleName;
+        std::string hspDir = "";
+        if (systemHspList.find(bundleName) != systemHspList.end()) {
+            hspDir = appServiceFwkBaseDir + ServiceConstants::PATH_SEPARATOR + bundleName;
+        }
+        UpdateBundleInfo(bundleName, bundleDir, hspDir);
+    }
+
+    for (const auto &bundleName : systemHspList) {
+        if (hapList.find(bundleName) == hapList.end()) {
+            std::string hspDir = appServiceFwkBaseDir + ServiceConstants::PATH_SEPARATOR + bundleName;
+            UpdateBundleInfo(bundleName, "", hspDir);
+        }
+    }
+}
+
+bool HmpBundleInstaller::GetIsRemovable(const std::string &bundleName)
+{
+    if (!InitDataMgr()) {
+        return true;
+    }
+    InnerBundleInfo info;
+    if (!dataMgr_->FetchInnerBundleInfo(bundleName, info)) {
+        APP_LOGE("get removable failed %{public}s", bundleName.c_str());
+        return true;
+    }
+    return info.IsRemovable();
+}
+
+bool HmpBundleInstaller::InitDataMgr()
+{
+    if (dataMgr_ == nullptr) {
+        dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+        if (dataMgr_ == nullptr) {
+            APP_LOGE("Get dataMgr_ nullptr");
+            return false;
+        }
+    }
+    return true;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

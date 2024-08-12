@@ -45,7 +45,7 @@ public:
 
 protected:
     bool otaInstall_ = false;
-    enum class InstallerState {
+    enum class InstallerState : uint8_t {
         INSTALL_START,
         INSTALL_BUNDLE_CHECKED = 5,
         INSTALL_SYSCAP_CHECKED = 10,
@@ -142,6 +142,11 @@ protected:
     inline void SetInstallerState(InstallerState state)
     {
         state_ = state;
+    }
+
+    std::string GetCurrentBundleName() const
+    {
+        return bundleName_;
     }
     /**
      * @brief The main function for bundle install by bundleName.
@@ -381,7 +386,7 @@ private:
         std::unordered_map<std::string, InnerBundleInfo> &infos);
 
     ErrCode CheckInstallCondition(std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
-        std::unordered_map<std::string, InnerBundleInfo> &infos);
+        std::unordered_map<std::string, InnerBundleInfo> &infos, bool isSysCapValid);
 
     ErrCode CheckInstallPermission(const InstallParam &installParam,
         std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
@@ -520,7 +525,7 @@ private:
     ErrCode RemoveBundleDataDir(const InnerBundleInfo &info, bool forException = false) const;
     void RemoveEmptyDirs(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
     std::string GetModuleNames(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
-    ErrCode UpdateHapToken(bool needUpdateToken, InnerBundleInfo &newInfo);
+    ErrCode UpdateHapToken(bool needUpdate, InnerBundleInfo &newInfo);
     ErrCode SetDirApl(const InnerBundleInfo &info);
     /**
      * @brief Check to set isRemovable true when install.
@@ -555,7 +560,6 @@ private:
     ErrCode UninstallAllSandboxApps(const std::string &bundleName, int32_t userId = Constants::INVALID_USERID);
     ErrCode CheckAppLabel(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
     bool CheckReleaseTypeIsCompatible(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
-    ErrCode CheckMaxCountForClone(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
     void SendBundleSystemEvent(const std::string &bundleName, BundleEventType bundleEventType,
         const InstallParam &installParam, InstallScene preBundleScene, ErrCode errCode);
     ErrCode CheckNativeFileWithOldInfo(
@@ -622,8 +626,8 @@ private:
     void ProcessOldNativeLibraryPath(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
         uint32_t oldVersionCode, const std::string &oldNativeLibraryPath) const;
     void ProcessAOT(bool isOTA, const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
-    void RemoveOldHapIfOTA(bool isOTA, const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
-        const InnerBundleInfo &oldInfo) const;
+    void RemoveOldHapIfOTA(const InstallParam &installParam,
+        const std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo) const;
     ErrCode CopyHapsToSecurityDir(const InstallParam &installParam, std::vector<std::string> &bundlePaths);
     ErrCode RenameAllTempDir(const std::unordered_map<std::string, InnerBundleInfo> &newInfos) const;
     ErrCode FindSignatureFileDir(const std::string &moduleName, std::string &signatureFileDir);
@@ -675,12 +679,15 @@ private:
     void GenerateOdid(std::unordered_map<std::string, InnerBundleInfo> &infos,
         const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes) const;
     void SetAppDistributionType(const std::unordered_map<std::string, InnerBundleInfo> &infos);
-    void ForceWriteToDisk() const;
+    ErrCode CreateShaderCache(const std::string &bundleName, int32_t uid, int32_t gid) const;
+    ErrCode DeleteShaderCache(const std::string &bundleName) const;
+    void CreateCloudShader(const std::string &bundleName, int32_t uid, int32_t gid) const;
+    bool VerifyActivationLock() const;
     std::vector<std::string> GenerateScreenLockProtectionDir(const std::string &bundleName) const;
     void CreateScreenLockProtectionDir();
     void DeleteScreenLockProtectionDir(const std::string bundleName) const;
     bool SetEncryptionDirPolicy(InnerBundleInfo &info);
-    void DeleteEncryptionKeyId(const InnerBundleInfo &oldInfo) const;
+    void DeleteEncryptionKeyId(const InnerBundleInfo &oldInfo, bool isKeepData) const;
     void CreateScreenLockProtectionExistDirs(const InnerBundleInfo &info, const std::string &dir);
 #ifdef APP_DOMAIN_VERIFY_ENABLED
     void PrepareSkillUri(const std::vector<Skill> &skills, std::vector<AppDomainVerify::SkillUri> &skillUris) const;
@@ -689,10 +696,6 @@ private:
         const std::string &bundleDataDirPath, const int32_t limitSize) const;
     void VerifyDomain();
     void ClearDomainVerifyStatus(const std::string &appIdentifier, const std::string &bundleName) const;
-    ErrCode CreateShaderCache(const std::string &bundleName, int32_t uid, int32_t gid) const;
-    ErrCode DeleteShaderCache(const std::string &bundleName) const;
-    void CreateCloudShader(const std::string &bundleName, int32_t uid, int32_t gid) const;
-    bool VerifyActivationLock() const;
     void SetAtomicServiceModuleUpgrade(const InnerBundleInfo &oldInfo);
     void UpdateExtensionSandboxInfo(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
         const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
@@ -707,10 +710,14 @@ private:
     void RemoveCreatedExtensionDirsForException() const;
     void RemoveOldExtensionDirs() const;
     ErrCode InnerProcessUpdateHapToken(const bool isOldSystemApp);
+    bool InitDataMgr();
     std::string GetInstallSource(const InstallParam &installParam) const;
     void SetInstallSourceToAppInfo(std::unordered_map<std::string, InnerBundleInfo> &infos,
         const InstallParam &installParam) const;
-    bool InitDataMgr();
+    bool IsAppInBlocklist(const std::string &bundleName) const;
+    bool CheckWhetherCanBeUninstalled(const std::string &bundleName) const;
+    void CheckSystemFreeSizeAndClean() const;
+
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
     std::string bundleName_;
@@ -761,6 +768,7 @@ private:
     std::string entryModuleName_ = "";
     std::map<std::string, std::string> pgoParams_;
     bool isEnterpriseBundle_ = false;
+    bool isInternaltestingBundle_ = false;
     std::string appIdentifier_ = "";
     Security::Verify::HapVerifyResult verifyRes_;
     std::map<std::string, std::string> targetSoPathMap_;

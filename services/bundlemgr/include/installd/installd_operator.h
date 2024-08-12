@@ -270,10 +270,6 @@ public:
     static bool CopyDriverSoFiles(const BundleExtractor &extractor, const std::string &originalDir,
         const std::string &destinedDir);
 
-    static void ChangeDirProperties(const std::string &path, int32_t uid, int32_t gid);
-
-    static bool ChangeDirPropertiesRecursively(const std::string &path, int32_t uid, int32_t gid);
-
 #if defined(CODE_ENCRYPTION_ENABLE)
     static ErrCode ExtractSoFilesToTmpHapPath(const std::string &hapPath, const std::string &cpuAbi,
         const std::string &tmpSoPath, int32_t uid);
@@ -293,6 +289,13 @@ public:
         const int32_t userId, std::string &keyId);
 
     static bool DeleteKeyId(const std::string &keyId);
+
+    /**
+     * @brief Add file Delete dfx
+     * @param path Indicates the directory path to add dfx.
+     * @return
+     */
+    static void AddDeleteDfx(const std::string &path);
 
 private:
     static bool OpenHandle(void **handle);

@@ -50,6 +50,8 @@ const std::string MODULE_PACKAGE = "com.example.test";
 const std::string MODULE_PATH = "test_tmp";
 const std::string ENTRY = "entry";
 const std::string PROXY_DATAS = "2";
+const std::string NONISOLATION_ONLY_VALUE = "nonisolationOnly";
+const std::string ISOLATION_ONLY_VALUE = "isolationOnly";
 const int32_t PRIORITY_ONE = 1;
 const int32_t PRIORITY_TWO = 2;
 const int32_t TEST_UID = 20013999;
@@ -739,7 +741,7 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabel_0003, Function | SmallTest |
     newInfo.SetAppDistributionType("hos_system_type");
     BaseBundleInstaller baseBundleInstaller;
     auto ret = baseBundleInstaller.CheckAppLabel(oldInfo, newInfo);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_APP_DISTRIBUTION_TYPE_NOT_SAME);
+    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
@@ -1263,108 +1265,16 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabel_0010, Function | SmallTest |
 /**
  * @tc.number: CheckAppLabel_0011
  * @tc.name: test the start function of CheckAppLabel
- * @tc.desc: 1. CheckAppLabel check maxCount of multiAppMode
+ * @tc.desc: 1. BundleInstallChecker
 */
 HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabel_0011, Function | SmallTest | Level0)
 {
     InnerBundleInfo oldInfo;
     InnerBundleInfo newInfo;
-    oldInfo.baseApplicationInfo_->multiAppMode.multiAppModeType = MultiAppModeType::APP_CLONE;
-    newInfo.baseApplicationInfo_->multiAppMode.multiAppModeType = MultiAppModeType::APP_CLONE;
-    oldInfo.baseApplicationInfo_->multiAppMode.maxCount = 3;
-    newInfo.baseApplicationInfo_->multiAppMode.maxCount = 3;
+    oldInfo.SetHwasanEnabled(false);
+    newInfo.SetHwasanEnabled(true);
     BaseBundleInstaller baseBundleInstaller;
-    auto ret = baseBundleInstaller.CheckMaxCountForClone(oldInfo, newInfo);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.number: CheckAppLabel_0012
- * @tc.name: test the start function of CheckAppLabel
- * @tc.desc: 1. CheckAppLabel check maxCount of multiAppMode
-*/
-HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabel_0012, Function | SmallTest | Level0)
-{
-    InnerBundleInfo oldInfo;
-    InnerBundleInfo newInfo;
-    oldInfo.baseApplicationInfo_->multiAppMode.multiAppModeType = MultiAppModeType::APP_CLONE;
-    newInfo.baseApplicationInfo_->multiAppMode.multiAppModeType = MultiAppModeType::APP_CLONE;
-    oldInfo.baseApplicationInfo_->multiAppMode.maxCount = 3;
-    newInfo.baseApplicationInfo_->multiAppMode.maxCount = 5;
-    BaseBundleInstaller baseBundleInstaller;
-    auto ret = baseBundleInstaller.CheckMaxCountForClone(oldInfo, newInfo);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.number: CheckAppLabel_0013
- * @tc.name: test the start function of CheckAppLabel
- * @tc.desc: 1. CheckAppLabel check maxCount of multiAppMode
-*/
-HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabel_0013, Function | SmallTest | Level0)
-{
-    InnerBundleInfo oldInfo;
-    InnerBundleInfo newInfo;
-    oldInfo.baseApplicationInfo_->multiAppMode.multiAppModeType = MultiAppModeType::APP_CLONE;
-    newInfo.baseApplicationInfo_->multiAppMode.multiAppModeType = MultiAppModeType::APP_CLONE;
-    oldInfo.baseApplicationInfo_->multiAppMode.maxCount = 3;
-    newInfo.baseApplicationInfo_->multiAppMode.maxCount = 1;
-    BaseBundleInstaller baseBundleInstaller;
-    auto ret = baseBundleInstaller.CheckMaxCountForClone(oldInfo, newInfo);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_MULTI_APP_MAX_COUNT_DECREASE);
-}
-
-/**
- * @tc.number: CheckAppLabel_0014
- * @tc.name: test the start function of CheckAppLabel
- * @tc.desc: 1. CheckAppLabel check maxCount of multiAppMode
-*/
-HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabel_0014, Function | SmallTest | Level0)
-{
-    InnerBundleInfo oldInfo;
-    InnerBundleInfo newInfo;
-    oldInfo.baseApplicationInfo_->multiAppMode.multiAppModeType = MultiAppModeType::MULTI_INSTANCE;
-    newInfo.baseApplicationInfo_->multiAppMode.multiAppModeType = MultiAppModeType::MULTI_INSTANCE;
-    oldInfo.baseApplicationInfo_->multiAppMode.maxCount = 3;
-    newInfo.baseApplicationInfo_->multiAppMode.maxCount = 3;
-    BaseBundleInstaller baseBundleInstaller;
-    auto ret = baseBundleInstaller.CheckMaxCountForClone(oldInfo, newInfo);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.number: CheckAppLabel_0015
- * @tc.name: test the start function of CheckAppLabel
- * @tc.desc: 1. CheckAppLabel check maxCount of multiAppMode
-*/
-HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabel_0015, Function | SmallTest | Level0)
-{
-    InnerBundleInfo oldInfo;
-    InnerBundleInfo newInfo;
-    oldInfo.baseApplicationInfo_->multiAppMode.multiAppModeType = MultiAppModeType::MULTI_INSTANCE;
-    newInfo.baseApplicationInfo_->multiAppMode.multiAppModeType = MultiAppModeType::MULTI_INSTANCE;
-    oldInfo.baseApplicationInfo_->multiAppMode.maxCount = 3;
-    newInfo.baseApplicationInfo_->multiAppMode.maxCount = 5;
-    BaseBundleInstaller baseBundleInstaller;
-    auto ret = baseBundleInstaller.CheckMaxCountForClone(oldInfo, newInfo);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.number: CheckAppLabel_0016
- * @tc.name: test the start function of CheckAppLabel
- * @tc.desc: 1. CheckAppLabel check maxCount of multiAppMode
-*/
-HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabel_0016, Function | SmallTest | Level0)
-{
-    InnerBundleInfo oldInfo;
-    InnerBundleInfo newInfo;
-    oldInfo.baseApplicationInfo_->multiAppMode.multiAppModeType = MultiAppModeType::MULTI_INSTANCE;
-    newInfo.baseApplicationInfo_->multiAppMode.multiAppModeType = MultiAppModeType::MULTI_INSTANCE;
-    oldInfo.baseApplicationInfo_->multiAppMode.maxCount = 3;
-    newInfo.baseApplicationInfo_->multiAppMode.maxCount = 1;
-    BaseBundleInstaller baseBundleInstaller;
-    auto ret = baseBundleInstaller.CheckMaxCountForClone(oldInfo, newInfo);
+    auto ret = baseBundleInstaller.CheckAppLabel(oldInfo, newInfo);
     EXPECT_EQ(ret, ERR_OK);
 }
 
@@ -1385,7 +1295,7 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabelInfo_0008, Function | SmallTe
     infos.emplace(HAP, innerBundleInfo1);
     infos.emplace(HAP_ONE, innerBundleInfo2);
     auto ret = installChecker.CheckAppLabelInfo(infos);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_RELEASETYPE_COMPATIBLE_NOT_SAME);
+    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
@@ -1818,6 +1728,26 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabelInfo_0025, Function | SmallTe
     InnerBundleInfo innerBundleInfo2;
     innerBundleInfo1.SetTsanEnabled(true);
     innerBundleInfo2.SetTsanEnabled(false);
+    infos.emplace(HAP, innerBundleInfo1);
+    infos.emplace(HAP_ONE, innerBundleInfo2);
+    auto ret = installChecker.CheckAppLabelInfo(infos);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: CheckAppLabelInfo_0026
+ * @tc.name: test the start function of CheckAppLabelInfo
+ * @tc.desc: 1. CheckAppLabelInfo_0026
+ * @tc.require: issueI6PKSW
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckAppLabelInfo_0026, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo1;
+    InnerBundleInfo innerBundleInfo2;
+    innerBundleInfo1.SetHwasanEnabled(true);
+    innerBundleInfo2.SetHwasanEnabled(false);
     infos.emplace(HAP, innerBundleInfo1);
     infos.emplace(HAP_ONE, innerBundleInfo2);
     auto ret = installChecker.CheckAppLabelInfo(infos);
@@ -2314,6 +2244,7 @@ HWTEST_F(BmsBundleInstallCheckerTest, MatchSignature_0102, Function | SmallTest 
 {
     BundleInstallChecker installChecker;
     std::vector<std::string> appSignatures;
+    DelayedSingleton<BundleMgrService>::GetInstance()->InitBundleDataMgr();
     bool res = installChecker.MatchOldSignatures("", appSignatures);
     EXPECT_FALSE(res);
 }
@@ -2503,5 +2434,140 @@ HWTEST_F(BmsBundleInstallCheckerTest, GetEntryModuleNameTest, Function | SmallTe
     innerBundleInfonfo.InsertInnerModuleInfo(HAP_ONE, innerModuleInfo);
     res = innerBundleInfonfo.GetEntryModuleName();
     EXPECT_EQ(res.empty(), false);
+}
+
+/**
+ * @tc.number: VaildInstallPermission_0100
+ * @tc.name: test VaildInstallPermission
+ * @tc.desc: 1.test install permission
+ */
+HWTEST_F(BmsBundleInstallCheckerTest, VaildInstallPermission_0100, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    InstallParam installParam;
+    installParam.isSelfUpdate = false;
+    std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
+    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    EXPECT_EQ(ret, true);
+
+    Security::Verify::HapVerifyResult result;
+    hapVerifyRes.emplace_back(result);
+    ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: FindModuleInInstalledPackage_0100
+ * @tc.name: test FindModuleInInstalledPackage
+ * @tc.desc: 1.test find module in install package
+ */
+HWTEST_F(BmsBundleInstallCheckerTest, FindModuleInInstalledPackage_0100, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    std::string moduleName = ENTRY;
+    std::string bundleName = BUNDLE_NAME;
+    uint32_t versionCode = 0;
+    bool ret = installChecker.FindModuleInInstalledPackage(moduleName, bundleName, versionCode);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: CheckHapHashParams_0200
+ * @tc.name: test the function of CheckHapHashParams
+ * @tc.desc: 1.test check hap hash params by CheckHapHashParams
+*/
+HWTEST_F(BmsBundleInstallCheckerTest, CheckHapHashParams_0200, Function | SmallTest | Level0)
+{
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo innerBundleInfo;
+    infos.emplace(HAP, innerBundleInfo);
+    std::map<std::string, std::string> hashParams;
+    hashParams.insert(pair<string, string>(ENTRY, BUNDLE_NAME));
+    BundleInstallChecker installChecker;
+    auto ret = installChecker.CheckHapHashParams(infos, hashParams);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_FAILED_MODULE_NAME_EMPTY);
+
+    std::map<std::string, InnerModuleInfo> innerModuleInfos;
+    InnerModuleInfo innerModuleInfo;
+    ProxyData data;
+    data.uri = MODULE_PATH;
+    innerModuleInfo.moduleName = MODULE_PACKAGE;
+    innerModuleInfo.proxyDatas.emplace_back(data);
+    innerModuleInfos.try_emplace(HAP, innerModuleInfo);
+    innerBundleInfo.innerModuleInfos_ = innerModuleInfos;
+    infos.clear();
+    infos.emplace(HAP, innerBundleInfo);
+    ret = installChecker.CheckHapHashParams(infos, hashParams);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_FAILED_CHECK_HAP_HASH_PARAM);
+}
+
+/**
+ * @tc.number: CheckEnterpriseBundle_0100
+ * @tc.name: test CheckEnterpriseBundle
+ * @tc.desc: 1.test check enterprise bundle
+ */
+HWTEST_F(BmsBundleInstallCheckerTest, CheckEnterpriseBundle_0100, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    Security::Verify::HapVerifyResult result;
+    Security::Verify::ProvisionInfo provisionInfo;
+    provisionInfo.type = Security::Verify::ProvisionType::DEBUG;
+    provisionInfo.distributionType = Security::Verify::AppDistType::ENTERPRISE_NORMAL;
+    result.SetProvisionInfo(provisionInfo);
+    bool ret = installChecker.CheckEnterpriseBundle(result);
+    EXPECT_EQ(ret, true);
+
+    provisionInfo.distributionType = Security::Verify::AppDistType::ENTERPRISE_MDM;
+    result.SetProvisionInfo(provisionInfo);
+    ret = installChecker.CheckEnterpriseBundle(result);
+    EXPECT_EQ(ret, true);
+
+    provisionInfo.distributionType = Security::Verify::AppDistType::ENTERPRISE;
+    result.SetProvisionInfo(provisionInfo);
+    ret = installChecker.CheckEnterpriseBundle(result);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: ParseBundleInfo_0100
+ * @tc.name: test ParseBundleInfo
+ * @tc.desc: 1.test parse bundle info
+ */
+HWTEST_F(BmsBundleInstallCheckerTest, ParseBundleInfo_0100, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    std::string bundlePath = "";
+    InnerBundleInfo info;
+    BundlePackInfo packInfo;
+    bool ret = installChecker.ParseBundleInfo(bundlePath, info, packInfo);
+    EXPECT_NE(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: FindModuleInInstallingPackage_0100
+ * @tc.name: test FindModuleInInstallingPackage
+ * @tc.desc: 1.test find module in installing package
+ */
+HWTEST_F(BmsBundleInstallCheckerTest, FindModuleInInstallingPackage_0100, Function | SmallTest | Level0)
+{
+    BundleInstallChecker installChecker;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    std::string moduleName = MODULE_PACKAGE;
+    std::string bundleName = BUNDLE_NAME;
+    bool ret = installChecker.FindModuleInInstallingPackage(moduleName, bundleName, infos);
+    EXPECT_EQ(ret, false);
+
+    std::map<std::string, InnerModuleInfo> innerModuleInfos;
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo innerModuleInfo;
+    ProxyData data;
+    data.uri = MODULE_PATH;
+    innerModuleInfo.moduleName = MODULE_PACKAGE;
+    innerModuleInfo.proxyDatas.emplace_back(data);
+    innerModuleInfos.try_emplace(HAP, innerModuleInfo);
+    innerBundleInfo.innerModuleInfos_ = innerModuleInfos;
+    infos.emplace(HAP, innerBundleInfo);
+    ret = installChecker.FindModuleInInstallingPackage(moduleName, bundleName, infos);
+    EXPECT_EQ(ret, false);
 }
 } // OHOS

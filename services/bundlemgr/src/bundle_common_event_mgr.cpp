@@ -16,16 +16,10 @@
 #include "bundle_common_event_mgr.h"
 
 #include "account_helper.h"
-#include "app_log_wrapper.h"
-#include "appexecfwk_errors.h"
 #include "bundle_common_event.h"
-#include "bundle_constants.h"
-#include "bundle_resource_change_type.h"
-#include "bundle_service_constants.h"
 #include "bundle_util.h"
 #include "common_event_manager.h"
 #include "common_event_support.h"
-#include "want.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -35,15 +29,18 @@ constexpr const char* IS_AGING_UNINSTALL = "isAgingUninstall";
 constexpr const char* APP_ID = "appId";
 constexpr const char* IS_MODULE_UPDATE = "isModuleUpdate";
 constexpr const char* IS_ENABLE_DYNAMIC_ICON = "isEnableDynamicIcon";
+constexpr const char* BUNDLE_RESOURCES_CHANGED = "usual.event.BUNDLE_RESOURCES_CHANGED";
 constexpr const char* APP_IDENTIFIER = "appIdentifier";
 constexpr const char* APP_DISTRIBUTION_TYPE = "appDistributionType";
-constexpr const char* APP_INDEX = "appIndex";
-const std::string BUNDLE_RESOURCES_CHANGED = "usual.event.BUNDLE_RESOURCES_CHANGED";
-constexpr const char* UID = "uid";
-constexpr const char* SANDBOX_APP_INDEX = "sandbox_app_index";
 constexpr const char* BUNDLE_TYPE = "bundleType";
 constexpr const char* ATOMIC_SERVICE_MODULE_UPGRADE = "atomicServiceModuleUpgrade";
+constexpr const char* UID = "uid";
+constexpr const char* SANDBOX_APP_INDEX = "sandbox_app_index";
 constexpr const char* BUNDLE_RESOURCE_CHANGE_TYPE = "bundleResourceChangeType";
+constexpr const char* APP_INDEX = "appIndex";
+constexpr const char* TYPE = "type";
+constexpr const char* RESULT_CODE = "resultCode";
+constexpr const char* PERMISSION_GET_DISPOSED_STATUS = "ohos.permission.GET_DISPOSED_APP_STATUS";
 }
 
 BundleCommonEventMgr::BundleCommonEventMgr()
@@ -125,7 +122,7 @@ void BundleCommonEventMgr::SetNotifyWant(OHOS::AAFwk::Want& want, const NotifyBu
     element.SetModuleName(installResult.modulePackage);
     element.SetAbilityName(installResult.abilityName);
     want.SetElement(element);
-    want.SetParam(UID, installResult.uid);
+    want.SetParam(Constants::UID, installResult.uid);
     want.SetParam(Constants::USER_ID, BundleUtil::GetUserIdByUid(installResult.uid));
     want.SetParam(Constants::ABILITY_NAME, installResult.abilityName);
     want.SetParam(ACCESS_TOKEN_ID, static_cast<int32_t>(installResult.accessTokenId));
@@ -134,9 +131,11 @@ void BundleCommonEventMgr::SetNotifyWant(OHOS::AAFwk::Want& want, const NotifyBu
     want.SetParam(IS_MODULE_UPDATE, installResult.isModuleUpdate);
     want.SetParam(APP_IDENTIFIER, installResult.appIdentifier);
     want.SetParam(APP_DISTRIBUTION_TYPE, installResult.appDistributionType);
-    want.SetParam(APP_INDEX, installResult.appIndex);
     want.SetParam(BUNDLE_TYPE, installResult.bundleType);
     want.SetParam(ATOMIC_SERVICE_MODULE_UPGRADE, installResult.atomicServiceModuleUpgrade);
+    want.SetParam(APP_INDEX, installResult.appIndex);
+    want.SetParam(TYPE, static_cast<int32_t>(installResult.type));
+    want.SetParam(RESULT_CODE, installResult.resultCode);
 }
 
 ErrCode BundleCommonEventMgr::NotifySandboxAppStatus(const InnerBundleInfo &info, int32_t uid, int32_t userId,
@@ -208,7 +207,8 @@ void BundleCommonEventMgr::NotifySetDiposedRule(
     EventFwk::CommonEventData commonData { want };
     commonData.SetData(data);
     EventFwk::CommonEventPublishInfo publishInfo;
-    std::vector<std::string> permissionVec { ServiceConstants::PERMISSION_MANAGE_DISPOSED_APP_STATUS };
+    std::vector<std::string> permissionVec { ServiceConstants::PERMISSION_MANAGE_DISPOSED_APP_STATUS,
+        PERMISSION_GET_DISPOSED_STATUS };
     publishInfo.SetSubscriberPermissions(permissionVec);
     EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
 }
@@ -222,7 +222,8 @@ void BundleCommonEventMgr::NotifyDeleteDiposedRule(const std::string &appId, int
     want.SetParam(APP_INDEX, appIndex);
     EventFwk::CommonEventData commonData { want };
     EventFwk::CommonEventPublishInfo publishInfo;
-    std::vector<std::string> permissionVec { ServiceConstants::PERMISSION_MANAGE_DISPOSED_APP_STATUS };
+    std::vector<std::string> permissionVec { ServiceConstants::PERMISSION_MANAGE_DISPOSED_APP_STATUS,
+        PERMISSION_GET_DISPOSED_STATUS };
     publishInfo.SetSubscriberPermissions(permissionVec);
     EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
 }

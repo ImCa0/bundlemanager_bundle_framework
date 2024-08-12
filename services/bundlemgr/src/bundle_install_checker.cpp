@@ -15,15 +15,10 @@
 
 #include "bundle_install_checker.h"
 
-#include <regex>
-
 #include "app_log_tag_wrapper.h"
-#include "bundle_data_mgr.h"
 #include "bundle_mgr_service.h"
-#include "bundle_mgr_service_event_handler.h"
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
-#include "bundle_util.h"
 #include "parameter.h"
 #include "parameters.h"
 #include "privilege_extension_ability_type.h"
@@ -33,41 +28,41 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string PRIVILEGE_ALLOW_APP_DATA_NOT_CLEARED = "AllowAppDataNotCleared";
-const std::string PRIVILEGE_ALLOW_APP_MULTI_PROCESS = "AllowAppMultiProcess";
-const std::string PRIVILEGE_ALLOW_APP_DESKTOP_ICON_HIDE = "AllowAppDesktopIconHide";
-const std::string PRIVILEGE_ALLOW_ABILITY_PRIORITY_QUERIED = "AllowAbilityPriorityQueried";
-const std::string PRIVILEGE_ALLOW_ABILITY_EXCLUDE_FROM_MISSIONS = "AllowAbilityExcludeFromMissions";
-const std::string PRIVILEGE_ALLOW_MISSION_NOT_CLEARED = "AllowMissionNotCleared";
-const std::string PRIVILEGE_ALLOW_APP_USE_PRIVILEGE_EXTENSION = "AllowAppUsePrivilegeExtension";
-const std::string PRIVILEGE_ALLOW_FORM_VISIBLE_NOTIFY = "AllowFormVisibleNotify";
-const std::string PRIVILEGE_ALLOW_APP_SHARE_LIBRARY = "AllowAppShareLibrary";
-const std::string PRIVILEGE_ALLOW_ENABLE_NOTIFICATION = "AllowEnableNotification";
-const std::string ALLOW_APP_DATA_NOT_CLEARED = "allowAppDataNotCleared";
-const std::string ALLOW_APP_MULTI_PROCESS = "allowAppMultiProcess";
-const std::string ALLOW_APP_DESKTOP_ICON_HIDE = "allowAppDesktopIconHide";
-const std::string ALLOW_ABILITY_PRIORITY_QUERIED = "allowAbilityPriorityQueried";
-const std::string ALLOW_ABILITY_EXCLUDE_FROM_MISSIONS = "allowAbilityExcludeFromMissions";
-const std::string ALLOW_MISSION_NOT_CLEARED = "allowMissionNotCleared";
-const std::string ALLOW_APP_USE_PRIVILEGE_EXTENSION = "allowAppUsePrivilegeExtension";
-const std::string ALLOW_FORM_VISIBLE_NOTIFY = "allowFormVisibleNotify";
-const std::string ALLOW_APP_SHARE_LIBRARY = "allowAppShareLibrary";
-const std::string ALLOW_ENABLE_NOTIFICATION = "allowEnableNotification";
-const std::string APP_TEST_BUNDLE_NAME = "com.OpenHarmony.app.test";
-const std::string BUNDLE_NAME_XTS_TEST = "com.acts.";
-const std::string APL_NORMAL = "normal";
-const std::string SLASH = "/";
-const std::string DOUBLE_SLASH = "//";
-const std::string SUPPORT_ISOLATION_MODE = "persist.bms.supportIsolationMode";
-const std::string VALUE_TRUE = "true";
-const std::string VALUE_TRUE_BOOL = "1";
-const std::string VALUE_FALSE = "false";
-const std::string NONISOLATION_ONLY = "nonisolationOnly";
-const std::string ISOLATION_ONLY = "isolationOnly";
-const std::string SUPPORT_APP_TYPES = "const.bms.supportAppTypes";
-const std::string SUPPORT_APP_TYPES_SEPARATOR = ",";
-const int32_t SLAH_OFFSET = 2;
-const int32_t THRESHOLD_VAL_LEN = 40;
+constexpr const char* PRIVILEGE_ALLOW_APP_DATA_NOT_CLEARED = "AllowAppDataNotCleared";
+constexpr const char* PRIVILEGE_ALLOW_APP_MULTI_PROCESS = "AllowAppMultiProcess";
+constexpr const char* PRIVILEGE_ALLOW_APP_DESKTOP_ICON_HIDE = "AllowAppDesktopIconHide";
+constexpr const char* PRIVILEGE_ALLOW_ABILITY_PRIORITY_QUERIED = "AllowAbilityPriorityQueried";
+constexpr const char* PRIVILEGE_ALLOW_ABILITY_EXCLUDE_FROM_MISSIONS = "AllowAbilityExcludeFromMissions";
+constexpr const char* PRIVILEGE_ALLOW_MISSION_NOT_CLEARED = "AllowMissionNotCleared";
+constexpr const char* PRIVILEGE_ALLOW_APP_USE_PRIVILEGE_EXTENSION = "AllowAppUsePrivilegeExtension";
+constexpr const char* PRIVILEGE_ALLOW_FORM_VISIBLE_NOTIFY = "AllowFormVisibleNotify";
+constexpr const char* PRIVILEGE_ALLOW_APP_SHARE_LIBRARY = "AllowAppShareLibrary";
+constexpr const char* PRIVILEGE_ALLOW_ENABLE_NOTIFICATION = "AllowEnableNotification";
+constexpr const char* ALLOW_APP_DATA_NOT_CLEARED = "allowAppDataNotCleared";
+constexpr const char* ALLOW_APP_MULTI_PROCESS = "allowAppMultiProcess";
+constexpr const char* ALLOW_APP_DESKTOP_ICON_HIDE = "allowAppDesktopIconHide";
+constexpr const char* ALLOW_ABILITY_PRIORITY_QUERIED = "allowAbilityPriorityQueried";
+constexpr const char* ALLOW_ABILITY_EXCLUDE_FROM_MISSIONS = "allowAbilityExcludeFromMissions";
+constexpr const char* ALLOW_MISSION_NOT_CLEARED = "allowMissionNotCleared";
+constexpr const char* ALLOW_APP_USE_PRIVILEGE_EXTENSION = "allowAppUsePrivilegeExtension";
+constexpr const char* ALLOW_FORM_VISIBLE_NOTIFY = "allowFormVisibleNotify";
+constexpr const char* ALLOW_APP_SHARE_LIBRARY = "allowAppShareLibrary";
+constexpr const char* ALLOW_ENABLE_NOTIFICATION = "allowEnableNotification";
+constexpr const char* APP_TEST_BUNDLE_NAME = "com.OpenHarmony.app.test";
+constexpr const char* BUNDLE_NAME_XTS_TEST = "com.acts.";
+constexpr const char* APL_NORMAL = "normal";
+constexpr const char* SLASH = "/";
+constexpr const char* DOUBLE_SLASH = "//";
+constexpr const char* SUPPORT_ISOLATION_MODE = "persist.bms.supportIsolationMode";
+constexpr const char* VALUE_TRUE = "true";
+constexpr const char* VALUE_TRUE_BOOL = "1";
+constexpr const char* VALUE_FALSE = "false";
+constexpr const char* NONISOLATION_ONLY = "nonisolationOnly";
+constexpr const char* ISOLATION_ONLY = "isolationOnly";
+constexpr const char* SUPPORT_APP_TYPES = "const.bms.supportAppTypes";
+constexpr const char* SUPPORT_APP_TYPES_SEPARATOR = ",";
+constexpr int8_t SLAH_OFFSET = 2;
+constexpr int8_t THRESHOLD_VAL_LEN = 40;
 constexpr const char* SYSTEM_APP_SCAN_PATH = "/system/app";
 constexpr const char* DEVICE_TYPE_OF_DEFAULT = "default";
 constexpr const char* DEVICE_TYPE_OF_PHONE = "phone";
@@ -150,9 +145,9 @@ bool IsSystemExtensionAbilityType(ExtensionAbilityType type)
 
 ErrCode BundleInstallChecker::CheckSysCap(const std::vector<std::string> &bundlePaths)
 {
-    LOG_D(BMS_TAG_INSTALLER, "check hap syscaps start.");
+    LOG_D(BMS_TAG_INSTALLER, "check hap syscaps start");
     if (bundlePaths.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "check hap syscaps failed due to empty bundlePaths!");
+        LOG_NOFUNC_E(BMS_TAG_INSTALLER, "empty bundlePaths check hap syscaps fail");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
 
@@ -186,7 +181,7 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
 {
     LOG_D(BMS_TAG_INSTALLER, "Check multiple haps signInfo");
     if (bundlePaths.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "check hap sign info failed due to empty bundlePaths!");
+        LOG_E(BMS_TAG_INSTALLER, "check hap sign info failed due to empty bundlePaths");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
     for (const std::string &bundlePath : bundlePaths) {
@@ -202,7 +197,7 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
     }
 
     if (hapVerifyRes.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "no sign info in the all haps!");
+        LOG_E(BMS_TAG_INSTALLER, "no sign info in the all haps");
         return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
     }
 
@@ -263,10 +258,12 @@ bool BundleInstallChecker::VaildInstallPermission(const InstallParam &installPar
     PermissionStatus installBundleStatus = installParam.installBundlePermissionStatus;
     PermissionStatus installEnterpriseBundleStatus = installParam.installEnterpriseBundlePermissionStatus;
     PermissionStatus installEtpMdmBundleStatus = installParam.installEtpMdmBundlePermissionStatus;
+    PermissionStatus installInternaltestingBundleStatus = installParam.installInternaltestingBundlePermissionStatus;
     bool isCallByShell = installParam.isCallByShell;
     if (!isCallByShell && installBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
         installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installEtpMdmBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
+        installEtpMdmBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
+        installInternaltestingBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
         return true;
     }
     for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
@@ -286,6 +283,13 @@ bool BundleInstallChecker::VaildInstallPermission(const InstallParam &installPar
             provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM) {
             bool result = VaildEnterpriseInstallPermission(installParam, provisionInfo);
             if (!result) {
+                return false;
+            }
+            continue;
+        }
+        if (provisionInfo.distributionType == Security::Verify::AppDistType::INTERNALTESTING) {
+            if (!isCallByShell && installInternaltestingBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+                LOG_E(BMS_TAG_INSTALLER, "install internaltesting bundle permission denied");
                 return false;
             }
             continue;
@@ -365,7 +369,7 @@ ErrCode BundleInstallChecker::ParseHapFiles(
 #endif
         if (newInfo.HasEntry()) {
             if (isContainEntry_) {
-                LOG_E(BMS_TAG_INSTALLER, "more than one entry hap in the direction!");
+                LOG_E(BMS_TAG_INSTALLER, "more than one entry hap in the direction");
                 return ERR_APPEXECFWK_INSTALL_INVALID_NUMBER_OF_ENTRY_HAP;
             }
             isContainEntry_ = true;
@@ -380,15 +384,14 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         // from provision file
         ParseAppPrivilegeCapability(provisionInfo, appPrivilegeCapability);
         // form install_list_capability.json, higher priority than provision file
-        FetchPrivilegeCapabilityFromPreConfig(
-            newInfo.GetBundleName(), provisionInfo.fingerprint, appPrivilegeCapability);
-        // modify fingerprint to appId
+        // allow appIdentifier/appId/fingerprint
         newInfo.SetProvisionId(provisionInfo.appId);
+        std::vector<std::string> appSignatures;
+        appSignatures.emplace_back(provisionInfo.bundleInfo.appIdentifier);
+        appSignatures.emplace_back(newInfo.GetAppId());
+        appSignatures.emplace_back(provisionInfo.fingerprint);
         FetchPrivilegeCapabilityFromPreConfig(
-            newInfo.GetBundleName(), newInfo.GetAppId(), appPrivilegeCapability);
-        // allow appIdentifier
-        FetchPrivilegeCapabilityFromPreConfig(
-            newInfo.GetBundleName(), provisionInfo.bundleInfo.appIdentifier, appPrivilegeCapability);
+            newInfo.GetBundleName(), appSignatures, appPrivilegeCapability);
         // process bundleInfo by appPrivilegeCapability
         result = ProcessBundleInfoByPrivilegeCapability(appPrivilegeCapability, newInfo);
         if (result != ERR_OK) {
@@ -443,6 +446,7 @@ ErrCode BundleInstallChecker::CheckInstallPermission(const InstallCheckParam &ch
     if ((checkParam.installBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
         checkParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
         checkParam.installEtpNormalBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
+        checkParam.installInternaltestingBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
         checkParam.installEtpMdmBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS) &&
         !VaildInstallPermissionForShare(checkParam, hapVerifyRes)) {
         // need vaild permission
@@ -458,10 +462,12 @@ bool BundleInstallChecker::VaildInstallPermissionForShare(const InstallCheckPara
     PermissionStatus installBundleStatus = checkParam.installBundlePermissionStatus;
     PermissionStatus installEnterpriseBundleStatus = checkParam.installEnterpriseBundlePermissionStatus;
     PermissionStatus installEtpMdmBundleStatus = checkParam.installEtpMdmBundlePermissionStatus;
+    PermissionStatus installInternaltestingBundleStatus = checkParam.installInternaltestingBundlePermissionStatus;
     bool isCallByShell = checkParam.isCallByShell;
     if (!isCallByShell && installBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
         installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installEtpMdmBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
+        installEtpMdmBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
+        installInternaltestingBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
         return true;
     }
     for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
@@ -473,6 +479,13 @@ bool BundleInstallChecker::VaildInstallPermissionForShare(const InstallCheckPara
             }
             if (!isCallByShell && installEnterpriseBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
                 LOG_E(BMS_TAG_INSTALLER, "install enterprise bundle permission denied");
+                return false;
+            }
+            continue;
+        }
+        if (provisionInfo.distributionType == Security::Verify::AppDistType::INTERNALTESTING) {
+            if (!isCallByShell && installInternaltestingBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+                LOG_E(BMS_TAG_INSTALLER, "install internaltesting bundle permission denied");
                 return false;
             }
             continue;
@@ -534,7 +547,7 @@ ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, In
             GetJsonStrFromInfo(moduleInfo.dependencies).c_str());
         for (const auto &dependency : moduleInfo.dependencies) {
             if (!NeedCheckDependency(dependency, info.second)) {
-                LOG_D(BMS_TAG_INSTALLER, "deliveryWithInstall is false, do not check whether the dependency exists.");
+                LOG_D(BMS_TAG_INSTALLER, "deliveryWithInstall is false, do not check whether the dependency exists");
                 continue;
             }
             std::string bundleName =
@@ -542,12 +555,12 @@ ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, In
             if (FindModuleInInstallingPackage(dependency.moduleName, bundleName, infos)) {
                 continue;
             }
-            LOG_W(BMS_TAG_INSTALLER, "The depend module:%{public}s is not exist in installing package.",
+            LOG_W(BMS_TAG_INSTALLER, "The depend module:%{public}s is not exist in installing package",
                 dependency.moduleName.c_str());
             if (!FindModuleInInstalledPackage(dependency.moduleName, bundleName, info.second.GetVersionCode())) {
-                LOG_E(BMS_TAG_INSTALLER, "The depend :%{public}s is not exist.", dependency.moduleName.c_str());
+                LOG_E(BMS_TAG_INSTALLER, "The depend :%{public}s is not exist", dependency.moduleName.c_str());
                 SetCheckResultMsg(
-                    moduleInfo.moduleName + "'s dependent module: " + dependency.moduleName + " does not exist.");
+                    moduleInfo.moduleName + "'s dependent module: " + dependency.moduleName + " does not exist");
                 return ERR_APPEXECFWK_INSTALL_DEPENDENT_MODULE_NOT_EXIST;
             }
         }
@@ -558,16 +571,16 @@ ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, In
 
 bool BundleInstallChecker::NeedCheckDependency(const Dependency &dependency, const InnerBundleInfo &info)
 {
-    LOG_D(BMS_TAG_INSTALLER, "NeedCheckDependency the moduleName is %{public}s, the bundleName is %{public}s.",
+    LOG_D(BMS_TAG_INSTALLER, "NeedCheckDependency the moduleName is %{public}s, the bundleName is %{public}s",
         dependency.moduleName.c_str(), dependency.bundleName.c_str());
 
     if (!dependency.bundleName.empty() && dependency.bundleName != info.GetBundleName()) {
-        LOG_D(BMS_TAG_INSTALLER, "Cross-app dependencies, check dependency with shared bundle installer.");
+        LOG_D(BMS_TAG_INSTALLER, "Cross-app dependencies, check dependency with shared bundle installer");
         return false;
     }
     std::vector<PackageModule> modules = info.GetBundlePackInfo().summary.modules;
     if (modules.empty()) {
-        LOG_D(BMS_TAG_INSTALLER, "NeedCheckDependency modules is empty, need check dependency.");
+        LOG_D(BMS_TAG_INSTALLER, "NeedCheckDependency modules is empty, need check dependency");
         return true;
     }
     for (const auto &module : modules) {
@@ -576,7 +589,7 @@ bool BundleInstallChecker::NeedCheckDependency(const Dependency &dependency, con
         }
     }
 
-    LOG_D(BMS_TAG_INSTALLER, "NeedCheckDependency the module not found, need check dependency.");
+    LOG_D(BMS_TAG_INSTALLER, "NeedCheckDependency the module not found, need check dependency");
     return true;
 }
 
@@ -585,7 +598,7 @@ bool BundleInstallChecker::FindModuleInInstallingPackage(
     const std::string &bundleName,
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
-    LOG_D(BMS_TAG_INSTALLER, "moduleName is %{public}s, the bundleName is %{public}s.",
+    LOG_D(BMS_TAG_INSTALLER, "moduleName is %{public}s, the bundleName is %{public}s",
         moduleName.c_str(), bundleName.c_str());
     for (const auto &info : infos) {
         if (info.second.GetBundleName() == bundleName) {
@@ -922,10 +935,6 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
             LOG_E(BMS_TAG_INSTALLER, "target version not same");
             return ERR_APPEXECFWK_INSTALL_RELEASETYPE_TARGET_NOT_SAME;
         }
-        if (compatible != info.second.GetCompatibleVersion()) {
-            LOG_E(BMS_TAG_INSTALLER, "compatible version not same");
-            return ERR_APPEXECFWK_INSTALL_RELEASETYPE_COMPATIBLE_NOT_SAME;
-        }
         if (releaseType != info.second.GetReleaseType()) {
             LOG_W(BMS_TAG_INSTALLER, "releaseType not same: [%{public}s, %{public}s] vs [%{public}s, %{public}s]",
                 moduleName.c_str(), releaseType.c_str(),
@@ -961,7 +970,7 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
             return ERR_APPEXECFWK_BUNDLE_TYPE_NOT_SAME;
         }
         if (isHmService != info.second.GetEntryInstallationFree()) {
-            LOG_E(BMS_TAG_INSTALLER, "application and hm service are not allowed installed simultaneously.");
+            LOG_E(BMS_TAG_INSTALLER, "application and hm service are not allowed installed simultaneously");
             return ERR_APPEXECFWK_INSTALL_TYPE_ERROR;
         }
         if (debug != info.second.GetBaseApplicationInfo().debug) {
@@ -1158,7 +1167,7 @@ ErrCode BundleInstallChecker::CheckMainElement(const InnerBundleInfo &info)
         return ERR_OK;
     }
     if (info.GetEntryInstallationFree() && innerModuleInfos.cbegin()->second.mainAbility.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "atomic service's mainElement can't be empty.");
+        LOG_E(BMS_TAG_INSTALLER, "atomic service's mainElement can't be empty");
         return ERR_APPEXECFWK_PARSE_PROFILE_PROP_CHECK_ERROR;
     }
     return ERR_OK;
@@ -1178,7 +1187,7 @@ bool BundleInstallChecker::GetPrivilegeCapabilityValue(
 
 void BundleInstallChecker::FetchPrivilegeCapabilityFromPreConfig(
     const std::string &bundleName,
-    const std::string &appSignature,
+    const std::vector<std::string> &appSignatures,
     AppPrivilegeCapability &appPrivilegeCapability)
 {
 #ifdef USE_PRE_BUNDLE_PROFILE
@@ -1190,51 +1199,50 @@ void BundleInstallChecker::FetchPrivilegeCapabilityFromPreConfig(
             bundleName.c_str());
         return;
     }
-    if (!MatchSignature(configInfo.appSignature, appSignature)) {
-        if (!MatchOldSignatures(bundleName, configInfo.appSignature)) {
-            LOG_E(BMS_TAG_INSTALLER, "bundleName: %{public}s signature verify failed in capability list",
-                bundleName.c_str());
-            return;
+    bool match = false;
+    for (const auto &signature : appSignatures) {
+        if (MatchSignature(configInfo.appSignature, signature)) {
+            match = true;
+            break;
         }
     }
+    if (!match && !MatchOldSignatures(bundleName, configInfo.appSignature)) {
+        LOG_NOFUNC_E(BMS_TAG_INSTALLER, "bundleName: %{public}s signature verify failed in capability list",
+            bundleName.c_str());
+        return;
+    }
+
     appPrivilegeCapability.allowUsePrivilegeExtension = GetPrivilegeCapabilityValue(configInfo.existInJsonFile,
         ALLOW_APP_USE_PRIVILEGE_EXTENSION,
         configInfo.allowUsePrivilegeExtension, appPrivilegeCapability.allowUsePrivilegeExtension);
 
     appPrivilegeCapability.allowMultiProcess = GetPrivilegeCapabilityValue(configInfo.existInJsonFile,
-        ALLOW_APP_MULTI_PROCESS,
-        configInfo.allowMultiProcess, appPrivilegeCapability.allowMultiProcess);
+        ALLOW_APP_MULTI_PROCESS, configInfo.allowMultiProcess, appPrivilegeCapability.allowMultiProcess);
 
     appPrivilegeCapability.hideDesktopIcon = GetPrivilegeCapabilityValue(configInfo.existInJsonFile,
-        ALLOW_APP_DESKTOP_ICON_HIDE,
-        configInfo.hideDesktopIcon, appPrivilegeCapability.hideDesktopIcon);
+        ALLOW_APP_DESKTOP_ICON_HIDE, configInfo.hideDesktopIcon, appPrivilegeCapability.hideDesktopIcon);
 
     appPrivilegeCapability.allowQueryPriority = GetPrivilegeCapabilityValue(configInfo.existInJsonFile,
-        ALLOW_ABILITY_PRIORITY_QUERIED,
-        configInfo.allowQueryPriority, appPrivilegeCapability.allowQueryPriority);
+        ALLOW_ABILITY_PRIORITY_QUERIED, configInfo.allowQueryPriority, appPrivilegeCapability.allowQueryPriority);
 
     appPrivilegeCapability.allowExcludeFromMissions = GetPrivilegeCapabilityValue(configInfo.existInJsonFile,
         ALLOW_ABILITY_EXCLUDE_FROM_MISSIONS,
         configInfo.allowExcludeFromMissions, appPrivilegeCapability.allowExcludeFromMissions);
 
     appPrivilegeCapability.allowMissionNotCleared = GetPrivilegeCapabilityValue(configInfo.existInJsonFile,
-        ALLOW_MISSION_NOT_CLEARED,
-        configInfo.allowMissionNotCleared, appPrivilegeCapability.allowMissionNotCleared);
+        ALLOW_MISSION_NOT_CLEARED, configInfo.allowMissionNotCleared, appPrivilegeCapability.allowMissionNotCleared);
 
     appPrivilegeCapability.formVisibleNotify = GetPrivilegeCapabilityValue(configInfo.existInJsonFile,
-        ALLOW_FORM_VISIBLE_NOTIFY,
-        configInfo.formVisibleNotify, appPrivilegeCapability.formVisibleNotify);
+        ALLOW_FORM_VISIBLE_NOTIFY, configInfo.formVisibleNotify, appPrivilegeCapability.formVisibleNotify);
 
     appPrivilegeCapability.userDataClearable = GetPrivilegeCapabilityValue(configInfo.existInJsonFile,
-        ALLOW_APP_DATA_NOT_CLEARED,
-        configInfo.userDataClearable, appPrivilegeCapability.userDataClearable);
+        ALLOW_APP_DATA_NOT_CLEARED, configInfo.userDataClearable, appPrivilegeCapability.userDataClearable);
 
     appPrivilegeCapability.appShareLibrary = GetPrivilegeCapabilityValue(configInfo.existInJsonFile,
-        ALLOW_APP_SHARE_LIBRARY,
-        configInfo.appShareLibrary, appPrivilegeCapability.appShareLibrary);
+        ALLOW_APP_SHARE_LIBRARY, configInfo.appShareLibrary, appPrivilegeCapability.appShareLibrary);
+
     appPrivilegeCapability.allowEnableNotification = GetPrivilegeCapabilityValue(configInfo.existInJsonFile,
-        ALLOW_ENABLE_NOTIFICATION,
-        configInfo.allowEnableNotification, appPrivilegeCapability.allowEnableNotification);
+        ALLOW_ENABLE_NOTIFICATION, configInfo.allowEnableNotification, appPrivilegeCapability.allowEnableNotification);
     LOG_D(BMS_TAG_INSTALLER, "AppPrivilegeCapability %{public}s", appPrivilegeCapability.ToString().c_str());
 #endif
 }
@@ -1245,7 +1253,7 @@ bool BundleInstallChecker::MatchOldSignatures(const std::string &bundleName,
     std::vector<std::string> oldAppIds;
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr->GetOldAppIds(bundleName, oldAppIds)) {
-        LOG_D(BMS_TAG_INSTALLER, "Get OldAppIds failed.");
+        LOG_D(BMS_TAG_INSTALLER, "Get OldAppIds failed");
         return false;
     }
     for (const auto &signature : appSignatures) {
@@ -1261,7 +1269,7 @@ bool BundleInstallChecker::MatchSignature(
     const std::vector<std::string> &appSignatures, const std::string &signature)
 {
     if (appSignatures.empty() || signature.empty()) {
-        LOG_W(BMS_TAG_INSTALLER, "appSignature of signature is empty");
+        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "appSignature of signature is empty");
         return false;
     }
 
@@ -1388,24 +1396,24 @@ ErrCode BundleInstallChecker::CheckDeviceType(std::unordered_map<std::string, In
     for (const auto &info : infos) {
         std::vector<std::string> devVec = info.second.GetDeviceType(info.second.GetCurrentModulePackage());
         if (devVec.empty()) {
-            LOG_W(BMS_TAG_INSTALLER, "deviceTypes is empty");
+            LOG_NOFUNC_W(BMS_TAG_INSTALLER, "deviceTypes is empty");
             continue;
         }
 
         if ((deviceType == DEVICE_TYPE_OF_PHONE) &&
             (find(devVec.begin(), devVec.end(), DEVICE_TYPE_OF_DEFAULT) != devVec.end())) {
-            LOG_W(BMS_TAG_INSTALLER, "current deviceType is phone and bundle is matched with default");
+            LOG_NOFUNC_W(BMS_TAG_INSTALLER, "current deviceType is phone and bundle is matched with default");
             continue;
         }
 
         if ((deviceType == DEVICE_TYPE_OF_DEFAULT) &&
             (find(devVec.begin(), devVec.end(), DEVICE_TYPE_OF_PHONE) != devVec.end())) {
-            LOG_W(BMS_TAG_INSTALLER, "current deviceType is default and bundle is matched with phone");
+            LOG_NOFUNC_W(BMS_TAG_INSTALLER, "current deviceType is default and bundle is matched with phone");
             continue;
         }
 
         if (find(devVec.begin(), devVec.end(), deviceType) == devVec.end()) {
-            LOG_E(BMS_TAG_INSTALLER, "%{public}s is not supported", deviceType.c_str());
+            LOG_NOFUNC_E(BMS_TAG_INSTALLER, "%{public}s is not supported", deviceType.c_str());
             return ERR_APPEXECFWK_INSTALL_DEVICE_TYPE_NOT_SUPPORTED;
         }
     }
@@ -1504,15 +1512,15 @@ ErrCode BundleInstallChecker::CheckProxyDatas(const InnerBundleInfo &innerBundle
 
 bool CheckSupportIsolation(const char *szIsolationModeThresholdMb, const std::string &isolationMode)
 {
-    if ((std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE.c_str()) == 0) ||
-        (std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE_BOOL.c_str()) == 0)) {
+    if ((std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE) == 0) ||
+        (std::strcmp(szIsolationModeThresholdMb, VALUE_TRUE_BOOL) == 0)) {
         if (isolationMode == NONISOLATION_ONLY) {
-            LOG_E(BMS_TAG_INSTALLER, "check isolation mode failed.");
+            LOG_E(BMS_TAG_INSTALLER, "check isolation mode failed");
             return false;
         }
     } else {
         if (isolationMode == ISOLATION_ONLY) {
-            LOG_E(BMS_TAG_INSTALLER, "check isolation mode failed.");
+            LOG_E(BMS_TAG_INSTALLER, "check isolation mode failed");
             return false;
         }
     }
@@ -1526,13 +1534,13 @@ ErrCode BundleInstallChecker::CheckIsolationMode(const std::unordered_map<std::s
         for (const auto &moduleInfo : moduleInfos) {
             std::string isolationMode = moduleInfo.second.isolationMode;
             char szIsolationModeThresholdMb[THRESHOLD_VAL_LEN] = {0};
-            int32_t ret = GetParameter(SUPPORT_ISOLATION_MODE.c_str(), "",
+            int32_t ret = GetParameter(SUPPORT_ISOLATION_MODE, "",
                 szIsolationModeThresholdMb, THRESHOLD_VAL_LEN);
             if (ret <= 0) {
-                LOG_W(BMS_TAG_INSTALLER, "GetParameter failed");
+                LOG_D(BMS_TAG_INSTALLER, "GetParameter failed");
             }
             if (!CheckSupportIsolation(szIsolationModeThresholdMb, isolationMode)) {
-                LOG_E(BMS_TAG_INSTALLER, "check isolation mode failed.");
+                LOG_E(BMS_TAG_INSTALLER, "check isolation mode failed");
                 return ERR_APPEXECFWK_INSTALL_ISOLATION_MODE_FAILED;
             }
         }
@@ -1599,6 +1607,15 @@ bool BundleInstallChecker::CheckEnterpriseBundle(Security::Verify::HapVerifyResu
     if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL ||
         provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM ||
         provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE) {
+        return true;
+    }
+    return false;
+}
+
+bool BundleInstallChecker::CheckInternaltestingBundle(Security::Verify::HapVerifyResult &hapVerifyRes) const
+{
+    Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes.GetProvisionInfo();
+    if (provisionInfo.distributionType == Security::Verify::AppDistType::INTERNALTESTING) {
         return true;
     }
     return false;

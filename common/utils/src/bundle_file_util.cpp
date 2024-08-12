@@ -29,13 +29,13 @@
 #include "string_ex.h"
 
 namespace {
-const std::string INSTALL_FILE_SUFFIX = ".hap";
-const std::string HSP_FILE_SUFFIX = ".hsp";
-const std::string QUICK_FIX_FILE_SUFFIX = ".hqf";
-const std::string CODE_SIGNATURE_SUFFIX = ".sig";
-const std::string ABC_FILE_SUFFIX = ".abc";
-const std::string PGO_SUFFIX = ".ap";
-const std::string PATH_SEPARATOR = "/";
+const char* INSTALL_FILE_SUFFIX = ".hap";
+const char* HSP_FILE_SUFFIX = ".hsp";
+const char* QUICK_FIX_FILE_SUFFIX = ".hqf";
+const char* CODE_SIGNATURE_SUFFIX = ".sig";
+const char* PGO_SUFFIX = ".ap";
+const char* ABC_FILE_SUFFIX = ".abc";
+const char* PATH_SEPARATOR = "/";
 constexpr int64_t ONE_GB = 1024 * 1024 * 1024;
 constexpr int64_t MAX_HAP_SIZE = ONE_GB * 4;  // 4GB
 constexpr int PATH_MAX_SIZE = 256;
@@ -54,8 +54,8 @@ bool BundleFileUtil::CheckFilePath(const std::string &bundlePath, std::string &r
     if (!CheckFileType(bundlePath, INSTALL_FILE_SUFFIX) &&
         !CheckFileType(bundlePath, HSP_FILE_SUFFIX) &&
         !CheckFileType(bundlePath, QUICK_FIX_FILE_SUFFIX) &&
-        !CheckFileType(bundlePath, CODE_SIGNATURE_SUFFIX) &&
         !CheckFileType(bundlePath, ABC_FILE_SUFFIX) &&
+        !CheckFileType(bundlePath, CODE_SIGNATURE_SUFFIX) &&
         !CheckFileType(bundlePath, PGO_SUFFIX)) {
         APP_LOGE("file is not hap, hsp or hqf or sig or ap");
         return false;
@@ -193,7 +193,7 @@ bool BundleFileUtil::GetHapFilesFromBundlePath(const std::string &currentBundleP
         APP_LOGD("find hap path %{public}s", realPath.c_str());
 
         if (hapFileList.size() > MAX_HAP_NUMBER) {
-            APP_LOGE("max hap number %{public}hhu, stop add.", MAX_HAP_NUMBER);
+            APP_LOGE("max hap number %{public}hhu, stop add", MAX_HAP_NUMBER);
             closedir(dir);
             return false;
         }

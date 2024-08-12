@@ -15,15 +15,11 @@
 
 #include "zip_file.h"
 
-#include <cassert>
-#include <cstring>
 #include <ostream>
 
 #include "app_log_wrapper.h"
-#include "bundle_constants.h"
 #include "bundle_service_constants.h"
 #include "securec.h"
-#include "zlib.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -533,7 +529,7 @@ bool ZipFile::UnzipWithInflated(const ZipEntry &zipEntry, const uint16_t extraSi
             errorTimes++;
         }
         if (errorTimes >= INFLATE_ERROR_TIMES) {
-            APP_LOGE("unzip inflated data is abnormal!");
+            APP_LOGE("unzip inflated data is abnormal");
             ret = false;
             break;
         }

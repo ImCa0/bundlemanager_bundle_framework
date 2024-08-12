@@ -15,14 +15,9 @@
 
 #include "bundle_distributed_manager.h"
 
-#include "app_log_wrapper.h"
-#include "ability_manager_client.h"
 #include "bundle_manager_callback.h"
 #include "bundle_memory_guard.h"
 #include "bundle_mgr_service.h"
-#include "free_install_params.h"
-#include "json_util.h"
-#include "scope_guard.h"
 #include "syscap_interface.h"
 
 #ifdef BMS_DEVICE_INFO_MANAGER_ENABLE
@@ -33,9 +28,9 @@ namespace OHOS {
 namespace AppExecFwk {
 using namespace ffrt;
 namespace {
-const int32_t CHECK_ABILITY_ENABLE_INSTALL = 1;
-const uint32_t OUT_TIME = 3000;
-const std::string DISTRIBUTED_MANAGER_QUEUE = "DistributedManagerQueue";
+constexpr int8_t CHECK_ABILITY_ENABLE_INSTALL = 1;
+constexpr uint16_t OUT_TIME = 3000;
+constexpr const char* DISTRIBUTED_MANAGER_QUEUE = "DistributedManagerQueue";
 const std::u16string DMS_BUNDLE_MANAGER_CALLBACK_TOKEN = u"ohos.DistributedSchedule.IDmsBundleManagerCallback";
 const std::u16string SERVICE_CENTER_TOKEN = u"abilitydispatcherhm.openapi.hapinstall.IHapInstall";
 // syscap
@@ -254,7 +249,7 @@ void BundleDistributedManager::OnQueryRpcIdFinished(const std::string &queryRpcI
         std::shared_lock<std::shared_mutex> lock(mutex_);
         auto queryAbilityParams = queryAbilityParamsMap_.find(rpcIdResult.transactId);
         if (queryAbilityParams == queryAbilityParamsMap_.end()) {
-            APP_LOGE("no node in %{public}s", __func__);
+            APP_LOGE("no node");
             return;
         }
         want = queryAbilityParams->second.want;

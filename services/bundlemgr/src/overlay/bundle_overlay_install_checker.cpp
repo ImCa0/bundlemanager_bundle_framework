@@ -16,13 +16,12 @@
 #include "bundle_overlay_install_checker.h"
 
 #include "bundle_overlay_manager.h"
-#include "bundle_permission_mgr.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string SHARED_TYPE = "shared";
-constexpr int32_t OVERLAY_MAXIMUM_PRIORITY = 100;
+constexpr const char* SHARED_TYPE = "shared";
+constexpr int8_t OVERLAY_MAXIMUM_PRIORITY = 100;
 } // namespace
 
 ErrCode BundleOverlayInstallChecker::CheckOverlayInstallation(
@@ -38,7 +37,7 @@ ErrCode BundleOverlayInstallChecker::CheckOverlayInstallation(
     for (auto &info : newInfos) {
         info.second.SetUserId(userId);
         if (info.second.GetOverlayType() == NON_OVERLAY_TYPE) {
-            APP_LOGW("the hap is not overlay hap");
+            APP_LOGD("the hap is not overlay hap");
             continue;
         }
         if (isInternalOverlayExisted && isExternalOverlayExisted) {
@@ -156,7 +155,7 @@ ErrCode BundleOverlayInstallChecker::CheckExternalBundle(const InnerBundleInfo &
     }
 
     // 4. overlay hap should be preInstall application
-    if (!innerBundleInfo.GetIsPreInstallApp()) {
+    if (!innerBundleInfo.IsPreInstallApp()) {
         APP_LOGE("no preInstall application for external overlay installation");
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_NO_SYSTEM_APPLICATION_FOR_EXTERNAL_OVERLAY;
     }
@@ -247,7 +246,7 @@ ErrCode BundleOverlayInstallChecker::CheckTargetBundle(const std::string &target
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_TARGET_BUNDLE_IS_OVERLAY_BUNDLE;
     }
     // 2. check target bundle is system application
-    if (!oldInfo.GetIsPreInstallApp()) {
+    if (!oldInfo.IsPreInstallApp()) {
         APP_LOGE("target bundle is not preInstall application");
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_NO_SYSTEM_APPLICATION_FOR_EXTERNAL_OVERLAY;
     }

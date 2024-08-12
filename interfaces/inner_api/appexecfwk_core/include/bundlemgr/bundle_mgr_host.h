@@ -806,6 +806,14 @@ private:
     ErrCode HandleGetCloneAppIndexes(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleQueryCloneExtensionAbilityInfoWithAppIndex(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleAddDesktopShortcutInfo(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleDeleteDesktopShortcutInfo(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetAllDesktopShortcutInfo(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetOdidByBundleName(MessageParcel &data, MessageParcel &reply);
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.
@@ -823,7 +831,6 @@ private:
      * @return Returns ashmem num.
      */
     int32_t AllocatAshmemNum();
-    void init();
 
     template<typename T>
     bool WriteParcelableIntoAshmem(
@@ -840,9 +847,6 @@ private:
     ErrCode WriteParcelInfoIntelligent(const T &parcelInfo, MessageParcel &reply) const;
 
     ErrCode WriteBigString(const std::string &str, MessageParcel &reply) const;
-
-    using BundleMgrHostFunc = ErrCode (BundleMgrHost::*)(MessageParcel &, MessageParcel &);
-    std::unordered_map<uint32_t, BundleMgrHostFunc> funcMap_;
 
     std::mutex bundleAshmemMutex_;
     int32_t ashmemNum_ = 0;

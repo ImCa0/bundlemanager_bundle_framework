@@ -88,8 +88,6 @@ ohos_shared_library("appexecfwk_base") {
 
   all_dependent_configs = [ ":bundle_all_dependent_config" ]
 
-  public_configs += [ ":bundle_all_dependent_config" ]
-
   defines = [
     "APP_LOG_TAG = \"BMS\"",
     "LOG_DOMAIN = 0xD001120",
@@ -103,7 +101,6 @@ ohos_shared_library("appexecfwk_base") {
   deps = [ "${common_path}:libappexecfwk_common" ]
 
   external_deps = [
-    "ability_base:want",
     "c_utils:utils",
     "hilog:libhilog",
     "ipc:ipc_single",
@@ -114,7 +111,11 @@ ohos_shared_library("appexecfwk_base") {
     external_deps += [ "udmf:utd_client" ]
   }
 
-  public_external_deps = [ "json:nlohmann_json_static" ]
+  public_external_deps = [
+    "ability_base:base",
+    "ability_base:want",
+    "json:nlohmann_json_static",
+  ]
 
   subsystem_name = "bundlemanager"
   innerapi_tags = [

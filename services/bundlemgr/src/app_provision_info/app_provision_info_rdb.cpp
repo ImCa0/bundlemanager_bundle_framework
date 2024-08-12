@@ -15,75 +15,74 @@
 
 #include "app_provision_info_rdb.h"
 #include "app_log_wrapper.h"
-#include "appexecfwk_errors.h"
-#include "bundle_util.h"
 #include "scope_guard.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string APP_PROVISION_INFO_RDB_TABLE_NAME = "app_provision_info";
+constexpr const char* APP_PROVISION_INFO_RDB_TABLE_NAME = "app_provision_info";
 // app provision info table key
-const std::string BUNDLE_NAME = "BUNDLE_NAME";
-const std::string VERSION_CODE = "VERSION_CODE";
-const std::string VERSION_NAME = "VERSION_NAME";
-const std::string UUID = "UUID";
-const std::string TYPE = "TYPE";
-const std::string APP_DISTRIBUTION_TYPE = "APP_DISTRIBUTION_TYPE";
-const std::string DEVELOPER_ID = "DEVELOPER_ID";
-const std::string CERTIFICATE = "CERTIFICATE";
-const std::string APL = "APL";
-const std::string ISSUER = "ISSUER";
-const std::string VALIDITY_NOT_BEFORE = "VALIDITY_NOT_BEFORE";
-const std::string VALIDITY_NOT_AFTER = "VALIDITY_NOT_AFTER";
-const std::string SPECIFIED_DISTRIBUTED_TYPE = "SPECIFIED_DISTRIBUTED_TYPE";
-const std::string ADDITIONAL_INFO = "ADDITIONAL_INFO";
-const std::string DEFAULT_VALUE = "";
-const std::string APP_IDENTIFIER = "APP_IDENTIFIER";
-const std::string APP_SERVICE_CAPABILITIES = "APP_SERVICE_CAPABILITIES";
-const std::string ORGANIZATION = "ORGANIZATION";
-const int32_t INDEX_BUNDLE_NAME = 0;
-const int32_t INDEX_VERSION_CODE = 1;
-const int32_t INDEX_VERSION_NAME = 2;
-const int32_t INDEX_UUID = 3;
-const int32_t INDEX_TYPE = 4;
-const int32_t INDEX_APP_DISTRIBUTION_TYPE = 5;
-const int32_t INDEX_DEVELOPER_ID = 6;
-const int32_t INDEX_CERTIFICATE = 7;
-const int32_t INDEX_APL = 8;
-const int32_t INDEX_ISSUER = 9;
-const int32_t INDEX_VALIDITY_NOT_BEFORE = 10;
-const int32_t INDEX_VALIDITY_NOT_AFTER = 11;
-const int32_t INDEX_SPECIFIED_DISTRIBUTED_TYPE = 12;
-const int32_t INDEX_ADDITIONAL_INFO = 13;
-const int32_t INDEX_APP_IDENTIFIER = 14;
-const int32_t INDEX_APP_SERVICE_CAPABILITIES = 15;
-const int32_t INDEX_ORGANIZATION = 16;
+constexpr const char* BUNDLE_NAME = "BUNDLE_NAME";
+constexpr const char* VERSION_CODE = "VERSION_CODE";
+constexpr const char* VERSION_NAME = "VERSION_NAME";
+constexpr const char* UUID = "UUID";
+constexpr const char* TYPE = "TYPE";
+constexpr const char* APP_DISTRIBUTION_TYPE = "APP_DISTRIBUTION_TYPE";
+constexpr const char* DEVELOPER_ID = "DEVELOPER_ID";
+constexpr const char* CERTIFICATE = "CERTIFICATE";
+constexpr const char* APL = "APL";
+constexpr const char* ISSUER = "ISSUER";
+constexpr const char* VALIDITY_NOT_BEFORE = "VALIDITY_NOT_BEFORE";
+constexpr const char* VALIDITY_NOT_AFTER = "VALIDITY_NOT_AFTER";
+constexpr const char* SPECIFIED_DISTRIBUTED_TYPE = "SPECIFIED_DISTRIBUTED_TYPE";
+constexpr const char* ADDITIONAL_INFO = "ADDITIONAL_INFO";
+constexpr const char* DEFAULT_VALUE = "";
+constexpr const char* APP_IDENTIFIER = "APP_IDENTIFIER";
+constexpr const char* APP_SERVICE_CAPABILITIES = "APP_SERVICE_CAPABILITIES";
+constexpr const char* ORGANIZATION = "ORGANIZATION";
+constexpr int8_t INDEX_BUNDLE_NAME = 0;
+constexpr int8_t INDEX_VERSION_CODE = 1;
+constexpr int8_t INDEX_VERSION_NAME = 2;
+constexpr int8_t INDEX_UUID = 3;
+constexpr int8_t INDEX_TYPE = 4;
+constexpr int8_t INDEX_APP_DISTRIBUTION_TYPE = 5;
+constexpr int8_t INDEX_DEVELOPER_ID = 6;
+constexpr int8_t INDEX_CERTIFICATE = 7;
+constexpr int8_t INDEX_APL = 8;
+constexpr int8_t INDEX_ISSUER = 9;
+constexpr int8_t INDEX_VALIDITY_NOT_BEFORE = 10;
+constexpr int8_t INDEX_VALIDITY_NOT_AFTER = 11;
+constexpr int8_t INDEX_SPECIFIED_DISTRIBUTED_TYPE = 12;
+constexpr int8_t INDEX_ADDITIONAL_INFO = 13;
+constexpr int8_t INDEX_APP_IDENTIFIER = 14;
+constexpr int8_t INDEX_APP_SERVICE_CAPABILITIES = 15;
+constexpr int8_t INDEX_ORGANIZATION = 16;
 }
 
 AppProvisionInfoManagerRdb::AppProvisionInfoManagerRdb()
 {
-    APP_LOGD("create AppProvisionInfoManagerRdb.");
+    APP_LOGD("create AppProvisionInfoManagerRdb");
     BmsRdbConfig bmsRdbConfig;
     bmsRdbConfig.dbName = ServiceConstants::BUNDLE_RDB_NAME;
-    bmsRdbConfig.tableName = APP_PROVISION_INFO_RDB_TABLE_NAME;
+    std::string appprovisioninfordbtablename = APP_PROVISION_INFO_RDB_TABLE_NAME;
+    bmsRdbConfig.tableName = appprovisioninfordbtablename;
     bmsRdbConfig.createTableSql = std::string(
         "CREATE TABLE IF NOT EXISTS "
-        + APP_PROVISION_INFO_RDB_TABLE_NAME
+        + appprovisioninfordbtablename
         + "(BUNDLE_NAME TEXT PRIMARY KEY NOT NULL, "
         + "VERSION_CODE INTEGER, VERSION_NAME TEXT, UUID TEXT, "
         + "TYPE TEXT, APP_DISTRIBUTION_TYPE TEXT, DEVELOPER_ID TEXT, CERTIFICATE TEXT, "
         + "APL TEXT, ISSUER TEXT, VALIDITY_NOT_BEFORE INTEGER, VALIDITY_NOT_AFTER INTEGER);");
     // SPECIFIED_DISTRIBUTED_TYPE and ADDITIONAL_INFO insert to old database
-    bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + APP_PROVISION_INFO_RDB_TABLE_NAME +
+    bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + appprovisioninfordbtablename +
         " ADD SPECIFIED_DISTRIBUTED_TYPE TEXT;"));
-    bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + APP_PROVISION_INFO_RDB_TABLE_NAME +
+    bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + appprovisioninfordbtablename +
         " ADD ADDITIONAL_INFO TEXT;"));
-    bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + APP_PROVISION_INFO_RDB_TABLE_NAME +
+    bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + appprovisioninfordbtablename +
         " ADD APP_IDENTIFIER TEXT;"));
-    bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + APP_PROVISION_INFO_RDB_TABLE_NAME +
+    bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + appprovisioninfordbtablename +
         " ADD APP_SERVICE_CAPABILITIES TEXT;"));
-    bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + APP_PROVISION_INFO_RDB_TABLE_NAME +
+    bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " + appprovisioninfordbtablename +
         " ADD ORGANIZATION TEXT;"));
     rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
     rdbDataManager_->CreateTable();
@@ -91,7 +90,7 @@ AppProvisionInfoManagerRdb::AppProvisionInfoManagerRdb()
 
 AppProvisionInfoManagerRdb::~AppProvisionInfoManagerRdb()
 {
-    APP_LOGD("destroy AppProvisionInfoManagerRdb.");
+    APP_LOGD("destroy AppProvisionInfoManagerRdb");
 }
 
 bool AppProvisionInfoManagerRdb::AddAppProvisionInfo(const std::string &bundleName,
@@ -145,7 +144,7 @@ bool AppProvisionInfoManagerRdb::GetAppProvisionInfo(const std::string &bundleNa
     absRdbPredicates.EqualTo(BUNDLE_NAME, bundleName);
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGE("AppProvisionInfoManagerRdb GetAppProvisionInfo failed.");
+        APP_LOGE("AppProvisionInfoManagerRdb GetAppProvisionInfo failed");
         return false;
     }
     ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
@@ -157,7 +156,7 @@ bool AppProvisionInfoManagerRdb::GetAllAppProvisionInfoBundleName(std::unordered
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_PROVISION_INFO_RDB_TABLE_NAME);
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGE("GetAppProvisionInfo failed.");
+        APP_LOGE("GetAppProvisionInfo failed");
         return false;
     }
     ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
@@ -228,7 +227,7 @@ bool AppProvisionInfoManagerRdb::SetSpecifiedDistributionType(
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_PROVISION_INFO_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(BUNDLE_NAME, bundleName);
     if (!rdbDataManager_->UpdateData(valuesBucket, absRdbPredicates)) {
-        APP_LOGE("bundleName %{public}s SetSpecifiedDistributionType failed.", bundleName.c_str());
+        APP_LOGE("bundleName %{public}s SetSpecifiedDistributionType failed", bundleName.c_str());
         return false;
     }
     return true;
@@ -245,18 +244,18 @@ bool AppProvisionInfoManagerRdb::GetSpecifiedDistributionType(
     absRdbPredicates.EqualTo(BUNDLE_NAME, bundleName);
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGW("bundleName %{public}s GetSpecifiedDistributionType QueryData failed.", bundleName.c_str());
+        APP_LOGW("bundleName %{public}s GetSpecifiedDistributionType QueryData failed", bundleName.c_str());
         return false;
     }
     ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
     auto ret = absSharedResultSet->GoToFirstRow();
     if (ret != NativeRdb::E_OK) {
-        APP_LOGW("bundleName: %{public}s GetSpecifiedDistributionType failed.", bundleName.c_str());
+        APP_LOGW("bundleName: %{public}s GetSpecifiedDistributionType failed", bundleName.c_str());
         return false;
     }
     ret = absSharedResultSet->GetString(INDEX_SPECIFIED_DISTRIBUTED_TYPE, specifiedDistributionType);
     if (ret != NativeRdb::E_OK) {
-        APP_LOGE("bundleName %{public}s GetString failed.", bundleName.c_str());
+        APP_LOGE("bundleName %{public}s GetString failed", bundleName.c_str());
         return false;
     }
     return true;
@@ -274,7 +273,7 @@ bool AppProvisionInfoManagerRdb::SetAdditionalInfo(
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_PROVISION_INFO_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(BUNDLE_NAME, bundleName);
     if (!rdbDataManager_->UpdateData(valuesBucket, absRdbPredicates)) {
-        APP_LOGE("bundleName %{public}s SetAdditionalInfo failed.", bundleName.c_str());
+        APP_LOGE("bundleName %{public}s SetAdditionalInfo failed", bundleName.c_str());
         return false;
     }
     return true;
@@ -291,18 +290,18 @@ bool AppProvisionInfoManagerRdb::GetAdditionalInfo(
     absRdbPredicates.EqualTo(BUNDLE_NAME, bundleName);
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGW("bundleName %{public}s, GetAdditionalInfo QueryData failed.", bundleName.c_str());
+        APP_LOGW("bundleName %{public}s, GetAdditionalInfo QueryData failed", bundleName.c_str());
         return false;
     }
     ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
     auto ret = absSharedResultSet->GoToFirstRow();
     if (ret != NativeRdb::E_OK) {
-        APP_LOGW("bundleName %{public}s GetAdditionalInfo failed.", bundleName.c_str());
+        APP_LOGW("bundleName %{public}s GetAdditionalInfo failed", bundleName.c_str());
         return false;
     }
     ret = absSharedResultSet->GetString(INDEX_ADDITIONAL_INFO, additionalInfo);
     if (ret != NativeRdb::E_OK) {
-        APP_LOGE("bundleName %{public}s GetAdditionalInfo failed.", bundleName.c_str());
+        APP_LOGE("bundleName %{public}s GetAdditionalInfo failed", bundleName.c_str());
         return false;
     }
     return true;

@@ -17,13 +17,11 @@
 
 #include "app_log_tag_wrapper.h"
 #include "bms_extension_client.h"
-#include "bundle_data_mgr.h"
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
 #include "default_app_rdb.h"
 #include "ipc_skeleton.h"
 #include "mime_type_mgr.h"
-#include "string_ex.h"
 #ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
 #include "type_descriptor.h"
 #include "utd_client.h"
@@ -34,29 +32,29 @@ namespace AppExecFwk {
 using Want = OHOS::AAFwk::Want;
 
 namespace {
-constexpr int32_t INITIAL_USER_ID = -1;
-constexpr int32_t TYPE_PART_COUNT = 2;
-constexpr int32_t INDEX_ZERO = 0;
-constexpr int32_t INDEX_ONE = 1;
-constexpr size_t TYPE_MAX_SIZE = 200;
-const std::string SPLIT = "/";
-const std::string EMAIL_ACTION = "ohos.want.action.sendToData";
-const std::string EMAIL_SCHEME = "mailto";
-const std::string ENTITY_BROWSER = "entity.system.browsable";
-const std::string HTTP = "http";
-const std::string HTTPS = "https";
-const std::string HTTP_SCHEME = "http://";
-const std::string HTTPS_SCHEME = "https://";
-const std::string WILDCARD = "*";
-const std::string BROWSER = "BROWSER";
-const std::string IMAGE = "IMAGE";
-const std::string AUDIO = "AUDIO";
-const std::string VIDEO = "VIDEO";
-const std::string PDF = "PDF";
-const std::string WORD = "WORD";
-const std::string EXCEL = "EXCEL";
-const std::string PPT = "PPT";
-const std::string EMAIL = "EMAIL";
+constexpr int8_t INITIAL_USER_ID = -1;
+constexpr int8_t TYPE_PART_COUNT = 2;
+constexpr int8_t INDEX_ZERO = 0;
+constexpr int8_t INDEX_ONE = 1;
+constexpr uint16_t TYPE_MAX_SIZE = 200;
+constexpr const char* SPLIT = "/";
+constexpr const char* EMAIL_ACTION = "ohos.want.action.sendToData";
+constexpr const char* EMAIL_SCHEME = "mailto";
+constexpr const char* ENTITY_BROWSER = "entity.system.browsable";
+constexpr const char* HTTP = "http";
+constexpr const char* HTTPS = "https";
+constexpr const char* HTTP_SCHEME = "http://";
+constexpr const char* HTTPS_SCHEME = "https://";
+constexpr const char* WILDCARD = "*";
+constexpr const char* BROWSER = "BROWSER";
+constexpr const char* IMAGE = "IMAGE";
+constexpr const char* AUDIO = "AUDIO";
+constexpr const char* VIDEO = "VIDEO";
+constexpr const char* PDF = "PDF";
+constexpr const char* WORD = "WORD";
+constexpr const char* EXCEL = "EXCEL";
+constexpr const char* PPT = "PPT";
+constexpr const char* EMAIL = "EMAIL";
 constexpr const char* ACTION_VIEW_DATA = "ohos.want.action.viewData";
 const std::map<std::string, std::set<std::string>> APP_TYPES = {
     {IMAGE, {"image/*"}},
@@ -85,13 +83,13 @@ DefaultAppMgr& DefaultAppMgr::GetInstance()
 
 DefaultAppMgr::DefaultAppMgr()
 {
-    LOG_D(BMS_TAG_DEFAULT, "create DefaultAppMgr.");
+    LOG_D(BMS_TAG_DEFAULT, "create DefaultAppMgr");
     Init();
 }
 
 DefaultAppMgr::~DefaultAppMgr()
 {
-    LOG_D(BMS_TAG_DEFAULT, "destroy DefaultAppMgr.");
+    LOG_D(BMS_TAG_DEFAULT, "destroy DefaultAppMgr");
     defaultAppDb_->UnRegisterDeathListener();
 }
 
@@ -576,7 +574,7 @@ bool DefaultAppMgr::MatchAppType(const std::string& type, const std::vector<Skil
 
 bool DefaultAppMgr::IsBrowserSkillsValid(const std::vector<Skill>& skills) const
 {
-    LOG_D(BMS_TAG_DEFAULT, "begin to verify browser skills.");
+    LOG_D(BMS_TAG_DEFAULT, "begin to verify browser skills");
     Want httpWant;
     httpWant.SetAction(ACTION_VIEW_DATA);
     httpWant.AddEntity(ENTITY_BROWSER);
@@ -592,7 +590,7 @@ bool DefaultAppMgr::IsBrowserSkillsValid(const std::vector<Skill>& skills) const
             return true;
         }
     }
-    LOG_W(BMS_TAG_DEFAULT, "browser skills is invalid.");
+    LOG_W(BMS_TAG_DEFAULT, "browser skills is invalid");
     return false;
 }
 
@@ -627,7 +625,7 @@ bool DefaultAppMgr::IsUserIdExist(int32_t userId) const
 {
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_W(BMS_TAG_DEFAULT, "get BundleDataMgr failed.");
+        LOG_W(BMS_TAG_DEFAULT, "get BundleDataMgr failed");
         return false;
     }
     return dataMgr->HasUserId(userId);

@@ -28,12 +28,12 @@ namespace AppExecFwk {
 QuickFixStatusCallbackProxy::QuickFixStatusCallbackProxy(const sptr<IRemoteObject> &object)
     : IRemoteProxy<IQuickFixStatusCallback>(object)
 {
-    LOG_I(BMS_TAG_DEFAULT, "create QuickFixStatusCallbackProxy.");
+    LOG_I(BMS_TAG_DEFAULT, "create QuickFixStatusCallbackProxy");
 }
 
 QuickFixStatusCallbackProxy::~QuickFixStatusCallbackProxy()
 {
-    LOG_I(BMS_TAG_DEFAULT, "destroy QuickFixStatusCallbackProxy.");
+    LOG_I(BMS_TAG_DEFAULT, "destroy QuickFixStatusCallbackProxy");
 }
 
 void QuickFixStatusCallbackProxy::OnPatchDeployed(const std::shared_ptr<QuickFixResult> &result)
@@ -76,12 +76,12 @@ bool QuickFixStatusCallbackProxy::SendTransactCmd(
 
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "fail to send transact cmd %{public}d due to remote object", code);
+        LOG_E(BMS_TAG_DEFAULT, "fail to send transact cmd %{public}hhd due to remote object", code);
         return false;
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);
     if (result != NO_ERROR) {
-        LOG_E(BMS_TAG_DEFAULT, "receive error transact code %{public}d in transact cmd %{public}d", result, code);
+        LOG_E(BMS_TAG_DEFAULT, "receive error transact code %{public}d in transact cmd %{public}hhd", result, code);
         return false;
     }
     return true;

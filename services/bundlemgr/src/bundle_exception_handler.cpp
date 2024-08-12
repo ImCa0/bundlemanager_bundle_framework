@@ -15,12 +15,6 @@
 
 #include "bundle_exception_handler.h"
 
-#include <dirent.h>
-#include <sys/stat.h>
-#include <unistd.h>
-
-#include "bundle_constants.h"
-#include "bundle_permission_mgr.h"
 #include "installd_client.h"
 
 namespace OHOS {
@@ -39,7 +33,8 @@ BundleExceptionHandler::~BundleExceptionHandler()
 
 void BundleExceptionHandler::HandleInvalidBundle(InnerBundleInfo &info, bool &isBundleValid)
 {
-    std::string appCodePath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + info.GetBundleName();
+    std::string appCodePath = std::string(Constants::BUNDLE_CODE_DIR) +
+        ServiceConstants::PATH_SEPARATOR + info.GetBundleName();
     if (!IsBundleHapPathExist(info)) {
         RemoveBundleAndDataDir(appCodePath, info.GetBundleName(), info.GetUserId());
         DeleteBundleInfoFromStorage(info);
@@ -89,7 +84,7 @@ void BundleExceptionHandler::DeleteBundleInfoFromStorage(const InnerBundleInfo &
 
 bool BundleExceptionHandler::IsBundleHapPathExist(const InnerBundleInfo &info)
 {
-    if (info.GetIsPreInstallApp() || (info.GetApplicationBundleType() != BundleType::APP)) {
+    if (info.IsPreInstallApp() || (info.GetApplicationBundleType() != BundleType::APP)) {
         APP_LOGD("bundleName:%{public}s no need to check", info.GetBundleName().c_str());
         return true;
     }
@@ -118,7 +113,8 @@ void BundleExceptionHandler::InnerHandleInvalidBundle(InnerBundleInfo &info, boo
         return;
     }
     APP_LOGI_NOFUNC("%{public}s status is %{public}d", info.GetBundleName().c_str(), mark.status);
-    std::string appCodePath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + info.GetBundleName();
+    std::string appCodePath = std::string(Constants::BUNDLE_CODE_DIR) +
+        ServiceConstants::PATH_SEPARATOR + info.GetBundleName();
     auto moduleDir = appCodePath + ServiceConstants::PATH_SEPARATOR + mark.packageName;
     auto moduleDataDir = info.GetBundleName() + ServiceConstants::HAPS + mark.packageName;
 

@@ -34,104 +34,108 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string APPLICATION_NAME = "name";
-const std::string APPLICATION_VERSION_CODE = "versionCode";
-const std::string APPLICATION_VERSION_NAME = "versionName";
-const std::string APPLICATION_MIN_COMPATIBLE_VERSION_CODE = "minCompatibleVersionCode";
-const std::string APPLICATION_API_COMPATIBLE_VERSION = "apiCompatibleVersion";
-const std::string APPLICATION_API_TARGET_VERSION = "apiTargetVersion";
-const std::string APPLICATION_ICON_PATH = "iconPath";
-const std::string APPLICATION_ICON_ID = "iconId";
-const std::string APPLICATION_LABEL = "label";
-const std::string APPLICATION_LABEL_ID = "labelId";
-const std::string APPLICATION_DESCRIPTION = "description";
-const std::string APPLICATION_DESCRIPTION_ID = "descriptionId";
-const std::string APPLICATION_KEEP_ALIVE = "keepAlive";
-const std::string APPLICATION_REMOVABLE = "removable";
-const std::string APPLICATION_SINGLETON = "singleton";
-const std::string APPLICATION_USER_DATA_CLEARABLE = "userDataClearable";
-const std::string ALLOW_APP_RUN_WHEN_DEVICE_FIRST_LOCKED = "allowAppRunWhenDeviceFirstLocked";
-const std::string APPLICATION_IS_SYSTEM_APP = "isSystemApp";
-const std::string APPLICATION_IS_LAUNCHER_APP = "isLauncherApp";
-const std::string APPLICATION_IS_FREEINSTALL_APP = "isFreeInstallApp";
-const std::string APPLICATION_RUNNING_RESOURCES_APPLY = "runningResourcesApply";
-const std::string APPLICATION_ASSOCIATED_WAKE_UP = "associatedWakeUp";
-const std::string APPLICATION_HIDE_DESKTOP_ICON = "hideDesktopIcon";
-const std::string APPLICATION_FORM_VISIBLE_NOTIFY = "formVisibleNotify";
-const std::string APPLICATION_ALLOW_COMMON_EVENT = "allowCommonEvent";
-const std::string APPLICATION_CODE_PATH = "codePath";
-const std::string APPLICATION_DATA_DIR = "dataDir";
-const std::string APPLICATION_DATA_BASE_DIR = "dataBaseDir";
-const std::string APPLICATION_CACHE_DIR = "cacheDir";
-const std::string APPLICATION_ENTRY_DIR = "entryDir";
-const std::string APPLICATION_API_RELEASETYPE = "apiReleaseType";
-const std::string APPLICATION_DEBUG = "debug";
-const std::string APPLICATION_DEVICE_ID = "deviceId";
-const std::string APPLICATION_DISTRIBUTED_NOTIFICATION_ENABLED = "distributedNotificationEnabled";
-const std::string APPLICATION_ENTITY_TYPE = "entityType";
-const std::string APPLICATION_PROCESS = "process";
-const std::string APPLICATION_SUPPORTED_MODES = "supportedModes";
-const std::string APPLICATION_VENDOR = "vendor";
-const std::string APPLICATION_ACCESSIBLE = "accessible";
-const std::string APPLICATION_PRIVILEGE_LEVEL = "appPrivilegeLevel";
-const std::string APPLICATION_ACCESSTOKEN_ID = "accessTokenId";
-const std::string APPLICATION_ACCESSTOKEN_ID_EX = "accessTokenIdEx";
-const std::string APPLICATION_ENABLED = "enabled";
-const std::string APPLICATION_UID = "uid";
-const std::string APPLICATION_PERMISSIONS = "permissions";
-const std::string APPLICATION_MODULE_SOURCE_DIRS = "moduleSourceDirs";
-const std::string APPLICATION_HNP_PACKAGES = "hnpPackages";
-const std::string APPLICATION_HNP_PACKAGES_PACKAGE = "package";
-const std::string APPLICATION_HNP_PACKAGES_TYPE = "type";
-const std::string APPLICATION_MODULE_INFOS = "moduleInfos";
-const std::string APPLICATION_META_DATA_CONFIG_JSON = "metaData";
-const std::string APPLICATION_META_DATA_MODULE_JSON = "metadata";
-const std::string APPLICATION_FINGERPRINT = "fingerprint";
-const std::string APPLICATION_ICON = "icon";
-const std::string APPLICATION_FLAGS = "flags";
-const std::string APPLICATION_ENTRY_MODULE_NAME = "entryModuleName";
-const std::string APPLICATION_NATIVE_LIBRARY_PATH = "nativeLibraryPath";
-const std::string APPLICATION_CPU_ABI = "cpuAbi";
-const std::string APPLICATION_ARK_NATIVE_FILE_PATH = "arkNativeFilePath";
-const std::string APPLICATION_ARK_NATIVE_FILE_ABI = "arkNativeFileAbi";
-const std::string APPLICATION_IS_COMPRESS_NATIVE_LIBS = "isCompressNativeLibs";
-const std::string APPLICATION_SIGNATURE_KEY = "signatureKey";
-const std::string APPLICATION_TARGETBUNDLELIST = "targetBundleList";
-const std::string APPLICATION_APP_DISTRIBUTION_TYPE = "appDistributionType";
-const std::string APPLICATION_APP_PROVISION_TYPE = "appProvisionType";
-const std::string APPLICATION_ICON_RESOURCE = "iconResource";
-const std::string APPLICATION_LABEL_RESOURCE = "labelResource";
-const std::string APPLICATION_DESCRIPTION_RESOURCE = "descriptionResource";
-const std::string APPLICATION_MULTI_PROJECTS = "multiProjects";
-const std::string APPLICATION_CROWDTEST_DEADLINE = "crowdtestDeadline";
-const std::string APPLICATION_APP_QUICK_FIX = "appQuickFix";
-const std::string RESOURCE_ID = "id";
-const size_t APPLICATION_CAPACITY = 10240; // 10K
-const std::string APPLICATION_NEED_APP_DETAIL = "needAppDetail";
-const std::string APPLICATION_APP_DETAIL_ABILITY_LIBRARY_PATH = "appDetailAbilityLibraryPath";
-const std::string APPLICATION_APP_TARGET_BUNDLE_NAME = "targetBundleName";
-const std::string APPLICATION_APP_TARGET_PRIORITY = "targetPriority";
-const std::string APPLICATION_APP_OVERLAY_STATE = "overlayState";
-const std::string APPLICATION_ASAN_ENABLED = "asanEnabled";
-const std::string APPLICATION_ASAN_LOG_PATH = "asanLogPath";
-const std::string APPLICATION_APP_TYPE = "bundleType";
-const std::string APPLICATION_COMPILE_SDK_VERSION = "compileSdkVersion";
-const std::string APPLICATION_COMPILE_SDK_TYPE = "compileSdkType";
-const std::string APPLICATION_RESOURCES_APPLY = "resourcesApply";
-const std::string APPLICATION_ALLOW_ENABLE_NOTIFICATION = "allowEnableNotification";
-const std::string APPLICATION_GWP_ASAN_ENABLED = "GWPAsanEnabled";
-const std::string APPLICATION_RESERVED_FLAG = "applicationReservedFlag";
-const std::string APPLICATION_TSAN_ENABLED = "tsanEnabled";
-const std::string APPLICATION_ORGANIZATION = "organization";
-const std::string APPLICATION_APP_ENVIRONMENTS = "appEnvironments";
-const std::string APPLICATION_MULTI_APP_MODE = "multiAppMode";
-const std::string APPLICATION_MULTI_APP_MODE_TYPE = "multiAppModeType";
-const std::string APPLICATION_MULTI_APP_MODE_MAX_ADDITIONAL_NUMBER = "maxCount";
-const std::string APP_ENVIRONMENTS_NAME = "name";
-const std::string APP_ENVIRONMENTS_VALUE = "value";
-const std::string APPLICATION_APP_INDEX = "appIndex";
-const std::string APPLICATION_MAX_CHILD_PROCESS = "maxChildProcess";
-const std::string APPLICATION_INSTALL_SOURCE = "installSource";
+const char* APPLICATION_NAME = "name";
+const char* APPLICATION_VERSION_CODE = "versionCode";
+const char* APPLICATION_VERSION_NAME = "versionName";
+const char* APPLICATION_MIN_COMPATIBLE_VERSION_CODE = "minCompatibleVersionCode";
+const char* APPLICATION_API_COMPATIBLE_VERSION = "apiCompatibleVersion";
+const char* APPLICATION_API_TARGET_VERSION = "apiTargetVersion";
+const char* APPLICATION_ICON_PATH = "iconPath";
+const char* APPLICATION_ICON_ID = "iconId";
+const char* APPLICATION_LABEL = "label";
+const char* APPLICATION_LABEL_ID = "labelId";
+const char* APPLICATION_DESCRIPTION = "description";
+const char* APPLICATION_DESCRIPTION_ID = "descriptionId";
+const char* APPLICATION_KEEP_ALIVE = "keepAlive";
+const char* APPLICATION_REMOVABLE = "removable";
+const char* APPLICATION_SINGLETON = "singleton";
+const char* APPLICATION_USER_DATA_CLEARABLE = "userDataClearable";
+const char* ALLOW_APP_RUN_WHEN_DEVICE_FIRST_LOCKED = "allowAppRunWhenDeviceFirstLocked";
+const char* APPLICATION_IS_SYSTEM_APP = "isSystemApp";
+const char* APPLICATION_IS_LAUNCHER_APP = "isLauncherApp";
+const char* APPLICATION_IS_FREEINSTALL_APP = "isFreeInstallApp";
+const char* APPLICATION_RUNNING_RESOURCES_APPLY = "runningResourcesApply";
+const char* APPLICATION_ASSOCIATED_WAKE_UP = "associatedWakeUp";
+const char* APPLICATION_HIDE_DESKTOP_ICON = "hideDesktopIcon";
+const char* APPLICATION_FORM_VISIBLE_NOTIFY = "formVisibleNotify";
+const char* APPLICATION_ALLOW_COMMON_EVENT = "allowCommonEvent";
+const char* APPLICATION_CODE_PATH = "codePath";
+const char* APPLICATION_DATA_DIR = "dataDir";
+const char* APPLICATION_DATA_BASE_DIR = "dataBaseDir";
+const char* APPLICATION_CACHE_DIR = "cacheDir";
+const char* APPLICATION_ENTRY_DIR = "entryDir";
+const char* APPLICATION_API_RELEASETYPE = "apiReleaseType";
+const char* APPLICATION_DEBUG = "debug";
+const char* APPLICATION_DEVICE_ID = "deviceId";
+const char* APPLICATION_DISTRIBUTED_NOTIFICATION_ENABLED = "distributedNotificationEnabled";
+const char* APPLICATION_ENTITY_TYPE = "entityType";
+const char* APPLICATION_PROCESS = "process";
+const char* APPLICATION_SUPPORTED_MODES = "supportedModes";
+const char* APPLICATION_VENDOR = "vendor";
+const char* APPLICATION_ACCESSIBLE = "accessible";
+const char* APPLICATION_PRIVILEGE_LEVEL = "appPrivilegeLevel";
+const char* APPLICATION_ACCESSTOKEN_ID = "accessTokenId";
+const char* APPLICATION_ACCESSTOKEN_ID_EX = "accessTokenIdEx";
+const char* APPLICATION_ENABLED = "enabled";
+const char* APPLICATION_UID = "uid";
+const char* APPLICATION_PERMISSIONS = "permissions";
+const char* APPLICATION_MODULE_SOURCE_DIRS = "moduleSourceDirs";
+const char* APPLICATION_HNP_PACKAGES = "hnpPackages";
+const char* APPLICATION_HNP_PACKAGES_PACKAGE = "package";
+const char* APPLICATION_HNP_PACKAGES_TYPE = "type";
+const char* APPLICATION_MODULE_INFOS = "moduleInfos";
+const char* APPLICATION_META_DATA_CONFIG_JSON = "metaData";
+const char* APPLICATION_META_DATA_MODULE_JSON = "metadata";
+const char* APPLICATION_FINGERPRINT = "fingerprint";
+const char* APPLICATION_ICON = "icon";
+const char* APPLICATION_FLAGS = "flags";
+const char* APPLICATION_ENTRY_MODULE_NAME = "entryModuleName";
+const char* APPLICATION_NATIVE_LIBRARY_PATH = "nativeLibraryPath";
+const char* APPLICATION_CPU_ABI = "cpuAbi";
+const char* APPLICATION_ARK_NATIVE_FILE_PATH = "arkNativeFilePath";
+const char* APPLICATION_ARK_NATIVE_FILE_ABI = "arkNativeFileAbi";
+const char* APPLICATION_IS_COMPRESS_NATIVE_LIBS = "isCompressNativeLibs";
+const char* APPLICATION_SIGNATURE_KEY = "signatureKey";
+const char* APPLICATION_TARGETBUNDLELIST = "targetBundleList";
+const char* APPLICATION_APP_DISTRIBUTION_TYPE = "appDistributionType";
+const char* APPLICATION_APP_PROVISION_TYPE = "appProvisionType";
+const char* APPLICATION_ICON_RESOURCE = "iconResource";
+const char* APPLICATION_LABEL_RESOURCE = "labelResource";
+const char* APPLICATION_DESCRIPTION_RESOURCE = "descriptionResource";
+const char* APPLICATION_MULTI_PROJECTS = "multiProjects";
+const char* APPLICATION_CROWDTEST_DEADLINE = "crowdtestDeadline";
+const char* APPLICATION_APP_QUICK_FIX = "appQuickFix";
+const char* RESOURCE_ID = "id";
+const uint16_t APPLICATION_CAPACITY = 10240; // 10K
+const char* APPLICATION_NEED_APP_DETAIL = "needAppDetail";
+const char* APPLICATION_APP_DETAIL_ABILITY_LIBRARY_PATH = "appDetailAbilityLibraryPath";
+const char* APPLICATION_APP_TARGET_BUNDLE_NAME = "targetBundleName";
+const char* APPLICATION_APP_TARGET_PRIORITY = "targetPriority";
+const char* APPLICATION_APP_OVERLAY_STATE = "overlayState";
+const char* APPLICATION_ASAN_ENABLED = "asanEnabled";
+const char* APPLICATION_ASAN_LOG_PATH = "asanLogPath";
+const char* APPLICATION_APP_TYPE = "bundleType";
+const char* APPLICATION_COMPILE_SDK_VERSION = "compileSdkVersion";
+const char* APPLICATION_COMPILE_SDK_TYPE = "compileSdkType";
+const char* APPLICATION_RESOURCES_APPLY = "resourcesApply";
+const char* APPLICATION_ALLOW_ENABLE_NOTIFICATION = "allowEnableNotification";
+const char* APPLICATION_GWP_ASAN_ENABLED = "GWPAsanEnabled";
+const char* APPLICATION_RESERVED_FLAG = "applicationReservedFlag";
+const char* APPLICATION_TSAN_ENABLED = "tsanEnabled";
+const char* APPLICATION_APP_ENVIRONMENTS = "appEnvironments";
+const char* APPLICATION_MULTI_APP_MODE = "multiAppMode";
+const char* APPLICATION_MULTI_APP_MODE_TYPE = "multiAppModeType";
+const char* APPLICATION_MULTI_APP_MODE_MAX_ADDITIONAL_NUMBER = "maxCount";
+const char* APP_ENVIRONMENTS_NAME = "name";
+const char* APP_ENVIRONMENTS_VALUE = "value";
+const char* APPLICATION_ORGANIZATION = "organization";
+const char* APPLICATION_MAX_CHILD_PROCESS = "maxChildProcess";
+const char* APPLICATION_APP_INDEX = "appIndex";
+const char* APPLICATION_INSTALL_SOURCE = "installSource";
+const char* APPLICATION_CONFIGURATION = "configuration";
+const char* APPLICATION_HWASAN_ENABLED = "hwasanEnabled";
+const char* APPLICATION_CLOUD_FILE_SYNC_ENABLED = "cloudFileSyncEnabled";
+const char* APPLICATION_APPLICATION_FLAGS = "applicationFlags";
 }
 
 bool MultiAppModeData::ReadFromParcel(Parcel &parcel)
@@ -557,7 +561,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     gwpAsanEnabled = parcel.ReadBool();
     applicationReservedFlag = parcel.ReadUint32();
     tsanEnabled = parcel.ReadBool();
-    organization = Str16ToStr8(parcel.ReadString16());
+    hwasanEnabled = parcel.ReadBool();
     int32_t applicationEnvironmentsSize;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, applicationEnvironmentsSize);
     CONTAINER_SECURITY_VERIFY(parcel, applicationEnvironmentsSize, &appEnvironments);
@@ -569,6 +573,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
         }
         appEnvironments.emplace_back(*applicationEnvironment);
     }
+    organization = Str16ToStr8(parcel.ReadString16());
 
     std::unique_ptr<MultiAppModeData> multiAppModePtr(parcel.ReadParcelable<MultiAppModeData>());
     if (!multiAppModePtr) {
@@ -576,10 +581,13 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
         return false;
     }
     multiAppMode = *multiAppModePtr;
-
-    appIndex = parcel.ReadInt32();
     maxChildProcess = parcel.ReadInt32();
+    appIndex = parcel.ReadInt32();
     installSource = Str16ToStr8(parcel.ReadString16());
+
+    configuration = Str16ToStr8(parcel.ReadString16());
+    cloudFileSyncEnabled = parcel.ReadBool();
+    applicationFlags = parcel.ReadInt32();
     return true;
 }
 
@@ -741,15 +749,20 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, gwpAsanEnabled);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, applicationReservedFlag);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, tsanEnabled);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(organization));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, hwasanEnabled);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, appEnvironments.size());
     for (auto &item : appEnvironments) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &item);
     }
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(organization));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &multiAppMode);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, appIndex);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, maxChildProcess);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, appIndex);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(installSource));
+
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(configuration));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, cloudFileSyncEnabled);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, applicationFlags);
     return true;
 }
 
@@ -793,7 +806,7 @@ bool ApplicationInfo::CheckNeedPreload(const std::string &moduleName) const
         }
     }
     if (preloadModules.empty()) {
-        APP_LOGD("the module have no preloads.");
+        APP_LOGD("the module have no preloads");
         return false;
     }
     for (const ModuleInfo &moduleInfo : moduleInfos) {
@@ -803,10 +816,10 @@ bool ApplicationInfo::CheckNeedPreload(const std::string &moduleName) const
         }
     }
     if (preloadModules.empty()) {
-        APP_LOGD("all preload modules exist locally.");
+        APP_LOGD("all preload modules exist locally");
         return false;
     }
-    APP_LOGD("need to process preload.");
+    APP_LOGD("need to process preload");
     return true;
 }
 
@@ -992,14 +1005,18 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_COMPILE_SDK_TYPE, applicationInfo.compileSdkType},
         {APPLICATION_RESOURCES_APPLY, applicationInfo.resourcesApply},
         {APPLICATION_GWP_ASAN_ENABLED, applicationInfo.gwpAsanEnabled},
+        {APPLICATION_HWASAN_ENABLED, applicationInfo.hwasanEnabled},
         {APPLICATION_RESERVED_FLAG, applicationInfo.applicationReservedFlag},
         {APPLICATION_TSAN_ENABLED, applicationInfo.tsanEnabled},
-        {APPLICATION_ORGANIZATION, applicationInfo.organization},
         {APPLICATION_APP_ENVIRONMENTS, applicationInfo.appEnvironments},
+        {APPLICATION_ORGANIZATION, applicationInfo.organization},
         {APPLICATION_MULTI_APP_MODE, applicationInfo.multiAppMode},
-        {APPLICATION_APP_INDEX, applicationInfo.appIndex},
         {APPLICATION_MAX_CHILD_PROCESS, applicationInfo.maxChildProcess},
-        {APPLICATION_INSTALL_SOURCE, applicationInfo.installSource}
+        {APPLICATION_APP_INDEX, applicationInfo.appIndex},
+        {APPLICATION_INSTALL_SOURCE, applicationInfo.installSource},
+        {APPLICATION_CONFIGURATION, applicationInfo.configuration},
+        {APPLICATION_CLOUD_FILE_SYNC_ENABLED, applicationInfo.cloudFileSyncEnabled},
+        {APPLICATION_APPLICATION_FLAGS, applicationInfo.applicationFlags},
     };
 }
 
@@ -1193,6 +1210,14 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         applicationInfo.maxChildProcess, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, APPLICATION_INSTALL_SOURCE,
         applicationInfo.installSource, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, APPLICATION_HWASAN_ENABLED,
+        applicationInfo.hwasanEnabled, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, APPLICATION_CONFIGURATION,
+        applicationInfo.configuration, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, APPLICATION_CLOUD_FILE_SYNC_ENABLED,
+        applicationInfo.cloudFileSyncEnabled, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject, jsonObjectEnd, APPLICATION_APPLICATION_FLAGS,
+        applicationInfo.applicationFlags, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
         APP_LOGE("from_json error : %{public}d", parseResult);
     }

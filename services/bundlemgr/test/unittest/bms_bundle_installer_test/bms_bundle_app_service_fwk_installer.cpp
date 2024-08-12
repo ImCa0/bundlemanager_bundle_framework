@@ -419,7 +419,8 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, CheckNeedInstall_0100, Function | 
     AppServiceFwkInstaller appServiceFwkInstaller;
     std::unordered_map<std::string, InnerBundleInfo> infos;
     InnerBundleInfo oldInfo;
-    bool result = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo);
+    bool isDowngrade = false;
+    bool result = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo, isDowngrade);
     EXPECT_FALSE(result);
 }
 
@@ -437,7 +438,8 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, CheckNeedInstall_0200, Function | 
 
     appServiceFwkInstaller.bundleName_ = BUNDLE_NAME_WRONG;
     infos[VERSION_ONE_LIBRARY_ONE_PATH] = oldInfo;
-    bool result = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo);
+    bool isDowngrade = false;
+    bool result = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo, isDowngrade);
     EXPECT_TRUE(result);
 }
 
@@ -462,7 +464,8 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, CheckNeedInstall_0400, Function | 
     infos[VERSION_ONE_LIBRARY_ONE_PATH] = newInfo;
 
     InnerBundleInfo oldInfo;
-    bool result = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo);
+    bool isDowngrade = false;
+    bool result = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo, isDowngrade);
     EXPECT_FALSE(result);
 
     DeleteBundleInfo(BUNDLE_NAME);
@@ -498,7 +501,8 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, CheckNeedInstall_0500, Function | 
     infos[VERSION_ONE_LIBRARY_ONE_PATH] = newInfo;
 
     InnerBundleInfo oldInfo;
-    bool result = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo);
+    bool isDowngrade = false;
+    bool result = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo, isDowngrade);
     EXPECT_FALSE(result);
 
     DeleteBundleInfo(BUNDLE_NAME);
@@ -626,6 +630,9 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, RemoveBundleCodeDir_0010, Function
 
     InnerBundleInfo info;
     auto res = appServiceFwkInstaller.RemoveBundleCodeDir(info);
+    if (appServiceFwkInstaller.dataMgr_ == nullptr) {
+        appServiceFwkInstaller.dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    }
     appServiceFwkInstaller.RemoveInfo(EMPTY_STRING);
     EXPECT_NE(res, ERR_OK);
 }
@@ -978,12 +985,13 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, CheckNeedInstall_0010, Function | 
 
     std::unordered_map<std::string, InnerBundleInfo> infos;
     InnerBundleInfo oldInfo;
-    auto res = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo);
+    bool isDowngrade = false;
+    auto res = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo, isDowngrade);
     EXPECT_FALSE(res);
 
     InnerBundleInfo info;
     infos.emplace(TEST_CREATE_FILE_PATH, info);
-    res = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo);
+    res = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo, isDowngrade);
     EXPECT_TRUE(res);
 }
 
@@ -1083,6 +1091,9 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, DeliveryProfileToCodeSign_0100, Fu
 {
     AppServiceFwkInstaller installer;
     std::vector<Security::Verify::HapVerifyResult> hapVerifyResults;
+    if (installer.dataMgr_ == nullptr) {
+        installer.dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    }
     auto ret = installer.DeliveryProfileToCodeSign(hapVerifyResults);
     EXPECT_NE(ret, ERR_OK);
 }
@@ -1135,5 +1146,83 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, GetAllBundleInfoByDeveloperId_0100
     dataMgr->bundleInfos_ = map;
     auto ret3 = dataMgr->GetAllBundleInfoByDeveloperId(STRING, bundleInfos, Constants::ANY_USERID);
     EXPECT_NE(ret3, ERR_OK);
+}
+
+/**
+ * @tc.number: VerifyCodeSignatureForNativeFiles_0010
+ * @tc.name: test VerifyCodeSignatureForNativeFiles
+ * @tc.desc: 1.verify the code signature of the local file
+*/
+HWTEST_F(BmsBundleAppServiceFwkInstallerTest, VerifyCodeSignatureForNativeFiles_0010, Function | SmallTest | Level1)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    InitAppServiceFwkInstaller(appServiceFwkInstaller);
+    appServiceFwkInstaller.bundleName_ = BUNDLE_NAME;
+
+    auto dataMgr = GetBundleDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    dataMgr->installStates_[BUNDLE_NAME] = InstallState::INSTALL_SUCCESS;
+
+    std::string bundlePath;
+    std::string cpuAbi;
+    std::string targetSoPath;
+    auto res = appServiceFwkInstaller.VerifyCodeSignatureForNativeFiles(bundlePath, cpuAbi, targetSoPath);
+    EXPECT_NE(res, ERR_OK);
+
+    DeleteBundleInfo(BUNDLE_NAME);
+    DeletePreBundleInfo(BUNDLE_NAME);
+    dataMgr->installStates_.erase(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: RollBack_0010
+ * @tc.name: test RollBack
+ * @tc.desc: 1.test roll back
+*/
+HWTEST_F(BmsBundleAppServiceFwkInstallerTest, RollBack_0010, Function | SmallTest | Level1)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    InitAppServiceFwkInstaller(appServiceFwkInstaller);
+    appServiceFwkInstaller.bundleName_ = BUNDLE_NAME;
+
+    auto dataMgr = GetBundleDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    dataMgr->installStates_[BUNDLE_NAME] = InstallState::INSTALL_SUCCESS;
+
+    appServiceFwkInstaller.RollBack();
+    InnerBundleInfo innerBundleInfo;
+    auto res = appServiceFwkInstaller.RemoveBundleCodeDir(innerBundleInfo);
+    appServiceFwkInstaller.RemoveInfo(EMPTY_STRING);
+    EXPECT_NE(res, ERR_OK);
+
+    DeleteBundleInfo(BUNDLE_NAME);
+    DeletePreBundleInfo(BUNDLE_NAME);
+    dataMgr->installStates_.erase(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: ProcessModuleUpdate_0010
+ * @tc.name: test ProcessModuleUpdate
+ * @tc.desc: 1.test process module update
+*/
+HWTEST_F(BmsBundleAppServiceFwkInstallerTest, ProcessModuleUpdate_0010, Function | SmallTest | Level1)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    InitAppServiceFwkInstaller(appServiceFwkInstaller);
+    appServiceFwkInstaller.bundleName_ = BUNDLE_NAME;
+
+    auto dataMgr = GetBundleDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    dataMgr->installStates_[BUNDLE_NAME] = InstallState::INSTALL_SUCCESS;
+
+    InnerBundleInfo newInfo;
+    InnerBundleInfo oldInfo;
+    std::string hspPath;
+    auto res = appServiceFwkInstaller.ProcessModuleUpdate(newInfo, oldInfo, hspPath);
+    EXPECT_NE(res, ERR_OK);
+
+    DeleteBundleInfo(BUNDLE_NAME);
+    DeletePreBundleInfo(BUNDLE_NAME);
+    dataMgr->installStates_.erase(BUNDLE_NAME);
 }
 }

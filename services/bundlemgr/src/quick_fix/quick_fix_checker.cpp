@@ -15,11 +15,8 @@
 
 #include "quick_fix_checker.h"
 
-#include <set>
-
 #include "app_log_tag_wrapper.h"
 #include "bundle_install_checker.h"
-#include "bundle_util.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -36,7 +33,7 @@ ErrCode QuickFixChecker::CheckMultipleHqfsSignInfo(
 
 ErrCode QuickFixChecker::CheckAppQuickFixInfos(const std::unordered_map<std::string, AppQuickFix> &infos)
 {
-    LOG_D(BMS_TAG_DEFAULT, "Check quick fix files start.");
+    LOG_D(BMS_TAG_DEFAULT, "Check quick fix files start");
     if (infos.size() <= QUICK_FIX_MAP_SIZE) {
         return ERR_OK;
     }
@@ -70,7 +67,7 @@ ErrCode QuickFixChecker::CheckAppQuickFixInfos(const std::unordered_map<std::str
         }
         moduleNames.insert(moduleName);
     }
-    LOG_D(BMS_TAG_DEFAULT, "Check quick fix files end.");
+    LOG_D(BMS_TAG_DEFAULT, "Check quick fix files end");
     return ERR_OK;
 }
 

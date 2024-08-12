@@ -15,13 +15,8 @@
 
 #include "bundle_verify_mgr.h"
 
-#include <map>
-
 #include "app_log_wrapper.h"
 #include "bms_extension_data_mgr.h"
-#include "bundle_constants.h"
-#include "interfaces/hap_verify.h"
-#include "ipc_skeleton.h"
 
 using namespace OHOS::Security::Verify;
 
@@ -34,6 +29,7 @@ const std::unordered_map<Security::Verify::AppDistType, std::string> APP_DISTRIB
     { Security::Verify::AppDistType::ENTERPRISE, Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE },
     { Security::Verify::AppDistType::ENTERPRISE_NORMAL, Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_NORMAL },
     { Security::Verify::AppDistType::ENTERPRISE_MDM, Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM },
+    { Security::Verify::AppDistType::INTERNALTESTING, Constants::APP_DISTRIBUTION_TYPE_INTERNALTESTING },
     { Security::Verify::AppDistType::OS_INTEGRATION, Constants::APP_DISTRIBUTION_TYPE_OS_INTEGRATION },
     { Security::Verify::AppDistType::CROWDTESTING, Constants::APP_DISTRIBUTION_TYPE_CROWDTESTING },
 };

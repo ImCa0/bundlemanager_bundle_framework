@@ -20,16 +20,16 @@
 #endif
 
 #include "app_log_wrapper.h"
-#include "if_system_ability_manager.h"
 #include "ipc_skeleton.h"
 #include "iservice_registry.h"
-#include "string_ex.h"
 #include "system_ability_definition.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string KILL_REASON = "Kill Reason: UpgradeApp";
+#ifdef ABILITY_RUNTIME_ENABLE
+    constexpr const char* KILL_REASON = "Kill Reason: UpgradeApp";
+#endif
 }
 sptr<IRemoteObject> SystemAbilityHelper::GetSystemAbility(const int32_t systemAbilityId)
 {

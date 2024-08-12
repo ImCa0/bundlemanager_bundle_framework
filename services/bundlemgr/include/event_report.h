@@ -24,7 +24,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-enum class BMSEventType {
+enum class BMSEventType : uint8_t {
     UNKNOW = 0,
     /***********FAULT EVENT**************/
     BUNDLE_INSTALL_EXCEPTION,
@@ -44,13 +44,14 @@ enum class BMSEventType {
     BUNDLE_CLEAN_CACHE,
     BMS_USER_EVENT,
     APPLY_QUICK_FIX,
-    QUERY_OF_CONTINUE_TYPE,
+    CPU_SCENE_ENTRY,
     AOT_COMPILE_SUMMARY,
     AOT_COMPILE_RECORD,
-    CPU_SCENE_ENTRY
+    QUERY_OF_CONTINUE_TYPE,
+    FREE_INSTALL_EVENT
 };
 
-enum class BundleEventType {
+enum class BundleEventType : uint8_t {
     UNKNOW = 0,
     INSTALL,
     UNINSTALL,
@@ -59,7 +60,7 @@ enum class BundleEventType {
     QUICK_FIX
 };
 
-enum class InstallScene {
+enum class InstallScene : uint8_t {
     NORMAL = 0,
     BOOT,
     REBOOT,
@@ -67,14 +68,14 @@ enum class InstallScene {
     REMOVE_USER,
 };
 
-enum HiSysEventType {
+enum HiSysEventType : uint8_t {
     FAULT     = 1,    // system fault event
     STATISTIC = 2,    // system statistic event
     SECURITY  = 3,    // system security event
     BEHAVIOR  = 4     // system behavior event
 };
 
-enum class UserEventType {
+enum class UserEventType : uint8_t {
     UNKNOW = 0,
     CREATE_START,
     CREATE_END,
@@ -124,9 +125,6 @@ struct EventInfo {
 
     // for quick fix
     int32_t applyQuickFixFrequency = 0;
-
-    //for query of continue type
-    std::string continueType;
     // AOT
     std::vector<std::string> totalBundleNames;
     uint32_t successCnt = 0;
@@ -137,6 +135,11 @@ struct EventInfo {
     int32_t sceneId = 0;
     std::string processName;
     int32_t appIndex = 0;
+
+    //for query of continue type
+    std::string continueType;
+    //for free install event
+    bool isFreeInstall = false;
 
     void Reset()
     {
@@ -164,16 +167,17 @@ struct EventInfo {
         hideDesktopIcon = false;
         appDistributionType.clear();
         applyQuickFixFrequency = 0;
-        continueType.clear();
         totalBundleNames.clear();
         successCnt = 0;
         compileMode.clear();
         compileResult = false;
         failureReason.clear();
         costTimeSeconds = 0;
+        continueType.clear();
         sceneId = 0;
         processName.clear();
         appIndex = 0;
+        isFreeInstall = false;
     }
 };
 
@@ -241,6 +245,7 @@ public:
      * @param userId Indicates the userId.
      */
     static void SendUserSysEvent(UserEventType userEventType, int32_t userId);
+
     /**
      * @brief Send query abilityInfos by continueType system events.
      * @param bundleName Indicates the bundleName.
@@ -252,6 +257,16 @@ public:
         const std::string &abilityName, ErrCode errCode, int32_t userId, const std::string &continueType);
 
     static void SendCpuSceneEvent(const std::string &processName, const int32_t sceneId);
+    /**
+     *@brief send free install event
+     *@param bundleName Indicates the bundleName.
+     *@param abilityName Indicates the abilityName.
+     *@param moduleName Indicates the moduleName.
+     *@param isFreeInstall Indicates the isFreeInstall.
+     *@param timeStamp Indicates the timeStamp.
+     */
+    static void SendFreeInstallEvent(const std::string &bundleName, const std::string &abilityName,
+        const std::string &moduleName, bool isFreeInstall, int64_t timeStamp);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

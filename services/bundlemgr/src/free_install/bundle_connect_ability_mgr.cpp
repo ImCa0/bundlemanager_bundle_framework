@@ -15,66 +15,57 @@
 
 #include "bundle_connect_ability_mgr.h"
 
-#include <thread>
-
 #include "ability_manager_client.h"
 #include "app_log_tag_wrapper.h"
-#include "app_log_wrapper.h"
-#include "bundle_constants.h"
 #include "bundle_memory_guard.h"
 #include "bundle_mgr_service.h"
 #include "ffrt_inner.h"
-#include "free_install_params.h"
 #include "hitrace_meter.h"
-#include "json_util.h"
-#include "parcel.h"
-#include "scope_guard.h"
 #include "service_center_connection.h"
 #include "service_center_status_callback.h"
-#include "string_ex.h"
 #include "system_ability_load_callback_stub.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string PARAM_FREEINSTALL_APPID = "ohos.freeinstall.params.callingAppId";
-const std::string PARAM_FREEINSTALL_BUNDLENAMES = "ohos.freeinstall.params.callingBundleNames";
-const std::string PARAM_SUB_PACKAGE_NAME = "ohos.param.atomicservice.subpackageName";
-const std::string PARAM_FREEINSTALL_TARGET_APP_DIST_TYPE = "send_to_erms_targetAppDistType";
-const std::string PARAM_FREEINSTALL_EMBEDDED = "send_to_erms_embedded";
-const std::string PARAM_FREEINSTALL_TARGET_APP_PROVISION_TYPE = "send_to_erms_targetAppProvisionType";
-const std::string PARAM_FREEINSTALL_UID = "ohos.freeinstall.params.callingUid";
-const std::string DISCONNECT_DELAY_TASK = "DisconnectDelayTask";
-const std::string DEFAULT_VERSION = "1";
-const std::string CONNECT_ABILITY_QUEUE = "ConnectAbilityQueue";
-constexpr uint32_t CALLING_TYPE_HARMONY = 2;
-constexpr uint32_t BIT_ZERO_COMPATIBLE = 0;
-constexpr uint32_t BIT_ONE_FRONT_MODE = 0;
-constexpr uint32_t BIT_ONE_BACKGROUND_MODE = 1;
-constexpr uint32_t BIT_TWO_CUSTOM = 0;
-constexpr uint32_t BIT_THREE_ZERO = 0;
-constexpr uint32_t BIT_FOUR_AZ_DEVICE = 0;
-constexpr uint32_t BIT_FIVE_SAME_BUNDLE_NAME = 0;
-constexpr uint32_t BIT_SIX_SAME_BUNDLE = 0;
-constexpr uint32_t BIT_ONE = 2;
-constexpr uint32_t BIT_TWO = 4;
-constexpr uint32_t BIT_THREE = 8;
-constexpr uint32_t BIT_FOUR = 16;
-constexpr uint32_t BIT_FIVE = 32;
-constexpr uint32_t BIT_SIX = 64;
-constexpr uint32_t DISCONNECT_DELAY = 20000;
-constexpr uint32_t OUT_TIME = 30000;
+constexpr const char* PARAM_FREEINSTALL_APPID = "ohos.freeinstall.params.callingAppId";
+constexpr const char* PARAM_FREEINSTALL_BUNDLENAMES = "ohos.freeinstall.params.callingBundleNames";
+constexpr const char* PARAM_SUB_PACKAGE_NAME = "ohos.param.atomicservice.subpackageName";
+constexpr const char* PARAM_FREEINSTALL_TARGET_APP_DIST_TYPE = "send_to_erms_targetAppDistType";
+constexpr const char* PARAM_FREEINSTALL_EMBEDDED = "send_to_erms_embedded";
+constexpr const char* PARAM_FREEINSTALL_TARGET_APP_PROVISION_TYPE = "send_to_erms_targetAppProvisionType";
+constexpr const char* PARAM_FREEINSTALL_UID = "ohos.freeinstall.params.callingUid";
+constexpr const char* DISCONNECT_DELAY_TASK = "DisconnectDelayTask";
+constexpr const char* DEFAULT_VERSION = "1";
+constexpr const char* CONNECT_ABILITY_QUEUE = "ConnectAbilityQueue";
+constexpr uint8_t CALLING_TYPE_HARMONY = 2;
+constexpr uint8_t BIT_ZERO_COMPATIBLE = 0;
+constexpr uint8_t BIT_ONE_FRONT_MODE = 0;
+constexpr uint8_t BIT_ONE_BACKGROUND_MODE = 1;
+constexpr uint8_t BIT_TWO_CUSTOM = 0;
+constexpr uint8_t BIT_THREE_ZERO = 0;
+constexpr uint8_t BIT_FOUR_AZ_DEVICE = 0;
+constexpr uint8_t BIT_FIVE_SAME_BUNDLE_NAME = 0;
+constexpr uint8_t BIT_SIX_SAME_BUNDLE = 0;
+constexpr uint8_t BIT_ONE = 2;
+constexpr uint8_t BIT_TWO = 4;
+constexpr uint8_t BIT_THREE = 8;
+constexpr uint8_t BIT_FOUR = 16;
+constexpr uint8_t BIT_FIVE = 32;
+constexpr uint8_t BIT_SIX = 64;
+constexpr uint16_t DISCONNECT_DELAY = 20000;
+constexpr uint16_t OUT_TIME = 30000;
 const std::u16string ATOMIC_SERVICE_STATUS_CALLBACK_TOKEN = u"ohos.IAtomicServiceStatusCallback";
 const std::u16string SERVICE_CENTER_TOKEN = u"abilitydispatcherhm.openapi.hapinstall.IHapInstall";
-constexpr uint32_t FREE_INSTALL_DONE = 0;
-constexpr uint32_t TYPE_HARMONEY_INVALID = 0;
-constexpr uint32_t TYPE_HARMONEY_APP = 1;
-constexpr uint32_t TYPE_HARMONEY_SERVICE = 2;
+constexpr uint8_t FREE_INSTALL_DONE = 0;
+constexpr uint8_t TYPE_HARMONEY_INVALID = 0;
+constexpr uint8_t TYPE_HARMONEY_APP = 1;
+constexpr uint8_t TYPE_HARMONEY_SERVICE = 2;
 constexpr uint32_t DEFAULT_VALUE = -1;
-constexpr uint32_t DEFAULT_EMBEDDED_VALUE = 0;
-constexpr int32_t DMS_UID = 5522;
+constexpr uint8_t DEFAULT_EMBEDDED_VALUE = 0;
+constexpr int16_t DMS_UID = 5522;
 // sa id
-constexpr int32_t DOWNLOAD_SERVICE_SA_ID = 3706;
+constexpr int16_t DOWNLOAD_SERVICE_SA_ID = 3706;
 // replace want int ecological rule
 constexpr const char* PARAM_REPLACE_WANT = "ohos.extra.param.key.replace_want";
 
@@ -165,19 +156,19 @@ void BundleConnectAbilityMgr::PreloadRequest(int32_t flag, const TargetAbilityIn
     const std::string dataString = GetJsonStrFromInfo(targetAbilityInfo);
     LOG_I(BMS_TAG_DEFAULT, "TargetAbilityInfo to JsonString : %{public}s", dataString.c_str());
     if (!data.WriteString16(Str8ToStr16(dataString))) {
-        LOG_E(BMS_TAG_DEFAULT, "%{public}s failed to WriteParcelable targetAbilityInfo", __func__);
+        LOG_E(BMS_TAG_DEFAULT, "failed to WriteParcelable targetAbilityInfo");
         return;
     }
     serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
     if (serviceCenterRemoteObject_ == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "%{public}s failed to get remote object", __func__);
+        LOG_E(BMS_TAG_DEFAULT, "failed to get remote object");
         return;
     }
     int32_t result = serviceCenterRemoteObject_->SendRequest(flag, data, reply, option);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_DEFAULT, "Failed to sendRequest, result = %{public}d", result);
     }
-    LOG_D(BMS_TAG_DEFAULT, "sendRequest to service center success.");
+    LOG_D(BMS_TAG_DEFAULT, "sendRequest to service center success");
 }
 
 int32_t BundleConnectAbilityMgr::GetPreloadFlag()
@@ -205,20 +196,20 @@ bool BundleConnectAbilityMgr::GetPreloadList(const std::string &bundleName, cons
     int32_t flag = ApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE;
     auto ret = bundleDataMgr_->GetInnerBundleInfoWithBundleFlagsAndLock(bundleName, flag, innerBundleInfo, userId);
     if (!ret) {
-        LOG_E(BMS_TAG_DEFAULT, "GetInnerBundleInfoWithBundleFlagsAndLock failed.");
+        LOG_E(BMS_TAG_DEFAULT, "GetInnerBundleInfoWithBundleFlagsAndLock failed");
         return false;
     }
     if (innerBundleInfo.GetBaseApplicationInfo().bundleType != BundleType::ATOMIC_SERVICE) {
         return false;
     }
     if (moduleName.empty()) {
-        LOG_E(BMS_TAG_DEFAULT, "moduleName is empty.");
+        LOG_E(BMS_TAG_DEFAULT, "moduleName is empty");
         return false;
     }
     std::set<std::string> preloadModuleNames;
     auto moduleInfoMap = innerBundleInfo.GetInnerModuleInfos();
     if (moduleInfoMap.find(moduleName) == moduleInfoMap.end()) {
-        LOG_E(BMS_TAG_DEFAULT, "get moduleInfo from innerBundleInfo failed.");
+        LOG_E(BMS_TAG_DEFAULT, "get moduleInfo from innerBundleInfo failed");
         return false;
     }
     auto preloadItems = moduleInfoMap[moduleName].preloads;
@@ -235,7 +226,7 @@ bool BundleConnectAbilityMgr::GetPreloadList(const std::string &bundleName, cons
         }
     }
     if (preloadModuleNames.empty()) {
-        LOG_D(BMS_TAG_DEFAULT, "All preload modules exist locally.");
+        LOG_D(BMS_TAG_DEFAULT, "All preload modules exist locally");
         return false;
     }
     targetAbilityInfo->targetInfo.callingAppIds.emplace_back(innerBundleInfo.GetBaseBundleInfo().appId);
@@ -247,7 +238,7 @@ bool BundleConnectAbilityMgr::GetPreloadList(const std::string &bundleName, cons
 
 bool BundleConnectAbilityMgr::ProcessPreload(const Want &want)
 {
-    LOG_D(BMS_TAG_DEFAULT, "BundleConnectAbilityMgr::ProcessPreload is called.");
+    LOG_D(BMS_TAG_DEFAULT, "BundleConnectAbilityMgr::ProcessPreload is called");
     std::string bundleName = want.GetElement().GetBundleName();
     std::string moduleName = want.GetElement().GetModuleName();
     std::string abilityName = want.GetElement().GetAbilityName();
@@ -273,7 +264,7 @@ bool BundleConnectAbilityMgr::ProcessPreload(const Want &want)
     targetAbilityInfo->version = DEFAULT_VERSION;
 
     if (!GetPreloadList(bundleName, moduleName, userId, targetAbilityInfo)) {
-        LOG_D(BMS_TAG_DEFAULT, "the module have no preload module.");
+        LOG_D(BMS_TAG_DEFAULT, "the module have no preload module");
         return false;
     }
     targetAbilityInfo->targetInfo.transactId = std::to_string(this->GetTransactId());
@@ -288,7 +279,7 @@ bool BundleConnectAbilityMgr::ProcessPreload(const Want &want)
     targetAbilityInfo->targetInfo.callingAppType = CALLING_TYPE_HARMONY;
     targetAbilityInfo->targetInfo.callingBundleNames.emplace_back(bundleName);
     if (!ProcessPreloadCheck(*targetAbilityInfo)) {
-        LOG_E(BMS_TAG_DEFAULT, "ProcessPreloadCheck failed.");
+        LOG_E(BMS_TAG_DEFAULT, "ProcessPreloadCheck failed");
         return false;
     }
     return true;
@@ -305,15 +296,15 @@ bool BundleConnectAbilityMgr::SilentInstall(TargetAbilityInfo &targetAbilityInfo
         BmsExperienceRule rule;
         bool ret = CheckEcologicalRule(want, callerInfo, rule);
         if (!ret) {
-            LOG_E(BMS_TAG_DEFAULT, "check ecological rule failed, skip.");
+            LOG_E(BMS_TAG_DEFAULT, "check ecological rule failed, skip");
         } else if (rule.isAllow) {
-            LOG_I(BMS_TAG_DEFAULT, "ecological rule is allow, keep going.");
+            LOG_I(BMS_TAG_DEFAULT, "ecological rule is allow, keep going");
         } else if (rule.replaceWant != nullptr) {
-            LOG_I(BMS_TAG_DEFAULT, "ecological rule is replace want.");
+            LOG_I(BMS_TAG_DEFAULT, "ecological rule is replace want");
             targetAbilityInfo.targetExtSetting.extValues.emplace(PARAM_REPLACE_WANT,
                 rule.replaceWant->ToUri());
         } else {
-            LOG_W(BMS_TAG_DEFAULT, "ecological rule is not allowed, return.");
+            LOG_W(BMS_TAG_DEFAULT, "ecological rule is not allowed, return");
             CallAbilityManager(FreeInstallErrorCode::UNDEFINED_ERROR, want, userId, freeInstallParams.callback);
             return false;
         }
@@ -416,7 +407,7 @@ void BundleConnectAbilityMgr::LoadDownloadService() const
     }
     auto ret = systemAbilityMgr->LoadSystemAbility(DOWNLOAD_SERVICE_SA_ID, loadCallback);
     if (ret != 0) {
-        LOG_E(BMS_TAG_DEFAULT, "Load system ability %{public}d failed with %{public}d.",
+        LOG_E(BMS_TAG_DEFAULT, "Load system ability %{public}d failed with %{public}d",
             DOWNLOAD_SERVICE_SA_ID, ret);
         return;
     }
@@ -620,7 +611,7 @@ void BundleConnectAbilityMgr::OnServiceCenterCall(std::string installResultStr)
     std::unique_lock<std::mutex> lock(mapMutex_);
     auto node = freeInstallParamsMap_.find(installResult.result.transactId);
     if (node == freeInstallParamsMap_.end()) {
-        LOG_E(BMS_TAG_DEFAULT, "Can not find node in %{public}s function", __func__);
+        LOG_E(BMS_TAG_DEFAULT, "Can not find node");
         return;
     }
     serialQueue_->CancelDelayTask(installResult.result.transactId);
@@ -655,7 +646,7 @@ void BundleConnectAbilityMgr::OnDelayedHeartbeat(std::string installResultStr)
     std::unique_lock<std::mutex> lock(mapMutex_);
     auto node = freeInstallParamsMap_.find(installResult.result.transactId);
     if (node == freeInstallParamsMap_.end()) {
-        LOG_E(BMS_TAG_DEFAULT, "Can not find node in %{public}s function", __func__);
+        LOG_E(BMS_TAG_DEFAULT, "Can not find node");
         return;
     }
     serialQueue_->CancelDelayTask(installResult.result.transactId);
@@ -671,7 +662,7 @@ void BundleConnectAbilityMgr::OutTimeMonitor(std::string transactId)
     std::unique_lock<std::mutex> lock(mapMutex_);
     auto node = freeInstallParamsMap_.find(transactId);
     if (node == freeInstallParamsMap_.end()) {
-        LOG_E(BMS_TAG_DEFAULT, "Can not find node in %{public}s function", __func__);
+        LOG_E(BMS_TAG_DEFAULT, "Can not find node");
         return;
     }
     freeInstallParams = node->second;
@@ -701,7 +692,7 @@ void BundleConnectAbilityMgr::SendRequest(int32_t flag, const TargetAbilityInfo 
     const std::string dataString = GetJsonStrFromInfo(targetAbilityInfo);
     LOG_I(BMS_TAG_DEFAULT, "TargetAbilityInfo to JsonString : %{public}s", dataString.c_str());
     if (!data.WriteString16(Str8ToStr16(dataString))) {
-        LOG_E(BMS_TAG_DEFAULT, "%{public}s failed to WriteParcelable targetAbilityInfo", __func__);
+        LOG_E(BMS_TAG_DEFAULT, "failed to WriteParcelable targetAbilityInfo");
         CallAbilityManager(FreeInstallErrorCode::UNDEFINED_ERROR, want, userId, freeInstallParams.callback);
         SendSysEvent(FreeInstallErrorCode::UNDEFINED_ERROR, want, userId);
         return;
@@ -712,14 +703,14 @@ void BundleConnectAbilityMgr::SendRequest(int32_t flag, const TargetAbilityInfo 
         return;
     }
     if (!data.WriteRemoteObject(callback)) {
-        LOG_E(BMS_TAG_DEFAULT, "%{public}s failed to WriteRemoteObject callbcak", __func__);
+        LOG_E(BMS_TAG_DEFAULT, "failed to WriteRemoteObject callbcak");
         CallAbilityManager(FreeInstallErrorCode::UNDEFINED_ERROR, want, userId, freeInstallParams.callback);
         SendSysEvent(FreeInstallErrorCode::UNDEFINED_ERROR, want, userId);
         return;
     }
     serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
     if (serviceCenterRemoteObject_ == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "%{public}s failed to get remote object", __func__);
+        LOG_E(BMS_TAG_DEFAULT, "failed to get remote object");
         CallAbilityManager(FreeInstallErrorCode::CONNECT_ERROR, want, userId, freeInstallParams.callback);
         SendSysEvent(FreeInstallErrorCode::CONNECT_ERROR, want, userId);
         return;
@@ -995,8 +986,10 @@ bool BundleConnectAbilityMgr::IsObtainAbilityInfo(const Want &want, int32_t flag
     }
     bool innerBundleInfoResult = bundleDataMgr_->GetInnerBundleInfoWithBundleFlagsAndLock(bundleName,
         flags, innerBundleInfo, userId);
+    EventReport::SendFreeInstallEvent(bundleName, abilityName, moduleName, innerBundleInfoResult,
+        BundleUtil::GetCurrentTime());
     if (!innerBundleInfoResult) {
-        APP_LOGE("GetInnerBundleInfoWithBundleFlagsAndLock failed.");
+        APP_LOGE("GetInnerBundleInfoWithBundleFlagsAndLock failed");
         return false;
     }
     if (abilityName.empty()) {
@@ -1181,12 +1174,12 @@ bool BundleConnectAbilityMgr::CheckEcologicalRule(const Want &want, ErmsCallerIn
     sptr<BmsEcologicalRuleMgrServiceClient> instance_ =
         BmsEcologicalRuleMgrServiceClient::GetInstance();
     if (instance_ == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "Failed to get instance from erms.");
+        LOG_E(BMS_TAG_DEFAULT, "Failed to get instance from erms");
         return false;
     }
     int ret = instance_->QueryFreeInstallExperience(want, callerInfo, rule);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "Failed to query free install experience from erms.");
+        LOG_E(BMS_TAG_DEFAULT, "Failed to query free install experience from erms");
         return false;
     }
     return true;
@@ -1211,14 +1204,14 @@ void BundleConnectAbilityMgr::GetEcologicalCallerInfo(const Want &want, ErmsCall
     std::string callerBundleName;
     ErrCode err = bundleDataMgr_->GetNameForUid(callerInfo.uid, callerBundleName);
     if (err != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "Get callerBundleName failed.");
+        LOG_E(BMS_TAG_DEFAULT, "Get callerBundleName failed");
         return;
     }
     AppExecFwk::ApplicationInfo callerAppInfo;
     bool getCallerResult = bundleDataMgr_->GetApplicationInfo(callerBundleName,
         AppExecFwk::ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, callerAppInfo);
     if (!getCallerResult) {
-        LOG_E(BMS_TAG_DEFAULT, "Get callerAppInfo failed.");
+        LOG_E(BMS_TAG_DEFAULT, "Get callerAppInfo failed");
         return;
     }
     callerInfo.callerAppProvisionType = callerAppInfo.appProvisionType;
@@ -1226,7 +1219,7 @@ void BundleConnectAbilityMgr::GetEcologicalCallerInfo(const Want &want, ErmsCall
     bool getInnerBundleInfoRes = bundleDataMgr_->GetInnerBundleInfoWithBundleFlagsAndLock(callerBundleName,
         AppExecFwk::ApplicationFlag::GET_BASIC_APPLICATION_INFO, info, userId);
     if (!getInnerBundleInfoRes) {
-        APP_LOGW("Get callerInnerBundleInfo failed.");
+        APP_LOGW("Get callerInnerBundleInfo failed");
         return;
     }
     callerInfo.callerModelType = BmsCallerInfo::MODEL_FA;
@@ -1247,11 +1240,11 @@ void BundleConnectAbilityMgr::GetEcologicalCallerInfo(const Want &want, ErmsCall
 bool BundleConnectAbilityMgr::CheckIsOnDemandLoad(const TargetAbilityInfo &targetAbilityInfo) const
 {
     if (targetAbilityInfo.targetInfo.callingBundleNames.empty()) {
-        LOG_D(BMS_TAG_DEFAULT, "callingBundleNames in targetAbilityInfo is empty.");
+        LOG_D(BMS_TAG_DEFAULT, "callingBundleNames in targetAbilityInfo is empty");
         return false;
     }
     if (targetAbilityInfo.targetInfo.callingBundleNames[0] != targetAbilityInfo.targetInfo.bundleName) {
-        LOG_D(BMS_TAG_DEFAULT, "callingBundleName is different with target bundleName.");
+        LOG_D(BMS_TAG_DEFAULT, "callingBundleName is different with target bundleName");
         return false;
     }
     std::shared_ptr<BundleMgrService> bms = DelayedSingleton<BundleMgrService>::GetInstance();

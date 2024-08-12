@@ -70,7 +70,7 @@ enum class ApplicationReservedFlag {
     ENCRYPTED_APPLICATION = 0x00000001,
 };
 
-enum class MultiAppModeType {
+enum class MultiAppModeType : uint8_t {
     UNSPECIFIED = 0,
     MULTI_INSTANCE = 1,
     APP_CLONE = 2,
@@ -294,14 +294,19 @@ struct ApplicationInfo : public Parcelable {
 
     uint32_t applicationReservedFlag = 0;
     bool tsanEnabled = false;
-
-    std::string organization;
+    bool hwasanEnabled = false;
     std::vector<ApplicationEnvironment> appEnvironments;
+    std::string organization;
 
     MultiAppModeData multiAppMode;
     int32_t maxChildProcess = 0;
 
     std::string installSource;
+    bool cloudFileSyncEnabled = false;
+
+    std::string configuration;
+
+    int32_t applicationFlags = 0;
 
     bool ReadFromParcel(Parcel &parcel);
     bool ReadMetaDataFromParcel(Parcel &parcel);

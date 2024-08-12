@@ -30,14 +30,14 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-enum class AppInstallControlRuleType {
+enum class AppInstallControlRuleType : int8_t {
     UNSPECIFIED = 0,
     DISALLOWED_UNINSTALL,
     ALLOWED_INSTALL,
     DISALLOWED_INSTALL,
 };
 
-enum class AppRunControlRuleType {
+enum class AppRunControlRuleType : int8_t {
     DISALLOWED_RUN = 10,
 };
 
@@ -139,8 +139,8 @@ public:
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
-    virtual ErrCode GetAbilityRunningControlRule(
-        const std::string &bundleName, int32_t userId, std::vector<DisposedRule>& disposedRules)
+    virtual ErrCode GetAbilityRunningControlRule(const std::string &bundleName, int32_t userId,
+        std::vector<DisposedRule>& disposedRules, int32_t appIndex = Constants::MAIN_APP_INDEX)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }

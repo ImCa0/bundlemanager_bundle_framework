@@ -15,33 +15,26 @@
 
 #include "default_app_data.h"
 
-#include <mutex>
-
 #include "app_log_tag_wrapper.h"
-#include "app_log_wrapper.h"
-#include "appexecfwk_errors.h"
-#include "bundle_util.h"
-#include "common_profile.h"
 #include "default_app_mgr.h"
-#include "nlohmann/json.hpp"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
     int32_t g_defaultAppJson = ERR_OK;
     std::mutex g_mutex;
-    const std::string INFOS = "infos";
-    const std::string BUNDLE_NAME = "bundleName";
-    const std::string MODULE_NAME = "moduleName";
-    const std::string ABILITY_NAME = "abilityName";
-    const std::string EXTENSION_NAME = "extensionName";
-    const std::string TYPE = "type";
-    const std::string APP_TYPE = "appType";
+    constexpr const char* INFOS = "infos";
+    constexpr const char* BUNDLE_NAME = "bundleName";
+    constexpr const char* MODULE_NAME = "moduleName";
+    constexpr const char* ABILITY_NAME = "abilityName";
+    constexpr const char* EXTENSION_NAME = "extensionName";
+    constexpr const char* TYPE = "type";
+    constexpr const char* APP_TYPE = "appType";
 }
 
 std::string DefaultAppData::ToString() const
 {
-    LOG_D(BMS_TAG_DEFAULT, "DefaultAppData ToString begin.");
+    LOG_D(BMS_TAG_DEFAULT, "DefaultAppData ToString begin");
     nlohmann::json j;
     j[INFOS] = infos;
     return j.dump();
@@ -49,13 +42,13 @@ std::string DefaultAppData::ToString() const
 
 void DefaultAppData::ToJson(nlohmann::json& jsonObject) const
 {
-    LOG_D(BMS_TAG_DEFAULT, "DefaultAppData ToJson begin.");
+    LOG_D(BMS_TAG_DEFAULT, "DefaultAppData ToJson begin");
     jsonObject[INFOS] = infos;
 }
 
 int32_t DefaultAppData::FromJson(const nlohmann::json& jsonObject)
 {
-    LOG_D(BMS_TAG_DEFAULT, "DefaultAppData FromJson begin.");
+    LOG_D(BMS_TAG_DEFAULT, "DefaultAppData FromJson begin");
     const auto& jsonObjectEnd = jsonObject.end();
     std::lock_guard<std::mutex> lock(g_mutex);
     g_defaultAppJson = ERR_OK;
@@ -77,15 +70,15 @@ int32_t DefaultAppData::FromJson(const nlohmann::json& jsonObject)
 
 void DefaultAppData::ParseDefaultApplicationConfig(const nlohmann::json& jsonObject)
 {
-    LOG_D(BMS_TAG_DEFAULT, "begin to ParseDefaultApplicationConfig.");
+    LOG_D(BMS_TAG_DEFAULT, "begin to ParseDefaultApplicationConfig");
     if (jsonObject.is_discarded() || !jsonObject.is_array() || jsonObject.empty()) {
-        LOG_W(BMS_TAG_DEFAULT, "json format error.");
+        LOG_W(BMS_TAG_DEFAULT, "json format error");
         return;
     }
     std::lock_guard<std::mutex> lock(g_mutex);
     for (const auto& object : jsonObject) {
         if (!object.is_object()) {
-            LOG_W(BMS_TAG_DEFAULT, "not json object.");
+            LOG_W(BMS_TAG_DEFAULT, "not json object");
             continue;
         }
         Element element;
@@ -93,7 +86,7 @@ void DefaultAppData::ParseDefaultApplicationConfig(const nlohmann::json& jsonObj
         from_json(object, element);
         g_defaultAppJson = ERR_OK;
         if (element.type.empty() || !DefaultAppMgr::VerifyElementFormat(element)) {
-            LOG_W(BMS_TAG_DEFAULT, "bad element format.");
+            LOG_W(BMS_TAG_DEFAULT, "bad element format");
             continue;
         }
         std::string normalizedType = DefaultAppMgr::Normalize(element.type);
@@ -108,7 +101,7 @@ void DefaultAppData::ParseDefaultApplicationConfig(const nlohmann::json& jsonObj
 
 void to_json(nlohmann::json& jsonObject, const Element& element)
 {
-    LOG_D(BMS_TAG_DEFAULT, "Element to_json begin.");
+    LOG_D(BMS_TAG_DEFAULT, "Element to_json begin");
     jsonObject = nlohmann::json {
         {BUNDLE_NAME, element.bundleName},
         {MODULE_NAME, element.moduleName},

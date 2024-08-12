@@ -15,18 +15,10 @@
 
 #include "bundle_resource_manager.h"
 
-#include <thread>
-#include <unistd.h>
-
-#include "account_helper.h"
-#include "app_log_wrapper.h"
 #include "bundle_common_event_mgr.h"
-#include "bundle_promise.h"
 #include "bundle_util.h"
-#include "bundle_memory_guard.h"
 #include "bundle_resource_parser.h"
 #include "bundle_resource_process.h"
-#include "bundle_system_state.h"
 #include "event_report.h"
 #include "thread_pool.h"
 
@@ -34,47 +26,26 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 constexpr const char* GLOBAL_RESOURCE_BUNDLE_NAME = "ohos.global.systemres";
-constexpr int32_t MAX_TASK_NUMBER = 2;
-const std::string THREAD_POOL_NAME = "BundleResourceThreadPool";
-constexpr int32_t CHECK_INTERVAL = 30; // 30ms
+constexpr int8_t MAX_TASK_NUMBER = 2;
+constexpr const char* THREAD_POOL_NAME = "BundleResourceThreadPool";
+constexpr int8_t CHECK_INTERVAL = 30; // 30ms
 constexpr const char* FOUNDATION_PROCESS_NAME = "foundation";
-constexpr int32_t SCENE_ID_UPDATE_RESOURCE = 1 << 1;
-const std::string SYSTEM_THEME_PATH = "/data/service/el1/public/themes/";
-const std::string THEME_ICONS_A = "/a/app/icons/";
-const std::string THEME_ICONS_B = "/b/app/icons/";
-const std::string INNER_UNDER_LINE = "_";
-const std::string THEME_ICONS_A_FLAG = "/a/app/flag";
-const std::string THEME_ICONS_B_FLAG = "/b/app/flag";
+constexpr int8_t SCENE_ID_UPDATE_RESOURCE = 1 << 1;
+constexpr const char* SYSTEM_THEME_PATH = "/data/service/el1/public/themes/";
+constexpr const char* THEME_ICONS_A = "/a/app/icons/";
+constexpr const char* THEME_ICONS_B = "/b/app/icons/";
+constexpr const char* INNER_UNDER_LINE = "_";
+constexpr const char* THEME_ICONS_A_FLAG = "/a/app/flag";
+constexpr const char* THEME_ICONS_B_FLAG = "/b/app/flag";
 }
 
 BundleResourceManager::BundleResourceManager()
 {
     bundleResourceRdb_ = std::make_shared<BundleResourceRdb>();
-    std::string systemState;
-    if (bundleResourceRdb_->GetCurrentSystemState(systemState)) {
-        APP_LOGI("current resource rdb system state:%{public}s when rdb create", systemState.c_str());
-    }
 }
 
 BundleResourceManager::~BundleResourceManager()
 {
-}
-
-bool BundleResourceManager::AddResourceInfo(const InnerBundleInfo &innerBundleInfo,
-    const int32_t userId, std::string hapPath)
-{
-    std::vector<ResourceInfo> resourceInfos;
-    if (!BundleResourceProcess::GetResourceInfo(innerBundleInfo, userId, resourceInfos)) {
-        APP_LOGE("bundleName %{public}s GetResourceInfo failed", innerBundleInfo.GetBundleName().c_str());
-        return false;
-    }
-
-    if (!hapPath.empty()) {
-        for (auto &info : resourceInfos) {
-            info.hapPath_ = hapPath;
-        }
-    }
-    return AddResourceInfos(resourceInfos);
 }
 
 bool BundleResourceManager::AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
@@ -87,24 +58,16 @@ bool BundleResourceManager::AddResourceInfoByBundleName(const std::string &bundl
     }
     DeleteNotExistResourceInfo(bundleName, 0, resourceInfos);
 
-    if (!AddResourceInfos(resourceInfos)) {
+    if (!AddResourceInfos(userId, resourceInfos)) {
         APP_LOGE("error, bundleName:%{public}s", bundleName.c_str());
         return false;
     }
     if (!resourceInfos.empty() && !resourceInfos[0].appIndexes_.empty()) {
-        bool needDeleteMainBundleResource = false;
         for (const int32_t appIndex : resourceInfos[0].appIndexes_) {
-            if (appIndex == ServiceConstants::INVALID_GID) {
-                needDeleteMainBundleResource = true;
-                continue;
-            }
             DeleteNotExistResourceInfo(bundleName, appIndex, resourceInfos);
             if (!AddCloneBundleResourceInfo(resourceInfos[0].bundleName_, appIndex)) {
                 APP_LOGW("bundleName:%{public}s add clone resource failed", bundleName.c_str());
             }
-        }
-        if (needDeleteMainBundleResource && !resourceInfos.empty()) {
-            DeleteResourceInfo(resourceInfos[0].bundleName_);
         }
     }
     APP_LOGD("success, bundleName:%{public}s", bundleName.c_str());
@@ -141,7 +104,7 @@ bool BundleResourceManager::AddResourceInfoByAbility(const std::string &bundleNa
             bundleName.c_str(), moduleName.c_str(), abilityName.c_str());
         return false;
     }
-    if (!AddResourceInfo(resourceInfo)) {
+    if (!AddResourceInfo(userId, resourceInfo)) {
         APP_LOGE("error, bundleName %{public}s, moduleName %{public}s, abilityName %{public}s failed",
             bundleName.c_str(), moduleName.c_str(), abilityName.c_str());
         return false;
@@ -174,26 +137,18 @@ bool BundleResourceManager::AddAllResourceInfo(const int32_t userId, const uint3
     // process clone bundle resource info
     for (const auto &item : resourceInfosMap) {
         if (!item.second.empty() && !item.second[0].appIndexes_.empty()) {
-            bool needDeleteMainBundleResource = false;
             APP_LOGI("start process bundle:%{public}s clone resource info", item.first.c_str());
             for (const int32_t appIndex : item.second[0].appIndexes_) {
-                if (appIndex == ServiceConstants::INVALID_GID) {
-                    needDeleteMainBundleResource = true;
-                    continue;
-                }
                 UpdateCloneBundleResourceInfo(item.first, appIndex, type);
-            }
-            if (needDeleteMainBundleResource) {
-                DeleteResourceInfo(item.first);
             }
         }
     }
     SendBundleResourcesChangedEvent(userId, type);
     std::string systemState;
     if (bundleResourceRdb_->GetCurrentSystemState(systemState)) {
-        APP_LOGI("current resource rdb system state:%{public}s", systemState.c_str());
+        APP_LOGI_NOFUNC("current resource rdb system state:%{public}s", systemState.c_str());
     }
-    APP_LOGI("add all resource end");
+    APP_LOGI_NOFUNC("add all resource end");
     return true;
 }
 
@@ -202,15 +157,11 @@ bool BundleResourceManager::DeleteAllResourceInfo()
     return bundleResourceRdb_->DeleteAllResourceInfo();
 }
 
-bool BundleResourceManager::AddResourceInfo(ResourceInfo &resourceInfo)
+bool BundleResourceManager::AddResourceInfo(const int32_t userId, ResourceInfo &resourceInfo)
 {
-    int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
-    if ((currentUserId <= 0)) {
-        currentUserId = Constants::START_USERID;
-    }
     // need to parse label and icon
     BundleResourceParser parser;
-    if (!parser.ParseResourceInfo(currentUserId, resourceInfo)) {
+    if (!parser.ParseResourceInfo(userId, resourceInfo)) {
         APP_LOGW("key %{public}s ParseResourceInfo failed", resourceInfo.GetKey().c_str());
         BundleResourceInfo bundleResourceInfo;
         if (GetBundleResourceInfo(resourceInfo.bundleName_,
@@ -228,20 +179,17 @@ bool BundleResourceManager::AddResourceInfo(ResourceInfo &resourceInfo)
     return bundleResourceRdb_->AddResourceInfo(resourceInfo);
 }
 
-bool BundleResourceManager::AddResourceInfos(std::vector<ResourceInfo> &resourceInfos)
+bool BundleResourceManager::AddResourceInfos(const int32_t userId, std::vector<ResourceInfo> &resourceInfos)
 {
     if (resourceInfos.empty()) {
-        APP_LOGE("resourceInfos is empty.");
+        APP_LOGE("resourceInfos is empty");
         return false;
-    }
-    int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
-    if ((currentUserId <= 0)) {
-        currentUserId = Constants::START_USERID;
     }
     // need to parse label and icon
     BundleResourceParser parser;
-    if (!parser.ParseResourceInfos(currentUserId, resourceInfos)) {
-        APP_LOGW("key:%{public}s Parse failed, need to modify label and icon", resourceInfos[0].GetKey().c_str());
+    if (!parser.ParseResourceInfos(userId, resourceInfos)) {
+        APP_LOGW_NOFUNC("key:%{public}s Parse failed, need to modify label and icon",
+            resourceInfos[0].GetKey().c_str());
         ProcessResourceInfoWhenParseFailed(resourceInfos[0]);
     }
     return bundleResourceRdb_->AddResourceInfos(resourceInfos);
@@ -290,8 +238,8 @@ void BundleResourceManager::InnerProcessResourceInfoBySystemThemeChanged(
 {
     // judge whether the bundle theme exists
     for (auto iter = resourceInfosMap.begin(); iter != resourceInfosMap.end();) {
-        if (!BundleUtil::IsExistDir(SYSTEM_THEME_PATH + std::to_string(userId) + THEME_ICONS_A + iter->first) &&
-            !BundleUtil::IsExistDir(SYSTEM_THEME_PATH + std::to_string(userId) + THEME_ICONS_B + iter->first)) {
+        if (!BundleUtil::IsExistDirNoLog(SYSTEM_THEME_PATH + std::to_string(userId) + THEME_ICONS_A + iter->first) &&
+            !BundleUtil::IsExistDirNoLog(SYSTEM_THEME_PATH + std::to_string(userId) + THEME_ICONS_B + iter->first)) {
             iter = resourceInfosMap.erase(iter);
         } else {
             ++iter;
@@ -299,11 +247,7 @@ void BundleResourceManager::InnerProcessResourceInfoBySystemThemeChanged(
     }
     // process labelNeedParse_
     for (auto iter = resourceInfosMap.begin(); iter != resourceInfosMap.end(); ++iter) {
-        for (auto &resourceInfo : iter->second) {
-            // theme changed no need parse label
-            resourceInfo.labelNeedParse_ = false;
-            resourceInfo.label_ = Constants::EMPTY_STRING;
-        }
+        ProcessResourceInfoNoNeedToParseOtherIcon(iter->second);
     }
     needDeleteAllResource = false;
 }
@@ -313,38 +257,23 @@ void BundleResourceManager::InnerProcessResourceInfoByUserIdChanged(
     const int32_t userId, const int32_t oldUserId, bool &needDeleteAllResource)
 {
     APP_LOGI("start process switch oldUserId:%{public}d to userId:%{public}d", oldUserId, userId);
-    std::vector<std::string> existResourceNames;
-    GetAllResourceName(existResourceNames);
-    if (existResourceNames.empty()) {
-        needDeleteAllResource = true;
-        return;
-    }
-    // delete not exist resource when switch userId
-    DeleteNotExistResourceInfo(resourceInfosMap, existResourceNames);
-    // check which applications need to be parsed
     for (auto iter = resourceInfosMap.begin(); iter != resourceInfosMap.end();) {
-        // not exist in resource rdb, need add
-        if (std::find(existResourceNames.begin(), existResourceNames.end(), iter->first) == existResourceNames.end()) {
-            ++iter;
+        // first, check oldUserId whether exist theme, if exist then need parse again
+        bool isOldUserExistTheme = InnerProcessWhetherThemeExist(iter->first, oldUserId);
+        bool isNewUserExistTheme = InnerProcessWhetherThemeExist(iter->first, userId);
+        if (!isOldUserExistTheme && !isNewUserExistTheme) {
+            APP_LOGD("bundleName:%{public}s not exist theme", iter->first.c_str());
+            iter = resourceInfosMap.erase(iter);
             continue;
         }
-        // first, check oldUserId whether exist theme, if exist then need parse again
-        if (InnerProcessWhetherThemeExist(iter->first, oldUserId)) {
-            APP_LOGI("bundleName:%{public}s oldUser:%{public}d exist theme, need parse icon again",
-                iter->first.c_str(), oldUserId);
+        APP_LOGI("bundleName:%{public}s oldUser:%{public}d or newUser:%{public}d exist theme",
+            iter->first.c_str(), oldUserId, userId);
+        if (isNewUserExistTheme) {
+            ProcessResourceInfoNoNeedToParseOtherIcon(iter->second);
+        } else {
             for (auto &resource : iter->second) {
                 resource.labelNeedParse_ = false;
                 resource.label_ = Constants::EMPTY_STRING;
-            }
-            ++iter;
-            continue;
-        }
-        // second, check current userId whether exist theme
-        if (!InnerProcessWhetherThemeExist(iter->first, userId)) {
-            // if not exist, no need to parse
-            if (iter->second.empty() || iter->second[0].appIndexes_.empty()) {
-                iter = resourceInfosMap.erase(iter);
-                continue;
             }
         }
         ++iter;
@@ -384,10 +313,10 @@ void BundleResourceManager::DeleteNotExistResourceInfo(
 
 bool BundleResourceManager::InnerProcessWhetherThemeExist(const std::string &bundleName, const int32_t userId)
 {
-    if (BundleUtil::IsExistFile(SYSTEM_THEME_PATH + std::to_string(userId) + THEME_ICONS_A_FLAG)) {
-        return BundleUtil::IsExistDir(SYSTEM_THEME_PATH + std::to_string(userId) + THEME_ICONS_A + bundleName);
+    if (BundleUtil::IsExistFileNoLog(SYSTEM_THEME_PATH + std::to_string(userId) + THEME_ICONS_A_FLAG)) {
+        return BundleUtil::IsExistDirNoLog(SYSTEM_THEME_PATH + std::to_string(userId) + THEME_ICONS_A + bundleName);
     }
-    return BundleUtil::IsExistDir(SYSTEM_THEME_PATH + std::to_string(userId) + THEME_ICONS_B + bundleName);
+    return BundleUtil::IsExistDirNoLog(SYSTEM_THEME_PATH + std::to_string(userId) + THEME_ICONS_B + bundleName);
 }
 
 bool BundleResourceManager::AddResourceInfosByMap(
@@ -398,7 +327,7 @@ bool BundleResourceManager::AddResourceInfosByMap(
     const int32_t oldUserId)
 {
     if (resourceInfosMap.empty()) {
-        APP_LOGE("resourceInfosMap is empty.");
+        APP_LOGE("resourceInfosMap is empty");
         return false;
     }
     bool needDeleteAllResource = false;
@@ -482,7 +411,7 @@ bool BundleResourceManager::GetBundleResourceInfo(const std::string &bundleName,
         APP_LOGD("success, bundleName:%{public}s", bundleName.c_str());
         return true;
     }
-    APP_LOGE("%{public}s not exist in resource rdb", bundleName.c_str());
+    APP_LOGE_NOFUNC("%{public}s not exist in resource rdb", bundleName.c_str());
     return false;
 }
 
@@ -496,7 +425,7 @@ bool BundleResourceManager::GetLauncherAbilityResourceInfo(const std::string &bu
         APP_LOGD("success, bundleName:%{public}s", bundleName.c_str());
         return true;
     }
-    APP_LOGE("%{public}s not exist in resource rdb", bundleName.c_str());
+    APP_LOGE_NOFUNC("%{public}s not exist in resource rdb", bundleName.c_str());
     return false;
 }
 
@@ -551,7 +480,7 @@ void BundleResourceManager::ProcessResourceInfoWhenParseFailed(ResourceInfo &res
 bool BundleResourceManager::SaveResourceInfos(std::vector<ResourceInfo> &resourceInfos)
 {
     if (resourceInfos.empty()) {
-        APP_LOGE("resourceInfos is empty.");
+        APP_LOGE("resourceInfos is empty");
         return false;
     }
     return bundleResourceRdb_->AddResourceInfos(resourceInfos);
@@ -737,6 +666,27 @@ bool BundleResourceManager::UpdateCloneBundleResourceInfo(
     }
     APP_LOGD("end, add clone bundle resource succeed");
     return true;
+}
+
+bool BundleResourceManager::DeleteNotExistResourceInfo()
+{
+    APP_LOGD("start delete not exist resource");
+    return bundleResourceRdb_->DeleteNotExistResourceInfo();
+}
+
+void BundleResourceManager::ProcessResourceInfoNoNeedToParseOtherIcon(std::vector<ResourceInfo> &resourceInfos)
+{
+    size_t size = resourceInfos.size();
+    for (size_t index = 0; index < size; ++index) {
+        // theme changed no need parse label
+        resourceInfos[index].labelNeedParse_ = false;
+        resourceInfos[index].label_ = Constants::EMPTY_STRING;
+        if ((index > 0) && ServiceConstants::ALLOW_MULTI_ICON_BUNDLE.find(resourceInfos[0].bundleName_) ==
+            ServiceConstants::ALLOW_MULTI_ICON_BUNDLE.end()) {
+            // only need parse once
+            resourceInfos[index].iconNeedParse_ = false;
+        }
+    }
 }
 } // AppExecFwk
 } // OHOS

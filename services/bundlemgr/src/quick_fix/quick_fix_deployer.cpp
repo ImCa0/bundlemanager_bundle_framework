@@ -16,23 +16,17 @@
 #include "quick_fix_deployer.h"
 
 #include "app_log_tag_wrapper.h"
-#include "app_log_wrapper.h"
-#include "appexecfwk_errors.h"
-#include "bundle_constants.h"
 #include "bundle_mgr_service.h"
-#include "bundle_util.h"
 #include "installd_client.h"
-#include "event_report.h"
-#include "patch_extractor.h"
 #include "patch_parser.h"
 #include "scope_guard.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
-const std::string COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
-const std::string PATCH_DIR = "patch/";
+constexpr const char* DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
+constexpr const char* COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
+constexpr const char* PATCH_DIR = "patch/";
 }
 
 QuickFixDeployer::QuickFixDeployer(const std::vector<std::string> &bundleFilePaths, bool isDebug,
@@ -89,7 +83,7 @@ ErrCode QuickFixDeployer::DeployQuickFix()
     // remove old deploying patch_versionCode
     const AppQuickFix &appQuick = oldInnerAppQuickFix.GetAppQuickFix();
     if (!appQuick.bundleName.empty()) {
-        std::string oldPath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR +
+        std::string oldPath = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR +
             appQuick.bundleName + ServiceConstants::PATH_SEPARATOR;
         if (appQuick.deployingAppqfInfo.type == QuickFixType::HOT_RELOAD) {
             oldPath += ServiceConstants::HOT_RELOAD_PATH + std::to_string(appQuick.deployingAppqfInfo.versionCode);
@@ -106,7 +100,7 @@ ErrCode QuickFixDeployer::DeployQuickFix()
 ErrCode QuickFixDeployer::ToDeployStartStatus(const std::vector<std::string> &bundleFilePaths,
     InnerAppQuickFix &newInnerAppQuickFix, InnerAppQuickFix &oldInnerAppQuickFix)
 {
-    LOG_I(BMS_TAG_DEFAULT, "ToDeployStartStatus start.");
+    LOG_I(BMS_TAG_DEFAULT, "ToDeployStartStatus start");
     if (GetQuickFixDataMgr() != ERR_OK) {
         return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
     }
@@ -156,13 +150,13 @@ ErrCode QuickFixDeployer::ToDeployStartStatus(const std::vector<std::string> &bu
     ret = SaveAppQuickFix(newInnerAppQuickFix);
     CHECK_QUICK_FIX_RESULT_RETURN_IF_FAIL(ret);
 
-    LOG_I(BMS_TAG_DEFAULT, "ToDeployStartStatus end.");
+    LOG_I(BMS_TAG_DEFAULT, "ToDeployStartStatus end");
     return ERR_OK;
 }
 
 void QuickFixDeployer::ToDeployQuickFixResult(const AppQuickFix &appQuickFix)
 {
-    LOG_D(BMS_TAG_DEFAULT, "ToDeployQuickFixResult start.");
+    LOG_D(BMS_TAG_DEFAULT, "ToDeployQuickFixResult start");
     deployQuickFixResult_.bundleName = appQuickFix.bundleName;
     deployQuickFixResult_.bundleVersionCode = appQuickFix.versionCode;
     deployQuickFixResult_.patchVersionCode = appQuickFix.deployingAppqfInfo.versionCode;
@@ -172,7 +166,7 @@ void QuickFixDeployer::ToDeployQuickFixResult(const AppQuickFix &appQuickFix)
     for (const auto &hqf : appQuickFix.deployingAppqfInfo.hqfInfos) {
         deployQuickFixResult_.moduleNames.emplace_back(hqf.moduleName);
     }
-    LOG_D(BMS_TAG_DEFAULT, "ToDeployQuickFixResult end.");
+    LOG_D(BMS_TAG_DEFAULT, "ToDeployQuickFixResult end");
 }
 
 ErrCode QuickFixDeployer::ProcessPatchDeployStart(
@@ -180,7 +174,7 @@ ErrCode QuickFixDeployer::ProcessPatchDeployStart(
     const BundleInfo &bundleInfo,
     std::unordered_map<std::string, AppQuickFix> &infos)
 {
-    LOG_I(BMS_TAG_DEFAULT, "ProcessPatchDeployStart start.");
+    LOG_I(BMS_TAG_DEFAULT, "ProcessPatchDeployStart start");
     if (infos.empty()) {
         LOG_E(BMS_TAG_DEFAULT, "error: appQuickFix infos is empty");
         return ERR_BUNDLEMANAGER_QUICK_FIX_PROFILE_PARSE_FAILED;
@@ -212,7 +206,7 @@ ErrCode QuickFixDeployer::ProcessPatchDeployStart(
         return ret;
     }
     appDistributionType_ = checker.GetAppDistributionType(provisionInfo.distributionType);
-    LOG_I(BMS_TAG_DEFAULT, "ProcessPatchDeployStart end.");
+    LOG_I(BMS_TAG_DEFAULT, "ProcessPatchDeployStart end");
     return ERR_OK;
 }
 
@@ -220,21 +214,21 @@ ErrCode QuickFixDeployer::ProcessHotReloadDeployStart(
     const BundleInfo &bundleInfo,
     const AppQuickFix &appQuickFix)
 {
-    LOG_I(BMS_TAG_DEFAULT, "ProcessHotReloadDeployStart start.");
+    LOG_I(BMS_TAG_DEFAULT, "ProcessHotReloadDeployStart start");
     QuickFixChecker checker;
     ErrCode ret = checker.CheckHotReloadWithInstalledBundle(appQuickFix, bundleInfo);
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_DEFAULT, "check AppQuickFixInfos with installed bundle failed");
         return ret;
     }
-    LOG_I(BMS_TAG_DEFAULT, "ProcessHotReloadDeployStart end.");
+    LOG_I(BMS_TAG_DEFAULT, "ProcessHotReloadDeployStart end");
     return ERR_OK;
 }
 
 ErrCode QuickFixDeployer::ToDeployEndStatus(InnerAppQuickFix &newInnerAppQuickFix,
     const InnerAppQuickFix &oldInnerAppQuickFix)
 {
-    LOG_I(BMS_TAG_DEFAULT, "ToDeployEndStatus start.");
+    LOG_I(BMS_TAG_DEFAULT, "ToDeployEndStatus start");
     if ((GetQuickFixDataMgr() != ERR_OK)) {
         return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
     }
@@ -288,7 +282,7 @@ ErrCode QuickFixDeployer::ToDeployEndStatus(InnerAppQuickFix &newInnerAppQuickFi
         return ret;
     }
     guardRemovePatchPath.Dismiss();
-    LOG_I(BMS_TAG_DEFAULT, "ToDeployEndStatus end.");
+    LOG_I(BMS_TAG_DEFAULT, "ToDeployEndStatus end");
     return ERR_OK;
 }
 
@@ -333,9 +327,9 @@ void QuickFixDeployer::ProcessNativeLibraryPath(
         if (!targetPath_.empty()) {
             nativeLibraryPath = PATCH_DIR + targetPath_ + ServiceConstants::PATH_SEPARATOR + libraryPath;
         } else {
-            nativeLibraryPath = ServiceConstants::PATCH_PATH
-                + std::to_string(appQuickFix.deployingAppqfInfo.versionCode)
-                + ServiceConstants::PATH_SEPARATOR + libraryPath;
+            nativeLibraryPath =
+                ServiceConstants::PATCH_PATH + std::to_string(appQuickFix.deployingAppqfInfo.versionCode) +
+                ServiceConstants::PATH_SEPARATOR + libraryPath;
         }
     } else {
         LOG_I(BMS_TAG_DEFAULT, "So(%{public}s) is not exist and set nativeLibraryPath(%{public}s) empty",
@@ -347,10 +341,10 @@ void QuickFixDeployer::ProcessNativeLibraryPath(
 ErrCode QuickFixDeployer::ProcessPatchDeployEnd(const AppQuickFix &appQuickFix, std::string &patchPath)
 {
     if (!targetPath_.empty()) {
-        patchPath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + appQuickFix.bundleName
+        patchPath = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR + appQuickFix.bundleName
             + ServiceConstants::PATH_SEPARATOR + PATCH_DIR + targetPath_;
     } else {
-        patchPath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + appQuickFix.bundleName
+        patchPath = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR + appQuickFix.bundleName
             + ServiceConstants::PATH_SEPARATOR + ServiceConstants::PATCH_PATH
             + std::to_string(appQuickFix.deployingAppqfInfo.versionCode);
     }
@@ -369,7 +363,7 @@ ErrCode QuickFixDeployer::ProcessPatchDeployEnd(const AppQuickFix &appQuickFix, 
     if (isDebug_ && (bundleInfo.applicationInfo.appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG)) {
         return ExtractQuickFixSoFile(appQuickFix, patchPath, bundleInfo);
     }
-    std::string oldSoPath = ServiceConstants::HAP_COPY_PATH + ServiceConstants::PATH_SEPARATOR +
+    std::string oldSoPath = std::string(ServiceConstants::HAP_COPY_PATH) + ServiceConstants::PATH_SEPARATOR +
         appQuickFix.bundleName + ServiceConstants::TMP_SUFFIX + ServiceConstants::LIBS;
     ScopeGuard guardRemoveOldSoPath([oldSoPath] {InstalldClient::GetInstance()->RemoveDir(oldSoPath);});
 
@@ -383,7 +377,7 @@ ErrCode QuickFixDeployer::ProcessPatchDeployEnd(const AppQuickFix &appQuickFix, 
 
 ErrCode QuickFixDeployer::ProcessHotReloadDeployEnd(const AppQuickFix &appQuickFix, std::string &patchPath)
 {
-    patchPath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + appQuickFix.bundleName +
+    patchPath = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR + appQuickFix.bundleName +
         ServiceConstants::PATH_SEPARATOR + ServiceConstants::HOT_RELOAD_PATH +
         std::to_string(appQuickFix.deployingAppqfInfo.versionCode);
     ErrCode ret = InstalldClient::GetInstance()->CreateBundleDir(patchPath);
@@ -441,13 +435,13 @@ void QuickFixDeployer::ResetNativeSoAttrs(AppQuickFix &appQuickFix)
 {
     auto &appqfInfo = appQuickFix.deployingAppqfInfo;
     if (appqfInfo.hqfInfos.size() != 1) {
-        LOG_W(BMS_TAG_DEFAULT, "The number of hqfInfos is not one.");
+        LOG_W(BMS_TAG_DEFAULT, "The number of hqfInfos is not one");
         return;
     }
 
     bool isLibIsolated = IsLibIsolated(appQuickFix.bundleName, appqfInfo.hqfInfos[0].moduleName);
     if (!isLibIsolated) {
-        LOG_W(BMS_TAG_DEFAULT, "Lib is not isolated.");
+        LOG_W(BMS_TAG_DEFAULT, "Lib is not isolated");
         return;
     }
 
@@ -462,7 +456,7 @@ bool QuickFixDeployer::IsLibIsolated(
 {
     InnerBundleInfo innerBundleInfo;
     if (!FetchInnerBundleInfo(bundleName, innerBundleInfo)) {
-        LOG_E(BMS_TAG_DEFAULT, "Fetch bundleInfo(%{public}s) failed.", bundleName.c_str());
+        LOG_E(BMS_TAG_DEFAULT, "Fetch bundleInfo(%{public}s) failed", bundleName.c_str());
         return false;
     }
 
@@ -479,7 +473,7 @@ bool QuickFixDeployer::FetchInnerBundleInfo(
     }
 
     if (!dataMgr->FetchInnerBundleInfo(bundleName, innerBundleInfo)) {
-        LOG_E(BMS_TAG_DEFAULT, "Fetch bundleInfo(%{public}s) failed.", bundleName.c_str());
+        LOG_E(BMS_TAG_DEFAULT, "Fetch bundleInfo(%{public}s) failed", bundleName.c_str());
         return false;
     }
 
@@ -597,7 +591,7 @@ ErrCode QuickFixDeployer::SaveAppQuickFix(const InnerAppQuickFix &innerAppQuickF
 
 ErrCode QuickFixDeployer::MoveHqfFiles(InnerAppQuickFix &innerAppQuickFix, const std::string &targetPath)
 {
-    LOG_D(BMS_TAG_DEFAULT, "MoveHqfFiles start.");
+    LOG_D(BMS_TAG_DEFAULT, "MoveHqfFiles start");
     if (targetPath.empty() || (GetQuickFixDataMgr() != ERR_OK)) {
         LOG_E(BMS_TAG_DEFAULT, "MoveHqfFiles params error");
         return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
@@ -624,7 +618,7 @@ ErrCode QuickFixDeployer::MoveHqfFiles(InnerAppQuickFix &innerAppQuickFix, const
     mark.status = QuickFixStatus::DEPLOY_END;
     innerAppQuickFix.SetQuickFixMark(mark);
     innerAppQuickFix.SetAppQuickFix(appQuickFix);
-    LOG_D(BMS_TAG_DEFAULT, "MoveHqfFiles end.");
+    LOG_D(BMS_TAG_DEFAULT, "MoveHqfFiles end");
     return ERR_OK;
 }
 
@@ -680,23 +674,23 @@ ErrCode QuickFixDeployer::ProcessBundleFilePaths(const std::vector<std::string> 
 {
     for (const auto &path : bundleFilePaths) {
         if (path.find(ServiceConstants::RELATIVE_PATH) != std::string::npos) {
-            LOG_E(BMS_TAG_DEFAULT, "ProcessBundleFilePaths path is illegal.");
+            LOG_E(BMS_TAG_DEFAULT, "ProcessBundleFilePaths path is illegal");
             return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
         }
-        if (path.find(ServiceConstants::HAP_COPY_PATH + ServiceConstants::PATH_SEPARATOR +
+        if (path.find(std::string(ServiceConstants::HAP_COPY_PATH) + ServiceConstants::PATH_SEPARATOR +
             ServiceConstants::SECURITY_QUICK_FIX_PATH + ServiceConstants::PATH_SEPARATOR) != 0) {
-            LOG_E(BMS_TAG_DEFAULT, "ProcessBundleFilePaths path is illegal.");
+            LOG_E(BMS_TAG_DEFAULT, "ProcessBundleFilePaths path is illegal");
             return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
         }
     }
     ErrCode ret = BundleUtil::CheckFilePath(bundleFilePaths, realFilePaths);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "ProcessBundleFilePaths CheckFilePath failed.");
+        LOG_E(BMS_TAG_DEFAULT, "ProcessBundleFilePaths CheckFilePath failed");
         return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
     }
     for (const auto &path : realFilePaths) {
         if (!BundleUtil::CheckFileType(path, ServiceConstants::QUICK_FIX_FILE_SUFFIX)) {
-            LOG_E(BMS_TAG_DEFAULT, "ProcessBundleFilePaths CheckFileType failed.");
+            LOG_E(BMS_TAG_DEFAULT, "ProcessBundleFilePaths CheckFileType failed");
             return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
         }
     }
@@ -764,12 +758,12 @@ ErrCode QuickFixDeployer::ExtractSoAndApplyDiff(const AppQuickFix &appQuickFix, 
     auto &appQfInfo = appQuickFix.deployingAppqfInfo;
     for (const auto &hqf : appQfInfo.hqfInfos) {
         // if hap has no so file then continue
-        std::string tmpSoPath = ServiceConstants::HAP_COPY_PATH + ServiceConstants::PATH_SEPARATOR +
+        std::string tmpSoPath = std::string(ServiceConstants::HAP_COPY_PATH) + ServiceConstants::PATH_SEPARATOR +
             appQuickFix.bundleName + ServiceConstants::TMP_SUFFIX + ServiceConstants::LIBS;
 
         InnerBundleInfo innerBundleInfo;
         if (!FetchInnerBundleInfo(appQuickFix.bundleName, innerBundleInfo)) {
-            LOG_E(BMS_TAG_DEFAULT, "Fetch bundleInfo(%{public}s) failed.", appQuickFix.bundleName.c_str());
+            LOG_E(BMS_TAG_DEFAULT, "Fetch bundleInfo(%{public}s) failed", appQuickFix.bundleName.c_str());
             return ERR_BUNDLEMANAGER_QUICK_FIX_BUNDLE_NAME_NOT_EXIST;
         }
         int32_t bundleUid = Constants::INVALID_UID;
@@ -793,7 +787,7 @@ ErrCode QuickFixDeployer::ExtractSoAndApplyDiff(const AppQuickFix &appQuickFix, 
 
         auto result = ProcessApplyDiffPatch(appQuickFix, hqf, tmpSoPath, patchPath, bundleUid);
         if (result != ERR_OK) {
-            LOG_E(BMS_TAG_DEFAULT, "bundleName: %{public}s Process failed.", appQuickFix.bundleName.c_str());
+            LOG_E(BMS_TAG_DEFAULT, "bundleName: %{public}s Process failed", appQuickFix.bundleName.c_str());
             return result;
         }
     }
@@ -848,7 +842,7 @@ ErrCode QuickFixDeployer::ProcessApplyDiffPatch(const AppQuickFix &appQuickFix, 
         return ERR_OK;
     }
     // extract diff so, diff so path
-    std::string diffFilePath = ServiceConstants::HAP_COPY_PATH + ServiceConstants::PATH_SEPARATOR +
+    std::string diffFilePath = std::string(ServiceConstants::HAP_COPY_PATH) + ServiceConstants::PATH_SEPARATOR +
         appQuickFix.bundleName + ServiceConstants::TMP_SUFFIX;
     ScopeGuard guardRemoveDiffPath([diffFilePath] { InstalldClient::GetInstance()->RemoveDir(diffFilePath); });
     // extract diff so to targetPath
@@ -926,6 +920,10 @@ void QuickFixDeployer::PrepareCodeSignatureParam(const AppQuickFix &appQuickFix,
     codeSignatureParam.appIdentifier = DEBUG_APP_IDENTIFIER;
     codeSignatureParam.isCompileSdkOpenHarmony =
         bundleInfo.applicationInfo.compileSdkType == COMPILE_SDK_TYPE_OPEN_HARMONY;
+    // if not debug, so.diff contained, do not need to verify code signature for so
+    if (!isDebug_ || bundleInfo.applicationInfo.appProvisionType != Constants::APP_PROVISION_TYPE_DEBUG) {
+        codeSignatureParam.targetSoPath = "";
+    }
 }
 
 ErrCode QuickFixDeployer::VerifyCodeSignatureForHqf(
@@ -936,9 +934,6 @@ ErrCode QuickFixDeployer::VerifyCodeSignatureForHqf(
     BundleInfo bundleInfo;
     if (GetBundleInfo(appQuickFix.bundleName, bundleInfo) != ERR_OK) {
         return ERR_BUNDLEMANAGER_QUICK_FIX_NOT_EXISTED_BUNDLE_INFO;
-    }
-    if (!isDebug_ || bundleInfo.applicationInfo.appProvisionType != Constants::APP_PROVISION_TYPE_DEBUG) {
-        return ERR_OK;
     }
     auto &appQfInfo = appQuickFix.deployingAppqfInfo;
     if (appQfInfo.hqfInfos.empty()) {
@@ -1002,7 +997,8 @@ ErrCode QuickFixDeployer::ExtractQuickFixResFile(const AppQuickFix &appQuickFix,
             continue;
         }
 
-        std::string targetPath = Constants::BUNDLE_CODE_DIR + ServiceConstants::PATH_SEPARATOR + appQuickFix.bundleName
+        std::string targetPath = std::string(Constants::BUNDLE_CODE_DIR)
+            + ServiceConstants::PATH_SEPARATOR + appQuickFix.bundleName
             + ServiceConstants::PATH_SEPARATOR + hqf.moduleName + ServiceConstants::PATH_SEPARATOR
             + ServiceConstants::RES_FILE_PATH;
         ExtractParam extractParam;

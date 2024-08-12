@@ -15,33 +15,27 @@
 
 #include "bundle_user_mgr_host_impl.h"
 
-#include "app_log_wrapper.h"
 #include "bms_extension_data_mgr.h"
+#include "bms_key_event_mgr.h"
 #include "bundle_mgr_service.h"
-#include "bundle_mgr_service_event_handler.h"
-#include "bundle_permission_mgr.h"
-#include "bundle_promise.h"
-#include "bundle_util.h"
-#include "event_report.h"
 #include "hitrace_meter.h"
 #include "installd_client.h"
-#include "rdb_data_manager.h"
-#include "status_receiver_host.h"
+#include "ipc_skeleton.h"
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
 #endif
 #ifdef WINDOW_ENABLE
 #include "scene_board_judgement.h"
 #endif
-#include "ipc_skeleton.h"
+#include "status_receiver_host.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 std::atomic_uint g_installedHapNum = 0;
-const std::string ARK_PROFILE_PATH = "/data/local/ark-profile/";
-const uint32_t FACTOR = 8;
-const uint32_t INTERVAL = 6;
-constexpr const char* QUICK_FIX_APP_PATH = "/data/update/quickfix/app/temp/keepalive";
+constexpr const char* ARK_PROFILE_PATH = "/data/local/ark-profile/";
+constexpr uint8_t FACTOR = 8;
+constexpr uint8_t INTERVAL = 6;
+constexpr const char* QUICK_FIX_APP_PATH = "/data/update/quickfix/app/temp/cold/internal";
 constexpr const char* ACCESSTOKEN_PROCESS_NAME = "accesstoken_service";
 
 class UserReceiverImpl : public StatusReceiverHost {
@@ -85,6 +79,7 @@ public:
         if (resultCode != ERR_OK && resultCode !=
             ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON && needReInstall_) {
             APP_LOGI("needReInstall bundleName: %{public}s", bundleName_.c_str());
+            BmsKeyEventMgr::ProcessMainBundleInstallFailed(bundleName_, resultCode);
             SavePreInstallException(bundleName_);
         }
     }
@@ -100,7 +95,7 @@ ErrCode BundleUserMgrHostImpl::CreateNewUser(int32_t userId, const std::vector<s
     HITRACE_METER(HITRACE_TAG_APP);
     EventReport::SendUserSysEvent(UserEventType::CREATE_START, userId);
     EventReport::SendCpuSceneEvent(ACCESSTOKEN_PROCESS_NAME, 1 << 1); // second scene
-    APP_LOGI("CreateNewUser user(%{public}d) start.", userId);
+    APP_LOGI("CreateNewUser user(%{public}d) start", userId);
     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
     if (CheckInitialUser() != ERR_OK) {
         APP_LOGE("CheckInitialUser failed");
@@ -135,16 +130,20 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, const std::vector<st
     }
 
     if (dataMgr->HasUserId(userId)) {
-        APP_LOGE("Has create user %{public}d.", userId);
-        return;
+        APP_LOGW("Has create user %{public}d", userId);
+        ErrCode ret = InnerRemoveUser(userId, false); // no need lock
+        if (ret != ERR_OK) {
+            APP_LOGW("remove user %{public}d failed, error %{public}d", userId, ret);
+        }
     }
 
     dataMgr->AddUserId(userId);
     std::set<PreInstallBundleInfo> preInstallBundleInfos;
     if (!GetAllPreInstallBundleInfos(disallowList, userId, preInstallBundleInfos)) {
-        APP_LOGE("GetAllPreInstallBundleInfos failed %{public}d.", userId);
+        APP_LOGE("GetAllPreInstallBundleInfos failed %{public}d", userId);
         return;
     }
+    GetAllDriverBundleInfos(preInstallBundleInfos);
 
     g_installedHapNum = 0;
     std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
@@ -155,7 +154,7 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, const std::vector<st
     for (const auto &info : preInstallBundleInfos) {
         InstallParam installParam;
         installParam.userId = userId;
-        installParam.isPreInstallApp = true;
+        installParam.isPreInstallApp = !info.GetIsNonPreDriverApp();
         installParam.installFlag = InstallFlag::NORMAL;
         sptr<UserReceiverImpl> userReceiverImpl(
             new (std::nothrow) UserReceiverImpl(info.GetBundleName(), needReinstall));
@@ -209,10 +208,29 @@ bool BundleUserMgrHostImpl::GetAllPreInstallBundleInfos(
     return !preInstallBundleInfos.empty();
 }
 
+void BundleUserMgrHostImpl::GetAllDriverBundleInfos(std::set<PreInstallBundleInfo> &preInstallBundleInfos)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return;
+    }
+    // get all non pre-installed driver apps to install for new user
+    std::vector<std::string> driverBundleNames = dataMgr->GetAllDriverBundleName();
+    for (auto &driverBundleName : driverBundleNames) {
+        PreInstallBundleInfo preInstallBundleInfo;
+        preInstallBundleInfo.SetBundleName(driverBundleName);
+        preInstallBundleInfo.SetIsNonPreDriverApp(true);
+        preInstallBundleInfos.insert(preInstallBundleInfo);
+    }
+}
+
 void BundleUserMgrHostImpl::AfterCreateNewUser(int32_t userId)
 {
     if (userId == Constants::START_USERID) {
         DelayedSingleton<BundleMgrService>::GetInstance()->NotifyBundleScanStatus();
+        // need process main bundle status
+        BmsKeyEventMgr::ProcessMainBundleStatusFinally();
     }
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
@@ -224,11 +242,24 @@ void BundleUserMgrHostImpl::AfterCreateNewUser(int32_t userId)
 
 ErrCode BundleUserMgrHostImpl::RemoveUser(int32_t userId)
 {
+    return InnerRemoveUser(userId, true);
+}
+
+ErrCode BundleUserMgrHostImpl::InnerRemoveUser(int32_t userId, bool needLock)
+{
     HITRACE_METER(HITRACE_TAG_APP);
     EventReport::SendUserSysEvent(UserEventType::REMOVE_START, userId);
     EventReport::SendCpuSceneEvent(ACCESSTOKEN_PROCESS_NAME, 1 << 1); // second scene
-    APP_LOGI("RemoveUser user(%{public}d) start.", userId);
-    std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
+    APP_LOGI("RemoveUser user(%{public}d) start needLock %{public}d", userId, needLock);
+    if (needLock) {
+        std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
+        return ProcessRemoveUser(userId);
+    }
+    return ProcessRemoveUser(userId);
+}
+
+ErrCode BundleUserMgrHostImpl::ProcessRemoveUser(int32_t userId)
+{
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
@@ -242,13 +273,13 @@ ErrCode BundleUserMgrHostImpl::RemoveUser(int32_t userId)
     }
 
     if (!dataMgr->HasUserId(userId)) {
-        APP_LOGE("Has remove user %{public}d.", userId);
+        APP_LOGE("Has remove user %{public}d", userId);
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
     std::vector<BundleInfo> bundleInfos;
     if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId)) {
-        APP_LOGE("get all bundle info failed when userId %{public}d.", userId);
+        APP_LOGE("get all bundle info failed when userId %{public}d", userId);
         RemoveArkProfile(userId);
         RemoveAsanLogDirectory(userId);
         dataMgr->RemoveUserId(userId);
@@ -279,7 +310,7 @@ void BundleUserMgrHostImpl::RemoveArkProfile(int32_t userId)
 
 void BundleUserMgrHostImpl::RemoveAsanLogDirectory(int32_t userId)
 {
-    std::string asanLogDir = ServiceConstants::BUNDLE_ASAN_LOG_DIR + ServiceConstants::PATH_SEPARATOR
+    std::string asanLogDir = std::string(ServiceConstants::BUNDLE_ASAN_LOG_DIR) + ServiceConstants::PATH_SEPARATOR
         + std::to_string(userId);
     APP_LOGI("remove asan log directory %{public}s when remove user", asanLogDir.c_str());
     InstalldClient::GetInstance()->RemoveDir(asanLogDir);
@@ -294,11 +325,11 @@ ErrCode BundleUserMgrHostImpl::CheckInitialUser()
     }
 
     if (!dataMgr->HasInitialUserCreated()) {
-        APP_LOGI("Bms initial user do not created successfully and wait.");
+        APP_LOGI("Bms initial user do not created successfully and wait");
         std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
         dataMgr->SetBundlePromise(bundlePromise);
         bundlePromise->WaitForAllTasksExecute();
-        APP_LOGI("Bms initial user created successfully.");
+        APP_LOGI("Bms initial user created successfully");
     }
     return ERR_OK;
 }
@@ -413,21 +444,31 @@ void BundleUserMgrHostImpl::UninstallBackupUninstallList(int32_t userId)
         APP_LOGI("userId : %{public}d, back uninstall list is empty", userId);
         return;
     }
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+    auto installer = GetBundleInstaller();
+    if (installer == nullptr) {
+        APP_LOGE("installer is nullptr");
         return;
     }
-    std::vector<BundleInfo> bundleInfos;
+
+    std::string identity = IPCSkeleton::ResetCallingIdentity();
+    g_installedHapNum = 0;
+    std::shared_ptr<BundlePromise> bundlePromise = std::make_shared<BundlePromise>();
+    int32_t totalHapNum = static_cast<int32_t>(uninstallList.size());
     for (const auto &bundleName : uninstallList) {
-        BundleInfo bundleInfo;
-        if (dataMgr->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, userId)) {
-            bundleInfos.emplace_back(bundleInfo);
-        }
+        InstallParam installParam;
+        installParam.userId = userId;
+        installParam.needSendEvent = false;
+        installParam.isPreInstallApp = true;
+        sptr<UserReceiverImpl> userReceiverImpl(
+            new (std::nothrow) UserReceiverImpl(bundleName, false));
+        userReceiverImpl->SetBundlePromise(bundlePromise);
+        userReceiverImpl->SetTotalHapNum(totalHapNum);
+        installer->Uninstall(bundleName, installParam, userReceiverImpl);
     }
-    if (!bundleInfos.empty()) {
-        InnerUninstallBundle(userId, bundleInfos);
+    if (static_cast<int32_t>(g_installedHapNum) < totalHapNum) {
+        bundlePromise->WaitForAllTasksExecute();
     }
+    IPCSkeleton::SetCallingIdentity(identity);
     bmsExtensionDataMgr.ClearBackupUninstallFile(userId);
 }
 }  // namespace AppExecFwk

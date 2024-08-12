@@ -143,7 +143,7 @@ public:
         return ERR_OK;
     }
 
-    virtual ErrCode InstallHmpBundle(const std::string &filePath, bool isNeedRollback)
+    virtual ErrCode InstallExisted(const std::string &bundleName, int32_t userId)
     {
         return ERR_OK;
     }
@@ -153,7 +153,7 @@ public:
     do {                                                                            \
         bool ret = parcel.WriteInterfaceToken((token));                             \
         if (!ret) {                                                                 \
-            APP_LOGE("fail to write interface token into the parcel!");             \
+            APP_LOGE("write interface token failed");             \
             return false;                                                           \
         }                                                                           \
     } while (0)
@@ -162,7 +162,7 @@ public:
     do {                                                                            \
         bool ret = parcel.Write##type((value));                                     \
         if (!ret) {                                                                 \
-            APP_LOGE("fail to write parameter into the parcel!");                   \
+            APP_LOGE("write parameter failed");                   \
             return false;                                                           \
         }                                                                           \
     } while (0)
