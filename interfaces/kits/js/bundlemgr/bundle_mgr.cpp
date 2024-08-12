@@ -68,6 +68,7 @@ constexpr int32_t OPERATION_FAILED = 1;
 constexpr int32_t INVALID_PARAM = 2;
 constexpr int32_t PARAM_TYPE_ERROR = 1;
 constexpr int32_t UNDEFINED_ERROR = -1;
+constexpr uint32_t NOT_GET_BUNDLE_WITH_CONTINUATION = 0xFFFFEFFF;
 #ifndef BUNDLE_FRAMEWORK_GRAPHICS
 constexpr int32_t UNSUPPORTED_FEATURE_ERRCODE = 801;
 const char* UNSUPPORTED_FEATURE_MESSAGE = "unsupported BundleManagerService feature";
@@ -1593,6 +1594,7 @@ static bool InnerGetBundleInfos(
         APP_LOGE("can not get iBundleMgr");
         return false;
     }
+    flags = flags & NOT_GET_BUNDLE_WITH_CONTINUATION;
     return iBundleMgr->GetBundleInfos(flags, bundleInfos, userId);
 }
 

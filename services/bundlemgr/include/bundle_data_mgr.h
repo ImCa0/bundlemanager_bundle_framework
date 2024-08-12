@@ -1144,6 +1144,7 @@ private:
     void GetMultiLauncherAbilityInfo(const Want& want,
         const InnerBundleInfo& info, const InnerBundleUserInfo &bundleUserInfo,
         int64_t installTime, std::vector<AbilityInfo>& abilityInfos) const;
+    void GetBundleInfosForContinuation(int32_t flags, std::vector<BundleInfo> &bundleInfos) const;
 
     void PreProcessAnyUserFlag(const std::string &bundleName, int32_t flags, int32_t &userId) const;
     void PostProcessAnyUserFlags(int32_t flags, int32_t userId,

@@ -6466,4 +6466,42 @@ HWTEST_F(BmsBundleDataMgrTest, ReadFromParcel_0200, Function | SmallTest | Level
     bool result = recoverableApplicationInfo.ReadFromParcel(parcel);
     EXPECT_TRUE(result);
 }
+
+/**
+ * @tc.number: GetBundleInfosForContinuation_0100
+ * @tc.name: test GetBundleInfosForContinuation
+ * @tc.desc: 1.system run normally
+ *           2.check GetBundleInfosForContinuation success
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetBundleInfosForContinuation_0100, Function | SmallTest | Level1)
+{
+    std::vector<BundleInfo> bundleInfos;
+    BundleInfo bundleInfo;
+    AbilityInfo abilityInfo;
+    abilityInfo.continuable = false;
+    bundleInfo.abilityInfos.push_back(abilityInfo);
+    bundleInfos.push_back(bundleInfo);
+
+    ResetDataMgr();
+    GetBundleDataMgr()->GetBundleInfosForContinuation(GET_BUNDLE_WITH_CONTINUATION, bundleInfos);
+    EXPECT_TRUE(bundleInfos.empty());
+}
+
+/**
+ * @tc.number: GetBundleInfosForContinuation_0200
+ * @tc.name: test GetBundleInfosForContinuation
+ * @tc.desc: 1.system run normally
+ *           2.check GetBundleInfosForContinuation failed
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetBundleInfosForContinuation_0200, Function | SmallTest | Level1)
+{
+    int32_t flags = 0;
+    std::vector<BundleInfo> bundleInfos;
+    BundleInfo bundleInfo;
+    bundleInfos.push_back(bundleInfo);
+
+    ResetDataMgr();
+    GetBundleDataMgr()->GetBundleInfosForContinuation(flags, bundleInfos);
+    EXPECT_FALSE(bundleInfos.empty());
+}
 }

@@ -47,6 +47,8 @@ enum BundleFlag {
     GET_BUNDLE_WITH_ROUTER_MAP = 0x00000080,
     // get bundle info include skill info
     GET_BUNDLE_WITH_SKILL = 0x00000800,
+    // get bundle info for continuation, only for c++ usage
+    GET_BUNDLE_WITH_CONTINUATION = 0x00001000,
 };
 
 enum class GetBundleInfoFlag {
