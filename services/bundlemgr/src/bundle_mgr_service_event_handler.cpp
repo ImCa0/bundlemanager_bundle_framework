@@ -102,6 +102,8 @@ constexpr const char* QUICK_FIX_APP_RECOVER_FILE = "/data/update/quickfix/app/te
 
 constexpr const char* INNER_UNDER_LINE = "_";
 constexpr char SEPARATOR = '/';
+constexpr const char* DATA_PATH = "/data";
+const int64_t MINIMUM_STARTUP_FREE_SPACE = 1024 * 100; // 100KB
 
 std::set<PreScanInfo> installList_;
 std::set<PreScanInfo> systemHspList_;
@@ -199,6 +201,9 @@ void BMSEventHandler::BeforeBmsStart()
     needNotifyBundleScanStatus_ = false;
     if (!BundlePermissionMgr::Init()) {
         LOG_W(BMS_TAG_DEFAULT, "BundlePermissionMgr::Init failed");
+    }
+    if (!BundleUtil::CheckSystemFreeSize(DATA_PATH, MINIMUM_STARTUP_FREE_SPACE)) {
+        LOG_W(BMS_TAG_DEFAULT, "Free space < 100kb");
     }
 
     EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_START);
