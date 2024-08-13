@@ -6573,4 +6573,193 @@ HWTEST_F(BmsBundleDataMgrTest, BundleMgrHostHandleGetAllDesktopShortcutInfo_0002
     auto ret = localBundleMgrHost->HandleGetAllDesktopShortcutInfo(data, reply);
     EXPECT_EQ(ret, ERR_OK);
 }
+
+/**
+ * @tc.number: TestAddAbilitySkillUrisInfo_0100
+ * @tc.name: test AddAbilitySkillUrisInfo
+ * @tc.desc: 1.AddAbilitySkillUrisInfo
+ */
+HWTEST_F(BmsBundleDataMgrTest, TestAddAbilitySkillUrisInfo_0100, Function | MediumTest | Level1)
+{
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    int32_t flags = 512;
+    SkillUri uriFirst;
+    uriFirst.scheme = "scheme1";
+    uriFirst.host = "host1";
+    uriFirst.port = "port1";
+    uriFirst.path = "path1";
+    uriFirst.pathStartWith = "pathStartWith1";
+    uriFirst.pathRegex = "pathRegex1";
+    uriFirst.type = "type1";
+
+    SkillUri uriSecond;
+    uriSecond.scheme = "scheme2";
+    uriSecond.host = "host2";
+    uriSecond.port = "port2";
+    uriSecond.path = "path2";
+    uriSecond.pathStartWith = "pathStartWith2";
+    uriSecond.pathRegex = "pathRegex2";
+    uriSecond.type = "type2";
+
+    Skill skill;
+    std::vector<SkillUri> vecUris;
+    vecUris.emplace_back(uriFirst);
+    vecUris.emplace_back(uriSecond);
+    skill.uris = vecUris;
+    AbilityInfo abilityInfo;
+    dataMgr->AddAbilitySkillUrisInfo(flags, skill, abilityInfo);
+    if (abilityInfo.skillUri.size() == 0) {
+        EXPECT_TRUE(false);
+        return;
+    }
+
+    EXPECT_STREQ(abilityInfo.skillUri[0].scheme.c_str(), uriFirst.scheme.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[0].host.c_str(), uriFirst.host.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[0].port.c_str(), uriFirst.port.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[0].path.c_str(), uriFirst.path.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[0].pathStartWith.c_str(), uriFirst.pathStartWith.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[0].pathRegex.c_str(), uriFirst.pathRegex.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[0].type.c_str(), uriFirst.type.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[1].scheme.c_str(), uriSecond.scheme.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[1].host.c_str(), uriSecond.host.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[1].port.c_str(), uriSecond.port.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[1].path.c_str(), uriSecond.path.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[1].pathStartWith.c_str(), uriSecond.pathStartWith.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[1].pathRegex.c_str(), uriSecond.pathRegex.c_str());
+    EXPECT_STREQ(abilityInfo.skillUri[1].type.c_str(), uriSecond.type.c_str());
+}
+
+/**
+ * @tc.number: TestAddAbilitySkillUrisInfo_0200
+ * @tc.name: test AddAbilitySkillUrisInfo
+ * @tc.desc: 1.AddAbilitySkillUrisInfo
+ */
+HWTEST_F(BmsBundleDataMgrTest, TestAddAbilitySkillUrisInfo_0200, Function | MediumTest | Level1)
+{
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    int32_t flags = 1024;
+    SkillUri uriFirst;
+    uriFirst.scheme = "scheme1";
+    uriFirst.host = "host1";
+    uriFirst.port = "port1";
+    uriFirst.path = "path1";
+    uriFirst.pathStartWith = "pathStartWith1";
+    uriFirst.pathRegex = "pathRegex1";
+    uriFirst.type = "type1";
+
+    SkillUri uriSecond;
+    uriSecond.scheme = "scheme2";
+    uriSecond.host = "host2";
+    uriSecond.port = "port2";
+    uriSecond.path = "path2";
+    uriSecond.pathStartWith = "pathStartWith2";
+    uriSecond.pathRegex = "pathRegex2";
+    uriSecond.type = "type2";
+
+    Skill skill;
+    std::vector<SkillUri> vecUris;
+    vecUris.emplace_back(uriFirst);
+    vecUris.emplace_back(uriSecond);
+    AbilityInfo abilityInfo;
+    dataMgr->AddAbilitySkillUrisInfo(flags, skill, abilityInfo);
+    EXPECT_EQ(abilityInfo.skillUri.size(), 0);
+}
+/**
+ * @tc.number: TestAddExtensionSkillUrisInfo_0100
+ * @tc.name: test AddExtensionSkillUrisInfo
+ * @tc.desc: 1.AddExtensionSkillUrisInfo
+ */
+HWTEST_F(BmsBundleDataMgrTest, TestAddExtensionSkillUrisInfo_0100, Function | MediumTest | Level1)
+{
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    int32_t flags = 512;
+    SkillUri uriFirst;
+    uriFirst.scheme = "scheme1";
+    uriFirst.host = "host1";
+    uriFirst.port = "port1";
+    uriFirst.path = "path1";
+    uriFirst.pathStartWith = "pathStartWith1";
+    uriFirst.pathRegex = "pathRegex1";
+    uriFirst.type = "type1";
+
+    SkillUri uriSecond;
+    uriSecond.scheme = "scheme2";
+    uriSecond.host = "host2";
+    uriSecond.port = "port2";
+    uriSecond.path = "path2";
+    uriSecond.pathStartWith = "pathStartWith2";
+    uriSecond.pathRegex = "pathRegex2";
+    uriSecond.type = "type2";
+
+    Skill skill;
+    std::vector<SkillUri> vecUris;
+    vecUris.emplace_back(uriFirst);
+    vecUris.emplace_back(uriSecond);
+    skill.uris = vecUris;
+    ExtensionAbilityInfo extensionAbilityInfo;
+    dataMgr->AddExtensionSkillUrisInfo(flags, skill, extensionAbilityInfo);
+    if (extensionAbilityInfo.skillUri.size() == 0) {
+        EXPECT_TRUE(false);
+        return;
+    }
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[0].scheme.c_str(), uriFirst.scheme.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[0].host.c_str(), uriFirst.host.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[0].port.c_str(), uriFirst.port.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[0].path.c_str(), uriFirst.path.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[0].pathStartWith.c_str(), uriFirst.pathStartWith.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[0].pathRegex.c_str(), uriFirst.pathRegex.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[0].type.c_str(), uriFirst.type.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[1].scheme.c_str(), uriSecond.scheme.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[1].host.c_str(), uriSecond.host.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[1].port.c_str(), uriSecond.port.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[1].path.c_str(), uriSecond.path.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[1].pathStartWith.c_str(), uriSecond.pathStartWith.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[1].pathRegex.c_str(), uriSecond.pathRegex.c_str());
+    EXPECT_STREQ(extensionAbilityInfo.skillUri[1].type.c_str(), uriSecond.type.c_str());
+}
+
+/**
+ * @tc.number: TestAddAbilitySkillUrisInfo_0200
+ * @tc.name: test AddAbilitySkillUrisInfo
+ * @tc.desc: 1.AddAbilitySkillUrisInfo
+ */
+HWTEST_F(BmsBundleDataMgrTest, TestAddExtensionSkillUrisInfo_0200, Function | MediumTest | Level1)
+{
+    auto dataMgr = GetBundleDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+
+    int32_t flags = 1024;
+    SkillUri uriFirst;
+    uriFirst.scheme = "scheme1";
+    uriFirst.host = "host1";
+    uriFirst.port = "port1";
+    uriFirst.path = "path1";
+    uriFirst.pathStartWith = "pathStartWith1";
+    uriFirst.pathRegex = "pathRegex1";
+    uriFirst.type = "type1";
+
+    SkillUri uriSecond;
+    uriSecond.scheme = "scheme2";
+    uriSecond.host = "host2";
+    uriSecond.port = "port2";
+    uriSecond.path = "path2";
+    uriSecond.pathStartWith = "pathStartWith2";
+    uriSecond.pathRegex = "pathRegex2";
+    uriSecond.type = "type2";
+
+    Skill skill;
+    std::vector<SkillUri> vecUris;
+    vecUris.emplace_back(uriFirst);
+    vecUris.emplace_back(uriSecond);
+    skill.uris = vecUris;
+    ExtensionAbilityInfo extensionAbilityInfo;
+    dataMgr->AddExtensionSkillUrisInfo(flags, skill, extensionAbilityInfo);
+    EXPECT_EQ(extensionAbilityInfo.skillUri.size(), 0);
+}
 }

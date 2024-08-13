@@ -1895,6 +1895,46 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_0200, Function | Smal
 }
 
 /**
+ * @tc.number: InnerBundleInfo_0300
+ * @tc.name: Test Match
+ * @tc.desc: Use Match to match Types's different Uri And Type of InnerBundleInfoCpp
+ */
+HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_0300, Function | SmallTest | Level1)
+{
+    OHOS::AAFwk::Want wantForNFC;
+    const std::string strActionForNFC = "ohos.nfc.tag.action.TAG_FOUND";
+    const std::string strType = "tag-tech/NFcA";
+    wantForNFC.SetAction(strActionForNFC);
+    wantForNFC.SetType(strType);
+    std::vector<std::string> vecTypes;
+    vecTypes.emplace_back("tag-tech/NFcA");
+    vecTypes.emplace_back("tag-tech/IsoDep");
+    const std::string strkey = "ohos.ability.params.uriTypes";
+    wantForNFC.SetParam(strkey, vecTypes);
+    Skill skillForNFC;
+    std::vector<std::string> vecActions;
+    vecActions.emplace_back("action.system.home");
+    vecActions.emplace_back("ohos.nfc.tag.action.TAG_FOUND");
+    skillForNFC.actions = vecActions;
+    std::vector<SkillUri> vecUrisForNFC;
+    SkillUri urisForNFCFirst;
+    urisForNFCFirst.type = "tag-tech/NFcA";
+    vecUrisForNFC.emplace_back(urisForNFCFirst);
+    SkillUri urisForNFCSecond;
+    urisForNFCSecond.type = "tag-tech/IsoDep";
+    vecUrisForNFC.emplace_back(urisForNFCSecond);
+    skillForNFC.uris = vecUrisForNFC;
+    bool ret = skillForNFC.Match(wantForNFC);
+    EXPECT_EQ(ret, true);
+
+    vecTypes[0] = "tag-tech/a";
+    vecTypes[1] = "tag-tech/b";
+    wantForNFC.SetParam(strkey, vecTypes);
+    ret = skillForNFC.Match(wantForNFC);
+    EXPECT_EQ(ret, false);
+}
+
+/**
  * @tc.number: InnerBundleInfo_0400
  * @tc.name: Test BuildDefaultUserInfo
  * @tc.desc: 1.Use FromJson to call BuildDefaultUserInfo of InnerBundleInfoCpp
