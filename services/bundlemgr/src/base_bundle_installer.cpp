@@ -1044,6 +1044,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
 
     if (inBundlePaths.empty() && sharedBundleInstaller.NeedToInstall()) {
         result = sharedBundleInstaller.Install(sysEventInfo_);
+        sync();
         bundleType_ = BundleType::SHARED;
         LOG_I(BMS_TAG_INSTALLER, "install cross-app shared bundles only, result : %{public}d", result);
         return result;
@@ -1254,6 +1255,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     ProcessQuickFixWhenInstallNewModule(installParam, newInfos);
     BundleResourceHelper::AddResourceInfoByBundleName(bundleName_, userId_);
     VerifyDomain();
+    ForceWriteToDisk();
     return result;
 }
 
@@ -5712,6 +5714,16 @@ void BaseBundleInstaller::CheckSystemFreeSizeAndClean() const
     BundleMgrHostImpl impl;
     ErrCode ret = impl.CleanBundleCacheFilesAutomatic(FIVE_MB);
     LOG_I(BMS_TAG_INSTALLER, "clean disk ret:%{public}d", ret);
+}
+
+void BaseBundleInstaller::ForceWriteToDisk() const
+{
+    auto task = []() {
+        LOG_I(BMS_TAG_INSTALLER, "sync begin");
+        sync();
+        LOG_I(BMS_TAG_INSTALLER, "sync end");
+    };
+    std::thread(task).detach();
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
