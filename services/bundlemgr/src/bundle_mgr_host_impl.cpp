@@ -36,6 +36,7 @@
 #include "bundle_active_period_stats.h"
 #endif
 #include "system_ability_definition.h"
+#include "xcollie_helper.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -44,6 +45,13 @@ constexpr const char* SYSTEM_APP = "system";
 constexpr const char* THIRD_PARTY_APP = "third-party";
 constexpr const char* APP_LINKING = "applinking";
 constexpr const char* EMPTY_ABILITY_NAME = "";
+const std::string FUNCATION_GET_NAME_FOR_UID = "BundleMgrHostImpl::GetNameForUid";
+const std::string FUNCATION_GET_OVERLAY_MANAGER_PROXY = "BundleMgrHostImpl::GetOverlayManagerProxy";
+const std::string FUNCATION_GET_BUNDLE_RESOURCE_PROXY = "BundleMgrHostImpl::GetBundleResourceProxy";
+const std::string FUNCATION_VERIFY_SYSTEM_API = "BundleMgrHostImpl::VerifySystemApi";
+const std::string FUNCATION_VERIFY_CALLING_PERMISSION = "BundleMgrHostImpl::VerifyCallingPermission";
+const unsigned int XCOLLIE_TIMEOUT = 60;
+const int32_t TIME_OUT_CODE = -2;
 }
 
 bool BundleMgrHostImpl::GetApplicationInfo(
@@ -505,19 +513,27 @@ ErrCode BundleMgrHostImpl::GetNameForUid(const int uid, std::string &name)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start GetNameForUid, uid : %{public}d", uid);
+    int32_t timerId = XCollieHelper::SetRecoveryTimer(FUNCATION_GET_NAME_FOR_UID, XCOLLIE_TIMEOUT);
+    if (timerId == TIME_OUT_CODE) {
+        APP_LOGW("fast failed");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
     if (!BundlePermissionMgr::IsSystemApp() &&
         !BundlePermissionMgr::VerifyCallingBundleSdkVersion(ServiceConstants::API_VERSION_NINE)) {
         APP_LOGE("non-system app calling system api");
+        XCollieHelper::CancelTimer(FUNCATION_GET_NAME_FOR_UID, timerId);
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
         Constants::PERMISSION_GET_BUNDLE_INFO})) {
         APP_LOGE("verify query permission failed");
+        XCollieHelper::CancelTimer(FUNCATION_GET_NAME_FOR_UID, timerId);
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
+        XCollieHelper::CancelTimer(FUNCATION_GET_NAME_FOR_UID, timerId);
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     auto ret = dataMgr->GetNameForUid(uid, name);
@@ -525,9 +541,11 @@ ErrCode BundleMgrHostImpl::GetNameForUid(const int uid, std::string &name)
         auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
         ret = bmsExtensionClient->GetBundleNameByUid(uid, name);
         if (ret != ERR_OK) {
+            XCollieHelper::CancelTimer(FUNCATION_GET_NAME_FOR_UID, timerId);
             return ERR_BUNDLE_MANAGER_INVALID_UID;
         }
     }
+    XCollieHelper::CancelTimer(FUNCATION_GET_NAME_FOR_UID, timerId);
     return ret;
 }
 
@@ -2680,7 +2698,14 @@ std::string BundleMgrHostImpl::GetAppPrivilegeLevel(const std::string &bundleNam
 bool BundleMgrHostImpl::VerifyCallingPermission(const std::string &permission)
 {
     APP_LOGD("VerifyCallingPermission begin");
-    return BundlePermissionMgr::VerifyCallingPermissionForAll(permission);
+    int32_t timerId = XCollieHelper::SetRecoveryTimer(FUNCATION_VERIFY_CALLING_PERMISSION, XCOLLIE_TIMEOUT);、
+    if (timerId == TIME_OUT_CODE) {
+        APP_LOGW("fast failed");
+        return false;
+    }
+    auto ret = BundlePermissionMgr::VerifyCallingPermissionForAll(permission);
+    XCollieHelper::CancelTimer(timerId);
+    return ret;
 }
 
 bool BundleMgrHostImpl::QueryExtensionAbilityInfoByUri(const std::string &uri, int32_t userId,
@@ -3119,7 +3144,14 @@ sptr<IQuickFixManager> BundleMgrHostImpl::GetQuickFixManagerProxy()
 sptr<IOverlayManager> BundleMgrHostImpl::GetOverlayManagerProxy()
 {
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
-    return DelayedSingleton<BundleMgrService>::GetInstance()->GetOverlayManagerProxy();
+    int32_t timerId = XCollieHelper::SetRecoveryTimer(FUNCATION_GET_OVERLAY_MANAGER_PROXY, XCOLLIE_TIMEOUT);
+    if (timerId == TIME_OUT_CODE) {
+        APP_LOGW("fast failed");
+        return nullptr;
+    }
+    auto overlayManager = DelayedSingleton<BundleMgrService>::GetInstance()->GetOverlayManagerProxy();
+    XCollieHelper::CancelTimer(timerId);
+    return overlayManager;
 #else
     return nullptr;
 #endif
@@ -3262,7 +3294,14 @@ ErrCode BundleMgrHostImpl::SetDebugMode(bool isDebug)
 bool BundleMgrHostImpl::VerifySystemApi(int32_t beginApiVersion)
 {
     APP_LOGD("begin to verify system app");
-    return BundlePermissionMgr::VerifySystemApp(beginApiVersion);
+    int32_t timerId = XCollieHelper::SetRecoveryTimer(FUNCATION_VERIFY_SYSTEM_API, XCOLLIE_TIMEOUT);
+    if (timerId == TIME_OUT_CODE) {
+        APP_LOGW("fast failed");
+        return false;
+    }
+    auto ret  = BundlePermissionMgr::VerifySystemApp(beginApiVersion);
+    XCollieHelper::CancelTimer(timerId);
+    return ret;
 }
 
 ErrCode BundleMgrHostImpl::GetAppProvisionInfo(const std::string &bundleName, int32_t userId,
@@ -3768,7 +3807,14 @@ ErrCode BundleMgrHostImpl::CreateBundleDataDir(int32_t userId)
 sptr<IBundleResource> BundleMgrHostImpl::GetBundleResourceProxy()
 {
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
-    return DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleResourceProxy();
+    int32_t timerId = XCollieHelper::SetRecoveryTimer(FUNCATION_GET_BUNDLE_RESOURCE_PROXY, XCOLLIE_TIMEOUT);
+    if (timerId == TIME_OUT_CODE) {
+        APP_LOGW("fast failed");
+        return nullptr;
+    }
+    auto bundleResource = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleResourceProxy();
+    XCollieHelper::CancelTimer(timerId);
+    return bundleResource;
 #else
     return nullptr;
 #endif

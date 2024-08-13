@@ -30,9 +30,29 @@ public:
     // return: the timer id
     static int SetTimer(const std::string &name, unsigned int timeout, std::function<void (void *)> func, void *arg);
 
+    // set timer and recovery
+    // name : timer name
+    // timeout : timeout, unit s
+    // func : callback
+    // arg : the callback's param
+    // return: the timer id
+    static int32_t SetRecoveryTimer(const std::string &methodName, unsigned int timeout);
+
     // cancel timer
     // id: timer id
-    static void CancelTimer(int id);
+    static void CancelTimer(const std::string &methodName, int32_t id);
+    
+private:
+
+    static std::mutex &GetMethodMutex(const std::string &methodName);
+
+    static void callback(const std::string &methodName);
+
+    // using for locking by method
+    static std::unordered_map<std::string, std::mutex> methodMutexMap_;
+    // time of Out by method
+    static std::unordered_map<std::string, int64_t> methodTimeMap_;
+    static mutable std::shared_mutex methodMutex_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
