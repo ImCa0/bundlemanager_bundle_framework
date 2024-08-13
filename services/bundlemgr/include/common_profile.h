@@ -213,6 +213,7 @@ constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_DEEP_LINK = "deepLink";
 constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_JS_COMPONENT_NAME = "jsComponentName";
 constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_VALUE = "value";
 constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_FORM_CONFIG_ABILITY = "formConfigAbility";
+constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_FORM_BIND_ABILITY = "formBindAbility";
 constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_FORM_VISIBLE_NOTIFY = "formVisibleNotify";
 constexpr const char* BUNDLE_MODULE_PROFILE_FORMS_SRC = "src";
 // sub BUNDLE_MODULE_PROFILE_KEY_JS
