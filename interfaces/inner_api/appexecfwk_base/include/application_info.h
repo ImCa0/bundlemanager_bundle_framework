@@ -54,6 +54,10 @@ enum class GetDependentBundleInfoFlag {
     GET_ALL_DEPENDENT_BUNDLE_INFO = 0x00000002,
 };
 
+enum class GetApplicationSanFlag {
+    GET_APPLICATION_INFO_WITH_HWASANENABLED = 0x00000001,
+};
+
 enum class BundleType {
     APP = 0,
     ATOMIC_SERVICE = 1,
@@ -291,7 +295,7 @@ struct ApplicationInfo : public Parcelable {
     std::string organization;
     uint32_t applicationReservedFlag = 0;
     bool tsanEnabled = false;
-    bool hwasanEnabled = false;
+    uint32_t sanFlag = 0;
     bool cloudFileSyncEnabled = false;
 
     // app detail ability

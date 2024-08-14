@@ -2110,7 +2110,10 @@ bool ToApplicationInfo(
     applicationInfo.compileSdkType = app.compileSdkType;
     applicationInfo.gwpAsanEnabled = app.gwpAsanEnabled;
     applicationInfo.tsanEnabled = app.tsanEnabled;
-    applicationInfo.hwasanEnabled = app.hwasanEnabled;
+    applicationInfo.sanFlag =  app.hwasanEnabled ? applicationInfo.sanFlag |
+        static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED) :
+        applicationInfo.sanFlag &
+        (~static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED));
     applicationInfo.appEnvironments = app.appEnvironments;
     // bundleType is app && moduleType is entry or feature
     if (applicationInfo.bundleType == BundleType::APP &&
@@ -2504,7 +2507,8 @@ bool ToInnerBundleInfo(
     }
     innerModuleInfo.asanEnabled = applicationInfo.asanEnabled;
     innerModuleInfo.gwpAsanEnabled = applicationInfo.gwpAsanEnabled;
-    innerModuleInfo.hwasanEnabled = applicationInfo.hwasanEnabled;
+    innerModuleInfo.hwasanEnabled =
+    applicationInfo.sanFlag & static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED);
     SetInstallationFree(innerModuleInfo, applicationInfo.bundleType);
 
     BundleInfo bundleInfo;

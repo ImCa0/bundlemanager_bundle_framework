@@ -682,7 +682,9 @@ HWTEST_F(BmsBundleInstallerTest, ParseModuleJson_0100, Function | SmallTest | Le
         EXPECT_EQ(info.apiTargetVersion, 8);
         EXPECT_EQ(info.gwpAsanEnabled, false);
         EXPECT_EQ(info.tsanEnabled, false);
-        EXPECT_EQ(info.hwasanEnabled, false);
+        bool hwasanEnabled = info.sanFlag &
+            static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED);
+        EXPECT_EQ(hwasanEnabled, false);
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = SYSTEMFIEID_NAME;
         abilityInfo.package = "module01";

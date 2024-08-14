@@ -561,7 +561,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     gwpAsanEnabled = parcel.ReadBool();
     applicationReservedFlag = parcel.ReadUint32();
     tsanEnabled = parcel.ReadBool();
-    hwasanEnabled = parcel.ReadBool();
+    sanFlag = parcel.ReadUint32();
     int32_t applicationEnvironmentsSize;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, applicationEnvironmentsSize);
     CONTAINER_SECURITY_VERIFY(parcel, applicationEnvironmentsSize, &appEnvironments);
@@ -749,7 +749,7 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, gwpAsanEnabled);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, applicationReservedFlag);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, tsanEnabled);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, hwasanEnabled);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, sanFlag);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, appEnvironments.size());
     for (auto &item : appEnvironments) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &item);
@@ -1005,7 +1005,8 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_COMPILE_SDK_TYPE, applicationInfo.compileSdkType},
         {APPLICATION_RESOURCES_APPLY, applicationInfo.resourcesApply},
         {APPLICATION_GWP_ASAN_ENABLED, applicationInfo.gwpAsanEnabled},
-        {APPLICATION_HWASAN_ENABLED, applicationInfo.hwasanEnabled},
+        {APPLICATION_HWASAN_ENABLED, static_cast<bool>(applicationInfo.sanFlag &
+            static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED))},
         {APPLICATION_RESERVED_FLAG, applicationInfo.applicationReservedFlag},
         {APPLICATION_TSAN_ENABLED, applicationInfo.tsanEnabled},
         {APPLICATION_APP_ENVIRONMENTS, applicationInfo.appEnvironments},
@@ -1024,6 +1025,7 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
 {
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
+    bool hwasanEnabled = false;
     GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, APPLICATION_NAME,
         applicationInfo.name, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
     GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, Constants::BUNDLE_NAME,
@@ -1211,7 +1213,11 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
     GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, APPLICATION_INSTALL_SOURCE,
         applicationInfo.installSource, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
     GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, APPLICATION_HWASAN_ENABLED,
-        applicationInfo.hwasanEnabled, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
+        hwasanEnabled, JsonType::BOOLEAN, false, parseResult, ArrayType::NOT_ARRAY);
+    applicationInfo.sanFlag = hwasanEnabled ? applicationInfo.sanFlag |
+        static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED) :
+        applicationInfo.sanFlag &
+        (~static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED));
     GetValueIfFindKey<std::string>(jsonObject, jsonObjectEnd, APPLICATION_CONFIGURATION,
         applicationInfo.configuration, JsonType::STRING, false, parseResult, ArrayType::NOT_ARRAY);
     GetValueIfFindKey<bool>(jsonObject, jsonObjectEnd, APPLICATION_CLOUD_FILE_SYNC_ENABLED,
