@@ -79,6 +79,12 @@ public:
 
     static bool CheckSystemFreeSize(const std::string &path, int64_t size);
 
+    static void ReservePlaceholder();
+
+    static void CreatePlaceholderFile(const std::string &path, const std::string fileName, size_t bytes);
+
+    static void RemovePlaceholderFile(const std::string &path, const std::string fileName);
+
     /**
      * @brief to obtain the hap paths of the input bundle path.
      * @param currentBundlePath Indicates the current bundle path.

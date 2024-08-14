@@ -53,6 +53,7 @@ static std::mutex g_mutex;
 // hmdfs and sharefs config
 constexpr const char* BUNDLE_ID_FILE = "appid";
 // single max hap size
+constexpr int64_t ONE_HUNDRED_FIFTY_MB = 1024 * 1024 * 150;
 constexpr int64_t ONE_GB = 1024 * 1024 * 1024;
 constexpr int64_t MAX_HAP_SIZE = ONE_GB * 4;  // 4GB
 constexpr const char* ABC_FILE_PATH = "abc_files";
@@ -215,6 +216,52 @@ bool BundleUtil::CheckSystemFreeSize(const std::string &path, int64_t size)
     }
     int64_t freeSize = diskInfo.f_bavail * diskInfo.f_bsize;
     return freeSize >= size;
+}
+
+void BundleUtil::ReservePlaceholder() {
+    if (BundleUtil::CheckSystemFreeSize(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH, ONE_GB)) {
+        BundleUtil::CreatePlaceholderFile(
+            ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH,
+            ServiceConstants::PLACEHOLDER_UNLINK_FILE,
+            ONE_HUNDRED_FIFTY_MB);
+    }
+}
+
+void BundleUtil::CreatePlaceholderFile(const std::string &path, const std::string fileName, size_t bytes)
+{
+    std::string destFile = path + "/" + fileName;
+    if (IsExistFile(destFile)) {
+        APP_LOGD("create placeholder file:%{public}s ignore for had existed", destFile.c_str());
+        return;
+    }
+    std::ofstream file(destFile, std::ios::binary);
+    if (!file.is_open()) {
+        return;
+    }
+    char buffer[4096] = {'0'};
+    for (size_t bytesWritten = 0; bytesWritten < bytes; bytesWritten += sizeof(buffer)) {
+        file.write(buffer, std::min(bytes - bytesWritten, sizeof(buffer)));
+    }
+    file.close();
+    APP_LOGI("create placeholder file:%{public}s success", destFile.c_str());
+    return;
+}
+
+void BundleUtil::RemovePlaceholderFile(const std::string &path, const std::string fileName)
+{
+    std::string destFile = path + "/" + fileName;
+    if (!IsExistFile(destFile)) {
+        return;
+    }
+    const char *file = destFile.c_str();
+    if (file == nullptr) {
+        return;
+    }
+    if (remove(file) != 0) {
+        APP_LOGE("remove file:%{public}s fail", file);
+        return;
+    }
+    APP_LOGI("remove file:%{public}s success", file);
 }
 
 bool BundleUtil::GetHapFilesFromBundlePath(const std::string& currentBundlePath, std::vector<std::string>& hapFileList)
