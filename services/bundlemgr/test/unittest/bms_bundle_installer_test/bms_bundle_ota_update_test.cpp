@@ -220,7 +220,9 @@ HWTEST_F(BmsBundleOtaUpdateTest, SUB_BMS_OTA_0001, Function | SmallTest | Level3
     EXPECT_TRUE(applicationInfo.asanEnabled);
     EXPECT_TRUE(applicationInfo.gwpAsanEnabled);
     EXPECT_FALSE(applicationInfo.tsanEnabled);
-    EXPECT_FALSE(applicationInfo.hwasanEnabled);
+    bool hwasanEnabled = applicationInfo.sanFlag &
+        static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED);
+    EXPECT_FALSE(hwasanEnabled);
 
     bundleFile = RESOURCE_ROOT_PATH + OTAUPDATETESTAPPFIELD_BUNDLE;
     ret = OTAInstallSystemBundle(bundleFile);
@@ -233,7 +235,9 @@ HWTEST_F(BmsBundleOtaUpdateTest, SUB_BMS_OTA_0001, Function | SmallTest | Level3
     EXPECT_FALSE(applicationInfo.asanEnabled);
     EXPECT_FALSE(applicationInfo.gwpAsanEnabled);
     EXPECT_TRUE(applicationInfo.tsanEnabled);
-    EXPECT_FALSE(applicationInfo.hwasanEnabled);
+    hwasanEnabled = applicationInfo.sanFlag &
+        static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED);
+    EXPECT_FALSE(hwasanEnabled);
 
     auto installer = std::make_unique<SystemBundleInstaller>();
     ret = installer->UninstallSystemBundle(bundleName);
@@ -560,7 +564,9 @@ HWTEST_F(BmsBundleOtaUpdateTest, SUB_BMS_OTA_00100, Function | SmallTest | Level
     EXPECT_TRUE(ret);
     EXPECT_EQ(applicationInfo.versionCode, VERSION_CODE1);
     EXPECT_EQ(applicationInfo.versionName, VERSION_NAME1);
-    EXPECT_FALSE(applicationInfo.hwasanEnabled);
+    bool hwasanEnabled = applicationInfo.sanFlag &
+        static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED);
+    EXPECT_FALSE(hwasanEnabled);
 
     bundleFile = RESOURCE_ROOT_PATH + OTAUPDATETESTAPPFIELD2_BUNDLE;
     ret = OTAInstallSystemBundle(bundleFile);
@@ -570,7 +576,9 @@ HWTEST_F(BmsBundleOtaUpdateTest, SUB_BMS_OTA_00100, Function | SmallTest | Level
     EXPECT_TRUE(ret);
     EXPECT_EQ(applicationInfo.versionCode, VERSION_CODE2);
     EXPECT_EQ(applicationInfo.versionName, VERSION_NAME2);
-    EXPECT_TRUE(applicationInfo.hwasanEnabled);
+    hwasanEnabled = applicationInfo.sanFlag &
+        static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED);
+    EXPECT_TRUE(hwasanEnabled);
 
     auto installer = std::make_unique<SystemBundleInstaller>();
     ret = installer->UninstallSystemBundle(bundleName);

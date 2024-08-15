@@ -2023,12 +2023,16 @@ public:
 
     bool GetHwasanEnabled() const
     {
-        return baseApplicationInfo_->hwasanEnabled;
+        return static_cast<bool>(baseApplicationInfo_->sanFlag &
+            static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED));
     }
 
     void SetHwasanEnabled(bool hwasanEnabled)
     {
-        baseApplicationInfo_->hwasanEnabled = hwasanEnabled;
+        baseApplicationInfo_->sanFlag = hwasanEnabled ? baseApplicationInfo_->sanFlag |
+            static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED) :
+            baseApplicationInfo_->sanFlag &
+            (~static_cast<uint32_t>(GetApplicationSanFlag::GET_APPLICATION_INFO_WITH_HWASANENABLED));
     }
 
     std::vector<ApplicationEnvironment> GetAppEnvironments() const
