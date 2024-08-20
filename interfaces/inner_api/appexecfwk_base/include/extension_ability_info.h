@@ -68,6 +68,7 @@ enum class ExtensionAbilityType {
     EMBEDDED_UI = 21,
     INSIGHT_INTENT_UI = 22,
     PHOTO_EDITOR = 23,
+    LIVE_FORM = 24,
     UNSPECIFIED = 255,
     UI = 256,
     HMS_ACCOUNT = 257,
