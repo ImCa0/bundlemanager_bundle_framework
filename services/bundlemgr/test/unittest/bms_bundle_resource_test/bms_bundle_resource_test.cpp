@@ -84,7 +84,7 @@ const std::string BUNDLE_NAME_NO_ICON = "com.third.hiworld.example1";
 // test layered image
 const std::string BUNDLE_NAME_LAYERED_IMAGE = "com.example.thumbnailtest";
 const std::string LAYERED_IMAGE_HAP_PATH = "/data/test/resource/bms/accesstoken_bundle/thumbnail.hap";
-const std::string CONTAINER_BUNDLE_NAME = "com.huawei.camera";
+const std::string CONTAINER_BUNDLE_NAME = "com.zhuoyi.appstore.lite";
 }  // namespace
 
 class BmsBundleResourceTest : public testing::Test {
