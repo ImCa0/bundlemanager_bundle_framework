@@ -92,10 +92,12 @@ FormInfo::FormInfo(const ExtensionAbilityInfo &abilityInfo, const ExtensionFormI
     std::size_t pos = formInfo.displayName.find(":");
     if (pos != std::string::npos) {
         displayNameId = atoi(formInfo.displayName.substr(pos + 1, formInfo.displayName.length() - pos - 1).c_str());
+        displayName = "";
     }
     pos = formInfo.description.find(":");
     if (pos != std::string::npos) {
         descriptionId = atoi(formInfo.description.substr(pos + 1, formInfo.description.length() - pos - 1).c_str());
+        description = "";
     }
     updateDuration = formInfo.updateDuration;
     defaultDimension = formInfo.defaultDimension;
