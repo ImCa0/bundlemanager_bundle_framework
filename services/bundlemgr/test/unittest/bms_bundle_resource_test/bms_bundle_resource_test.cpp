@@ -3992,7 +3992,7 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0177, Function | SmallTest
     bmsExtensionClient->bmsExtensionImpl_ = nullptr;
     std::vector<BundleResourceInfo> infos;
     auto ret = bmsExtensionClient->GetAllBundleResourceInfo(static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL),
-        bundleResourceInfo);
+        infos);
     EXPECT_NE(ret, ERR_OK);
 }
 
@@ -4080,6 +4080,5 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0182, Function | SmallTest
         static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL), infos);
     EXPECT_NE(ret, ERR_OK);
 }
-
 #endif
 } // OHOS
