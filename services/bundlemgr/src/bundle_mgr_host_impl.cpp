@@ -433,7 +433,11 @@ bool BundleMgrHostImpl::GetBundleInfos(int32_t flags, std::vector<BundleInfo> &b
     dataMgr->GetBundleInfos(flags, bundleInfos, userId);
     if (isBrokerServiceExisted_) {
         auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
-        bmsExtensionClient->GetBundleInfos(flags, bundleInfos, userId);
+        std::vector<BundleInfo> extBundles;
+        if (bmsExtensionClient->GetBundleInfos(flags, extBundles, userId) == ERR_OK) {
+            LOG_D(BMS_TAG_QUERY, "query bundle infos from bms extension successfully");
+            bundleInfos.insert(bundleInfos.end(), extBundles.begin(), extBundles.end());
+        }
     }
     return !bundleInfos.empty();
 }
@@ -462,8 +466,10 @@ ErrCode BundleMgrHostImpl::GetBundleInfosV9(int32_t flags, std::vector<BundleInf
         == BundleFlag::GET_BUNDLE_WITH_MENU);
     if (isBrokerServiceExisted_ && !getMenu) {
         auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
-        if (bmsExtensionClient->GetBundleInfos(flags, bundleInfos, userId, true) == ERR_OK) {
+        std::vector<BundleInfo> extBundles;
+        if (bmsExtensionClient->GetBundleInfos(flags, extBundles, userId, true) == ERR_OK) {
             LOG_D(BMS_TAG_QUERY, "query bundle infos from bms extension successfully");
+            bundleInfos.insert(bundleInfos.end(), extBundles.begin(), extBundles.end());
             BundlePermissionMgr::AddPermissionUsedRecord(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST, 1, 0);
             return ERR_OK;
         }
