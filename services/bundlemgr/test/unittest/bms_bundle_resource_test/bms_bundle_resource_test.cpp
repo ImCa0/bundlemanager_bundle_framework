@@ -1980,10 +1980,14 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0092, Function | SmallTest
         BundleResourceInfo info5;
         ret = manager->GetBundleResourceInfo(CONTAINER_BUNDLE_NAME,
             static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_ICON), info5);
+#ifdef USE_EXTENSION_DATA
         EXPECT_TRUE(ret);
         EXPECT_EQ(info5.bundleName, BUNDLE_NAME);
         EXPECT_TRUE(info5.label.empty());
         EXPECT_FALSE(info5.icon.empty());
+#else
+        EXPECT_FALSE(ret);
+#endif
     }
 
     ErrCode unInstallResult = UnInstallBundle(BUNDLE_NAME);
@@ -3936,7 +3940,11 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0174, Function | SmallTest
         std::vector<LauncherAbilityResourceInfo> infos;
         bool ret = manager->GetLauncherAbilityResourceInfo(CONTAINER_BUNDLE_NAME,
             static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL), infos);
+#ifdef USE_EXTENSION_DATA
         EXPECT_TRUE(ret);
+#else
+        EXPECT_FALSE(ret);
+#endif
         if (!infos.empty()) {
             EXPECT_EQ(infos[0].bundleName, CONTAINER_BUNDLE_NAME);
             EXPECT_FALSE(infos[0].label.empty());
