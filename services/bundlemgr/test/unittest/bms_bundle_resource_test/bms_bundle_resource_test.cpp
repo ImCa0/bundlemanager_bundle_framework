@@ -30,7 +30,7 @@
 #include "bundle_resource_drawable.h"
 
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
-#include "bundle_extension_client.h"
+#include "bms_extension_client.h"
 #include "bundle_resource_callback.h"
 #include "bundle_resource_change_type.h"
 #include "bundle_resource_configuration.h"
