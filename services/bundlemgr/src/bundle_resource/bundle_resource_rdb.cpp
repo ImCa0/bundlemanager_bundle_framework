@@ -16,9 +16,7 @@
 #include "bundle_resource_rdb.h"
 
 #include "app_log_wrapper.h"
-#include "bms_rdb_config.h"
 #include "bundle_resource_constants.h"
-#include "bundle_system_state.h"
 #include "bundle_util.h"
 #include "scope_guard.h"
 
@@ -26,11 +24,12 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 constexpr const char* SYSTEM_RESOURCES_APP = "ohos.global.systemres";
+const int8_t CLOSE_TIME = 15; // delay 15s to backup
 }
 
 BundleResourceRdb::BundleResourceRdb()
 {
-    APP_LOGI("create");
+    APP_LOGI_NOFUNC("BundleResourceRdb create");
     BmsRdbConfig bmsRdbConfig;
     bmsRdbConfig.dbName = BundleResourceConstants::BUNDLE_RESOURCE_RDB_NAME;
     bmsRdbConfig.dbPath = BundleResourceConstants::BUNDLE_RESOURCE_RDB_PATH;
@@ -39,7 +38,7 @@ BundleResourceRdb::BundleResourceRdb()
         "CREATE TABLE IF NOT EXISTS "
         + std::string(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME)
         + "(NAME TEXT NOT NULL, UPDATE_TIME INTEGER, LABEL TEXT, ICON TEXT, "
-        + "SYSTEM_STATE TEXT NOT NULL, PRIMARY KEY (NAME, SYSTEM_STATE));");
+        + "SYSTEM_STATE TEXT NOT NULL, PRIMARY KEY (NAME));");
     bmsRdbConfig.insertColumnSql.push_back(std::string("ALTER TABLE " +
         std::string(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME) +
         " ADD FOREGROUND BLOB;"));
@@ -128,6 +127,7 @@ bool BundleResourceRdb::AddResourceInfos(const std::vector<ResourceInfo> &resour
         APP_LOGE("BatchInsert size not expected");
         return false;
     }
+    BackupRdb();
     return ret;
 }
 
@@ -215,7 +215,7 @@ bool BundleResourceRdb::GetResourceNameByBundleName(
     const int32_t appIndex,
     std::vector<std::string> &keyName)
 {
-    APP_LOGI("start, bundleName:%{public}s appIndex:%{public}d", bundleName.c_str(), appIndex);
+    APP_LOGI_NOFUNC("GetResourceName -n %{public}s -i %{public}d", bundleName.c_str(), appIndex);
     if (bundleName.empty()) {
         APP_LOGE("bundleName is empty");
         return false;
@@ -264,7 +264,7 @@ bool BundleResourceRdb::GetBundleResourceInfo(
     BundleResourceInfo &bundleResourceInfo,
     int32_t appIndex)
 {
-    APP_LOGI("start, bundleName:%{public}s appIndex:%{public}d", bundleName.c_str(), appIndex);
+    APP_LOGI_NOFUNC("rdb GetBundleResourceInfo -n %{public}s -i %{public}d", bundleName.c_str(), appIndex);
     if (bundleName.empty()) {
         APP_LOGE("bundleName is empty");
         return false;
@@ -286,7 +286,7 @@ bool BundleResourceRdb::GetBundleResourceInfo(
     ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
     auto ret = absSharedResultSet->GoToFirstRow();
     if (ret != NativeRdb::E_OK) {
-        APP_LOGE("bundleName %{public}s GoToFirstRow failed, ret %{public}d, systemState:%{public}s",
+        APP_LOGE_NOFUNC("rdb GetBundleResourceInfo -n %{public}s failed:%{public}d systemState:%{public}s",
             bundleName.c_str(), ret, systemState.c_str());
         return false;
     }
@@ -299,7 +299,7 @@ bool BundleResourceRdb::GetLauncherAbilityResourceInfo(
     std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfos,
     const int32_t appIndex)
 {
-    APP_LOGI("start, bundleName:%{public}s appIndex:%{public}d", bundleName.c_str(), appIndex);
+    APP_LOGI_NOFUNC("rdb GetLauncherAbilityResourceInfo -n %{public}s -i %{public}d", bundleName.c_str(), appIndex);
     if (bundleName.empty()) {
         APP_LOGE("bundleName is empty");
         return false;
@@ -545,11 +545,12 @@ bool BundleResourceRdb::UpdateResourceForSystemStateChanged(const std::vector<Re
         valuesBucket.PutLong(BundleResourceConstants::UPDATE_TIME, timeStamp);
         absRdbPredicates.EqualTo(BundleResourceConstants::NAME, resourceInfo.GetKey());
         if (!rdbDataManager_->UpdateOrInsertData(valuesBucket, absRdbPredicates)) {
-            APP_LOGE("bundleName: %{public}s UpdateData failed.", resourceInfo.GetKey().c_str());
+            APP_LOGE("bundleName: %{public}s UpdateData failed", resourceInfo.GetKey().c_str());
             ret = false;
         }
         absRdbPredicates.Clear();
     }
+    BackupRdb();
     return ret;
 }
 
@@ -575,6 +576,16 @@ bool BundleResourceRdb::GetCurrentSystemState(std::string &systemState)
     return true;
 }
 
+bool BundleResourceRdb::DeleteNotExistResourceInfo()
+{
+    // need delete not current systemState resource
+    std::string systemState = BundleSystemState::GetInstance().ToString();
+    APP_LOGI_NOFUNC("current systemState:%{public}s", systemState.c_str());
+    NativeRdb::AbsRdbPredicates absRdbPredicates(BundleResourceConstants::BUNDLE_RESOURCE_RDB_TABLE_NAME);
+    absRdbPredicates.NotEqualTo(BundleResourceConstants::SYSTEM_STATE, systemState);
+    return rdbDataManager_->DeleteData(absRdbPredicates);
+}
+
 void BundleResourceRdb::ParseKey(const std::string &key,
     LauncherAbilityResourceInfo &launcherAbilityResourceInfo)
 {
@@ -593,6 +604,33 @@ void BundleResourceRdb::ParseKey(const std::string &key,
     info.ParseKey(key);
     bundleResourceInfo.bundleName = info.bundleName_;
     bundleResourceInfo.appIndex = info.appIndex_;
+}
+
+void BundleResourceRdb::BackupRdb()
+{
+    if (isBackingUp_) {
+        return;
+    }
+    isBackingUp_ = true;
+    std::weak_ptr<BundleResourceRdb> weakPtr = weak_from_this();
+    auto task = [weakPtr] {
+        APP_LOGI("bundleResource.db backup start");
+        std::this_thread::sleep_for(std::chrono::seconds(CLOSE_TIME));
+        auto sharedPtr = weakPtr.lock();
+        if (sharedPtr == nullptr) {
+            APP_LOGE("sharedPtr is null");
+            return;
+        }
+        if (sharedPtr->rdbDataManager_ != nullptr) {
+            sharedPtr->rdbDataManager_->BackupRdb();
+        } else {
+            APP_LOGE("rdbDataManager_ is null");
+        }
+        sharedPtr->isBackingUp_ = false;
+        APP_LOGI("bundleResource.db backup end");
+    };
+    std::thread backUpThread(task);
+    backUpThread.detach();
 }
 } // AppExecFwk
 } // OHOS

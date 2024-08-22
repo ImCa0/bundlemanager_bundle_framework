@@ -71,7 +71,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDirWithVector(const std::vector<Create
     return ERR_OK;
 }
 
-ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, const int userid)
+ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, const int userId, bool isAtomicService)
 {
     return ERR_OK;
 }
@@ -300,5 +300,11 @@ ErrCode InstalldHostImpl::GetExtensionSandboxTypeList(std::vector<std::string> &
 {
     return ERR_OK;
 }
+
+ErrCode InstalldHostImpl::AddUserDirDeleteDfx(int32_t userId)
+{
+    return ERR_OK;
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS

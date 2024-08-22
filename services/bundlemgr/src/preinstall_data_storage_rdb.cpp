@@ -15,8 +15,6 @@
 
 #include "preinstall_data_storage_rdb.h"
 
-#include "app_log_wrapper.h"
-
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
@@ -40,7 +38,7 @@ PreInstallDataStorageRdb::~PreInstallDataStorageRdb()
 bool PreInstallDataStorageRdb::LoadAllPreInstallBundleInfos(
     std::vector<PreInstallBundleInfo> &preInstallBundleInfos)
 {
-    APP_LOGI("Load all prebundle data to vector");
+    APP_LOGI_NOFUNC("Load all prebundle data to vector");
     if (rdbDataManager_ == nullptr) {
         APP_LOGE("rdbDataManager is null");
         return false;
@@ -165,7 +163,7 @@ bool PreInstallDataStorageRdb::LoadPreInstallBundleInfo(const std::string &bundl
     std::string value;
     bool ret = rdbDataManager_->QueryData(bundleName, value);
     if (!ret) {
-        APP_LOGE("LoadPreInstallBundleInfo QueryData failed.");
+        APP_LOGE("LoadPreInstallBundleInfo QueryData failed");
         return ret;
     }
     nlohmann::json jsonObject = nlohmann::json::parse(value, nullptr, false);

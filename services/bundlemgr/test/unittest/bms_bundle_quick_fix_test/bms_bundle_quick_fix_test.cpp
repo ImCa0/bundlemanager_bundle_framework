@@ -36,6 +36,7 @@
 #include "quick_fix_data_mgr.h"
 #include "quick_fix_deleter.h"
 #include "quick_fix_deployer.h"
+#include "quick_fix_manager_proxy.h"
 #include "quick_fix_switcher.h"
 #include "quick_fix_checker.h"
 #include "quick_fix_status_callback_proxy.h"
@@ -81,8 +82,10 @@ const std::string INVALID_FILE_SUFFIX_PATH = "/data/test/invalidSuffix.txt";
 const std::string INVALID_FILE_PATH_1 = "/data/service/el1/public/bms/bundle_manager_service/hello.hqf";
 const std::string INVALID_FILE_PATH_2 = "/data/service/el1/public/bms/bundle_manager_service/quick_fix/../hello.hqf";
 const std::string VALID_FILE_PATH_3 = "/data/service/el1/public/bms/bundle_manager_service/quick_fix/hello.hqf";
+const std::string VALID_FILE_PATH_4 = "../";
 const std::string INVALID_FILE_NAME = "..hello.hqf";
 const std::string VALID_FILE_NAME = "hello.hqf";
+const int32_t ERR_CODE = 8388613;
 }  // namespace
 
 class BmsBundleQuickFixTest : public testing::Test {
@@ -1680,6 +1683,9 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0054, Function | SmallTest
         appQuickFix.deployingAppqfInfo.type = QuickFixType::HOT_RELOAD;
         appQuickFix.deployingAppqfInfo.versionCode = 2;
         std::vector<HqfInfo> hqfInfo;
+        HqfInfo info;
+        info.hqfFilePath = "/data/test/hello.hqf";
+        hqfInfo.emplace_back(info);
         appQuickFix.deployingAppqfInfo.hqfInfos= hqfInfo;
         InnerAppQuickFix newInnerAppQuickFix;
         newInnerAppQuickFix.SetAppQuickFix(appQuickFix);
@@ -1759,13 +1765,13 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0058, Function | SmallTest
  * Function: GetAppDistributionType
  * @tc.name: test GetAppDistributionType
  * @tc.require: issueI5N7AD
- * @tc.desc: GetAppDistributionType none
+ * @tc.desc: GetAppDistributionType internaltesting
  */
 HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0059, Function | SmallTest | Level0)
 {
     QuickFixChecker checker;
     std::string type = checker.GetAppDistributionType(static_cast<Security::Verify::AppDistType>(7));
-    EXPECT_EQ(type, "none");
+    EXPECT_EQ(type, "internaltesting");
 }
 
 /**
@@ -2576,7 +2582,7 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0098, Function | SmallTest
 HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0099, Function | SmallTest | Level0)
 {
     PatchProfile patchProfile;
-    PatchExtractor patchExtractor(ServiceConstants::LIBS + ServiceConstants::ARM64_V8A);
+    PatchExtractor patchExtractor(std::string(ServiceConstants::LIBS) + ServiceConstants::ARM64_V8A);
     bool isSystemLib64Exist = true;
     AppqfInfo deployedAppqfInfo;
     deployedAppqfInfo.versionCode = QUICK_FIX_VERSION_CODE;
@@ -2821,7 +2827,7 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0107, Function | SmallTest
 HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0110, Function | SmallTest | Level0)
 {
     PatchProfile patchProfile;
-    PatchExtractor patchExtractor(ServiceConstants::LIBS + ServiceConstants::ARM_EABI_V7A);
+    PatchExtractor patchExtractor(std::string(ServiceConstants::LIBS) + ServiceConstants::ARM_EABI_V7A);
     bool isSystemLib64Exist = false;
     AppqfInfo deployedAppqfInfo;
     deployedAppqfInfo.versionCode = QUICK_FIX_VERSION_CODE;
@@ -2843,7 +2849,7 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0110, Function | SmallTest
 HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0120, Function | SmallTest | Level0)
 {
     PatchProfile patchProfile;
-    PatchExtractor patchExtractor(ServiceConstants::LIBS + ServiceConstants::ARM_EABI);
+    PatchExtractor patchExtractor(std::string(ServiceConstants::LIBS) + ServiceConstants::ARM_EABI);
     bool isSystemLib64Exist = false;
     AppqfInfo deployedAppqfInfo;
     deployedAppqfInfo.versionCode = QUICK_FIX_VERSION_CODE;
@@ -3478,7 +3484,7 @@ HWTEST_F(BmsBundleQuickFixTest, PatchParser_0100, Function | SmallTest | Level0)
 HWTEST_F(BmsBundleQuickFixTest, DefaultNativeSo_0100, Function | SmallTest | Level0)
 {
     PatchProfile patchProfile;
-    PatchExtractor patchExtractor(ServiceConstants::LIBS + ServiceConstants::ARM64_V8A);
+    PatchExtractor patchExtractor(std::string(ServiceConstants::LIBS) + ServiceConstants::ARM64_V8A);
     patchExtractor.Init();
     bool isSystemLib64Exist = true;
     AppqfInfo appqfInfo;
@@ -4116,6 +4122,23 @@ HWTEST_F(BmsBundleQuickFixTest, QuickFixManagerHostImpl_0300, Function | SmallTe
 
     auto ret = quickFixMgrHostImpl.CopyHqfToSecurityDir(bundleFilePaths, securityFilePaths);
     EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_MOVE_PATCH_FILE_FAILED);
+}
+
+/**
+ * @tc.number: QuickFixManagerHostImpl_0400
+ * @tc.name: Test QuickFixManagerHostImpl.CopyHqfToSecurityDir
+ * @tc.desc: Expected Failure
+ */
+HWTEST_F(BmsBundleQuickFixTest, QuickFixManagerHostImpl_0400, Function | SmallTest | Level0)
+{
+    QuickFixManagerHostImpl quickFixMgrHostImpl;
+    std::vector<std::string> bundleFilePaths;
+    bundleFilePaths.push_back(VALID_FILE_PATH_4);
+
+    std::vector<std::string> securityFilePaths;
+
+    auto ret = quickFixMgrHostImpl.CopyHqfToSecurityDir(bundleFilePaths, securityFilePaths);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_INVALID_PATH);
 }
 
 /**
@@ -4804,6 +4827,113 @@ HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0610, Function | SmallTest
 }
 
 /**
+ * @tc.number: BmsBundleQuickFixTest_0620
+ * Function: ProcessPatchDeployStart
+ * @tc.name: test ProcessPatchDeployStart
+ */
+HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0620, Function | SmallTest | Level0)
+{
+    auto deployer = GetQuickFixDeployer();
+    EXPECT_FALSE(deployer == nullptr);
+    if (deployer != nullptr) {
+        std::vector<std::string> bundleFilePaths;
+        bundleFilePaths.push_back(HAP_FILE_PATH1);
+        BundleInfo bundleInfo;
+        std::unordered_map<std::string, AppQuickFix> infos;
+        AppQuickFix appQuickFix;
+        infos.emplace("appQuickFix_1", appQuickFix);
+        ErrCode ret = deployer->ProcessPatchDeployStart(bundleFilePaths, bundleInfo, infos);
+        EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_SIGNATURE_INFO_NOT_SAME);
+    }
+}
+
+/**
+ * @tc.number: ExtractEncryptedSoFiles_0630
+ * Function: ExtractEncryptedSoFiles
+ * @tc.name: test ExtractEncryptedSoFiles
+ */
+HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0630, Function | SmallTest | Level0)
+{
+    auto deployer = GetQuickFixDeployer();
+    EXPECT_FALSE(deployer == nullptr);
+    if (deployer != nullptr) {
+        BundleInfo bundleInfo;
+        std::string tmpSoPath;
+        std::string moduleName;
+        int32_t uid = -1;
+        bool ret = deployer->ExtractEncryptedSoFiles(bundleInfo, moduleName, uid, tmpSoPath);
+        EXPECT_FALSE(ret);
+    }
+}
+
+/**
+ * @tc.number: ExtractEncryptedSoFiles_0640
+ * Function: ExtractEncryptedSoFiles
+ * @tc.name: test ExtractEncryptedSoFiles
+ */
+HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0640, Function | SmallTest | Level0)
+{
+    auto deployer = GetQuickFixDeployer();
+    EXPECT_FALSE(deployer == nullptr);
+    if (deployer != nullptr) {
+        BundleInfo bundleInfo;
+        HapModuleInfo hapModuleInfo;
+        hapModuleInfo.moduleName = BUNDLE_NAME;
+        bundleInfo.hapModuleInfos.push_back(hapModuleInfo);
+        std::string tmpSoPath = FILE1_PATH;
+        int32_t uid = -1;
+        bool ret = deployer->ExtractEncryptedSoFiles(bundleInfo, BUNDLE_NAME, uid, tmpSoPath);
+        EXPECT_FALSE(ret);
+    }
+}
+
+/**
+ * @tc.number: ExtractEncryptedSoFiles_0650
+ * Function: ExtractEncryptedSoFiles
+ * @tc.name: test ExtractEncryptedSoFiles
+ */
+HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0650, Function | SmallTest | Level0)
+{
+    auto deployer = GetQuickFixDeployer();
+    EXPECT_FALSE(deployer == nullptr);
+    if (deployer != nullptr) {
+        BundleInfo bundleInfo;
+        HapModuleInfo hapModuleInfo;
+        hapModuleInfo.moduleName = BUNDLE_NAME;
+        ApplicationInfo applicationInfo;
+        bundleInfo.applicationInfo.cpuAbi = "cpuAbi_test";
+        bundleInfo.applicationInfo.nativeLibraryPath = VALID_FILE_PATH_4;
+        bundleInfo.hapModuleInfos.push_back(hapModuleInfo);
+        std::string tmpSoPath = FILE1_PATH;
+        int32_t uid = -1;
+        bool ret = deployer->ExtractEncryptedSoFiles(bundleInfo, BUNDLE_NAME, uid, tmpSoPath);
+        EXPECT_FALSE(ret);
+    }
+}
+
+/**
+ * @tc.number: BmsBundleQuickFixTest_0660
+ * Function: ExtractQuickFixResFile
+ * @tc.name: test ExtractQuickFixResFile
+ */
+HWTEST_F(BmsBundleQuickFixTest, BmsBundleQuickFixTest_0660, Function | SmallTest | Level0)
+{
+    auto deployer = GetQuickFixDeployer();
+    EXPECT_FALSE(deployer == nullptr);
+    AppQuickFix appQuickFix = CreateAppQuickFix();
+    std::vector<HqfInfo> hqfInfo;
+    HqfInfo hqf;
+    HapModuleInfo hapModuleInfo;
+    hapModuleInfo.moduleName = BUNDLE_NAME;
+    hqf.moduleName = BUNDLE_NAME;
+    appQuickFix.deployingAppqfInfo.hqfInfos = hqfInfo;
+    BundleInfo bundleInfo;
+    bundleInfo.hapModuleInfos.push_back(hapModuleInfo);
+    auto ret = deployer->ExtractQuickFixResFile(appQuickFix, bundleInfo);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_PROFILE_PARSE_FAILED);
+}
+
+/**
  * @tc.number: DeployQuickFix_0001
  * Function: DeployQuickFix
  * @tc.name: test DeployQuickFix
@@ -4875,5 +5005,257 @@ HWTEST_F(BmsBundleQuickFixTest, DeployQuickFix_0003, Function | SmallTest | Leve
         ret = deployer->CheckHqfResourceIsValid(paths, bundleInfo);
         EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_RELEASE_HAP_HAS_RESOURCES_FILE_FAILED);
     }
+}
+
+/**
+ * @tc.number: QuickFixManagerHost_0100
+ * @tc.name: test OnRemoteRequest by QuickFixManagerHost
+ * @tc.desc: OnRemoteRequest
+ */
+HWTEST_F(BmsBundleQuickFixTest, QuickFixManagerHost_0100, Function | SmallTest | Level0)
+{
+    QuickFixManagerHostImpl quickFixMgrHostImpl;
+
+    uint32_t code = static_cast<uint32_t>(QuickFixManagerInterfaceCode::DEPLOY_QUICK_FIX);
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    int ret = quickFixMgrHostImpl.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+
+    code = static_cast<uint32_t>(QuickFixManagerInterfaceCode::SWITCH_QUICK_FIX);
+    ret = quickFixMgrHostImpl.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+
+    code = static_cast<uint32_t>(QuickFixManagerInterfaceCode::DELETE_QUICK_FIX);
+    ret = quickFixMgrHostImpl.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+
+    code = static_cast<uint32_t>(QuickFixManagerInterfaceCode::CREATE_FD);
+    ret = quickFixMgrHostImpl.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+    
+    code = -1;
+    ret = quickFixMgrHostImpl.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+}
+
+/**
+ * @tc.number: QuickFixManagerHost_0200
+ * @tc.name: test OnRemoteRequest by QuickFixManagerHost
+ * @tc.desc: OnRemoteRequest
+ */
+HWTEST_F(BmsBundleQuickFixTest, QuickFixManagerHost_0200, Function | SmallTest | Level0)
+{
+    QuickFixManagerHost quickFixMgrHost;
+
+    uint32_t code = static_cast<uint32_t>(QuickFixManagerInterfaceCode::DEPLOY_QUICK_FIX);
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    int ret = quickFixMgrHost.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+
+    code = static_cast<uint32_t>(QuickFixManagerInterfaceCode::SWITCH_QUICK_FIX);
+    ret = quickFixMgrHost.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+
+    code = static_cast<uint32_t>(QuickFixManagerInterfaceCode::DELETE_QUICK_FIX);
+    ret = quickFixMgrHost.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+
+    code = static_cast<uint32_t>(QuickFixManagerInterfaceCode::CREATE_FD);
+    ret = quickFixMgrHost.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+
+    code = -1;
+    ret = quickFixMgrHost.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+}
+
+/**
+ * @tc.number: DeployQuickFixResult_0300
+ * @tc.name: Test ReadFromParcel
+ * @tc.desc: 1.Test the ReadFromParcel of DeployQuickFixResult
+ */
+HWTEST_F(BmsBundleQuickFixTest, DeployQuickFixResult_0300, Function | SmallTest | Level0)
+{
+    DeployQuickFixResult result;
+
+    Parcel parcel;
+    bool ret = result.ReadFromParcel(parcel);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: DeployQuickFixResult_0400
+ * @tc.name: Test Unmarshalling
+ * @tc.desc: 1.Test the Unmarshalling of DeployQuickFixResult
+ */
+HWTEST_F(BmsBundleQuickFixTest, DeployQuickFixResult_0400, Function | SmallTest | Level0)
+{
+    DeployQuickFixResult result;
+
+    Parcel parcel;
+    DeployQuickFixResult* ret = result.Unmarshalling(parcel);
+    EXPECT_NE(ret, nullptr);
+}
+
+/**
+ * @tc.number: SwitchQuickFixResult_0300
+ * @tc.name: Test ReadFromParcel
+ * @tc.desc: 1.Test the ReadFromParcel of SwitchQuickFixResult
+ */
+HWTEST_F(BmsBundleQuickFixTest, SwitchQuickFixResult_0300, Function | SmallTest | Level0)
+{
+    SwitchQuickFixResult result;
+    Parcel parcel;
+    bool ret = result.ReadFromParcel(parcel);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: SwitchQuickFixResult_0400
+ * @tc.name: Test Unmarshalling
+ * @tc.desc: 1.Test the Unmarshalling of SwitchQuickFixResult
+ */
+HWTEST_F(BmsBundleQuickFixTest, SwitchQuickFixResult_0400, Function | SmallTest | Level0)
+{
+    SwitchQuickFixResult result;
+    Parcel parcel;
+    SwitchQuickFixResult* ret = result.Unmarshalling(parcel);
+    EXPECT_NE(ret, nullptr);
+}
+
+/**
+ * @tc.number: SwitchQuickFixResult_0500
+ * @tc.name: Test Unmarshalling
+ * @tc.desc: 1.Test the Unmarshalling of SwitchQuickFixResult
+ */
+HWTEST_F(BmsBundleQuickFixTest, SwitchQuickFixResult_0500, Function | SmallTest | Level0)
+{
+    SwitchQuickFixResult result;
+    Parcel parcel;
+    std::string ret = result.ToString();
+    EXPECT_FALSE(ret.empty());
+}
+
+/**
+ * @tc.number: QuickFixStatusCallbackHost_0100
+ * Function: OnRemoteRequest
+ * @tc.name: test OnRemoteRequest by QuickFixStatusCallbackHost
+ * @tc.desc: OnRemoteRequest.
+ */
+HWTEST_F(BmsBundleQuickFixTest, QuickFixStatusCallbackHost_0100, Function | SmallTest | Level0)
+{
+    MockQuickFixCallback quickFixStatusCallbackHost;
+    uint32_t code = static_cast<uint32_t>(QuickFixStatusCallbackInterfaceCode::ON_PATCH_DEPLOYED);
+    MessageParcel data;
+    MessageParcel reply;
+    MessageOption option;
+    int ret = quickFixStatusCallbackHost.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+
+    code = static_cast<uint32_t>(QuickFixStatusCallbackInterfaceCode::ON_PATCH_SWITCHED);
+    ret = quickFixStatusCallbackHost.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+
+    code = static_cast<uint32_t>(QuickFixStatusCallbackInterfaceCode::ON_PATCH_DELETED);
+    ret = quickFixStatusCallbackHost.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+
+    code = -1;
+    ret = quickFixStatusCallbackHost.OnRemoteRequest(code, data, reply, option);
+    EXPECT_NE(ret, 0);
+}
+
+/**
+ * @tc.number:QuickFixManagerProxy_0100
+ * Function: DeployQuickFix
+ * @tc.name: test DeployQuickFix by QuickFixManagerProxy
+ * @tc.desc: DeployQuickFix.
+ */
+HWTEST_F(BmsBundleQuickFixTest, QuickFixManagerProxy_0100, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> object;
+    QuickFixManagerProxy quickFixProxy(object);
+    sptr<MockQuickFixCallback> callback = new (std::nothrow) MockQuickFixCallback();
+    EXPECT_NE(callback, nullptr) << "the callback is nullptr";
+    std::vector<std::string> bundleFilePaths;
+
+    ErrCode ret = quickFixProxy.DeployQuickFix(bundleFilePaths, callback);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR);
+
+    bundleFilePaths.push_back(HAP_FILE_PATH1);
+    ret = quickFixProxy.DeployQuickFix(bundleFilePaths, nullptr);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR);
+
+    ret = quickFixProxy.DeployQuickFix(bundleFilePaths, callback);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_SEND_REQUEST_FAILED);
+}
+
+/**
+ * @tc.number:QuickFixManagerProxy_0200
+ * Function: SwitchQuickFix
+ * @tc.name: test SwitchQuickFix by QuickFixManagerProxy
+ * @tc.desc: SwitchQuickFix.
+ */
+HWTEST_F(BmsBundleQuickFixTest, QuickFixManagerProxy_0200, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> object;
+    QuickFixManagerProxy quickFixProxy(object);
+    sptr<MockQuickFixCallback> callback = new (std::nothrow) MockQuickFixCallback();
+    EXPECT_NE(callback, nullptr) << "the callback is nullptr";
+
+    ErrCode ret = quickFixProxy.SwitchQuickFix("", true, callback);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR);
+
+    ret = quickFixProxy.SwitchQuickFix(BUNDLE_NAME, true, callback);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_SEND_REQUEST_FAILED);
+}
+
+/**
+ * @tc.number:QuickFixManagerProxy_0300
+ * Function: DeleteQuickFix
+ * @tc.name: test DeleteQuickFix by QuickFixManagerProxy
+ * @tc.desc: DeleteQuickFix.
+ */
+HWTEST_F(BmsBundleQuickFixTest, QuickFixManagerProxy_0300, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> object;
+    QuickFixManagerProxy quickFixProxy(object);
+    sptr<MockQuickFixCallback> callback = new (std::nothrow) MockQuickFixCallback();
+    EXPECT_NE(callback, nullptr) << "the callback is nullptr";
+
+    ErrCode ret = quickFixProxy.DeleteQuickFix("", callback);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR);
+
+    ret = quickFixProxy.DeleteQuickFix(BUNDLE_NAME, nullptr);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR);
+
+    ret = quickFixProxy.DeleteQuickFix(BUNDLE_NAME, callback);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_SEND_REQUEST_FAILED);
+}
+
+/**
+ * @tc.number:QuickFixManagerProxy_0400
+ * Function: CopyFiles
+ * @tc.name: test CopyFiles by QuickFixManagerProxy
+ * @tc.desc: CopyFiles.
+ */
+HWTEST_F(BmsBundleQuickFixTest, QuickFixManagerProxy_0400, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> object;
+    QuickFixManagerProxy quickFixProxy(object);
+    std::vector<std::string> sourceFiles;
+    std::vector<std::string> destFiles;
+    ErrCode ret = quickFixProxy.CopyFiles(sourceFiles, destFiles);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR);
+
+    sourceFiles.push_back(FILE1_PATH);
+    CreateFiles(sourceFiles);
+    ret = quickFixProxy.CopyFiles(sourceFiles, destFiles);
+    EXPECT_EQ(ret, ERR_CODE);
+    DeleteFiles(sourceFiles);
 }
 } // OHOS

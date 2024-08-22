@@ -25,12 +25,12 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string APP_QF_INFO_VERSION_CODE = "versionCode";
-const std::string APP_QF_INFO_VERSION_NAME = "versionName";
-const std::string APP_QF_INFO_CPU_ABI = "cpuAbi";
-const std::string APP_QF_INFO_NATIVE_LIBRARY_PATH = "nativeLibraryPath";
-const std::string APP_QF_INFO_HQF_INFOS = "hqfInfos";
-const std::string APP_QF_INFO_TYPE = "type";
+const char* APP_QF_INFO_VERSION_CODE = "versionCode";
+const char* APP_QF_INFO_VERSION_NAME = "versionName";
+const char* APP_QF_INFO_CPU_ABI = "cpuAbi";
+const char* APP_QF_INFO_NATIVE_LIBRARY_PATH = "nativeLibraryPath";
+const char* APP_QF_INFO_HQF_INFOS = "hqfInfos";
+const char* APP_QF_INFO_TYPE = "type";
 }
 
 void to_json(nlohmann::json &jsonObject, const AppqfInfo &appqfInfo)
@@ -79,7 +79,7 @@ void from_json(const nlohmann::json &jsonObject, AppqfInfo &appqfInfo)
         JsonType::ARRAY, false, parseResult,
         ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_QUICK_FIX, "read module appqfInfo from jsonObject error, error code : %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module appqfInfo from jsonObject error, error code : %{public}d", parseResult);
     }
 }
 
@@ -96,7 +96,7 @@ bool AppqfInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < hqfSize; i++) {
         std::unique_ptr<HqfInfo> hqfInfoPtr(parcel.ReadParcelable<HqfInfo>());
         if (!hqfInfoPtr) {
-            LOG_E(BMS_TAG_QUICK_FIX, "ReadParcelable<HqfInfo> failed");
+            LOG_E(BMS_TAG_DEFAULT, "ReadParcelable<HqfInfo> failed");
             return false;
         }
         hqfInfos.emplace_back(*hqfInfoPtr);
@@ -122,7 +122,7 @@ AppqfInfo *AppqfInfo::Unmarshalling(Parcel &parcel)
 {
     AppqfInfo *info = new (std::nothrow) AppqfInfo();
     if (info && !info->ReadFromParcel(parcel)) {
-        LOG_E(BMS_TAG_QUICK_FIX, "read from parcel failed");
+        LOG_E(BMS_TAG_DEFAULT, "read from parcel failed");
         delete info;
         info = nullptr;
     }

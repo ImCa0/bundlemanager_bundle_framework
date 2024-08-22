@@ -35,10 +35,12 @@ using namespace OHOS::Global::Resource;
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string BUNDLE_MAP_CODE_PATH = "/data/storage/el1/bundle";
-const std::string DATA_APP_PATH = "/data/app";
+const char* BUNDLE_MAP_CODE_PATH = "/data/storage/el1/bundle";
+const char* DATA_APP_PATH = "/data/app";
+#ifdef GLOBAL_RESMGR_ENABLE
 constexpr const char* PROFILE_FILE_PREFIX = "$profile:";
-const std::string PATH_SEPARATOR = "/";
+#endif
+const char* PATH_SEPARATOR = "/";
 } // namespace
 
 BundleMgrClientImpl::BundleMgrClientImpl()
@@ -58,7 +60,7 @@ BundleMgrClientImpl::~BundleMgrClientImpl()
 ErrCode BundleMgrClientImpl::GetNameForUid(const int uid, std::string &name)
 {
     if (Connect() != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("connect fail");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     std::lock_guard<std::mutex> lock(mutex_);
@@ -68,11 +70,11 @@ ErrCode BundleMgrClientImpl::GetNameForUid(const int uid, std::string &name)
 bool BundleMgrClientImpl::GetBundleInfo(const std::string &bundleName, const BundleFlag flag, BundleInfo &bundleInfo,
     int32_t userId)
 {
-    LOG_D(BMS_TAG_QUERY_BUNDLE, "GetBundleInfo begin");
+    LOG_D(BMS_TAG_QUERY, "GetBundleInfo begin");
 
     ErrCode result = Connect();
     if (result != ERR_OK) {
-        LOG_E(BMS_TAG_QUERY_BUNDLE, "failed to connect");
+        LOG_E(BMS_TAG_QUERY, "connect fail");
         return false;
     }
 
@@ -86,7 +88,7 @@ ErrCode BundleMgrClientImpl::GetBundlePackInfo(
     APP_LOGD("enter");
     ErrCode result = Connect();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("connect fail");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     std::lock_guard<std::mutex> lock(mutex_);
@@ -98,7 +100,7 @@ ErrCode BundleMgrClientImpl::CreateBundleDataDir(int32_t userId)
     APP_LOGD("enter");
     ErrCode result = Connect();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("connect fail");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     std::lock_guard<std::mutex> lock(mutex_);
@@ -110,7 +112,7 @@ bool BundleMgrClientImpl::GetHapModuleInfo(const std::string &bundleName, const 
 {
     ErrCode result = Connect();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("connect fail");
         return false;
     }
 
@@ -134,7 +136,7 @@ bool BundleMgrClientImpl::GetResConfigFile(const HapModuleInfo &hapModuleInfo, c
         APP_LOGE("no valid file can be obtained");
         return false;
     }
-    int32_t InfoSize = profileInfos.size();
+    int32_t InfoSize = static_cast<int32_t>(profileInfos.size());
     APP_LOGD("The size of the profile info is : %{public}d", InfoSize);
     return true;
 }
@@ -152,7 +154,7 @@ bool BundleMgrClientImpl::GetResConfigFile(const ExtensionAbilityInfo &extension
         APP_LOGE("no valid file can be obtained");
         return false;
     }
-    int32_t InfoSize = profileInfos.size();
+    int32_t InfoSize = static_cast<int32_t>(profileInfos.size());
     APP_LOGD("The size of the profile info is : %{public}d", InfoSize);
     return true;
 }
@@ -241,7 +243,7 @@ bool BundleMgrClientImpl::ConvertResourcePath(
         APP_LOGD("no need to convert to sandbox path");
         return true;
     }
-    std::string innerStr = Constants::BUNDLE_CODE_DIR + PATH_SEPARATOR + bundleName;
+    std::string innerStr = std::string(Constants::BUNDLE_CODE_DIR) + std::string(PATH_SEPARATOR) + bundleName;
     if (resPath.find(innerStr) == std::string::npos) {
         APP_LOGE("res path is incorrect");
         return false;
@@ -339,7 +341,7 @@ bool BundleMgrClientImpl::GetResFromResMgr(const std::string &resName, const std
     std::string profileName = resName.substr(pos + strlen(PROFILE_FILE_PREFIX));
     // hap is compressed status, get file content.
     if (isCompressed) {
-        APP_LOGD("compressed status.");
+        APP_LOGD("compressed status");
         std::unique_ptr<uint8_t[]> fileContentPtr = nullptr;
         size_t len = 0;
         if (resMgr->GetProfileDataByName(profileName.c_str(), len, fileContentPtr) != SUCCESS) {
@@ -433,7 +435,7 @@ ErrCode BundleMgrClientImpl::InstallSandboxApp(const std::string &bundleName, in
     }
     ErrCode result = Connect();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("connect fail");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
 
@@ -450,7 +452,7 @@ ErrCode BundleMgrClientImpl::UninstallSandboxApp(const std::string &bundleName, 
     }
     ErrCode result = Connect();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("connect fail");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
 
@@ -469,7 +471,7 @@ ErrCode BundleMgrClientImpl::GetSandboxBundleInfo(
 
     ErrCode result = Connect();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("connect fail");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
     std::lock_guard<std::mutex> lock(mutex_);
@@ -486,7 +488,7 @@ ErrCode BundleMgrClientImpl::GetSandboxAbilityInfo(const Want &want, int32_t app
     }
     ErrCode result = Connect();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("connect fail");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
 
@@ -504,7 +506,7 @@ ErrCode BundleMgrClientImpl::GetSandboxExtAbilityInfos(const Want &want, int32_t
     }
     ErrCode result = Connect();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("connect fail");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
 
@@ -522,7 +524,7 @@ ErrCode BundleMgrClientImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityI
     }
     ErrCode result = Connect();
     if (result != ERR_OK) {
-        APP_LOGE("failed to connect");
+        APP_LOGE("connect fail");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
 
@@ -544,7 +546,7 @@ ErrCode BundleMgrClientImpl::Connect()
 
         sptr<IRemoteObject> remoteObject_ = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
         if (remoteObject_ == nullptr || (bundleMgr_ = iface_cast<IBundleMgr>(remoteObject_)) == nullptr) {
-            APP_LOGE("failed to get bundle mgr service remote object");
+            APP_LOGE_NOFUNC("get bms sa failed");
             return ERR_APPEXECFWK_SERVICE_NOT_CONNECTED;
         }
         std::weak_ptr<BundleMgrClientImpl> weakPtr = shared_from_this();
@@ -571,7 +573,7 @@ ErrCode BundleMgrClientImpl::Connect()
 
 void BundleMgrClientImpl::OnDeath()
 {
-    APP_LOGD("BundleManagerService dead.");
+    APP_LOGD("BundleManagerService dead");
     std::lock_guard<std::mutex> lock(mutex_);
     bundleMgr_ = nullptr;
     bundleInstaller_ = nullptr;

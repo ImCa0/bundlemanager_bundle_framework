@@ -103,6 +103,48 @@ HWTEST_F(BmsInstalldHostTest, HandleExtractFiles_0100, Function | SmallTest | Le
 }
 
 /**
+ * @tc.number: HandleExtractHnpFiles_0100
+ * @tc.name: test HandleExtractHnpFiles
+ * @tc.desc: 1.HandleExtractHnpFiles test
+ */
+HWTEST_F(BmsInstalldHostTest, HandleExtractHnpFiles_0100, Function | SmallTest | Level1)
+{
+    InstalldHost installdHost;
+    MessageParcel data;
+    MessageParcel reply;
+    ErrCode res = installdHost.HandleExtractHnpFiles(data, reply);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: HandleProcessBundleInstallNative_0100
+ * @tc.name: test HandleProcessBundleInstallNative
+ * @tc.desc: 1.HandleProcessBundleInstallNative test
+ */
+HWTEST_F(BmsInstalldHostTest, HandleProcessBundleInstallNative_0100, Function | SmallTest | Level1)
+{
+    InstalldHost installdHost;
+    MessageParcel data;
+    MessageParcel reply;
+    ErrCode res = installdHost.HandleProcessBundleInstallNative(data, reply);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: HandleProcessBundleUnInstallNative_0100
+ * @tc.name: test HandleProcessBundleUnInstallNative
+ * @tc.desc: 1.HandleProcessBundleUnInstallNative test
+ */
+HWTEST_F(BmsInstalldHostTest, HandleProcessBundleUnInstallNative_0100, Function | SmallTest | Level1)
+{
+    InstalldHost installdHost;
+    MessageParcel data;
+    MessageParcel reply;
+    ErrCode res = installdHost.HandleProcessBundleUnInstallNative(data, reply);
+    EXPECT_TRUE(res);
+}
+
+/**
  * @tc.number: HandleExecuteAOT_0100
  * @tc.name: test HandleExecuteAOT
  * @tc.desc: 1.HandleExecuteAOT test
@@ -114,6 +156,34 @@ HWTEST_F(BmsInstalldHostTest, HandleExecuteAOT_0100, Function | SmallTest | Leve
     MessageParcel reply;
     ErrCode res = installdHost.HandleExecuteAOT(data, reply);
     EXPECT_FALSE(res);
+}
+
+/**
+ * @tc.number: HandlePendSignAOT_0100
+ * @tc.name: test HandlePendSignAOT
+ * @tc.desc: 1.HandlePendSignAOT test
+ */
+HWTEST_F(BmsInstalldHostTest, HandlePendSignAOT_0100, Function | SmallTest | Level1)
+{
+    InstalldHost installdHost;
+    MessageParcel data;
+    MessageParcel reply;
+    ErrCode res = installdHost.HandlePendSignAOT(data, reply);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: HandleStopAOT_0100
+ * @tc.name: test HandleStopAOT
+ * @tc.desc: 1.HandleStopAOT test
+ */
+HWTEST_F(BmsInstalldHostTest, HandleStopAOT_0100, Function | SmallTest | Level1)
+{
+    InstalldHost installdHost;
+    MessageParcel data;
+    MessageParcel reply;
+    ErrCode res = installdHost.HandleStopAOT(data, reply);
+    EXPECT_TRUE(res);
 }
 
 /**
@@ -197,6 +267,20 @@ HWTEST_F(BmsInstalldHostTest, HandleRemoveDir_0100, Function | SmallTest | Level
     MessageParcel data;
     MessageParcel reply;
     ErrCode res = installdHost.HandleRemoveDir(data, reply);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: HandleGetDiskUsage_0100
+ * @tc.name: test HandleGetDiskUsage
+ * @tc.desc: 1.HandleGetDiskUsage test
+ */
+HWTEST_F(BmsInstalldHostTest, HandleGetDiskUsage_0100, Function | SmallTest | Level1)
+{
+    InstalldHost installdHost;
+    MessageParcel data;
+    MessageParcel reply;
+    ErrCode res = installdHost.HandleGetDiskUsage(data, reply);
     EXPECT_TRUE(res);
 }
 
@@ -617,6 +701,62 @@ HWTEST_F(BmsInstalldHostTest, HandleDeleteEncryptionKeyId_0100, Function | Small
     MessageParcel data;
     MessageParcel reply;
     ErrCode res = installdHost.HandleDeleteEncryptionKeyId(data, reply);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: HandleRemoveExtensionDir_0100
+ * @tc.name: test HandleRemoveExtensionDir
+ * @tc.desc: 1.HandleRemoveExtensionDir test
+ */
+HWTEST_F(BmsInstalldHostTest, HandleRemoveExtensionDir_0100, Function | SmallTest | Level1)
+{
+    InstalldHost installdHost;
+    MessageParcel data;
+    MessageParcel reply;
+    ErrCode res = installdHost.HandleRemoveExtensionDir(data, reply);
+    EXPECT_FALSE(res);
+}
+
+/**
+ * @tc.number: HandleIsExistExtensionDir_0100
+ * @tc.name: test HandleIsExistExtensionDir
+ * @tc.desc: 1.HandleIsExistExtensionDir test
+ */
+HWTEST_F(BmsInstalldHostTest, HandleIsExistExtensionDir_0100, Function | SmallTest | Level1)
+{
+    InstalldHost installdHost;
+    MessageParcel data;
+    MessageParcel reply;
+    ErrCode res = installdHost.HandleIsExistExtensionDir(data, reply);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: HandleCreateExtensionDataDir_0100
+ * @tc.name: test HandleCreateExtensionDataDir
+ * @tc.desc: 1.HandleCreateExtensionDataDir test
+ */
+HWTEST_F(BmsInstalldHostTest, HandleCreateExtensionDataDir_0100, Function | SmallTest | Level1)
+{
+    InstalldHost installdHost;
+    MessageParcel data;
+    MessageParcel reply;
+    ErrCode res = installdHost.HandleCreateExtensionDataDir(data, reply);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: HandleGetExtensionSandboxTypeList_0100
+ * @tc.name: test HandleGetExtensionSandboxTypeList
+ * @tc.desc: 1.HandleGetExtensionSandboxTypeList test
+ */
+HWTEST_F(BmsInstalldHostTest, HandleGetExtensionSandboxTypeList_0100, Function | SmallTest | Level1)
+{
+    InstalldHost installdHost;
+    MessageParcel data;
+    MessageParcel reply;
+    ErrCode res = installdHost.HandleGetExtensionSandboxTypeList(data, reply);
     EXPECT_TRUE(res);
 }
 } // OHOS

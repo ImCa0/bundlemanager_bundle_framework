@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -92,6 +92,8 @@ const int32_t ZERO_CODE = 0;
 const uint32_t COMPATIBLE_VERSION = 11;
 const std::string LOG = "log";
 const int32_t EDM_UID = 3057;
+const uint32_t INSTALLER_ID = 1;
+const uint32_t INDEX = 1;
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
 const std::string EMPTY_STRING = "";
 const std::string APPID_INPUT = "com.third.hiworld.example1";
@@ -105,6 +107,8 @@ const std::string BUNDLE_NAME_TEST = "bundleNameTest";
 const std::string BUNDLE_NAME_TEST1 = "bundleNameTest1";
 const std::string DEVICE_ID = "PHONE-001";
 const std::string TEST_CPU_ABI = "arm64";
+constexpr const char* BMS_SERVICE_PATH = "/data/service";
+const int64_t FIVE_MB = 1024 * 1024 * 5; // 5MB
 }  // namespace
 
 class BmsBundleInstallerTest : public testing::Test {
@@ -363,6 +367,46 @@ void BmsBundleInstallerTest::ClearBundleInfo()
     EXPECT_TRUE(result) << "the bundle info in db clear fail: " << BUNDLE_NAME;
 }
 
+
+/**
+ * @tc.number: SetEncryptionDirPolicy_0100
+ * @tc.name: test SetEncryptionDirPolicy
+ * @tc.desc: test SetEncryptionDirPolicy of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, SetEncryptionDirPolicy_0100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo info;
+    bool ret = installer.SetEncryptionDirPolicy(info);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: PrepareSkillUri_0100
+ * @tc.name: test PrepareSkillUri
+ * @tc.desc: test PrepareSkillUri of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, PrepareSkillUri_0100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::vector<Skill> skills;
+    Skill skill;
+    OHOS::AppExecFwk::SkillUri uri;
+    uri.scheme = "https";
+    uri.host = "host";
+    uri.port = "port";
+    uri.path = "path";
+    uri.pathStartWith = "pathStartWith";
+    uri.pathRegex = "pathRegex";
+    uri.type = "type";
+    skill.domainVerify = true;
+    skill.uris.push_back(uri);
+    skills.push_back(skill);
+    std::vector<AppDomainVerify::SkillUri> skillUris;
+    installer.PrepareSkillUri(skills, skillUris);
+    EXPECT_EQ(skills.at(0).uris.size(), skillUris.size());
+}
+
 /**
  * @tc.number: SystemInstall_0100
  * @tc.name: test the right system bundle file can be installed
@@ -458,7 +502,7 @@ HWTEST_F(BmsBundleInstallerTest, ThirdPartyInstall_0100, Function | SmallTest | 
     StopInstalldService();
     std::string bundleFile = RESOURCE_ROOT_PATH + TYPE_BUNDLE;
     auto result = InstallThirdPartyBundle(bundleFile);
-    EXPECT_EQ(result, ERR_APPEXECFWK_INSTALL_DEVICE_TYPE_NOT_SUPPORTED);
+    EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_GET_PROXY_ERROR);
 }
 
 /**
@@ -638,6 +682,8 @@ HWTEST_F(BmsBundleInstallerTest, ParseModuleJson_0100, Function | SmallTest | Le
         EXPECT_EQ(info.apiTargetVersion, 8);
         EXPECT_EQ(info.gwpAsanEnabled, false);
         EXPECT_EQ(info.tsanEnabled, false);
+        EXPECT_EQ(info.hwasanEnabled, false);
+        EXPECT_EQ(info.ubsanEnabled, false);
         AbilityInfo abilityInfo;
         abilityInfo.bundleName = SYSTEMFIEID_NAME;
         abilityInfo.package = "module01";
@@ -1983,6 +2029,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2200, Function | SmallTest 
 {
     BaseBundleInstaller installer;
     InnerBundleInfo info;
+    installer.InitDataMgr();
     ErrCode res = installer.RemoveBundle(info, false);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR);
 
@@ -2296,6 +2343,35 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_4200, Function | SmallTest 
 }
 
 /**
+ * @tc.number: baseBundleInstaller_6100
+ * @tc.name: test ProcessBundleInstallNative
+ * @tc.desc: 1.Test the ProcessBundleInstallNative
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo info;
+    int32_t userId = USERID;
+    ErrCode res = installer.ProcessBundleInstallNative(info, userId);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_6200
+ * @tc.name: test ProcessBundleUnInstallNative
+ * @tc.desc: 1.Test the ProcessBundleUnInstallNative
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_6200, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo info;
+    int32_t userId = USERID;
+    std::string bundleName = "com.example.test";
+    ErrCode res = installer.ProcessBundleUnInstallNative(info, userId, bundleName);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
  * @tc.number: InstalldHostImpl_0100
  * @tc.name: test CheckArkNativeFileWithOldInfo
  * @tc.desc: 1.Test the CreateBundleDir of InstalldHostImpl
@@ -2587,6 +2663,51 @@ HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1700, Function | SmallTest | L
 }
 
 /**
+ * @tc.number: InstalldHostImpl_1800
+ * @tc.name: test Install
+ * @tc.desc: 1.Test the ExtractHnpFiles of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1800, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    std::string hnpPackageInfo;
+    ExtractParam extractParam;
+    auto ret = impl.ExtractHnpFiles(hnpPackageInfo, extractParam);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_1900
+ * @tc.name: test Install
+ * @tc.desc: 1.Test the ProcessBundleInstallNative of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_1900, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    std::string userId = std::to_string(USERID);
+    std::string hnpRootPath = "/data/app/el1/bundle/public/com.example.test/entry_tmp/hnp_tmp_extract_dir/";
+    std::string hapPath = "/system/app/module01/module01.hap";
+    std::string cpuAbi = "arm64";
+    std::string packageName = "com.example.test";
+    auto ret = impl.ProcessBundleInstallNative(userId, hnpRootPath, hapPath, cpuAbi, packageName);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_NATIVE_INSTALL_FAILED);
+}
+
+/**
+ * @tc.number: InstalldHostImpl_2000
+ * @tc.name: test Install
+ * @tc.desc: 1.Test the ProcessBundleInstallNative of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InstalldHostImpl_2000, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    std::string userId = std::to_string(USERID);
+    std::string packageName = "com.example.test";
+    auto ret = impl.ProcessBundleUnInstallNative(userId, packageName);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
  * @tc.number: ZipFile_0100
  * @tc.name: Test ZipFile
  * @tc.desc: 1.Test ParseEndDirectory of ZipFile
@@ -2670,6 +2791,149 @@ HWTEST_F(BmsBundleInstallerTest, ZipFile_0400, Function | SmallTest | Level1)
 }
 
 /**
+ * @tc.number: ZipFile_0500
+ * @tc.name: Test ZipFile
+ * @tc.desc: 1.Test GetAllEntries
+ */
+HWTEST_F(BmsBundleInstallerTest, ZipFile_0500, Function | SmallTest | Level1)
+{
+    ZipFile file("/test.zip");
+    ZipEntryMap ret = file.GetAllEntries();
+    EXPECT_EQ(ret.size(), 0);
+}
+
+/**
+ * @tc.number: ZipFile_0600
+ * @tc.name: Test ZipFile
+ * @tc.desc: 1.Test HasEntry
+ */
+HWTEST_F(BmsBundleInstallerTest, ZipFile_0600, Function | SmallTest | Level1)
+{
+    ZipFile file("/test.zip");
+
+    std::string entryName = "entryName";
+    bool ret = file.HasEntry(entryName);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: ZipFile_0700
+ * @tc.name: Test ZipFile
+ * @tc.desc: 1.Test GetEntry
+ */
+HWTEST_F(BmsBundleInstallerTest, ZipFile_0700, Function | SmallTest | Level1)
+{
+    ZipFile file("/test.zip");
+
+    std::string entryName = "entryName";
+    ZipEntry resultEntry;
+    bool ret = file.GetEntry(entryName, resultEntry);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: ZipFile_0800
+ * @tc.name: Test ZipFile
+ * @tc.desc: 1.Test GetDataOffsetRelative
+ */
+HWTEST_F(BmsBundleInstallerTest, ZipFile_0800, Function | SmallTest | Level1)
+{
+    ZipFile file("/test.zip");
+
+    std::string f = "test.file";
+    ZipPos offset;
+    uint32_t length = 100;
+    bool ret = file.GetDataOffsetRelative(f, offset, length);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: ZipFile_0900
+ * @tc.name: Test ZipFile
+ * @tc.desc: 1.Test CheckEndDir
+ */
+HWTEST_F(BmsBundleInstallerTest, ZipFile_0900, Function | SmallTest | Level1)
+{
+    ZipFile file("/test.zip");
+
+    EndDir endDir;
+    bool ret = file.CheckEndDir(endDir);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: ZipFile_1000
+ * @tc.name: Test ZipFile
+ * @tc.desc: 1.Test ParseAllEntries
+ */
+HWTEST_F(BmsBundleInstallerTest, ZipFile_1000, Function | SmallTest | Level1)
+{
+    ZipFile file("/test.zip");
+
+    bool ret = file.ParseAllEntries();
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: ZipFile_1100
+ * @tc.name: Test ZipFile
+ * @tc.desc: 1.Test GetLocalHeaderSize
+ */
+HWTEST_F(BmsBundleInstallerTest, ZipFile_1100, Function | SmallTest | Level1)
+{
+    ZipFile file("/test.zip");
+
+    uint16_t nameSize = 100;
+    uint16_t extraSize = 100;
+    size_t ret = file.GetLocalHeaderSize(nameSize, extraSize);
+    EXPECT_NE(ret, 0);
+}
+
+/**
+ * @tc.number: ZipFile_1200
+ * @tc.name: Test ZipFile
+ * @tc.desc: 1.Test GetEntryDataOffset
+ */
+HWTEST_F(BmsBundleInstallerTest, ZipFile_1200, Function | SmallTest | Level1)
+{
+    ZipFile file("/test.zip");
+
+    ZipEntry zipEntry;
+    uint16_t extraSize = 100;
+    ZipPos ret = file.GetEntryDataOffset(zipEntry, extraSize);
+    EXPECT_NE(ret, 0);
+}
+
+/**
+ * @tc.number: ZipFile_1300
+ * @tc.name: Test ZipFile
+ * @tc.desc: 1.Test CheckDataDesc
+ */
+HWTEST_F(BmsBundleInstallerTest, ZipFile_1300, Function | SmallTest | Level1)
+{
+    ZipFile file("/test.zip");
+
+    ZipEntry zipEntry;
+    LocalHeader localHeader;
+    bool ret = file.CheckDataDesc(zipEntry, localHeader);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: ZipFile_1400
+ * @tc.name: Test ZipFile
+ * @tc.desc: 1.Test InitZStream
+ */
+HWTEST_F(BmsBundleInstallerTest, ZipFile_1400, Function | SmallTest | Level1)
+{
+    ZipFile file("/test.zip");
+
+    z_stream zstream;
+    bool ret = file.InitZStream(zstream);
+    EXPECT_EQ(ret, true);
+}
+
+/**
  * @tc.number: BaseExtractor_0100
  * @tc.name: Test HasEntry
  * @tc.desc: 1.Test HasEntry of BaseExtractor
@@ -2725,6 +2989,87 @@ HWTEST_F(BmsBundleInstallerTest, BaseExtractor_0400, Function | SmallTest | Leve
     uint32_t length = 10;
     bool ret = extractor.GetFileInfo("bootpic.zip", offset, length);
     EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BaseExtractor_0500
+ * @tc.name: Test Init
+ * @tc.desc: 1.Test Init of BaseExtractor
+ */
+HWTEST_F(BmsBundleInstallerTest, BaseExtractor_0500, Function | SmallTest | Level1)
+{
+    BaseExtractor extractor("/system/etc/graphic/bootpic.zip");
+
+    bool ret = extractor.Init();
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: BaseExtractor_0600
+ * @tc.name: Test GetZipFileNames
+ * @tc.desc: 1.Test GetZipFileNames of BaseExtractor
+ */
+HWTEST_F(BmsBundleInstallerTest, BaseExtractor_0600, Function | SmallTest | Level1)
+{
+    BaseExtractor extractor("/system/etc/graphic/bootpic.zip");
+
+    std::vector<std::string> fileNames;
+    fileNames.push_back("test1.zip");
+    fileNames.push_back("test2.zip");
+    bool ret = extractor.GetZipFileNames(fileNames);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: BaseExtractor_0700
+ * @tc.name: Test IsDirExist
+ * @tc.desc: 1.Test IsDirExist of BaseExtractor
+ */
+HWTEST_F(BmsBundleInstallerTest, BaseExtractor_0700, Function | SmallTest | Level1)
+{
+    BaseExtractor extractor("/system/etc/graphic/bootpic.zip");
+    extractor.initial_ = false;
+
+    std::string dir = "/data";
+    bool ret = extractor.IsDirExist(dir);
+    EXPECT_EQ(ret, false);
+
+    dir = "";
+    ret = extractor.IsDirExist(dir);
+    EXPECT_EQ(ret, false);
+
+    extractor.initial_ = true;
+    dir = "/data";
+    ret = extractor.IsDirExist(dir);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BaseExtractor_0800
+ * @tc.name: Test IsStageBasedModel
+ * @tc.desc: 1.Test IsStageBasedModel of BaseExtractor
+ */
+HWTEST_F(BmsBundleInstallerTest, BaseExtractor_0800, Function | SmallTest | Level1)
+{
+    BaseExtractor extractor("/system/etc/graphic/bootpic.zip");
+    extractor.initial_ = false;
+
+    std::string abilityName = "EntryAbility";
+    bool ret = extractor.IsStageBasedModel(abilityName);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: BaseExtractor_0900
+ * @tc.name: Test IsNewVersion
+ * @tc.desc: 1.Test IsNewVersion of BaseExtractor
+ */
+HWTEST_F(BmsBundleInstallerTest, BaseExtractor_0900, Function | SmallTest | Level1)
+{
+    BaseExtractor extractor("/system/etc/graphic/bootpic.zip");
+
+    bool ret = extractor.IsNewVersion();
+    EXPECT_EQ(ret, true);
 }
 
 /**
@@ -3924,6 +4269,24 @@ HWTEST_F(BmsBundleInstallerTest, ParseFiles_0100, Function | SmallTest | Level0)
     installer.installParam_.sharedBundleDirPaths.clear();
     auto res = installer.ParseFiles();
     EXPECT_EQ(res, ERR_OK);
+    bool result = installer.NeedToInstall();
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.number: ParseFiles_0200
+ * @tc.name: test the start function of ParseFiles
+ * @tc.desc: 1.Test ParseFiles
+*/
+HWTEST_F(BmsBundleInstallerTest, ParseFiles_0200, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    auto appType = Constants::AppType::THIRD_PARTY_APP;
+    SharedBundleInstaller installer(installParam, appType);
+    installParam.sharedBundleDirPaths = {"/path/to/test1", "/path/to/test2"};
+    installer.installParam_.sharedBundleDirPaths = installParam.sharedBundleDirPaths;
+    auto ret = installer.ParseFiles();
+    EXPECT_NE(ret, ERR_OK);
 }
 
 /**
@@ -4174,6 +4537,7 @@ HWTEST_F(BmsBundleInstallerTest, UninstallHspVersion_0010, TestSize.Level1)
     int32_t versionCode = 9;
     InnerBundleInfo info;
     std::string uninstallDir;
+    installer.InitDataMgr();
     auto ret = installer.UninstallHspVersion(uninstallDir, versionCode, info);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR);
 }
@@ -4370,6 +4734,7 @@ HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDir_0010, Function | SmallTest 
     BaseBundleInstaller installer;
     installer.userId_ = ServiceConstants::NOT_EXIST_USERID;
     InnerBundleInfo info;
+    installer.InitDataMgr();
     ErrCode res = installer.CreateBundleDataDir(info);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_GENERATE_UID_ERROR);
 }
@@ -4407,6 +4772,7 @@ HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDir_0020, Function | SmallTest 
     EXPECT_TRUE(ret3);
 
     BaseBundleInstaller installer;
+    installer.InitDataMgr();
     installer.userId_ = ServiceConstants::NOT_EXIST_USERID;
     ErrCode res = installer.CreateBundleDataDir(info);
     EXPECT_NE(res, ERR_OK);
@@ -4591,7 +4957,7 @@ HWTEST_F(BmsBundleInstallerTest, CheckAppLabel_0050, Function | SmallTest | Leve
     InnerBundleInfo newInfo;
     oldInfo.baseBundleInfo_->compatibleVersion = USERID;
     ErrCode res = installer.CheckAppLabel(oldInfo, newInfo);
-    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_RELEASETYPE_COMPATIBLE_NOT_SAME);
+    EXPECT_EQ(res, ERR_OK);
 }
 
 /**
@@ -4923,7 +5289,7 @@ HWTEST_F(BmsBundleInstallerTest, CheckAppIdentifier_0100, Function | SmallTest |
     oldBundleInfo.signatureInfo.appIdentifier = "appIdentifier";
     InnerBundleInfo oldInfo;
     oldInfo.SetBaseBundleInfo(oldBundleInfo);
- 
+
     BundleInfo newBundleInfo;
     newBundleInfo.signatureInfo.appIdentifier = "appIdentifier";
     InnerBundleInfo newInfo;
@@ -4945,11 +5311,13 @@ HWTEST_F(BmsBundleInstallerTest, CheckAppIdentifier_0200, Function | SmallTest |
     oldBundleInfo.signatureInfo.appIdentifier = "oldappIdentifier";
     InnerBundleInfo oldInfo;
     oldInfo.SetBaseBundleInfo(oldBundleInfo);
+    oldInfo.SetProvisionId("9AED2A79925ECA050CD2BB9D2A7F694E49E5E135D28EBDCE53836DE76B5080ED");
 
     BundleInfo newBundleInfo;
     newBundleInfo.signatureInfo.appIdentifier = "newappIdentifier";
     InnerBundleInfo newInfo;
     newInfo.SetBaseBundleInfo(newBundleInfo);
+    newInfo.SetProvisionId("9AED2A79925ECA050CD2BB9D2A7F694E49E5E135D28EBDCE53836DE76B5080EDXXXX");
 
     BaseBundleInstaller installer;
     bool res = installer.CheckAppIdentifier(newInfo, oldInfo);
@@ -5056,6 +5424,22 @@ HWTEST_F(BmsBundleInstallerTest, BeforeInstall_0100, Function | SmallTest | Leve
     res = appServiceFwkInstaller.BeforeInstall(hspPaths, installParam);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR);
     ResetDataMgr();
+}
+
+/**
+ * @tc.number: BeforeInstall_0200
+ * @tc.name: test BeforeInstall
+ * @tc.desc: 1.Test the BeforeInstall
+*/
+HWTEST_F(BmsBundleInstallerTest, BeforeInstall_0200, Function | SmallTest | Level0)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    std::vector<std::string> hspPaths;
+    InstallParam installParam;
+    installParam.isPreInstallApp = false;
+
+    ErrCode res = appServiceFwkInstaller.BeforeInstall(hspPaths, installParam);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
 }
 
 /**
@@ -5424,8 +5808,11 @@ HWTEST_F(BmsBundleInstallerTest, RemoveOldHapIfOTA_0010, Function | SmallTest | 
     innerModuleInfo.hapPath = SYSTEMFIEID_HAP_PATH;
     oldInfo.innerModuleInfos_.insert(pair<std::string, InnerModuleInfo>(MODULE_NAME, innerModuleInfo));
 
+    InstallParam installParam;
+    installParam.isOTA = false;
+    installParam.copyHapToInstallPath = true;
     BaseBundleInstaller installer;
-    installer.RemoveOldHapIfOTA(false, newInfos, oldInfo);
+    installer.RemoveOldHapIfOTA(installParam, newInfos, oldInfo);
     auto exist = access(SYSTEMFIEID_HAP_PATH.c_str(), F_OK);
     EXPECT_EQ(exist, 0);
     UnInstallBundle(SYSTEMFIEID_NAME);
@@ -5452,8 +5839,11 @@ HWTEST_F(BmsBundleInstallerTest, RemoveOldHapIfOTA_0020, Function | SmallTest | 
     innerModuleInfo.hapPath = "/system/app/module01/module01.hap";
     oldInfo.innerModuleInfos_.insert(pair<std::string, InnerModuleInfo>(MODULE_NAME, innerModuleInfo));
 
+    InstallParam installParam;
+    installParam.isOTA = true;
+    installParam.copyHapToInstallPath = false;
     BaseBundleInstaller installer;
-    installer.RemoveOldHapIfOTA(true, newInfos, oldInfo);
+    installer.RemoveOldHapIfOTA(installParam, newInfos, oldInfo);
     auto exist = access(SYSTEMFIEID_HAP_PATH.c_str(), F_OK);
     EXPECT_EQ(exist, 0);
     UnInstallBundle(SYSTEMFIEID_NAME);
@@ -5480,10 +5870,44 @@ HWTEST_F(BmsBundleInstallerTest, RemoveOldHapIfOTA_0030, Function | SmallTest | 
     innerModuleInfo.hapPath = SYSTEMFIEID_HAP_PATH;
     oldInfo.innerModuleInfos_.insert(pair<std::string, InnerModuleInfo>(MODULE_NAME, innerModuleInfo));
 
+    InstallParam installParam;
+    installParam.isOTA = true;
+    installParam.copyHapToInstallPath = false;
     BaseBundleInstaller installer;
-    installer.RemoveOldHapIfOTA(true, newInfos, oldInfo);
+    installer.RemoveOldHapIfOTA(installParam, newInfos, oldInfo);
     auto exist = access(SYSTEMFIEID_HAP_PATH.c_str(), F_OK);
     EXPECT_EQ(exist, -1);
+    UnInstallBundle(SYSTEMFIEID_NAME);
+}
+
+/**
+ * @tc.number: RemoveOldHapIfOTA_0040
+ * @tc.name: RemoveOldHapIfOTAQuickFix
+ * @tc.desc: test RemoveOldHapIfOTA when quickfix
+ */
+HWTEST_F(BmsBundleInstallerTest, RemoveOldHapIfOTA_0040, Function | SmallTest | Level1)
+{
+    std::string bundleFile = RESOURCE_ROOT_PATH + SYSTEMFIEID_BUNDLE;
+    ErrCode installResult = InstallThirdPartyBundle(bundleFile);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    InnerBundleInfo newInfo;
+    newInfo.currentPackage_ = MODULE_NAME;
+    std::unordered_map<std::string, InnerBundleInfo> newInfos;
+    newInfos.try_emplace(bundleFile, newInfo);
+
+    InnerBundleInfo oldInfo;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.hapPath = SYSTEMFIEID_HAP_PATH;
+    oldInfo.innerModuleInfos_.insert(pair<std::string, InnerModuleInfo>(MODULE_NAME, innerModuleInfo));
+
+    InstallParam installParam;
+    installParam.isOTA = true;
+    installParam.copyHapToInstallPath = true;
+    BaseBundleInstaller installer;
+    installer.RemoveOldHapIfOTA(installParam, newInfos, oldInfo);
+    auto exist = access(SYSTEMFIEID_HAP_PATH.c_str(), F_OK);
+    EXPECT_EQ(exist, 0);
     UnInstallBundle(SYSTEMFIEID_NAME);
 }
 
@@ -5617,7 +6041,7 @@ HWTEST_F(BmsBundleInstallerTest, UninstallBundleFromBmsExtension_0200, Function 
     std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
     ErrCode installResult = InstallThirdPartyBundle(bundlePath);
     EXPECT_EQ(installResult, ERR_OK);
-    
+
     BaseBundleInstaller installer;
     auto ret = installer.UninstallBundleFromBmsExtension(BUNDLE_BACKUP_NAME);
     EXPECT_NE(ret, ERR_OK);
@@ -5657,11 +6081,55 @@ HWTEST_F(BmsBundleInstallerTest, UpdateHapToken_0100, Function | SmallTest | Lev
     innerBundleUserInfos.try_emplace(BUNDLE_NAME, info);
     newInfo.innerBundleUserInfos_ = innerBundleUserInfos;
     BaseBundleInstaller installer;
+    installer.InitDataMgr();
     auto ret = installer.UpdateHapToken(true, newInfo);
     EXPECT_NE(ret, ERR_OK);
 
     ret = installer.UpdateHapToken(false, newInfo);
     EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: AllowSingletonChange_0100
+ * @tc.name: test AllowSingletonChange
+ * @tc.desc: test AllowSingletonChange of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, AllowSingletonChange_0100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::string bundleName = "com.acts.example";
+    bool ret = installer.AllowSingletonChange(bundleName);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: ExtractHnpFileDir_0100
+ * @tc.name: test ExtractHnpFileDir
+ * @tc.desc: test ExtractHnpFileDir of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, ExtractHnpFileDir_0100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    std::string cpuAbi;
+    std::string hnpPackageInfoString;
+    std::string modulePath;
+    ErrCode ret = installer.ExtractHnpFileDir(cpuAbi, hnpPackageInfoString, modulePath);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_NATIVE_HNP_EXTRACT_FAILED);
+}
+
+/**
+ * @tc.number: AddBundleStatus_0100
+ * @tc.name: test AddBundleStatus
+ * @tc.desc: test AddBundleStatus of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, AddBundleStatus_0100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    NotifyBundleEvents installRes;
+    installRes.abilityName = "testAbilityName";
+    installer.AddBundleStatus(installRes);
+    EXPECT_NE(installer.bundleEvents_.end().base()->abilityName.c_str(),
+        installRes.abilityName.c_str());
 }
 
 /**
@@ -5700,6 +6168,50 @@ HWTEST_F(BmsBundleInstallerTest, GetAllBundleStats_0100, Function | SmallTest | 
 }
 
 /**
+ * @tc.number: RollbackHmpCommonInfo_0100
+ * @tc.name: test RollbackHmpCommonInfo
+ * @tc.desc: test RollbackHmpCommonInfo of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, RollbackHmpCommonInfo_0100, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+
+    InnerBundleInfo info;
+    std::string dir;
+    installer.CreateScreenLockProtectionExistDirs(info, dir);
+
+    std::vector<std::string> extensionDataGroupIds;
+    std::vector<std::string> bundleDataGroupIds;
+    std::vector<std::string> validGroupIds;
+    installer.GetValidDataGroupIds(extensionDataGroupIds, bundleDataGroupIds, validGroupIds);
+
+    installer.CreateDataGroupDir(info);
+
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    installer.SetAppDistributionType(infos);
+
+    EventInfo eventInfo;
+    installer.GetInstallEventInfo(info, eventInfo);
+
+    NotifyBundleEvents notifyBundleEvents;
+    installer.AddNotifyBundleEvents(notifyBundleEvents);
+
+    std::string bundleName;
+    ErrCode ret = installer.RollbackHmpUserInfo(bundleName);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_UNINSTALL_INVALID_NAME);
+
+    ret = installer.RollbackHmpCommonInfo(bundleName);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_UNINSTALL_INVALID_NAME);
+
+    bundleName = "com.ohos.settings";
+    ret = installer.RollbackHmpUserInfo(bundleName);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE);
+
+    ret = installer.RollbackHmpCommonInfo(bundleName);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE);
+}
+
+/**
  * @tc.number: IsExistApFile_0100
  * @tc.name: test IsExistApFile
  * @tc.desc: test IsExistApFile of InstalldHostImpl
@@ -5709,6 +6221,221 @@ HWTEST_F(BmsBundleInstallerTest, IsExistApFile_0100, Function | SmallTest | Leve
     InstalldHostImpl hostImpl;
     bool isExist = true;
     auto ret = hostImpl.IsExistApFile(TEST_STRING, isExist);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: Install_0001
+ * @tc.name: test the start function of Install
+*/
+HWTEST_F(BmsBundleInstallerTest, Install_0001, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    auto appType = Constants::AppType::THIRD_PARTY_APP;
+    SharedBundleInstaller bundleInstaller(installParam, appType);
+
+    EventInfo eventTemplate;
+
+    ErrCode ret = bundleInstaller.Install(eventTemplate);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: CheckSystemFreeSizeAndClean_0100
+ * @tc.name: test CheckSystemFreeSizeAndClean
+ * @tc.desc: test CheckSystemFreeSizeAndClean of bundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, CheckSystemFreeSizeAndClean_0100, Function | SmallTest | Level1)
+{
+    BaseBundleInstaller installer;
+    installer.CheckSystemFreeSizeAndClean();
+    bool ret = BundleUtil::CheckSystemFreeSize(BMS_SERVICE_PATH, FIVE_MB);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: SendBundleSystemEvent_0010
+ * @tc.name: test SendBundleSystemEvent
+ * @tc.desc: 1.SendBundleSystemEvent
+ */
+HWTEST_F(BmsBundleInstallerTest, SendBundleSystemEvent_0010, Function | SmallTest | Level0)
+{
+    InstallParam installParam;
+    auto appType = Constants::AppType::THIRD_PARTY_APP;
+    SharedBundleInstaller bundleInstaller(installParam, appType);
+    EventInfo eventTemplate;
+    ErrCode errCode = 0;
+    string path = "test";
+    bundleInstaller.innerInstallers_["test"] = std::make_shared<InnerSharedBundleInstaller>(path);
+    bundleInstaller.SendBundleSystemEvent(eventTemplate, errCode);
+    ASSERT_FALSE(bundleInstaller.innerInstallers_["test"]->isBundleExist_);
+}
+
+/**
+ * @tc.number: CreateSharedBundleTempDir_0100
+ * @tc.name: test CreateSharedBundleTempDir
+ * @tc.desc: 1.test CreateSharedBundleTempDir of BundleUtil
+ */
+HWTEST_F(BmsBundleInstallerTest, CreateSharedBundleTempDir_0100, Function | SmallTest | Level0)
+{
+    BundleUtil bundleUtil;
+    auto ret = bundleUtil.CreateSharedBundleTempDir(INSTALLER_ID, INDEX);
+    EXPECT_FALSE(ret.empty());
+}
+
+/**
+ * @tc.number: LoadExtensionNeedCreateSandbox_0100
+ * @tc.name: test LoadExtensionNeedCreateSandbox
+ * @tc.desc: test LoadExtensionNeedCreateSandbox of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, LoadExtensionNeedCreateSandbox_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    nlohmann::json object;
+    std::vector<std::string> typeList;
+    hostImpl.LoadNeedCreateSandbox(object, typeList);
+    std::string extensionTypeName;
+    bool ret = hostImpl.LoadExtensionNeedCreateSandbox(object, extensionTypeName);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: InnerRemoveAtomicServiceBundleDataDir_0100
+ * @tc.name: test InnerRemoveAtomicServiceBundleDataDir
+ * @tc.desc: test InnerRemoveAtomicServiceBundleDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InnerRemoveAtomicServiceBundleDataDir_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    std::string bundleName = BUNDLE_NAME;
+    int32_t userId = USERID;
+    ErrCode ret = hostImpl.InnerRemoveAtomicServiceBundleDataDir(bundleName, userId);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: ReadFileIntoJson_0100
+ * @tc.name: test ReadFileIntoJson
+ * @tc.desc: test ReadFileIntoJson of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, ReadFileIntoJson_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    std::string filePath;
+    filePath.resize(PATH_MAX + 1);
+    nlohmann::json jsonBuf;
+    bool ret = hostImpl.ReadFileIntoJson(filePath, jsonBuf);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: VerifyCodeSignatureForNativeFiles_0100
+ * @tc.name: test VerifyCodeSignatureForNativeFiles
+ * @tc.desc: test VerifyCodeSignatureForNativeFiles of BundleInstallerManager
+*/
+HWTEST_F(BmsBundleInstallerTest, VerifyCodeSignatureForNativeFiles_0100, Function | SmallTest | Level1)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+
+    std::string bundlePath;
+    std::string cpuAbi;
+    std::string targetSoPath;
+    ErrCode ret = appServiceFwkInstaller.VerifyCodeSignatureForNativeFiles(bundlePath, cpuAbi, targetSoPath);
+
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: GetFileStat_0100
+ * @tc.name: test GetFileStat
+ * @tc.desc: test GetFileStat of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, GetFileStat_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    std::string file;
+    FileStat fileStat;
+    ErrCode ret = hostImpl.GetFileStat(file, fileStat);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: ExtractDiffFiles_0100
+ * @tc.name: test ExtractDiffFiles
+ * @tc.desc: test ExtractDiffFiles of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, ExtractDiffFiles_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    std::string filePath = "test.path";
+    std::string targetPath = "test.target.path";
+    std::string cpuAbi;
+    ErrCode  ret = hostImpl.ExtractDiffFiles(filePath, targetPath, cpuAbi);
+    EXPECT_EQ(ret, ERR_BUNDLEMANAGER_QUICK_FIX_EXTRACT_DIFF_FILES_FAILED);
+}
+
+/**
+ * @tc.number: SetEncryptionPolicy_0100
+ * @tc.name: test SetEncryptionPolicy
+ * @tc.desc: test SetEncryptionPolicy of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, SetEncryptionPolicy_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    int32_t uid = EDM_UID;
+    std::string bundleName = "";
+    int32_t userId = USERID;
+    std::string keyId;
+    ErrCode ret = hostImpl.SetEncryptionPolicy(uid, bundleName, userId, keyId);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+    bundleName = BUNDLE_NAME;
+    ret = hostImpl.SetEncryptionPolicy(uid, bundleName, userId, keyId);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_GENERATE_KEY_FAILED);
+}
+
+/**
+ * @tc.number: DeleteEncryptionKeyId_0100
+ * @tc.name: test DeleteEncryptionKeyId
+ * @tc.desc: test DeleteEncryptionKeyId of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, DeleteEncryptionKeyId_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    std::string keyId = "";
+    ErrCode ret = hostImpl.DeleteEncryptionKeyId(keyId);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+    keyId = "test.keyId";
+    ret = hostImpl.DeleteEncryptionKeyId(keyId);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_DELETE_KEY_FAILED);
+}
+
+/**
+ * @tc.number: ExtractModule_0100
+ * @tc.name: test ExtractModule
+ * @tc.desc: 1.Test the ExtractModule
+*/
+HWTEST_F(BmsBundleInstallerTest, ExtractModule_0100, Function | SmallTest | Level0)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    InnerBundleInfo newInfo;
+    std::string bundlePath;
+
+    appServiceFwkInstaller.newInnerBundleInfo_.baseApplicationInfo_->bundleName = "com.acts.example";
+    appServiceFwkInstaller.MergeBundleInfos(newInfo);
+
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
+
+    appServiceFwkInstaller.GenerateOdid(infos, hapVerifyRes);
+
+    Security::Verify::HapVerifyResult hapVerifyResult;
+    Security::Verify::ProvisionInfo provisionInfo;
+    hapVerifyResult.SetProvisionInfo(provisionInfo);
+    hapVerifyRes.push_back(hapVerifyResult);
+
+    appServiceFwkInstaller.GenerateOdid(infos, hapVerifyRes);
+
+    ErrCode ret = appServiceFwkInstaller.ExtractModule(newInfo, bundlePath);
     EXPECT_EQ(ret, ERR_OK);
 }
 } // OHOS

@@ -25,7 +25,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-enum class DirType {
+enum class DirType : uint8_t {
     STREAM_INSTALL_DIR = 0,
     QUICK_FIX_DIR = 1,
     SIG_FILE_DIR = 2,
@@ -76,6 +76,9 @@ public:
      * @return Returns true if the file size checked successfully; returns false otherwise.
      */
     static bool CheckSystemSize(const std::string &bundlePath, const std::string &diskPath);
+
+    static bool CheckSystemFreeSize(const std::string &path, int64_t size);
+
     /**
      * @brief to obtain the hap paths of the input bundle path.
      * @param currentBundlePath Indicates the current bundle path.
@@ -133,11 +136,23 @@ public:
      */
     static bool IsExistFile(const std::string &path);
     /**
+     * @brief Is file exist.
+     * @param path Indicates path.
+     * @return Returns result.
+     */
+    static bool IsExistFileNoLog(const std::string &path);
+    /**
      * @brief Is dir exist.
      * @param path Indicates path.
      * @return Returns result.
      */
     static bool IsExistDir(const std::string &path);
+    /**
+     * @brief Is dir exist.
+     * @param path Indicates path.
+     * @return Returns result.
+     */
+    static bool IsExistDirNoLog(const std::string &path);
     /**
      * @brief Rename file from oldPath to newPath.
      * @param oldPath Indicates oldPath.
@@ -162,6 +177,8 @@ public:
      */
     static bool DeleteDir(const std::string &path);
     static bool IsUtd(const std::string &param);
+    static bool IsSpecificUtd(const std::string &param);
+    static std::vector<std::string> GetUtdVectorByMimeType(const std::string &mimeType);
     static std::string GetBoolStrVal(bool val);
     static void MakeFsConfig(const std::string &bundleName, int32_t bundleId, const std::string &configPath);
     static void RemoveFsConfig(const std::string &bundleName, const std::string &configPath);
@@ -186,6 +203,7 @@ public:
     static void RecursiveHash(std::string& s);
     static std::string ExtractGroupIdByDevelopId(const std::string &developerId);
     static std::string ToString(const std::vector<std::string> &vector);
+    static std::string GetNoDisablingConfigPath();
     static std::string GenerateUuidByKey(const std::string &key);
 private:
     static std::mutex g_mutex;

@@ -12,25 +12,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#include "aging/bundle_aging_mgr.h"
 
-#include "account_helper.h"
 #include "battery_srv_client.h"
-#include "bundle_active_period_stats.h"
 #include "bundle_memory_guard.h"
 #include "bundle_mgr_service.h"
-#include "bundle_util.h"
 #include "display_power_mgr_client.h"
-#include "ffrt.h"
 #include "parameter.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const int32_t PERIOD_ANNUALLY = 4;
-const std::string SYSTEM_PARAM_AGING_TIMER_INTERVAL = "persist.sys.bms.aging.policy.timer.interval";
-const std::string SYSTEM_PARAM_AGING_BATTER_THRESHOLD = "persist.sys.bms.aging.policy.battery.threshold";
-const std::string AGING_TASK = "AgingTask";
+constexpr int8_t PERIOD_ANNUALLY = 4;
+constexpr const char* SYSTEM_PARAM_AGING_TIMER_INTERVAL = "persist.sys.bms.aging.policy.timer.interval";
+constexpr const char* SYSTEM_PARAM_AGING_BATTER_THRESHOLD = "persist.sys.bms.aging.policy.battery.threshold";
+constexpr const char* AGING_TASK = "AgingTask";
 
 void StatisticsUsageStats(
     const std::vector<DeviceUsageStats::BundleActivePackageStats> &useStats,
@@ -60,7 +55,7 @@ void StatisticsUsageStats(
 BundleAgingMgr::BundleAgingMgr()
 {
     InitAgingHandlerChain();
-    APP_LOGI("BundleAgingMgr is created.");
+    APP_LOGI("BundleAgingMgr is created");
 }
 
 BundleAgingMgr::~BundleAgingMgr()
@@ -71,7 +66,7 @@ BundleAgingMgr::~BundleAgingMgr()
 void BundleAgingMgr::InitAgingTimerInterval()
 {
     char szTimerThresold[AgingConstants::THRESHOLD_VAL_LEN] = {0};
-    int32_t ret = GetParameter(SYSTEM_PARAM_AGING_TIMER_INTERVAL.c_str(), "", szTimerThresold,
+    int32_t ret = GetParameter(SYSTEM_PARAM_AGING_TIMER_INTERVAL, "", szTimerThresold,
         AgingConstants::THRESHOLD_VAL_LEN);
     APP_LOGD("ret is %{public}d, szTimerThresold is %{public}d", ret, atoi(szTimerThresold));
     if (ret <= 0) {
@@ -88,7 +83,7 @@ void BundleAgingMgr::InitAgingTimerInterval()
 void BundleAgingMgr::InitAgingBatteryThresold()
 {
     char szBatteryThresold[AgingConstants::THRESHOLD_VAL_LEN] = {0};
-    int32_t ret = GetParameter(SYSTEM_PARAM_AGING_BATTER_THRESHOLD.c_str(), "", szBatteryThresold,
+    int32_t ret = GetParameter(SYSTEM_PARAM_AGING_BATTER_THRESHOLD, "", szBatteryThresold,
         AgingConstants::THRESHOLD_VAL_LEN);
     APP_LOGD("ret is %{public}d, szBatteryThresold is %{public}d", ret, atoi(szBatteryThresold));
     if (ret <= 0) {
@@ -128,7 +123,7 @@ void BundleAgingMgr::ScheduleLoopTask()
     };
     if (agingTimerInterval_ >= 0) {
         APP_LOGD("submit aging task");
-        ffrt::submit(task, {}, {}, ffrt::task_attr().name(AGING_TASK.c_str()));
+        ffrt::submit(task, {}, {}, ffrt::task_attr().name(AGING_TASK));
     }
 }
 
@@ -187,7 +182,7 @@ bool BundleAgingMgr::InitAgingRequest()
     }
 
     if (!IsReachStartAgingThreshold()) {
-        APP_LOGI("Not reach agingThreshold and not need aging.");
+        APP_LOGI("Not reach agingThreshold and not need aging");
         return false;
     }
 
@@ -227,7 +222,7 @@ bool BundleAgingMgr::InitAgingRequest()
 
 void BundleAgingMgr::Process(const std::shared_ptr<BundleDataMgr> &dataMgr)
 {
-    APP_LOGD("BundleAging begin to process.");
+    APP_LOGD("BundleAging begin to process");
     if (InitAgingRequest()) {
         chain_.Process(request_);
     }

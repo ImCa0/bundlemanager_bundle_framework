@@ -25,14 +25,14 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string JSON_KEY_RESULT_TRANSACTID = "transactId";
-const std::string JSON_KEY_RESULT_RESULTMSG = "resultMsg";
-const std::string JSON_KEY_RESULT_RETCODE = "retCode";
-const std::string JSON_KEY_PROGRESS_DOWNLOADSIZE = "downloadSize";
-const std::string JSON_KEY_PROGRESS_TOTALSIZE = "totalSize";
-const std::string JSON_KEY_INSTALLRESULT_VERSION = "version";
-const std::string JSON_KEY_INSTALLRESULT_RESULT = "result";
-const std::string JSON_KEY_INSTALLRESULT_PROGRESS = "progress";
+const char* JSON_KEY_RESULT_TRANSACTID = "transactId";
+const char* JSON_KEY_RESULT_RESULTMSG = "resultMsg";
+const char* JSON_KEY_RESULT_RETCODE = "retCode";
+const char* JSON_KEY_PROGRESS_DOWNLOADSIZE = "downloadSize";
+const char* JSON_KEY_PROGRESS_TOTALSIZE = "totalSize";
+const char* JSON_KEY_INSTALLRESULT_VERSION = "version";
+const char* JSON_KEY_INSTALLRESULT_RESULT = "result";
+const char* JSON_KEY_INSTALLRESULT_PROGRESS = "progress";
 }  //  namespace
 
 void to_json(nlohmann::json &jsonObject, const Result &result)
@@ -73,7 +73,7 @@ void from_json(const nlohmann::json &jsonObject, Result &result)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "read module result from jsonObject error, error code : %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module result from jsonObject error, error code : %{public}d", parseResult);
     }
 }
 
@@ -106,7 +106,7 @@ void from_json(const nlohmann::json &jsonObject, Progress &progress)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "read module progress from jsonObject error, error code : %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module progress from jsonObject error, error code : %{public}d", parseResult);
     }
 }
 
@@ -148,7 +148,7 @@ void from_json(const nlohmann::json &jsonObject, InstallResult &installResult)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "read module installResult from jsonObject error: %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module installResult from jsonObject error: %{public}d", parseResult);
     }
 }
 
@@ -172,7 +172,7 @@ Result *Result::Unmarshalling(Parcel &parcel)
 {
     Result *result = new (std::nothrow) Result();
     if (result && !result->ReadFromParcel(parcel)) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "read from parcel failed");
+        LOG_E(BMS_TAG_DEFAULT, "read from parcel failed");
         delete result;
         result = nullptr;
     }
@@ -197,7 +197,7 @@ Progress *Progress::Unmarshalling(Parcel &parcel)
 {
     Progress *progress = new (std::nothrow) Progress();
     if (progress && !progress->ReadFromParcel(parcel)) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "read from parcel failed");
+        LOG_E(BMS_TAG_DEFAULT, "read from parcel failed");
         delete progress;
         progress = nullptr;
     }
@@ -239,7 +239,7 @@ InstallResult *InstallResult::Unmarshalling(Parcel &parcel)
 {
     InstallResult *installResult = new (std::nothrow) InstallResult();
     if (installResult && !installResult->ReadFromParcel(parcel)) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "read from parcel failed");
+        LOG_E(BMS_TAG_DEFAULT, "read from parcel failed");
         delete installResult;
         installResult = nullptr;
     }

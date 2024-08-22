@@ -15,14 +15,13 @@
 
 #include "resource_info.h"
 
-#include "nlohmann/json.hpp"
 #include "json_util.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string SEPARATOR = "/";
-const std::string UNDER_LINE = "_";
+constexpr const char* SEPARATOR = "/";
+constexpr const char* UNDER_LINE = "_";
 }
 
 ResourceInfo::ResourceInfo()

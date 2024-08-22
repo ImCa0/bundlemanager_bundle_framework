@@ -21,71 +21,23 @@
 #include "hilog/log.h"
 
 #ifndef BMS_TAG_DEFAULT
-#define BMS_TAG_DEFAULT std::make_pair(0xD001100, "BMS")
+#define BMS_TAG_DEFAULT std::make_pair(0xD001120, "BMS")
 #endif
 
 #ifndef BMS_TAG_INSTALLER
-#define BMS_TAG_INSTALLER std::make_pair(0xD001101, "BMSInstaller")
-#endif
-
-#ifndef BMS_TAG_START
-#define BMS_TAG_START std::make_pair(0xD001110, "BMSStart")
+#define BMS_TAG_INSTALLER std::make_pair(0xD001121, "BMSInstaller")
 #endif
 
 #ifndef BMS_TAG_QUERY
-#define BMS_TAG_QUERY std::make_pair(0xD001120, "BMSQuery")
-#endif
-
-#ifndef BMS_TAG_QUERY_BUNDLE
-#define BMS_TAG_QUERY_BUNDLE std::make_pair(0xD001121, "BMSQueryBundle")
-#endif
-
-#ifndef BMS_TAG_QUERY_APPLICATION
-#define BMS_TAG_QUERY_APPLICATION std::make_pair(0xD001122, "BMSQueryApplication")
-#endif
-
-#ifndef BMS_TAG_QUERY_ABILITY
-#define BMS_TAG_QUERY_ABILITY std::make_pair(0xD001123, "BMSQueryAbility")
-#endif
-
-#ifndef BMS_TAG_QUERY_EXTENSION
-#define BMS_TAG_QUERY_EXTENSION std::make_pair(0xD001124, "BMSQueryExtension")
-#endif
-
-#ifndef BMS_TAG_MULTI_USER
-#define BMS_TAG_MULTI_USER std::make_pair(0xD001180, "BMSMultiUser")
-#endif
-
-#ifndef BMS_TAG_APP_CONTROL
-#define BMS_TAG_APP_CONTROL std::make_pair(0xD001188, "BMSAppControl")
-#endif
-
-#ifndef BMS_TAG_FREE_INSTALL
-#define BMS_TAG_FREE_INSTALL std::make_pair(0xD001190, "BMSFreeInstall")
-#endif
-
-#ifndef BMS_TAG_DEFAULT_APP
-#define BMS_TAG_DEFAULT_APP std::make_pair(0xD0011A0, "BMSDefaultApp")
-#endif
-
-#ifndef BMS_TAG_SECURE
-#define BMS_TAG_SECURE std::make_pair(0xD0011B0, "BMSSecure")
-#endif
-
-#ifndef BMS_TAG_QUICK_FIX
-#define BMS_TAG_QUICK_FIX std::make_pair(0xD0011C0, "BMSQuickFix")
+#define BMS_TAG_QUERY std::make_pair(0xD001121, "BMSQuery")
 #endif
 
 #ifndef BMS_TAG_INSTALLD
-#define BMS_TAG_INSTALLD std::make_pair(0xD0011D0, "BMSInstalld")
-#endif
-
-#ifndef BMS_TAG_DBMS
-#define BMS_TAG_DBMS std::make_pair(0xD0011E0, "DBMS")
+#define BMS_TAG_INSTALLD std::make_pair(0xD001122, "BMSInstalld")
 #endif
 
 #ifndef BMS_TAG_COMMON
-#define BMS_TAG_COMMON std::make_pair(0xD0011F0, "BMSCommon")
+#define BMS_TAG_COMMON std::make_pair(0xD001123, "BMSCommon")
 #endif
 
 #ifndef APPEXECFWK_FUNC_FMT
@@ -109,5 +61,15 @@
 #define LOG_W(label, fmt, ...) APPEXECFWK_PRINT_LOG(LOG_WARN,  label, fmt, ##__VA_ARGS__)
 #define LOG_E(label, fmt, ...) APPEXECFWK_PRINT_LOG(LOG_ERROR, label, fmt, ##__VA_ARGS__)
 #define LOG_F(label, fmt, ...) APPEXECFWK_PRINT_LOG(LOG_FATAL, label, fmt, ##__VA_ARGS__)
+
+#define APPEXECFWK_PRINT_LOG_NOFUNC(level, label, fmt, ...)                             \
+        ((void)HILOG_IMPL(LOG_CORE, level, label.first,                                 \
+        label.second, fmt, ##__VA_ARGS__))
+
+#define LOG_NOFUNC_D(label, fmt, ...) APPEXECFWK_PRINT_LOG_NOFUNC(LOG_DEBUG, label, fmt, ##__VA_ARGS__)
+#define LOG_NOFUNC_I(label, fmt, ...) APPEXECFWK_PRINT_LOG_NOFUNC(LOG_INFO,  label, fmt, ##__VA_ARGS__)
+#define LOG_NOFUNC_W(label, fmt, ...) APPEXECFWK_PRINT_LOG_NOFUNC(LOG_WARN,  label, fmt, ##__VA_ARGS__)
+#define LOG_NOFUNC_E(label, fmt, ...) APPEXECFWK_PRINT_LOG_NOFUNC(LOG_ERROR, label, fmt, ##__VA_ARGS__)
+#define LOG_NOFUNC_F(label, fmt, ...) APPEXECFWK_PRINT_LOG_NOFUNC(LOG_FATAL, label, fmt, ##__VA_ARGS__)
 
 #endif  // OHOS_APPEXECFWK_HILOG_TAG_WRAPPER_H

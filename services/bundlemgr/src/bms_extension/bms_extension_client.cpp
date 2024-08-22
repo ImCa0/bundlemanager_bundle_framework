@@ -13,9 +13,11 @@
  * limitations under the License.
  */
 
+#include "app_log_wrapper.h"
 #include "app_log_tag_wrapper.h"
 #include "bms_extension_client.h"
 #include "bundle_mgr_service.h"
+#include "hitrace_meter.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -28,10 +30,11 @@ BmsExtensionClient::BmsExtensionClient()
 ErrCode BmsExtensionClient::QueryLauncherAbility(const Want &want, int32_t userId,
     std::vector<AbilityInfo> &abilityInfos) const
 {
-    LOG_D(BMS_TAG_QUERY_ABILITY, "start to query launcher abilities from bms extension");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "start to query launcher abilities from bms extension");
     auto dataMgr = GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "dataMgr is nullptr");
+        LOG_W(BMS_TAG_QUERY, "dataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     if (userId != Constants::ALL_USERID) {
@@ -44,18 +47,18 @@ ErrCode BmsExtensionClient::QueryLauncherAbility(const Want &want, int32_t userI
     std::string bundleName = want.GetElement().GetBundleName();
     InnerBundleInfo info;
     if (!bundleName.empty() && dataMgr->QueryInnerBundleInfo(bundleName, info)) {
-        LOG_D(BMS_TAG_QUERY_ABILITY, "bundle %{public}s has been existed and does not need to find in bms extension",
+        LOG_D(BMS_TAG_QUERY, "bundle %{public}s has been existed and does not need to find in bms extension",
             bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
     if (bmsExtensionImpl_ == nullptr) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "bmsExtensionImpl_ is nullptr");
+        LOG_W(BMS_TAG_QUERY, "bmsExtensionImpl_ is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     ErrCode res = bmsExtensionImpl_->QueryAbilityInfos(want, userId, abilityInfos);
     if (res != ERR_OK) {
-        LOG_D(BMS_TAG_QUERY_ABILITY, "query ability infos failed due to error code %{public}d", res);
+        APP_LOGE_NOFUNC("query abilitys_ext %{public}s err code %{public}d", bundleName.c_str(), res);
         return res;
     }
     for_each(abilityInfos.begin(), abilityInfos.end(), [this](auto &info) {
@@ -69,10 +72,11 @@ ErrCode BmsExtensionClient::QueryLauncherAbility(const Want &want, int32_t userI
 ErrCode BmsExtensionClient::QueryAbilityInfos(const Want &want, int32_t flags, int32_t userId,
     std::vector<AbilityInfo> &abilityInfos, bool isNewVersion) const
 {
-    LOG_D(BMS_TAG_QUERY_ABILITY, "start to query abilityInfos from bms extension");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "start to query abilityInfos from bms extension");
     auto dataMgr = GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "dataMgr is nullptr");
+        LOG_W(BMS_TAG_QUERY, "dataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     if (userId != Constants::ALL_USERID) {
@@ -85,22 +89,22 @@ ErrCode BmsExtensionClient::QueryAbilityInfos(const Want &want, int32_t flags, i
     std::string bundleName = want.GetElement().GetBundleName();
     InnerBundleInfo info;
     if (!bundleName.empty() && dataMgr->QueryInnerBundleInfo(bundleName, info)) {
-        LOG_D(BMS_TAG_QUERY_ABILITY, "bundle %{public}s has been existed and does not need to find in bms extension",
+        LOG_D(BMS_TAG_QUERY, "bundle %{public}s has been existed and does not need to find in bms extension",
             bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
     if (bmsExtensionImpl_ == nullptr) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "bmsExtensionImpl_ is nullptr");
+        LOG_W(BMS_TAG_QUERY, "bmsExtensionImpl_ is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     ErrCode res = bmsExtensionImpl_->QueryAbilityInfosWithFlag(want, flags, userId, abilityInfos, isNewVersion);
     if (res != ERR_OK) {
-        LOG_D(BMS_TAG_QUERY_ABILITY, "query ability infos failed due to error code %{public}d", res);
+        APP_LOGE_NOFUNC("query abilitys_ext %{public}s err code %{public}d", bundleName.c_str(), res);
         return res;
     }
     if (abilityInfos.empty()) {
-        LOG_D(BMS_TAG_QUERY_ABILITY, "no ability info can be found from bms extension");
+        LOG_D(BMS_TAG_QUERY, "no ability info can be found from bms extension");
         return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
     }
     return ERR_OK;
@@ -109,6 +113,7 @@ ErrCode BmsExtensionClient::QueryAbilityInfos(const Want &want, int32_t flags, i
 ErrCode BmsExtensionClient::BatchQueryAbilityInfos(const std::vector<Want> &wants, int32_t flags, int32_t userId,
     std::vector<AbilityInfo> &abilityInfos, bool isNewVersion) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to query abilityInfos from bms extension");
     auto dataMgr = GetDataMgr();
     if (dataMgr == nullptr) {
@@ -139,7 +144,7 @@ ErrCode BmsExtensionClient::BatchQueryAbilityInfos(const std::vector<Want> &want
         ErrCode res = bmsExtensionImpl_->QueryAbilityInfosWithFlag(wants[i], flags, userId, tmpAbilityInfos,
             isNewVersion);
         if (res != ERR_OK) {
-            APP_LOGD("query ability infos failed due to error code %{public}d", res);
+            APP_LOGE_NOFUNC("query abilitys_ext %{public}s err code %{public}d", bundleName.c_str(), res);
             return res;
         }
         abilityInfos.insert(abilityInfos.end(), tmpAbilityInfos.begin(), tmpAbilityInfos.end());
@@ -155,15 +160,16 @@ ErrCode BmsExtensionClient::BatchQueryAbilityInfos(const std::vector<Want> &want
 ErrCode BmsExtensionClient::QueryAbilityInfo(const Want &want, int32_t flags, int32_t userId,
     AbilityInfo &abilityInfo, bool isNewVersion) const
 {
-    LOG_D(BMS_TAG_QUERY_ABILITY, "start to query abilityInfo from bms extension");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "start to query abilityInfo from bms extension");
     std::vector<AbilityInfo> abilityInfos;
     ErrCode res = QueryAbilityInfos(want, flags, userId, abilityInfos, isNewVersion);
     if (res != ERR_OK) {
-        LOG_D(BMS_TAG_QUERY_ABILITY, "query ability info failed due to error code %{public}d", res);
+        LOG_D(BMS_TAG_QUERY, "query ability info failed due to error code %{public}d", res);
         return res;
     }
     if (abilityInfos.empty()) {
-        LOG_D(BMS_TAG_QUERY_ABILITY, "no ability info can be found from bms extension");
+        LOG_D(BMS_TAG_QUERY, "no ability info can be found from bms extension");
         return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
     }
 
@@ -174,11 +180,12 @@ ErrCode BmsExtensionClient::QueryAbilityInfo(const Want &want, int32_t flags, in
 ErrCode BmsExtensionClient::GetBundleInfos(
     int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId, bool isNewVersion) const
 {
-    LOG_D(BMS_TAG_QUERY_BUNDLE, "start to query bundle infos from bms extension");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "start to query bundle infos from bms extension");
     if (userId != Constants::ALL_USERID) {
         auto dataMgr = GetDataMgr();
         if (dataMgr == nullptr) {
-            LOG_W(BMS_TAG_QUERY_BUNDLE, "dataMgr is nullptr");
+            LOG_W(BMS_TAG_QUERY, "dataMgr is nullptr");
             return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
         }
         int32_t requestUserId = dataMgr->GetUserId(userId);
@@ -187,12 +194,12 @@ ErrCode BmsExtensionClient::GetBundleInfos(
         }
     }
     if (bmsExtensionImpl_ == nullptr) {
-        LOG_W(BMS_TAG_QUERY_BUNDLE, "bmsExtensionImpl_ is nullptr");
+        LOG_W(BMS_TAG_QUERY, "bmsExtensionImpl_ is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     ErrCode res = bmsExtensionImpl_->GetBundleInfos(flags, bundleInfos, userId, isNewVersion);
     if (res != ERR_OK) {
-        LOG_D(BMS_TAG_QUERY_BUNDLE, "query bundle infos failed due to error code %{public}d", res);
+        APP_LOGE_NOFUNC("query bundle_exts err code %{public}d", res);
         return res;
     }
 
@@ -202,10 +209,11 @@ ErrCode BmsExtensionClient::GetBundleInfos(
 ErrCode BmsExtensionClient::GetBundleInfo(const std::string &bundleName, int32_t flags,
     BundleInfo &bundleInfo, int32_t userId, bool isNewVersion) const
 {
-    LOG_D(BMS_TAG_QUERY_BUNDLE, "start to query bundle info from bms extension");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "start to query bundle info from bms extension");
     auto dataMgr = GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_W(BMS_TAG_QUERY_BUNDLE, "dataMgr is nullptr");
+        LOG_W(BMS_TAG_QUERY, "dataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     if (userId != Constants::ALL_USERID) {
@@ -216,18 +224,18 @@ ErrCode BmsExtensionClient::GetBundleInfo(const std::string &bundleName, int32_t
     }
     InnerBundleInfo info;
     if (dataMgr->QueryInnerBundleInfo(bundleName, info)) {
-        LOG_D(BMS_TAG_QUERY_BUNDLE, "bundle %{public}s has been existed and does not need to find in bms extension",
+        LOG_D(BMS_TAG_QUERY, "bundle %{public}s has been existed and does not need to find in bms extension",
             bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
     if (bmsExtensionImpl_ == nullptr) {
-        LOG_W(BMS_TAG_QUERY_BUNDLE, "bmsExtensionImpl_ is nullptr");
+        LOG_W(BMS_TAG_QUERY, "bmsExtensionImpl_ is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     ErrCode res = bmsExtensionImpl_->GetBundleInfo(bundleName, flags, userId, bundleInfo, isNewVersion);
     if (res != ERR_OK) {
-        LOG_D(BMS_TAG_QUERY_BUNDLE, "query bundle info failed due to error code %{public}d", res);
+        APP_LOGE_NOFUNC("query bundle_ext %{public}s err code %{public}d", bundleName.c_str(), res);
         return res;
     }
 
@@ -237,6 +245,7 @@ ErrCode BmsExtensionClient::GetBundleInfo(const std::string &bundleName, int32_t
 ErrCode BmsExtensionClient::BatchGetBundleInfo(const std::vector<std::string> &bundleNames, int32_t flags,
     std::vector<BundleInfo> &bundleInfos, int32_t userId, bool isNewVersion) const
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start to batch query bundle info from bms extension");
     auto dataMgr = GetDataMgr();
     if (dataMgr == nullptr) {
@@ -271,11 +280,12 @@ ErrCode BmsExtensionClient::BatchGetBundleInfo(const std::vector<std::string> &b
 ErrCode BmsExtensionClient::ImplicitQueryAbilityInfos(
     const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos, bool isNewVersion) const
 {
-    LOG_D(BMS_TAG_QUERY_ABILITY, "start to implicitly query ability info from bms extension");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "start to implicitly query ability info from bms extension");
     if (userId != Constants::ALL_USERID) {
         auto dataMgr = GetDataMgr();
         if (dataMgr == nullptr) {
-            LOG_W(BMS_TAG_QUERY_ABILITY, "dataMgr is nullptr");
+            LOG_W(BMS_TAG_QUERY, "dataMgr is nullptr");
             return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
         }
         int32_t requestUserId = dataMgr->GetUserId(userId);
@@ -289,17 +299,17 @@ ErrCode BmsExtensionClient::ImplicitQueryAbilityInfos(
     std::string abilityName = element.GetAbilityName();
     // does not support explicit query
     if (!bundleName.empty() && !abilityName.empty()) {
-        LOG_W(BMS_TAG_QUERY_ABILITY, "implicit query failed bundleName:%{public}s, abilityName:%{public}s not empty",
+        LOG_W(BMS_TAG_QUERY, "implicit query failed bundleName:%{public}s, abilityName:%{public}s not empty",
             bundleName.c_str(), abilityName.c_str());
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
     ErrCode res = QueryAbilityInfos(want, flags, userId, abilityInfos, isNewVersion);
     if (res != ERR_OK) {
-        LOG_E(BMS_TAG_QUERY_ABILITY, "query ability info failed error code %{public}d", res);
+        LOG_E(BMS_TAG_QUERY, "query ability info failed error code %{public}d", res);
         return res;
     }
     if (abilityInfos.empty()) {
-        LOG_E(BMS_TAG_QUERY_ABILITY, "no ability info can be found from bms extension");
+        LOG_E(BMS_TAG_QUERY, "no ability info can be found from bms extension");
         return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
     }
 
@@ -309,6 +319,7 @@ ErrCode BmsExtensionClient::ImplicitQueryAbilityInfos(
 ErrCode BmsExtensionClient::GetBundleStats(
     const std::string &bundleName, int32_t userId, std::vector<int64_t> &bundleStats)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bmsExtensionImpl_ == nullptr) {
         APP_LOGW("bmsExtensionImpl_ is null");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
@@ -317,6 +328,7 @@ ErrCode BmsExtensionClient::GetBundleStats(
 }
 ErrCode BmsExtensionClient::ClearData(const std::string &bundleName, int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bmsExtensionImpl_ == nullptr) {
         APP_LOGW("bmsExtensionImpl_ is null");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
@@ -325,6 +337,7 @@ ErrCode BmsExtensionClient::ClearData(const std::string &bundleName, int32_t use
 }
 ErrCode BmsExtensionClient::ClearCache(const std::string &bundleName, sptr<IRemoteObject> callback, int32_t userId)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bmsExtensionImpl_ == nullptr) {
         APP_LOGW("bmsExtensionImpl_ is null");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
@@ -333,6 +346,7 @@ ErrCode BmsExtensionClient::ClearCache(const std::string &bundleName, sptr<IRemo
 }
 ErrCode BmsExtensionClient::GetUidByBundleName(const std::string &bundleName, int32_t userId, int32_t &uid)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bmsExtensionImpl_ == nullptr) {
         APP_LOGW("bmsExtensionImpl_ is null");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
@@ -341,11 +355,54 @@ ErrCode BmsExtensionClient::GetUidByBundleName(const std::string &bundleName, in
 }
 ErrCode BmsExtensionClient::GetBundleNameByUid(int32_t uid, std::string &bundleName)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bmsExtensionImpl_ == nullptr) {
         APP_LOGW("bmsExtensionImpl_ is null");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return bmsExtensionImpl_->GetBundleNameByUid(uid, bundleName);
+}
+
+ErrCode BmsExtensionClient::AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (bmsExtensionImpl_ == nullptr) {
+        APP_LOGW("bmsExtensionImpl_ is null");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return bmsExtensionImpl_->AddResourceInfoByBundleName(bundleName, userId);
+}
+
+ErrCode BmsExtensionClient::AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
+    const std::string &abilityName, const int32_t userId)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (bmsExtensionImpl_ == nullptr) {
+        APP_LOGW("bmsExtensionImpl_ is null");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return bmsExtensionImpl_->AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId);
+}
+
+ErrCode BmsExtensionClient::DeleteResourceInfo(const std::string &key)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (bmsExtensionImpl_ == nullptr) {
+        APP_LOGW("bmsExtensionImpl_ is null");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return bmsExtensionImpl_->DeleteResourceInfo(key);
+}
+
+ErrCode BmsExtensionClient::OptimizeDisposedPredicates(const std::string &callingName, const std::string &appId,
+    int32_t userId, int32_t appIndex, NativeRdb::AbsRdbPredicates &absRdbPredicates)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (bmsExtensionImpl_ == nullptr) {
+        APP_LOGW("bmsExtensionImpl_ is null");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return bmsExtensionImpl_->OptimizeDisposedPredicates(callingName, appId, userId, appIndex, absRdbPredicates);
 }
 
 void BmsExtensionClient::ModifyLauncherAbilityInfo(AbilityInfo &abilityInfo) const
@@ -361,6 +418,50 @@ void BmsExtensionClient::ModifyLauncherAbilityInfo(AbilityInfo &abilityInfo) con
     if (abilityInfo.iconId == 0) {
         abilityInfo.iconId = abilityInfo.applicationInfo.iconId;
     }
+}
+
+ErrCode BmsExtensionClient::GetBundleResourceInfo(const std::string &bundleName, const uint32_t flags,
+    BundleResourceInfo &bundleResourceInfo, const int32_t appIndex)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (bmsExtensionImpl_ == nullptr) {
+        APP_LOGW("bmsExtensionImpl_ is null");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return bmsExtensionImpl_->GetBundleResourceInfo(bundleName, flags, bundleResourceInfo, appIndex);
+}
+
+ErrCode BmsExtensionClient::GetLauncherAbilityResourceInfo(const std::string &bundleName, const uint32_t flags,
+    std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfo, const int32_t appIndex)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (bmsExtensionImpl_ == nullptr) {
+        APP_LOGW("bmsExtensionImpl_ is null");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return bmsExtensionImpl_->GetLauncherAbilityResourceInfo(bundleName, flags, launcherAbilityResourceInfo, appIndex);
+}
+
+ErrCode BmsExtensionClient::GetAllBundleResourceInfo(const uint32_t flags,
+    std::vector<BundleResourceInfo> &bundleResourceInfos)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (bmsExtensionImpl_ == nullptr) {
+        APP_LOGW("bmsExtensionImpl_ is null");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return bmsExtensionImpl_->GetAllBundleResourceInfo(flags, bundleResourceInfos);
+}
+
+ErrCode BmsExtensionClient::GetAllLauncherAbilityResourceInfo(const uint32_t flags,
+    std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfos)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (bmsExtensionImpl_ == nullptr) {
+        APP_LOGW("bmsExtensionImpl_ is null");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return bmsExtensionImpl_->GetAllLauncherAbilityResourceInfo(flags, launcherAbilityResourceInfos);
 }
 
 const std::shared_ptr<BundleDataMgr> BmsExtensionClient::GetDataMgr() const

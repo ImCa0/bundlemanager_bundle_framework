@@ -28,7 +28,8 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-constexpr size_t MAX_PARCEL_CAPACITY = 100 * 1024 * 1024;
+constexpr size_t MAX_PARCEL_CAPACITY = 1024 * 1024 * 1024; // allow max 1GB resource size
+constexpr size_t MAX_IPC_ALLOWED_CAPACITY = 100 * 1024 * 1024; // max ipc size 100MB
 bool GetData(void *&buffer, size_t size, const void *data)
 {
     if (data == nullptr) {
@@ -64,7 +65,7 @@ ErrCode BundleResourceProxy::GetBundleResourceInfo(const std::string &bundleName
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start, bundleName:%{public}s, flags:%{public}u", bundleName.c_str(), flags);
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty.");
+        APP_LOGE("bundleName is empty");
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
     MessageParcel data;
@@ -96,7 +97,7 @@ ErrCode BundleResourceProxy::GetLauncherAbilityResourceInfo(const std::string &b
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start, bundleName:%{public}s, flags:%{public}u", bundleName.c_str(), flags);
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty.");
+        APP_LOGE("bundleName is empty");
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
     MessageParcel data;
@@ -159,6 +160,102 @@ ErrCode BundleResourceProxy::GetAllLauncherAbilityResourceInfo(const uint32_t fl
         BundleResourceInterfaceCode::GET_ALL_LAUNCHER_ABILITY_RESOURCE_INFO, data, launcherAbilityResourceInfos);
 }
 
+ErrCode BundleResourceProxy::AddResourceInfoByBundleName(const std::string &bundleName, const int32_t userId)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("start, bundleName:%{public}s userId:%{private}d", bundleName.c_str(), userId);
+    MessageParcel data;
+    MessageParcel reply;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to write InterfaceToken");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to write bundleName");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to write userId");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    if (!SendRequest(BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_BUNDLE_NAME, data, reply)) {
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    ErrCode ret = reply.ReadInt32();
+    if (ret != ERR_OK) {
+        APP_LOGE("host reply err:%{public}d", ret);
+        return ret;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleResourceProxy::AddResourceInfoByAbility(const std::string &bundleName, const std::string &moduleName,
+    const std::string &abilityName, const int32_t userId)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("start, bundleName:%{public}s moduleName:%{public}s abilityName:%{public}s userId:%{private}d",
+        bundleName.c_str(), moduleName.c_str(), abilityName.c_str(), userId);
+    MessageParcel data;
+    MessageParcel reply;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to write InterfaceToken");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to write bundleName");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(moduleName)) {
+        APP_LOGE("fail to write moduleName");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(abilityName)) {
+        APP_LOGE("fail to write abilityName");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("fail to write userId");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    if (!SendRequest(BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_ABILITY, data, reply)) {
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    ErrCode ret = reply.ReadInt32();
+    if (ret != ERR_OK) {
+        APP_LOGE("host reply err:%{public}d", ret);
+        return ret;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleResourceProxy::DeleteResourceInfo(const std::string &key)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("start, key:%{private}s", key.c_str());
+    MessageParcel data;
+    MessageParcel reply;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to write InterfaceToken");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(key)) {
+        APP_LOGE("fail to write key");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    if (!SendRequest(BundleResourceInterfaceCode::DELETE_RESOURCE_INFO, data, reply)) {
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    ErrCode ret = reply.ReadInt32();
+    if (ret != ERR_OK) {
+        APP_LOGE("host reply err:%{public}d", ret);
+        return ret;
+    }
+    return ERR_OK;
+}
+
 template<typename T>
 ErrCode BundleResourceProxy::GetParcelInfo(BundleResourceInterfaceCode code, MessageParcel &data, T &parcelInfo)
 {
@@ -174,9 +271,16 @@ ErrCode BundleResourceProxy::GetParcelInfo(BundleResourceInterfaceCode code, Mes
     }
     size_t dataSize = reply.ReadUint32();
     void *buffer = nullptr;
-    if (!GetData(buffer, dataSize, reply.ReadRawData(dataSize))) {
-        APP_LOGE("GetData failed dataSize: %{public}zu", dataSize);
-        return ERR_APPEXECFWK_PARCEL_ERROR;
+    if (dataSize > MAX_IPC_ALLOWED_CAPACITY) {
+        if (GetParcelInfoFromAshMem(reply, buffer) != ERR_OK) {
+            APP_LOGE("read data from ashmem fail, length %{public}zu", dataSize);
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    } else {
+        if (!GetData(buffer, dataSize, reply.ReadRawData(dataSize))) {
+            APP_LOGE("GetData failed dataSize: %{public}zu", dataSize);
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
     }
 
     MessageParcel tmpParcel;
@@ -210,16 +314,24 @@ ErrCode BundleResourceProxy::GetVectorParcelInfo(
         return res;
     }
 
-    size_t dataSize = static_cast<size_t>(reply.ReadInt32());
+    size_t dataSize = reply.ReadUint32();
     if (dataSize == 0) {
         APP_LOGW("Parcel no data");
         return ERR_OK;
     }
 
     void *buffer = nullptr;
-    if (!GetData(buffer, dataSize, reply.ReadRawData(dataSize))) {
-        APP_LOGE("read raw data fail, length %{public}zu", dataSize);
-        return ERR_APPEXECFWK_PARCEL_ERROR;
+    if (dataSize > MAX_IPC_ALLOWED_CAPACITY) {
+        APP_LOGI("dataSize is too large, use ashmem");
+        if (GetParcelInfoFromAshMem(reply, buffer) != ERR_OK) {
+            APP_LOGE("read data from ashmem fail, length %{public}zu", dataSize);
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    } else {
+        if (!GetData(buffer, dataSize, reply.ReadRawData(dataSize))) {
+            APP_LOGE("GetData failed dataSize: %{public}zu", dataSize);
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
     }
 
     MessageParcel tempParcel;
@@ -242,6 +354,55 @@ ErrCode BundleResourceProxy::GetVectorParcelInfo(
     return ERR_OK;
 }
 
+void BundleResourceProxy::ClearAshmem(sptr<Ashmem> &optMem)
+{
+    if (optMem != nullptr) {
+        optMem->UnmapAshmem();
+        optMem->CloseAshmem();
+    }
+}
+
+ErrCode BundleResourceProxy::GetParcelInfoFromAshMem(MessageParcel &reply, void *&data)
+{
+    sptr<Ashmem> ashMem = reply.ReadAshmem();
+    if (ashMem == nullptr) {
+        APP_LOGE("Ashmem is nullptr");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    if (!ashMem->MapReadOnlyAshmem()) {
+        APP_LOGE("MapReadOnlyAshmem failed");
+        ClearAshmem(ashMem);
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    int32_t ashMemSize = ashMem->GetAshmemSize();
+    int32_t offset = 0;
+    const void* ashDataPtr = ashMem->ReadFromAshmem(ashMemSize, offset);
+    if (ashDataPtr == nullptr) {
+        APP_LOGE("ashDataPtr is nullptr");
+        ClearAshmem(ashMem);
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if ((ashMemSize == 0) || ashMemSize > static_cast<int32_t>(MAX_PARCEL_CAPACITY)) {
+        APP_LOGE("failed due to wrong size");
+        ClearAshmem(ashMem);
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    data = malloc(ashMemSize);
+    if (data == nullptr) {
+        APP_LOGE("failed due to malloc data failed");
+        ClearAshmem(ashMem);
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (memcpy_s(data, ashMemSize, ashDataPtr, ashMemSize) != EOK) {
+        free(data);
+        ClearAshmem(ashMem);
+        APP_LOGE("failed due to memcpy_s failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    ClearAshmem(ashMem);
+    return ERR_OK;
+}
 
 bool BundleResourceProxy::SendRequest(BundleResourceInterfaceCode code,
     MessageParcel &data, MessageParcel &reply)
@@ -250,12 +411,12 @@ bool BundleResourceProxy::SendRequest(BundleResourceInterfaceCode code,
 
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        APP_LOGE("fail send transact cmd %{public}d due to remote object", code);
+        APP_LOGE("fail send transact cmd %{public}hhu due to remote object", code);
         return false;
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);
     if (result != NO_ERROR) {
-        APP_LOGE("receive error %{public}d in transact cmd %{public}d", result, code);
+        APP_LOGE("receive error %{public}d in transact cmd %{public}hhu", result, code);
         return false;
     }
     return true;

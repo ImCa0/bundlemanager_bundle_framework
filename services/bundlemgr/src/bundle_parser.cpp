@@ -15,15 +15,9 @@
 
 #include "bundle_parser.h"
 
-#include <cerrno>
 #include <fstream>
 #include <sstream>
-#include <unistd.h>
 
-#include "app_log_wrapper.h"
-#include "app_privilege_capability.h"
-#include "bundle_constants.h"
-#include "bundle_extractor.h"
 #include "bundle_profile.h"
 #include "default_permission_profile.h"
 #include "module_profile.h"
@@ -34,18 +28,20 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string INSTALL_ABILITY_CONFIGS = "install_ability_configs";
 constexpr const char* BUNDLE_PACKFILE_NAME = "pack.info";
 constexpr const char* SYSCAP_NAME = "rpcid.sc";
-static const std::string ROUTER_MAP = "routerMap";
-static const std::string DATA = "data";
-static const size_t DATA_MAX_LENGTH = 4096;
+static const char* ROUTER_MAP = "routerMap";
+static const char* ROUTER_MAP_DATA = "data";
+static const char* ROUTER_ITEM_KEY_CUSTOM_DATA = "customData";
+static const uint16_t DATA_MAX_LENGTH = 4096;
+const char* NO_DISABLING_CONFIG_KEY = "residentProcessInExtremeMemory";
+const char* NO_DISABLING_KEY_BUNDLE_NAME = "bundleName";
 
 bool ParseStr(const char *buf, const int itemLen, int totalLen, std::vector<std::string> &sysCaps)
 {
-    APP_LOGD("Parse rpcid output start, itemLen:%{public}d  totalLen:%{public}d.", itemLen, totalLen);
+    APP_LOGD("Parse rpcid output start, itemLen:%{public}d  totalLen:%{public}d", itemLen, totalLen);
     if (buf == nullptr || itemLen <= 0 || totalLen <= 0) {
-        APP_LOGE("param invalid.");
+        APP_LOGE("param invalid");
         return false;
     }
 
@@ -53,7 +49,7 @@ bool ParseStr(const char *buf, const int itemLen, int totalLen, std::vector<std:
     while (index + itemLen <= totalLen) {
         char item[itemLen];
         if (strncpy_s(item, sizeof(item), buf + index, itemLen) != 0) {
-            APP_LOGE("Parse rpcid failed due to strncpy_s error.");
+            APP_LOGE("Parse rpcid failed due to strncpy_s error");
             return false;
         }
 
@@ -185,7 +181,7 @@ ErrCode BundleParser::ParseSysCap(const std::string &pathName, std::vector<std::
     }
 
     if (!bundleExtractor.HasEntry(SYSCAP_NAME)) {
-        APP_LOGD("Rpcid.sc is not exist, and do not need verification sysCaps.");
+        APP_LOGD("Rpcid.sc is not exist, and do not need verification sysCaps");
         return ERR_OK;
     }
 
@@ -226,7 +222,7 @@ ErrCode BundleParser::ParsePreInstallConfig(
     APP_LOGD("Parse preInstallConfig from %{public}s", configFile.c_str());
     nlohmann::json jsonBuf;
     if (!ReadFileIntoJson(configFile, jsonBuf)) {
-        APP_LOGE("Parse file %{public}s failed", configFile.c_str());
+        APP_LOGE_NOFUNC("Parse file %{public}s failed", configFile.c_str());
         return ERR_APPEXECFWK_PARSE_FILE_FAILED;
     }
 
@@ -241,7 +237,7 @@ ErrCode BundleParser::ParsePreUnInstallConfig(
     APP_LOGD("Parse PreUnInstallConfig from %{public}s", configFile.c_str());
     nlohmann::json jsonBuf;
     if (!ReadFileIntoJson(configFile, jsonBuf)) {
-        APP_LOGE("Parse file %{public}s failed", configFile.c_str());
+        APP_LOGE_NOFUNC("Parse file %{public}s failed", configFile.c_str());
         return ERR_APPEXECFWK_PARSE_FILE_FAILED;
     }
 
@@ -255,7 +251,7 @@ ErrCode BundleParser::ParsePreInstallAbilityConfig(
     APP_LOGD("Parse PreInstallAbilityConfig from %{public}s", configFile.c_str());
     nlohmann::json jsonBuf;
     if (!ReadFileIntoJson(configFile, jsonBuf)) {
-        APP_LOGE("Parse file %{public}s failed", configFile.c_str());
+        APP_LOGE_NOFUNC("Parse file %{public}s failed", configFile.c_str());
         return ERR_APPEXECFWK_PARSE_FILE_FAILED;
     }
 
@@ -269,7 +265,7 @@ ErrCode BundleParser::ParseDefaultPermission(
     APP_LOGD("Parse DefaultPermission from %{private}s", permissionFile.c_str());
     nlohmann::json jsonBuf;
     if (!ReadFileIntoJson(permissionFile, jsonBuf)) {
-        APP_LOGE("Parse file %{public}s failed", permissionFile.c_str());
+        APP_LOGE_NOFUNC("Parse file %{public}s failed", permissionFile.c_str());
         return ERR_APPEXECFWK_PARSE_FILE_FAILED;
     }
 
@@ -282,12 +278,32 @@ ErrCode BundleParser::ParseExtTypeConfig(
 {
     nlohmann::json jsonBuf;
     if (!ReadFileIntoJson(configFile, jsonBuf)) {
-        APP_LOGE("Parse file failed");
+        APP_LOGE_NOFUNC("Parse file %{public}s failed", configFile.c_str());
         return ERR_APPEXECFWK_PARSE_FILE_FAILED;
     }
 
     PreBundleProfile preBundleProfile;
     return preBundleProfile.TransformJsonToExtensionTypeList(jsonBuf, extensionTypeList);
+}
+
+bool BundleParser::CheckRouterData(nlohmann::json data) const
+{
+    if (data.find(ROUTER_MAP_DATA) == data.end()) {
+        APP_LOGW("data is not existed");
+        return false;
+    }
+    if (!data.at(ROUTER_MAP_DATA).is_object()) {
+        APP_LOGW("data is not a json object");
+        return false;
+    }
+    for (nlohmann::json::iterator kt = data.at(ROUTER_MAP_DATA).begin(); kt != data.at(ROUTER_MAP_DATA).end(); ++kt) {
+        // check every value is string
+        if (!kt.value().is_string()) {
+            APP_LOGW("Error: Value in data object for key %{public}s must be a string", kt.key().c_str());
+            return false;
+        }
+    }
+    return true;
 }
 
 ErrCode BundleParser::ParseRouterArray(
@@ -318,15 +334,41 @@ ErrCode BundleParser::ParseRouterArray(
             return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
         }
         RouterItem routerItem;
+        if (object.count(ROUTER_MAP_DATA) > 0 && !CheckRouterData(object)) {
+            APP_LOGW("check data type failed");
+            continue;
+        }
         from_json(object, routerItem);
-        if (object.find(DATA) != object.end()) {
-            if (object[DATA].dump().size() <= DATA_MAX_LENGTH) {
-                routerItem.data = object[DATA].dump();
+        if (object.find(ROUTER_ITEM_KEY_CUSTOM_DATA) != object.end()) {
+            if (object[ROUTER_ITEM_KEY_CUSTOM_DATA].dump().size() <= DATA_MAX_LENGTH) {
+                routerItem.customData = object[ROUTER_ITEM_KEY_CUSTOM_DATA].dump();
             } else {
-                APP_LOGE("data in routerMap profile is too long");
+                APP_LOGE("customData in routerMap profile is too long");
             }
         }
         routerArray.emplace_back(routerItem);
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleParser::ParseNoDisablingList(const std::string &configPath, std::vector<std::string> &noDisablingList)
+{
+    nlohmann::json object;
+    if (!ReadFileIntoJson(configPath, object)) {
+        APP_LOGI_NOFUNC("Parse file %{public}s failed", configPath.c_str());
+        return ERR_APPEXECFWK_INSTALL_FAILED_PROFILE_PARSE_FAIL;
+    }
+    if (!object.contains(NO_DISABLING_CONFIG_KEY) || !object.at(NO_DISABLING_CONFIG_KEY).is_array()) {
+        APP_LOGE("no disabling config not existed");
+        return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
+    }
+    for (auto &item : object.at(NO_DISABLING_CONFIG_KEY).items()) {
+        const nlohmann::json& jsonObject = item.value();
+        if (jsonObject.contains(NO_DISABLING_KEY_BUNDLE_NAME) &&
+            jsonObject.at(NO_DISABLING_KEY_BUNDLE_NAME).is_string()) {
+            std::string bundleName = jsonObject.at(NO_DISABLING_KEY_BUNDLE_NAME).get<std::string>();
+            noDisablingList.emplace_back(bundleName);
+        }
     }
     return ERR_OK;
 }

@@ -36,9 +36,16 @@ public:
 
     ErrCode Install(
         const std::vector<std::string> &hspPaths, InstallParam &installParam);
+    ErrCode UnInstall(const std::string &bundleName);
+    ErrCode UnInstall(const std::string &bundleName, const std::string &moduleName);
 private:
     ErrCode BeforeInstall(
         const std::vector<std::string> &hspPaths, InstallParam &installParam);
+    ErrCode BeforeUninstall(const std::string &bundleName);
+    bool CheckNeedUninstallBundle(const std::string &moduleName, const InnerBundleInfo &info);
+    ErrCode UnInstall(const std::string &bundleName, const std::string &moduleName, InnerBundleInfo &oldInfo);
+    void RemoveModuleDataDir(
+        const std::string &bundleName, const std::string &moduleName, const InnerBundleInfo &oldInfo);
     ErrCode ProcessInstall(
         const std::vector<std::string> &hspPaths, InstallParam &installParam);
     ErrCode CheckAndParseFiles(
@@ -83,7 +90,8 @@ private:
         InstallParam &installParam);
     ErrCode UninstallLowerVersion(const std::vector<std::string> &moduleNameList);
     bool GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppExist);
-    bool CheckNeedInstall(const std::unordered_map<std::string, InnerBundleInfo> &infos, InnerBundleInfo &oldInfo);
+    bool CheckNeedInstall(const std::unordered_map<std::string, InnerBundleInfo> &infos, InnerBundleInfo &oldInfo,
+        bool &isDowngrade);
     bool CheckNeedUpdate(const InnerBundleInfo &newInfo, const InnerBundleInfo &oldInfo);
     ErrCode ProcessBundleUpdateStatus(InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo, const std::string &hspPath);
     ErrCode ProcessNewModuleInstall(InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo, const std::string &hspPath);

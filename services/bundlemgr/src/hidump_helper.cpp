@@ -15,24 +15,21 @@
 
 #include "hidump_helper.h"
 
-#include "app_log_wrapper.h"
-#include "appexecfwk_errors.h"
-
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const int32_t MIN_ARGS_SIZE = 1;
-const int32_t MAX_ARGS_SIZE = 2;
-const int32_t FIRST_PARAM = 0;
-const int32_t SECOND_PARAM = 1;
-const std::string ARGS_HELP = "-h";
-const std::string ARGS_ABILITY = "-ability";
-const std::string ARGS_ABILITY_LIST = "-ability-list";
-const std::string ARGS_BUNDLE = "-bundle";
-const std::string ARGS_BUNDLE_LIST = "-bundle-list";
-const std::string ARGS_DEVICEID = "-device";
-const std::string ILLEGAL_INFOMATION = "The arguments are illegal and you can enter '-h' for help.\n";
-const std::string NO_INFOMATION = "no such infomation\n";
+constexpr int8_t MIN_ARGS_SIZE = 1;
+constexpr int8_t MAX_ARGS_SIZE = 2;
+constexpr int8_t FIRST_PARAM = 0;
+constexpr int8_t SECOND_PARAM = 1;
+constexpr const char* ARGS_HELP = "-h";
+constexpr const char* ARGS_ABILITY = "-ability";
+constexpr const char* ARGS_ABILITY_LIST = "-ability-list";
+constexpr const char* ARGS_BUNDLE = "-bundle";
+constexpr const char* ARGS_BUNDLE_LIST = "-bundle-list";
+constexpr const char* ARGS_DEVICEID = "-device";
+constexpr const char* ILLEGAL_INFOMATION = "The arguments are illegal and you can enter '-h' for help.\n";
+constexpr const char* NO_INFOMATION = "no such infomation\n";
 
 const std::unordered_map<std::string, HidumpFlag> ARGS_MAP = {
     { ARGS_HELP, HidumpFlag::GET_HELP },
@@ -193,7 +190,7 @@ ErrCode HidumpHelper::GetAllAbilityInfo(std::string &result)
         BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO |
         BundleFlag::GET_BUNDLE_WITH_HASH_VALUE),
         bundleInfos, Constants::ANY_USERID)) {
-        APP_LOGE("get bundleInfos failed.");
+        APP_LOGE("get bundleInfos failed");
         return ERR_APPEXECFWK_HIDUMP_ERROR;
     }
 
@@ -224,7 +221,7 @@ ErrCode HidumpHelper::GetAllAbilityNameList(std::string &result)
         BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO |
         BundleFlag::GET_BUNDLE_WITH_HASH_VALUE),
         bundleInfos, Constants::ANY_USERID)) {
-        APP_LOGE("get bundleInfos failed.");
+        APP_LOGE("get bundleInfos failed");
         return ERR_APPEXECFWK_HIDUMP_ERROR;
     }
 
@@ -252,7 +249,7 @@ ErrCode HidumpHelper::GetAbilityInfoByName(const std::string &name, std::string 
         BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO |
         BundleFlag::GET_BUNDLE_WITH_HASH_VALUE),
         bundleInfos, Constants::ANY_USERID)) {
-        APP_LOGE("get bundleInfos failed.");
+        APP_LOGE("get bundleInfos failed");
         return ERR_APPEXECFWK_HIDUMP_ERROR;
     }
 
@@ -266,7 +263,7 @@ ErrCode HidumpHelper::GetAbilityInfoByName(const std::string &name, std::string 
     }
 
     if (jsonObject.is_discarded() || jsonObject.empty()) {
-        APP_LOGE("get ability by abilityName failed.");
+        APP_LOGE("get ability by abilityName failed");
         return ERR_APPEXECFWK_HIDUMP_ERROR;
     }
 
@@ -288,7 +285,7 @@ ErrCode HidumpHelper::GetAllBundleInfo(std::string &result)
         BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO |
         BundleFlag::GET_BUNDLE_WITH_HASH_VALUE),
         bundleInfos, Constants::ANY_USERID)) {
-        APP_LOGE("get bundleInfos failed.");
+        APP_LOGE("get bundleInfos failed");
         return false;
     }
 

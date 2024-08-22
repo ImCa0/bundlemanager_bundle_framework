@@ -28,28 +28,30 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string JSON_KEY_BUNDLE_ID = "id";
-const std::string JSON_KEY_BUNDLE_HOST_ABILITY = "hostAbility";
-const std::string JSON_KEY_BUNDLE_ICON = "icon";
-const std::string JSON_KEY_BUNDLE_LABEL = "label";
-const std::string JSON_KEY_BUNDLE_DISABLE_MESSAGE = "disableMessage";
-const std::string JSON_KEY_BUNDLE_IS_STATIC = "isStatic";
-const std::string JSON_KEY_BUNDLE_IS_HOME_SHORTCUT = "isHomeShortcut";
-const std::string JSON_KEY_BUNDLE_IS_ENABLES = "isEnables";
-const std::string JSON_KEY_BUNDLE_INTENTS = "intents";
-const std::string JSON_KEY_BUNDLE_TARGET_BUNDLE = "targetBundle";
-const std::string JSON_KEY_BUNDLE_TARGET_MODULE = "targetModule";
-const std::string JSON_KEY_BUNDLE_TARGET_CLASS = "targetClass";
-const std::string JSON_KEY_BUNDLE_PARAMETERS = "parameters";
-const std::string JSON_KEY_ICON_ID = "iconId";
-const std::string JSON_KEY_LABEL_ID = "labelId";
-const std::string SHORTCUTS = "shortcuts";
-const std::string SHORTCUT_ID = "shortcutId";
-const std::string SHORTCUT_WANTS = "wants";
-const std::string ICON = "icon";
-const std::string ICON_ID = "iconId";
-const std::string LABEL = "label";
-const std::string LABEL_ID = "labelId";
+const char* JSON_KEY_BUNDLE_ID = "id";
+const char* JSON_KEY_BUNDLE_HOST_ABILITY = "hostAbility";
+const char* JSON_KEY_BUNDLE_ICON = "icon";
+const char* JSON_KEY_BUNDLE_LABEL = "label";
+const char* JSON_KEY_BUNDLE_DISABLE_MESSAGE = "disableMessage";
+const char* JSON_KEY_BUNDLE_IS_STATIC = "isStatic";
+const char* JSON_KEY_BUNDLE_IS_HOME_SHORTCUT = "isHomeShortcut";
+const char* JSON_KEY_BUNDLE_IS_ENABLES = "isEnables";
+const char* JSON_KEY_BUNDLE_INTENTS = "intents";
+const char* JSON_KEY_BUNDLE_TARGET_BUNDLE = "targetBundle";
+const char* JSON_KEY_BUNDLE_TARGET_MODULE = "targetModule";
+const char* JSON_KEY_BUNDLE_TARGET_CLASS = "targetClass";
+const char* JSON_KEY_BUNDLE_PARAMETERS = "parameters";
+const char* JSON_KEY_ICON_ID = "iconId";
+const char* JSON_KEY_LABEL_ID = "labelId";
+const char* JSON_KEY_APP_INDEX = "appIndex";
+const char* JSON_KEY_SOURCE_TYPE = "sourceType";
+const char* SHORTCUTS = "shortcuts";
+const char* SHORTCUT_ID = "shortcutId";
+const char* SHORTCUT_WANTS = "wants";
+const char* ICON = "icon";
+const char* ICON_ID = "iconId";
+const char* LABEL = "label";
+const char* LABEL_ID = "labelId";
 }  // namespace
 
 bool ShortcutInfo::ReadFromParcel(Parcel &parcel)
@@ -84,6 +86,8 @@ bool ShortcutInfo::ReadFromParcel(Parcel &parcel)
         }
         intents.emplace_back(shortcutIntent);
     }
+    appIndex = parcel.ReadInt32();
+    sourceType = parcel.ReadInt32();
     return true;
 }
 
@@ -125,6 +129,8 @@ bool ShortcutInfo::Marshalling(Parcel &parcel) const
             WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(dataItem.second));
         }
     }
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, appIndex);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, sourceType);
     return true;
 }
 
@@ -154,6 +160,8 @@ void to_json(nlohmann::json &jsonObject, const ShortcutInfo &shortcutInfo)
         {JSON_KEY_BUNDLE_INTENTS, shortcutInfo.intents},
         {JSON_KEY_ICON_ID, shortcutInfo.iconId},
         {JSON_KEY_LABEL_ID, shortcutInfo.labelId},
+        {JSON_KEY_APP_INDEX, shortcutInfo.appIndex},
+        {JSON_KEY_SOURCE_TYPE, shortcutInfo.sourceType},
   };
 }
 
@@ -234,7 +242,7 @@ void from_json(const nlohmann::json &jsonObject, ShortcutInfo &shortcutInfo)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::string>(jsonObject,
+    GetBigStringIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
         JSON_KEY_BUNDLE_ICON,
         shortcutInfo.icon,
@@ -302,6 +310,22 @@ void from_json(const nlohmann::json &jsonObject, ShortcutInfo &shortcutInfo)
         jsonObjectEnd,
         JSON_KEY_LABEL_ID,
         shortcutInfo.labelId,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_APP_INDEX,
+        shortcutInfo.appIndex,
+        JsonType::NUMBER,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        JSON_KEY_SOURCE_TYPE,
+        shortcutInfo.sourceType,
         JsonType::NUMBER,
         false,
         parseResult,

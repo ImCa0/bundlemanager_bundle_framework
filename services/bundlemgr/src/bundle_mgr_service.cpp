@@ -21,20 +21,13 @@
 #ifdef CODE_SIGNATURE_ENABLE
 #include "aot/aot_sign_data_cache_mgr.h"
 #endif
-#include "app_log_wrapper.h"
+#include "aot/aot_device_idle_listener.h"
 #include "bundle_common_event.h"
-#include "bundle_constants.h"
-#include "bundle_distributed_manager.h"
 #include "bundle_memory_guard.h"
-#include "bundle_permission_mgr.h"
 #include "bundle_resource_helper.h"
-#include "common_event_data.h"
-#include "common_event_manager.h"
-#include "common_event_support.h"
 #include "datetime_ex.h"
 #include "el5_filekey_callback.h"
 #include "el5_filekey_manager_kit.h"
-#include "ffrt.h"
 #include "installd_client.h"
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
 #include "app_control_manager_host_impl.h"
@@ -42,7 +35,6 @@
 #include "perf_profile.h"
 #include "system_ability_definition.h"
 #include "system_ability_helper.h"
-#include "want.h"
 #ifdef HICOLLIE_ENABLE
 #include "xcollie/watchdog.h"
 #endif
@@ -50,8 +42,8 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const int32_t BUNDLE_BROKER_SERVICE_ABILITY_ID = 0x00010500;
-const int32_t EL5_FILEKEY_SERVICE_ABILITY_ID = 8250;
+constexpr int32_t BUNDLE_BROKER_SERVICE_ABILITY_ID = 0x00010500;
+constexpr int16_t EL5_FILEKEY_SERVICE_ABILITY_ID = 8250;
 } // namespace
 
 const bool REGISTER_RESULT =
@@ -74,8 +66,11 @@ BundleMgrService::~BundleMgrService()
         dataMgr_.reset();
     }
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-    if (connectAbilityMgr_ != nullptr) {
-        connectAbilityMgr_.reset();
+    {
+        std::lock_guard<std::mutex> connectLock(bundleConnectMutex_);
+        if (!connectAbilityMgr_.empty()) {
+            connectAbilityMgr_.clear();
+        }
     }
 #endif
     if (hidumpHelper_) {
@@ -102,6 +97,17 @@ void BundleMgrService::OnStop()
 {
     APP_LOGI("OnStop is called");
     SelfClean();
+}
+
+void BundleMgrService::OnDeviceLevelChanged(int32_t type, int32_t level, std::string& action)
+{
+    APP_LOGD("SystemAbility OnDeviceLevelChanged is called");
+    // DeviceStatus::DEVICE_IDLE = 5
+    if (type == 5) {
+        APP_LOGI("receive device idle notification");
+        // 1.screen-off; 2.last-time >= 10mins; 3.power-capacity > 91%
+        AOTDeviceIdleListener::GetInstance().OnReceiveDeviceIdle();
+    }
 }
 
 bool BundleMgrService::IsServiceReady() const
@@ -237,10 +243,6 @@ void BundleMgrService::InitFreeInstall()
         agingMgr_ = std::make_shared<BundleAgingMgr>();
         agingMgr_->InitAgingtTimer();
     }
-    if (connectAbilityMgr_ == nullptr) {
-        APP_LOGI("Create BundleConnectAbility");
-        connectAbilityMgr_ = std::make_shared<BundleConnectAbilityMgr>();
-    }
     if (bundleDistributedManager_ == nullptr) {
         APP_LOGI("Create bundleDistributedManager");
         bundleDistributedManager_ = std::make_shared<BundleDistributedManager>();
@@ -254,7 +256,7 @@ bool BundleMgrService::InitDefaultApp()
     if (defaultAppHostImpl_ == nullptr) {
         defaultAppHostImpl_ = new (std::nothrow) DefaultAppHostImpl();
         if (defaultAppHostImpl_ == nullptr) {
-            APP_LOGE("create DefaultAppHostImpl failed.");
+            APP_LOGE("create DefaultAppHostImpl failed");
             return false;
         }
     }
@@ -268,7 +270,7 @@ bool BundleMgrService::InitAppControl()
     if (appControlManagerHostImpl_ == nullptr) {
         appControlManagerHostImpl_ = new (std::nothrow) AppControlManagerHostImpl();
         if (appControlManagerHostImpl_ == nullptr) {
-            APP_LOGE("create appControlManagerHostImpl failed.");
+            APP_LOGE("create appControlManagerHostImpl failed");
             return false;
         }
     }
@@ -282,7 +284,7 @@ bool BundleMgrService::InitQuickFixManager()
     if (quickFixManagerHostImpl_ == nullptr) {
         quickFixManagerHostImpl_ = new (std::nothrow) QuickFixManagerHostImpl();
         if (quickFixManagerHostImpl_ == nullptr) {
-            APP_LOGE("create QuickFixManagerHostImpl failed.");
+            APP_LOGE("create QuickFixManagerHostImpl failed");
             return false;
         }
     }
@@ -296,7 +298,7 @@ bool BundleMgrService::InitOverlayManager()
     if (overlayManagerHostImpl_ == nullptr) {
         overlayManagerHostImpl_ = new (std::nothrow) OverlayManagerHostImpl();
         if (overlayManagerHostImpl_ == nullptr) {
-            APP_LOGE("create OverlayManagerHostImpl failed.");
+            APP_LOGE("create OverlayManagerHostImpl failed");
             return false;
         }
     }
@@ -320,7 +322,7 @@ bool BundleMgrService::InitBundleResourceMgr()
     if (bundleResourceHostImpl_ == nullptr) {
         bundleResourceHostImpl_ = new (std::nothrow) BundleResourceHostImpl();
         if (bundleResourceHostImpl_ == nullptr) {
-            APP_LOGE("create bundleResourceHostImpl failed.");
+            APP_LOGE("create bundleResourceHostImpl failed");
             return false;
         }
     }
@@ -352,9 +354,19 @@ const std::shared_ptr<BundleAgingMgr> BundleMgrService::GetAgingMgr() const
     return agingMgr_;
 }
 
-const std::shared_ptr<BundleConnectAbilityMgr> BundleMgrService::GetConnectAbility() const
+const std::shared_ptr<BundleConnectAbilityMgr> BundleMgrService::GetConnectAbility(int32_t userId)
 {
-    return connectAbilityMgr_;
+    int32_t currentUserId = userId;
+    if (currentUserId == Constants::UNSPECIFIED_USERID) {
+        currentUserId = AccountHelper::GetCurrentActiveUserId();
+    }
+    std::lock_guard<std::mutex> connectLock(bundleConnectMutex_);
+    if (connectAbilityMgr_.find(userId) == connectAbilityMgr_.end() ||
+        connectAbilityMgr_[userId] == nullptr) {
+        auto ptr = std::make_shared<BundleConnectAbilityMgr>();
+        connectAbilityMgr_[userId] = ptr;
+    }
+    return connectAbilityMgr_[userId];
 }
 
 const std::shared_ptr<BundleDistributedManager> BundleMgrService::GetBundleDistributedManager() const
@@ -373,7 +385,10 @@ void BundleMgrService::SelfClean()
     }
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
     agingMgr_.reset();
-    connectAbilityMgr_.reset();
+    {
+        std::lock_guard<std::mutex> connectLock(bundleConnectMutex_);
+        connectAbilityMgr_.clear();
+    }
     bundleDistributedManager_.reset();
 #endif
 }
@@ -438,24 +453,13 @@ sptr<IBundleResource> BundleMgrService::GetBundleResourceProxy() const
 }
 #endif
 
-void BundleMgrService::RegisterChargeIdleListener()
-{
-    APP_LOGI("begin to register charge idle listener");
-    EventFwk::MatchingSkills matchingSkills;
-    matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_CHARGE_IDLE_MODE_CHANGED);
-    EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
-    chargeIdleListener_ = std::make_shared<ChargeIdleListener>(subscribeInfo);
-    (void)EventFwk::CommonEventManager::SubscribeCommonEvent(chargeIdleListener_);
-    APP_LOGI("register charge idle listener done");
-}
-
 void BundleMgrService::CheckAllUser()
 {
     if (dataMgr_ == nullptr) {
         return;
     }
 
-    APP_LOGI("Check all user start.");
+    APP_LOGI("Check all user start");
     std::set<int32_t> userIds = dataMgr_->GetAllUser();
     for (auto userId : userIds) {
         if (userId == Constants::DEFAULT_USERID) {
@@ -464,13 +468,19 @@ void BundleMgrService::CheckAllUser()
 
         bool isExists = false;
         if (AccountHelper::IsOsAccountExists(userId, isExists) != ERR_OK) {
-            APP_LOGW("Failed query whether user(%{public}d) exists.", userId);
+            APP_LOGW("Failed query whether user(%{public}d) exists", userId);
             continue;
         }
 
         if (!isExists) {
             APP_LOGI("Query user(%{public}d) success but not complete and remove it", userId);
             userMgrHost_->RemoveUser(userId);
+#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
+            {
+                std::lock_guard<std::mutex> connectLock(bundleConnectMutex_);
+                connectAbilityMgr_.erase(userId);
+            }
+#endif
         }
     }
     APP_LOGI("Check all user end");
@@ -499,15 +509,15 @@ void BundleMgrService::NotifyBundleScanStatus()
     EventFwk::CommonEventData commonEventData { want };
     if (!EventFwk::CommonEventManager::PublishCommonEvent(commonEventData)) {
         notifyBundleScanStatus = true;
-        APP_LOGE("PublishCommonEvent for bundle scan finished failed.");
+        APP_LOGE("PublishCommonEvent for bundle scan finished failed");
     } else {
-        APP_LOGI("PublishCommonEvent for bundle scan finished succeed.");
+        APP_LOGI("PublishCommonEvent for bundle scan finished succeed");
     }
 }
 
 void BundleMgrService::OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
 {
-    APP_LOGI("OnAddSystemAbility systemAbilityId:%{public}d added!", systemAbilityId);
+    APP_LOGI("OnAddSystemAbility systemAbilityId:%{public}d added", systemAbilityId);
     if (COMMON_EVENT_SERVICE_ID == systemAbilityId && notifyBundleScanStatus) {
         NotifyBundleScanStatus();
     }

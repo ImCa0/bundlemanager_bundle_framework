@@ -37,10 +37,6 @@ public:
 
     ~BundleResourceManager();
     /**
-     * add bundle resource and launcher ability resource by innerBundleInfo, used when install hap
-     */
-    bool AddResourceInfo(const InnerBundleInfo &innerBundleInfo, const int32_t userId, std::string hapPath = "");
-    /**
      * delete resource info
      */
     bool DeleteResourceInfo(const std::string &key);
@@ -89,10 +85,12 @@ public:
 
     bool DeleteCloneBundleResourceInfo(const std::string &bundleName, const int32_t appIndex);
 
-private:
-    bool AddResourceInfo(ResourceInfo &resourceInfo);
+    bool DeleteNotExistResourceInfo();
 
-    bool AddResourceInfos(std::vector<ResourceInfo> &resourceInfos);
+private:
+    bool AddResourceInfo(const int32_t userId, ResourceInfo &resourceInfo);
+
+    bool AddResourceInfos(const int32_t userId, std::vector<ResourceInfo> &resourceInfos);
 
     bool AddResourceInfosByMap(std::map<std::string, std::vector<ResourceInfo>> &resourceInfosMap,
         const uint32_t tempTaskNumber, const uint32_t type, const int32_t userId, const int32_t oldUserId);
@@ -135,6 +133,8 @@ private:
 
     void DeleteNotExistResourceInfo(const std::string &bundleName,
         const int32_t appIndex, const std::vector<ResourceInfo> &resourceInfos);
+
+    void ProcessResourceInfoNoNeedToParseOtherIcon(std::vector<ResourceInfo> &resourceInfos);
 
     std::shared_ptr<BundleResourceRdb> bundleResourceRdb_;
     std::mutex mutex_;

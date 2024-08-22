@@ -36,12 +36,14 @@
 #include "installd_client.h"
 #include "mock_status_receiver.h"
 #include "remote_ability_info.h"
+#include "mock_app_provision_info.h"
 
 using namespace testing::ext;
 using namespace std::chrono_literals;
 using namespace OHOS;
 using namespace OHOS::AppExecFwk;
 using namespace OHOS::Security;
+using namespace OHOS::NativeRdb;
 
 namespace OHOS {
 namespace {
@@ -471,6 +473,28 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, BmsGetAppProvisionInfoTest_0010, Functio
 }
 
 /**
+ * @tc.number: BmsGetAppProvisionInfoTest_0011
+ * Function: GetAppProvisionInfo
+ * @tc.name: test GetAppProvisionInfo
+ * @tc.desc: 1. system running normally
+ *           2. AddAppProvisionInfo
+ */
+HWTEST_F(BmsBundleAppProvisionInfoTest, BmsGetAppProvisionInfoTest_0011, Function | SmallTest | Level0)
+{
+    auto appProvisionInfoManager = std::make_shared<AppProvisionInfoManager>();
+    ASSERT_NE(appProvisionInfoManager, nullptr);
+    AppProvisionInfo newProvisionInfo;
+    BmsRdbConfig bmsRdbConfig;
+    appProvisionInfoManager->AppProvisionInfoManagerDb_ = std::make_shared<AppProvisionInfoManagerRdb>();
+    appProvisionInfoManager->AppProvisionInfoManagerDb_->rdbDataManager_ =
+        std::make_shared<RdbDataManager>(bmsRdbConfig);
+    appProvisionInfoManager->AppProvisionInfoManagerDb_->rdbDataManager_->bmsRdbConfig_.tableName = "test";
+    bool ret = DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAppProvisionInfo(BUNDLE_NAME,
+        newProvisionInfo);
+    EXPECT_FALSE(ret);
+}
+
+/**
  * @tc.number: AddAppProvisionInfo_0001
  * @tc.name: test the start function of AddAppProvisionInfo
  * @tc.desc: 1. BaseBundleInstaller
@@ -598,6 +622,22 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, SetSpecifiedDistributionType_0002, Funct
 }
 
 /**
+ * @tc.number: SetSpecifiedDistributionType_0003
+ * @tc.name: test the start function of SetSpecifiedDistributionType
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, SetSpecifiedDistributionType_0003, Function | SmallTest | Level0)
+{
+    std::string specifiedDistributionType = "distributionType";
+    auto appProvisionInfoManagerRdb = std::make_shared<AppProvisionInfoManagerRdb>();
+    ASSERT_NE(appProvisionInfoManagerRdb, nullptr);
+    BmsRdbConfig bmsRdbConfig;
+    appProvisionInfoManagerRdb->rdbDataManager_->bmsRdbConfig_.tableName = "test";
+    appProvisionInfoManagerRdb->rdbDataManager_->rdbStore_ = std::make_shared<MockAppProvisionInfo>();
+    bool ret = appProvisionInfoManagerRdb->SetSpecifiedDistributionType(BUNDLE_NAME, specifiedDistributionType);
+    EXPECT_FALSE(ret);
+}
+
+/**
  * @tc.number: GetSpecifiedDistributionType_0001
  * @tc.name: test the start function of GetSpecifiedDistributionType
 */
@@ -619,6 +659,26 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, GetSpecifiedDistributionType_0002, Funct
     bool ret = DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetSpecifiedDistributionType(BUNDLE_NAME,
         specifiedDistributionType);
     EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: GetSpecifiedDistributionType_0003
+ * @tc.name: test the start function of GetSpecifiedDistributionType
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, GetSpecifiedDistributionType_0003, Function | SmallTest | Level0)
+{
+    auto appProvisionInfoManagerRdb = std::make_shared<AppExecFwk::AppProvisionInfoManagerRdb>();
+    ASSERT_NE(appProvisionInfoManagerRdb, nullptr);
+    std::string specifiedDistributionType = "test";
+    BmsRdbConfig bmsRdbConfig;
+    appProvisionInfoManagerRdb->rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
+    bool ret = appProvisionInfoManagerRdb->GetSpecifiedDistributionType(BUNDLE_NAME, specifiedDistributionType);
+    EXPECT_FALSE(ret);
+
+    appProvisionInfoManagerRdb->rdbDataManager_->bmsRdbConfig_.tableName = "test";
+    appProvisionInfoManagerRdb->rdbDataManager_->rdbStore_ = std::make_shared<MockAppProvisionInfo>();
+    bool result = appProvisionInfoManagerRdb->GetSpecifiedDistributionType(BUNDLE_NAME, specifiedDistributionType);
+    EXPECT_FALSE(result);
 }
 
 /**
@@ -657,6 +717,21 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, SetAdditionalInfo_0002, Function | Small
 }
 
 /**
+ * @tc.number: SetAdditionalInfo_0003
+ * @tc.name: test the start function of SetAdditionalInfo
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, SetAdditionalInfo_0003, Function | SmallTest | Level0)
+{
+    std::string additionalInfo = "additional";
+    auto appProvisionInfoManagerRdb = std::make_shared<AppExecFwk::AppProvisionInfoManagerRdb>();
+    ASSERT_NE(appProvisionInfoManagerRdb, nullptr);
+    appProvisionInfoManagerRdb->rdbDataManager_->bmsRdbConfig_.tableName = "app_provision_info";
+    appProvisionInfoManagerRdb->rdbDataManager_->rdbStore_ = std::make_shared<MockAppProvisionInfo>();
+    bool ret = appProvisionInfoManagerRdb->SetAdditionalInfo(BUNDLE_NAME, additionalInfo);
+    EXPECT_FALSE(ret);
+}
+
+/**
  * @tc.number: GetAdditionalInfo_0001
  * @tc.name: test the start function of GetAdditionalInfo
 */
@@ -678,6 +753,26 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, GetAdditionalInfo_0002, Function | Small
     bool ret = DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAdditionalInfo(BUNDLE_NAME,
         additionalInfo);
     EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: GetAdditionalInfo_0003
+ * @tc.name: test the start function of GetAdditionalInfo
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, GetAdditionalInfo_0003, Function | SmallTest | Level0)
+{
+    auto appProvisionInfoManagerRdb = std::make_shared<AppExecFwk::AppProvisionInfoManagerRdb>();
+    ASSERT_NE(appProvisionInfoManagerRdb, nullptr);
+    std::string additionalInfo = "test";
+    BmsRdbConfig bmsRdbConfig;
+    appProvisionInfoManagerRdb->rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
+    bool ret = appProvisionInfoManagerRdb->GetAdditionalInfo(additionalInfo, additionalInfo);
+    EXPECT_FALSE(ret);
+
+    appProvisionInfoManagerRdb->rdbDataManager_->bmsRdbConfig_.tableName = "app_provision_info";
+    appProvisionInfoManagerRdb->rdbDataManager_->rdbStore_ = std::make_shared<MockAppProvisionInfo>();
+    bool result = appProvisionInfoManagerRdb->GetAdditionalInfo(additionalInfo, additionalInfo);
+    EXPECT_FALSE(result);
 }
 
 /**
@@ -1031,6 +1126,45 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, InnerSharedBundleInstallerTest_1400, Fun
     InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
     std::string versionDir = "data/test";
     InnerBundleInfo newInfo;
+    auto ret = installer.ProcessNativeLibrary(
+        HAP_FILE_PATH1, TEST_MODULE_NAME, TEST_MODULE_NAME, versionDir, newInfo);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InnerSharedBundleInstallerTest_1500
+ * @tc.name: test the start function of ProcessNativeLibrary
+ * @tc.desc: 1.Test ProcessNativeLibrary
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, InnerSharedBundleInstallerTest_1500, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    std::string versionDir = "data/test";
+    InnerBundleInfo newInfo;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.compressNativeLibs = false;
+    innerModuleInfo.nativeLibraryPath = HAP_FILE_PATH1;
+    innerModuleInfo.moduleName = TEST_MODULE_NAME;
+    newInfo.innerModuleInfos_.emplace(TEST_MODULE_NAME, innerModuleInfo);
+    auto ret = installer.ProcessNativeLibrary(
+        HAP_FILE_PATH1, TEST_MODULE_NAME, TEST_MODULE_NAME, versionDir, newInfo);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InnerSharedBundleInstallerTest_1600
+ * @tc.name: test the start function of ProcessNativeLibrary
+ * @tc.desc: 1.Test ProcessNativeLibrary
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, InnerSharedBundleInstallerTest_1600, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    std::string versionDir = "data/test";
+    InnerBundleInfo newInfo;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.compressNativeLibs = false;
+    innerModuleInfo.nativeLibraryPath = HAP_FILE_PATH1;
+    newInfo.innerModuleInfos_.emplace(TEST_MODULE_NAME, innerModuleInfo);
     auto ret = installer.ProcessNativeLibrary(
         HAP_FILE_PATH1, TEST_MODULE_NAME, TEST_MODULE_NAME, versionDir, newInfo);
     EXPECT_EQ(ret, ERR_OK);
@@ -1519,5 +1653,238 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, ProcessRebootQuickFixUnInstallAndRecover
         EXPECT_TRUE(result);
         EXPECT_EQ(oldVersionCode, newInfo.versionCode);
     }
+}
+
+/**
+ * @tc.number: ParseFiles_0001
+ * @tc.name: test the start function of ParseFiles
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, ParseFiles_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    InstallCheckParam checkParam;
+    ErrCode ret = installer.ParseFiles(checkParam);
+    EXPECT_NE(ret, ERR_OK);
+    checkParam.isPreInstallApp = true;
+    EXPECT_NE(ERR_OK, installer.ParseFiles(checkParam));
+    EXPECT_EQ(0, installer.GetBundleName().size());
+}
+/**
+ * @tc.number: CheckDependency_0001
+ * @tc.name: test the start function of CheckDependency
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, CheckDependency_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    Dependency dependency;
+    bool ret = installer.CheckDependency(dependency);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: SetCheckResultMsg_0001
+ * @tc.name: test the start function of SetCheckResultMsg
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, SetCheckResultMsg_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    string checkResultMsg;
+    installer.SetCheckResultMsg(checkResultMsg);
+    EXPECT_EQ(installer.bundleInstallChecker_->GetCheckResultMsg(), checkResultMsg);
+}
+
+/**
+ * @tc.number: SendBundleSystemEvent_0001
+ * @tc.name: test the start function of SendBundleSystemEvent
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, SendBundleSystemEvent_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    EventInfo eventTemplate;
+    installer.SendBundleSystemEvent(eventTemplate);
+    ASSERT_FALSE(installer.isBundleExist_);
+}
+
+/**
+ * @tc.number: SendStartSharedBundleInstallNotify_0001
+ * @tc.name: test the start function of sendStartSharedBundleInstallNotify
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, SendStartSharedBundleInstallNotify_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    InstallCheckParam installCheckParam;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    installer.sendStartSharedBundleInstallNotify(installCheckParam, infos);
+    ASSERT_TRUE(true);
+
+    installCheckParam.needSendEvent = false;
+    installer.sendStartSharedBundleInstallNotify(installCheckParam, infos);
+
+    ASSERT_TRUE(true);
+}
+
+/**
+ * @tc.number: NotifyBundleStatusOfShared_0001
+ * @tc.name: test the start function of NotifyBundleStatusOfShared
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, NotifyBundleStatusOfShared_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    NotifyBundleEvents installRes;
+    ErrCode ret ;
+    DelayedSingleton<BundleMgrService>::GetInstance()->RegisterDataMgr(std::make_shared<BundleDataMgr>());
+    ret = installer.NotifyBundleStatusOfShared(installRes);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: Install_0001
+ * @tc.name: test the start function of Install
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, Install_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    InstallParam installParam;
+    std::unordered_map<std::string, InnerBundleInfo> parsedBundles_;
+    ErrCode ret = installer.Install(installParam);
+    auto reseult = parsedBundles_.empty();
+    ASSERT_TRUE(reseult);
+    EXPECT_EQ(ret, ERR_OK);
+}
+/**
+ * @tc.number: DeliveryProfileToCodeSign_0001
+ * @tc.name: test the start function of DeliveryProfileToCodeSign
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, DeliveryProfileToCodeSign_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    std::vector<Security::Verify::HapVerifyResult> hapVerifyResults;
+    ErrCode ret = installer.DeliveryProfileToCodeSign(hapVerifyResults);
+
+    Security::Verify::ProvisionInfo provisionInfo;
+    provisionInfo.profileBlockLength = 0 ;
+    installer.DeliveryProfileToCodeSign(hapVerifyResults);
+    EXPECT_NE(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: MergeBundleInfos_0001
+ * @tc.name: test the start function of MergeBundleInfos
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, MergeBundleInfos_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    installer.parsedBundles_["test"] = InnerBundleInfo();
+    installer.MergeBundleInfos();
+    ASSERT_TRUE(installer.newBundleInfo_.baseApplicationInfo_->hideDesktopIcon);
+}
+
+/**
+ * @tc.number: SavePreInstallInfo_0001
+ * @tc.name: test the start function of SavePreInstallInfo
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, SavePreInstallInfo_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    InstallParam installParam;
+    installer.SavePreInstallInfo(installParam);
+    installParam.needSavePreInstallInfo = true;
+    ErrCode ret;
+    DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_.reset();
+    ret = installer.SavePreInstallInfo(installParam);
+    DelayedSingleton<BundleMgrService>::GetInstance()->RegisterDataMgr(std::make_shared<BundleDataMgr>());
+    ret = installer.SavePreInstallInfo(installParam);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: SaveBundleInfoToStorage_0001
+ * @tc.name: test the start function of SaveBundleInfoToStorage
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, SaveBundleInfoToStorage_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    ErrCode ret = installer.SaveBundleInfoToStorage();
+    installer.isBundleExist_ = true;
+    installer.SaveBundleInfoToStorage();
+    DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_.reset();
+    installer.SaveBundleInfoToStorage();
+    ASSERT_FALSE(installer.newBundleInfo_.baseApplicationInfo_->hideDesktopIcon);
+    EXPECT_NE(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: GetInstallEventInfo_0001
+ * @tc.name: test the start function of GetInstallEventInfo
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, GetInstallEventInfo_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    EventInfo eventInfo;
+    installer.GetInstallEventInfo(eventInfo);
+    ASSERT_EQ(eventInfo.appDistributionType, Constants::APP_DISTRIBUTION_TYPE_NONE);
+    ASSERT_TRUE(eventInfo.hideDesktopIcon);
+}
+
+/**
+ * @tc.number: SaveHspToRealInstallationDir_0001
+ * @tc.name: test the start function of SaveHspToRealInstallationDir
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, SaveHspToRealInstallationDir_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    std::string bundlePath;
+    std::string moduleDir;
+    std::string moduleName;
+    std::string realHspPath;
+    std::string signatureFileDir_;
+
+    signatureFileDir_ = "test_signature_file_dir";
+    ErrCode ret = installer.SaveHspToRealInstallationDir(bundlePath, moduleDir, moduleName, realHspPath);
+
+    signatureFileDir_ = " ";
+    installer.SaveHspToRealInstallationDir(bundlePath, moduleDir, moduleName, realHspPath);
+
+    ErrCode result = ERR_DEAD_OBJECT;
+    installer.SaveHspToRealInstallationDir(bundlePath, moduleDir, moduleName, realHspPath);
+    ASSERT_NE(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: VerifyCodeSignatureForNativeFiles_0001
+ * @tc.name: test the start function of VerifyCodeSignatureForNativeFiles
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, VerifyCodeSignatureForNativeFiles_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    std::string bundlePath;
+    std::string cpuAbi;
+    std::string targetSoPath;
+    std::string signatureFileDir;
+    bool isPreInstalledBundle = false;
+    ErrCode ret = installer.VerifyCodeSignatureForNativeFiles(bundlePath,
+    cpuAbi, targetSoPath, signatureFileDir, isPreInstalledBundle);
+
+    isPreInstalledBundle = true;
+    installer.VerifyCodeSignatureForNativeFiles(bundlePath,
+    cpuAbi, targetSoPath, signatureFileDir, isPreInstalledBundle);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: VerifyCodeSignatureForHsp_0001
+ * @tc.name: test the start function of VerifyCodeSignatureForHsp
+*/
+HWTEST_F(BmsBundleAppProvisionInfoTest, VerifyCodeSignatureForHsp_0001, Function | SmallTest | Level0)
+{
+    InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
+    std::string tempHspPath;
+    std::string appIdentifier;
+    bool isEnterpriseBundle = false;
+    bool isCompileSdkOpenHarmony = false;
+    std::string bundleName;
+    ErrCode ret = installer.VerifyCodeSignatureForHsp(tempHspPath, appIdentifier,
+    isEnterpriseBundle, isCompileSdkOpenHarmony, bundleName);
+    EXPECT_NE(ret, ERR_OK);
 }
 } // OHOS

@@ -17,6 +17,7 @@
 #include <cstdio>
 #include <dirent.h>
 #include <fcntl.h>
+#include <fstream>
 #include <iostream>
 #include <gtest/gtest.h>
 #include <string>
@@ -41,6 +42,7 @@ const std::string TEST_DIFF_LIB_STRING = "libs/arm64/test.diff";
 const std::string TEST_CPU_ABI = "arm64";
 const std::string TEST_CPU_ARM = "arm";
 const std::string TEST_PATH = "/test/test/";
+const std::string TEST_PATH_ONE = "/data/test/";
 const std::string TEST_LIB_SO = "libs/arm64/test.so";
 const std::string TEST_LIB_SO_X = "libs/arm64/test.so.9";
 const std::string TEST_LIB_SO_XX = "libs/arm64/test.so.11";
@@ -756,7 +758,7 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_4300, Function | Sma
 */
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_4400, Function | SmallTest | Level0)
 {
-    auto ret = InstalldOperator::ChangeDirOwnerRecursively(TEST_PATH, 0, 0);
+    auto ret = InstalldOperator::ChangeDirOwnerRecursively(TEST_PATH_ONE, 0, 0);
     EXPECT_TRUE(ret);
     ret = InstalldOperator::ChangeDirOwnerRecursively("/system/etc/init/bootpic.zip", 0, 0);
     EXPECT_FALSE(ret);
@@ -1210,21 +1212,21 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7500, Function | Sma
     std::string destinedDir = "invalid";
     std::string originalDir = "invalid";
     BundleExtractor extractor("");
-    bool res = InstalldOperator::CopyDriverSoFiles(extractor, originalDir, destinedDir);
+    bool res = InstalldOperator::CopyDriverSoFiles(originalDir, destinedDir);
     EXPECT_EQ(res, false);
 
     destinedDir = "invalid/";
-    res = InstalldOperator::CopyDriverSoFiles(extractor, originalDir, destinedDir);
+    res = InstalldOperator::CopyDriverSoFiles(originalDir, destinedDir);
     EXPECT_EQ(res, false);
 
     destinedDir = "invalid/test";
     originalDir = "invalid/test";
-    res = InstalldOperator::CopyDriverSoFiles(extractor, originalDir, destinedDir);
+    res = InstalldOperator::CopyDriverSoFiles(originalDir, destinedDir);
     EXPECT_EQ(res, false);
 
     destinedDir = "data/test";
     originalDir = "data/test";
-    res = InstalldOperator::CopyDriverSoFiles(extractor, originalDir, destinedDir);
+    res = InstalldOperator::CopyDriverSoFiles(originalDir, destinedDir);
     EXPECT_EQ(res, false);
 }
 
@@ -1238,5 +1240,262 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7600, Function | Sma
     std::string keyId = "";
     bool res = InstalldOperator::GenerateKeyIdAndSetPolicy(0, "", 100, keyId);
     EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_7700
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling ExtractFiles of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7700, Function | SmallTest | Level0)
+{
+    ExtractParam extractParam;
+    std::string hnpPackageInfo;
+    auto ret = InstalldOperator::ExtractFiles(hnpPackageInfo, extractParam);
+    EXPECT_FALSE(ret);
+
+    extractParam.srcPath = HAP_FILE_PATH;
+    extractParam.targetPath = TEST_PATH;
+    extractParam.cpuAbi = TEST_CPU_ABI;
+    extractParam.extractFileType = ExtractFileType::HNPS_FILE;
+    ret = InstalldOperator::ExtractFiles(hnpPackageInfo, extractParam);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_7800
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling DeleteKeyId of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7800, Function | SmallTest | Level0)
+{
+    std::string keyId;
+    bool ret = InstalldOperator::DeleteKeyId(keyId);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_7900
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling GetAtomicServiceBundleDataDir of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7900, Function | SmallTest | Level0)
+{
+    std::string bundleName;
+    int32_t userId = 100;
+    std::vector<std::string> allPathNames;
+    bool ret = InstalldOperator::GetAtomicServiceBundleDataDir(bundleName, userId, allPathNames);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_8000
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling ProcessBundleInstallNative of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_8000, Function | SmallTest | Level0)
+{
+    std::string userId = "100";
+    std::string hnpRootPath = "/hnp/root/path";
+    std::string hapPath = "happath";
+    std::string cpuAbi = "cpuabi";
+    std::string packageName = "";
+    bool ret = InstalldOperator::ProcessBundleInstallNative(userId, hnpRootPath, hapPath, cpuAbi, packageName);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_8100
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling ProcessBundleInstallNative of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_8100, Function | SmallTest | Level0)
+{
+    std::string userId = "100";
+    std::string hnpRootPath = "/hnp/root/path";
+    std::string hapPath = "";
+    std::string cpuAbi = "cpuabi";
+    std::string packageName = "com.acts.example";
+    bool ret = InstalldOperator::ProcessBundleInstallNative(userId, hnpRootPath, hapPath, cpuAbi, packageName);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_8200
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling ProcessBundleInstallNative of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_8200, Function | SmallTest | Level0)
+{
+    std::string userId = "100";
+    std::string hnpRootPath = "/hnp/root/path";
+    std::string hapPath = "happath";
+    std::string cpuAbi = "";
+    std::string packageName = "com.acts.example";
+    bool ret = InstalldOperator::ProcessBundleInstallNative(userId, hnpRootPath, hapPath, cpuAbi, packageName);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_8300
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling ProcessBundleUnInstallNative of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_8300, Function | SmallTest | Level0)
+{
+    std::string userId = "";
+    std::string packageName = "";
+    bool ret = InstalldOperator::ProcessBundleUnInstallNative(userId, packageName);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_8400
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling ProcessBundleUnInstallNative of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_8400, Function | SmallTest | Level0)
+{
+    std::string userId = "100";
+    std::string packageName = "com.acts.example";
+    bool ret = InstalldOperator::ProcessBundleUnInstallNative(userId, packageName);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_8500
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling DeleteFilesExceptDirs of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_8500, Function | SmallTest | Level0)
+{
+    std::string dataPath = "/data/data.path";
+    std::vector<std::string> dirsToKeep;
+    bool ret = InstalldOperator::DeleteFilesExceptDirs(dataPath, dirsToKeep);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_8600
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling DeleteFilesExceptDirs of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_8600, Function | SmallTest | Level0)
+{
+    std::string dataPath = "";
+    std::vector<std::string> dirsToKeep;
+    bool ret = InstalldOperator::DeleteFilesExceptDirs(dataPath, dirsToKeep);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_8700
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling InitialiseQuotaMounts of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_8700, Function | SmallTest | Level0)
+{
+    bool ret = InstalldOperator::InitialiseQuotaMounts();
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_8800
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling GetDiskUsageFromQuota of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_8800, Function | SmallTest | Level0)
+{
+    int32_t uid = 100;
+    int64_t ret = InstalldOperator::GetDiskUsageFromQuota(uid);
+    EXPECT_EQ(ret, 0);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_8900
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling PrepareEntryMap of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_8900, Function | SmallTest | Level0)
+{
+    CodeSignatureParam codeSignatureParam;
+    codeSignatureParam.targetSoPath = "target/file.path";
+    std::vector<std::string> soEntryFiles;
+    Security::CodeSign::EntryMap entryMap;
+    bool ret = InstalldOperator::PrepareEntryMap(codeSignatureParam, soEntryFiles, entryMap);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_9000
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling PerformCodeSignatureCheck of InstalldOperator
+ * @tc.require: issueI5VW01
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_9000, Function | SmallTest | Level0)
+{
+    CodeSignatureParam codeSignatureParam;
+    Security::CodeSign::EntryMap entryMap;
+    ErrCode ret = InstalldOperator::PerformCodeSignatureCheck(codeSignatureParam, entryMap);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_9100
+ * @tc.name: test function of ExtractProfile
+ * @tc.desc: 1. calling ExtractProfile
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_9100, Function | SmallTest | Level0)
+{
+    BundleExtractor extractor("");
+
+    std::filebuf file;
+    std::ostream dest(&file);
+    bool ret = extractor.ExtractProfile(dest);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_9200
+ * @tc.name: test function of ExtractProfile
+ * @tc.desc: 1. calling ExtractProfile
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_9200, Function | SmallTest | Level0)
+{
+    BundleExtractor extractor("");
+
+    std::filebuf file;
+    std::ostream dest(&file);
+    bool ret = extractor.ExtractPackFile(dest);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_9300
+ * @tc.name: test function of ExtractTargetHnpFile
+ * @tc.desc: 1. calling ExtractFiles of ExtractTargetHnpFile
+*/
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_9300, Function | SmallTest | Level1)
+{
+    BundleExtractor extractor("");
+    std::string entryName;
+    std::string targetPath;
+    InstalldOperator::ExtractTargetHnpFile(extractor, entryName, targetPath, ExtractFileType::ALL);
+    std::string path = "test.path";
+    auto ret = InstalldOperator::IsDiffFiles(TEST_STRING, path, TEST_STRING);
+    EXPECT_FALSE(ret);
 }
 } // OHOS

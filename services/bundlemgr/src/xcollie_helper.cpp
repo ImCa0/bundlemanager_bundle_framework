@@ -16,7 +16,6 @@
 #include "xcollie_helper.h"
 
 #include "app_log_wrapper.h"
-
 #ifdef HICOLLIE_ENABLE
 #include "xcollie/xcollie.h"
 #include "xcollie/xcollie_define.h"
@@ -40,6 +39,11 @@ void XCollieHelper::CancelTimer(int id)
 #ifdef HICOLLIE_ENABLE
     HiviewDFX::XCollie::GetInstance().CancelTimer(id);
 #endif
+}
+
+int32_t XCollieHelper::SetRecoveryTimer(const std::string &methodName, unsigned int timeout)
+{
+    return SetTimer(methodName, timeout, nullptr, nullptr);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

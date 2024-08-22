@@ -157,32 +157,38 @@ enum class BundleMgrInterfaceCode : uint32_t {
     COMPILE_PROCESSAOT,
     COMPILE_RESET,
     CREATE_BUNDLE_DATA_DIR,
-    CAN_OPEN_LINK,
     GET_ALL_BUNDLE_STATS,
+    CAN_OPEN_LINK,
     GET_ODID,
     GET_EXTEND_RESOURCE_MANAGER,
     GET_ALL_BUNDLE_INFO_BY_DEVELOPER_ID,
     GET_DEVELOPER_IDS,
     SWITCH_UNINSTALL_STATE,
     QUERY_ABILITY_INFO_BY_CONTINUE_TYPE,
-    GET_CLONE_ABILITY_INFO,
-    GET_PREINSTALLED_APPLICATION_INFO,
+    COPY_AP,
     BATCH_QUERY_ABILITY_INFOS,
     BATCH_GET_BUNDLE_INFO,
+    GET_PREINSTALLED_APPLICATION_INFO,
+    AUTO_CLEAN_CACHE_BY_SIZE,
+    GET_CLONE_ABILITY_INFO,
     GET_CLONE_BUNDLE_INFO,
-    COPY_AP,
     GET_CLONE_APP_INDEXES,
     GET_NAME_AND_APPINDEX_FOR_UID,
     QUERY_CLONE_EXTENSION_ABILITY_INFO_WITH_APP_INDEX,
-    AUTO_CLEAN_CACHE_BY_SIZE,
+    GET_SIGNATURE_INFO,
     SET_CLONE_APPLICATION_ENABLED,
     IS_CLONE_APPLICATION_ENABLED,
     SET_CLONE_ABILITY_ENABLED,
     IS_CLONE_ABILITY_ENABLED,
+    ADD_DESKTOP_SHORTCUT_INFO,
+    DELETE_DESKTOP_SHORTCUT_INFO,
+    GET_ALL_DESKTOP_SHORTCUT_INFO,
+    GET_ODID_BY_BUNDLENAME,
+    GET_BUNDLE_INFOS_FOR_CONTINUATION,
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */
-enum class AppControlManagerInterfaceCode : uint32_t {
+enum class AppControlManagerInterfaceCode : uint8_t {
     ADD_APP_INSTALL_CONTROL_RULE = 0,
     DELETE_APP_INSTALL_CONTROL_RULE,
     CLEAN_APP_INSTALL_CONTROL_RULE,
@@ -210,12 +216,12 @@ enum class AppControlManagerInterfaceCode : uint32_t {
 };
 
 /* SAID: 401-96 Interface No.96 subservice also provides the following interfaces */
-enum class BundleEventCallbackInterfaceCode : uint32_t {
+enum class BundleEventCallbackInterfaceCode : uint8_t {
     ON_RECEIVE_EVENT,
 };
 
 /* SAID: 401-43 Interface No.43 subservice also provides the following interfaces */
-enum class BundleInstallerInterfaceCode : uint32_t {
+enum class BundleInstallerInterfaceCode : uint8_t {
     INSTALL = 0,
     INSTALL_MULTIPLE_HAPS,
     UNINSTALL,
@@ -229,15 +235,16 @@ enum class BundleInstallerInterfaceCode : uint32_t {
     UNINSTALL_AND_RECOVER,
     INSTALL_CLONE_APP,
     UNINSTALL_CLONE_APP,
+    INSTALL_EXISTED,
 };
 
 /* SAID: 401-28 Interface No.28 subservice also provides the following interfaces */
-enum class BundleStatusCallbackInterfaceCode : uint32_t {
+enum class BundleStatusCallbackInterfaceCode : uint8_t {
     ON_BUNDLE_STATE_CHANGED,
 };
 
 /* SAID: 401-43 Interface No.43 subservice also provides the following interfaces */
-enum class BundleStreamInstallerInterfaceCode : uint32_t {
+enum class BundleStreamInstallerInterfaceCode : uint8_t {
     CREATE_STREAM = 0,
     STREAM_INSTALL = 1,
     CREATE_SHARED_BUNDLE_STREAM = 2,
@@ -246,18 +253,18 @@ enum class BundleStreamInstallerInterfaceCode : uint32_t {
 };
 
 /* SAID: 401-26 Interface No.26 subservice also provides the following interfaces */
-enum class CleanCacheCallbackInterfaceCode : uint32_t {
+enum class CleanCacheCallbackInterfaceCode : uint8_t {
     ON_CLEAN_CACHE_CALLBACK,
 };
 
 /* SAID: 401-43 Interface No.43 subservice also provides the following interfaces */
-enum class StatusReceiverInterfaceCode : uint32_t {
+enum class StatusReceiverInterfaceCode : uint8_t {
     ON_STATUS_NOTIFY,
     ON_FINISHED,
 };
 
 /* SAID: 401-74 Interface No.74 subservice also provides the following interfaces */
-enum class DefaultAppInterfaceCode : uint32_t {
+enum class DefaultAppInterfaceCode : uint8_t {
     IS_DEFAULT_APPLICATION = 0,
     GET_DEFAULT_APPLICATION = 1,
     SET_DEFAULT_APPLICATION = 2,
@@ -265,7 +272,7 @@ enum class DefaultAppInterfaceCode : uint32_t {
 };
 
 /* SAID: 401-100 Interface No.100 subservice also provides the following interfaces */
-enum class OverlayManagerInterfaceCode : uint32_t {
+enum class OverlayManagerInterfaceCode : uint8_t {
     GET_ALL_OVERLAY_MODULE_INFO = 0,
     GET_OVERLAY_MODULE_INFO_BY_NAME = 1,
     GET_OVERLAY_MODULE_INFO = 2,
@@ -278,7 +285,7 @@ enum class OverlayManagerInterfaceCode : uint32_t {
 };
 
 /* SAID: 401-81 Interface No.81 subservice also provides the following interfaces */
-enum class QuickFixManagerInterfaceCode : uint32_t {
+enum class QuickFixManagerInterfaceCode : uint8_t {
     DEPLOY_QUICK_FIX = 0,
     SWITCH_QUICK_FIX = 1,
     DELETE_QUICK_FIX = 2,
@@ -286,35 +293,38 @@ enum class QuickFixManagerInterfaceCode : uint32_t {
 };
 
 /* SAID: 401-81 Interface No.81 subservice also provides the following interfaces */
-enum class QuickFixStatusCallbackInterfaceCode : uint32_t {
+enum class QuickFixStatusCallbackInterfaceCode : uint8_t {
     ON_PATCH_DEPLOYED = 1,
     ON_PATCH_SWITCHED = 2,
     ON_PATCH_DELETED = 3
 };
 
 /* SAID: 401-53 Interface No.53 subservice also provides the following interfaces */
-enum class BundleUserMgrInterfaceCode : uint32_t {
+enum class BundleUserMgrInterfaceCode : uint8_t {
     CREATE_USER = 0,
     REMOVE_USER = 1,
 };
 
 /* SAID: 401-125 Interface No.125 subservice also provides the following interfaces */
-enum class BundleResourceInterfaceCode : uint32_t {
+enum class BundleResourceInterfaceCode : uint8_t {
     GET_BUNDLE_RESOURCE_INFO = 0,
     GET_LAUNCHER_ABILITY_RESOURCE_INFO = 1,
     GET_ALL_BUNDLE_RESOURCE_INFO = 2,
     GET_ALL_LAUNCHER_ABILITY_RESOURCE_INFO = 3,
+    ADD_RESOURCE_INFO_BY_BUNDLE_NAME = 4,
+    ADD_RESOURCE_INFO_BY_ABILITY = 5,
+    DELETE_RESOURCE_INFO = 6,
 };
 
 /* SAID: 401-126 Interface No.126 subservice also provides the following interfaces */
-enum class VerifyManagerInterfaceCode : uint32_t {
+enum class VerifyManagerInterfaceCode : uint8_t {
     VERIFY = 0,
     CREATE_FD = 1,
     DELETE_ABC = 2,
 };
 
 /* SAID: 401-127 Interface No.127 subservice also provides the following interfaces */
-enum class ExtendResourceManagerInterfaceCode : uint32_t {
+enum class ExtendResourceManagerInterfaceCode : uint8_t {
     ADD_EXT_RESOURCE = 0,
     REMOVE_EXT_RESOURCE = 1,
     GET_EXT_RESOURCE = 2,

@@ -15,33 +15,28 @@
 
 #include "quick_fix_mgr.h"
 
-#include <cinttypes>
-
 #include "app_log_tag_wrapper.h"
-#include "app_log_wrapper.h"
 #include "bundle_memory_guard.h"
-#include "datetime_ex.h"
-#include "ffrt.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 QuickFixMgr::QuickFixMgr()
 {
-    LOG_I(BMS_TAG_QUICK_FIX, "create quick fixer async manager instance");
+    LOG_I(BMS_TAG_DEFAULT, "create quick fixer async manager instance");
 }
 
 QuickFixMgr::~QuickFixMgr()
 {
-    LOG_I(BMS_TAG_QUICK_FIX, "destory quick fixer async manager instance");
+    LOG_I(BMS_TAG_DEFAULT, "destory quick fixer async manager instance");
 }
 
 ErrCode QuickFixMgr::DeployQuickFix(const std::vector<std::string> &bundleFilePaths,
     const sptr<IQuickFixStatusCallback> &statusCallback, bool isDebug, const std::string &targetPath)
 {
-    LOG_I(BMS_TAG_QUICK_FIX, "DeployQuickFix begin");
+    LOG_I(BMS_TAG_DEFAULT, "DeployQuickFix begin");
     auto quickFixer = CreateQuickFixer(statusCallback);
     if (quickFixer == nullptr) {
-        LOG_E(BMS_TAG_QUICK_FIX, "DeployQuickFix failed due to nullptr quick fixer");
+        LOG_E(BMS_TAG_DEFAULT, "DeployQuickFix failed due to nullptr quick fixer");
         return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
     }
 
@@ -57,10 +52,10 @@ ErrCode QuickFixMgr::DeployQuickFix(const std::vector<std::string> &bundleFilePa
 ErrCode QuickFixMgr::SwitchQuickFix(const std::string &bundleName, bool enable,
     const sptr<IQuickFixStatusCallback> &statusCallback)
 {
-    LOG_I(BMS_TAG_QUICK_FIX, "SwitchQuickFix begin");
+    LOG_I(BMS_TAG_DEFAULT, "SwitchQuickFix begin");
     auto quickFixer = CreateQuickFixer(statusCallback);
     if (quickFixer == nullptr) {
-        LOG_E(BMS_TAG_QUICK_FIX, "SwitchQuickFix failed due to nullptr quick fixer");
+        LOG_E(BMS_TAG_DEFAULT, "SwitchQuickFix failed due to nullptr quick fixer");
         return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
     }
 
@@ -76,10 +71,10 @@ ErrCode QuickFixMgr::SwitchQuickFix(const std::string &bundleName, bool enable,
 ErrCode QuickFixMgr::DeleteQuickFix(const std::string &bundleName,
     const sptr<IQuickFixStatusCallback> &statusCallback)
 {
-    LOG_I(BMS_TAG_QUICK_FIX, "DeleteQuickFix begin");
+    LOG_I(BMS_TAG_DEFAULT, "DeleteQuickFix begin");
     auto quickFixer = CreateQuickFixer(statusCallback);
     if (quickFixer == nullptr) {
-        LOG_E(BMS_TAG_QUICK_FIX, "DeleteQuickFix failed due to nullptr quick fixer");
+        LOG_E(BMS_TAG_DEFAULT, "DeleteQuickFix failed due to nullptr quick fixer");
         return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
     }
 

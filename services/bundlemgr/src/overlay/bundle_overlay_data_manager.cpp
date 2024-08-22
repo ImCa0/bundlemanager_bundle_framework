@@ -73,7 +73,6 @@ bool OverlayDataMgr::IsExistedNonOverlayHap(const std::string &bundleName)
 
 ErrCode OverlayDataMgr::UpdateInternalOverlayInfo(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo)
 {
-    APP_LOGD("start");
     auto &innerModuleInfos = newInfo.GetInnerModuleInfos();
     if (innerModuleInfos.empty()) {
         APP_LOGW("innerModuleInfos is empty");
@@ -140,8 +139,10 @@ ErrCode OverlayDataMgr::BuildOverlayConnection(const InnerBundleInfo &newInfo, I
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
     // 1. build overlay connection for internal overlay
     const auto &moduleInfos = newInfo.GetInnerModuleInfos();
-    std::string moduleName = (moduleInfos.begin()->second).moduleName;
-    BuildInternalOverlayConnection(moduleName, oldInfo, newInfo.GetUserId());
+    if (!moduleInfos.empty()) {
+        std::string moduleName = (moduleInfos.begin()->second).moduleName;
+        BuildInternalOverlayConnection(moduleName, oldInfo, newInfo.GetUserId());
+    }
 #endif
     return ERR_OK;
 }
@@ -152,7 +153,7 @@ void OverlayDataMgr::BuildInternalOverlayConnection(const std::string &moduleNam
     APP_LOGD("start to update internal overlay connection of module %{public}s under user %{public}d",
         moduleName.c_str(), userId);
     if (oldInfo.GetOverlayType() != OVERLAY_INTERNAL_BUNDLE) {
-        APP_LOGW("the old bundle is not internal overlay");
+        APP_LOGW_NOFUNC("the old bundle is not internal overlay");
         return;
     }
     auto &oldInnerModuleInfos = oldInfo.FetchInnerModuleInfos();

@@ -18,6 +18,7 @@
 #include "app_log_wrapper.h"
 #include "common_func.h"
 #include "business_error.h"
+#include "node_api.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -26,8 +27,21 @@ namespace {
     constexpr size_t ARGS_ONE = 1;
 }
 
+void HandleEnvCleanup(void *data)
+{
+    APP_LOGD("HandleEnvCleanup data null? %{public}d", data == nullptr);
+    if (data != nullptr) {
+        ZlibCallbackInfo *callbackInfo = static_cast<ZlibCallbackInfo *>(data);
+        callbackInfo->SetValid(false);
+    }
+}
+
 ZlibCallbackInfo::ZlibCallbackInfo(napi_env env, napi_ref callback, napi_deferred deferred, bool isCallback)
-    : env_(env), callback_(callback), deferred_(deferred), isCallBack_(isCallback) {}
+    : env_(env), callback_(callback), deferred_(deferred), isCallBack_(isCallback)
+{
+    napi_status status = napi_add_env_cleanup_hook(env_, HandleEnvCleanup, this);
+    APP_LOGD("ZlibCallbackInfo() status %{public}d", status);
+}
 
 ZlibCallbackInfo::~ZlibCallbackInfo() {}
 
@@ -35,7 +49,7 @@ int32_t ZlibCallbackInfo::ExcuteWork(uv_loop_s* loop, uv_work_t* work)
 {
     int32_t ret = uv_queue_work(
         loop, work, [](uv_work_t* work) {
-            APP_LOGI("ExcuteWork asyn work done");
+            APP_LOGD("ExcuteWork asyn work done");
         },
         [](uv_work_t* work, int status) {
             if (work == nullptr) {
@@ -84,6 +98,9 @@ int32_t ZlibCallbackInfo::ExcuteWork(uv_loop_s* loop, uv_work_t* work)
                 delete work;
                 work = nullptr;
             }
+            napi_status ret = napi_remove_env_cleanup_hook(asyncCallbackInfo->env, HandleEnvCleanup,
+                asyncCallbackInfo->data);
+            APP_LOGD("rm env hook %{public}d", ret);
             napi_close_handle_scope(asyncCallbackInfo->env, scope);
         });
     return ret;
@@ -91,9 +108,10 @@ int32_t ZlibCallbackInfo::ExcuteWork(uv_loop_s* loop, uv_work_t* work)
 
 void ZlibCallbackInfo::OnZipUnZipFinish(ErrCode result)
 {
+    APP_LOGD("OnZipUnZipFinish ret %{public}d", result);
     std::lock_guard<std::mutex> lock(validMutex_);
     if (!valid_) {
-        APP_LOGE("%{public}s, module exported object is invalid.", __func__);
+        APP_LOGE("module exported object is invalid");
         return;
     }
 
@@ -101,12 +119,12 @@ void ZlibCallbackInfo::OnZipUnZipFinish(ErrCode result)
     uv_loop_s* loop = nullptr;
     napi_get_uv_event_loop(env_, &loop);
     if (loop == nullptr) {
-        APP_LOGE("%{public}s, loop is nullptr.", __func__);
+        APP_LOGE("loop is nullptr");
         return;
     }
     uv_work_t* work = new (std::nothrow) uv_work_t;
     if (work == nullptr) {
-        APP_LOGE("create work failed!");
+        APP_LOGE("create work failed");
         return;
     }
     ErrCode err = ERR_OK;
@@ -123,6 +141,7 @@ void ZlibCallbackInfo::OnZipUnZipFinish(ErrCode result)
         .isCallBack = isCallBack_,
         .callbackResult = err,
         .deliverErrcode = deliverErrcode_,
+        .data = this,
     };
     std::unique_ptr<AsyncCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (asyncCallbackInfo == nullptr) {
@@ -171,6 +190,9 @@ void ZlibCallbackInfo::SetValid(bool valid)
 {
     std::lock_guard<std::mutex> lock(validMutex_);
     valid_ = valid;
+    if (!valid) {
+        env_ = nullptr;
+    }
 }
 }  // namespace LIBZIP
 }  // namespace AppExecFwk

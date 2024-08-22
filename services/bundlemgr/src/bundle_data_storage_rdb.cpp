@@ -15,13 +15,13 @@
 
 #include "bundle_data_storage_rdb.h"
 
-#include "app_log_wrapper.h"
 #include "bundle_exception_handler.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
 constexpr const char* BUNDLE_RDB_TABLE_NAME = "installed_bundle";
+const int8_t CLOSE_TIME = 15; // delay 15s to backup
 }
 BundleDataStorageRdb::BundleDataStorageRdb()
 {
@@ -130,6 +130,7 @@ bool BundleDataStorageRdb::SaveStorageBundleInfo(const InnerBundleInfo &innerBun
     bool ret = rdbDataManager_->InsertData(
         innerBundleInfo.GetBundleName(), innerBundleInfo.ToString());
     APP_LOGD("SaveStorageBundleInfo %{public}d", ret);
+    BackupRdb();
     return ret;
 }
 
@@ -142,12 +143,40 @@ bool BundleDataStorageRdb::DeleteStorageBundleInfo(const InnerBundleInfo &innerB
 
     bool ret = rdbDataManager_->DeleteData(innerBundleInfo.GetBundleName());
     APP_LOGD("DeleteStorageBundleInfo %{public}d", ret);
+    BackupRdb();
     return ret;
 }
 
 bool BundleDataStorageRdb::ResetKvStore()
 {
     return true;
+}
+
+void BundleDataStorageRdb::BackupRdb()
+{
+    if (isBackingUp_) {
+        return;
+    }
+    isBackingUp_ = true;
+    std::weak_ptr<BundleDataStorageRdb> weakPtr = weak_from_this();
+    auto task = [weakPtr] {
+        APP_LOGI("bms.db backup start");
+        std::this_thread::sleep_for(std::chrono::seconds(CLOSE_TIME));
+        auto sharedPtr = weakPtr.lock();
+        if (sharedPtr == nullptr) {
+            APP_LOGE("sharedPtr is null");
+            return;
+        }
+        if (sharedPtr->rdbDataManager_ != nullptr) {
+            sharedPtr->rdbDataManager_->BackupRdb();
+        } else {
+            APP_LOGE("rdbDataManager_ is null");
+        }
+        sharedPtr->isBackingUp_ = false;
+        APP_LOGI("bms.db backup end");
+    };
+    std::thread backUpThread(task);
+    backUpThread.detach();
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

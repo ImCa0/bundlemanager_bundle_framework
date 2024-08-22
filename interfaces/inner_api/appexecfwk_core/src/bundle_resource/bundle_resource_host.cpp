@@ -27,19 +27,13 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-constexpr size_t MAX_PARCEL_CAPACITY = 200 * 1024 * 1024; // 200M
+constexpr size_t MAX_PARCEL_CAPACITY = 1024 * 1024 * 1024; // max allow 1 GB resource size
+constexpr size_t MAX_IPC_ALLOWED_CAPACITY = 100 * 1024 * 1024; // max ipc size 100MB
+const std::string BUNDLE_RESOURCE_ASHMEM_NAME = "bundleResourceAshemeName";
 }
 BundleResourceHost::BundleResourceHost()
 {
     APP_LOGD("start");
-    funcMap_.emplace(static_cast<uint32_t>(BundleResourceInterfaceCode::GET_BUNDLE_RESOURCE_INFO),
-        &BundleResourceHost::HandleGetBundleResourceInfo);
-    funcMap_.emplace(static_cast<uint32_t>(BundleResourceInterfaceCode::GET_LAUNCHER_ABILITY_RESOURCE_INFO),
-        &BundleResourceHost::HandleGetLauncherAbilityResourceInfo);
-    funcMap_.emplace(static_cast<uint32_t>(BundleResourceInterfaceCode::GET_ALL_BUNDLE_RESOURCE_INFO),
-        &BundleResourceHost::HandleGetAllBundleResourceInfo);
-    funcMap_.emplace(static_cast<uint32_t>(BundleResourceInterfaceCode::GET_ALL_LAUNCHER_ABILITY_RESOURCE_INFO),
-        &BundleResourceHost::HandleGetAllLauncherAbilityResourceInfo);
 }
 
 int32_t BundleResourceHost::OnRemoteRequest(uint32_t code, MessageParcel &data,
@@ -55,11 +49,31 @@ int32_t BundleResourceHost::OnRemoteRequest(uint32_t code, MessageParcel &data,
     }
 
     ErrCode errCode = ERR_OK;
-    if (funcMap_.find(code) != funcMap_.end() && funcMap_[code] != nullptr) {
-        errCode = (this->*funcMap_[code])(data, reply);
-    } else {
-        APP_LOGW("bundle resource host receives unknown %{public}u", code);
-        return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
+    switch (code) {
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::GET_BUNDLE_RESOURCE_INFO):
+            errCode = this->HandleGetBundleResourceInfo(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::GET_LAUNCHER_ABILITY_RESOURCE_INFO):
+            errCode = this->HandleGetLauncherAbilityResourceInfo(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::GET_ALL_BUNDLE_RESOURCE_INFO):
+            errCode = this->HandleGetAllBundleResourceInfo(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::GET_ALL_LAUNCHER_ABILITY_RESOURCE_INFO):
+            errCode = this->HandleGetAllLauncherAbilityResourceInfo(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_BUNDLE_NAME):
+            errCode = this->HandleAddResourceInfoByBundleName(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::ADD_RESOURCE_INFO_BY_ABILITY):
+            errCode = this->HandleAddResourceInfoByAbility(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleResourceInterfaceCode::DELETE_RESOURCE_INFO):
+            errCode = this->HandleDeleteResourceInfo(data, reply);
+            break;
+        default:
+            APP_LOGW("bundle resource host receives unknown %{public}u", code);
+            return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
     APP_LOGD("bundle resource host finish to process message, errCode: %{public}d", errCode);
     return (errCode == ERR_OK) ? NO_ERROR : UNKNOWN_ERROR;
@@ -133,10 +147,97 @@ ErrCode BundleResourceHost::HandleGetAllLauncherAbilityResourceInfo(MessageParce
     return ERR_OK;
 }
 
-template<typename T>
-ErrCode BundleResourceHost::WriteParcelInfo(const T &parcelInfo, MessageParcel &reply) const
+ErrCode BundleResourceHost::HandleAddResourceInfoByBundleName(MessageParcel &data, MessageParcel &reply)
 {
-    Parcel tmpParcel;
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    int32_t userId = data.ReadInt32();
+    ErrCode ret = AddResourceInfoByBundleName(bundleName, userId);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleResourceHost::HandleAddResourceInfoByAbility(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string bundleName = data.ReadString();
+    std::string moduleName = data.ReadString();
+    std::string abilityName = data.ReadString();
+    int32_t userId = data.ReadInt32();
+    ErrCode ret = AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleResourceHost::HandleDeleteResourceInfo(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string key = data.ReadString();
+    ErrCode ret = DeleteResourceInfo(key);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+void BundleResourceHost::ClearAshmem(sptr<Ashmem> &optMem)
+{
+    if (optMem != nullptr) {
+        optMem->UnmapAshmem();
+        optMem->CloseAshmem();
+    }
+}
+
+int32_t BundleResourceHost::AllocatAshmemNum()
+{
+    std::lock_guard<std::mutex> lock(bundleAshmemMutex_);
+    return ashmemNum_++;
+}
+
+ErrCode BundleResourceHost::WriteParcelableIntoAshmem(MessageParcel &tempParcel, MessageParcel &reply)
+{
+    size_t dataSize = tempParcel.GetDataSize();
+    // The ashmem name must be unique.
+    sptr<Ashmem> ashmem = Ashmem::CreateAshmem(
+        (BUNDLE_RESOURCE_ASHMEM_NAME + std::to_string(AllocatAshmemNum())).c_str(), dataSize);
+    if (ashmem == nullptr) {
+        APP_LOGE("Create shared memory failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    // Set the read/write mode of the ashme.
+    if (!ashmem->MapReadAndWriteAshmem()) {
+        APP_LOGE("Map shared memory fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    // Write the size and content of each item to the ashmem.
+    int32_t offset = 0;
+    if (!ashmem->WriteToAshmem(reinterpret_cast<uint8_t *>(tempParcel.GetData()), dataSize, offset)) {
+        APP_LOGE("Write info to shared memory fail");
+        ClearAshmem(ashmem);
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    if (!reply.WriteAshmem(ashmem)) {
+        ClearAshmem(ashmem);
+        APP_LOGE("Write ashmem to tempParcel fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    ClearAshmem(ashmem);
+    return ERR_OK;
+}
+
+template<typename T>
+ErrCode BundleResourceHost::WriteParcelInfo(const T &parcelInfo, MessageParcel &reply)
+{
+    MessageParcel tmpParcel;
     (void)tmpParcel.SetMaxCapacity(MAX_PARCEL_CAPACITY);
     if (!tmpParcel.WriteParcelable(&parcelInfo)) {
         APP_LOGE("write parcel failed");
@@ -147,7 +248,10 @@ ErrCode BundleResourceHost::WriteParcelInfo(const T &parcelInfo, MessageParcel &
         APP_LOGE("write parcel failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-
+    if (dataSize > MAX_IPC_ALLOWED_CAPACITY) {
+        APP_LOGI("datasize is too large, use ashmem");
+        return WriteParcelableIntoAshmem(tmpParcel, reply);
+    }
     if (!reply.WriteRawData(reinterpret_cast<uint8_t *>(tmpParcel.GetData()), dataSize)) {
         APP_LOGE("write parcel failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -158,7 +262,7 @@ ErrCode BundleResourceHost::WriteParcelInfo(const T &parcelInfo, MessageParcel &
 template<typename T>
 ErrCode BundleResourceHost::WriteVectorToParcel(std::vector<T> &parcelVector, MessageParcel &reply)
 {
-    Parcel tempParcel;
+    MessageParcel tempParcel;
     (void)tempParcel.SetMaxCapacity(MAX_PARCEL_CAPACITY);
     if (!tempParcel.WriteInt32(parcelVector.size())) {
         APP_LOGE("write failed");
@@ -173,17 +277,19 @@ ErrCode BundleResourceHost::WriteVectorToParcel(std::vector<T> &parcelVector, Me
     }
 
     size_t dataSize = tempParcel.GetDataSize();
-    if (!reply.WriteInt32(static_cast<int32_t>(dataSize))) {
+    if (!reply.WriteUint32(dataSize)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
-    if (!reply.WriteRawData(
-        reinterpret_cast<uint8_t *>(tempParcel.GetData()), dataSize)) {
-        APP_LOGE("Failed to write data");
+    if (dataSize > MAX_IPC_ALLOWED_CAPACITY) {
+        APP_LOGI("datasize is too large, use ashmem");
+        return WriteParcelableIntoAshmem(tempParcel, reply);
+    }
+    if (!reply.WriteRawData(reinterpret_cast<uint8_t *>(tempParcel.GetData()), dataSize)) {
+        APP_LOGE("write parcel failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-
     return ERR_OK;
 }
 } // AppExecFwk

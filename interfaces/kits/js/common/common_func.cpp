@@ -67,6 +67,7 @@ constexpr const char* ROUTER_MAP = "routerMap";
 constexpr const char* PAGE_SOURCE_FILE = "pageSourceFile";
 constexpr const char* BUILD_FUNCTION = "buildFunction";
 constexpr const char* DATA = "data";
+constexpr const char* CUSTOM_DATA = "customData";
 constexpr const char* KEY = "key";
 constexpr const char* VALUE = "value";
 constexpr const char* CODE_PATH = "codePath";
@@ -145,33 +146,34 @@ static std::unordered_map<int32_t, int32_t> ERR_MAP = {
     { ERR_EXT_RESOURCE_MANAGER_GET_EXT_RESOURCE_FAILED, ERROR_GET_EXTEND_RESOURCE },
     { ERR_EXT_RESOURCE_MANAGER_GET_DYNAMIC_ICON_FAILED, ERROR_GET_DYNAMIC_ICON },
     { ERR_EXT_RESOURCE_MANAGER_DISABLE_DYNAMIC_ICON_FAILED, ERROR_DISABLE_DYNAMIC_ICON },
+    { ERR_APPEXECFWK_INSTALL_FAILED_CONTROLLED, ERROR_INSTALL_FAILED_CONTROLLED },
     { ERR_EXT_RESOURCE_MANAGER_ENABLE_DYNAMIC_ICON_FAILED, ERROR_ENABLE_DYNAMIC_ICON },
     { ERR_BUNDLE_MANAGER_INVALID_SCHEME, ERROR_INVALID_LINK },
     { ERR_BUNDLE_MANAGER_SCHEME_NOT_IN_QUERYSCHEMES, ERROR_SCHEME_NOT_IN_QUERYSCHEMES },
-    { ERR_BUNDLE_MANAGER_INVALID_DEVELOPERID, ERROR_INVALID_DEVELOPERID },
     { ERR_BUNDLE_MANAGER_BUNDLE_CAN_NOT_BE_UNINSTALLED, ERROR_BUNDLE_CAN_NOT_BE_UNINSTALLED},
     { ERR_APPEXECFWK_PERMISSION_DENIED, ERROR_PERMISSION_DENIED_ERROR },
+    { ERR_BUNDLE_MANAGER_INVALID_DEVELOPERID, ERROR_INVALID_DEVELOPERID },
     { ERR_BUNDLE_MANAGER_START_SHORTCUT_FAILED, ERROR_START_SHORTCUT_ERROR },
+    { ERR_APPEXECFWK_NATIVE_INSTALL_FAILED, ERROR_INSTALL_NATIVE_FAILED},
+    { ERR_APPEXECFWK_NATIVE_UNINSTALL_FAILED, ERROR_UNINSTALL_NATIVE_FAILED},
+    { ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE, ERROR_INVALID_APPINDEX},
     { ERR_APPEXECFWK_CLONE_INSTALL_PARAM_ERROR, ERROR_BUNDLE_NOT_EXIST },
     { ERR_APPEXECFWK_CLONE_INSTALL_APP_NOT_EXISTED, ERROR_BUNDLE_NOT_EXIST },
     { ERR_APPEXECFWK_CLONE_INSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID, ERROR_BUNDLE_NOT_EXIST },
     { ERR_APPEXECFWK_CLONE_INSTALL_USER_NOT_EXIST, ERROR_INVALID_USER_ID },
     { ERR_APPEXECFWK_CLONE_INSTALL_INVALID_APP_INDEX, ERROR_INVALID_APPINDEX },
     { ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXISTED, ERROR_INVALID_APPINDEX },
+    { ERR_APPEXECFWK_SANDBOX_INSTALL_INVALID_APP_INDEX, ERROR_INVALID_APPINDEX },
     { ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_BUNDLE_NAME, ERROR_BUNDLE_NOT_EXIST },
     { ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_APP_INDEX, ERROR_INVALID_APPINDEX },
     { ERR_APPEXECFWK_CLONE_UNINSTALL_USER_NOT_EXIST, ERROR_INVALID_USER_ID },
     { ERR_APPEXECFWK_CLONE_UNINSTALL_APP_NOT_EXISTED, ERROR_BUNDLE_NOT_EXIST },
     { ERR_APPEXECFWK_CLONE_UNINSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID, ERROR_BUNDLE_NOT_EXIST },
     { ERR_APPEXECFWK_CLONE_UNINSTALL_APP_NOT_CLONED, ERROR_INVALID_APPINDEX },
-    { ERR_APPEXECFWK_INSTALL_FAILED_CONTROLLED, ERROR_INSTALL_FAILED_CONTROLLED },
     { ERR_APPEXECFWK_CLONE_INSTALL_APP_INDEX_EXCEED_MAX_NUMBER, ERROR_INVALID_APPINDEX },
-    { ERR_APPEXECFWK_SANDBOX_INSTALL_INVALID_APP_INDEX, ERROR_INVALID_APPINDEX },
     { ERR_APPEXECFWK_CLONE_INSTALL_APP_NOT_SUPPORTED_MULTI_TYPE, ERROR_APP_NOT_SUPPORTED_MULTI_TYPE },
-    { ERR_APPEXECFWK_NATIVE_INSTALL_FAILED, ERROR_INSTALL_NATIVE_FAILED},
-    { ERR_APPEXECFWK_NATIVE_UNINSTALL_FAILED, ERROR_UNINSTALL_NATIVE_FAILED},
-    { ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE, ERROR_INVALID_APPINDEX},
     { ERR_APPEXECFWK_CLONE_QUERY_NO_CLONE_APP, ERROR_INVALID_APPINDEX },
+    { ERR_SHORTCUT_MANAGER_SHORTCUT_ID_ILLEGAL, ERROR_SHORTCUT_ID_ILLEGAL_ERROR },
 };
 }
 using Want = OHOS::AAFwk::Want;
@@ -182,7 +184,7 @@ sptr<IRemoteObject::DeathRecipient> CommonFunc::deathRecipient_(new (std::nothro
 
 void CommonFunc::BundleMgrCommonDeathRecipient::OnRemoteDied([[maybe_unused]] const wptr<IRemoteObject>& remote)
 {
-    APP_LOGD("BundleManagerService dead.");
+    APP_LOGD("BundleManagerService dead");
     std::lock_guard<std::mutex> lock(bundleMgrMutex_);
     bundleMgr_ = nullptr;
 };
@@ -194,17 +196,27 @@ napi_value CommonFunc::WrapVoidToJS(napi_env env)
     return result;
 }
 
+bool CommonFunc::CheckBundleFlagWithPermission(int32_t flag)
+{
+    if ((static_cast<uint32_t>(flag) &
+        static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION))
+        != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_REQUESTED_PERMISSION)) {
+        return false;
+    }
+    return true;
+}
+
 bool CommonFunc::ParseInt(napi_env env, napi_value args, int32_t &param)
 {
     napi_valuetype valuetype = napi_undefined;
     napi_typeof(env, args, &valuetype);
     if (valuetype != napi_number) {
-        APP_LOGD("Wrong argument type. int32 expected.");
+        APP_LOGD("Wrong argument type. int32 expected");
         return false;
     }
     int32_t value = 0;
     if (napi_get_value_int32(env, args, &value) != napi_ok) {
-        APP_LOGD("napi_get_value_int32 failed.");
+        APP_LOGD("napi_get_value_int32 failed");
         return false;
     }
     param = value;
@@ -389,17 +401,17 @@ sptr<IBundleMgr> CommonFunc::GetBundleMgr()
     if (bundleMgr_ == nullptr) {
         auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
         if (systemAbilityManager == nullptr) {
-            APP_LOGE("systemAbilityManager is null.");
+            APP_LOGE("systemAbilityManager is null");
             return nullptr;
         }
         auto bundleMgrSa = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
         if (bundleMgrSa == nullptr) {
-            APP_LOGE("bundleMgrSa is null.");
+            APP_LOGE("bundleMgrSa is null");
             return nullptr;
         }
         bundleMgr_ = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
         if (bundleMgr_ == nullptr) {
-            APP_LOGE("iface_cast failed.");
+            APP_LOGE("iface_cast failed");
             return nullptr;
         }
         bundleMgr_->AsObject()->AddDeathRecipient(deathRecipient_);
@@ -533,11 +545,11 @@ void CommonFunc::ConvertWantInfo(napi_env env, napi_value objWantInfo, const Wan
 
 bool CommonFunc::ParseElementName(napi_env env, napi_value args, Want &want)
 {
-    APP_LOGD("begin to parse ElementName.");
+    APP_LOGD("begin to parse ElementName");
     napi_valuetype valueType = napi_undefined;
     napi_typeof(env, args, &valueType);
     if (valueType != napi_object) {
-        APP_LOGW("args not object type.");
+        APP_LOGW("args not object type");
         return false;
     }
     napi_value prop = nullptr;
@@ -564,11 +576,11 @@ bool CommonFunc::ParseElementName(napi_env env, napi_value args, Want &want)
 
 bool CommonFunc::ParseElementName(napi_env env, napi_value args, ElementName &elementName)
 {
-    APP_LOGD("begin to parse ElementName.");
+    APP_LOGD("begin to parse ElementName");
     napi_valuetype valueType = napi_undefined;
     napi_typeof(env, args, &valueType);
     if (valueType != napi_object) {
-        APP_LOGW("args not object type.");
+        APP_LOGW("args not object type");
         return false;
     }
     napi_value prop = nullptr;
@@ -1081,9 +1093,7 @@ void CommonFunc::ConvertAbilityInfo(napi_env env, const AbilityInfo &abilityInfo
     NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nWindowSize));
     ConvertWindowSize(env, abilityInfo, nWindowSize);
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, "windowSize", nWindowSize));
-    napi_value nAppIndex;
-    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, abilityInfo.appIndex, &nAppIndex));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, APP_INDEX, nAppIndex));
+
     napi_value nSkills;
     size = abilityInfo.skills.size();
     NAPI_CALL_RETURN_VOID(env, napi_create_array_with_length(env, size, &nSkills));
@@ -1094,6 +1104,9 @@ void CommonFunc::ConvertAbilityInfo(napi_env env, const AbilityInfo &abilityInfo
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nSkills, index, nSkill));
     }
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, SKILLS, nSkills));
+    napi_value nAppIndex;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, abilityInfo.appIndex, &nAppIndex));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAbilityInfo, APP_INDEX, nAppIndex));
 }
 
 void CommonFunc::ConvertExtensionInfos(napi_env env, const std::vector<ExtensionAbilityInfo> &extensionInfos,
@@ -1326,7 +1339,7 @@ void CommonFunc::ConvertApplicationInfo(napi_env env, napi_value objAppInfo, con
     napi_value nName;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, NAME, nName));
-    APP_LOGD("ConvertApplicationInfo name=%{public}s.", appInfo.name.c_str());
+    APP_LOGD("ConvertApplicationInfo name=%{public}s", appInfo.name.c_str());
 
     napi_value nBundleType;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, static_cast<int32_t>(appInfo.bundleType), &nBundleType));
@@ -1490,6 +1503,20 @@ void CommonFunc::ConvertApplicationInfo(napi_env env, napi_value objAppInfo, con
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appInfo.installSource.c_str(), NAPI_AUTO_LENGTH,
         &nInstallSource));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "installSource", nInstallSource));
+
+    napi_value nReleaseType;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, appInfo.apiReleaseType.c_str(), NAPI_AUTO_LENGTH,
+        &nReleaseType));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "releaseType", nReleaseType));
+
+    napi_value nCloudFileSyncEnabled;
+    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, appInfo.cloudFileSyncEnabled, &nCloudFileSyncEnabled));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, "cloudFileSyncEnabled",
+        nCloudFileSyncEnabled));
+
+    napi_value nFlags;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, appInfo.applicationFlags, &nFlags));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, FLAGS, nFlags));
 }
 
 void CommonFunc::ConvertPermissionDef(napi_env env, napi_value result, const PermissionDef &permissionDef)
@@ -1583,6 +1610,11 @@ void CommonFunc::ConvertSignatureInfo(napi_env env, const SignatureInfo &signatu
     NAPI_CALL_RETURN_VOID(
         env, napi_create_string_utf8(env, signatureInfo.appIdentifier.c_str(), NAPI_AUTO_LENGTH, &nAppIdentifier));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "appIdentifier", nAppIdentifier));
+
+    napi_value nCertificate;
+    NAPI_CALL_RETURN_VOID(
+        env, napi_create_string_utf8(env, signatureInfo.certificate.c_str(), NAPI_AUTO_LENGTH, &nCertificate));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "certificate", nCertificate));
 }
 
 void CommonFunc::ConvertHapModuleInfo(napi_env env, const HapModuleInfo &hapModuleInfo, napi_value objHapModuleInfo)
@@ -1590,7 +1622,7 @@ void CommonFunc::ConvertHapModuleInfo(napi_env env, const HapModuleInfo &hapModu
     napi_value nName;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, hapModuleInfo.name.c_str(), NAPI_AUTO_LENGTH, &nName));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objHapModuleInfo, NAME, nName));
-    APP_LOGD("ConvertHapModuleInfo name=%{public}s.", hapModuleInfo.name.c_str());
+    APP_LOGD("ConvertHapModuleInfo name=%{public}s", hapModuleInfo.name.c_str());
 
     napi_value nIcon;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, hapModuleInfo.iconPath.c_str(), NAPI_AUTO_LENGTH, &nIcon));
@@ -1759,10 +1791,37 @@ void CommonFunc::ConvertRouterItem(napi_env env, const RouterItem &routerItem, n
         env, routerItem.buildFunction.c_str(), NAPI_AUTO_LENGTH, &nBuildFunction));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, BUILD_FUNCTION, nBuildFunction));
 
-    napi_value nData;
+    napi_value nDataArray;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nDataArray));
+    ConvertRouterDataInfos(env, routerItem.data, nDataArray);
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, DATA, nDataArray));
+
+    napi_value nCustomData;
     NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
-        env, routerItem.data.c_str(), NAPI_AUTO_LENGTH, &nData));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, DATA, nData));
+        env, routerItem.customData.c_str(), NAPI_AUTO_LENGTH, &nCustomData));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, CUSTOM_DATA, nCustomData));
+}
+
+void CommonFunc::ConvertRouterDataInfos(napi_env env,
+    const std::map<std::string, std::string> &data, napi_value objInfos)
+{
+    size_t index = 0;
+    for (const auto &item : data) {
+        napi_value objInfo = nullptr;
+        napi_create_object(env, &objInfo);
+
+        napi_value nKey;
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
+            env, item.first.c_str(), NAPI_AUTO_LENGTH, &nKey));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objInfo, KEY, nKey));
+
+        napi_value nValue;
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(
+            env, item.second.c_str(), NAPI_AUTO_LENGTH, &nValue));
+        NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objInfo, VALUE, nValue));
+
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, objInfos, index++, objInfo));
+    }
 }
 
 void CommonFunc::ConvertDependency(napi_env env, const Dependency &dependency, napi_value value)
@@ -2048,6 +2107,14 @@ void CommonFunc::ConvertShortCutInfo(napi_env env, const ShortcutInfo &shortcutI
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, intents, index, intent));
     }
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "wants", intents));
+    // wrap appIndex
+    napi_value appIndex;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, shortcutInfo.appIndex, &appIndex));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "appIndex", appIndex));
+    // wrap sourceType
+    napi_value sourceType;
+    NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, shortcutInfo.sourceType, &sourceType));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "sourceType", sourceType));
 }
 
 void CommonFunc::ConvertShortCutInfos(napi_env env, const std::vector<ShortcutInfo> &shortcutInfos, napi_value value)
@@ -2072,32 +2139,32 @@ void CommonFunc::ConvertOverlayModuleInfo(napi_env env, const OverlayModuleInfo 
     NAPI_CALL_RETURN_VOID(env,
         napi_create_string_utf8(env, info.bundleName.c_str(), NAPI_AUTO_LENGTH, &nBundleName));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objOverlayModuleInfo, BUNDLE_NAME, nBundleName));
-    APP_LOGD("ConvertOverlayModuleInfo bundleName=%{public}s.", info.bundleName.c_str());
+    APP_LOGD("ConvertOverlayModuleInfo bundleName=%{public}s", info.bundleName.c_str());
 
     napi_value nModuleName;
     NAPI_CALL_RETURN_VOID(env,
         napi_create_string_utf8(env, info.moduleName.c_str(), NAPI_AUTO_LENGTH, &nModuleName));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objOverlayModuleInfo, MODULE_NAME, nModuleName));
-    APP_LOGD("ConvertOverlayModuleInfo moduleName=%{public}s.", info.moduleName.c_str());
+    APP_LOGD("ConvertOverlayModuleInfo moduleName=%{public}s", info.moduleName.c_str());
 
     napi_value nTargetModuleName;
     NAPI_CALL_RETURN_VOID(env,
         napi_create_string_utf8(env, info.targetModuleName.c_str(), NAPI_AUTO_LENGTH, &nTargetModuleName));
     NAPI_CALL_RETURN_VOID(env,
         napi_set_named_property(env, objOverlayModuleInfo, TARGET_MODULE_NAME, nTargetModuleName));
-    APP_LOGD("ConvertOverlayModuleInfo targetModuleName=%{public}s.", info.targetModuleName.c_str());
+    APP_LOGD("ConvertOverlayModuleInfo targetModuleName=%{public}s", info.targetModuleName.c_str());
 
     napi_value nPriority;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, info.priority, &nPriority));
     NAPI_CALL_RETURN_VOID(env,
         napi_set_named_property(env, objOverlayModuleInfo, PRIORITY, nPriority));
-    APP_LOGD("ConvertOverlayModuleInfo priority=%{public}d.", info.priority);
+    APP_LOGD("ConvertOverlayModuleInfo priority=%{public}d", info.priority);
 
     napi_value nState;
     NAPI_CALL_RETURN_VOID(env, napi_create_int32(env, info.state, &nState));
     NAPI_CALL_RETURN_VOID(env,
         napi_set_named_property(env, objOverlayModuleInfo, STATE, nState));
-    APP_LOGD("ConvertOverlayModuleInfo state=%{public}d.", info.state);
+    APP_LOGD("ConvertOverlayModuleInfo state=%{public}d", info.state);
 }
 
 void CommonFunc::ConvertOverlayModuleInfos(napi_env env, const std::vector<OverlayModuleInfo> &Infos,
@@ -2143,11 +2210,11 @@ std::string CommonFunc::ObtainCallingBundleName()
     std::string callingBundleName;
     auto bundleMgr = GetBundleMgr();
     if (bundleMgr == nullptr) {
-        APP_LOGE("CommonFunc::GetBundleMgr failed.");
+        APP_LOGE("CommonFunc::GetBundleMgr failed");
         return callingBundleName;
     }
     if (!bundleMgr->ObtainCallingBundleName(callingBundleName)) {
-        APP_LOGE("obtain calling bundleName failed.");
+        APP_LOGE("obtain calling bundleName failed");
     }
     return callingBundleName;
 }
@@ -2298,7 +2365,7 @@ bool CommonFunc::ParseShortcutWant(napi_env env, napi_value param, ShortcutInten
     napi_get_named_property(env, param, "targetModule", &prop);
     std::string targetModule;
     if (!ParseString(env, prop, targetModule)) {
-        return false;
+        targetModule = "";
     }
     shortcutIntent.targetModule = targetModule;
 
@@ -2314,7 +2381,7 @@ bool CommonFunc::ParseShortcutWant(napi_env env, napi_value param, ShortcutInten
     napi_get_named_property(env, param, "parameters", &prop);
     std::map<std::string, std::string> parameters;
     if (!ParseParameters(env, prop, parameters)) {
-        return false;
+        parameters.clear();
     }
     shortcutIntent.parameters = parameters;
     return true;
@@ -2373,7 +2440,7 @@ bool CommonFunc::ParseShortCutInfo(napi_env env, napi_value param, ShortcutInfo 
     napi_get_named_property(env, param, "moduleName", &prop);
     std::string moduleName;
     if (!ParseString(env, prop, moduleName)) {
-        return false;
+        moduleName = "";
     }
     shortcutInfo.moduleName = moduleName;
 
@@ -2381,7 +2448,7 @@ bool CommonFunc::ParseShortCutInfo(napi_env env, napi_value param, ShortcutInfo 
     napi_get_named_property(env, param, "hostAbility", &prop);
     std::string hostAbility;
     if (!ParseString(env, prop, hostAbility)) {
-        return false;
+        hostAbility = "";
     }
     shortcutInfo.hostAbility = hostAbility;
 
@@ -2389,7 +2456,7 @@ bool CommonFunc::ParseShortCutInfo(napi_env env, napi_value param, ShortcutInfo 
     napi_get_named_property(env, param, "icon", &prop);
     std::string icon;
     if (!ParseString(env, prop, icon)) {
-        return false;
+        icon = "";
     }
     shortcutInfo.icon = icon;
 
@@ -2397,7 +2464,7 @@ bool CommonFunc::ParseShortCutInfo(napi_env env, napi_value param, ShortcutInfo 
     napi_get_named_property(env, param, "iconId", &prop);
     int32_t iconId;
     if (!ParseInt(env, prop, iconId)) {
-        return false;
+        iconId = 0;
     }
     shortcutInfo.iconId = iconId;
 
@@ -2405,7 +2472,7 @@ bool CommonFunc::ParseShortCutInfo(napi_env env, napi_value param, ShortcutInfo 
     napi_get_named_property(env, param, "label", &prop);
     std::string label;
     if (!ParseString(env, prop, label)) {
-        return false;
+        label = "";
     }
     shortcutInfo.label = label;
 
@@ -2413,7 +2480,7 @@ bool CommonFunc::ParseShortCutInfo(napi_env env, napi_value param, ShortcutInfo 
     napi_get_named_property(env, param, "labelId", &prop);
     int32_t labelId;
     if (!ParseInt(env, prop, labelId)) {
-        return false;
+        labelId = 0;
     }
     shortcutInfo.labelId = labelId;
 
@@ -2421,9 +2488,33 @@ bool CommonFunc::ParseShortCutInfo(napi_env env, napi_value param, ShortcutInfo 
     napi_get_named_property(env, param, "wants", &prop);
     std::vector<ShortcutIntent> intents;
     if (!ParseShortcutWantArray(env, prop, intents)) {
-        return false;
+        intents.clear();
     }
     shortcutInfo.intents = intents;
+
+    // parse appIndex
+    napi_get_named_property(env, param, "appIndex", &prop);
+    int32_t appIndex;
+    if (!ParseInt(env, prop, appIndex)) {
+        appIndex = -1;
+    }
+    shortcutInfo.appIndex = appIndex;
+
+    // parse sourceType
+    napi_get_named_property(env, param, "sourceType", &prop);
+    int32_t sourceType;
+    if (!ParseInt(env, prop, sourceType)) {
+        sourceType = -1;
+    }
+    shortcutInfo.sourceType = sourceType;
+    return true;
+}
+
+bool CommonFunc::CheckShortcutInfo(const ShortcutInfo &shortcutInfo)
+{
+    if (shortcutInfo.appIndex < 0 || shortcutInfo.sourceType == -1) {
+        return false;
+    }
     return true;
 }
 

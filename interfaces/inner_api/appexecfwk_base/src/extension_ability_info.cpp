@@ -28,37 +28,37 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-const std::string JSON_KEY_SKILLS = "skills";
+const char* JSON_KEY_SKILLS = "skills";
 namespace {
-const std::string NAME = "name";
-const std::string SRC_ENTRANCE = "srcEntrance";
-const std::string ICON = "icon";
-const std::string ICON_ID = "iconId";
-const std::string LABEL = "label";
-const std::string LABEL_ID = "labelId";
-const std::string DESCRIPTION = "description";
-const std::string DESCRIPTION_ID = "descriptionId";
-const std::string PRIORITY = "priority";
-const std::string TYPE = "type";
-const std::string EXTENSION_TYPE_NAME = "extensionTypeName";
-const std::string PERMISSIONS = "permissions";
-const std::string READ_PERMISSION = "readPermission";
-const std::string WRITE_PERMISSION = "writePermission";
-const std::string URI = "uri";
-const std::string VISIBLE = "visible";
-const std::string META_DATA = "metadata";
-const std::string RESOURCE_PATH = "resourcePath";
-const std::string ENABLED = "enabled";
-const std::string PROCESS = "process";
-const std::string COMPILE_MODE = "compileMode";
-const std::string UID = "uid";
-const std::string APP_INDEX = "appIndex";
-const size_t ABILITY_CAPACITY = 10240; // 10K
-const std::string EXTENSION_PROCESS_MODE = "extensionProcessMode";
-const std::string NEED_CREATE_SANDBOX = "needCreateSandbox";
-const std::string DATA_GROUP_IDS = "dataGroupIds";
-const std::string JSON_KEY_VALID_DATA_GROUP_IDS = "validDataGroupIds";
-const std::string SKILLS = "skills";
+const char* NAME = "name";
+const char* SRC_ENTRANCE = "srcEntrance";
+const char* ICON = "icon";
+const char* ICON_ID = "iconId";
+const char* LABEL = "label";
+const char* LABEL_ID = "labelId";
+const char* DESCRIPTION = "description";
+const char* DESCRIPTION_ID = "descriptionId";
+const char* PRIORITY = "priority";
+const char* TYPE = "type";
+const char* EXTENSION_TYPE_NAME = "extensionTypeName";
+const char* PERMISSIONS = "permissions";
+const char* READ_PERMISSION = "readPermission";
+const char* WRITE_PERMISSION = "writePermission";
+const char* URI = "uri";
+const char* VISIBLE = "visible";
+const char* META_DATA = "metadata";
+const char* RESOURCE_PATH = "resourcePath";
+const char* ENABLED = "enabled";
+const char* PROCESS = "process";
+const char* COMPILE_MODE = "compileMode";
+const char* UID = "uid";
+const char* APP_INDEX = "appIndex";
+const uint16_t ABILITY_CAPACITY = 10240; // 10K
+const char* EXTENSION_PROCESS_MODE = "extensionProcessMode";
+const char* SKILLS = "skills";
+const char* NEED_CREATE_SANDBOX = "needCreateSandbox";
+const char* DATA_GROUP_IDS = "dataGroupIds";
+const char* JSON_KEY_VALID_DATA_GROUP_IDS = "validDataGroupIds";
 
 const std::unordered_map<std::string, ExtensionAbilityType> EXTENSION_TYPE_MAP = {
     { "form", ExtensionAbilityType::FORM },
@@ -83,8 +83,8 @@ const std::unordered_map<std::string, ExtensionAbilityType> EXTENSION_TYPE_MAP =
     { "action", ExtensionAbilityType::ACTION },
     { "adsService", ExtensionAbilityType::ADS_SERVICE },
     { "embeddedUI", ExtensionAbilityType::EMBEDDED_UI },
-    { "insightIntentUI", ExtensionAbilityType::INSIGHT_INTENT_UI },
     { "statusBarView", ExtensionAbilityType::STATUS_BAR_VIEW },
+    { "insightIntentUI", ExtensionAbilityType::INSIGHT_INTENT_UI },
     { "autoFill/password", ExtensionAbilityType::AUTO_FILL_PASSWORD },
     { "appAccountAuthorization", ExtensionAbilityType::APP_ACCOUNT_AUTHORIZATION },
     { "ui", ExtensionAbilityType::UI },
@@ -107,9 +107,9 @@ const std::unordered_map<std::string, ExtensionAbilityType> EXTENSION_TYPE_MAP =
     { "sysPicker/meetimeContact", ExtensionAbilityType::SYSPICKER_MEETIMECONTACT },
     { "sysPicker/meetimeCallLog", ExtensionAbilityType::SYSPICKER_MEETIMECALLLOG },
     { "sysPicker/photoPicker", ExtensionAbilityType::SYSPICKER_PHOTOPICKER },
-    { "sysPicker/camera", ExtensionAbilityType::SYSPICKER_CAMERA },
     { "sysPicker/navigation", ExtensionAbilityType::SYSPICKER_NAVIGATION },
     { "sysPicker/appSelector", ExtensionAbilityType::SYSPICKER_APPSELECTOR },
+    { "sysPicker/camera", ExtensionAbilityType::SYSPICKER_CAMERA },
     { "sysPicker/filePicker", ExtensionAbilityType::SYSPICKER_FILEPICKER },
     { "sysPicker/audioPicker", ExtensionAbilityType::SYSPICKER_AUDIOPICKER },
     { "sys/commonUI", ExtensionAbilityType::SYS_COMMON_UI },
@@ -117,7 +117,10 @@ const std::unordered_map<std::string, ExtensionAbilityType> EXTENSION_TYPE_MAP =
     { "autoFill/smart", ExtensionAbilityType::AUTO_FILL_SMART },
     { "liveViewLockScreen", ExtensionAbilityType::LIVEVIEW_LOCKSCREEN },
     { "photoEditor", ExtensionAbilityType::PHOTO_EDITOR },
-    { "sysPicker/photoEditor", ExtensionAbilityType::SYSPICKER_PHOTOEDITOR }
+    { "sysPicker/photoEditor", ExtensionAbilityType::SYSPICKER_PHOTOEDITOR },
+    { "sys/visualExtension", ExtensionAbilityType::SYS_VISUAL },
+    { "uiService", ExtensionAbilityType::UI_SERVICE },
+    { "recentPhoto", ExtensionAbilityType::RECENT_PHOTO }
 };
 
 // the new extension type does not need to be added here
@@ -136,7 +139,8 @@ const std::set<std::string> NOT_NEED_CREATE_SANBOX_MODE = {
 const std::unordered_map<std::string, ExtensionProcessMode> EXTENSION_PROCESS_MODE_MAP = {
     { "instance", ExtensionProcessMode::INSTANCE },
     { "type", ExtensionProcessMode::TYPE },
-    { "bundle", ExtensionProcessMode::BUNDLE }
+    { "bundle", ExtensionProcessMode::BUNDLE },
+    { "runWithMainProcess", ExtensionProcessMode::RUN_WITH_MAIN_PROCESS }
 };
 
 bool ReadSkillInfoFromParcel(Parcel &parcel, std::vector<SkillUriForAbilityAndExtension> &skillUri)
@@ -228,6 +232,18 @@ bool ExtensionAbilityInfo::ReadFromParcel(Parcel &parcel)
         return false;
     }
     extensionProcessMode = static_cast<ExtensionProcessMode>(parcel.ReadInt32());
+    int32_t skillsSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, skillsSize);
+    CONTAINER_SECURITY_VERIFY(parcel, skillsSize, &skills);
+    for (auto i = 0; i < skillsSize; i++) {
+        std::unique_ptr<Skill> extensionSkillPtr(parcel.ReadParcelable<Skill>());
+        if (!extensionSkillPtr) {
+            APP_LOGE("ReadParcelable<SkillForExtension> failed");
+            return false;
+        }
+        skills.emplace_back(*extensionSkillPtr);
+    }
+
     needCreateSandbox = parcel.ReadBool();
     int32_t dataGroupIdsSize;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, dataGroupIdsSize);
@@ -241,18 +257,6 @@ bool ExtensionAbilityInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < validDataGroupIdsSize; i++) {
         dataGroupIds.emplace_back(Str16ToStr8(parcel.ReadString16()));
     }
-    int32_t skillsSize;
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, skillsSize);
-    CONTAINER_SECURITY_VERIFY(parcel, skillsSize, &skills);
-    for (auto i = 0; i < skillsSize; i++) {
-        std::unique_ptr<Skill> extensionSkillPtr(parcel.ReadParcelable<Skill>());
-        if (!extensionSkillPtr) {
-            APP_LOGE("ReadParcelable<SkillForExtension> failed");
-            return false;
-        }
-        skills.emplace_back(*extensionSkillPtr);
-    }
-
     return true;
 }
 
@@ -324,6 +328,10 @@ bool ExtensionAbilityInfo::Marshalling(Parcel &parcel) const
         MarshallingSkillUri(parcel, uri);
     }
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(extensionProcessMode));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, skills.size());
+    for (auto &skill : skills) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &skill);
+    }
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, needCreateSandbox);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, dataGroupIds.size());
     for (auto &dataGroupId : dataGroupIds) {
@@ -332,10 +340,6 @@ bool ExtensionAbilityInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, validDataGroupIds.size());
     for (auto &dataGroupId : validDataGroupIds) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(dataGroupId));
-    }
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, skills.size());
-    for (auto &skill : skills) {
-        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &skill);
     }
     return true;
 }
@@ -371,10 +375,10 @@ void to_json(nlohmann::json &jsonObject, const ExtensionAbilityInfo &extensionIn
         {UID, extensionInfo.uid},
         {APP_INDEX, extensionInfo.appIndex},
         {EXTENSION_PROCESS_MODE, extensionInfo.extensionProcessMode},
+        {JSON_KEY_SKILLS, extensionInfo.skills},
         {NEED_CREATE_SANDBOX, extensionInfo.needCreateSandbox},
         {DATA_GROUP_IDS, extensionInfo.dataGroupIds},
-        {JSON_KEY_VALID_DATA_GROUP_IDS, extensionInfo.validDataGroupIds},
-        {JSON_KEY_SKILLS, extensionInfo.skills},
+        {JSON_KEY_VALID_DATA_GROUP_IDS, extensionInfo.validDataGroupIds}
     };
 }
 
@@ -599,6 +603,14 @@ void from_json(const nlohmann::json &jsonObject, ExtensionAbilityInfo &extension
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::vector<Skill>>(jsonObject,
+        jsonObjectEnd,
+        SKILLS,
+        extensionInfo.skills,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
     GetValueIfFindKey<bool>(jsonObject,
         jsonObjectEnd,
         NEED_CREATE_SANDBOX,
@@ -623,14 +635,6 @@ void from_json(const nlohmann::json &jsonObject, ExtensionAbilityInfo &extension
         false,
         parseResult,
         ArrayType::STRING);
-    GetValueIfFindKey<std::vector<Skill>>(jsonObject,
-        jsonObjectEnd,
-        SKILLS,
-        extensionInfo.skills,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
         APP_LOGE("ExtensionAbilityInfo from_json error : %{public}d", parseResult);
     }

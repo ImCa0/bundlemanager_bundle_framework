@@ -24,7 +24,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-enum class JsonType {
+enum class JsonType : int8_t {
     NULLABLE,
     BOOLEAN,
     NUMBER,
@@ -33,7 +33,7 @@ enum class JsonType {
     STRING,
 };
 
-enum class ArrayType {
+enum class ArrayType : int8_t {
     NUMBER,
     OBJECT,
     STRING,
@@ -175,18 +175,48 @@ template<typename T>
 bool ParseInfoFromJsonStr(const char *data, T &t)
 {
     if (data == nullptr) {
-        APP_LOGE("%{public}s failed nullptr", __func__);
+        APP_LOGE("data is nullptr");
         return false;
     }
 
     nlohmann::json jsonObject = nlohmann::json::parse(data, nullptr, false);
     if (jsonObject.is_discarded()) {
-        APP_LOGE("%{public}s failed discarded", __func__);
+        APP_LOGE("jsonObject discarded");
         return false;
     }
 
     t = jsonObject.get<T>();
     return true;
+}
+
+template<typename T, typename dataType>
+void GetBigStringIfFindKey(const nlohmann::json &jsonObject,
+    const nlohmann::detail::iter_impl<const nlohmann::json> &end, const std::string &key, dataType &data,
+    JsonType jsonType, bool isNecessary, int32_t &parseResult, ArrayType arrayType)
+{
+    if (parseResult) {
+        return;
+    }
+    if (jsonObject.find(key) != end) {
+        switch (jsonType) {
+            case JsonType::STRING:
+                if (!jsonObject.at(key).is_string()) {
+                    APP_LOGE("type error %{public}s not string", key.c_str());
+                    parseResult = ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
+                    break;
+                }
+                data = jsonObject.at(key).get<T>();
+                break;
+            default:
+                APP_LOGE("type error %{public}s not jsonType", key.c_str());
+                parseResult = ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
+        }
+        return;
+    }
+    if (isNecessary) {
+        APP_LOGE("profile prop %{public}s mission", key.c_str());
+        parseResult = ERR_APPEXECFWK_PARSE_PROFILE_MISSING_PROP;
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

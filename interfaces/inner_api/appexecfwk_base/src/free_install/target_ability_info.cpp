@@ -26,22 +26,22 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const std::string JSON_KEY_VERSION = "version";
-const std::string JSON_KEY_TARGETINFO = "targetInfo";
-const std::string JSON_KEY_TARGETEXTSETTING = "targetExtSetting";
-const std::string JSON_KEY_EXTINFO = "extInfo";
-const std::string JSON_KEY_TRANSACTID = "transactId";
-const std::string JSON_KEY_FLAGS = "flags";
-const std::string JSON_KEY_REASONFLAG = "reasonFlag";
-const std::string JSON_KEY_CALLINGUID = "callingUid";
-const std::string JSON_KEY_CALLINGAPPTYPE = "callingAppType";
-const std::string JSON_KEY_CALLINGBUNDLENAMES = "callingBundleNames";
-const std::string JSON_KEY_CALLINGAPPIDS = "callingAppIds";
-const std::string JSON_KEY_PRELOAD_MODULE_NAMES = "preloadModuleNames";
-const std::string JSON_KEY_ACTION = "action";
-const std::string JSON_KEY_URI = "uri";
-const std::string JSON_KEY_TYPE = "type";
-const std::string JSON_KEY_EMBEDDED = "embedded";
+const char* JSON_KEY_VERSION = "version";
+const char* JSON_KEY_TARGETINFO = "targetInfo";
+const char* JSON_KEY_TARGETEXTSETTING = "targetExtSetting";
+const char* JSON_KEY_EXTINFO = "extInfo";
+const char* JSON_KEY_TRANSACTID = "transactId";
+const char* JSON_KEY_FLAGS = "flags";
+const char* JSON_KEY_REASONFLAG = "reasonFlag";
+const char* JSON_KEY_CALLINGUID = "callingUid";
+const char* JSON_KEY_CALLINGAPPTYPE = "callingAppType";
+const char* JSON_KEY_CALLINGBUNDLENAMES = "callingBundleNames";
+const char* JSON_KEY_CALLINGAPPIDS = "callingAppIds";
+const char* JSON_KEY_PRELOAD_MODULE_NAMES = "preloadModuleNames";
+const char* JSON_KEY_ACTION = "action";
+const char* JSON_KEY_URI = "uri";
+const char* JSON_KEY_TYPE = "type";
+const char* JSON_KEY_EMBEDDED = "embedded";
 }  // namespace
 
 void to_json(nlohmann::json &jsonObject, const TargetExtSetting &targetExtSetting)
@@ -64,7 +64,7 @@ void from_json(const nlohmann::json &jsonObject, TargetExtSetting &targetExtSett
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "read module targetExtSetting from jsonObject error: %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module targetExtSetting from jsonObject error: %{public}d", parseResult);
     }
 }
 
@@ -95,7 +95,7 @@ TargetExtSetting *TargetExtSetting::Unmarshalling(Parcel &parcel)
 {
     TargetExtSetting *targetExtSettingInfo = new (std::nothrow) TargetExtSetting();
     if (targetExtSettingInfo && !targetExtSettingInfo->ReadFromParcel(parcel)) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "read from parcel failed");
+        LOG_E(BMS_TAG_DEFAULT, "read from parcel failed");
         delete targetExtSettingInfo;
         targetExtSettingInfo = nullptr;
     }
@@ -248,7 +248,7 @@ void from_json(const nlohmann::json &jsonObject, TargetInfo &targetInfo)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "read module targetInfo from jsonObject error: %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module targetInfo from jsonObject error: %{public}d", parseResult);
     }
 }
 
@@ -320,7 +320,7 @@ TargetInfo *TargetInfo::Unmarshalling(Parcel &parcel)
 {
     TargetInfo *targetInfo = new (std::nothrow) TargetInfo();
     if (targetInfo && !targetInfo->ReadFromParcel(parcel)) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "read from parcel failed");
+        LOG_E(BMS_TAG_DEFAULT, "read from parcel failed");
         delete targetInfo;
         targetInfo = nullptr;
     }
@@ -365,7 +365,7 @@ void from_json(const nlohmann::json &jsonObject, TargetAbilityInfo &targetAbilit
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "read module targetAbilityInfo from jsonObject error: %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module targetAbilityInfo from jsonObject error: %{public}d", parseResult);
     }
 }
 
@@ -403,7 +403,7 @@ TargetAbilityInfo *TargetAbilityInfo::Unmarshalling(Parcel &parcel)
 {
     TargetAbilityInfo *targetAbilityInfo = new (std::nothrow) TargetAbilityInfo();
     if (targetAbilityInfo && !targetAbilityInfo->ReadFromParcel(parcel)) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "read from parcel failed");
+        LOG_E(BMS_TAG_DEFAULT, "read from parcel failed");
         delete targetAbilityInfo;
         targetAbilityInfo = nullptr;
     }

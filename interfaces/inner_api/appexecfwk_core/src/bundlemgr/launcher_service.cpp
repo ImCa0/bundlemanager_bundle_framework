@@ -33,7 +33,7 @@ const char* EMPTY_STRING = "";
 
 void LauncherService::LauncherServiceDeathRecipient::OnRemoteDied([[maybe_unused]] const wptr<IRemoteObject>& remote)
 {
-    APP_LOGD("BundleManagerService dead.");
+    APP_LOGD("BundleManagerService dead");
     std::lock_guard<std::mutex> lock(bundleMgrMutex_);
     bundleMgr_ = nullptr;
 };
@@ -326,7 +326,7 @@ ErrCode LauncherService::GetLauncherAbilityByBundleName(const std::string &bundl
     std::vector<AbilityInfo> abilityInfos;
     ErrCode err = iBundleMgr->QueryLauncherAbilityInfos(want, userId, abilityInfos);
     if (err != ERR_OK) {
-        APP_LOGE("QueryLauncherAbilityInfos failed");
+        APP_LOGE_NOFUNC("QueryLauncherAbilityInfos fail:%{public}d -n %{public}s", err, bundleName.c_str());
         return err;
     }
     for (const auto &ability : abilityInfos) {
@@ -398,7 +398,7 @@ ErrCode LauncherService::GetShortcutInfoV9(
 
 void LauncherService::OnDeath()
 {
-    APP_LOGD("BundleManagerService dead.");
+    APP_LOGD("BundleManagerService dead");
     std::lock_guard<std::mutex> lock(bundleMgrMutex_);
     bundleMgr_ = nullptr;
 }

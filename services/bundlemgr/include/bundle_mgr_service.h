@@ -19,7 +19,6 @@
 #include <atomic>
 #include <memory>
 
-#include "aot/charge_idle_listener.h"
 #include "singleton.h"
 #include "system_ability.h"
 
@@ -72,6 +71,11 @@ public:
      */
     virtual void OnStop() override;
     /**
+     * @brief Implement action when device level changed.
+     * @return
+     */
+    virtual void OnDeviceLevelChanged(int32_t type, int32_t level, std::string& action) override;
+    /**
      * @brief Check whether if the bundle manager service is ready.
      * @return Returns true if the bundle manager service is ready; returns false otherwise.
      */
@@ -84,7 +88,7 @@ public:
      * @brief Get a util object for FA  Distribution center
      * @return Returns the pointer of BundleConnectAbility object.
      */
-    const std::shared_ptr<BundleConnectAbilityMgr> GetConnectAbility() const;
+    const std::shared_ptr<BundleConnectAbilityMgr> GetConnectAbility(int32_t userId = Constants::UNSPECIFIED_USERID);
 
     const std::shared_ptr<BundleDistributedManager> GetBundleDistributedManager() const;
 #endif
@@ -152,8 +156,6 @@ public:
 
     bool IsBrokerServiceStarted() const;
 
-    void RegisterChargeIdleListener();
-
 protected:
     void OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId) override;
 
@@ -187,10 +189,11 @@ private:
     std::shared_ptr<BMSEventHandler> handler_;
     std::shared_ptr<BundleDataMgr> dataMgr_;
     std::shared_ptr<HidumpHelper> hidumpHelper_;
-    std::shared_ptr<ChargeIdleListener> chargeIdleListener_;
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
+    mutable std::mutex bundleConnectMutex_;
     std::shared_ptr<BundleAgingMgr> agingMgr_;
-    std::shared_ptr<BundleConnectAbilityMgr> connectAbilityMgr_;
+    // key is userId
+    std::map<int32_t, std::shared_ptr<BundleConnectAbilityMgr>> connectAbilityMgr_;
     std::shared_ptr<BundleDistributedManager> bundleDistributedManager_;
 #endif
     sptr<BundleMgrHostImpl> host_;

@@ -19,11 +19,13 @@
 #include <condition_variable>
 #include <memory>
 #include <mutex>
+#include <shared_mutex>
 #include <string>
 
 #include "nocopyable.h"
 #include "singleton.h"
 
+#include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
 #include "bundle_constants.h"
 #include "ipc/installd_interface.h"
@@ -70,7 +72,7 @@ public:
      * @param userid Indicates userid to be set to the directory.
      * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
      */
-    ErrCode RemoveBundleDataDir(const std::string &bundleName, const int userid);
+    ErrCode RemoveBundleDataDir(const std::string &bundleName, const int32_t userId, bool isAtomicService = false);
     /**
      * @brief Remove a module data directory.
      * @param ModuleDir Indicates the module data directory path that to be created.
@@ -231,6 +233,8 @@ public:
 
     ErrCode GetExtensionSandboxTypeList(std::vector<std::string> &typeList);
 
+    ErrCode AddUserDirDeleteDfx(int32_t userId);
+
 private:
     /**
      * @brief Get the installd proxy object.
@@ -242,10 +246,23 @@ private:
     template<typename F, typename... Args>
     ErrCode CallService(F func, Args&&... args)
     {
-        if (!GetInstalldProxy()) {
-            return ERR_APPEXECFWK_INSTALLD_GET_PROXY_ERROR;
+        int32_t maxRetryTimes = 2;
+        ErrCode errCode = ERR_APPEXECFWK_INSTALLD_SERVICE_DIED;
+        for (int32_t retryTimes = 0; retryTimes < maxRetryTimes; retryTimes++) {
+            if (!GetInstalldProxy()) {
+                return ERR_APPEXECFWK_INSTALLD_GET_PROXY_ERROR;
+            }
+            if (installdProxy_ != nullptr) {
+                errCode = (installdProxy_->*func)(std::forward<Args>(args)...);
+            }
+            if (errCode == ERR_APPEXECFWK_INSTALLD_SERVICE_DIED) {
+                APP_LOGE("CallService failed, retry times: %{public}d", retryTimes + 1);
+                ResetInstalldProxy();
+            } else {
+                return errCode;
+            }
         }
-        return (installdProxy_->*func)(std::forward<Args>(args)...);
+        return errCode;
     }
 
 private:

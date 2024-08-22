@@ -15,9 +15,6 @@
 
 #include "installd_client.h"
 
-#include "app_log_wrapper.h"
-#include "bundle_constants.h"
-#include "if_system_ability_manager.h"
 #include "installd/installd_load_callback.h"
 #include "installd_death_recipient.h"
 #include "iservice_registry.h"
@@ -27,7 +24,7 @@
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-const int LOAD_SA_TIMEOUT_MS = 4 * 1000;
+constexpr int16_t LOAD_SA_TIMEOUT_MS = 4 * 1000;
 } // namespace
 
 ErrCode InstalldClient::CreateBundleDir(const std::string &bundleDir)
@@ -122,14 +119,14 @@ ErrCode InstalldClient::CreateBundleDataDirWithVector(const std::vector<CreateDi
 }
 
 ErrCode InstalldClient::RemoveBundleDataDir(
-    const std::string &bundleName, const int userid)
+    const std::string &bundleName, const int32_t userId, bool isAtomicService)
 {
-    if (bundleName.empty() || userid < 0) {
+    if (bundleName.empty() || userId < 0) {
         APP_LOGE("params are invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
-    return CallService(&IInstalld::RemoveBundleDataDir, bundleName, userid);
+    return CallService(&IInstalld::RemoveBundleDataDir, bundleName, userId, isAtomicService);
 }
 
 ErrCode InstalldClient::RemoveModuleDataDir(const std::string &ModuleName, const int userid)
@@ -247,17 +244,17 @@ bool InstalldClient::LoadInstalldService()
     }
     auto systemAbilityMgr = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (systemAbilityMgr == nullptr) {
-        APP_LOGE("Failed to get SystemAbilityManager.");
+        APP_LOGE("Failed to get SystemAbilityManager");
         return false;
     }
     sptr<InstalldLoadCallback> loadCallback = new (std::nothrow) InstalldLoadCallback();
     if (loadCallback == nullptr) {
-        APP_LOGE("Create load callback failed.");
+        APP_LOGE("Create load callback failed");
         return false;
     }
     auto ret = systemAbilityMgr->LoadSystemAbility(INSTALLD_SERVICE_ID, loadCallback);
     if (ret != 0) {
-        APP_LOGE("Load system ability %{public}d failed with %{public}d.", INSTALLD_SERVICE_ID, ret);
+        APP_LOGE("Load system ability %{public}d failed with %{public}d", INSTALLD_SERVICE_ID, ret);
         return false;
     }
 
@@ -268,7 +265,7 @@ bool InstalldClient::LoadInstalldService()
                 return loadSaFinished_;
             });
         if (!waitStatus) {
-            APP_LOGE("Wait for load sa timeout.");
+            APP_LOGE("Wait for load sa timeout");
             return false;
         }
     }
@@ -571,6 +568,11 @@ ErrCode InstalldClient::CreateExtensionDataDir(const CreateDirParam &createDirPa
 ErrCode InstalldClient::GetExtensionSandboxTypeList(std::vector<std::string> &typeList)
 {
     return CallService(&IInstalld::GetExtensionSandboxTypeList, typeList);
+}
+
+ErrCode InstalldClient::AddUserDirDeleteDfx(int32_t userId)
+{
+    return CallService(&IInstalld::AddUserDirDeleteDfx, userId);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -22,7 +22,7 @@ namespace OHOS {
 namespace AppExecFwk {
 class AbilityManagerHelper {
 public:
-    enum IsRunningResult {
+    enum IsRunningResult : int8_t {
         FAILED = -1,
         NOT_RUNNING = 0,
         RUNNING = 1,
@@ -30,8 +30,8 @@ public:
 
     static bool UninstallApplicationProcesses(
         const std::string &bundleName, const int uid, bool isUpgradeApp = false, int32_t appIndex = 0);
-    static int IsRunning(const std::string bundleName, const int bundleUid);
-    static int IsRunning(const std::string bundleName);
+    static int32_t IsRunning(const std::string &bundleName, const int bundleUid);
+    static int32_t IsRunning(const std::string &bundleName);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

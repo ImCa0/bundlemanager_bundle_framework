@@ -1045,14 +1045,6 @@ public:
     virtual ErrCode SwitchUninstallState(const std::string &bundleName, const bool &state) override;
 
     /**
-     * @brief Get preinstalled application infos.
-     * @param preinstalledApplicationInfos Indicates all of the obtained PreinstalledApplicationInfo objects.
-     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
-     */
-    virtual ErrCode GetAllPreinstalledApplicationInfos(
-        std::vector<PreinstalledApplicationInfo> &preinstalledApplicationInfos) override;
-
-    /**
      * @brief Query the AbilityInfo by continueType.
      * @param bundleName Indicates the bundle name of the application.
      * @param continueType Indicates the continue type of the ability.
@@ -1062,6 +1054,14 @@ public:
      */
     virtual ErrCode QueryAbilityInfoByContinueType(const std::string &bundleName, const std::string &continueType,
         AbilityInfo &abilityInfo, int32_t userId = Constants::UNSPECIFIED_USERID) override;
+
+    /**
+     * @brief Get preinstalled application infos.
+     * @param preinstalledApplicationInfos Indicates all of the obtained PreinstalledApplicationInfo objects.
+     * @return Returns ERR_OK if this function is successfully called; returns other ErrCode otherwise.
+     */
+    virtual ErrCode GetAllPreinstalledApplicationInfos(
+        std::vector<PreinstalledApplicationInfo> &preinstalledApplicationInfos) override;
 
     virtual ErrCode QueryCloneAbilityInfo(const ElementName &element,
         int32_t flags, int32_t appIndex, AbilityInfo &abilityInfo, int32_t userId) override;
@@ -1074,6 +1074,26 @@ public:
 
     virtual ErrCode QueryCloneExtensionAbilityInfoWithAppIndex(const ElementName &elementName, int32_t flags,
         int32_t appIndex, ExtensionAbilityInfo &extensionAbilityInfo,
+        int32_t userId = Constants::UNSPECIFIED_USERID) override;
+    
+    virtual ErrCode GetSignatureInfoByBundleName(const std::string &bundleName, SignatureInfo &signatureInfo) override;
+
+    virtual ErrCode AddDesktopShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId) override;
+
+    virtual ErrCode DeleteDesktopShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId) override;
+
+    virtual ErrCode GetAllDesktopShortcutInfo(int32_t userId, std::vector<ShortcutInfo> &shortcutInfos) override;
+
+    virtual ErrCode GetOdidByBundleName(const std::string &bundleName, std::string &odid) override;
+
+    /**
+     * @brief Obtains BundleInfo of all continuable bundles available in the system through the proxy object.
+     * @param flag Indicates the flag used to specify information contained in the BundleInfo that will be returned.
+     * @param bundleInfos Indicates all of the obtained BundleInfo objects.
+     * @param userId Indicates the user ID.
+     * @return Returns true if the BundleInfos is successfully obtained; returns false otherwise.
+     */
+    virtual bool GetBundleInfosForContinuation(int32_t flags, std::vector<BundleInfo> &bundleInfos,
         int32_t userId = Constants::UNSPECIFIED_USERID) override;
 private:
     /**
@@ -1146,6 +1166,9 @@ private:
 
     ErrCode GetMediaDataFromAshMem(MessageParcel &reply, std::unique_ptr<uint8_t[]> &mediaDataPtr, size_t &len);
     static inline BrokerDelegator<BundleMgrProxy> delegator_;
+
+    template<typename T>
+    ErrCode WriteParcelInfoIntelligent(const T &parcelInfo, MessageParcel &reply) const;
 };
 
 }  // namespace AppExecFwk

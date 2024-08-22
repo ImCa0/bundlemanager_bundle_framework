@@ -15,19 +15,12 @@
 
 #include "bundle_resource_callback.h"
 
-#include "nlohmann/json.hpp"
-#include <string>
-
 #include "account_helper.h"
-#include "app_log_wrapper.h"
 #include "bundle_constants.h"
-#include "bundle_common_event_mgr.h"
 #include "bundle_resource_manager.h"
-#include "bundle_resource_param.h"
-#include "bundle_system_state.h"
-#include "json_util.h"
-#include "resource_info.h"
-
+#ifdef GLOBAL_RESMGR_ENABLE
+#include "resource_manager.h"
+#endif
 namespace OHOS {
 namespace AppExecFwk {
 bool BundleResourceCallback::OnUserIdSwitched(const int32_t oldUserId, const int32_t userId, const uint32_t type)
@@ -60,7 +53,6 @@ bool BundleResourceCallback::OnSystemColorModeChanged(const std::string &colorMo
         APP_LOGD("colorMode: %{public}s no change", colorMode.c_str());
         return true;
     }
-    BundleSystemState::GetInstance().SetSystemColorMode(colorMode);
     APP_LOGI("end, colorMode: %{public}s", colorMode.c_str());
     return true;
 }
@@ -93,95 +85,10 @@ bool BundleResourceCallback::OnSystemLanguageChange(const std::string &language,
     return true;
 }
 
-bool BundleResourceCallback::OnBundleStatusChanged(
-    const std::string &bundleName,
-    bool enabled,
-    const int32_t userId, int32_t appIndex)
+bool BundleResourceCallback::OnApplicationThemeChanged(const std::string &theme,
+    const int32_t themeId, const uint32_t type)
 {
-    APP_LOGI("start, bundleName: %{public}s", bundleName.c_str());
-    if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
-        return false;
-    }
-    if (userId != Constants::DEFAULT_USERID) {
-        int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
-        if ((currentUserId > 0) && (currentUserId != userId)) {
-            APP_LOGE("userId:%{public}d current:%{public}d not same", userId, currentUserId);
-            return false;
-        }
-    }
-    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
-    if (manager == nullptr) {
-        APP_LOGE("manager is nullptr");
-        return false;
-    }
-    if (appIndex == 0) {
-        if (enabled && !manager->AddResourceInfoByBundleName(bundleName, userId)) {
-            APP_LOGE("add resource failed %{public}s", bundleName.c_str());
-            return false;
-        }
-        if (!enabled && !manager->DeleteResourceInfo(bundleName)) {
-            APP_LOGE("delete resource failed %{public}s", bundleName.c_str());
-            return false;
-        }
-        return true;
-    }
-    if (enabled && !manager->AddCloneBundleResourceInfo(bundleName, appIndex)) {
-        APP_LOGE("add bundleName : %{public}s appIndex %{public}d resource failed", bundleName.c_str(), appIndex);
-        return false;
-    }
-    if (!enabled && !manager->DeleteCloneBundleResourceInfo(bundleName, appIndex)) {
-        APP_LOGE("delete bundleName: %{public}s appIndex %{public}d resource failed", bundleName.c_str(), appIndex);
-        return false;
-    }
-    APP_LOGI("end, bundleName: %{public}s appIndex %{public}d", bundleName.c_str(), appIndex);
-    return true;
-}
-
-bool BundleResourceCallback::OnAbilityStatusChanged(const std::string &bundleName, const std::string &moduleName,
-    const std::string &abilityName, bool enabled, const int32_t userId)
-{
-    APP_LOGI("start, bundleName %{public}s, moduleName %{public}s, abilityName %{public}s",
-        bundleName.c_str(), moduleName.c_str(), abilityName.c_str());
-    if (bundleName.empty() || moduleName.empty() || abilityName.empty()) {
-        APP_LOGE("bundleName or moduleName or abilityName is empty");
-        return false;
-    }
-    if (userId != Constants::DEFAULT_USERID) {
-        int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
-        if ((currentUserId > 0) && (currentUserId != userId)) {
-            APP_LOGE("userId:%{public}d current:%{public}d not same", userId, currentUserId);
-            return false;
-        }
-    }
-
-    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
-    if (manager == nullptr) {
-        APP_LOGE("manager is nullptr");
-        return false;
-    }
-
-    if (enabled) {
-        if (!manager->AddResourceInfoByAbility(bundleName, moduleName, abilityName, userId)) {
-            APP_LOGE("add resource failed %{public}s", bundleName.c_str());
-            return false;
-        }
-    } else {
-        ResourceInfo info;
-        info.bundleName_ = bundleName;
-        info.moduleName_ = moduleName;
-        info.abilityName_ = abilityName;
-        if (!manager->DeleteResourceInfo(info.GetKey())) {
-            APP_LOGE("delete key : %{public}s resource failed", info.GetKey().c_str());
-            return false;
-        }
-    }
-    return true;
-}
-
-bool BundleResourceCallback::OnApplicationThemeChanged(const std::string &theme, const uint32_t type)
-{
-    APP_LOGI("start, theme:%{public}s", theme.c_str());
+    APP_LOGI("start, theme:%{public}s, themeId:%{public}d", theme.c_str(), themeId);
     if (theme.empty()) {
         APP_LOGW("theme is empty, no need to change");
         return false;
@@ -189,7 +96,7 @@ bool BundleResourceCallback::OnApplicationThemeChanged(const std::string &theme,
 
     nlohmann::json jsonObject = nlohmann::json::parse(theme, nullptr, false);
     if (jsonObject.is_discarded()) {
-        APP_LOGE("failed parse theme %{public}s.", theme.c_str());
+        APP_LOGE("failed parse theme %{public}s", theme.c_str());
         return false;
     }
     const auto &jsonObjectEnd = jsonObject.end();
@@ -201,6 +108,11 @@ bool BundleResourceCallback::OnApplicationThemeChanged(const std::string &theme,
         APP_LOGI("icons no need to change, return");
         return false;
     }
+#ifdef GLOBAL_RESMGR_ENABLE
+    if (!SetThemeIdForThemeChanged(themeId)) {
+        APP_LOGE("set theme id failed, themeId %{public}d", themeId);
+    }
+#endif
 
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
@@ -251,6 +163,39 @@ bool BundleResourceCallback::OnOverlayStatusChanged(
     }
     APP_LOGI("end, targetBundleName:%{public}s, isEnabled:%{public}d, userId:%{public}d",
         targetBundleName.c_str(), isEnabled, userId);
+    return true;
+}
+
+bool BundleResourceCallback::SetThemeIdForThemeChanged(const int32_t themeId)
+{
+    if (themeId <= 0) {
+        return false;
+    }
+#ifdef GLOBAL_RESMGR_ENABLE
+    auto resourcePtr = std::shared_ptr<Global::Resource::ResourceManager>(Global::Resource::CreateResourceManager());
+    if (resourcePtr == nullptr) {
+        APP_LOGE("resource is nullptr, themeId %{public}d", themeId);
+        return false;
+    }
+    int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
+    if (currentUserId <= 0) {
+        APP_LOGW("currentUserId get failed");
+        currentUserId = Constants::START_USERID;
+    }
+    resourcePtr->userId = currentUserId;
+    APP_LOGI("start set themeId %{public}d userId %{public}d", themeId, currentUserId);
+    std::unique_ptr<Global::Resource::ResConfig> resConfig(Global::Resource::CreateResConfig());
+    if (resConfig == nullptr) {
+        APP_LOGE("resConfig is nullptr, themeId %{public}d", themeId);
+        return false;
+    }
+    resConfig->SetThemeId(themeId);
+    Global::Resource::RState ret = resourcePtr->UpdateResConfig(*resConfig); // no need to process ret
+    if (ret != Global::Resource::RState::SUCCESS) {
+        APP_LOGW("UpdateResConfig ret %{public}d, themeId %{public}d", static_cast<int32_t>(ret), themeId);
+    }
+    APP_LOGI("end set themeId %{public}d", themeId);
+#endif
     return true;
 }
 } // AppExecFwk

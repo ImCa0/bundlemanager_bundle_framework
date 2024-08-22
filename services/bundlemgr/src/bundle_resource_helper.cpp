@@ -15,7 +15,6 @@
 
 #include "bundle_resource_helper.h"
 
-#include "app_log_wrapper.h"
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
 #include "account_helper.h"
 #include "bundle_resource_callback.h"
@@ -62,41 +61,24 @@ void BundleResourceHelper::AddResourceInfoByBundleName(const std::string &bundle
     const int32_t userId)
 {
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
-    APP_LOGI("bundleName:%{public}s userId:%{public}d add resource start", bundleName.c_str(), userId);
+    APP_LOGI_NOFUNC("-n %{public}s -u %{public}d add resource start", bundleName.c_str(), userId);
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
         APP_LOGE("failed, manager is nullptr");
         return;
     }
-    int32_t currentUserId = userId;
-    // 0 and 100 exist
-    if ((userId != Constants::DEFAULT_USERID) && (userId != Constants::START_USERID)) {
-        currentUserId = AccountHelper::GetCurrentActiveUserId();
-        if (currentUserId <= 0) {
-            // invalid userId
-            currentUserId = userId;
-        }
-    }
     // add new resource info
-    if (!manager->AddResourceInfoByBundleName(bundleName, currentUserId)) {
+    if (!manager->AddResourceInfoByBundleName(bundleName, userId)) {
         APP_LOGW("failed, bundleName:%{public}s", bundleName.c_str());
     }
-    APP_LOGI("bundleName:%{public}s userId:%{public}d add resource end", bundleName.c_str(), userId);
+    APP_LOGI_NOFUNC("-n %{public}s -u %{public}d add resource end", bundleName.c_str(), userId);
 #endif
 }
 
 bool BundleResourceHelper::DeleteResourceInfo(const std::string &key, const int32_t userId)
 {
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
-    APP_LOGD("start");
-    if (userId != Constants::UNSPECIFIED_USERID) {
-        int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
-        if ((currentUserId > 0) && (userId != currentUserId)) {
-            APP_LOGW("currentUserId: %{public}d, userId: %{public}d not same", currentUserId, userId);
-            return false;
-        }
-    }
-
+    APP_LOGI("start delete key %{public}s userId:%{public}d", key.c_str(), userId);
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
         APP_LOGE("failed, manager is nullptr");
@@ -111,27 +93,6 @@ bool BundleResourceHelper::DeleteResourceInfo(const std::string &key, const int3
     return true;
 #else
     return false;
-#endif
-}
-
-void BundleResourceHelper::SetApplicationEnabled(const std::string &bundleName,
-    bool enabled, const int32_t userId, int32_t appIndex)
-{
-#ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
-    APP_LOGD("bundleName: %{public}s, enable: %{public}d, userId: %{public}d", bundleName.c_str(), enabled, userId);
-    BundleResourceCallback callback;
-    callback.OnBundleStatusChanged(bundleName, enabled, userId, appIndex);
-#endif
-}
-
-void BundleResourceHelper::SetAbilityEnabled(const std::string &bundleName, const std::string &moduleName,
-    const std::string &abilityName, bool enabled, const int32_t userId, int32_t appIndex)
-{
-#ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
-    APP_LOGD("bundleName: %{public}s, abilityName: %{public}s, enable: %{public}d, userId: %{public}d",
-        bundleName.c_str(), abilityName.c_str(), enabled, userId);
-    BundleResourceCallback callback;
-    callback.OnAbilityStatusChanged(bundleName, moduleName, abilityName, enabled, userId);
 #endif
 }
 
@@ -194,14 +155,8 @@ bool BundleResourceHelper::AddCloneBundleResourceInfo(const std::string &bundleN
     const int32_t appIndex, const int32_t userId)
 {
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
-    APP_LOGD("start");
-    if (userId != Constants::UNSPECIFIED_USERID) {
-        int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
-        if ((currentUserId > 0) && (userId != currentUserId)) {
-            APP_LOGW("currentUserId: %{public}d, userId: %{public}d not same", currentUserId, userId);
-            return false;
-        }
-    }
+    APP_LOGI("start add clone bundle:%{public}s appIndex:%{public}d userId:%{public}d",
+        bundleName.c_str(), appIndex, userId);
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
         APP_LOGE("failed, manager is nullptr");
@@ -212,6 +167,8 @@ bool BundleResourceHelper::AddCloneBundleResourceInfo(const std::string &bundleN
             bundleName.c_str(), appIndex);
         return false;
     }
+    APP_LOGI("end add clone bundle:%{public}s appIndex:%{public}d userId:%{public}d",
+        bundleName.c_str(), appIndex, userId);
     return true;
 #else
     APP_LOGI("bundle resource is not support");
@@ -223,15 +180,8 @@ bool BundleResourceHelper::DeleteCloneBundleResourceInfo(const std::string &bund
     const int32_t appIndex, const int32_t userId)
 {
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
-    APP_LOGD("start");
-    if (userId != Constants::UNSPECIFIED_USERID) {
-        int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
-        if ((currentUserId > 0) && (userId != currentUserId)) {
-            APP_LOGW("currentUserId: %{public}d, userId: %{public}d not same", currentUserId, userId);
-            return false;
-        }
-    }
-
+    APP_LOGI("start delete clone bundle:%{public}s appIndex:%{public}d userId:%{public}d",
+        bundleName.c_str(), appIndex, userId);
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
         APP_LOGE("failed, manager is nullptr");
@@ -246,6 +196,23 @@ bool BundleResourceHelper::DeleteCloneBundleResourceInfo(const std::string &bund
     return true;
 #else
     return false;
+#endif
+}
+
+void BundleResourceHelper::DeleteNotExistResourceInfo()
+{
+#ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
+    APP_LOGI_NOFUNC("start delete not exist resource");
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    if (manager == nullptr) {
+        APP_LOGE("failed, manager is nullptr");
+        return;
+    }
+
+    if (!manager->DeleteNotExistResourceInfo()) {
+        APP_LOGE("delete not exist resource failed");
+        return;
+    }
 #endif
 }
 } // AppExecFwk

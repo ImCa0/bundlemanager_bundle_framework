@@ -16,11 +16,8 @@
 #include "service_center_status_callback_stub.h"
 
 #include "app_log_tag_wrapper.h"
-#include "app_log_wrapper.h"
 #include "bundle_memory_guard.h"
 #include "free_install_params.h"
-#include "message_parcel.h"
-#include "string_ex.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -30,7 +27,7 @@ const std::u16string SEEVICE_CENTER_CALLBACK_TOKEN = u"abilitydispatcherhm.opena
 
 ServiceCenterStatusCallbackStub::ServiceCenterStatusCallbackStub()
 {
-    LOG_I(BMS_TAG_FREE_INSTALL, "ServiceCenterStatusCallbackStub is created");
+    LOG_I(BMS_TAG_DEFAULT, "ServiceCenterStatusCallbackStub is created");
 }
 
 int32_t ServiceCenterStatusCallbackStub::OnRemoteRequest(
@@ -38,12 +35,12 @@ int32_t ServiceCenterStatusCallbackStub::OnRemoteRequest(
 {
     BundleMemoryGuard memoryGuard;
     if (data.ReadInterfaceToken() != SEEVICE_CENTER_CALLBACK_TOKEN) {
-        LOG_E(BMS_TAG_FREE_INSTALL, "verify interface token failed");
+        LOG_E(BMS_TAG_DEFAULT, "verify interface token failed");
         return -1;
     }
 
     auto result = data.ReadString16();
-    LOG_D(BMS_TAG_FREE_INSTALL, "OnRemoteRequest:code:%{public}d, result:%{public}s",
+    LOG_D(BMS_TAG_DEFAULT, "OnRemoteRequest:code:%{public}d, result:%{public}s",
         code, Str16ToStr8(result).c_str());
     if (code == ServiceCenterFunction::CONNECT_DELAYED_HEARTBEAT) {
         return OnDelayedHeartbeat(Str16ToStr8(result));

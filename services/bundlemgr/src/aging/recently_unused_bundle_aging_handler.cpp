@@ -13,18 +13,8 @@
  * limitations under the License.
  */
 
-#include <cinttypes>
-#include <mutex>
-
 #include "ability_manager_helper.h"
-#include "account_helper.h"
-#include "aging/aging_handler.h"
-#include "app_log_wrapper.h"
-#include "bundle_data_mgr.h"
 #include "bundle_mgr_service.h"
-#include "bundle_promise.h"
-#include "event_report.h"
-#include "install_param.h"
 #include "installd_client.h"
 
 namespace OHOS {
@@ -60,7 +50,7 @@ public:
         std::lock_guard<std::mutex> lock(stateMutex_);
         isRunning_ = false;
         if (agingPromise_) {
-            APP_LOGD("Notify task end.");
+            APP_LOGD("Notify task end");
             agingPromise_->NotifyAllTasksExecuteFinished();
         }
     }
@@ -83,7 +73,7 @@ bool RecentlyUnuseBundleAgingHandler::ProcessBundle(AgingRequest &request) const
         static_cast<int32_t>(request.GetAgingCleanType()), request.GetTotalDataBytes());
     for (const auto &agingBundle : request.GetAgingBundles()) {
         bool isBundleRunning = AbilityManagerHelper::IsRunning(agingBundle.GetBundleName());
-        APP_LOGD("found matching bundle: %{public}s, isRunning: %{public}d.",
+        APP_LOGD("found matching bundle: %{public}s, isRunning: %{public}d",
             agingBundle.GetBundleName().c_str(), isBundleRunning);
         if (isBundleRunning != AbilityManagerHelper::NOT_RUNNING) {
             continue;
@@ -96,7 +86,7 @@ bool RecentlyUnuseBundleAgingHandler::ProcessBundle(AgingRequest &request) const
 
         UpdateUsedTotalDataBytes(request);
         if (!NeedContinue(request)) {
-            APP_LOGD("there is no need to continue now.");
+            APP_LOGD("there is no need to continue now");
             return false;
         }
     }
@@ -123,7 +113,7 @@ bool RecentlyUnuseBundleAgingHandler::UpdateUsedTotalDataBytes(AgingRequest &req
 }
 
 bool RecentlyUnuseBundleAgingHandler::AgingClean(
-    const AgingBundleInfo &agingBundleInfo, AgingRequest &request) const
+    const AgingBundleInfo &agingBundleInfo, const AgingRequest &request) const
 {
     if (request.GetAgingCleanType() == AgingCleanType::CLEAN_CACHE) {
         return CleanCache(agingBundleInfo);
@@ -147,7 +137,7 @@ bool RecentlyUnuseBundleAgingHandler::CleanCache(const AgingBundleInfo &agingBun
         APP_LOGD("cache path: %{public}s", cache.c_str());
         ErrCode ret = InstalldClient::GetInstance()->CleanBundleDataDir(cache);
         if (ret != ERR_OK) {
-            APP_LOGE("CleanBundleDataDir failed, path: %{private}s", cache.c_str());
+            APP_LOGE("CleanBundleDataDir failed, path %{private}s", cache.c_str());
             continue;
         }
 
@@ -170,7 +160,7 @@ bool RecentlyUnuseBundleAgingHandler::GetCachePath(
 
     std::vector<InnerBundleUserInfo> innerBundleUserInfos;
     if (!dataMgr->GetInnerBundleUserInfos(agingBundle.GetBundleName(), innerBundleUserInfos)) {
-        APP_LOGE("GetInnerBundleUserInfos failed bundle: %{public}s",
+        APP_LOGE("GetInnerBundleUserInfos failed bundle %{public}s",
             agingBundle.GetBundleName().c_str());
         return false;
     }
@@ -190,7 +180,7 @@ bool RecentlyUnuseBundleAgingHandler::GetCachePath(
     for (const auto &st : rootDir) {
         std::vector<std::string> cache;
         if (InstalldClient::GetInstance()->GetBundleCachePath(st, cache) != ERR_OK) {
-            APP_LOGW("GetBundleCachePath failed, path: %{public}s", st.c_str());
+            APP_LOGW("GetBundleCachePath failed, path %{public}s", st.c_str());
             continue;
         }
 
@@ -204,19 +194,19 @@ bool RecentlyUnuseBundleAgingHandler::UnInstallBundle(const std::string &bundleN
 {
     auto bms = DelayedSingleton<BundleMgrService>::GetInstance();
     if (bms == nullptr) {
-        APP_LOGE("bms is nullptr.");
+        APP_LOGE("bms is nullptr");
         return false;
     }
 
     auto bundleInstaller = bms->GetBundleInstaller();
     if (bundleInstaller == nullptr) {
-        APP_LOGE("bundleInstaller is null.");
+        APP_LOGE("bundleInstaller is null");
         return false;
     }
 
     sptr<AgingUninstallReceiveImpl> unInstallReceiverImpl(new (std::nothrow) AgingUninstallReceiveImpl());
     if (unInstallReceiverImpl == nullptr) {
-        APP_LOGE("unInstallReceiverImpl is null.");
+        APP_LOGE("unInstallReceiverImpl is null");
         return false;
     }
 
@@ -230,7 +220,7 @@ bool RecentlyUnuseBundleAgingHandler::UnInstallBundle(const std::string &bundleN
     installParam.noSkipsKill = false;
     bundleInstaller->Uninstall(bundleName, installParam, unInstallReceiverImpl);
     if (unInstallReceiverImpl->IsRunning()) {
-        APP_LOGD("Wait for UnInstallBundle end %{public}s.", bundleName.c_str());
+        APP_LOGD("Wait for UnInstallBundle end %{public}s", bundleName.c_str());
         agingPromise->WaitForAllTasksExecute();
     }
 
