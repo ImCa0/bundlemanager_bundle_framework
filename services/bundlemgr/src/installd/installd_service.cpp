@@ -28,6 +28,7 @@
 #include "installd/installd_operator.h"
 #include "system_ability_definition.h"
 #include "system_ability_helper.h"
+#include "bundle_util.h"
 
 #ifdef DFX_SIGDUMP_HANDLER_ENABLE
 #include "dfx_sigdump_handler.h"
@@ -120,6 +121,7 @@ void InstalldService::Start()
         LOG_NOFUNC_E(BMS_TAG_INSTALLD, "init fail");
         return;
     }
+    BundleUtil::ReservePlaceholder();
     isReady_ = true;
     LOG_NOFUNC_I(BMS_TAG_INSTALLD, "installd service start successfully");
 }

@@ -72,6 +72,7 @@ constexpr const char* EXTENSION_DIR = "+extension-";
 constexpr const char* FILE_SEPARATOR_LINE = "-";
 constexpr const char* FILE_SEPARATOR_PLUS = "+";
 constexpr const char* BUNDLE_MANAGER_SERVICE_PATH = "/data/service/el1/public/bms/bundle_manager_service";
+constexpr const char* PLACEHOLDER_UNLINK_FILE = "placeholder_unlink.bin";
 constexpr const char* SANDBOX_DATA_PATH = "/data/storage/el2/base";
 constexpr const char* REAL_DATA_PATH = "/data/app/el2";
 constexpr const char* DATA_GROUP_PATH = "/group/";

@@ -43,6 +43,7 @@
 #include "bundle_clone_installer.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_resource_helper.h"
+#include "bundle_util.h"
 #include "datetime_ex.h"
 #include "driver_installer.h"
 #include "hitrace_meter.h"
@@ -74,6 +75,8 @@ constexpr const char* PRE_INSTALL_HSP_PATH = "/shared_bundles/";
 constexpr const char* APP_INSTALL_PATH = "/data/app/el1/bundle";
 constexpr const char* BMS_SERVICE_PATH = "/data/service";
 const int64_t FIVE_MB = 1024 * 1024 * 5; // 5MB
+const int64_t ONE_MB = 1024 * 1024;
+const int64_t ONE_HUNDRED_FIFTY_MB = 1024 * 1024 * 150; // 150MB
 constexpr const char* DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
 constexpr const char* SKILL_URI_SCHEME_HTTPS = "https";
 constexpr const char* PERMISSION_PROTECT_SCREEN_LOCK_DATA = "ohos.permission.PROTECT_SCREEN_LOCK_DATA";
@@ -360,6 +363,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
         installParam,
         sysEventInfo_.preBundleScene,
         result);
+    BundleUtil::ReservePlaceholder();
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
     LOG_D(BMS_TAG_INSTALLER, "finish to process %{public}s bundle uninstall", bundleName.c_str());
     return result;
@@ -5732,12 +5736,18 @@ bool BaseBundleInstaller::CheckWhetherCanBeUninstalled(const std::string &bundle
 }
 void BaseBundleInstaller::CheckSystemFreeSizeAndClean() const
 {
-    if (BundleUtil::CheckSystemFreeSize(BMS_SERVICE_PATH, FIVE_MB)) {
+    if (BundleUtil::CheckSystemFreeSize(BMS_SERVICE_PATH, ONE_HUNDRED_FIFTY_MB)) {
         return;
     }
     BundleMgrHostImpl impl;
-    ErrCode ret = impl.CleanBundleCacheFilesAutomatic(FIVE_MB);
+    ErrCode ret = impl.CleanBundleCacheFilesAutomatic(ONE_HUNDRED_FIFTY_MB);
     LOG_I(BMS_TAG_INSTALLER, "clean disk ret:%{public}d", ret);
+
+    if (BundleUtil::CheckSystemFreeSize(BMS_SERVICE_PATH, ONE_HUNDRED_FIFTY_MB)) {
+        return;
+    }
+    BundleUtil::RemovePlaceholderFile(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH,
+        ServiceConstants::PLACEHOLDER_UNLINK_FILE);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
