@@ -2766,4 +2766,43 @@ HWTEST_F(BmsDataMgrTest, GetAllDesktopShortcutInfo_0002, Function | MediumTest |
     shortcutDataStorageRdb->GetAllDesktopShortcutInfo(USERID, vecShortcutInfo);
     EXPECT_EQ(shortcutDataStorageRdb->rdbDataManager_, nullptr);
 }
+
+/**
+ * @tc.number: ShortcutIdVerification_0001
+ * @tc.name: ShortcutIdVerification
+ * @tc.desc: test ShortcutIdVerification
+ */
+HWTEST_F(BmsDataMgrTest, ShortcutIdVerification_0001, Function | MediumTest | Level1)
+{
+    std::shared_ptr<ShortcutDataStorageRdb> shortcutDataStorageRdb = std::make_shared<ShortcutDataStorageRdb>();
+    ASSERT_NE(shortcutDataStorageRdb, nullptr);
+
+    std::vector<ShortcutInfo> shortcutInfos;
+    shortcutDataStorageRdb->GetDesktopShortcutInfosByDefaultUserId(shortcutInfos);
+
+    ShortcutInfo shortcutInfo;
+    int32_t userId = 100;
+    bool ret = shortcutDataStorageRdb->ShortcutIdVerification(shortcutInfo, userId);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: ShortcutIdVerification_0002
+ * @tc.name: ShortcutIdVerification
+ * @tc.desc: test ShortcutIdVerification
+ */
+HWTEST_F(BmsDataMgrTest, ShortcutIdVerification_0002, Function | MediumTest | Level1)
+{
+    std::shared_ptr<ShortcutDataStorageRdb> shortcutDataStorageRdb = std::make_shared<ShortcutDataStorageRdb>();
+    ASSERT_NE(shortcutDataStorageRdb, nullptr);
+    
+    shortcutDataStorageRdb->rdbDataManager_ = nullptr;
+    std::vector<ShortcutInfo> shortcutInfos;
+    shortcutDataStorageRdb->GetDesktopShortcutInfosByDefaultUserId(shortcutInfos);
+
+    ShortcutInfo shortcutInfo;
+    int32_t userId = 100;
+    bool ret = shortcutDataStorageRdb->ShortcutIdVerification(shortcutInfo, userId);
+    EXPECT_FALSE(ret);
+}
 } // OHOS

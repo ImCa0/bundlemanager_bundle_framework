@@ -1492,10 +1492,8 @@ HWTEST_F(BmsServiceStartupTest, BmsParam_1000, Function | MediumTest | Level1)
 */
 HWTEST_F(BmsServiceStartupTest, PreInstallExceptionMgr_0003, Function | SmallTest | Level0)
 {
-    if (bundleMgrService_ == nullptr) {
-        return;
-    }
-
+    ASSERT_NE(bundleMgrService_, nullptr);
+    
     auto preInstallExceptionMgr = bundleMgrService_->GetPreInstallExceptionMgr();
     ASSERT_NE(preInstallExceptionMgr, nullptr);
 
@@ -1521,9 +1519,7 @@ HWTEST_F(BmsServiceStartupTest, PreInstallExceptionMgr_0003, Function | SmallTes
 */
 HWTEST_F(BmsServiceStartupTest, PreInstallExceptionMgr_0004, Function | SmallTest | Level0)
 {
-    if (bundleMgrService_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(bundleMgrService_, nullptr);
 
     auto preInstallExceptionMgr = bundleMgrService_->GetPreInstallExceptionMgr();
     ASSERT_NE(preInstallExceptionMgr, nullptr);
@@ -1550,9 +1546,7 @@ HWTEST_F(BmsServiceStartupTest, PreInstallExceptionMgr_0004, Function | SmallTes
 */
 HWTEST_F(BmsServiceStartupTest, PreInstallExceptionMgr_0005, Function | SmallTest | Level0)
 {
-    if (bundleMgrService_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(bundleMgrService_, nullptr);
 
     auto preInstallExceptionMgr = bundleMgrService_->GetPreInstallExceptionMgr();
     ASSERT_NE(preInstallExceptionMgr, nullptr);
@@ -1578,9 +1572,7 @@ HWTEST_F(BmsServiceStartupTest, PreInstallExceptionMgr_0005, Function | SmallTes
 */
 HWTEST_F(BmsServiceStartupTest, PreInstallExceptionMgr_0006, Function | SmallTest | Level0)
 {
-    if (bundleMgrService_ == nullptr) {
-        return;
-    }
+    ASSERT_NE(bundleMgrService_, nullptr);
 
     auto preInstallExceptionMgr = bundleMgrService_->GetPreInstallExceptionMgr();
     ASSERT_NE(preInstallExceptionMgr, nullptr);
