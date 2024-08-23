@@ -4289,5 +4289,26 @@ bool BundleMgrHostImpl::GetBundleInfosForContinuation(int32_t flags, std::vector
     dataMgr->GetBundleInfosForContinuation(bundleInfos);
     return !bundleInfos.empty();
 }
+
+ErrCode BundleMgrHostImpl::GetContinueBundleNames(
+    std::vector<std::string> &continueBundleNames, const std::string &bundleName, int32_t userId)
+{
+    if (bundleName.empty()) {
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("Verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return dataMgr->GetContinueBundleNames(continueBundleNames, bundleName, userId);
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
