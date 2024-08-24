@@ -6637,12 +6637,12 @@ HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0100, Function | SmallTest
     ResetDataMgr();
     std::vector<std::string> continueBundleName;
     std::string bundleName;
-    int32_t userId = 100;
+    int32_t userId = 10;
 
     auto dataMgr = GetBundleDataMgr();
     ASSERT_TRUE(dataMgr);
     auto ret = dataMgr->GetContinueBundleNames(continueBundleName, bundleName, userId);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
 }
 
 /**

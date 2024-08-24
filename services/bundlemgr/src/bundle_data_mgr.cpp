@@ -8405,13 +8405,13 @@ ErrCode BundleDataMgr::GetContinueBundleNames(
 
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     for (const auto &[key, innerInfo] : bundleInfos_) {
-        if (CheckInnerBundleInfoWithFlags(innerInfo, BundleFlag::GET_BUNDLE_WITH_ABILITIES,
-                innerInfo.GetResponseUserId(requestUserId)) != ERR_OK) {
+        if (CheckInnerBundleInfoWithFlags(
+            innerInfo, BundleFlag::GET_BUNDLE_WITH_ABILITIES, innerInfo.GetResponseUserId(requestUserId)) != ERR_OK) {
             continue;
         }
         for (const auto &[key, abilityInfo] : innerInfo.GetInnerAbilityInfos()) {
-            if (.continueBundleName.find(bundleName) != abilityInfo.continueBundleName.end()) {
-                continueBunabilityInfodleNames.emplace_back(abilityInfo.bundleName);
+            if (abilityInfo.continueBundleName.find(bundleName) != abilityInfo.continueBundleName.end()) {
+                continueBundleNames.emplace_back(abilityInfo.bundleName);
                 break;
             }
         }

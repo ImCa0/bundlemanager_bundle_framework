@@ -863,6 +863,7 @@ protected:
                     "supportMimeTypes": [],
                     "isolationProcess": false,
                     "continueType": [],
+                    "continueBundleName": [],
                     "appIndex": 0,
                     "orientationId": 0
                 },
@@ -1148,6 +1149,7 @@ protected:
                 "resourcesApply":[],
                 "GWPAsanEnabled": false,
                 "tsanEnabled": false,
+                "ubsanEnabled": false,
                 "hwasanEnabled": false,
                 "organization": "",
                 "appEnvironments": [],
