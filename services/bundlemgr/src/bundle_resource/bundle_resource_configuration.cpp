@@ -85,7 +85,7 @@ bool BundleResourceConfiguration::InitResourceGlobalConfig(const std::string &ha
 #endif
     resConfig->SetScreenDensityDpi(Global::Resource::ScreenDensity::SCREEN_DENSITY_XXXLDPI);
 
-    Global::Resource::RState ret = resourceManager->UpdateResConfig(*resConfig);
+    Global::Resource::RState ret = resourceManager->UpdateResConfig(*resConfig, needParseIcon);
     if (ret != Global::Resource::RState::SUCCESS) {
         APP_LOGE("UpdateResConfig failed %{public}d", static_cast<int32_t>(ret));
         return false;
