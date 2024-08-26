@@ -29,6 +29,8 @@ std::mutex g_mutex;
 
 const int8_t MAX_FORM_NAME = 127;
 const int8_t DEFAULT_RECT_SHAPE = 1;
+// const int8_t WEARABLE_DIMENSION_2_3 = 100;
+// const int8_t WEARABLE_DIMENSION_3_3 = 101;
 constexpr const char* FORM_COLOR_MODE_MAP_KEY[] = {
     "auto",
     "dark",
@@ -46,7 +48,9 @@ constexpr const char* DIMENSION_MAP_KEY[] = {
     "4*4",
     "2*1",
     "1*1",
-    "6*4"
+    "6*4",
+    "2*3",
+    "3*3"
 };
 const int32_t DIMENSION_MAP_VALUE[] = {
     1,
@@ -55,7 +59,9 @@ const int32_t DIMENSION_MAP_VALUE[] = {
     4,
     5,
     6,
-    7
+    7,
+    100,
+    101
 };
 constexpr const char* SHAPE_MAP_KEY[] = {
     "rect",
@@ -393,6 +399,23 @@ bool GetMetadata(const ExtensionFormProfileInfo &form, ExtensionFormInfo &info)
             APP_LOGW("dimension invalid form %{public}s", form.name.c_str());
             continue;
         }
+        
+        // int32_t dimensionItem = DIMENSION_MAP_VALUE[i];
+
+        // if (dimensionItem == WEARABLE_DIMENSION_2_3) {
+        //     #ifndef FORM_WEARABLE_DIMENSION_2_3
+        //         APP_LOGW("dimension invalid in wearable Device form %{public}d", dimensionItem);
+        //         continue;
+        //     #endif
+        // }
+
+        // if (dimensionItem == WEARABLE_DIMENSION_3_3) {
+        //     #ifndef FORM_WEARABLE_DIMENSION_3_3
+        //         APP_LOGW("dimension invalid in wearable Device form %{public}d", dimensionItem);
+        //         continue;
+        //     #endif
+        // }
+       
         supportDimensionSet.emplace(DIMENSION_MAP_VALUE[i]);
     }
     for (i = 0; i < len; i++) {
