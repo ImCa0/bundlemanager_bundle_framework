@@ -183,7 +183,7 @@ struct Ability {
     std::vector<std::string> windowModes;
     std::string preferMultiWindowOrientation = "default";
     std::vector<std::string> continueType;
-    std::vector<std::string> continueBundleName;
+    std::vector<std::string> continueBundleNames;
 };
 
 struct Extension {
@@ -672,7 +672,7 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
     GetValueIfFindKey<std::vector<std::string>>(jsonObject,
         jsonObjectEnd,
         ABILITY_CONTINUE_BUNDLE_NAME,
-        ability.continueBundleName,
+        ability.continueBundleNames,
         JsonType::ARRAY,
         false,
         g_parseResult,
@@ -2284,8 +2284,8 @@ bool ToAbilityInfo(
     auto modesSet = ConvertToAbilityWindowMode(ability.windowModes, Profile::WINDOW_MODE_MAP);
     abilityInfo.windowModes.assign(modesSet.begin(), modesSet.end());
 
-    if (!ability.continueBundleName.empty()) {
-        abilityInfo.continueBundleName.insert(ability.continueBundleName.begin(), ability.continueBundleName.end());
+    if (!ability.continueBundleNames.empty()) {
+        abilityInfo.continueBundleNames.insert(ability.continueBundleNames.begin(), ability.continueBundleNames.end());
     }
     
     abilityInfo.maxWindowRatio = ability.maxWindowRatio;

@@ -4291,9 +4291,9 @@ bool BundleMgrHostImpl::GetBundleInfosForContinuation(int32_t flags, std::vector
 }
 
 ErrCode BundleMgrHostImpl::GetContinueBundleNames(
-    std::vector<std::string> &continueBundleNames, const std::string &bundleName, int32_t userId)
+    const std::string &continueBundleName, std::vector<std::string> &bundleNames, int32_t userId)
 {
-    if (bundleName.empty()) {
+    if (continueBundleName.empty()) {
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
 
@@ -4307,7 +4307,7 @@ ErrCode BundleMgrHostImpl::GetContinueBundleNames(
         APP_LOGE("DataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    return dataMgr->GetContinueBundleNames(continueBundleNames, bundleName, userId);
+    return dataMgr->GetContinueBundleNames(continueBundleName, bundleNames, userId);
 }
 
 }  // namespace AppExecFwk

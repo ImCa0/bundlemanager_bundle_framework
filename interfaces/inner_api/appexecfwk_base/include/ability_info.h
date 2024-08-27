@@ -16,8 +16,8 @@
 #ifndef FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_ABILITY_INFO_H
 #define FOUNDATION_APPEXECFWK_INTERFACES_INNERKITS_APPEXECFWK_BASE_INCLUDE_ABILITY_INFO_H
 
-#include <unordered_set>
 #include <string>
+#include <unordered_set>
 
 #include "parcel.h"
 #include "application_info.h"
@@ -294,7 +294,7 @@ struct AbilityInfo : public Parcelable {
     std::vector<std::string> supportExtNames;
     std::vector<std::string> supportMimeTypes;
     std::vector<std::string> continueType;
-    std::unordered_set<std::string> continueBundleName;
+    std::unordered_set<std::string> continueBundleNames;
     LinkType linkType = LinkType::DEEP_LINK;
 
     bool ReadFromParcel(Parcel &parcel);

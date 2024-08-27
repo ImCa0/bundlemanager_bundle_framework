@@ -956,13 +956,13 @@ public:
 
     /**
      * @brief Get a list of application package names that continue the specified package name.
-     * @param continueBundleNames Continue the list of specified package names.
-     * @param bundleName The package name that is being continued.
+     * @param continueBundleName The package name that is being continued.
+     * @param bundleNames Continue the list of specified package names.
      * @param userId Indicates the user ID.
      * @return Returns ERR_OK if successfully obtained; returns error code otherwise.
      */
     ErrCode GetContinueBundleNames(
-        std::vector<std::string> &continueBundleNames, const std::string &bundleName, int32_t userId);
+        const std::string &continueBundleName, std::vector<std::string> &bundleNames, int32_t userId);
 
 private:
     /**

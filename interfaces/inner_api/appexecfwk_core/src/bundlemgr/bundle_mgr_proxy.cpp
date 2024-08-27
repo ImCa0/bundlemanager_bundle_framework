@@ -5173,7 +5173,7 @@ bool BundleMgrProxy::GetBundleInfosForContinuation(
 }
 
 ErrCode BundleMgrProxy::GetContinueBundleNames(
-    std::vector<std::string> &continueBundleNames, const std::string &bundleName, int32_t userId)
+    const std::string &continueBundleName, std::vector<std::string> &bundleNames, int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
@@ -5181,7 +5181,7 @@ ErrCode BundleMgrProxy::GetContinueBundleNames(
         APP_LOGE("Write interface token fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (!data.WriteString(bundleName)) {
+    if (!data.WriteString(continueBundleName)) {
         APP_LOGE("Write bundle name fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -5200,7 +5200,7 @@ ErrCode BundleMgrProxy::GetContinueBundleNames(
         APP_LOGE("Reply err : %{public}d", ret);
         return ret;
     }
-    if (!reply.ReadStringVector(&continueBundleNames)) {
+    if (!reply.ReadStringVector(&bundleNames)) {
         APP_LOGE("Fail to GetContinueBundleNames from reply");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }

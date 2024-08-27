@@ -3970,18 +3970,19 @@ ErrCode BundleMgrHost::HandleGetBundleInfosForContinuation(MessageParcel &data, 
 ErrCode BundleMgrHost::HandleGetContinueBundleNames(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::string bundleName = data.ReadString();
+    std::string continueBundleName = data.ReadString();
     int userId = data.ReadInt32();
 
     reply.SetDataCapacity(MAX_CAPACITY_BUNDLES);
-    std::vector<std::string> continueBundleNames;
-    auto ret = GetContinueBundleNames(continueBundleNames, bundleName, userId);
+    std::vector<std::string> bundleNames;
+
+    auto ret = GetContinueBundleNames(continueBundleName, bundleNames, userId);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("GetContinueBundleNames write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (ret == ERR_OK && !reply.WriteStringVector(continueBundleNames)) {
-        APP_LOGE("write continueBundleNames results failed");
+    if (ret == ERR_OK && !reply.WriteStringVector(bundleNames)) {
+        APP_LOGE("Write bundleNames results failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;

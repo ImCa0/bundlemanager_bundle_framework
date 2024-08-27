@@ -8392,14 +8392,14 @@ void BundleDataMgr::GetBundleInfosForContinuation(std::vector<BundleInfo> &bundl
 }
 
 ErrCode BundleDataMgr::GetContinueBundleNames(
-    std::vector<std::string> &continueBundleNames, const std::string &bundleName, int32_t userId)
+    const std::string &continueBundleName, std::vector<std::string> &bundleNames, int32_t userId)
 {
     auto requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         APP_LOGE("Input invalid userid, userId:%{public}d", userId);
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
-    if (bundleName.empty()) {
+    if (continueBundleName.empty()) {
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
 
@@ -8410,14 +8410,14 @@ ErrCode BundleDataMgr::GetContinueBundleNames(
             continue;
         }
         for (const auto &[key, abilityInfo] : innerInfo.GetInnerAbilityInfos()) {
-            if (abilityInfo.continueBundleName.find(bundleName) != abilityInfo.continueBundleName.end()) {
-                continueBundleNames.emplace_back(abilityInfo.bundleName);
+            if (abilityInfo.continueBundleNames.find(continueBundleName) != abilityInfo.continueBundleNames.end()) {
+                bundleNames.emplace_back(abilityInfo.bundleName);
                 break;
             }
         }
     }
 
-    APP_LOGD("The number of found continue packs, size:[%{public}d]", static_cast<int32_t>(continueBundleNames.size()));
+    APP_LOGD("The number of found continue packs, size:[%{public}d]", static_cast<int32_t>(bundleNames.size()));
     return ERR_OK;
 }
 }  // namespace AppExecFwk

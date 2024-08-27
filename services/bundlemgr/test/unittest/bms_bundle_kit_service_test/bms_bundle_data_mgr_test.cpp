@@ -6635,13 +6635,13 @@ HWTEST_F(BmsBundleDataMgrTest, GetBundleInfosForContinuation_0100, Function | Sm
 HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0100, Function | SmallTest | Level1)
 {
     ResetDataMgr();
-    std::vector<std::string> continueBundleName;
-    std::string bundleName;
+    std::vector<std::string> bundleNames;
+    std::string continueBundleName;
     int32_t userId = 10;
 
     auto dataMgr = GetBundleDataMgr();
-    ASSERT_TRUE(dataMgr);
-    auto ret = dataMgr->GetContinueBundleNames(continueBundleName, bundleName, userId);
+    ASSERT_NE(dataMgr, nullptr);
+    auto ret = dataMgr->GetContinueBundleNames(continueBundleName, bundleNames, userId);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
 }
 
@@ -6653,12 +6653,12 @@ HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0100, Function | SmallTest
  */
 HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0200, Function | SmallTest | Level1)
 {
-    std::vector<std::string> continueBundleName;
-    std::string bundleName;
+    std::vector<std::string> bundleNames;
+    std::string continueBundleName;
     int32_t userId = -4;
     auto dataMgr = GetBundleDataMgr();
-    ASSERT_TRUE(dataMgr);
-    auto ret = dataMgr->GetContinueBundleNames(continueBundleName, bundleName, userId);
+    ASSERT_NE(dataMgr, nullptr);
+    auto ret = dataMgr->GetContinueBundleNames(continueBundleName, bundleNames, userId);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
 }
 
@@ -6670,12 +6670,12 @@ HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0200, Function | SmallTest
  */
 HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0300, Function | SmallTest | Level1)
 {
-    std::vector<std::string> continueBundleName;
-    std::string bundleName{ "com.example.test" };
+    std::vector<std::string> bundleNames;
+    std::string continueBundleName{ "com.example.test" };
     int32_t userId = -4;
     auto dataMgr = GetBundleDataMgr();
-    ASSERT_TRUE(dataMgr);
-    auto ret = dataMgr->GetContinueBundleNames(continueBundleName, bundleName, userId);
+    ASSERT_NE(dataMgr, nullptr);
+    auto ret = dataMgr->GetContinueBundleNames(continueBundleName, bundleNames, userId);
     EXPECT_EQ(ret, ERR_OK);
 }
 
@@ -6687,11 +6687,11 @@ HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0300, Function | SmallTest
  */
 HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0400, Function | SmallTest | Level1)
 {
-    std::vector<std::string> continueBundleName;
-    std::string bundleName;
+    std::vector<std::string> bundleNames;
+    std::string continueBundleName;
     int32_t userId = 100;
-    EXPECT_TRUE(bundleMgrHostImpl_);
-    auto ret = bundleMgrHostImpl_->GetContinueBundleNames(continueBundleName, bundleName, userId);
+    ASSERT_NE(bundleMgrHostImpl_, nullptr);
+    auto ret = bundleMgrHostImpl_->GetContinueBundleNames(continueBundleName, bundleNames, userId);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
 }
 
@@ -6703,11 +6703,11 @@ HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0400, Function | SmallTest
  */
 HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0500, Function | SmallTest | Level1)
 {
-    std::vector<std::string> continueBundleName;
-    std::string bundleName{ "com.example.test" };
+    std::vector<std::string> bundleNames;
+    std::string continueBundleName{ "com.example.test" };
     int32_t userId = -4;
-    EXPECT_TRUE(bundleMgrHostImpl_);
-    auto ret = bundleMgrHostImpl_->GetContinueBundleNames(continueBundleName, bundleName, userId);
+    ASSERT_NE(bundleMgrHostImpl_, nullptr);
+    auto ret = bundleMgrHostImpl_->GetContinueBundleNames(continueBundleName, bundleNames, userId);
     EXPECT_EQ(ret, ERR_OK);
 }
 } // OHOS
