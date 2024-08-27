@@ -58,6 +58,7 @@ static const char LIB64_DIFF_PATCH_SHARED_SO_PATH[] = "system/lib64/libdiff_patc
 static const char APPLY_PATCH_FUNCTION_NAME[] = "ApplyPatch";
 constexpr const char* PREFIX_RESOURCE_PATH = "/resources/rawfile/";
 constexpr const char* PREFIX_TARGET_PATH = "/print_service/";
+constexpr const char* HQF_DIR_PREFIX = "patch_";
 #if defined(CODE_ENCRYPTION_ENABLE)
 static const char LIB_CODE_CRYPTO_SO_PATH[] = "system/lib/libcode_crypto_metadata_process_utils.z.so";
 static const char LIB64_CODE_CRYPTO_SO_PATH[] = "system/lib64/libcode_crypto_metadata_process_utils.z.so";
@@ -75,6 +76,8 @@ constexpr const char* BUNDLE_BASE_CODE_DIR = "/data/app/el1/bundle";
 constexpr const char* AP_PATH = "ap/";
 constexpr const char* AI_SUFFIX = ".ai";
 constexpr const char* DIFF_SUFFIX = ".diff";
+constexpr const char* BUNDLE_BACKUP_KEEP_DIR = "/.backup";
+constexpr const char* ATOMIC_SERVICE_PATH = "+auid-";
 #if defined(CODE_SIGNATURE_ENABLE)
 using namespace OHOS::Security::CodeSign;
 #endif
@@ -118,6 +121,9 @@ static bool EndsWith(const std::string &sourceString, const std::string &targetS
 #define HMFS_IOCTL_MAGIC 0xf5
 #define HMFS_IOC_SET_ASDP_ENCRYPTION_POLICY _IOW(HMFS_IOCTL_MAGIC, 84, struct fscrypt_asdp_policy)
 #define FORCE_PROTECT 0x0
+#define HMFS_MONITOR_FL 0x00000002
+#define HMF_IOCTL_HW_GET_FLAGS _IOR(0xf5, 70, unsigned int)
+#define HMF_IOCTL_HW_SET_FLAGS _IOR(0xf5, 71, unsigned int)
 
 struct fscrypt_asdp_policy {
     char version;
@@ -136,7 +142,7 @@ bool InstalldOperator::IsExistFile(const std::string &path)
 
     struct stat buf = {};
     if (stat(path.c_str(), &buf) != 0) {
-        LOG_E(BMS_TAG_INSTALLD, "fail to stat errno:%{public}d", errno);
+        LOG_NOFUNC_E(BMS_TAG_INSTALLD, "stat fail %{public}d", errno);
         return false;
     }
     return S_ISREG(buf.st_mode);
@@ -198,7 +204,6 @@ bool InstalldOperator::MkRecursiveDir(const std::string &path, bool isReadByOthe
 
 bool InstalldOperator::DeleteDir(const std::string &path)
 {
-    LOG_I(BMS_TAG_INSTALLD, "del %{public}s", path.c_str());
     if (IsExistFile(path)) {
         return OHOS::RemoveFile(path);
     }
@@ -252,7 +257,7 @@ bool InstalldOperator::ExtractFiles(const ExtractParam &extractParam)
 
     if ((extractParam.extractFileType == ExtractFileType::AP) &&
         !extractor.IsDirExist(AP_PATH)) {
-        LOG_D(BMS_TAG_INSTALLD, "hap has no ap files and does not need to be extracted.");
+        LOG_D(BMS_TAG_INSTALLD, "hap has no ap files and does not need to be extracted");
         return true;
     }
 
@@ -376,7 +381,7 @@ bool InstalldOperator::IsNativeFile(
     if (!checkSuffix && extractParam.extractFileType != ExtractFileType::RES_FILE
         && extractParam.extractFileType != ExtractFileType::SO
         && extractParam.extractFileType != ExtractFileType::HNPS_FILE) {
-        LOG_D(BMS_TAG_INSTALLD, "file type error.");
+        LOG_D(BMS_TAG_INSTALLD, "file type error");
         return false;
     }
 
@@ -411,7 +416,7 @@ bool InstalldOperator::IsDiffFiles(const std::string &entryName,
         return false;
     }
     if (!EndsWith(entryName, DIFF_SUFFIX)) {
-        LOG_D(BMS_TAG_INSTALLD, "file name not diff format.");
+        LOG_D(BMS_TAG_INSTALLD, "file name not diff format");
         return false;
     }
     LOG_D(BMS_TAG_INSTALLD, "find native diff, entryName : %{public}s", entryName.c_str());
@@ -455,15 +460,15 @@ bool InstalldOperator::ProcessBundleInstallNative(const std::string &userId, con
     struct HapInfo hapInfo;
     int res = strcpy_s(hapInfo.packageName, packageName.length() + 1, packageName.c_str());
     if (res != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLD, "failed to strcpy_s packageName.");
+        LOG_E(BMS_TAG_INSTALLD, "failed to strcpy_s packageName");
     }
     res = strcpy_s(hapInfo.hapPath, hapPath.length() + 1, hapPath.c_str());
     if (res != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLD, "failed to strcpy_s hapPath.");
+        LOG_E(BMS_TAG_INSTALLD, "failed to strcpy_s hapPath");
     }
     res = strcpy_s(hapInfo.abi, cpuAbi.length() + 1, cpuAbi.c_str());
     if (res != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLD, "failed to strcpy_s cpuAbi.");
+        LOG_E(BMS_TAG_INSTALLD, "failed to strcpy_s cpuAbi");
     }
     int ret = NativeInstallHnp(userId.c_str(), hnpRootPath.c_str(), &hapInfo, 1);
     LOG_D(BMS_TAG_INSTALLD, "NativeInstallHnp ret: %{public}d", ret);
@@ -609,7 +614,7 @@ bool InstalldOperator::RenameDir(const std::string &oldPath, const std::string &
     realOldPath.reserve(PATH_MAX);
     realOldPath.resize(PATH_MAX - 1);
     if (realpath(oldPath.c_str(), &(realOldPath[0])) == nullptr) {
-        LOG_E(BMS_TAG_INSTALLD, "realOldPath %{public}s, errno:%{public}d", realOldPath.c_str(), errno);
+        LOG_NOFUNC_E(BMS_TAG_INSTALLD, "realOldPath:%{public}s errno:%{public}d", realOldPath.c_str(), errno);
         return false;
     }
 
@@ -674,76 +679,6 @@ bool InstalldOperator::ChangeDirOwnerRecursively(const std::string &path, const 
         }
     }
 
-    return ret;
-}
-
-void InstalldOperator::ChangeDirProperties(const std::string &path, int32_t uid, int32_t gid)
-{
-    struct stat s;
-    if ((stat(path.c_str(), &s) == 0) && (((s.st_mode & S_ISGID) != S_ISGID) ||
-        (static_cast<int32_t>(s.st_uid) != uid) || (static_cast<int32_t>(s.st_gid) != gid))) {
-        LOG_I(BMS_TAG_INSTALLD, "dir :%{private}s need change mode, uid:%{public}d, gid:%{public}d",
-            path.c_str(), uid, gid);
-        if (chown(path.c_str(), INSTALLS_UID, INSTALLS_UID) != 0) {
-            LOG_W(BMS_TAG_INSTALLD, "fail to change %{private}s ownership, errno:%{public}d", path.c_str(), errno);
-        }
-        if (chmod(path.c_str(), s.st_mode | S_ISGID) != 0) {
-            LOG_W(BMS_TAG_INSTALLD, "chmod path:%{private}s failed, errno:%{public}d",
-                path.c_str(), errno);
-        }
-        if (chown(path.c_str(), uid, gid) != 0) {
-            LOG_W(BMS_TAG_INSTALLD, "fail to change %{private}s ownership, uid=%{public}d, errno:%{public}d",
-                path.c_str(), uid, errno);
-        }
-    }
-}
-
-bool InstalldOperator::ChangeDirPropertiesRecursively(const std::string &path, int32_t uid, int32_t gid)
-{
-    std::string subPath;
-    bool ret = true;
-    DIR *dir = opendir(path.c_str());
-    if (dir == nullptr) {
-        LOG_E(BMS_TAG_INSTALLD, "fail to opendir:%{private}s, errno:%{public}d", path.c_str(), errno);
-        return false;
-    }
-    struct dirent *ptr = nullptr;
-    while ((ptr = readdir(dir)) != nullptr) {
-        if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0) {
-            continue;
-        }
-        subPath = OHOS::IncludeTrailingPathDelimiter(path) + std::string(ptr->d_name);
-        struct stat s;
-        if ((stat(subPath.c_str(), &s) == 0)) {
-            if ((ptr->d_type == DT_DIR) && (((s.st_mode & S_ISGID) != S_ISGID) ||
-                (static_cast<int32_t>(s.st_uid) != uid) || (static_cast<int32_t>(s.st_gid) != gid))) {
-                LOG_I(BMS_TAG_INSTALLD, "dir :%{private}s need change mode, uid:%{public}d, gid:%{public}d,",
-                    subPath.c_str(), uid, gid);
-                if ((chown(subPath.c_str(), INSTALLS_UID, INSTALLS_UID) == 0) &&
-                    (chmod(subPath.c_str(), s.st_mode | S_ISGID) == 0) &&
-                    (chown(subPath.c_str(), uid, gid) == 0)) {
-                    LOG_I(BMS_TAG_INSTALLD, "change %{private}s ownership success", subPath.c_str(), errno);
-                } else {
-                    LOG_E(BMS_TAG_INSTALLD, "chmod and chown path:%{public}s failed, errno:%{public}d",
-                        subPath.c_str(), errno);
-                }
-            }
-            if ((ptr->d_type != DT_DIR) && ((static_cast<int32_t>(s.st_uid) != uid) ||
-                (static_cast<int32_t>(s.st_gid) != gid))) {
-                LOG_I(BMS_TAG_INSTALLD, "file: %{private}s need change uid %{public}d gid:%{public}d",
-                    subPath.c_str(), uid, gid);
-                if (chown(subPath.c_str(), uid, gid) != 0) {
-                    LOG_E(BMS_TAG_INSTALLD, "fail to change %{public}s ownership, uid=%{public}d, errno:%{public}d",
-                        subPath.c_str(), uid, errno);
-                }
-            }
-        }
-
-        if (ptr->d_type == DT_DIR) {
-            ret = ChangeDirPropertiesRecursively(subPath, uid, gid);
-        }
-    }
-    closedir(dir);
     return ret;
 }
 
@@ -842,7 +777,8 @@ bool InstalldOperator::DeleteFilesExceptDirs(const std::string &dataPath, const 
             break;
         }
         std::string dirName = ServiceConstants::PATH_SEPARATOR + std::string(ptr->d_name);
-        if (std::find(dirsToKeep.begin(), dirsToKeep.end(), dirName) != dirsToKeep.end()) {
+        if (std::find(dirsToKeep.begin(), dirsToKeep.end(), dirName) != dirsToKeep.end() ||
+            std::string(BUNDLE_BACKUP_KEEP_DIR) == dirName) {
             continue;
         }
         if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0) {
@@ -884,7 +820,7 @@ bool InstalldOperator::CheckPathIsSame(const std::string &path, int32_t mode, co
         LOG_D(BMS_TAG_INSTALLD, "path :%{public}s mode uid and gid are same, no need to create again", path.c_str());
         return true;
     }
-    LOG_W(BMS_TAG_INSTALLD, "path:%{public}s exist, but mode uid or gid are not same, need to create again",
+    LOG_NOFUNC_W(BMS_TAG_INSTALLD, "path:%{public}s exist, but mode uid or gid are not same, need to create again",
         path.c_str());
     return false;
 }
@@ -1232,7 +1168,7 @@ bool InstalldOperator::OpenHandle(void **handle)
 {
     LOG_I(BMS_TAG_INSTALLD, "InstalldOperator::OpenHandle start");
     if (handle == nullptr) {
-        LOG_E(BMS_TAG_INSTALLD, "InstalldOperator::OpenHandle error handle is nullptr.");
+        LOG_E(BMS_TAG_INSTALLD, "InstalldOperator::OpenHandle error handle is nullptr");
         return false;
     }
     *handle = dlopen(LIB64_DIFF_PATCH_SHARED_SO_PATH, RTLD_NOW | RTLD_GLOBAL);
@@ -1381,6 +1317,7 @@ bool InstalldOperator::ObtainQuickFixFileDir(const std::string &dir, std::vector
     }
 
     struct dirent *ptr = nullptr;
+    bool isBundleCodeDir = dir.compare(Constants::BUNDLE_CODE_DIR) == 0;
     while ((ptr = readdir(directory)) != nullptr) {
         std::string currentName(ptr->d_name);
         if (currentName.compare(".") == 0 || currentName.compare("..") == 0) {
@@ -1391,7 +1328,7 @@ bool InstalldOperator::ObtainQuickFixFileDir(const std::string &dir, std::vector
         struct stat s;
         if (stat(curPath.c_str(), &s) == 0) {
             // directory
-            if (s.st_mode & S_IFDIR) {
+            if ((s.st_mode & S_IFDIR) && (isBundleCodeDir || BundleUtil::StartWith(currentName, HQF_DIR_PREFIX))) {
                 ObtainQuickFixFileDir(curPath, fileVec);
             }
 
@@ -1510,7 +1447,7 @@ ErrCode InstalldOperator::PerformCodeSignatureCheck(const CodeSignatureParam &co
             LOG_D(BMS_TAG_INSTALLD, "Verify code signature for non-enterprise bundle");
             ret = codeSignHelper->EnforceCodeSignForApp(codeSignatureParam.modulePath, entryMap, fileType);
         }
-        LOG_I(BMS_TAG_INSTALLD, "Verify code signature for hap %{public}s", codeSignatureParam.modulePath.c_str());
+        LOG_I(BMS_TAG_INSTALLD, "Verify code signature %{public}s", codeSignatureParam.modulePath.c_str());
     } else {
         ret = CodeSignUtils::EnforceCodeSignForApp(entryMap, codeSignatureParam.signatureFileDir);
     }
@@ -2269,5 +2206,64 @@ bool InstalldOperator::EnforceEncryption(std::unordered_map<std::string, std::st
     return true;
 }
 #endif
+void InstalldOperator::AddDeleteDfx(const std::string &path)
+{
+    int32_t fd = open(path.c_str(), O_RDONLY);
+    if (fd < 0) {
+        LOG_D(BMS_TAG_INSTALLD, "open dfx path %{public}s failed", path.c_str());
+        return;
+    }
+    unsigned int flags = 0;
+    int32_t ret = ioctl(fd, HMF_IOCTL_HW_GET_FLAGS, &flags);
+    if (ret < 0) {
+        LOG_D(BMS_TAG_INSTALLD, "check dfx flag path %{public}s failed errno:%{public}d", path.c_str(), errno);
+        close(fd);
+        return;
+    }
+    if (flags & HMFS_MONITOR_FL) {
+        LOG_D(BMS_TAG_INSTALLD, "Delete Control flag is already set");
+        close(fd);
+        return;
+    }
+    flags |= HMFS_MONITOR_FL;
+    ret = ioctl(fd, HMF_IOCTL_HW_SET_FLAGS, &flags);
+    if (ret < 0) {
+        LOG_W(BMS_TAG_INSTALLD, "Add dfx flag failed errno:%{public}d path %{public}s", errno, path.c_str());
+        close(fd);
+        return;
+    }
+    LOG_I(BMS_TAG_INSTALLD, "Delete Control flag of %{public}s is set succeed", path.c_str());
+    close(fd);
+    return;
+}
+
+void InstalldOperator::RmvDeleteDfx(const std::string &path)
+{
+    int32_t fd = open(path.c_str(), O_RDONLY);
+    if (fd < 0) {
+        LOG_D(BMS_TAG_INSTALLD, "open dfx path %{public}s failed", path.c_str());
+        return;
+    }
+    unsigned int flags = 0;
+    int32_t ret = ioctl(fd, HMF_IOCTL_HW_GET_FLAGS, &flags);
+    if (ret < 0) {
+        LOG_D(BMS_TAG_INSTALLD, "check dfx flag path %{public}s failed errno:%{public}d", path.c_str(), errno);
+        close(fd);
+        return;
+    }
+    if (flags & HMFS_MONITOR_FL) {
+        // flag is already set
+        flags -= HMFS_MONITOR_FL;
+        ret = ioctl(fd, HMF_IOCTL_HW_SET_FLAGS, &flags);
+        if (ret < 0) {
+            LOG_W(BMS_TAG_INSTALLD, "Rmv dfx flag failed errno:%{public}d path %{public}s", errno, path.c_str());
+            close(fd);
+            return;
+        }
+        LOG_I(BMS_TAG_INSTALLD, "Delete Control flag of %{public}s is Rmv succeed", path.c_str());
+    }
+    close(fd);
+    return;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

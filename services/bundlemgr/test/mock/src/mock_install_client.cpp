@@ -307,7 +307,7 @@ ErrCode InstalldClient::GetExtensionSandboxTypeList(std::vector<std::string> &ty
 
 ErrCode InstalldClient::AddUserDirDeleteDfx(int32_t userId)
 {
-        return ERR_OK;
+    return ERR_OK;
 }
 
 }  // namespace AppExecFwk
