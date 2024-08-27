@@ -164,6 +164,18 @@
                       ]
                     },
                     "name": "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common:bundle_napi_common"
+                  },
+                  {
+                    "header": {
+                      "header_base": "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/bundlemgr",
+                      "header_files": [
+                        "bundle_death_recipient.h",
+                        "bundle_mgr.h",
+                        "cleancache_callback.h",
+                        "installer_callback.h"
+                      ]
+                    },
+                    "name": "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/bundlemgr:bundle"
                   }
             ],
             "test": [
