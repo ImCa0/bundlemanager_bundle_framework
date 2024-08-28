@@ -1105,7 +1105,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
                 break;
             }
         }
-        if (IsAppInBlocklist((newInfos.begin()->second).GetBundleName())) {
+        if (IsAppInBlocklist((newInfos.begin()->second).GetBundleName(), userId_)) {
             result = ERR_APPEXECFWK_INSTALL_APP_IN_BLOCKLIST;
         }
     }
@@ -5788,10 +5788,10 @@ ErrCode BaseBundleInstaller::RollbackHmpCommonInfo(const std::string &bundleName
     return ERR_OK;
 }
 
-bool BaseBundleInstaller::IsAppInBlocklist(const std::string &bundleName) const
+bool BaseBundleInstaller::IsAppInBlocklist(const std::string &bundleName, const int32_t userId) const
 {
     BmsExtensionDataMgr bmsExtensionDataMgr;
-    bool res = bmsExtensionDataMgr.IsAppInBlocklist(bundleName);
+    bool res = bmsExtensionDataMgr.IsAppInBlocklist(bundleName, userId);
     if (res) {
         LOG_E(BMS_TAG_INSTALLER, "app %{public}s is in blocklist", bundleName.c_str());
         return true;
