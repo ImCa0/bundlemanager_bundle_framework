@@ -1402,7 +1402,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
-    if (!CheckWhetherCanBeUninstalled(bundleName)) {
+    if (!installParam.forceExecuted && !CheckWhetherCanBeUninstalled(bundleName)) {
         return ERR_APPEXECFWK_UNINSTALL_CONTROLLED;
     }
 
