@@ -5683,19 +5683,6 @@ void BaseBundleInstaller::SetCheckResultMsg(const std::string checkResultMsg) co
 
 bool BaseBundleInstaller::VerifyActivationLock() const
 {
-    int32_t mode = GetIntParameter(IS_ROOT_MODE_PARAM, USER_MODE);
-    if (mode != USER_MODE) {
-        char enableActivationLock[BMS_ACTIVATION_LOCK_VAL_LEN] = {0};
-        int32_t ret = GetParameter(BMS_ACTIVATION_LOCK, "", enableActivationLock, BMS_ACTIVATION_LOCK_VAL_LEN);
-        if (ret <= 0) {
-            return true;
-        }
-        if (std::strcmp(enableActivationLock, BMS_TRUE) != 0) {
-            LOG_D(BMS_TAG_INSTALLER, "activation lock no check, because lock is off");
-            return true;
-        }
-    }
-
     BmsExtensionDataMgr bmsExtensionDataMgr;
     bool pass = false;
     ErrCode res = bmsExtensionDataMgr.VerifyActivationLock(pass);
