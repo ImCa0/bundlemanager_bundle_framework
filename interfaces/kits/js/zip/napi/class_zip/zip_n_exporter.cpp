@@ -1871,7 +1871,7 @@ napi_value ZipNExporter::InflateGetDictionary(napi_env env, napi_callback_info i
     auto arg = make_shared<AsyncZipArg>();
     /* To get entity */
     auto zipEntity = NapiClass::GetEntityOf<ZipEntity>(env, funcArg.GetThisVar());
-    if (!arg ||!zipEntity) {
+    if (!zipEntity) {
         NapiBusinessError().ThrowErr(env, EFAULT);
         return nullptr;
     }
@@ -2225,7 +2225,7 @@ napi_value ZipNExporter::InflateBack(napi_env env, napi_callback_info info)
     auto arg = make_shared<AsyncZipArg>();
     /* To get entity */
     auto zipEntity = NapiClass::GetEntityOf<ZipEntity>(env, funcArg.GetThisVar());
-    if (!arg || !zipEntity) {
+    if (!zipEntity) {
         NapiBusinessError().ThrowErr(env, EFAULT);
         return nullptr;
     }
