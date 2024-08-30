@@ -1776,19 +1776,8 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
                 break;
             }
         }
-
-        if (updateBundle) {
-            filePaths.clear();
-            filePaths.emplace_back(scanPathIter);
-        }
-
-        if (filePaths.empty()) {
-#ifdef USE_PRE_BUNDLE_PROFILE
-            UpdateRemovable(bundleName, removable);
-#endif
-            continue;
-        }
-
+        filePaths.clear();
+        filePaths.emplace_back(scanPathIter);
         if (!OTAInstallSystemBundleNeedCheckUser(filePaths, bundleName, appType, removable)) {
             LOG_E(BMS_TAG_DEFAULT, "OTA bundle(%{public}s) failed", bundleName.c_str());
             SavePreInstallException(scanPathIter);
