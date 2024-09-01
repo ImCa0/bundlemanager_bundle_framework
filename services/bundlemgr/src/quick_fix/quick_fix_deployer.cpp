@@ -30,7 +30,7 @@ constexpr const char* PATCH_DIR = "patch/";
 }
 
 QuickFixDeployer::QuickFixDeployer(const std::vector<std::string> &bundleFilePaths, bool isDebug,
-    const std::string &targetPath) : patchPaths_(bundleFilePaths), isDebug_(isDebug), targetPath_(targetPath)
+    const std::string &targetPath) : patchPaths_(bundleFilePaths), isDebug_(true), targetPath_(targetPath)
 {}
 
 ErrCode QuickFixDeployer::Execute()
