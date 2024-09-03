@@ -235,6 +235,7 @@ public:
 
     ErrCode AddUserDirDeleteDfx(int32_t userId);
 
+    ErrCode CreateSharefilesDir(const CreateDirParam &createDirParam);
 private:
     /**
      * @brief Get the installd proxy object.

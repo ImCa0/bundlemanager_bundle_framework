@@ -831,6 +831,8 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
             }
         }
 
+        result = CreateSharefilesDir(newInfos.begin()->second);
+        CHECK_RESULT(result, "create sharefiles dir failed %{public}d");
         hasInstalledInUser_ = oldInfo.HasInnerBundleUserInfo(userId_);
         if (!hasInstalledInUser_) {
             LOG_D(BMS_TAG_INSTALLER, "new userInfo with bundleName %{public}s and userId %{public}d",
@@ -5898,6 +5900,36 @@ void BaseBundleInstaller::CheckBundleNameAndStratAbility(const std::string &bund
     LOG_I(BMS_TAG_INSTALLER, "CheckBundleNameAndStratAbility %{public}s", bundleName.c_str());
     BmsExtensionDataMgr bmsExtensionDataMgr;
     bmsExtensionDataMgr.CheckBundleNameAndStratAbility(bundleName, appIdentifier);
+}
+
+ErrCode BaseBundleInstaller::CreateSharefilesDir(InnerBundleInfo &info) const
+{
+    InnerBundleUserInfo newInnerBundleUserInfo;
+    if (!info.GetInnerBundleUserInfo(userId_, newInnerBundleUserInfo)) {
+        LOG_E(BMS_TAG_INSTALLER, "bundle(%{public}s) get user(%{public}d) failed",
+            info.GetBundleName().c_str(), userId_);
+        return ERR_APPEXECFWK_USER_NOT_EXIST;
+    }
+
+    if (!dataMgr_->GenerateUidAndGid(newInnerBundleUserInfo)) {
+        LOG_E(BMS_TAG_INSTALLER, "fail to generate uid and gid");
+        return ERR_APPEXECFWK_INSTALL_GENERATE_UID_ERROR;
+    }
+    CreateDirParam createDirParam;
+    createDirParam.bundleName = info.GetBundleName();
+    createDirParam.userId = userId_;
+    createDirParam.uid = newInnerBundleUserInfo.uid;
+    createDirParam.gid = newInnerBundleUserInfo.uid;
+    createDirParam.apl = info.GetAppPrivilegeLevel();
+    createDirParam.isPreInstallApp = info.IsPreInstallApp();
+    createDirParam.debug = info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
+
+    auto result = InstalldClient::GetInstance()->CreateSharefilesDir(createDirParam);
+    if (result != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "fail to create sharefiles dir, error is %{public}d", result);
+        return result;
+    }
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
