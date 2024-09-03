@@ -355,6 +355,35 @@ static void CreateShareDir(const std::string &bundleName, const int32_t userid, 
     }
 }
 
+static void CreateSharefilesDir(const std::string &bundleName, const int32_t userid, const int32_t uid,
+    const int32_t gid)
+{
+    std::string sharefilesDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
+                          ServiceConstants::PATH_SEPARATOR + std::to_string(userid) + ServiceConstants::SHAREFILES;
+    std::string fullDir = sharefilesDir + ServiceConstants::PATH_SEPARATOR + bundleName;
+    if (!InstalldOperator::IsExistDir(sharefilesDir)) {
+        LOG_I(BMS_TAG_INSTALLER, "sharefilesDir directory does not exist, skipping");
+        return;
+    }
+
+    if (!InstalldOperator::IsExistDir(fullDir)) {
+        if (!InstalldOperator::MkOwnerDir(fullDir, S_IRWXU, uid, gid)) {
+            LOG_E(BMS_TAG_INSTALLD, "Failed to create directory '%s': errno=%d", fullDir.c_str(), errno);
+            return;
+        }
+    }
+
+    for (const auto& subdir : BUNDLE_DATA_DIR) {
+        std::string subdirPath = fullDir + ServiceConstants::PATH_SEPARATOR + subdir;
+        if (!InstalldOperator::IsExistDir(subdirPath)) {
+            if (!InstalldOperator::MkOwnerDir(subdirPath, S_IRWXU, uid, gid)) {
+                LOG_E(BMS_TAG_INSTALLD, "Failed to create subdirectory '%s': errno=%d", subdirPath.c_str(), errno);
+                return;
+            }
+        }
+    }
+}
+
 static void CreateCloudDir(const std::string &bundleName, const int32_t userid, const int32_t uid, const int32_t gid)
 {
     std::string bundleCloudDir = CLOUD_FILE_PATH + bundleName;
@@ -540,6 +569,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
 
     CreateShareDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, createDirParam.gid);
     CreateCloudDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, ServiceConstants::DFS_GID);
+    CreateSharefilesDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, createDirParam.gid);
     return ERR_OK;
 }
 
@@ -718,6 +748,29 @@ static void CleanCloudDir(const std::string &bundleName, const int userid)
     }
 }
 
+static ErrCode RemoveSharefilesDir(const std::string &bundleName, const int userid)
+{
+    std::string shareFilesDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
+        ServiceConstants::PATH_SEPARATOR + std::to_string(userid) + ServiceConstants::SHAREFILES + bundleName;
+    if (!InstalldOperator::DeleteDir(shareFilesDir)) {
+        LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed errno:%{public}d", shareFilesDir.c_str(), errno);
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    return ERR_OK;
+}
+
+static void CleanSharefilesDir(const std::string &bundleName, const int userid)
+{
+    std::string sharefilesDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
+        ServiceConstants::PATH_SEPARATOR + std::to_string(userid) + ServiceConstants::SHAREFILES + bundleName;
+    for (const auto& subdir : BUNDLE_DATA_DIR) {
+        std::string subdirPath = sharefilesDir + subdir;
+        if (!InstalldOperator::DeleteFiles(subdirPath)) {
+            LOG_W(BMS_TAG_INSTALLD, "clean dir %{public}s failed errno:%{public}d", sharefilesDir.c_str(), errno);
+        }
+    }
+}
+
 static void CleanBundleDataForEl2(const std::string &bundleName, const int userid, const int appIndex)
 {
     std::string suffixName = bundleName;
@@ -876,6 +929,7 @@ ErrCode InstalldHostImpl::CleanBundleDataDirByName(const std::string &bundleName
     CleanNewBackupExtHomeDir(bundleName, userid, DirType::DIR_EL2);
     CleanNewBackupExtHomeDir(bundleName, userid, DirType::DIR_EL1);
     CleanDistributedDir(bundleName, userid);
+    CleanSharefilesDir(bundleName, userid);
     return ERR_OK;
 }
 
@@ -910,6 +964,9 @@ int64_t InstalldHostImpl::HandleAppDataSizeStats(const std::string &bundleName,
     bundlePath.push_back(ARK_CACHE_PATH + bundleName); // ark cache file
     // ark profile
     bundlePath.push_back(ARK_PROFILE_PATH + std::to_string(userId) + ServiceConstants::PATH_SEPARATOR + bundleName);
+    bundlePath.push_back(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
+                                ServiceConstants::PATH_SEPARATOR + std::to_string(userId) +
+                                ServiceConstants::SHAREFILES);
     int64_t fileSize = InstalldOperator::GetDiskUsageFromPath(bundlePath);
     bundlePath.clear();
     int64_t allBundleLocalSize = 0;
@@ -992,6 +1049,9 @@ ErrCode InstalldHostImpl::GetAllBundleStats(const std::vector<std::string> &bund
         bundlePath.push_back(ARK_CACHE_PATH + bundleName); // ark cache file
         // ark profile
         bundlePath.push_back(ARK_PROFILE_PATH + std::to_string(userId) + ServiceConstants::PATH_SEPARATOR + bundleName);
+        bundlePath.push_back(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
+                                ServiceConstants::PATH_SEPARATOR + std::to_string(userId) +
+                                ServiceConstants::SHAREFILES);
         int64_t fileSize = InstalldOperator::GetDiskUsageFromPath(bundlePath);
         // index 0 : bundle data size
         totalFileSize += fileSize;
@@ -1903,6 +1963,10 @@ ErrCode InstalldHostImpl::InnerRemoveBundleDataDir(const std::string &bundleName
     }
     if (RemoveDistributedDir(bundleName, userId) != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "failed to remove distributed file dir");
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
+    if (RemoveSharefilesDir(bundleName, userId) != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLD, "failed to remove sharefiles dir");
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
     return ERR_OK;
