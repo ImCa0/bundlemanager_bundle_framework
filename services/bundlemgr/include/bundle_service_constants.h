@@ -62,6 +62,7 @@ constexpr const char* HAP_COPY_PATH = "/data/service/el1/public/bms/bundle_manag
 constexpr const char* TMP_SUFFIX = "_tmp";
 constexpr const char* BUNDLE_APP_DATA_BASE_DIR = "/data/app/";
 constexpr const char* BASE = "/base/";
+constexpr const char* SHAREFILES = "/sharefiles/";
 constexpr const char* CLONE = "clone";
 constexpr const char* PLUS_SIGN = "+";
 constexpr const char* MINUS_SIGN = "-";
