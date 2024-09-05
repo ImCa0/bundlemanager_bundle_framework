@@ -179,7 +179,7 @@ ohos_source_set("bundle_parser") {
 
   public_external_deps = [
     "json:nlohmann_json_static",
-    "zlib:libz",
+    "zlib:shared_libz",
   ]
 
   defines = []
