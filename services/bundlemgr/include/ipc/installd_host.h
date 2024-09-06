@@ -220,6 +220,14 @@ private:
 
     void InitEventHandler();
 
+    /**
+     * @brief Handles the CreateSharefilesDir function called from a IInstalld proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns true if called successfully; returns false otherwise.
+     */
+    bool HandleCreateSharefilesDir(MessageParcel &data, MessageParcel &reply);
+
     std::mutex unloadTaskMutex_;
     std::shared_ptr<EventHandler> handler_ = nullptr;
     std::shared_ptr<EventRunner> runner_ = nullptr;
