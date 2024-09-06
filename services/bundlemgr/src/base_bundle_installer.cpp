@@ -1487,13 +1487,6 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         }
     }
 
-    auto res = RemoveDataGroupDirs(oldInfo.GetBundleName(), userId_, installParam.isKeepData);
-    if (res != ERR_OK) {
-        APP_LOGW("remove group dir failed for %{public}s", oldInfo.GetBundleName().c_str());
-    }
-
-    DeleteEncryptionKeyId(oldInfo, installParam.isKeepData);
-
     if (oldInfo.GetInnerBundleUserInfos().size() > 1) {
         LOG_D(BMS_TAG_INSTALLER, "only delete userinfo %{public}d", userId_);
         return RemoveBundleUserData(oldInfo, installParam.isKeepData);
@@ -1512,16 +1505,16 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
 
-    ErrCode ret = ProcessBundleUnInstallNative(oldInfo, userId_, bundleName);
-    if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLER, "remove nativeBundle failed");
-        return ret;
-    }
-
     ErrCode result = RemoveBundle(oldInfo, installParam.isKeepData);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "remove whole bundle failed");
         return result;
+    }
+
+    ErrCode ret = ProcessBundleUnInstallNative(oldInfo, userId_, bundleName);
+    if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "remove nativeBundle failed");
+        return ret;
     }
 
     result = DeleteOldArkNativeFile(oldInfo);
@@ -2986,14 +2979,10 @@ void BaseBundleInstaller::CreateScreenLockProtectionDir()
     }
 }
 
-void BaseBundleInstaller::DeleteEncryptionKeyId(const InnerBundleInfo &oldInfo, bool isKeepData) const
+void BaseBundleInstaller::DeleteEncryptionKeyId(const InnerBundleInfo &oldInfo) const
 {
     if (oldInfo.GetBundleName().empty()) {
         LOG_W(BMS_TAG_INSTALLER, "bundleName is empty");
-        return;
-    }
-    if (isKeepData) {
-        LOG_I(BMS_TAG_INSTALLER, "keep el5 dir -n %{public}s", oldInfo.GetBundleName().c_str());
         return;
     }
     LOG_I(BMS_TAG_INSTALLER, "delete el5 dir -n %{public}s", oldInfo.GetBundleName().c_str());
@@ -3057,11 +3046,8 @@ void BaseBundleInstaller::DeleteGroupDirsForException() const
     }
 }
 
-ErrCode BaseBundleInstaller::RemoveDataGroupDirs(const std::string &bundleName, int32_t userId, bool isKeepData) const
+ErrCode BaseBundleInstaller::RemoveDataGroupDirs(const std::string &bundleName, int32_t userId) const
 {
-    if (isKeepData) {
-        return ERR_OK;
-    }
     std::vector<DataGroupInfo> infos;
     if (dataMgr_ == nullptr) {
         LOG_E(BMS_TAG_INSTALLER, "dataMgr_ is nullptr");
@@ -3404,6 +3390,14 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(const InnerBundleInfo &info, bo
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "fail to remove bundle extension dir, error is %{public}d", result);
     }
+
+    if (!forException) {
+        if (RemoveDataGroupDirs(info.GetBundleName(), userId_) != ERR_OK) {
+            APP_LOGW("remove group dir failed for %{public}s", info.GetBundleName().c_str());
+        }
+        DeleteEncryptionKeyId(info);
+    }
+
     return ERR_OK;
 }
 
