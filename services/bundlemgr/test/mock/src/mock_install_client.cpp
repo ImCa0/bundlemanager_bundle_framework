@@ -310,5 +310,10 @@ ErrCode InstalldClient::AddUserDirDeleteDfx(int32_t userId)
         return ERR_OK;
 }
 
+ErrCode InstalldClient::CreateSharefilesDir(const CreateDirParam &createDirParam)
+{
+    return ERR_OK;
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
