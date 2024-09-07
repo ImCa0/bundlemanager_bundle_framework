@@ -3787,9 +3787,10 @@ ErrCode BundleMgrHostImpl::SetAdditionalInfo(const std::string &bundleName, cons
     return dataMgr->SetAdditionalInfo(bundleName, additionalInfo);
 }
 
-ErrCode BundleMgrHostImpl::CreateBundleDataDir(int32_t userId)
+ErrCode BundleMgrHostImpl::CreateBundleDataDir(int32_t userId, int32_t createType)
 {
-    if (!BundlePermissionMgr::IsCallingUidValid(Constants::ROOT_UID)) {
+    if (!BundlePermissionMgr::IsCallingUidValid(Constants::ROOT_UID) &&
+        !BundlePermissionMgr::IsCallingUidValid(ServiceConstants::ACCOUNT_UID)) {
         APP_LOGE("IsCallingUidValid failed");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
@@ -3799,7 +3800,7 @@ ErrCode BundleMgrHostImpl::CreateBundleDataDir(int32_t userId)
         APP_LOGE("DataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    return dataMgr->CreateBundleDataDir(userId);
+    return dataMgr->CreateBundleDataDir(userId, createType);
 }
 
 sptr<IBundleResource> BundleMgrHostImpl::GetBundleResourceProxy()

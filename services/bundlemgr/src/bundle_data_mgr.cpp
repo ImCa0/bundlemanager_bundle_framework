@@ -109,6 +109,7 @@ constexpr int8_t INVALID_BUNDLEID = -1;
 constexpr int32_t DATA_GROUP_UID_OFFSET = 100000;
 constexpr int32_t MAX_APP_UID = 65535;
 constexpr int16_t DATA_GROUP_DIR_MODE = 02770;
+constexpr int32_t CREATE_ACTIVE_APP_DIR = 1;
 }
 
 BundleDataMgr::BundleDataMgr()
@@ -7514,9 +7515,9 @@ void BundleDataMgr::CreateGroupDir(const InnerBundleInfo &innerBundleInfo, int32
     }
 }
 
-ErrCode BundleDataMgr::CreateBundleDataDir(int32_t userId) const
+ErrCode BundleDataMgr::CreateBundleDataDir(int32_t userId, int32_t createType) const
 {
-    APP_LOGI("CreateBundleDataDir with userId %{public}d begin", userId);
+    APP_LOGI("CreateBundleDataDir with -u %{public}d -t %{public}d begin", userId, createType);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     std::vector<CreateDirParam> createDirParams;
     for (const auto &item : bundleInfos_) {
@@ -7525,6 +7526,10 @@ ErrCode BundleDataMgr::CreateBundleDataDir(int32_t userId) const
         if (responseUserId == Constants::INVALID_USERID) {
             APP_LOGW("bundle %{public}s is not installed in user %{public}d or 0",
                 info.GetBundleName().c_str(), userId);
+            continue;
+        }
+        // this mode will only create a data dir for the keepAlive application under the current user.
+        if (createType == CREATE_ACTIVE_APP_DIR && !(responseUserId == userId && info.GetIsKeepAlive())) {
             continue;
         }
         CreateDirParam createDirParam;

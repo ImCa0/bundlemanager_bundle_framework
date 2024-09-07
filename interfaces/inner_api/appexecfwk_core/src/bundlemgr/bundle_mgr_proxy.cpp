@@ -4289,7 +4289,7 @@ ErrCode BundleMgrProxy::SetAdditionalInfo(const std::string &bundleName, const s
     return reply.ReadInt32();
 }
 
-ErrCode BundleMgrProxy::CreateBundleDataDir(int32_t userId)
+ErrCode BundleMgrProxy::CreateBundleDataDir(int32_t userId, int32_t createType)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("CreateBundleDataDir Called. userId: %{public}d", userId);
@@ -4300,6 +4300,10 @@ ErrCode BundleMgrProxy::CreateBundleDataDir(int32_t userId)
     }
     if (!data.WriteInt32(userId)) {
         APP_LOGE("fail to CreateBundleDataDir due to write userId fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(createType)) {
+        APP_LOGE("fail to CreateBundleDataDir due to write createType fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 

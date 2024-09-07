@@ -423,7 +423,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_006, TestSize.Level1)
 
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    
+
     std::cout << "END GetResourceConfigFile_006" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -522,7 +522,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_009, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    
+
     std::cout << "END GetResourceConfigFile_009" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -827,7 +827,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_020, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    
+
     std::cout << "END GetResourceConfigFile_020" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -863,7 +863,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_021, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    
+
     std::cout << "END GetResourceConfigFile_021" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -929,7 +929,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_023, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    
+
     std::cout << "END GetResourceConfigFile_023" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -1234,7 +1234,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_034, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    
+
     std::cout << "END GetResourceConfigFile_034" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -1270,7 +1270,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_035, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    
+
     std::cout << "END GetResourceConfigFile_035" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -1335,7 +1335,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_037, TestSize.Level1)
     std::vector<std::string> profileInfo;
     auto ret = GetResConfigFile(info, metadataName, profileInfo);
     EXPECT_TRUE(ret);
-    
+
     std::cout << "END GetResourceConfigFile_037" << std::endl;
     GTEST_LOG_(INFO) << name << " end";
 }
@@ -2279,7 +2279,7 @@ HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_0012, TestSize.Level1)
     sptr<IBundleMgr> proxy = GetBundleMgrProxy();
     impl.bundleMgr_ = proxy;
     impl.Connect();
-    ErrCode res = impl.CreateBundleDataDir(DEFAULT_USERID);
+    ErrCode res = impl.CreateBundleDataDir(DEFAULT_USERID, 0);
     EXPECT_EQ(res, ERR_OK);
     impl.OnDeath();
 }

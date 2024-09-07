@@ -1450,7 +1450,7 @@ public:
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 
-    virtual ErrCode CreateBundleDataDir(int32_t userId)
+    virtual ErrCode CreateBundleDataDir(int32_t userId, int32_t createType = 0)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
