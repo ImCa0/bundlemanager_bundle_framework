@@ -650,10 +650,8 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, GetInnerBundleInfo_0010, Function 
     appServiceFwkInstaller.bundleName_ = BUNDLE_NAME;
 
     InnerBundleInfo info;
-    bool isAppExist;
-    auto res = appServiceFwkInstaller.GetInnerBundleInfo(info, isAppExist);
-    EXPECT_FALSE(isAppExist);
-    EXPECT_TRUE(res);
+    auto res = appServiceFwkInstaller.GetInnerBundleInfoAndDisable(info);
+    EXPECT_FALSE(res);
 }
 
 /**
@@ -969,8 +967,7 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, GetInnerBundleInfo_0020, Function 
 
     ClearDataMgr();
     InnerBundleInfo info;
-    bool isAppExist;
-    auto res = appServiceFwkInstaller.GetInnerBundleInfo(info, isAppExist);
+    auto res = appServiceFwkInstaller.GetInnerBundleInfoAndDisable(info);
     EXPECT_TRUE(res);
     ResetDataMgr();
 }

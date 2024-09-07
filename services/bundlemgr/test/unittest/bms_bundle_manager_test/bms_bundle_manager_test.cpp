@@ -3596,7 +3596,7 @@ HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0006, Function | SmallTest 
 HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0007, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
-    bool testRet = GetBundleDataMgr()->GetInnerBundleInfo(
+    bool testRet = GetBundleDataMgr()->GetInnerBundleInfoAndDisable(
         TEST_BUNDLE_NAME, info);
     EXPECT_EQ(testRet, false);
 }

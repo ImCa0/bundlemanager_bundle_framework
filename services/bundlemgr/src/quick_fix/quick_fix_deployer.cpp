@@ -640,7 +640,7 @@ ErrCode QuickFixDeployer::SaveToInnerBundleInfo(const InnerAppQuickFix &newInner
     const std::string &bundleName = newInnerAppQuickFix.GetAppQuickFix().bundleName;
     InnerBundleInfo innerBundleInfo;
     // obtain innerBundleInfo and enableGuard used to enable bundle which is under disable status
-    if (!dataMgr->GetInnerBundleInfo(bundleName, innerBundleInfo)) {
+    if (!dataMgr->GetInnerBundleInfoAndDisable(bundleName, innerBundleInfo)) {
         LOG_E(BMS_TAG_DEFAULT, "cannot obtain the innerbundleInfo from data mgr");
         return ERR_BUNDLEMANAGER_QUICK_FIX_NOT_EXISTED_BUNDLE_INFO;
     }
@@ -650,7 +650,6 @@ ErrCode QuickFixDeployer::SaveToInnerBundleInfo(const InnerAppQuickFix &newInner
     // add apply quick fix frequency
     innerBundleInfo.AddApplyQuickFixFrequency();
     innerBundleInfo.SetAppQuickFix(appQuickFix);
-    innerBundleInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
     if (!dataMgr->UpdateQuickFixInnerBundleInfo(bundleName, innerBundleInfo)) {
         LOG_E(BMS_TAG_DEFAULT, "update quickfix innerbundleInfo failed");
         return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;

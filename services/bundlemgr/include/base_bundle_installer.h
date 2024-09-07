@@ -463,10 +463,9 @@ private:
     /**
      * @brief To obtain the innerBundleInfo of the corresponding hap.
      * @param info Indicates the innerBundleInfo obtained.
-     * @param isAppExist Indicates if the innerBundleInfo is existed or not.
      * @return Returns ERR_OK if the innerBundleInfo is obtained successfully; returns error code otherwise.
      */
-    bool GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppExist);
+    bool GetInnerBundleInfoAndDisable(InnerBundleInfo &info);
     /**
      * @brief To check whether the version code is compatible for application or not.
      * @param oldInfo Indicates the original innerBundleInfo of the bundle.

@@ -630,10 +630,8 @@ bool BundleInstallChecker::FindModuleInInstalledPackage(
         return false;
     }
 
-    ScopeGuard enableGuard([&dataMgr, &bundleName] { dataMgr->EnableBundle(bundleName); });
     InnerBundleInfo bundleInfo;
-    bool isBundleExist = dataMgr->GetInnerBundleInfo(bundleName, bundleInfo);
-    if (!isBundleExist) {
+    if (!dataMgr->FetchInnerBundleInfo(bundleName, bundleInfo)) {
         LOG_E(BMS_TAG_INSTALLER, "the bundle: %{public}s is not install", bundleName.c_str());
         return false;
     }
