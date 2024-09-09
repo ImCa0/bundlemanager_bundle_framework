@@ -953,7 +953,7 @@ public:
 
     virtual ErrCode SetAdditionalInfo(const std::string &bundleName, const std::string &additionalInfo) override;
 
-    virtual ErrCode CreateBundleDataDir(int32_t userId) override;
+    virtual ErrCode CreateBundleDataDir(int32_t userId, int32_t createType = 0) override;
 
     /**
      * @brief Check whether the link can be opened.

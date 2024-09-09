@@ -3537,7 +3537,8 @@ ErrCode BundleMgrHost::HandleCreateBundleDataDir(MessageParcel &data, MessagePar
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGI("CreateBundleDataDir called");
     int32_t userId = data.ReadInt32();
-    ErrCode ret = CreateBundleDataDir(userId);
+    int32_t createType = data.ReadInt32();
+    ErrCode ret = CreateBundleDataDir(userId, createType);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("Write reply failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -4041,7 +4042,7 @@ ErrCode BundleMgrHost::HandleGetBundleInfosForContinuation(MessageParcel &data, 
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int flags = data.ReadInt32();
     int userId = data.ReadInt32();
- 
+
     std::vector<BundleInfo> infos;
     reply.SetDataCapacity(MAX_CAPACITY_BUNDLES);
     bool ret = GetBundleInfosForContinuation(flags, infos, userId);

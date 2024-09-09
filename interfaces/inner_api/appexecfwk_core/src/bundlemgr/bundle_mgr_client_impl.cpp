@@ -95,7 +95,7 @@ ErrCode BundleMgrClientImpl::GetBundlePackInfo(
     return bundleMgr_->GetBundlePackInfo(bundleName, flag, bundlePackInfo, userId);
 }
 
-ErrCode BundleMgrClientImpl::CreateBundleDataDir(int32_t userId)
+ErrCode BundleMgrClientImpl::CreateBundleDataDir(int32_t userId, int32_t createType)
 {
     APP_LOGD("enter");
     ErrCode result = Connect();
@@ -104,7 +104,7 @@ ErrCode BundleMgrClientImpl::CreateBundleDataDir(int32_t userId)
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     std::lock_guard<std::mutex> lock(mutex_);
-    return bundleMgr_->CreateBundleDataDir(userId);
+    return bundleMgr_->CreateBundleDataDir(userId, createType);
 }
 
 bool BundleMgrClientImpl::GetHapModuleInfo(const std::string &bundleName, const std::string &hapName,

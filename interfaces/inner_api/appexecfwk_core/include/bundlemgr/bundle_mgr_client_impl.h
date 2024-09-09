@@ -62,7 +62,7 @@ public:
         std::vector<ExtensionAbilityInfo> &extensionInfos);
     ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
         HapModuleInfo &hapModuleInfo);
-    ErrCode CreateBundleDataDir(int32_t userId);
+    ErrCode CreateBundleDataDir(int32_t userId, int32_t createType);
 
 private:
     ErrCode Connect();
