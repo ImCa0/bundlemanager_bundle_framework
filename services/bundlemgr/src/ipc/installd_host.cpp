@@ -889,6 +889,18 @@ bool InstalldHost::HandleAddUserDirDeleteDfx(MessageParcel &data, MessageParcel 
     return true;
 }
 
+bool InstalldHost::HandleCreateSharefilesDir(MessageParcel &data, MessageParcel &reply)
+{
+    std::unique_ptr<CreateDirParam> info(data.ReadParcelable<CreateDirParam>());
+    if (info == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
+        return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
+    }
+    ErrCode result = CreateSharefilesDir(*info);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
 bool InstalldHost::HandleCreateExtensionDataDir(MessageParcel &data, MessageParcel &reply)
 {
     std::unique_ptr<CreateDirParam> info(data.ReadParcelable<CreateDirParam>());
