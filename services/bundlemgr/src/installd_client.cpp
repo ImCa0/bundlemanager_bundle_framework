@@ -574,16 +574,5 @@ ErrCode InstalldClient::AddUserDirDeleteDfx(int32_t userId)
 {
     return CallService(&IInstalld::AddUserDirDeleteDfx, userId);
 }
-
-ErrCode InstalldClient::CreateSharefilesDir(const CreateDirParam &createDirParam)
-{
-    if (createDirParam.bundleName.empty() || createDirParam.userId < 0
-        || createDirParam.uid < 0 || createDirParam.gid < 0) {
-        APP_LOGE("params are invalid");
-        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
-    }
-
-    return CallService(&IInstalld::CreateSharefilesDir, createDirParam);
-}
 }  // namespace AppExecFwk
 }  // namespace OHOS

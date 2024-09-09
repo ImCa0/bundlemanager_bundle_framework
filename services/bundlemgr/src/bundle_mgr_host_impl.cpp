@@ -1545,9 +1545,6 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
         rootDir.emplace_back(dataDir);
     }
 
-    rootDir.emplace_back(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
-                        ServiceConstants::PATH_SEPARATOR + std::to_string(userId) +
-                        ServiceConstants::SHAREFILES + suffixName);
     auto cleanCache = [bundleName, userId, rootDir, dataMgr, cleanCacheCallback, appIndex, this]() {
         std::vector<std::string> caches;
         for (const auto &st : rootDir) {

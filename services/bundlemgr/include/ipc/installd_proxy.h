@@ -229,8 +229,6 @@ public:
     virtual ErrCode GetExtensionSandboxTypeList(std::vector<std::string> &typeList) override;
 
     virtual ErrCode AddUserDirDeleteDfx(int32_t userId) override;
-
-    virtual ErrCode CreateSharefilesDir(const CreateDirParam &createDirPara) override;
 private:
     ErrCode TransactInstalldCmd(InstalldInterfaceCode code, MessageParcel &data, MessageParcel &reply,
         MessageOption &option);

@@ -421,16 +421,6 @@ public:
     {
         return ERR_OK;
     }
-
-    /**
-     * @brief Create sharefiles directory.
-     * @param createDirParam Indicates param to be set to the directory.
-     * @return Returns ERR_OK if the sharefiles directory created successfully; returns error code otherwise.
-     */
-    virtual ErrCode CreateSharefilesDir(const CreateDirParam &createDirParam)
-    {
-        return ERR_OK;
-    }
 };
 
 #define INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(parcel, token)                        \

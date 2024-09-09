@@ -486,17 +486,6 @@ int64_t InstalldClient::GetDiskUsage(const std::string& dir, bool isRealPath)
     return 0;
 }
 
-ErrCode InstalldClient::CreateSharefilesDir(const CreateDirParam &createDirParam)
-{
-    if (createDirParam.bundleName.empty() || createDirParam.userId < 0
-        || createDirParam.uid < 0 || createDirParam.gid < 0) {
-        APP_LOGE("params are invalid");
-        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
-    }
-
-    return CallService(&IInstalld::CreateSharefilesDir, createDirParam);
-}
-
 void InstalldClient::OnLoadSystemAbilitySuccess(const sptr<IRemoteObject> &remoteObject)
 {
     {
