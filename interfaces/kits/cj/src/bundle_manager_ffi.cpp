@@ -104,7 +104,7 @@ extern "C" {
     RetCArrString FfiGetProfileByExtensionAbility(char* moduleName, char* extensionAbilityName, char* metadataName)
     {
         APP_LOGI("BundleManager::FfiGetProfileByExtensionAbility");
-        RetCArrString res = { .code = -1, .value = {}};
+        RetCArrString res = { .code = -1, .value = {.head = nullptr, .size = 0}};
         auto [status, extensionAbilityInfo] = BundleManagerImpl::GetProfileByExtensionAbility(
             std::string(moduleName), std::string(extensionAbilityName), metadataName);
         if (status != 0) {
@@ -112,6 +112,9 @@ extern "C" {
             return {status, {}};
         }
         res.code = SUCCESS_CODE;
+        if (extensionAbilityInfo.size() == 0) {
+            return res;
+        }
         res.value = VectorToCArrString(extensionAbilityInfo);
         APP_LOGI("BundleManager::FfiGetProfileByExtensionAbility success");
         return res;
@@ -120,7 +123,7 @@ extern "C" {
     RetCArrString FfiGetProfileByAbility(char* moduleName, char* extensionAbilityName, char* metadataName)
     {
         APP_LOGI("BundleManager::FfiGetProfileByAbility");
-        RetCArrString res = { .code = -1, .value = {}};
+        RetCArrString res = { .code = -1, .value = {.head = nullptr, .size = 0}};
         auto [status, extensionAbilityInfo] = BundleManagerImpl::GetProfileByAbility(
             std::string(moduleName), std::string(extensionAbilityName), metadataName);
         if (status != 0) {
@@ -128,6 +131,9 @@ extern "C" {
             return {status, {}};
         }
         res.code = SUCCESS_CODE;
+        if (extensionAbilityInfo.size() == 0) {
+            return res;
+        }
         res.value = VectorToCArrString(extensionAbilityInfo);
         APP_LOGI("BundleManager::FfiGetProfileByAbility success");
         return res;
