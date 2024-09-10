@@ -2340,7 +2340,7 @@ bool ToAbilityInfo(
     return true;
 }
 
-bool ToAbilitySkills(std::vector<Skill> skills, AbilityInfo &abilityInfo)
+bool ToAbilitySkills(std::vector<Skill> &skills, AbilityInfo &abilityInfo)
 {
     for (Skill &skill : skills) {
         abilityInfo.skills.push_back(skill);

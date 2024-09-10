@@ -102,7 +102,7 @@ public:
 
     void AddTask(const ThreadPoolTask &task, const std::string &taskName);
     size_t GetCurTaskNum();
-    int32_t GetThreadsNum()
+    uint32_t GetThreadsNum()
     {
         return THREAD_NUMBER;
     }
@@ -120,7 +120,7 @@ private:
     DISALLOW_COPY_AND_MOVE(BundleInstallerManager);
 
     std::shared_ptr<ThreadPool> threadPool_ = nullptr;
-    const int32_t THREAD_NUMBER = std::thread::hardware_concurrency();
+    const uint32_t THREAD_NUMBER = std::thread::hardware_concurrency();
     std::mutex mutex_;
 };
 }  // namespace AppExecFwk

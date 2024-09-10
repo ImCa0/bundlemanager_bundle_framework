@@ -45,10 +45,7 @@ bool IsFileNameValid(const std::string &fileName)
 
 bool IsValidPath(const std::string &path)
 {
-    if (path.find("..") != std::string::npos) {
-        return false;
-    }
-    return true;
+    return path.find("..") == std::string::npos;
 }
 
 std::string GetFileName(const std::string &sourcePath)
@@ -84,7 +81,7 @@ void ConvertToExtendResourceInfo(
 }
 ExtendResourceManagerHostImpl::ExtendResourceManagerHostImpl()
 {
-    APP_LOGI("create ExtendResourceManagerHostImpl");
+    APP_LOGI("create ermhi");
 }
 
 ExtendResourceManagerHostImpl::~ExtendResourceManagerHostImpl()

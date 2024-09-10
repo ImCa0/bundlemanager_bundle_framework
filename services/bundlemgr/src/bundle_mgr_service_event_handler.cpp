@@ -104,6 +104,7 @@ constexpr const char* QUICK_FIX_APP_RECOVER_FILE = "/data/update/quickfix/app/te
 constexpr const char* INNER_UNDER_LINE = "_";
 constexpr char SEPARATOR = '/';
 constexpr const char* SYSTEM_RESOURCES_APP = "ohos.global.systemres";
+constexpr const char* HOT_PATCH_METADATA = "ohos.app.quickfix";
 
 std::set<PreScanInfo> installList_;
 std::set<PreScanInfo> systemHspList_;
@@ -133,13 +134,15 @@ void MoveTempPath(const std::vector<std::string> &fromPaths,
         return;
     }
 
-    int32_t hapIndex = 0;
+    uint32_t hapIndex = 0;
     for (const auto &path : fromPaths) {
         auto toPath = tempDir + ServiceConstants::PATH_SEPARATOR + MODULE_PREFIX
             + std::to_string(hapIndex) + ServiceConstants::INSTALL_FILE_SUFFIX;
         hapIndex++;
-        if (InstalldClient::GetInstance()->MoveFile(path, toPath) != ERR_OK) {
-            LOG_W(BMS_TAG_DEFAULT, "move from %{public}s to %{public}s failed", path.c_str(), toPath.c_str());
+        auto resCode = InstalldClient::GetInstance()->MoveFile(path, toPath)
+        if (resCode != ERR_OK) {
+            LOG_W(BMS_TAG_DEFAULT, "move from %{public}s to %{public}s failed %{public}d",
+                path.c_str(), toPath.c_str(), resCode);
             continue;
         }
 
@@ -200,7 +203,7 @@ void BMSEventHandler::BeforeBmsStart()
 {
     needNotifyBundleScanStatus_ = false;
     if (!BundlePermissionMgr::Init()) {
-        LOG_W(BMS_TAG_DEFAULT, "BundlePermissionMgr::Init failed");
+        LOG_W(BMS_TAG_DEFAULT, "permissionMgr::Init failed");
     }
 
     EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_START);
@@ -952,7 +955,7 @@ void BMSEventHandler::InnerProcessBootPreBundleProFileInstall(int32_t userId)
 {
     // Sort in descending order of install priority
     std::map<int32_t, std::vector<PreScanInfo>, std::greater<int32_t>> taskMap;
-    std::list<std::string> hspDirs;
+    std::vector<std::string> hspDirs;
     for (const auto &installInfo : installList_) {
         LOG_D(BMS_TAG_DEFAULT, "Inner process boot preBundle proFile install %{public}s",
             installInfo.ToString().c_str());
@@ -971,7 +974,7 @@ void BMSEventHandler::InnerProcessBootPreBundleProFileInstall(int32_t userId)
         ProcessSystemSharedBundleInstall(hspDir, Constants::AppType::SYSTEM_APP);
     }
 
-    if (taskMap.size() <= 0) {
+    if (taskMap.empty()) {
         LOG_W(BMS_TAG_DEFAULT, "taskMap is empty");
         return;
     }
@@ -989,7 +992,7 @@ void BMSEventHandler::AddTasks(
 void BMSEventHandler::AddTaskParallel(
     int32_t taskPriority, const std::vector<PreScanInfo> &tasks, int32_t userId)
 {
-    int32_t taskTotalNum = static_cast<int32_t>(tasks.size());
+    uint32_t taskTotalNum = static_cast<uint32_t>(tasks.size());
     if (taskTotalNum <= 0) {
         LOG_E(BMS_TAG_DEFAULT, "The number of tasks is empty");
         return;
@@ -1022,7 +1025,7 @@ void BMSEventHandler::AddTaskParallel(
         auto task = [installInfo, userId, taskTotalNum, &taskEndNum, &bundlePromise]() {
             BMSEventHandler::ProcessSystemBundleInstall(installInfo, Constants::AppType::SYSTEM_APP, userId);
             taskEndNum++;
-            if (bundlePromise && static_cast<int32_t>(taskEndNum) >= taskTotalNum) {
+            if (bundlePromise && static_cast<uint32_t>(taskEndNum) >= taskTotalNum) {
                 bundlePromise->NotifyAllTasksExecuteFinished();
                 LOG_I(BMS_TAG_DEFAULT, "All tasks has executed and notify promise in priority(%{public}d)",
                     installInfo.priority);
@@ -1032,7 +1035,7 @@ void BMSEventHandler::AddTaskParallel(
         installerHost->AddTask(task, "BootStartInstall : " + installInfo.bundleDir);
     }
 
-    if (static_cast<int32_t>(taskEndNum) < taskTotalNum) {
+    if (static_cast<uint32_t>(taskEndNum) < taskTotalNum) {
         bundlePromise->WaitForAllTasksExecute();
         LOG_I(BMS_TAG_DEFAULT, "Wait for all tasks execute in priority(%{public}d)", taskPriority);
     }
@@ -1146,7 +1149,7 @@ bool BMSEventHandler::CheckOtaFlag(OTAFlag flag, bool &result)
 
     std::string val;
     if (!bmsPara->GetBmsParam(OTA_FLAG, val)) {
-        LOG_I(BMS_TAG_DEFAULT, "GetBmsParam OTA_FLAG failed");
+        LOG_I(BMS_TAG_DEFAULT, "get param failed");
         return false;
     }
 
@@ -1189,7 +1192,7 @@ void BMSEventHandler::ProcessCheckAppDataDir()
     bool checkElDir = false;
     CheckOtaFlag(OTAFlag::CHECK_ELDIR, checkElDir);
     if (checkElDir) {
-        LOG_I(BMS_TAG_DEFAULT, "Not need to check data dir due to has checked");
+        LOG_I(BMS_TAG_DEFAULT, "has checked");
         return;
     }
 
@@ -3412,6 +3415,7 @@ void BMSEventHandler::HandleSceneBoard() const
     }
     bool sceneBoardEnable = Rosen::SceneBoardJudgement::IsSceneBoardEnabled();
     LOG_I(BMS_TAG_DEFAULT, "HandleSceneBoard sceneBoardEnable : %{public}d", sceneBoardEnable);
+    // sceneboard and launcher are mutually exclusive
     dataMgr->SetApplicationEnabled(ServiceConstants::SYSTEM_UI_BUNDLE_NAME, !sceneBoardEnable,
         Constants::DEFAULT_USERID);
     std::set<int32_t> userIds = dataMgr->GetAllUser();
@@ -3419,6 +3423,7 @@ void BMSEventHandler::HandleSceneBoard() const
         if (userId == 0) {
             return;
         }
+        // sceneboard and launcher are mutually exclusive
         dataMgr->SetApplicationEnabled(Constants::SCENE_BOARD_BUNDLE_NAME, sceneBoardEnable, userId);
         dataMgr->SetApplicationEnabled(ServiceConstants::LAUNCHER_BUNDLE_NAME, !sceneBoardEnable, userId);
     });
@@ -3638,7 +3643,7 @@ bool BMSEventHandler::IsQuickfixFlagExsit(const BundleInfo &bundleInfo)
     // check the quickfix flag.
     for (auto const & hapModuleInfo : bundleInfo.hapModuleInfos) {
         for (auto const & metadata : hapModuleInfo.metadata) {
-            if (metadata.name.compare("ohos.app.quickfix") == 0) {
+            if (metadata.name == HOT_PATCH_METADATA) {
                 return true;
             }
         }
