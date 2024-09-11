@@ -105,14 +105,14 @@ int AppControlHost::OnRemoteRequest(
 
 ErrCode AppControlHost::HandleAddAppInstallControlRule(MessageParcel& data, MessageParcel& reply)
 {
-    std::vector<std::string> appIds;
     int32_t appIdSize = data.ReadInt32();
     if (appIdSize > AppControlConstants::LIST_MAX_SIZE) {
         LOG_E(BMS_TAG_DEFAULT, "HandleAddAppInstallControlRule parameter is invalid");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
+    std::vector<std::string> appIds(appIdSize);
     for (int32_t i = 0; i < appIdSize; i++) {
-        appIds.emplace_back(data.ReadString());
+        appIds[i] = data.ReadString();
     }
     AppInstallControlRuleType controlRuleType = static_cast<AppInstallControlRuleType>(data.ReadInt32());
     int32_t userId = data.ReadInt32();
@@ -126,14 +126,14 @@ ErrCode AppControlHost::HandleAddAppInstallControlRule(MessageParcel& data, Mess
 ErrCode AppControlHost::HandleDeleteAppInstallControlRule(MessageParcel& data, MessageParcel& reply)
 {
     AppInstallControlRuleType controlRuleType = static_cast<AppInstallControlRuleType>(data.ReadInt32());
-    std::vector<std::string> appIds;
     int32_t appIdSize = data.ReadInt32();
     if (appIdSize > AppControlConstants::LIST_MAX_SIZE) {
         LOG_E(BMS_TAG_DEFAULT, "HandleDeleteAppInstallControlRule parameter is invalid");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
+    std::vector<std::string> appIds(appIdSize);
     for (int32_t i = 0; i < appIdSize; i++) {
-        appIds.emplace_back(data.ReadString());
+        appIds[i] = data.ReadString();
     }
     int32_t userId = data.ReadInt32();
     int32_t ret = DeleteAppInstallControlRule(controlRuleType, appIds, userId);

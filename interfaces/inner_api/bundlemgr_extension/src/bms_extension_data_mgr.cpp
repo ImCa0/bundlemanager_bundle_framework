@@ -57,19 +57,18 @@ ErrCode BmsExtensionDataMgr::Init()
 bool BmsExtensionDataMgr::OpenHandler()
 {
     APP_LOGD("OpenHandler start");
-    auto handle = &handler_;
-    if (handle == nullptr) {
+    if ((&handler_) == nullptr) {
         APP_LOGE("OpenHandler error handle is nullptr");
         return false;
     }
     auto libPath = bmsExtension_.bmsExtensionBundleMgr.libPath.c_str();
     auto lib64Path = bmsExtension_.bmsExtensionBundleMgr.lib64Path.c_str();
-    *handle = dlopen(lib64Path, RTLD_NOW | RTLD_GLOBAL);
-    if (*handle == nullptr) {
+    handler_ = dlopen(lib64Path, RTLD_NOW | RTLD_GLOBAL);
+    if (handler_ == nullptr) {
         APP_LOGW("open %{public}s failed %{public}s", lib64Path, dlerror());
-        *handle = dlopen(libPath, RTLD_NOW | RTLD_GLOBAL);
+        handler_ = dlopen(libPath, RTLD_NOW | RTLD_GLOBAL);
     }
-    if (*handle == nullptr) {
+    if (handler_ == nullptr) {
         APP_LOGE("open %{public}s failed %{public}s", libPath, dlerror());
         return false;
     }
