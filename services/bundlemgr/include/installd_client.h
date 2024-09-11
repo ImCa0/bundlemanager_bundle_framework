@@ -233,6 +233,8 @@ public:
 
     ErrCode GetExtensionSandboxTypeList(std::vector<std::string> &typeList);
 
+    ErrCode CreateSharefilesDir(const CreateDirParam &createDirParam);
+
     ErrCode AddUserDirDeleteDfx(int32_t userId);
 
 private:

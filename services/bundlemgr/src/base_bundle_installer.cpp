@@ -879,6 +879,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         hasInstalledInUser_ = true;
     }
 
+    CreateSharefilesDir(newInfos, oldInfo, isAppExist_);
     InnerBundleInfo bundleInfo;
     bool isBundleExist = false;
     if (!GetInnerBundleInfo(bundleInfo, isBundleExist) || !isBundleExist) {
@@ -2812,6 +2813,46 @@ ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
         ServiceConstants::DATABASE + info.GetBundleName();
     info.SetAppDataBaseDir(dataBaseDir);
     info.AddInnerBundleUserInfo(newInnerBundleUserInfo);
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::CreateSharefilesDir(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
+    InnerBundleInfo &oldInfo, bool isAppExist)
+{
+    InnerBundleInfo info;
+    if (isAppExist) {
+        info = oldInfo;
+    } else {
+        info = newInfos.begin()->second;
+    }
+    InnerBundleUserInfo newInnerBundleUserInfo;
+    newInnerBundleUserInfo.bundleUserInfo.userId = userId_;
+    newInnerBundleUserInfo.bundleName = bundleName_;
+    info.AddInnerBundleUserInfo(newInnerBundleUserInfo);
+    if (!info.GetInnerBundleUserInfo(userId_, newInnerBundleUserInfo)) {
+        LOG_E(BMS_TAG_INSTALLER, "bundle(%{public}s) get user(%{public}d) failed",
+            info.GetBundleName().c_str(), userId_);
+        return ERR_APPEXECFWK_USER_NOT_EXIST;
+    }
+
+    if (!dataMgr_->GenerateUidAndGid(newInnerBundleUserInfo)) {
+        LOG_E(BMS_TAG_INSTALLER, "fail to generate uid and gid");
+        return ERR_APPEXECFWK_INSTALL_GENERATE_UID_ERROR;
+    }
+    CreateDirParam createDirParam;
+    createDirParam.bundleName = info.GetBundleName();
+    createDirParam.userId = userId_;
+    createDirParam.uid = newInnerBundleUserInfo.uid;
+    createDirParam.gid = newInnerBundleUserInfo.uid;
+    createDirParam.apl = info.GetAppPrivilegeLevel();
+    createDirParam.isPreInstallApp = info.IsPreInstallApp();
+    createDirParam.debug = info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
+
+    auto result = InstalldClient::GetInstance()->CreateSharefilesDir(createDirParam);
+    if (result != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "fail to create sharefiles dir, error is %{public}d", result);
+        return result;
+    }
     return ERR_OK;
 }
 

@@ -357,6 +357,11 @@ ErrCode BundleCloneInstaller::CreateCloneDataDir(InnerBundleInfo &info,
         APP_LOGE("fail to create sandbox data dir, error is %{public}d", result);
         return result;
     }
+    result = InstalldClient::GetInstance()->CreateSharefilesDir(createDirParam);
+    if (result != ERR_OK) {
+        APP_LOGE("fail to create sharefiles dir, error is %{public}d", result);
+        return result;
+    }
     APP_LOGI("CreateCloneDataDir successfully");
     return result;
 }
