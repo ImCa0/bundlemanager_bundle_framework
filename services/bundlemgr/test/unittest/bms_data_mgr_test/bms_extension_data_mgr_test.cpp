@@ -955,10 +955,25 @@ HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionKeyOperation_0002, Function | Smal
     BundleMgrExtTest bundleMgrExtTest;
     std::vector<CodeProtectBundleInfo> codeProtectBundleInfos;
     auto res = bundleMgrExtTest.KeyOperation(codeProtectBundleInfos, 1);
-    #ifdef USE_EXTENSION_DATA
-    EXPECT_NE(res, ERR_OK);
-    #else
     EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: BmsExtensionDetermineCloneNum_0001
+ * @tc.name: DetermineCloneNum
+ * @tc.desc: DetermineCloneNum
+ */
+HWTEST_F(BmsExtensionDataMgrTest, BmsExtensionDetermineCloneNum_0001, Function | SmallTest | Level0)
+{
+    BundleMgrExtTest bundleMgrExtTest;
+    std::string bundleName = "com.tencent.qq";
+    std::string appIdentifier = "appIdentifier";
+    int32_t cloneNum = 0;
+    auto res = bundleMgrExtTest.DetermineCloneNum(bundleName, appIdentifier, cloneNum);
+    #ifdef USE_EXTENSION_DATA
+    EXPECT_NE(res, false);
+    #else
+    EXPECT_EQ(res, false);
     #endif
 }
 } // OHOS
