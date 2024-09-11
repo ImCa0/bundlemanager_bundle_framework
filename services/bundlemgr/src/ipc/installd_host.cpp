@@ -211,6 +211,9 @@ int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePar
         case static_cast<uint32_t>(InstalldInterfaceCode::ADD_USER_DIR_DELETE_DFX):
             result = this->HandleAddUserDirDeleteDfx(data, reply);
             break;
+        case static_cast<uint32_t>(InstalldInterfaceCode::CREATE_SHAREFILES_DIR):
+            result = this->HandleCreateSharefilesDir(data, reply);
+            break;
         default :
             LOG_W(BMS_TAG_INSTALLD, "installd host receives unknown code, code = %{public}u", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -886,6 +889,18 @@ bool InstalldHost::HandleAddUserDirDeleteDfx(MessageParcel &data, MessageParcel 
     if (result != ERR_OK) {
         return false;
     }
+    return true;
+}
+
+bool InstalldHost::HandleCreateSharefilesDir(MessageParcel &data, MessageParcel &reply)
+{
+    std::unique_ptr<CreateDirParam> info(data.ReadParcelable<CreateDirParam>());
+    if (info == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
+        return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
+    }
+    ErrCode result = CreateSharefilesDir(*info);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }
 
