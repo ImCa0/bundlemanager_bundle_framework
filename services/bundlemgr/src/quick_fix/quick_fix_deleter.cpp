@@ -170,16 +170,13 @@ ErrCode QuickFixDeleter::RemoveDeployingInfo(const std::string &bundleName)
         return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
     }
     InnerBundleInfo innerBundleInfo;
-    auto isExisted = dataMgr_->GetInnerBundleInfo(bundleName, innerBundleInfo);
-    if (isExisted) {
+    if (dataMgr_->FetchInnerBundleInfo(bundleName, innerBundleInfo)) {
         AppQuickFix appQuickFix = innerBundleInfo.GetAppQuickFix();
         if (appQuickFix.deployingAppqfInfo.hqfInfos.empty()) {
-            dataMgr_->EnableBundle(bundleName_);
             return ERR_OK;
         }
         appQuickFix.deployingAppqfInfo = AppqfInfo();
         innerBundleInfo.SetAppQuickFix(appQuickFix);
-        innerBundleInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
         if (!dataMgr_->UpdateQuickFixInnerBundleInfo(bundleName, innerBundleInfo)) {
             LOG_E(BMS_TAG_DEFAULT, "update quickfix innerbundleInfo failed");
             return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;

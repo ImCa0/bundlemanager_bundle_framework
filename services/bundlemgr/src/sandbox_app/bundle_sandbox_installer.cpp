@@ -58,8 +58,7 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
 
     // 1. check whether original application installed or not
     InnerBundleInfo info;
-    bool isExist = false;
-    if (!GetInnerBundleInfo(info, isExist) || !isExist) {
+    if (!GetInnerBundleInfoAndDisable(info)) {
         APP_LOGE("the bundle is not installed");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_APP_NOT_EXISTED;
     }
@@ -338,14 +337,13 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
     return ERR_OK;
 }
 
-bool BundleSandboxInstaller::GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppExist)
+bool BundleSandboxInstaller::GetInnerBundleInfoAndDisable(InnerBundleInfo &info)
 {
     if (GetDataMgr() != ERR_OK) {
         APP_LOGE("Get dataMgr shared_ptr failed");
         return false;
     }
-    isAppExist = dataMgr_->GetInnerBundleInfo(bundleName_, info);
-    return true;
+    return dataMgr_->GetInnerBundleInfoAndDisable(bundleName_, info);
 }
 
 ErrCode BundleSandboxInstaller::GetSandboxDataMgr()

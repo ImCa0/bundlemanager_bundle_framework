@@ -330,7 +330,7 @@ void BMSEventHandler::SaveInstallInfoToCache(InnerBundleInfo& info)
     {
         auto& mtx = dataMgr->GetBundleMutex(bundleName);
         std::lock_guard lock { mtx };
-        bundleExist = dataMgr->GetInnerBundleInfo(bundleName, dbInfo);
+        bundleExist = dataMgr->GetInnerBundleInfoAndDisable(bundleName, dbInfo);
         if (bundleExist) {
             dataMgr->EnableBundle(bundleName);
         }
