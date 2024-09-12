@@ -1237,6 +1237,12 @@ public:
         return false;
     }
 
+    virtual bool GetAllBundleStatsDetailed(
+        int32_t userId, std::unordered_map<std::string, std::vector<int64_t>> &bundleStats)
+    {
+        return false;
+    }
+
     virtual sptr<IExtendResourceManager> GetExtendResourceManager()
     {
         return nullptr;

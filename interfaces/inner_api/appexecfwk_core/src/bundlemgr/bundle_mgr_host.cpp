@@ -386,6 +386,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_ALL_BUNDLE_STATS):
             errCode = this->HandleGetAllBundleStats(data, reply);
             break;
+        case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_ALL_BUNDLE_STATS_DETAILED):
+            errCode = this->HandleGetAllBundleStatsDetailed(data, reply);
+            break;
         case static_cast<uint32_t>(BundleMgrInterfaceCode::CHECK_ABILITY_ENABLE_INSTALL):
             errCode = this->HandleCheckAbilityEnableInstall(data, reply);
             break;
@@ -2986,6 +2989,36 @@ ErrCode BundleMgrHost::HandleGetAllBundleStats(MessageParcel &data, MessageParce
     if (ret && !reply.WriteInt64Vector(bundleStats)) {
         APP_LOGE("write bundleStats failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetAllBundleStatsDetailed(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    int32_t userId = data.ReadInt32();
+    std::unordered_map<std::string, std::vector<int64_t>> bundleStats;
+    bool ret = GetAllBundleStatsDetailed(userId, bundleStats);
+    if (!reply.WriteBool(ret)) {
+        APP_LOGE("write result failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!ret) {
+        return ERR_OK;
+    }
+    if (!reply.WriteInt32(bundleStats.size())) {
+        APP_LOGE("write bundleStats size failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    for (auto &it : bundleStats) {
+        if (!reply.WriteString(it.first)) {
+            APP_LOGE("write bundleName failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+        if (!reply.WriteInt64Vector(it.second)) {
+            APP_LOGE("write bundleStats failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
     }
     return ERR_OK;
 }
