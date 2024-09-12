@@ -3525,6 +3525,30 @@ bool BundleDataMgr::GetAllBundleStats(const int32_t userId, std::vector<int64_t>
     return true;
 }
 
+bool BundleDataMgr::GetAllBundleStatsDetailed(
+    const int32_t userId, std::unordered_map<std::string, std::vector<int64_t>> &bundleStats) const
+{
+    std::vector<std::string> bundleNames;
+    std::vector<int32_t> uids;
+    GetBundleList(bundleNames, userId);
+    {
+        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+        for (const auto &bundleName : bundleNames) {
+            auto infoItem = bundleInfos_.find(bundleName);
+            if (infoItem == bundleInfos_.end()) {
+                return false;
+            }
+            int32_t uid = infoItem->second.GetUid(userId);
+            uids.emplace_back(uid);
+        }
+    }
+    if (InstalldClient::GetInstance()->GetAllBundleStatsDetailed(bundleNames, uids, bundleStats) != ERR_OK) {
+        APP_LOGW("GetAllBundleStats failed, userId: %{public}d", userId);
+        return false;
+    }
+    return true;
+}
+
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 int64_t BundleDataMgr::GetBundleSpaceSize(const std::string &bundleName) const
 {

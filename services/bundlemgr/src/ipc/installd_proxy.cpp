@@ -333,6 +333,43 @@ ErrCode InstalldProxy::GetAllBundleStats(const std::vector<std::string> &bundleN
     return ret;
 }
 
+ErrCode InstalldProxy::GetAllBundleStatsDetailed(const std::vector<std::string> &bundleNames,
+    const std::vector<int32_t> &uids, std::unordered_map<std::string, std::vector<int64_t>> &bundleStats)
+{
+    APP_LOGI("start");
+    uint32_t bundleNamesSize = bundleNames.size();
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    INSTALLD_PARCEL_WRITE(data, Uint32, bundleNamesSize);
+    for (const auto &bundleName : bundleNames) {
+        INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
+    }
+    for (const auto &uid : uids) {
+        INSTALLD_PARCEL_WRITE(data, Int32, uid);
+    }
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+    auto ret = TransactInstalldCmd(InstalldInterfaceCode::GET_ALL_BUNDLE_STATS_DETAILED, data, reply, option);
+    if (ret != ERR_OK) {
+        return ret;
+    }
+    int32_t resultSize = reply.ReadInt32();
+    if (resultSize != bundleNamesSize) {
+        APP_LOGE("size error %{public}d vs %{public}d", resultSize, bundleNamesSize);
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    for (int32_t i = 0; i < resultSize; i++) {
+        std::vector<int64_t> stats;
+        if (!reply.ReadInt64Vector(&stats)) {
+            APP_LOGE("ReadInt64Vector failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+        bundleStats[bundleNames[i]] = stats;
+    }
+    APP_LOGI("end");
+    return ERR_OK;
+}
+
 ErrCode InstalldProxy::SetDirApl(const std::string &dir, const std::string &bundleName, const std::string &apl,
     bool isPreInstallApp, bool debug)
 {

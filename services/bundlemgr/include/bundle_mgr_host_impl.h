@@ -859,6 +859,9 @@ public:
 
     virtual bool GetAllBundleStats(int32_t userId, std::vector<int64_t> &bundleStats) override;
 
+    virtual bool GetAllBundleStatsDetailed(
+        int32_t userId, std::unordered_map<std::string, std::vector<int64_t>> &bundleStats) override;
+
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     virtual sptr<IDefaultApp> GetDefaultAppProxy() override;
 #endif
