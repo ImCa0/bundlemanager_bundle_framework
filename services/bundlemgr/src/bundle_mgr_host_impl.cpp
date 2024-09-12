@@ -3713,6 +3713,43 @@ ErrCode BundleMgrHostImpl::QueryExtensionAbilityInfosOnlyWithTypeName(const std:
     return ERR_OK;
 }
 
+ErrCode BundleMgrHostImpl::QueryExtensionAbilityInfosOnlyWithTypeNameForAms(const std::string &typeName,
+    uint32_t flags, int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos)
+{
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("Non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    auto uid = IPCSkeleton::GetCallingUid();
+    if ((uid != Constants::FOUNDATION_UID) ||
+        !BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
+        Constants::PERMISSION_GET_BUNDLE_INFO})) {
+        APP_LOGE("Verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    if (typeName.empty()) {
+        APP_LOGE("Input typeName is empty");
+        return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
+    }
+    std::vector<ExtensionAbilityInfo> infos;
+    ErrCode ret = dataMgr->QueryExtensionAbilityInfosByExtensionTypeNameForAms(typeName,
+        flags, userId, extensionInfos);
+    if (ret != ERR_OK) {
+        APP_LOGE("QueryExtensionAbilityInfos is failed");
+        return ret;
+    }
+    if (extensionInfos.empty()) {
+        APP_LOGE("No valid extension info can be inquired");
+        return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
+    }
+    return ERR_OK;
+}
+
 ErrCode BundleMgrHostImpl::ResetAOTCompileStatus(const std::string &bundleName, const std::string &moduleName,
     int32_t triggerMode)
 {

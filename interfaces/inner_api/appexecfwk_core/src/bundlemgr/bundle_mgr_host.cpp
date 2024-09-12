@@ -498,6 +498,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(BundleMgrInterfaceCode::QUERY_EXTENSION_ABILITY_INFO_ONLY_WITH_TYPE_NAME):
             errCode = this->HandleQueryExtensionAbilityInfosOnlyWithTypeName(data, reply);
             break;
+        case static_cast<uint32_t>(BundleMgrInterfaceCode::QUERY_EXTENSION_ABILITY_INFO_ONLY_WITH_TYPE_NAME_FORAMS):
+            errCode = this->HandleQueryExtensionAbilityInfosOnlyWithTypeNameForAms(data, reply);
+            break;
         case static_cast<uint32_t>(BundleMgrInterfaceCode::RESET_AOT_COMPILE_STATUS):
             errCode = this->HandleResetAOTCompileStatus(data, reply);
             break;
@@ -3424,6 +3427,26 @@ ErrCode BundleMgrHost::HandleQueryExtensionAbilityInfosOnlyWithTypeName(MessageP
     if (ret == ERR_OK && !WriteVectorToParcelIntelligent(extensionAbilityInfos, reply)) {
         APP_LOGE("Write extension infos failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleQueryExtensionAbilityInfosOnlyWithTypeNameForAms(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string extensionTypeName = data.ReadString();
+    uint32_t flags = data.ReadUint32();
+    int32_t userId = data.ReadInt32();
+    std::vector<ExtensionAbilityInfo> extensionAbilityInfos;
+    ErrCode ret =
+        QueryExtensionAbilityInfosOnlyWithTypeNameForAms(extensionTypeName, flags, userId, extensionAbilityInfos);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("Write result failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret == ERR_OK && !WriteVectorToParcelIntelligent(extensionAbilityInfos, reply)) {
+        APP_LOGE("Write extension infos failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
 }
