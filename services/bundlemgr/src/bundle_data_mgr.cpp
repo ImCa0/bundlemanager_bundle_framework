@@ -58,6 +58,7 @@
 #include "app_domain_verify_mgr_client.h"
 #endif
 
+#include "router_data_storage_rdb.h"
 #include "shortcut_data_storage_rdb.h"
 
 namespace OHOS {
@@ -119,6 +120,7 @@ BundleDataMgr::BundleDataMgr()
     sandboxAppHelper_ = DelayedSingleton<BundleSandboxAppHelper>::GetInstance();
     bundleStateStorage_ = std::make_shared<BundleStateStorage>();
     shortcutStorage_ = std::make_shared<ShortcutDataStorageRdb>();
+    routerStorage_ = std::make_shared<RouterDataStorageRdb>();
     baseAppUid_ = system::GetIntParameter<int32_t>("const.product.baseappid", Constants::BASE_APP_UID);
     if (baseAppUid_ < Constants::BASE_APP_UID || baseAppUid_ >= MAX_APP_UID) {
         baseAppUid_ = Constants::BASE_APP_UID;
@@ -439,6 +441,7 @@ bool BundleDataMgr::RemoveModuleInfo(
             bundleInfos_.at(bundleName) = oldInfo;
             return true;
         }
+        DeleteRouterInfo(bundleName, modulePackage);
         APP_LOGD("after delete modulePackage:%{public}s info", modulePackage.c_str());
     }
     return true;
@@ -1839,6 +1842,9 @@ void BundleDataMgr::GetMatchLauncherAbilityInfos(const Want& want,
         APP_LOGD("bundleName %{public}s exist mainAbility", info.GetBundleName().c_str());
         info.GetApplicationInfo(ApplicationFlag::GET_APPLICATION_INFO_WITH_CERTIFICATE_FINGERPRINT,
             responseUserId, mainAbilityInfo.applicationInfo);
+        if (mainAbilityInfo.applicationInfo.removable) {
+            mainAbilityInfo.applicationInfo.removable = info.GetUninstallState();
+        }
         mainAbilityInfo.installTime = installTime;
         // fix labelId or iconId is equal 0
         ModifyLauncherAbilityInfo(info.GetIsNewVersion(), mainAbilityInfo);
@@ -2707,6 +2713,10 @@ ErrCode BundleDataMgr::ProcessBundleMenu(BundleInfo &bundleInfo, int32_t flags, 
 void BundleDataMgr::ProcessBundleRouterMap(BundleInfo& bundleInfo, int32_t flag) const
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (routerStorage_ == nullptr) {
+        APP_LOGE("routerStorage_ is null");
+        return;
+    }
     APP_LOGD("ProcessBundleRouterMap with flags: %{public}d", flag);
     if ((static_cast<uint32_t>(flag) & static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE))
         != static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE)) {
@@ -2723,21 +2733,78 @@ void BundleDataMgr::ProcessBundleRouterMap(BundleInfo& bundleInfo, int32_t flag)
             APP_LOGD("invalid router profile");
             continue;
         }
-        std::string routerJsonName = routerPath.substr(pos + PROFILE_PREFIX_LENGTH);
-        std::string routerJsonPath = PROFILE_PATH + routerJsonName + JSON_SUFFIX;
-
-        std::string routerMapString;
-        if (GetJsonProfileByExtractor(hapModuleInfo.hapPath, routerJsonPath, routerMapString) != ERR_OK) {
-            APP_LOGW("get json string from %{public}s failed", routerJsonPath.c_str());
+        if (!routerStorage_->GetRouterInfo(bundleInfo.name, hapModuleInfo.moduleName, hapModuleInfo.routerArray)) {
+            APP_LOGE("get failed for %{public}s", hapModuleInfo.moduleName.c_str());
             continue;
-        }
-
-        BundleParser bundleParser;
-        if (bundleParser.ParseRouterArray(routerMapString, hapModuleInfo.routerArray) != ERR_OK) {
-            APP_LOGE("parse router array from json file %{public}s failed", routerJsonPath.c_str());
         }
     }
     RouterMapHelper::MergeRouter(bundleInfo);
+}
+
+bool BundleDataMgr::DeleteRouterInfo(const std::string &bundleName, const std::string &moduleName)
+{
+    if (routerStorage_ == nullptr) {
+        APP_LOGE("routerStorage_ is null");
+        return false;
+    }
+    return routerStorage_->DeleteRouterInfo(bundleName, moduleName);
+}
+
+bool BundleDataMgr::DeleteRouterInfo(const std::string &bundleName)
+{
+    if (routerStorage_ == nullptr) {
+        APP_LOGE("routerStorage_ is null");
+        return false;
+    }
+    return routerStorage_->DeleteRouterInfo(bundleName);
+}
+
+void BundleDataMgr::UpdateRouterInfo(const std::string &bundleName)
+{
+    if (routerStorage_ == nullptr) {
+        APP_LOGE("routerStorage_ is null");
+        return;
+    }
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    const auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGW("bundleName: %{public}s bundle info not exist", bundleName.c_str());
+        return;
+    }
+    auto moduleMap = infoItem->second.GetInnerModuleInfos();
+    std::map<std::string, std::pair<std::string, std::string>> hapPathMap;
+    for (auto it = moduleMap.begin(); it != moduleMap.end(); it++) {
+        std::string routerPath = it->second.routerMap;
+        auto pos = routerPath.find(PROFILE_PREFIX);
+        if (pos == std::string::npos) {
+            continue;
+        }
+        std::string routerJsonName = routerPath.substr(pos + PROFILE_PREFIX_LENGTH);
+        std::string routerJsonPath = PROFILE_PATH + routerJsonName + JSON_SUFFIX;
+        hapPathMap[it->second.moduleName] = std::make_pair(it->second.hapPath, routerJsonPath);
+    }
+    lock.unlock();
+    std::map<std::string, std::string> routerInfoMap;
+    for (auto hapIter = hapPathMap.begin(); hapIter != hapPathMap.end(); hapIter++) {
+        std::string routerMapString;
+        if (GetJsonProfileByExtractor(hapIter->second.first, hapIter->second.second, routerMapString) != ERR_OK) {
+            APP_LOGW("get json string from %{public}s failed", hapIter->second.second.c_str());
+            continue;
+        }
+        routerInfoMap[hapIter->first] = routerMapString;
+    }
+    if (!routerStorage_->UpdateRouterInfo(bundleName, routerInfoMap)) {
+        APP_LOGW("add router for %{public}s failed", bundleName.c_str());
+    }
+}
+
+void BundleDataMgr::GetAllBundleNames(std::set<std::string> &bundleNames)
+{
+    if (routerStorage_ == nullptr) {
+        APP_LOGE("routerStorage_ is null");
+        return;
+    }
+    return routerStorage_->GetAllBundleNames(bundleNames);
 }
 
 void BundleDataMgr::PreProcessAnyUserFlag(const std::string &bundleName, int32_t& flags, int32_t &userId) const
@@ -5961,8 +6028,8 @@ bool BundleDataMgr::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t 
         FilterAbilityInfosByAppLinking(want, flags, abilityInfos);
         if (!abilityInfos.empty() || !extensionInfos.empty()) {
             APP_LOGI("find target default application");
+            findDefaultApp = true;
             if (want.GetUriString().rfind(SCHEME_HTTPS, 0) != 0) {
-                findDefaultApp = true;
                 return true;
             }
             for (auto &info : abilityInfos) {
@@ -5976,8 +6043,8 @@ bool BundleDataMgr::ImplicitQueryInfos(const Want &want, int32_t flags, int32_t 
         FilterAbilityInfosByAppLinking(want, flags, abilityInfos);
         if (!abilityInfos.empty() || !extensionInfos.empty()) {
             APP_LOGI("find target backup default application");
+            findDefaultApp = true;
             if (want.GetUriString().rfind(SCHEME_HTTPS, 0) != 0) {
-                findDefaultApp = true;
                 return true;
             }
             for (auto &info : abilityInfos) {
@@ -7501,9 +7568,14 @@ void BundleDataMgr::CreateGroupDir(const InnerBundleInfo &innerBundleInfo, int32
         return;
     }
 
+    std::string parentDir = std::string(ServiceConstants::REAL_DATA_PATH) + ServiceConstants::PATH_SEPARATOR
+        + std::to_string(userId);
+    if (!BundleUtil::IsExistDir(parentDir)) {
+        APP_LOGE("parent dir(%{public}s) missing: group", parentDir.c_str());
+        return;
+    }
     for (const DataGroupInfo &dataGroupInfo : infos) {
-        std::string dir = std::string(ServiceConstants::REAL_DATA_PATH) + ServiceConstants::PATH_SEPARATOR
-            + std::to_string(userId) + ServiceConstants::DATA_GROUP_PATH + dataGroupInfo.uuid;
+        std::string dir = parentDir + ServiceConstants::DATA_GROUP_PATH + dataGroupInfo.uuid;
         APP_LOGD("create group dir: %{public}s", dir.c_str());
         auto result = InstalldClient::GetInstance()->Mkdir(dir,
             DATA_GROUP_DIR_MODE, dataGroupInfo.uid, dataGroupInfo.gid);
@@ -7767,7 +7839,8 @@ ErrCode BundleDataMgr::GetDeveloperIds(const std::string &appDistributionType,
     return ERR_OK;
 }
 
-ErrCode BundleDataMgr::SwitchUninstallState(const std::string &bundleName, const bool &state)
+ErrCode BundleDataMgr::SwitchUninstallState(const std::string &bundleName, const bool &state,
+    InnerBundleInfo &innerBundleInfo)
 {
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
@@ -7775,7 +7848,7 @@ ErrCode BundleDataMgr::SwitchUninstallState(const std::string &bundleName, const
         APP_LOGE("BundleName: %{public}s does not exist", bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
-    InnerBundleInfo &innerBundleInfo = infoItem->second;
+    innerBundleInfo = infoItem->second;
     if (!innerBundleInfo.IsRemovable() && state) {
         APP_LOGW("the bundle : %{public}s is not removable", bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_CAN_NOT_BE_UNINSTALLED;
@@ -7788,6 +7861,7 @@ ErrCode BundleDataMgr::SwitchUninstallState(const std::string &bundleName, const
         APP_LOGW("update storage failed bundle:%{public}s", bundleName.c_str());
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
+    bundleInfos_.at(bundleName) = innerBundleInfo;
     return ERR_OK;
 }
 

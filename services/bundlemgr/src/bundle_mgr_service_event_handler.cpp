@@ -1646,6 +1646,7 @@ void BMSEventHandler::ProcessReBootPreBundleProFileInstall()
     InnerProcessRebootSharedBundleInstall(sharedBundleDirs, Constants::AppType::SYSTEM_APP);
     InnerProcessRebootBundleInstall(bundleDirs, Constants::AppType::SYSTEM_APP);
     InnerProcessStockBundleProvisionInfo();
+    InnerProcessStockBundleRouterInfo();
 }
 
 void BMSEventHandler::ProcessRebootBundleInstallFromScan()
@@ -1655,6 +1656,7 @@ void BMSEventHandler::ProcessRebootBundleInstallFromScan()
     GetBundleDirFromScan(bundleDirs);
     InnerProcessRebootBundleInstall(bundleDirs, Constants::AppType::SYSTEM_APP);
     InnerProcessStockBundleProvisionInfo();
+    InnerProcessStockBundleRouterInfo();
 }
 
 void BMSEventHandler::InnerProcessRebootBundleInstall(
@@ -3298,6 +3300,14 @@ void BMSEventHandler::ListeningUserUnlocked() const
     subscribeInfo.SetThreadMode(EventFwk::CommonEventSubscribeInfo::COMMON);
 
     auto subscriberPtr = std::make_shared<UserUnlockedEventSubscriber>(subscribeInfo);
+    if (AccountHelper::IsOsAccountVerified(Constants::START_USERID)) {
+        LOG_I(BMS_TAG_DEFAULT, "user 100 is unlocked");
+        OHOS::AAFwk::Want want;
+        want.SetAction(EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED);
+        EventFwk::CommonEventData data { want };
+        data.SetCode(Constants::START_USERID);
+        subscriberPtr->OnReceiveEvent(data);
+    }
     if (!EventFwk::CommonEventManager::SubscribeCommonEvent(subscriberPtr)) {
         LOG_W(BMS_TAG_DEFAULT, "BMSEventHandler subscribe common event %{public}s failed",
             EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED.c_str());
@@ -3482,6 +3492,35 @@ void BMSEventHandler::ProcessSharedBundleProvisionInfo(const std::unordered_set<
                 + sharedBundleInfo.sharedModuleInfos[0].name + ServiceConstants::PATH_SEPARATOR
                 + sharedBundleInfo.sharedModuleInfos[0].name + ServiceConstants::HSP_FILE_SUFFIX;
             AddStockAppProvisionInfoByOTA(sharedBundleInfo.name, hspPath);
+        }
+    }
+}
+
+void BMSEventHandler::InnerProcessStockBundleRouterInfo()
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return;
+    }
+    std::set<std::string> bundleNames;
+    dataMgr->GetAllBundleNames(bundleNames);
+    std::vector<BundleInfo> bundleInfos;
+    if (dataMgr->GetBundleInfosV9(static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE),
+        bundleInfos, Constants::ALL_USERID) != ERR_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "GetBundleInfos failed");
+        return;
+    }
+    for (const auto &bundleInfo : bundleInfos) {
+        bool hasRouter = false;
+        for (const HapModuleInfo &hapModuleInfo : bundleInfo.hapModuleInfos) {
+            if (!hapModuleInfo.routerMap.empty()) {
+                hasRouter = true;
+                break;
+            }
+        }
+        if (hasRouter && (bundleNames.find(bundleInfo.name) == bundleNames.end())) {
+            dataMgr->UpdateRouterInfo(bundleInfo.name);
         }
     }
 }
