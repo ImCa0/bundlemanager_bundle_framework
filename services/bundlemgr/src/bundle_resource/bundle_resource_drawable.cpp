@@ -46,7 +46,7 @@ bool IsSupportTelephonyVoice()
 }
 }
 
-bool BundleResourceDrawable::GetIconResourceByDrawable(
+bool BundleResourceDrawable::GetIconResourceByDrawableWithTheme(
     const uint32_t iconId,
     const int32_t density,
     std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
@@ -89,6 +89,21 @@ bool BundleResourceDrawable::GetIconResourceByDrawable(
         LOG_W(BMS_TAG_DEFAULT, "bundleName:%{public}s drawableDescriptor or pixelMap is nullptr, need create again",
             resourceInfo.bundleName_.c_str());
     }
+    return false;
+#else
+    return false;
+#endif
+}
+
+bool BundleResourceDrawable::GetIconResourceByDrawableWithHap(
+    const uint32_t iconId,
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
+    ResourceInfo &resourceInfo)
+{
+#ifdef BUNDLE_FRAMEWORK_GRAPHICS
+    Global::Resource::RState state;
+    BundleResourceImageInfo info;
+    OHOS::Ace::Napi::DrawableDescriptor::DrawableType drawableType;
     auto drawableDescriptor = Ace::Napi::DrawableDescriptorFactory::Create(
         iconId, resourceManager, state, drawableType, 0);
     if ((drawableDescriptor == nullptr) || (state != Global::Resource::SUCCESS)) {
