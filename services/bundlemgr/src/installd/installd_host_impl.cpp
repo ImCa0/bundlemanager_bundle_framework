@@ -1003,6 +1003,24 @@ ErrCode InstalldHostImpl::GetAllBundleStats(const std::vector<std::string> &bund
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::BatchGetBundleStats(const std::vector<std::string> &bundleNames,
+    const std::vector<int32_t> &uids, std::unordered_map<std::string, std::vector<int64_t>> &bundleStats)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    for (size_t index = 0; index < bundleNames.size(); ++index) {
+        const auto &bundleName = bundleNames[index];
+        const auto &uid = uids[index];
+        std::string codePath = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR + bundleName;
+        int64_t appSize = OHOS::GetFolderSize(codePath);
+        int64_t dataSize = InstalldOperator::GetDiskUsageFromQuota(uid);
+        bundleStats[bundleName] = {appSize, dataSize};
+    }
+    return ERR_OK;
+}
+
 unsigned int InstalldHostImpl::GetHapFlags(const bool isPreInstallApp, const bool debug, const bool isDlpSandbox)
 {
     unsigned int hapFlags = 0;

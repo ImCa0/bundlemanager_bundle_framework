@@ -94,6 +94,9 @@ int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePar
         case static_cast<uint32_t>(InstalldInterfaceCode::GET_ALL_BUNDLE_STATS):
             result = this->HandleGetAllBundleStats(data, reply);
             break;
+        case static_cast<uint32_t>(InstalldInterfaceCode::BATCH_GET_BUNDLE_STATS):
+            result = this->HandleBatchGetBundleStats(data, reply);
+            break;
         case static_cast<uint32_t>(InstalldInterfaceCode::GET_BUNDLE_CACHE_PATH):
             result = this->HandleGetBundleCachePath(data, reply);
             break;
@@ -482,6 +485,32 @@ bool InstalldHost::HandleGetAllBundleStats(MessageParcel &data, MessageParcel &r
     if (!reply.WriteInt64Vector(bundleStats)) {
         LOG_E(BMS_TAG_INSTALLD, "HandleGetAllBundleStats write failed");
         return false;
+    }
+    return true;
+}
+
+bool InstalldHost::HandleBatchGetBundleStats(MessageParcel &data, MessageParcel &reply)
+{
+    std::vector<std::string> bundleNames;
+    std::vector<int32_t> uids;
+    auto bundleNamesSize = data.ReadInt32();
+    for (int32_t index = 0; index < bundleNamesSize; ++index) {
+        std::string bundleName = Str16ToStr8(data.ReadString16());
+        bundleNames.emplace_back(bundleName);
+    }
+    for (int32_t index = 0; index < bundleNamesSize; ++index) {
+        int32_t uid = data.ReadInt32();
+        uids.emplace_back(uid);
+    }
+    std::unordered_map<std::string, std::vector<int64_t>> bundleStats;
+    ErrCode result = BatchGetBundleStats(bundleNames, uids, bundleStats);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, bundleStats.size());
+    for (const auto &bundleStat : bundleStats) {
+        if (!reply.WriteInt64Vector(bundleStat.second)) {
+            LOG_E(BMS_TAG_INSTALLD, "WriteInt64Vector failed");
+            return false;
+        }
     }
     return true;
 }

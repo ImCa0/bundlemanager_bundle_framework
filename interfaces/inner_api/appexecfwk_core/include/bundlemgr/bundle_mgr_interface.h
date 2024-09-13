@@ -1237,6 +1237,13 @@ public:
         return false;
     }
 
+    virtual ErrCode BatchGetBundleStats(
+        const std::vector<std::string> &bundleNames, const int32_t userId,
+        std::unordered_map<std::string, std::vector<int64_t>> &bundleStats)
+    {
+        return ERR_APPEXECFWK_SANDBOX_QUERY_PARAM_ERROR;
+    }
+
     virtual sptr<IExtendResourceManager> GetExtendResourceManager()
     {
         return nullptr;

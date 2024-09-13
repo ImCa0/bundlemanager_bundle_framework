@@ -3171,6 +3171,55 @@ bool BundleMgrProxy::GetAllBundleStats(int32_t userId, std::vector<int64_t> &bun
     return true;
 }
 
+ErrCode BundleMgrProxy::BatchGetBundleStats(
+    const std::vector<std::string> &bundleNames, const int32_t userId,
+    std::unordered_map<std::string, std::vector<int64_t>> &bundleStats)
+{
+    APP_LOGI("start");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("write token failed");
+        return false;
+    }
+    if (!data.WriteInt32(bundleNames.size())) {
+        APP_LOGE("fail to BatchGetBundleInfo due to write bundle name count fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    for (size_t index = 0; index < bundleNames.size(); ++index) {
+        if (!data.WriteString(bundleNames[index])) {
+            APP_LOGE("write bundleName %{public}zu failed", index);
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("write userId failed");
+        return false;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::BATCH_GET_BUNDLE_STATS, data, reply)) {
+        APP_LOGE("SendTransactCmd failed");
+        return false;
+    }
+    if (!reply.ReadBool()) {
+        APP_LOGE("reply result false");
+        return false;
+    }
+    int32_t resultSize = reply.ReadInt32();
+    for (int32_t i = 0; i < resultSize; i++) {
+        std::string bundleName = reply.ReadString();
+        std::vector<int64_t> stats;
+        if (!reply.ReadInt64Vector(&stats)) {
+            APP_LOGE("ReadInt64Vector failed");
+            return false;
+        }
+        bundleStats[bundleName] = stats;
+    }
+    APP_LOGI("end");
+    return true;
+}
+
 bool BundleMgrProxy::CheckAbilityEnableInstall(
     const Want &want, int32_t missionId, int32_t userId, const sptr<IRemoteObject> &callback)
 {
