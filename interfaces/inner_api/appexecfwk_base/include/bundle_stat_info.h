@@ -19,14 +19,12 @@
 #include <vector>
 
 #include "parcel.h"
-#include "bundle_constants.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 struct BundleStatInfo : public Parcelable {
     std::string bundleName;
     int32_t appIndex = 0;
-    int32_t uid = Constants::INVALID_UID;
     std::vector<int64_t> bundleStats;
 
     bool ReadFromParcel(Parcel &parcel);

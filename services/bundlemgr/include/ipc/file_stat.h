@@ -18,6 +18,9 @@
 
 #include "message_parcel.h"
 
+#include <string>
+#include <vector>
+
 namespace OHOS {
 namespace AppExecFwk {
 struct FileStat : public Parcelable {
@@ -26,6 +29,10 @@ struct FileStat : public Parcelable {
     int64_t lastModifyTime = -1;
     bool isDir = false;
     int32_t mode = -1;
+
+    int32_t appIndex = 0;
+    std::string bundleName;
+    std::vector<int64_t> bundleStats;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;

@@ -491,27 +491,32 @@ bool InstalldHost::HandleGetAllBundleStats(MessageParcel &data, MessageParcel &r
 
 bool InstalldHost::HandleBatchGetBundleStats(MessageParcel &data, MessageParcel &reply)
 {
-    std::vector<std::string> bundleNames;
-    std::vector<int32_t> uids;
-    auto bundleNamesSize = data.ReadInt32();
-    for (int32_t index = 0; index < bundleNamesSize; ++index) {
-        std::string bundleName = Str16ToStr8(data.ReadString16());
-        bundleNames.emplace_back(bundleName);
+    LOG_I(BMS_TAG_INSTALLD, "start");
+    auto fileStatParamSize = data.ReadInt32();
+    if (fileStatParamSize <= 0 || fileStatParamSize > Constants::MAX_PARCEL_CAPACITY) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, ERR_APPEXECFWK_PARCEL_ERROR);
+        return false;
     }
-    for (int32_t index = 0; index < bundleNamesSize; ++index) {
-        int32_t uid = data.ReadInt32();
-        uids.emplace_back(uid);
+    std::vector<FileStat> fileStats;
+    for (int32_t index = 0; index < fileStatParamSize; ++index) {
+        std::unique_ptr<FileStat> info(data.ReadParcelable<FileStat>());
+        if (info == nullptr) {
+            LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
+            return false;
+        }
+        fileStats.emplace_back(*info);
     }
-    std::unordered_map<std::string, std::vector<int64_t>> bundleStats;
-    ErrCode result = BatchGetBundleStats(bundleNames, uids, bundleStats);
+
+    ErrCode result = BatchGetBundleStats(fileStats);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, bundleStats.size());
-    for (const auto &bundleStat : bundleStats) {
-        if (!reply.WriteInt64Vector(bundleStat.second)) {
-            LOG_E(BMS_TAG_INSTALLD, "WriteInt64Vector failed");
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, fileStats.size());
+    for (auto &fileStat : fileStats) {
+        if (!reply.WriteParcelable(&fileStat)) {
+            LOG_E(BMS_TAG_INSTALLD, "WriteParcelable failed");
             return false;
         }
     }
+    LOG_I(BMS_TAG_INSTALLD, "end");
     return true;
 }
 

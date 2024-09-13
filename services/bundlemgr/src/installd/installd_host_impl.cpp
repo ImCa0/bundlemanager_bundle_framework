@@ -1003,20 +1003,31 @@ ErrCode InstalldHostImpl::GetAllBundleStats(const std::vector<std::string> &bund
     return ERR_OK;
 }
 
-ErrCode InstalldHostImpl::BatchGetBundleStats(const std::vector<std::string> &bundleNames,
-    const std::vector<int32_t> &uids, std::unordered_map<std::string, std::vector<int64_t>> &bundleStats)
+ErrCode InstalldHostImpl::BatchGetBundleStats(std::vector<FileStat> &fileStats)
 {
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
-    for (size_t index = 0; index < bundleNames.size(); ++index) {
-        const auto &bundleName = bundleNames[index];
-        const auto &uid = uids[index];
-        std::string codePath = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR + bundleName;
+    if (fileStats.empty()) {
+        LOG_E(BMS_TAG_INSTALLD, "file stat is empty");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    for (size_t index = 0; index < fileStats.size(); ++index) {
+        if (fileStats[index].uid <= 0) {
+            fileStats[index].bundleStats = {0, 0};
+            continue;
+        }
+        int64_t dataSize = InstalldOperator::GetDiskUsageFromQuota(fileStats[index].uid);
+        // clone bundle only has data size
+        if (fileStats[index].appIndex > 0) {
+            fileStats[index].bundleStats = {0, dataSize};
+            continue;
+        }
+        std::string codePath = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR +
+            fileStats[index].bundleName;
         int64_t appSize = OHOS::GetFolderSize(codePath);
-        int64_t dataSize = InstalldOperator::GetDiskUsageFromQuota(uid);
-        bundleStats[bundleName] = {appSize, dataSize};
+        fileStats[index].bundleStats = {appSize, dataSize};
     }
     return ERR_OK;
 }

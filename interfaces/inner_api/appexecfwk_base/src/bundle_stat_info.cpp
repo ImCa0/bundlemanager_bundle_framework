@@ -31,7 +31,6 @@ bool BundleStatInfo::ReadFromParcel(Parcel &parcel)
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, bundleNameVal);
     bundleName = Str16ToStr8(bundleNameVal);
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, appIndex);
-    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uid);
     int32_t bundleStatsSize;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, bundleStatsSize);
     CONTAINER_SECURITY_VERIFY(parcel, bundleStatsSize, &bundleStats);
@@ -57,7 +56,6 @@ bool BundleStatInfo::Marshalling(Parcel &parcel) const
 {
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(bundleName));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, appIndex);
-    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, uid);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, bundleStats.size());
     for (auto &bundleStat : bundleStats) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int64, parcel, bundleStat);

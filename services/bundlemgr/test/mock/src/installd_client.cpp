@@ -485,5 +485,15 @@ int64_t InstalldClient::GetDiskUsage(const std::string& dir, bool isRealPath)
 {
     return 0;
 }
+
+ErrCode InstalldClient::BatchGetBundleStats(std::vector<FileStat> &fileStats)
+{
+    if (fileStats.empty()) {
+        APP_LOGE("fileStats is empty");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+
+    return CallService(&IInstalld::BatchGetBundleStats, fileStats);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

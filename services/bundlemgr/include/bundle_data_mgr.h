@@ -35,6 +35,7 @@
 #include "bundle_event_callback_interface.h"
 #include "bundle_promise.h"
 #include "bundle_sandbox_app_helper.h"
+#include "bundle_stat_info.h"
 #include "bundle_state_storage.h"
 #include "bundle_status_callback_interface.h"
 #include "common_event_data.h"

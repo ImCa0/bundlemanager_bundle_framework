@@ -120,8 +120,7 @@ public:
     ErrCode GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
         std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids);
 
-    ErrCode BatchGetBundleStats(const std::vector<std::string> &bundleNames,
-        const std::vector<int32_t> &uids, std::unordered_map<std::string, std::vector<int64_t>> &bundleStats);
+    ErrCode BatchGetBundleStats(std::vector<FileStat> &fileStats);
 
     /**
      * @brief Reset the installd proxy object when installd service died.

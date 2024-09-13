@@ -1242,7 +1242,7 @@ public:
         const std::vector<std::string> &bundleNames, const int32_t userId,
         std::vector<BundleStatInfo> &bundleStats)
     {
-        return ERR_APPEXECFWK_SANDBOX_QUERY_PARAM_ERROR;
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
     virtual sptr<IExtendResourceManager> GetExtendResourceManager()

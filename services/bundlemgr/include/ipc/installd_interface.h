@@ -206,8 +206,7 @@ public:
         return ERR_OK;
     }
 
-    virtual ErrCode BatchGetBundleStats(const std::vector<std::string> &bundleNames,
-        const std::vector<int32_t> &uids, std::unordered_map<std::string, std::vector<int64_t>> &bundleStats)
+    virtual ErrCode BatchGetBundleStats(std::vector<FileStat> &fileStats)
     {
         return ERR_OK;
     }

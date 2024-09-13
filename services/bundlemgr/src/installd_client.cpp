@@ -205,19 +205,14 @@ ErrCode InstalldClient::GetAllBundleStats(const std::vector<std::string> &bundle
     return CallService(&IInstalld::GetAllBundleStats, bundleNames, userId, bundleStats, uids);
 }
 
-ErrCode InstalldClient::BatchGetBundleStats(const std::vector<std::string> &bundleNames,
-    const std::vector<int32_t> &uids, std::unordered_map<std::string, std::vector<int64_t>> &bundleStats)
+ErrCode InstalldClient::BatchGetBundleStats(std::vector<FileStat> &fileStats)
 {
-    if (bundleNames.empty()) {
-        APP_LOGE("bundleName is empty");
+    if (fileStats.empty()) {
+        APP_LOGE("fileStats is empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
-    if (bundleNames.size() != uids.size()) {
-        APP_LOGE("bundleNames size is not equal to uids size");
-        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
-    }
-    return CallService(&IInstalld::BatchGetBundleStats, bundleNames, uids, bundleStats);
+    return CallService(&IInstalld::BatchGetBundleStats, fileStats);
 }
 
 ErrCode InstalldClient::SetDirApl(const std::string &dir, const std::string &bundleName, const std::string &apl,

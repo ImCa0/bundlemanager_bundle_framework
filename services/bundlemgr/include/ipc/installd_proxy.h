@@ -143,8 +143,7 @@ public:
     virtual ErrCode GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
         std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids) override;
 
-    virtual ErrCode BatchGetBundleStats(const std::vector<std::string> &bundleNames,
-        const std::vector<int32_t> &uids, std::unordered_map<std::string, std::vector<int64_t>> &bundleStats) override;
+    virtual ErrCode BatchGetBundleStats(std::vector<FileStat> &fileStats) override;
     /**
      * @brief Set dir apl.
      * @param dir Indicates the data dir.

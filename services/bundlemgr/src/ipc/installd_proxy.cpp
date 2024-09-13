@@ -333,19 +333,20 @@ ErrCode InstalldProxy::GetAllBundleStats(const std::vector<std::string> &bundleN
     return ret;
 }
 
-ErrCode InstalldProxy::BatchGetBundleStats(const std::vector<std::string> &bundleNames,
-    const std::vector<int32_t> &uids, std::unordered_map<std::string, std::vector<int64_t>> &bundleStats)
+ErrCode InstalldProxy::BatchGetBundleStats(std::vector<FileStat> &fileStats)
 {
     APP_LOGI("start");
-    uint32_t bundleNamesSize = bundleNames.size();
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
-    INSTALLD_PARCEL_WRITE(data, Uint32, bundleNamesSize);
-    for (const auto &bundleName : bundleNames) {
-        INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
+    if (!data.WriteInt32(fileStats.size())) {
+        APP_LOGE("fail to BatchGetBundleInfo due to write bundle name count fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    for (const auto &uid : uids) {
-        INSTALLD_PARCEL_WRITE(data, Int32, uid);
+    for (size_t index = 0; index < fileStats.size(); ++index) {
+        if (!data.WriteParcelable(&fileStats[index])) {
+            APP_LOGE("write fileStat %{public}zu failed", index);
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
     }
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
@@ -353,19 +354,17 @@ ErrCode InstalldProxy::BatchGetBundleStats(const std::vector<std::string> &bundl
     if (ret != ERR_OK) {
         return ret;
     }
+    std::vector<FileStat> tempFileStats;
     int32_t resultSize = reply.ReadInt32();
-    if (resultSize != bundleNamesSize) {
-        APP_LOGE("size error %{public}d vs %{public}d", resultSize, bundleNamesSize);
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    for (int32_t i = 0; i < resultSize; i++) {
-        std::vector<int64_t> stats;
-        if (!reply.ReadInt64Vector(&stats)) {
-            APP_LOGE("ReadInt64Vector failed");
-            return ERR_APPEXECFWK_PARCEL_ERROR;
+    for (int32_t index = 0; index < resultSize; ++index) {
+        std::unique_ptr<FileStat> info(reply.ReadParcelable<FileStat>());
+        if (info == nullptr) {
+            LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
+            return false;
         }
-        bundleStats[bundleNames[i]] = stats;
+        tempFileStats.emplace_back(*info);
     }
+    fileStats = tempFileStats;
     APP_LOGI("end");
     return ERR_OK;
 }
