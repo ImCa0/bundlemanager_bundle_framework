@@ -230,6 +230,8 @@ public:
 
     virtual ErrCode GetExtensionSandboxTypeList(std::vector<std::string> &typeList) override;
 
+    virtual ErrCode CreateSharefilesDir(const CreateDirParam &createDirParam) override;
+
     virtual ErrCode AddUserDirDeleteDfx(int32_t userId) override;
 
 private:
