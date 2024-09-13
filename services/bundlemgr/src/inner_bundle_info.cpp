@@ -143,6 +143,7 @@ constexpr const char* MODULE_ASAN_ENABLED = "asanEnabled";
 constexpr const char* MODULE_GWP_ASAN_ENABLED = "gwpAsanEnabled";
 constexpr const char* MODULE_PACKAGE_NAME = "packageName";
 constexpr const char* MODULE_APP_STARTUP = "appStartup";
+constexpr const char* MODULE_TSAN_ENABLED = "tsanEnabled";
 constexpr const char* MODULE_HWASAN_ENABLED = "hwasanEnabled";
 constexpr const char* MODULE_UBSAN_ENABLED = "ubsanEnabled";
 
@@ -440,6 +441,8 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_GWP_ASAN_ENABLED, info.gwpAsanEnabled},
         {MODULE_PACKAGE_NAME, info.packageName},
         {MODULE_APP_STARTUP, info.appStartup},
+        {MODULE_TSAN_ENABLED, static_cast<bool>(info.innerModuleInfoFlag &
+            InnerBundleInfo::GetSanitizerFlag(GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_TSANENABLED))},
         {MODULE_HWASAN_ENABLED, static_cast<bool>(info.innerModuleInfoFlag &
             InnerBundleInfo::GetSanitizerFlag(GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_HWASANENABLED))},
         {MODULE_UBSAN_ENABLED, static_cast<bool>(info.innerModuleInfoFlag &
@@ -497,6 +500,8 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
     // these are not required fields.
     const auto &jsonObjectEnd = jsonObject.end();
     int32_t parseResult = ERR_OK;
+    bool tsanEnabled = static_cast<bool>(info.innerModuleInfoFlag &
+        InnerBundleInfo::GetSanitizerFlag(GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_TSANENABLED));
     bool hwasanEnabled = static_cast<bool>(info.innerModuleInfoFlag &
         InnerBundleInfo::GetSanitizerFlag(GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_HWASANENABLED));
     bool ubsanEnabled = static_cast<bool>(info.innerModuleInfoFlag &
@@ -969,6 +974,12 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         parseResult);
     BMSJsonUtil::GetBoolValueIfFindKey(jsonObject,
         jsonObjectEnd,
+        MODULE_TSAN_ENABLED,
+        tsanEnabled,
+        false,
+        parseResult);
+    BMSJsonUtil::GetBoolValueIfFindKey(jsonObject,
+        jsonObjectEnd,
         MODULE_HWASAN_ENABLED,
         hwasanEnabled,
         false,
@@ -982,6 +993,9 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
     if (parseResult != ERR_OK) {
         APP_LOGE("read InnerModuleInfo from database error code : %{public}d", parseResult);
     } else {
+        info.innerModuleInfoFlag = tsanEnabled ? info.innerModuleInfoFlag | InnerBundleInfo::GetSanitizerFlag(
+            GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_TSANENABLED) : info.innerModuleInfoFlag &
+            (~InnerBundleInfo::GetSanitizerFlag(GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_TSANENABLED));
         info.innerModuleInfoFlag = hwasanEnabled ? info.innerModuleInfoFlag | InnerBundleInfo::GetSanitizerFlag(
             GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_HWASANENABLED) : info.innerModuleInfoFlag &
             (~InnerBundleInfo::GetSanitizerFlag(GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_HWASANENABLED));
@@ -4230,6 +4244,28 @@ bool InnerBundleInfo::IsGwpAsanEnabled() const
     for (const auto &[moduleName, modules] : innerSharedModuleInfos_) {
         for (const auto &module : modules) {
             if (module.gwpAsanEnabled) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool InnerBundleInfo::IsTsanEnabled() const
+{
+    bool tsanEnabled = false;
+    for (const auto &item : innerModuleInfos_) {
+        tsanEnabled = static_cast<bool>(item.second.innerModuleInfoFlag &
+            GetSanitizerFlag(GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_TSANENABLED));
+        if (tsanEnabled) {
+            return true;
+        }
+    }
+    for (const auto &[moduleName, modules] : innerSharedModuleInfos_) {
+        for (const auto &module : modules) {
+            tsanEnabled = static_cast<bool>(module.innerModuleInfoFlag &
+                GetSanitizerFlag(GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_TSANENABLED));
+            if (tsanEnabled) {
                 return true;
             }
         }
