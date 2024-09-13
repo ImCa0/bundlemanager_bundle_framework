@@ -3488,15 +3488,17 @@ bool BundleDataMgr::GetAllBundleStats(const int32_t userId, std::vector<int64_t>
     std::vector<int32_t> uids;
     int32_t responseUserId = userId;
     GetBundleList(bundleNames, userId);
-    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
-    for (const auto &bundleName : bundleNames) {
-        auto infoItem = bundleInfos_.find(bundleName);
-        if (infoItem == bundleInfos_.end()) {
-            return false;
+    {
+        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+        for (const auto &bundleName : bundleNames) {
+            auto infoItem = bundleInfos_.find(bundleName);
+            if (infoItem == bundleInfos_.end()) {
+                return false;
+            }
+            responseUserId = infoItem->second.GetResponseUserId(userId);
+            int32_t uid = infoItem->second.GetUid(responseUserId);
+            uids.emplace_back(uid);
         }
-        responseUserId = infoItem->second.GetResponseUserId(userId);
-        int32_t uid = infoItem->second.GetUid(responseUserId);
-        uids.emplace_back(uid);
     }
     if (InstalldClient::GetInstance()->GetAllBundleStats(bundleNames, responseUserId, bundleStats, uids) != ERR_OK) {
         APP_LOGW("GetAllBundleStats failed, userId: %{public}d", responseUserId);
@@ -3506,14 +3508,17 @@ bool BundleDataMgr::GetAllBundleStats(const int32_t userId, std::vector<int64_t>
         APP_LOGE("bundle stats is empty");
         return true;
     }
-    for (const auto &bundleName : bundleNames) {
-        auto infoItem = bundleInfos_.find(bundleName);
-        if (infoItem == bundleInfos_.end()) {
-            return false;
-        }
-        if (infoItem->second.IsPreInstallApp()) {
-            for (const auto &innerModuleInfo : infoItem->second.GetInnerModuleInfos()) {
-                bundleStats[0] += BundleUtil::GetFileSize(innerModuleInfo.second.hapPath);
+    {
+        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+        for (const auto &bundleName : bundleNames) {
+            auto infoItem = bundleInfos_.find(bundleName);
+            if (infoItem == bundleInfos_.end()) {
+                return false;
+            }
+            if (infoItem->second.IsPreInstallApp()) {
+                for (const auto &innerModuleInfo : infoItem->second.GetInnerModuleInfos()) {
+                    bundleStats[0] += BundleUtil::GetFileSize(innerModuleInfo.second.hapPath);
+                }
             }
         }
     }
@@ -3870,7 +3875,7 @@ void BundleDataMgr::DeleteBundleInfo(const std::string &bundleName, const Instal
     // remove external overlay bundle info and connection
     RemoveOverlayInfoAndConnection(infoItem->second, bundleName);
 #endif
-    APP_LOGD("del bundle name:%{public}s", bundleName.c_str());
+    APP_LOGI("del bundle name:%{public}s", bundleName.c_str());
     const InnerBundleInfo &innerBundleInfo = infoItem->second;
     RecycleUidAndGid(innerBundleInfo);
     bool ret = dataStorage_->DeleteStorageBundleInfo(innerBundleInfo);
@@ -7731,7 +7736,7 @@ void BundleDataMgr::CreateGroupDir(const InnerBundleInfo &innerBundleInfo, int32
 
 ErrCode BundleDataMgr::CreateBundleDataDir(int32_t userId) const
 {
-    APP_LOGI("CreateBundleDataDir with userId %{public}d begin", userId);
+    APP_LOGI("with -u %{public}d begin", userId);
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     std::vector<CreateDirParam> createDirParams;
     for (const auto &item : bundleInfos_) {
@@ -7757,8 +7762,9 @@ ErrCode BundleDataMgr::CreateBundleDataDir(int32_t userId) const
         CreateGroupDir(info, responseUserId);
     }
     lock.unlock();
+    APP_LOGI("begin create dirs");
     auto res = InstalldClient::GetInstance()->CreateBundleDataDirWithVector(createDirParams);
-    APP_LOGI("CreateBundleDataDir result: %{public}d", res);
+    APP_LOGI("end, res %{public}d", res);
     return res;
 }
 
@@ -8525,6 +8531,31 @@ ErrCode BundleDataMgr::GetSignatureInfoByBundleName(const std::string &bundleNam
     signatureInfo.appId = innerBundleInfo.GetBaseBundleInfo().appId;
     signatureInfo.fingerprint = innerBundleInfo.GetBaseApplicationInfo().fingerprint;
     signatureInfo.appIdentifier = innerBundleInfo.GetAppIdentifier();
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::UpdateAppEncryptedStatus(
+    const std::string &bundleName, bool isExisted, int32_t appIndex)
+{
+    std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        LOG_E(BMS_TAG_DEFAULT, "%{public}s not exist", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    auto res = item->second.UpdateAppEncryptedStatus(bundleName, isExisted, appIndex);
+    if (res != ERR_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "UpdateAppEncryptedStatus failed %{public}s %{public}d", bundleName.c_str(), res);
+        return res;
+    }
+    if (dataStorage_ == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "dataStorage_ nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    if (!dataStorage_->SaveStorageBundleInfo(item->second)) {
+        APP_LOGE("SaveStorageBundleInfo failed for bundle %{public}s", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
     return ERR_OK;
 }
 

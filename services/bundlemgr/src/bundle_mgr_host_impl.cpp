@@ -1557,6 +1557,10 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
             std::copy(cache.begin(), cache.end(), std::back_inserter(caches));
         }
 
+        std::string shaderCachePath;
+        shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleName);
+        caches.push_back(shaderCachePath);
+
         bool succeed = true;
         if (!caches.empty()) {
             for (const auto& cache : caches) {
@@ -3839,6 +3843,21 @@ ErrCode BundleMgrHostImpl::CreateBundleDataDir(int32_t userId)
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->CreateBundleDataDir(userId);
+}
+
+ErrCode BundleMgrHostImpl::UpdateAppEncryptedStatus(const std::string &bundleName, bool isExisted, int32_t appIndex)
+{
+    if (!BundlePermissionMgr::IsCallingUidValid(Constants::CODE_PROTECT_UID)) {
+        APP_LOGE("IsCallingUidValid failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return dataMgr->UpdateAppEncryptedStatus(bundleName, isExisted, appIndex);
 }
 
 sptr<IBundleResource> BundleMgrHostImpl::GetBundleResourceProxy()
