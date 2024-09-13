@@ -25,6 +25,7 @@
 #include "bundle_info.h"
 #include "bundle_pack_info.h"
 #include "bundle_installer_interface.h"
+#include "bundle_stat_info.h"
 #include "bundle_status_callback_interface.h"
 #include "bundle_user_mgr_interface.h"
 #include "clean_cache_callback_interface.h"
@@ -1239,7 +1240,7 @@ public:
 
     virtual ErrCode BatchGetBundleStats(
         const std::vector<std::string> &bundleNames, const int32_t userId,
-        std::unordered_map<std::string, std::vector<int64_t>> &bundleStats)
+        std::vector<BundleStatInfo> &bundleStats)
     {
         return ERR_APPEXECFWK_SANDBOX_QUERY_PARAM_ERROR;
     }

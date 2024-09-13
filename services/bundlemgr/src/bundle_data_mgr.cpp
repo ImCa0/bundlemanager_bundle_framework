@@ -3527,7 +3527,7 @@ bool BundleDataMgr::GetAllBundleStats(const int32_t userId, std::vector<int64_t>
 
 ErrCode BundleDataMgr::BatchGetBundleStats(
     const std::vector<std::string> &bundleNames, const int32_t userId,
-    std::unordered_map<std::string, std::vector<int64_t>> &bundleStats) const
+    std::vector<BundleStatInfo> &bundleStats) const
 {
     std::vector<std::string> bundleNames;
     std::vector<int32_t> uids;

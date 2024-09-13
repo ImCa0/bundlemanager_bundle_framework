@@ -3173,7 +3173,7 @@ bool BundleMgrProxy::GetAllBundleStats(int32_t userId, std::vector<int64_t> &bun
 
 ErrCode BundleMgrProxy::BatchGetBundleStats(
     const std::vector<std::string> &bundleNames, const int32_t userId,
-    std::unordered_map<std::string, std::vector<int64_t>> &bundleStats)
+    std::vector<BundleStatInfo> &bundleStats)
 {
     APP_LOGI("start");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -3197,27 +3197,12 @@ ErrCode BundleMgrProxy::BatchGetBundleStats(
         return false;
     }
 
-    MessageParcel reply;
-    if (!SendTransactCmd(BundleMgrInterfaceCode::BATCH_GET_BUNDLE_STATS, data, reply)) {
-        APP_LOGE("SendTransactCmd failed");
-        return false;
-    }
-    if (!reply.ReadBool()) {
-        APP_LOGE("reply result false");
-        return false;
-    }
-    int32_t resultSize = reply.ReadInt32();
-    for (int32_t i = 0; i < resultSize; i++) {
-        std::string bundleName = reply.ReadString();
-        std::vector<int64_t> stats;
-        if (!reply.ReadInt64Vector(&stats)) {
-            APP_LOGE("ReadInt64Vector failed");
-            return false;
-        }
-        bundleStats[bundleName] = stats;
+    ErrCode ret = GetParcelableInfosWithErrCode(BundleMgrInterfaceCode::BATCH_GET_BUNDLE_STATS, data, bundleStats);
+    if (ret != ERR_OK) {
+        APP_LOGE("write userId failed");
     }
     APP_LOGI("end");
-    return true;
+    return ret;
 }
 
 bool BundleMgrProxy::CheckAbilityEnableInstall(

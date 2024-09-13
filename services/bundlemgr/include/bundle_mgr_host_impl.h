@@ -861,7 +861,7 @@ public:
 
     virtual ErrCode BatchGetBundleStats(
         const std::vector<std::string> &bundleNames, const int32_t userId,
-        std::unordered_map<std::string, std::vector<int64_t>> &bundleStats) override;
+        std::vector<BundleStatInfo> &bundleStats) override;
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     virtual sptr<IDefaultApp> GetDefaultAppProxy() override;

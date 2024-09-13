@@ -3009,27 +3009,15 @@ ErrCode BundleMgrHost::HandleBatchGetBundleStats(MessageParcel &data, MessagePar
         bundleNames.push_back(data.ReadString());
     }
     int32_t userId = data.ReadInt32();
-    std::unordered_map<std::string, std::vector<int64_t>> bundleStats;
+    std::vector<BundleStatInfo> bundleStats;
     ErrCode ret = BatchGetBundleStats(bundleNames, userId, bundleStats);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("write result failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (ret == ERR_OK) {
-        if (!reply.WriteInt32(bundleStats.size())) {
-            APP_LOGE("write bundleStats size failed");
-            return ERR_APPEXECFWK_PARCEL_ERROR;
-        }
-        for (auto &it : bundleStats) {
-            if (!reply.WriteString(it.first)) {
-                APP_LOGE("write bundleName failed");
-                return ERR_APPEXECFWK_PARCEL_ERROR;
-            }
-            if (!reply.WriteInt64Vector(it.second)) {
-                APP_LOGE("write bundleStats failed");
-                return ERR_APPEXECFWK_PARCEL_ERROR;
-            }
-        }
+    if ((ret == ERR_OK) && !WriteParcelableVector(bundleStats, reply)) {
+        APP_LOGE("Write bundle stat infos failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
 }

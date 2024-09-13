@@ -3098,7 +3098,7 @@ bool BundleMgrHostImpl::GetAllBundleStats(int32_t userId, std::vector<int64_t> &
 
 ErrCode BundleMgrHostImpl::BatchGetBundleStats(
     const std::vector<std::string> &bundleNames, const int32_t userId,
-    std::unordered_map<std::string, std::vector<int64_t>> &bundleStats)
+    std::vector<BundleStatInfo> &bundleStats)
 {
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGD("non-system app calling system api");
@@ -3113,7 +3113,7 @@ ErrCode BundleMgrHostImpl::BatchGetBundleStats(
         APP_LOGE("DataMgr is nullptr");
         return false;
     }
-    return dataMgr->BatchGetBundleStats(userId, bundleStats);
+    return dataMgr->BatchGetBundleStats(bundleNames, userId, bundleStats);
 }
 
 std::string BundleMgrHostImpl::GetStringById(const std::string &bundleName, const std::string &moduleName,

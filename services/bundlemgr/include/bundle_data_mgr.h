@@ -765,7 +765,7 @@ public:
     bool GetAllBundleStats(const int32_t userId, std::vector<int64_t> &bundleStats) const;
     ErrCode BatchGetBundleStats(
         const std::vector<std::string> &bundleNames, const int32_t userId,
-        std::unordered_map<std::string, std::vector<int64_t>> &bundleStats) const;
+        std::vector<BundleStatInfo> &bundleStats) const;
     bool HasUserInstallInBundle(const std::string &bundleName, const int32_t userId) const;
     bool GetAllDependentModuleNames(const std::string &bundleName, const std::string &moduleName,
         std::vector<std::string> &dependentModuleNames);
