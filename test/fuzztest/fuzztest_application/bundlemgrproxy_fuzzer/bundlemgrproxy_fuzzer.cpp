@@ -291,6 +291,9 @@ namespace OHOS {
         bundleMgrProxy.QueryExtensionAbilityInfosOnlyWithTypeName(
             std::string(reinterpret_cast<const char*>(data), size),
             0, reinterpret_cast<uintptr_t>(data), extensionInfos);
+        bundleMgrProxy.QueryExtensionAbilityInfosOnlyWithTypeNameForAms(
+            std::string(reinterpret_cast<const char*>(data), size),
+            0, reinterpret_cast<uintptr_t>(data), extensionInfos);
         bundleMgrProxy.ResetAOTCompileStatus(bundleName, moduleName, reinterpret_cast<uintptr_t>(data));
         std::string profile;
         bundleMgrProxy.GetJsonProfile(ProfileType::ADDITION_PROFILE, bundleName, moduleName, profile);
