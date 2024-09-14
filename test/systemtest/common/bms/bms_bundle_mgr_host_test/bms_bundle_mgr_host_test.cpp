@@ -1785,6 +1785,22 @@ HWTEST_F(BmsBundleMgrHostTest, HandleQueryExtensionAbilityInfosOnlyWithTypeName_
 }
 
 /**
+ * @tc.number: HandleQueryExtensionAbilityInfosOnlyWithTypeNameForAms
+ * @tc.name: test the HandleQueryExtensionAbilityInfosOnlyWithTypeNameForAms
+ * @tc.desc: 1. system running normally
+ *           2. test HandleQueryExtensionAbilityInfosOnlyWithTypeNameForAms
+ */
+HWTEST_F(BmsBundleMgrHostTest, HandleQueryExtensionAbilityInfosOnlyWithTypeNameForAms_0100,
+    Function | MediumTest | Level1)
+{
+    BundleMgrHost bundleMgrHost;
+    MessageParcel data;
+    MessageParcel reply;
+    ErrCode res = bundleMgrHost.HandleQueryExtensionAbilityInfosOnlyWithTypeNameForAms(data, reply);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
  * @tc.number: HandleResetAOTCompileStatus
  * @tc.name: test the HandleResetAOTCompileStatus
  * @tc.desc: 1. system running normally

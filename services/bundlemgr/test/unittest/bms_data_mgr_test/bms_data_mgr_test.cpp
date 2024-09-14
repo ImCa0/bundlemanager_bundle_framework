@@ -2187,6 +2187,27 @@ HWTEST_F(BmsDataMgrTest, ImplicitQueryAllExtensionInfos_0100, Function | SmallTe
 }
 
 /**
+ * @tc.number: ImplicitQueryAllExtensionInfosForAms_0100
+ * @tc.name: test ImplicitQueryAllExtensionInfosForAms
+ * @tc.desc: 1.test implicit query of all extended information
+ */
+HWTEST_F(BmsDataMgrTest, ImplicitQueryAllExtensionInfosForAms_0100, Function | SmallTest | Level1)
+{
+    auto dataMgr = GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    uint32_t flags = 0;
+    int32_t userId = 0;
+    std::vector<ExtensionAbilityInfo> infos;
+    int32_t appIndex = 0;
+    std::string typeName = "";
+    ErrCode ret = dataMgr->ImplicitQueryAllExtensionInfosForAms(typeName, flags, userId, infos, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+    appIndex = -1;
+    ret = dataMgr->ImplicitQueryAllExtensionInfosForAms(typeName, flags, userId, infos, appIndex);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
  * @tc.number: UpateCurDynamicIconModule_0100
  * @tc.name: test UpateCurDynamicIconModule
  * @tc.desc: 1.test update dynamic icon module
@@ -2276,6 +2297,32 @@ HWTEST_F(BmsDataMgrTest, GetAllExtensionInfos_0100, Function | SmallTest | Level
     EXPECT_EQ(infos.empty(), false);
     flags = 1;
     dataMgr->GetAllExtensionInfos(flags, userId, info, infos, appIndex);
+    EXPECT_EQ(infos.empty(), false);
+}
+
+/**
+ * @tc.number: GetAllExtensionInfosForAms_0100
+ * @tc.name: test GetAllExtensionInfosForAms
+ * @tc.desc: 1.test get all extended information
+ */
+HWTEST_F(BmsDataMgrTest, GetAllExtensionInfosForAms_0100, Function | SmallTest | Level1)
+{
+    auto dataMgr = GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    uint32_t flags = 0;
+    int32_t userId = 0;
+    InnerBundleInfo info;
+    std::vector<ExtensionAbilityInfo> infos;
+    int32_t appIndex = 0;
+    std::string typeName = "";
+    dataMgr->GetAllExtensionInfosForAms(typeName, flags, userId, info, infos, appIndex);
+    EXPECT_EQ(infos.empty(), true);
+    ExtensionAbilityInfo extensionAbilityInfo;
+    info.InsertExtensionInfo("", extensionAbilityInfo);
+    dataMgr->GetAllExtensionInfosForAms(typeName, flags, userId, info, infos, appIndex);
+    EXPECT_EQ(infos.empty(), false);
+    flags = 1;
+    dataMgr->GetAllExtensionInfosForAms(typeName, flags, userId, info, infos, appIndex);
     EXPECT_EQ(infos.empty(), false);
 }
 

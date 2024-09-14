@@ -3912,6 +3912,59 @@ bool BundleDataMgr::IsAppOrAbilityInstalled(const std::string &bundleName) const
     return false;
 }
 
+bool BundleDataMgr::GetInnerBundleInfoWithFlagsForAms(const std::string &bundleName,
+    const int32_t flags, int32_t userId, int32_t appIndex) const
+{
+    if (bundleName.empty()) {
+        return false;
+    }
+    int32_t requestUserId = GetUserId(userId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        return false;
+    }
+
+    if (bundleInfos_.empty()) {
+        APP_LOGW("bundleInfos_ data is empty");
+        return false;
+    }
+    APP_LOGD("GetInnerBundleInfoWithFlags: %{public}s", bundleName.c_str());
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGW_NOFUNC("%{public}s not find", bundleName.c_str());
+        return false;
+    }
+    const InnerBundleInfo &innerBundleInfo = item->second;
+    if (innerBundleInfo.IsDisabled()) {
+        APP_LOGD("bundleName: %{public}s status is disabled", innerBundleInfo.GetBundleName().c_str());
+        return false;
+    }
+
+    int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
+    if (appIndex == 0) {
+        if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE)
+            && !innerBundleInfo.GetApplicationEnabled(responseUserId)) {
+            APP_LOGD("bundleName: %{public}s userId: %{public}d incorrect",
+                innerBundleInfo.GetBundleName().c_str(), requestUserId);
+            return false;
+        }
+    } else if (appIndex > 0 && appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX) {
+        bool isEnabled = false;
+        ErrCode ret = innerBundleInfo.GetApplicationEnabledV9(responseUserId, isEnabled, appIndex);
+        if (ret != ERR_OK) {
+            APP_LOGE_NOFUNC("GetApplicationEnabledV9 failed ret:%{public}d", ret);
+            return false;
+        }
+        if (!(static_cast<uint32_t>(flags) & GET_APPLICATION_INFO_WITH_DISABLE) && !isEnabled) {
+            APP_LOGW("bundleName: %{public}s userId: %{public}d, appIndex: %{public}d incorrect",
+                innerBundleInfo.GetBundleName().c_str(), requestUserId, appIndex);
+            return false;
+        }
+    } else {
+        return false;
+    }
+    return true;
+}
+
 bool BundleDataMgr::GetInnerBundleInfoWithFlags(const std::string &bundleName,
     const int32_t flags, InnerBundleInfo &info, int32_t userId, int32_t appIndex) const
 {
@@ -5136,6 +5189,30 @@ ErrCode BundleDataMgr::QueryExtensionAbilityInfos(uint32_t flags, int32_t userId
     return ERR_OK;
 }
 
+ErrCode BundleDataMgr::QueryExtensionAbilityInfosByExtensionTypeNameForAms(const std::string &typeName,
+    uint32_t flags, int32_t userId,
+    std::vector<ExtensionAbilityInfo> &extensionInfos, int32_t appIndex) const
+{
+    LOG_I(BMS_TAG_QUERY, "query failed %{public}s %{public}d", typeName.c_str(), userId);
+    int32_t requestUserId = GetUserId(userId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    ErrCode ret = ImplicitQueryAllExtensionInfosForAms(typeName, flags, requestUserId, extensionInfos, appIndex);
+    if (ret != ERR_OK) {
+        LOG_W(BMS_TAG_QUERY, "QueryExtensionAbilityInfos error");
+        return ret;
+    }
+    if (extensionInfos.empty()) {
+        LOG_W(BMS_TAG_QUERY, "no matching abilityInfo");
+        return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
+    }
+    LOG_D(BMS_TAG_QUERY, "QueryExtensionAbilityInfos success");
+    return ERR_OK;
+}
+
 bool BundleDataMgr::ExplicitQueryExtensionInfo(const Want &want, int32_t flags, int32_t userId,
     ExtensionAbilityInfo &extensionInfo, int32_t appIndex) const
 {
@@ -5637,6 +5714,60 @@ ErrCode BundleDataMgr::ImplicitQueryAllExtensionInfos(uint32_t flags, int32_t us
     return ERR_OK;
 }
 
+ErrCode BundleDataMgr::ImplicitQueryAllExtensionInfosForAms(
+    const std::string &typeName, uint32_t flags, int32_t userId,
+    std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const
+{
+    LOG_D(BMS_TAG_QUERY, "begin to ImplicitQueryAllExtensionInfos");
+    // query from bundleInfos_
+    if (appIndex == 0) {
+        for (const auto &item : bundleInfos_) {
+            bool ret = GetInnerBundleInfoWithFlagsForAms(item.first, flags, userId);
+            if (!ret) {
+                LOG_D(BMS_TAG_QUERY, "GetInnerBundleInfoWithFlagsV9 failed, bundleName:%{public}s",
+                    item.first.c_str());
+                continue;
+            }
+            int32_t responseUserId = item.second.GetResponseUserId(userId);
+            GetAllExtensionInfosForAms(typeName, flags, responseUserId, item.second, infos);
+            if (infos.size() > 0) {
+                return ERR_OK;
+            }
+        }
+    } else if (appIndex > Constants::INITIAL_SANDBOX_APP_INDEX) {
+        // query from sandbox manager for sandbox bundle
+        if (sandboxAppHelper_ == nullptr) {
+            return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
+        }
+        auto sandboxMap = sandboxAppHelper_->GetSandboxAppInfoMap();
+        for (const auto &item : sandboxMap) {
+            InnerBundleInfo info;
+            size_t pos = item.first.rfind(Constants::FILE_UNDERLINE);
+            if (pos == std::string::npos) {
+                continue;
+            }
+            std::string innerBundleName = item.first.substr(pos + 1);
+            if (sandboxAppHelper_->GetSandboxAppInfo(innerBundleName, appIndex, userId, info) != ERR_OK) {
+                continue;
+            }
+            int32_t responseUserId = info.GetResponseUserId(userId);
+            GetAllExtensionInfos(flags, responseUserId, info, infos, appIndex);
+        }
+    } else if (appIndex > 0 && appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX) {
+        for (const auto &item : bundleInfos_) {
+            InnerBundleInfo innerBundleInfo;
+            bool ret = GetInnerBundleInfoWithFlags(item.first, flags, innerBundleInfo, userId, appIndex);
+            if (!ret) {
+                continue;
+            }
+            int32_t responseUserId = innerBundleInfo.GetResponseUserId(userId);
+            GetAllExtensionInfos(flags, responseUserId, innerBundleInfo, infos, appIndex);
+        }
+    }
+    LOG_D(BMS_TAG_QUERY, "finish to ImplicitQueryAllExtensionInfos");
+    return ERR_OK;
+}
+
 void BundleDataMgr::GetMatchExtensionInfos(const Want &want, int32_t flags, const int32_t &userId,
     const InnerBundleInfo &info, std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const
 {
@@ -5755,6 +5886,19 @@ void BundleDataMgr::GetMatchExtensionInfosV9(const Want &want, int32_t flags, in
                 skillIndex, matchUriIndex, appIndex);
             break;
         }
+    }
+}
+
+void BundleDataMgr::GetAllExtensionInfosForAms(const std::string &typeName, uint32_t flags, int32_t userId,
+    const InnerBundleInfo &info, std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const
+{
+    auto extensionInfos = info.GetInnerExtensionInfos();
+    for (const auto &extensionAbilityInfo : extensionInfos) {
+        if (typeName != extensionAbilityInfo.second.extensionTypeName) {
+            continue;
+        }
+        infos.emplace_back(extensionAbilityInfo.second);
+        return;
     }
 }
 
