@@ -29,7 +29,7 @@ namespace OHOS {
 namespace AppExecFwk {
 class BundleResourceDrawable {
 public:
-    bool GetIconResourceByDrawable(
+    bool GetIconResourceByDrawableWithTheme(
         const uint32_t iconId,
         const int32_t density,
         std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
@@ -40,6 +40,11 @@ public:
         const int32_t density,
         std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
         ResourceInfo &resourceInfo);
+
+    bool GetIconResourceByDrawableWithHap(
+        const uint32_t iconId,
+        std::shared_ptr<Global::Resource::ResourceManager> resourceManager,
+        ResourceInfo &resourceInfo);  
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
     bool GetBadgedIconResource(
