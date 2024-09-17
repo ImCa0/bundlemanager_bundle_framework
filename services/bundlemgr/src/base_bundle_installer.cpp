@@ -66,6 +66,7 @@ namespace OHOS {
 namespace AppExecFwk {
 using namespace OHOS::Security;
 namespace {
+constexpr const char* UTD_PROFILE_PATH = "resources/rawfile/arkdata/utd/utd.json5";
 constexpr const char* ARK_CACHE_PATH = "/data/local/ark-cache/";
 constexpr const char* ARK_PROFILE_PATH = "/data/local/ark-profile/";
 constexpr const char* COMPILE_SDK_TYPE_OPEN_HARMONY = "OpenHarmony";
@@ -328,6 +329,12 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
     int32_t uid = Constants::INVALID_UID;
     bool isUninstalledFromBmsExtension = false;
     ErrCode result = ProcessBundleUninstall(bundleName, installParam, uid);
+    if (result == ERR_OK) {
+        auto uninstallUtdTask = [bundleName, uid]() {
+            UDMF::UtdClient::GetInstance().Uninstall(bundleName, BundleUtil::GetUserIdByUid(uid));
+        }
+        ffrt::submit(uninstallUtdTask);
+    }
     if (result == ERR_BUNDLE_MANAGER_APP_CONTROL_DISALLOWED_UNINSTALL) {
         CheckBundleNameAndStratAbility(bundleName, appIdentifier_);
     }
@@ -1291,6 +1298,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     ProcessQuickFixWhenInstallNewModule(installParam, newInfos);
     BundleResourceHelper::AddResourceInfoByBundleName(bundleName_, userId_);
     VerifyDomain();
+    ProcessUtd(bundleName_, userId_);
     MarkInstallFinish();
     return result;
 }
@@ -5769,6 +5777,47 @@ void BaseBundleInstaller::VerifyDomain()
     LOG_I(BMS_TAG_INSTALLER, "app domain verify is disabled");
     return;
 #endif
+}
+
+void BaseBundleInstaller::ProcessUtd(const std::string &bundleName, const int32_t userId)
+{
+    auto installUtdTask = [bundleName, userId]() {
+        auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+        if (dataMgr == nullptr) {
+            LOG_W(BMS_TAG_INSTALLER, "dataMgr is null");
+            return;
+        }
+        BundleInfo bundleInfo;
+        ErrCode ret = dataMgr->GetBundleInfoV9(
+            bundleName, GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE, bundleInfo, userId);
+        if (ret != ERR_OK) {
+            LOG_W(BMS_TAG_INSTALLER, "getBundleInfo failed,%{public}s,%{public}d", bundleName.c_str(), userId);
+            return;
+        }
+        for (const HapModuleInfo &hapInfo : bundleInfo.hapModuleInfos) {
+            if (hapInfo.moduleType != ModuleType::ENTRY) {
+                continue;
+            }
+            BundleExtractor bundleExtractor(hapInfo.hapPath);
+            if (!bundleExtractor.Init()) {
+                LOG_W(BMS_TAG_INSTALLER, "extractor init failed");
+                continue;
+            }
+            if (!bundleExtractor.HasEntry(UTD_PROFILE_PATH)) {
+                continue;
+            }
+            std::ostringstream utdJsonStream;
+            if (!bundleExtractor.ExtractByName(UTD_PROFILE_PATH, utdJsonStream)) {
+                LOG_W(BMS_TAG_INSTALLER, "extract utd profile failed");
+                continue;
+            }
+            std::string utdJson = utdJsonStream.str();
+            LOG_I(BMS_TAG_INSTALLER, "install utd,%{public}s,%{public}d,%{public}zu",
+                bundleName_.c_str(), userId, utdJson.size());
+            UDMF::UtdClient::GetInstance().Install(bundleName, userId, utdJson);
+        }
+    };
+    ffrt::submit(installUtdTask);
 }
 
 void BaseBundleInstaller::ClearDomainVerifyStatus(const std::string &appIdentifier,

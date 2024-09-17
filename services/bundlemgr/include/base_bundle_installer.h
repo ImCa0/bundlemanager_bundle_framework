@@ -705,6 +705,7 @@ private:
     void PrepareBundleDirQuota(const std::string &bundleName, const int32_t uid,
         const std::string &bundleDataDirPath, const int32_t limitSize) const;
     void VerifyDomain();
+    void ProcessUtd(const std::string &bundleName, const int32_t userId);
     void ClearDomainVerifyStatus(const std::string &appIdentifier, const std::string &bundleName) const;
     void SetAtomicServiceModuleUpgrade(const InnerBundleInfo &oldInfo);
     void UpdateExtensionSandboxInfo(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
@@ -793,6 +794,7 @@ private:
     std::vector<std::string> createExtensionDirs_;
     // indicates sandboxd dirs need to remove by extension
     std::vector<std::string> removeExtensionDirs_;
+    std::string utdJson_;
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
 
