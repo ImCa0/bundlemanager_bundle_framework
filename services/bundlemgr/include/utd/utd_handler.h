@@ -18,6 +18,8 @@
 
 #include <string>
 
+#include "nocopyable.h"
+
 namespace OHOS {
 namespace AppExecFwk {
 class UtdHandler final {
@@ -29,7 +31,6 @@ private:
     UtdHandler() = default;
     ~UtdHandler() = default;
     DISALLOW_COPY_AND_MOVE(UtdHandler);
-private:
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

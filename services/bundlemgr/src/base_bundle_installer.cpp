@@ -52,6 +52,7 @@
 #include "parameters.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
+#include "utd/utd_handler.h"
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
 #include "bundle_overlay_data_manager.h"
 #include "bundle_overlay_install_checker.h"
@@ -338,7 +339,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
     }
 
     if (result == ERR_OK) {
-        UtdHandler::GetInstance().UninstallUtdAsync(bundleName, installParam.userId);
+        UtdHandler::GetInstance().UninstallUtdAsync(bundleName, BundleUtil::GetUserIdByUid(uid));
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
         DefaultAppMgr::GetInstance().HandleUninstallBundle(userId_, bundleName);
 #endif

@@ -15,14 +15,14 @@
 
 #include "utd/utd_handler.h"
 
-#include "app_log_wrapper.h"
+#include <sstream>
+
+#include "app_log_tag_wrapper.h"
 #include "bundle_extractor.h"
 #include "bundle_mgr_service.h"
 #ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
-#include "type_descriptor.h"
 #include "utd_client.h"
 #endif
-
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -36,7 +36,7 @@ UtdHandler& UtdHandler::GetInstance()
     return handler;
 }
 
-void UtdHandler::InstallUtdAsync(const std::string &bundleName, const int32_t userId)
+void UtdHandler::InstallUtdAsync(const std::string &bundleName, const int32_t userId) const
 {
 #ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     auto installUtdTask = [bundleName, userId]() {
@@ -46,8 +46,8 @@ void UtdHandler::InstallUtdAsync(const std::string &bundleName, const int32_t us
             return;
         }
         BundleInfo bundleInfo;
-        ErrCode ret = dataMgr->GetBundleInfoV9(
-            bundleName, GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE, bundleInfo, userId);
+        int32_t flags = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE);
+        ErrCode ret = dataMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId);
         if (ret != ERR_OK) {
             LOG_W(BMS_TAG_INSTALLER, "getBundleInfo failed,%{public}s,%{public}d", bundleName.c_str(), userId);
             return;
