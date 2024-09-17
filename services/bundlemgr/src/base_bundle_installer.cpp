@@ -5388,6 +5388,11 @@ ErrCode BaseBundleInstaller::MoveFileToRealInstallationDir(
             LOG_E(BMS_TAG_INSTALLER, "move file to real path failed %{public}d", result);
             return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
         }
+        char * canrealpath = realpath(realInstallationPath.c_str(), nullptr);
+        if (canrealpath == nullptr) {
+            LOG_E(BMS_TAG_INSTALLER, "realpath failed");
+            return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
+        }
         int32_t hapFd = open(realInstallationPath.c_str(), O_RDONLY);
         if (fsync(hapFd) != 0) {
             LOG_E(BMS_TAG_INSTALLER, "fsync %{public}s failed", realInstallationPath.c_str());

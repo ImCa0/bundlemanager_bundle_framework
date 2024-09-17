@@ -607,6 +607,11 @@ ErrCode InnerSharedBundleInstaller::SaveHspToRealInstallationDir(const std::stri
             isCompileSdkOpenHarmony, bundleName_);
     }
     CHECK_RESULT(result, "copy hsp to install dir failed %{public}d");
+    char * canrealpath = realpath(tempHspPath.c_str(), nullptr);
+    if (canrealpath == nullptr) {
+        APP_LOGE("realpath failed");
+        return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
+    }
     int32_t hspFd = open(tempHspPath.c_str(), O_RDONLY);
     if (fsync(hspFd) != 0) {
         APP_LOGE("fsync %{public}s failed", tempHspPath.c_str());
