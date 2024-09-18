@@ -163,6 +163,7 @@ enum InstallExceptionStatus : uint8_t {
 enum class GetInnerModuleInfoFlag : uint8_t {
     GET_INNER_MODULE_INFO_WITH_HWASANENABLED = 1,
     GET_INNER_MODULE_INFO_WITH_UBSANENABLED = 2,
+    GET_INNER_MODULE_INFO_WITH_TSANENABLED = 3,
 };
 
 struct InstallMark {
@@ -2218,6 +2219,7 @@ public:
         BundleInfo &bundleInfo) const;
     ErrCode VerifyAndAckCloneAppIndex(int32_t userId, int32_t &appIndex);
     void AdaptMainLauncherResourceInfo(ApplicationInfo &applicationInfo) const;
+    bool IsTsanEnabled() const;
     bool IsHwasanEnabled() const;
     bool IsUbsanEnabled() const;
     ErrCode UpdateAppEncryptedStatus(const std::string &bundleName, bool isExisted, int32_t appIndex);
