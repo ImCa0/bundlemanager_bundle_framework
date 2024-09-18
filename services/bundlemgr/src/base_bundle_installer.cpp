@@ -28,7 +28,6 @@
 #endif
 #include "aot/aot_handler.h"
 #include "app_control_constants.h"
-#include "app_mgr_client.h"
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
 #endif
@@ -119,8 +118,6 @@ const std::set<std::string> SINGLETON_WHITE_LIST = {
 constexpr const char* DATA_EXTENSION_PATH = "/extension/";
 const std::string INSTALL_SOURCE_PREINSTALL = "pre-installed";
 const std::string INSTALL_SOURCE_UNKNOWN = "unknown";
-const std::string ARK_WEB_BUNDLE_NAME_PARAM = "persist.arkwebcore.package_name";
-const std::string ARK_WEB_BUNDLE_NAME = "com.ohos.nweb";
 
 std::string GetHapPath(const InnerBundleInfo &info, const std::string &moduleName)
 {
@@ -749,10 +746,9 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     if (!GetInnerBundleInfo(oldInfo, isAppExist_)) {
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
-    LOG_I(BMS_TAG_INSTALLER, "flag:%{public}hhd, userId:%{public}d, isAppExist:%{public}d",
+    LOG_I(BMS_TAG_INSTALLER, "flag:%{public}d, userId:%{public}d, isAppExist:%{public}d",
         installParam.installFlag, userId_, isAppExist_);
 
-    KillRelatedProcessIfArkWeb(bundleName_, isAppExist_, installParam.isOTA);
     ErrCode result = ERR_OK;
     result = CheckAppService(newInfos.begin()->second, oldInfo, isAppExist_);
     CHECK_RESULT(result, "Check appService failed %{public}d");
@@ -984,21 +980,6 @@ void BaseBundleInstaller::SetAtomicServiceModuleUpgrade(const InnerBundleInfo &o
             return;
         }
     }
-}
-
-void BaseBundleInstaller::KillRelatedProcessIfArkWeb(const std::string &bundleName, bool isAppExist, bool isOta)
-{
-    std::string arkWebName = OHOS::system::GetParameter(ARK_WEB_BUNDLE_NAME_PARAM, ARK_WEB_BUNDLE_NAME);
-    if (bundleName != arkWebName || !isAppExist || isOta) {
-        return;
-    }
-    auto appMgrClient = DelayedSingleton<AppMgrClient>::GetInstance();
-    if (appMgrClient == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "AppMgrClient is nullptr, kill ark web process failed");
-        return;
-    }
-    LOG_I(BMS_TAG_INSTALLER, "start to kill ark web related process");
-    appMgrClient->KillProcessDependedOnWeb();
 }
 
 ErrCode BaseBundleInstaller::CheckAppService(
@@ -1257,6 +1238,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     ProcessQuickFixWhenInstallNewModule(installParam, newInfos);
     BundleResourceHelper::AddResourceInfoByBundleName(bundleName_, userId_);
     VerifyDomain();
+    MarkInstallFinish();
     return result;
 }
 
@@ -1958,7 +1940,6 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
         return result;
     }
 
-    info.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::INSTALL_FINISH);
     uid = info.GetUid(userId_);
     info.SetBundleInstallTime(BundleUtil::GetCurrentTimeMs(), userId_);
     if (!dataMgr_->AddInnerBundleInfo(bundleName_, info)) {
@@ -2109,7 +2090,6 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
-    oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::INSTALL_FINISH);
     oldInfo.SetBundleUpdateTime(BundleUtil::GetCurrentTimeMs(), userId_);
     if ((result = ProcessAsanDirectory(newInfo)) != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "process asan log directory failed");
@@ -5687,6 +5667,23 @@ void BaseBundleInstaller::CheckBundleNameAndStratAbility(const std::string &bund
     LOG_I(BMS_TAG_INSTALLER, "CheckBundleNameAndStratAbility %{public}s", bundleName.c_str());
     BmsExtensionDataMgr bmsExtensionDataMgr;
     bmsExtensionDataMgr.CheckBundleNameAndStratAbility(bundleName, appIdentifier);
+}
+
+void BaseBundleInstaller::MarkInstallFinish()
+{
+    InnerBundleInfo info;
+    bool isExist = false;
+    if (!GetInnerBundleInfo(info, isExist) || !isExist) {
+        LOG_W(BMS_TAG_INSTALLER, "mark finish failed");
+        return;
+    }
+    info.SetInstallMark(bundleName_, info.GetCurModuleName(), InstallExceptionStatus::INSTALL_FINISH);
+    if (!InitDataMgr()) {
+        return;
+    }
+    if (!dataMgr_->UpdateInnerBundleInfo(info)) {
+        LOG_W(BMS_TAG_INSTALLER, "save mark failed");
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

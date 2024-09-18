@@ -593,7 +593,6 @@ private:
     ErrCode CheckOverlayInstallation(std::unordered_map<std::string, InnerBundleInfo> &newInfos, int32_t userId);
     ErrCode CheckOverlayUpdate(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo, int32_t userId) const;
     NotifyType GetNotifyType();
-    void KillRelatedProcessIfArkWeb(const std::string &bundleName, bool isAppExist, bool isOta);
     ErrCode CheckAppService(
         const InnerBundleInfo &newInfo, const InnerBundleInfo &oldInfo, bool isAppExist);
     ErrCode CheckSingleton(const InnerBundleInfo &newInfo, const int32_t userId);
@@ -709,6 +708,7 @@ private:
     bool IsAppInBlocklist(const std::string &bundleName, const int32_t userId) const;
     bool CheckWhetherCanBeUninstalled(const std::string &bundleName) const;
     void CheckBundleNameAndStratAbility(const std::string &bundleName, const std::string &appIdentifier) const;
+    void MarkInstallFinish();
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
