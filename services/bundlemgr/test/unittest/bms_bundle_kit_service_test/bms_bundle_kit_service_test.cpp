@@ -9579,6 +9579,38 @@ HWTEST_F(BmsBundleKitServiceTest, QueryExtensionAbilityInfosOnlyWithTypeName_020
 }
 
 /**
+ * @tc.number: QueryExtensionAbilityInfosOnlyWithTypeNameForAms_0100
+ * @tc.name: test QueryExtensionAbilityInfosOnlyWithTypeNameForAms
+ * @tc.desc: 1.Test the QueryExtensionAbilityInfosOnlyWithTypeNameForAms by BundleMgrHostImpl
+ */
+HWTEST_F(BmsBundleKitServiceTest, QueryExtensionAbilityInfosOnlyWithTypeNameForAms_0100, Function | SmallTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    ASSERT_NE(hostImpl, nullptr);
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    std::string typeName = TYPE_001;
+    int32_t flags = 1;
+    ErrCode ret = hostImpl->QueryExtensionAbilityInfosOnlyWithTypeNameForAms(typeName, flags, DEFAULT_USERID, extensionInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+}
+
+/**
+ * @tc.number: QueryExtensionAbilityInfosOnlyWithTypeNameForAms_0200
+ * @tc.name: test QueryExtensionAbilityInfosOnlyWithTypeNameForAms
+ * @tc.desc: 1.Test the QueryExtensionAbilityInfosOnlyWithTypeNameForAms by BundleMgrHostImpl
+ */
+HWTEST_F(BmsBundleKitServiceTest, QueryExtensionAbilityInfosOnlyWithTypeNameForAms_0200, Function | SmallTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    ASSERT_NE(hostImpl, nullptr);
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    std::string typeName = "";
+    int32_t flags = 1;
+    ErrCode ret = hostImpl->QueryExtensionAbilityInfosOnlyWithTypeNameForAms(typeName, flags, DEFAULT_USERID, extensionInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+}
+
+/**
  * @tc.number: ResetAOTCompileStatus_0100
  * @tc.name: test ResetAOTCompileStatus
  * @tc.desc: 1.Test the ResetAOTCompileStatus by BundleMgrHostImpl

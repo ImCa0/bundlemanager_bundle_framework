@@ -2433,6 +2433,27 @@ HWTEST_F(BmsBundleDataMgrTest, GetInnerBundleInfoWithFlags_0100, Function | Smal
 }
 
 /**
+ * @tc.number: GetInnerBundleInfoWithFlagsForAms_0100
+ * @tc.name: test GetInnerBundleInfoWithFlagsForAms
+ * @tc.desc: 1.system run normally
+ *           2.check GetInnerBundleInfoWithFlagsForAms failed
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetInnerBundleInfoWithFlagsForAms_0100, Function | SmallTest | Level1)
+{
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_NAME_TEST;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    innerBundleInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
+    GetBundleDataMgr()->multiUserIdsSet_.insert(USERID);
+    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
+    bool res = GetBundleDataMgr()->GetInnerBundleInfoWithFlagsForAms(
+        BUNDLE_NAME_TEST, GET_ABILITY_INFO_DEFAULT, USERID);
+    EXPECT_EQ(res, false);
+    GetBundleDataMgr()->multiUserIdsSet_.clear();
+}
+
+/**
  * @tc.number: GetInnerBundleInfoWithFlagsV9_0100
  * @tc.name: test GetInnerBundleInfoWithFlagsV9
  * @tc.desc: 1.system run normally
@@ -5173,6 +5194,20 @@ HWTEST_F(BmsBundleDataMgrTest, QueryExtensionAbilityInfosOnlyWithTypeName_0100, 
     auto bundleMgrProxy = GetBundleMgrProxy();
     std::vector<ExtensionAbilityInfo> extensionInfos;
     ErrCode ret = bundleMgrProxy->QueryExtensionAbilityInfosOnlyWithTypeName(
+        "", GET_ABILITY_INFO_DEFAULT, USERID, extensionInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+}
+
+/**
+ * @tc.number: QueryExtensionAbilityInfosOnlyWithTypeNameForAms_0100
+ * @tc.name: QueryExtensionAbilityInfosOnlyWithTypeNameForAms
+ * @tc.desc: QueryExtensionAbilityInfosOnlyWithTypeNameForAms when param is empty.
+ */
+HWTEST_F(BmsBundleDataMgrTest, QueryExtensionAbilityInfosOnlyWithTypeNameForAms_0100, Function | SmallTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    std::vector<ExtensionAbilityInfo> extensionInfos;
+    ErrCode ret = bundleMgrProxy->QueryExtensionAbilityInfosOnlyWithTypeNameForAms(
         "", GET_ABILITY_INFO_DEFAULT, USERID, extensionInfos);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
 }
