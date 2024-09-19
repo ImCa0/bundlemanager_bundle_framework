@@ -35,7 +35,7 @@ std::atomic_uint g_installedHapNum = 0;
 constexpr const char* ARK_PROFILE_PATH = "/data/local/ark-profile/";
 constexpr uint8_t FACTOR = 8;
 constexpr uint8_t INTERVAL = 6;
-constexpr const char* QUICK_FIX_APP_PATH = "/data/update/quickfix/app/temp/cold/internal";
+constexpr const char* QUICK_FIX_APP_PATH = "/data/update/quickfix/app/temp/cold";
 constexpr const char* ACCESSTOKEN_PROCESS_NAME = "accesstoken_service";
 
 class UserReceiverImpl : public StatusReceiverHost {
@@ -227,17 +227,16 @@ void BundleUserMgrHostImpl::GetAllDriverBundleInfos(std::set<PreInstallBundleInf
 
 void BundleUserMgrHostImpl::AfterCreateNewUser(int32_t userId)
 {
-    if (userId == Constants::START_USERID) {
-        DelayedSingleton<BundleMgrService>::GetInstance()->NotifyBundleScanStatus();
-        // need process main bundle status
-        BmsKeyEventMgr::ProcessMainBundleStatusFinally();
-    }
-
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     DefaultAppMgr::GetInstance().HandleCreateUser(userId);
 #endif
     HandleSceneBoard(userId);
     RdbDataManager::ClearCache();
+    if (userId == Constants::START_USERID) {
+        DelayedSingleton<BundleMgrService>::GetInstance()->NotifyBundleScanStatus();
+        // need process main bundle status
+        BmsKeyEventMgr::ProcessMainBundleStatusFinally();
+    }
 }
 
 ErrCode BundleUserMgrHostImpl::RemoveUser(int32_t userId)

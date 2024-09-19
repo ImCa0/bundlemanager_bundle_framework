@@ -2412,20 +2412,6 @@ HWTEST_F(BmsBundleDataMgrTest, GetHapModuleInfo_0200, Function | MediumTest | Le
 }
 
 /**
- * @tc.number: IsAppOrAbilityInstalled_0100
- * @tc.name: test IsAppOrAbilityInstalled
- * @tc.desc: 1.system run normally
- *           2.check IsAppOrAbilityInstalled failed
- */
-HWTEST_F(BmsBundleDataMgrTest, IsAppOrAbilityInstalled_0100, Function | SmallTest | Level1)
-{
-    GetBundleDataMgr()->installStates_.clear();
-    GetBundleDataMgr()->installStates_.emplace(BUNDLE_TEST2, InstallState::USER_CHANGE);
-    bool res = GetBundleDataMgr()->IsAppOrAbilityInstalled(BUNDLE_TEST2);
-    EXPECT_EQ(res, false);
-}
-
-/**
  * @tc.number: GetInnerBundleInfoWithFlags_0100
  * @tc.name: test GetInnerBundleInfoWithFlags
  * @tc.desc: 1.system run normally
@@ -2442,6 +2428,27 @@ HWTEST_F(BmsBundleDataMgrTest, GetInnerBundleInfoWithFlags_0100, Function | Smal
     GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
     bool res = GetBundleDataMgr()->GetInnerBundleInfoWithFlags(
         BUNDLE_NAME_TEST, GET_ABILITY_INFO_DEFAULT, innerBundleInfo, USERID);
+    EXPECT_EQ(res, false);
+    GetBundleDataMgr()->multiUserIdsSet_.clear();
+}
+
+/**
+ * @tc.number: GetInnerBundleInfoWithFlagsForAms_0100
+ * @tc.name: test GetInnerBundleInfoWithFlagsForAms
+ * @tc.desc: 1.system run normally
+ *           2.check GetInnerBundleInfoWithFlagsForAms failed
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetInnerBundleInfoWithFlagsForAms_0200, Function | SmallTest | Level1)
+{
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_NAME_TEST;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    innerBundleInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
+    GetBundleDataMgr()->multiUserIdsSet_.insert(USERID);
+    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
+    bool res = GetBundleDataMgr()->GetInnerBundleInfoWithFlags(
+        BUNDLE_NAME_TEST, GET_ABILITY_INFO_DEFAULT, USERID);
     EXPECT_EQ(res, false);
     GetBundleDataMgr()->multiUserIdsSet_.clear();
 }

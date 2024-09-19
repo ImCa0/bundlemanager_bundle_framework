@@ -336,6 +336,11 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
         isUninstalledFromBmsExtension = true;
         result = ERR_OK;
     }
+    if ((result == ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE ||
+        result == ERR_APPEXECFWK_USER_NOT_INSTALL_HAP) &&
+        DeleteUninstallBundleInfoFromDb(bundleName)) {
+        result = ERR_OK;
+    }
     if (installParam.needSendEvent && dataMgr_) {
         NotifyBundleEvents installRes = {
             .isAgingUninstall = installParam.isAgingUninstall,
@@ -409,7 +414,7 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
     auto &mtx = dataMgr_->GetBundleMutex(bundleName);
     std::lock_guard lock {mtx};
     InnerBundleInfo info;
-    if (!dataMgr_->GetInnerBundleInfo(bundleName, info)) {
+    if (!dataMgr_->GetInnerBundleInfoWithDisable(bundleName, info)) {
         LOG_E(BMS_TAG_INSTALLER, "uninstall bundle info missing");
         return ERR_APPEXECFWK_UNINSTALL_SHARE_APP_LIBRARY_IS_NOT_EXIST;
     }
@@ -750,7 +755,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     // try to get the bundle info to decide use install or update. Always keep other exceptions below this line.
-    if (!GetInnerBundleInfo(oldInfo, isAppExist_)) {
+    if (!GetInnerBundleInfoWithDisable(oldInfo, isAppExist_)) {
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     LOG_I(BMS_TAG_INSTALLER, "isAppExist:%{public}d", isAppExist_);
@@ -858,11 +863,19 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 
             userGuard.Dismiss();
         }
+        ErrCode res = CleanShaderCache(bundleName_);
+        if (res != ERR_OK) {
+            LOG_NOFUNC_I(BMS_TAG_INSTALLER, "%{public}s clean shader fail %{public}d", bundleName_.c_str(), res);
+        }
     }
 
     auto it = newInfos.begin();
     if (!isAppExist_) {
         LOG_I(BMS_TAG_INSTALLER, "app is not exist");
+        if (!CheckInstallOnKeepData(bundleName_, installParam.isOTA, newInfos)) {
+            LOG_E(BMS_TAG_INSTALLER, "check failed");
+            return ERR_APPEXECFWK_INSTALL_FAILED_INCONSISTENT_SIGNATURE;
+        }
         InnerBundleInfo &newInfo = it->second;
         modulePath_ = it->first;
         InnerBundleUserInfo newInnerBundleUserInfo;
@@ -881,7 +894,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 
     InnerBundleInfo bundleInfo;
     bool isBundleExist = false;
-    if (!GetInnerBundleInfo(bundleInfo, isBundleExist) || !isBundleExist) {
+    if (!GetInnerBundleInfoWithDisable(bundleInfo, isBundleExist) || !isBundleExist) {
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     bool isOldSystemApp = bundleInfo.IsSystemApp();
@@ -942,7 +955,7 @@ ErrCode BaseBundleInstaller::InnerProcessUpdateHapToken(const bool isOldSystemAp
 {
     InnerBundleInfo newBundleInfo;
     bool isBundleExist = false;
-    if (!GetInnerBundleInfo(newBundleInfo, isBundleExist) || !isBundleExist) {
+    if (!GetInnerBundleInfoWithDisable(newBundleInfo, isBundleExist) || !isBundleExist) {
         APP_LOGE("bundleName:%{public}s not exist", bundleName_.c_str());
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
@@ -1270,9 +1283,11 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
         quickFixDeleter->Execute();
     }
 #endif
+    DeleteUninstallBundleInfo(bundleName_);
     UpdateEncryptedStatus();
     GetInstallEventInfo(sysEventInfo_);
     AddAppProvisionInfo(bundleName_, hapVerifyResults[0].GetProvisionInfo(), installParam);
+    UpdateRouterInfo();
     ProcessOldNativeLibraryPath(newInfos, oldInfo.GetVersionCode(), oldInfo.GetNativeLibraryPath());
     ProcessAOT(installParam.isOTA, newInfos);
     RemoveOldHapIfOTA(installParam, newInfos, oldInfo);
@@ -1332,7 +1347,7 @@ void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBu
     }
     InnerBundleInfo preInfo;
     bool isExist = false;
-    if (!GetInnerBundleInfo(preInfo, isExist) || !isExist) {
+    if (!GetInnerBundleInfoWithDisable(preInfo, isExist) || !isExist) {
         LOG_I(BMS_TAG_INSTALLER, "finish rollback due to install failed");
         return;
     }
@@ -1377,7 +1392,7 @@ void BaseBundleInstaller::RemoveInfo(const std::string &bundleName, const std::s
     } else {
         InnerBundleInfo innerBundleInfo;
         bool isExist = false;
-        if (!GetInnerBundleInfo(innerBundleInfo, isExist) || !isExist) {
+        if (!GetInnerBundleInfoWithDisable(innerBundleInfo, isExist) || !isExist) {
             LOG_I(BMS_TAG_INSTALLER, "finish rollback due to install failed");
             return;
         }
@@ -1395,7 +1410,7 @@ void BaseBundleInstaller::RollBackModuleInfo(const std::string &bundleName, Inne
     }
     InnerBundleInfo innerBundleInfo;
     bool isExist = false;
-    if (!GetInnerBundleInfo(innerBundleInfo, isExist) || !isExist) {
+    if (!GetInnerBundleInfoWithDisable(innerBundleInfo, isExist) || !isExist) {
         return;
     }
     dataMgr_->UpdateBundleInstallState(bundleName, InstallState::ROLL_BACK);
@@ -1451,6 +1466,8 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         LOG_E(BMS_TAG_INSTALLER, "uninstall bundle is shared library");
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_IS_SHARED_LIBRARY;
     }
+    UninstallBundleInfo uninstallBundleInfo;
+    GetUninstallBundleInfo(installParam.isKeepData, userId_, oldInfo, uninstallBundleInfo);
 
     InnerBundleUserInfo curInnerBundleUserInfo;
     if (!oldInfo.GetInnerBundleUserInfo(userId_, curInnerBundleUserInfo)) {
@@ -1496,7 +1513,12 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     if (oldInfo.GetInnerBundleUserInfos().size() > 1) {
         LOG_D(BMS_TAG_INSTALLER, "only delete userinfo %{public}d", userId_);
-        return RemoveBundleUserData(oldInfo, installParam.isKeepData);
+        auto res = RemoveBundleUserData(oldInfo, installParam.isKeepData);
+        if (res != ERR_OK) {
+            return res;
+        }
+        SaveUninstallBundleInfo(bundleName, installParam.isKeepData, uninstallBundleInfo);
+        return ERR_OK;
     }
     dataMgr_->DisableBundle(bundleName);
 
@@ -1576,10 +1598,25 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     }
     DeleteEncryptedStatus(bundleName, uid);
     BundleResourceHelper::DeleteResourceInfo(bundleName, userId_);
+    DeleteRouterInfo(bundleName);
     // remove profile from code signature
     RemoveProfileFromCodeSign(bundleName);
     ClearDomainVerifyStatus(oldInfo.GetAppIdentifier(), bundleName);
+    SaveUninstallBundleInfo(bundleName, installParam.isKeepData, uninstallBundleInfo);
     return ERR_OK;
+}
+
+void BaseBundleInstaller::DeleteRouterInfo(const std::string &bundleName, const std::string &moduleName)
+{
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "init failed");
+        return;
+    }
+    if (moduleName.empty()) {
+        dataMgr_->DeleteRouterInfo(bundleName);
+    } else {
+        dataMgr_->DeleteRouterInfo(bundleName, moduleName);
+    }
 }
 
 ErrCode BaseBundleInstaller::ProcessBundleUninstall(
@@ -1607,7 +1644,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     auto &mtx = dataMgr_->GetBundleMutex(bundleName);
     std::lock_guard lock {mtx};
     InnerBundleInfo oldInfo;
-    if (!dataMgr_->GetInnerBundleInfo(bundleName, oldInfo)) {
+    if (!dataMgr_->GetInnerBundleInfoWithDisable(bundleName, oldInfo)) {
         LOG_W(BMS_TAG_INSTALLER, "uninstall bundle info missing");
         return ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE;
     }
@@ -1672,6 +1709,8 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         LOG_E(BMS_TAG_INSTALLER, "save install mark failed");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
+    UninstallBundleInfo uninstallBundleInfo;
+    GetUninstallBundleInfo(installParam.isKeepData, userId_, oldInfo, uninstallBundleInfo);
 
     bool onlyInstallInUser = oldInfo.GetInnerBundleUserInfos().size() == 1;
     ErrCode result = ERR_OK;
@@ -1717,15 +1756,22 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
                 LOG_I(BMS_TAG_INSTALLER, "%{public}s detected, Marking as uninstalled", bundleName.c_str());
                 MarkPreInstallState(bundleName, true);
             }
-
+            DeleteRouterInfo(bundleName);
+            SaveUninstallBundleInfo(bundleName, installParam.isKeepData, uninstallBundleInfo);
             return ERR_OK;
         }
-        return RemoveBundleUserData(oldInfo, installParam.isKeepData);
+        auto removeRes = RemoveBundleUserData(oldInfo, installParam.isKeepData);
+        if (removeRes != ERR_OK) {
+            return removeRes;
+        }
+        SaveUninstallBundleInfo(bundleName, installParam.isKeepData, uninstallBundleInfo);
+        return ERR_OK;
     }
 
     if (onlyInstallInUser) {
         LOG_I(BMS_TAG_INSTALLER, "%{public}s is only install at the userId %{public}d", bundleName.c_str(), userId_);
         result = RemoveModuleAndDataDir(oldInfo, modulePackage, userId_, installParam.isKeepData);
+        DeleteRouterInfo(bundleName, modulePackage);
     }
 
     if (result != ERR_OK) {
@@ -1764,6 +1810,15 @@ void BaseBundleInstaller::MarkPreInstallState(const std::string &bundleName, boo
     dataMgr_->SavePreInstallBundleInfo(bundleName, preInstallBundleInfo);
 }
 
+void BaseBundleInstaller::UpdateRouterInfo()
+{
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "init failed");
+        return;
+    }
+    dataMgr_->UpdateRouterInfo(bundleName_);
+}
+
 ErrCode BaseBundleInstaller::ProcessInstallBundleByBundleName(
     const std::string &bundleName, const InstallParam &installParam, int32_t &uid)
 {
@@ -1800,9 +1855,8 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
         auto &mtx = dataMgr_->GetBundleMutex(bundleName);
         std::lock_guard lock {mtx};
         InnerBundleInfo oldInfo;
-        bool isAppExist = dataMgr_->GetInnerBundleInfo(bundleName, oldInfo);
+        bool isAppExist = dataMgr_->FetchInnerBundleInfo(bundleName, oldInfo);
         if (isAppExist) {
-            dataMgr_->EnableBundle(bundleName);
             if (oldInfo.GetApplicationBundleType() == BundleType::SHARED) {
                 LOG_D(BMS_TAG_INSTALLER, "shared bundle (%{public}s) is irrelevant to user", bundleName.c_str());
                 return ERR_OK;
@@ -2010,7 +2064,6 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
         dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UNINSTALL_SUCCESS);
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
-
     stateGuard.Dismiss();
     bundleGuard.Dismiss();
 
@@ -2304,7 +2357,7 @@ void BaseBundleInstaller::ProcessQuickFixWhenInstallNewModule(const InstallParam
     // hqf extract diff file or apply diff patch failed does not affect the hap installation
     InnerBundleInfo bundleInfo;
     bool isBundleExist = false;
-    if (!GetInnerBundleInfo(bundleInfo, isBundleExist) || !isBundleExist) {
+    if (!GetInnerBundleInfoWithDisable(bundleInfo, isBundleExist) || !isBundleExist) {
         return;
     }
     for (auto &info : newInfos) {
@@ -2923,6 +2976,11 @@ bool BaseBundleInstaller::SetEncryptionDirPolicy(InnerBundleInfo &info)
 void BaseBundleInstaller::CreateScreenLockProtectionExistDirs(const InnerBundleInfo &info,
     const std::string &dir)
 {
+    auto pos = dir.rfind(ServiceConstants::PATH_SEPARATOR);
+    if (pos == std::string::npos || !BundleUtil::IsExistDir(dir.substr(0, pos))) {
+        LOG_E(BMS_TAG_INSTALLER, "parent dir(%{public}s) missing: el5", dir.substr(0, pos).c_str());
+        return;
+    }
     InnerBundleUserInfo newInnerBundleUserInfo;
     if (!info.GetInnerBundleUserInfo(userId_, newInnerBundleUserInfo)) {
         LOG_E(BMS_TAG_INSTALLER, "bundle(%{public}s) get user(%{public}d) failed",
@@ -2953,7 +3011,7 @@ void BaseBundleInstaller::CreateScreenLockProtectionDir()
     LOG_NOFUNC_I(BMS_TAG_INSTALLER, "CreateScreenLockProtectionDir start");
     InnerBundleInfo info;
     bool isExist = false;
-    if (!GetInnerBundleInfo(info, isExist) || !isExist) {
+    if (!GetInnerBundleInfoWithDisable(info, isExist) || !isExist) {
         LOG_E(BMS_TAG_INSTALLER, "GetInnerBundleInfo failed, bundleName: %{public}s", bundleName_.c_str());
         return ;
     }
@@ -2984,6 +3042,100 @@ void BaseBundleInstaller::CreateScreenLockProtectionDir()
     if (!SetEncryptionDirPolicy(info)) {
         LOG_E(BMS_TAG_INSTALLER, "Encryption failed dir");
     }
+}
+
+void BaseBundleInstaller::GetUninstallBundleInfo(bool isKeepData, int32_t userId,
+    const InnerBundleInfo &oldInfo, UninstallBundleInfo &uninstallBundleInfo)
+{
+    if (!isKeepData) {
+        return;
+    }
+    uninstallBundleInfo.userInfos[std::to_string(userId)].uid = oldInfo.GetUid(userId);
+    uninstallBundleInfo.userInfos[std::to_string(userId)].gids.emplace_back(oldInfo.GetGid(userId));
+    uninstallBundleInfo.userInfos[std::to_string(userId)].accessTokenId = oldInfo.GetAccessTokenId(userId);
+    uninstallBundleInfo.userInfos[std::to_string(userId)].accessTokenIdEx = oldInfo.GetAccessTokenIdEx(userId);
+    uninstallBundleInfo.appId = oldInfo.GetAppId();
+    uninstallBundleInfo.appIdentifier = oldInfo.GetAppIdentifier();
+    uninstallBundleInfo.appProvisionType = oldInfo.GetAppProvisionType();
+    uninstallBundleInfo.bundleType = oldInfo.GetApplicationBundleType();
+}
+
+void BaseBundleInstaller::SaveUninstallBundleInfo(const std::string bundleName, bool isKeepData,
+    const UninstallBundleInfo &uninstallBundleInfo)
+{
+    LOG_E(BMS_TAG_INSTALLER, "save userId %{public}s", uninstallBundleInfo.userInfos.begin()->first.c_str());
+    if (!isKeepData) {
+        return;
+    }
+    if (!dataMgr_->UpdateUninstallBundleInfo(bundleName, uninstallBundleInfo)) {
+        LOG_E(BMS_TAG_INSTALLER, "update failed");
+    }
+}
+
+void BaseBundleInstaller::DeleteUninstallBundleInfo(const std::string &bundleName)
+{
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "init failed");
+        return;
+    }
+    if (!existBeforeKeepDataApp_) {
+        return;
+    }
+    if (!dataMgr_->DeleteUninstallBundleInfo(bundleName, userId_)) {
+        LOG_E(BMS_TAG_INSTALLER, "delete failed");
+    }
+}
+
+bool BaseBundleInstaller::DeleteUninstallBundleInfoFromDb(const std::string &bundleName)
+{
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "init failed");
+        return false;
+    }
+    UninstallBundleInfo uninstallBundleInfo;
+    if (!dataMgr_->GetUninstallBundleInfo(bundleName, uninstallBundleInfo)) {
+        return false;
+    }
+    if (uninstallBundleInfo.userInfos.find(std::to_string(userId_)) == uninstallBundleInfo.userInfos.end()) {
+        LOG_I(BMS_TAG_INSTALLER, "%{public}s has been uninstalled on user %{public}d without keepData",
+            bundleName.c_str(), userId_);
+        return false;
+    }
+    ErrCode result =
+        InstalldClient::GetInstance()->RemoveBundleDataDir(bundleName, userId_,
+            uninstallBundleInfo.bundleType == BundleType::ATOMIC_SERVICE);
+    LOG_I(BMS_TAG_INSTALLER, "remove dirs res %{public}d", result);
+    if (!uninstallBundleInfo.extensionDirs.empty()) {
+        result = InstalldClient::GetInstance()->RemoveExtensionDir(userId_, uninstallBundleInfo.extensionDirs);
+        LOG_I(BMS_TAG_INSTALLER, "remove extension dirs res %{public}d", result);
+    }
+    return dataMgr_->DeleteUninstallBundleInfo(bundleName, userId_);
+}
+
+bool BaseBundleInstaller::CheckInstallOnKeepData(const std::string &bundleName, bool isOTA,
+    const std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    if (isOTA) {
+        return true;
+    }
+    if (!InitDataMgr() || infos.empty()) {
+        LOG_E(BMS_TAG_INSTALLER, "init failed or empty infos");
+        return true;
+    }
+    UninstallBundleInfo uninstallBundleInfo;
+    if (!dataMgr_->GetUninstallBundleInfo(bundleName, uninstallBundleInfo)) {
+        return true;
+    }
+    existBeforeKeepDataApp_ = true;
+    LOG_I(BMS_TAG_INSTALLER, "this app was uninstalled with keep data before");
+    if (infos.begin()->second.GetAppIdentifier() != uninstallBundleInfo.appIdentifier &&
+        infos.begin()->second.GetAppId() != uninstallBundleInfo.appId) {
+        LOG_E(BMS_TAG_INSTALLER,
+            "%{public}s has been uninstalled with keep data, and the appIdentifier or appId is not the same",
+            bundleName.c_str());
+        return false;
+    }
+    return true;
 }
 
 void BaseBundleInstaller::DeleteEncryptionKeyId(const InnerBundleInfo &oldInfo, bool isKeepData) const
@@ -3022,9 +3174,14 @@ void BaseBundleInstaller::DeleteScreenLockProtectionDir(const std::string bundle
 
 ErrCode BaseBundleInstaller::CreateGroupDirs() const
 {
+    std::string parentDir = std::string(ServiceConstants::REAL_DATA_PATH) + ServiceConstants::PATH_SEPARATOR
+        + std::to_string(userId_);
+    if (!BundleUtil::IsExistDir(parentDir)) {
+        LOG_E(BMS_TAG_INSTALLER, "parent dir(%{public}s) missing: group", parentDir.c_str());
+        return ERR_OK;
+    }
     for (const DataGroupInfo &dataGroupInfo : createGroupDirs_) {
-        std::string dir = std::string(ServiceConstants::REAL_DATA_PATH) + ServiceConstants::PATH_SEPARATOR
-            + std::to_string(userId_) + ServiceConstants::DATA_GROUP_PATH + dataGroupInfo.uuid;
+        std::string dir = parentDir + ServiceConstants::DATA_GROUP_PATH + dataGroupInfo.uuid;
         LOG_D(BMS_TAG_INSTALLER, "create group dir: %{public}s", dir.c_str());
         auto result = InstalldClient::GetInstance()->Mkdir(dir,
             DATA_GROUP_DIR_MODE, dataGroupInfo.uid, dataGroupInfo.gid);
@@ -3115,16 +3272,15 @@ ErrCode BaseBundleInstaller::DeleteArkProfile(const std::string &bundleName, int
 ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::string &modulePath)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    // need remove modulePath, make sure the directory is empty
+    if (InstalldClient::GetInstance()->RemoveDir(modulePath) != ERR_OK) {
+        APP_LOGW("remove dir %{public}s failed", modulePath.c_str());
+    }
     auto result = InnerProcessNativeLibs(info, modulePath);
-    if (result != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to InnerProcessNativeLibs, error is %{public}d", result);
-        return result;
-    }
+    CHECK_RESULT(result, "fail to InnerProcessNativeLibs, error is %{public}d");
+
     result = ExtractArkNativeFile(info, modulePath);
-    if (result != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to extractArkNativeFile, error is %{public}d", result);
-        return result;
-    }
+    CHECK_RESULT(result, "fail to extractArkNativeFile, error is %{public}d");
     if (info.GetIsNewVersion()) {
         result = CopyPgoFileToArkProfileDir(modulePackage_, modulePath_, info.GetBundleName(), userId_);
         if (result != ERR_OK) {
@@ -3631,9 +3787,14 @@ void BaseBundleInstaller::CreateDataGroupDir(InnerBundleInfo &info) const
         return;
     }
 
+    std::string parentDir = std::string(ServiceConstants::REAL_DATA_PATH) + ServiceConstants::PATH_SEPARATOR
+        + std::to_string(userId_);
+    if (!BundleUtil::IsExistDir(parentDir)) {
+        LOG_E(BMS_TAG_INSTALLER, "parent dir(%{public}s) missing: group", parentDir.c_str());
+        return;
+    }
     for (const DataGroupInfo &dataGroupInfo : dataGroupInfos) {
-        std::string dir = std::string(ServiceConstants::REAL_DATA_PATH) + ServiceConstants::PATH_SEPARATOR
-            + std::to_string(userId_) + ServiceConstants::DATA_GROUP_PATH + dataGroupInfo.uuid;
+        std::string dir = parentDir + ServiceConstants::DATA_GROUP_PATH + dataGroupInfo.uuid;
         LOG_D(BMS_TAG_INSTALLER, "create group dir: %{public}s", dir.c_str());
         auto result = InstalldClient::GetInstance()->Mkdir(dir,
             DATA_GROUP_DIR_MODE, dataGroupInfo.uid, dataGroupInfo.gid);
@@ -3972,12 +4133,12 @@ ErrCode BaseBundleInstaller::CheckMDMUpdateBundleForSelf(const InstallParam &ins
     return ERR_OK;
 }
 
-bool BaseBundleInstaller::GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppExist)
+bool BaseBundleInstaller::GetInnerBundleInfoWithDisable(InnerBundleInfo &info, bool &isAppExist)
 {
     if (!InitDataMgr()) {
         return false;
     }
-    isAppExist = dataMgr_->GetInnerBundleInfo(bundleName_, info);
+    isAppExist = dataMgr_->GetInnerBundleInfoWithDisable(bundleName_, info);
     return true;
 }
 
@@ -4064,7 +4225,7 @@ ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std:
     }
     InnerBundleInfo info;
     bool isExist = false;
-    if (!GetInnerBundleInfo(info, isExist) || !isExist) {
+    if (!GetInnerBundleInfoWithDisable(info, isExist) || !isExist) {
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
@@ -4295,12 +4456,6 @@ ErrCode BaseBundleInstaller::CheckArkNativeFileWithOldInfo(
             item.second.SetArkNativeFileAbi(oldInfo.GetArkNativeFileAbi());
             item.second.SetArkNativeFilePath(oldInfo.GetArkNativeFilePath());
         }
-        return ERR_OK;
-    } else {
-        if (arkNativeFileAbi != oldArkNativeFileAbi) {
-            LOG_E(BMS_TAG_INSTALLER, "An incompatible in oldInfo and newInfo");
-            return ERR_APPEXECFWK_INSTALL_AN_INCOMPATIBLE;
-        }
     }
 
     LOG_D(BMS_TAG_INSTALLER, "CheckArkNativeFileWithOldInfo end");
@@ -4318,12 +4473,7 @@ ErrCode BaseBundleInstaller::CheckNativeSoWithOldInfo(
 
     const auto &newInfo = newInfos.begin()->second;
     bool newInfoHasSo = !newInfo.GetNativeLibraryPath().empty();
-    if (newInfoHasSo && (oldInfo.GetNativeLibraryPath() != newInfo.GetNativeLibraryPath()
-        || oldInfo.GetCpuAbi() != newInfo.GetCpuAbi())) {
-        LOG_E(BMS_TAG_INSTALLER, "Install failed due to so incompatible in oldInfo and newInfo");
-        return ERR_APPEXECFWK_INSTALL_SO_INCOMPATIBLE;
-    }
-
+    //newInfo should be consistent with oldInfo
     if (!newInfoHasSo) {
         for (auto& item : newInfos) {
             item.second.SetNativeLibraryPath(oldInfo.GetNativeLibraryPath());
@@ -4360,26 +4510,68 @@ bool BaseBundleInstaller::UpdateEncryptedStatus()
     info.applicationReservedFlag = innerBundleInfo.GetApplicationReservedFlag();
     info.uid = innerBundleInfo.GetUid(userId_);
     std::vector<CodeProtectBundleInfo> infos { info };
+    bool oldAppEncrypted = oldApplicationReservedFlag_ &
+        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION);
+    bool newAppEncrypted = innerBundleInfo.GetApplicationReservedFlag() &
+        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION);
     BmsExtensionDataMgr bmsExtensionDataMgr;
-    if (!isAppExist_ && (innerBundleInfo.GetApplicationReservedFlag() ==
-        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION))) {
+    if (!isAppExist_ && newAppEncrypted) {
         // add a new encrypted app, need to add operation
-        return bmsExtensionDataMgr.KeyOperation(infos, CodeOperation::ADD) == ERR_OK;
+        auto res = bmsExtensionDataMgr.KeyOperation(infos, CodeOperation::ADD);
+        ProcessEncryptedKeyExisted(res, CodeOperation::ADD, infos);
+        return res == ERR_OK;
     }
-    if (isAppExist_ && (oldApplicationReservedFlag_ ==
-        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION))
-        && (innerBundleInfo.GetApplicationReservedFlag() !=
-        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION))) {
+    if (isAppExist_ && oldAppEncrypted && !newAppEncrypted) {
         // new app is not a encrypted app, need to delete operation on main app & all clone app
-        return bmsExtensionDataMgr.KeyOperation(infos, CodeOperation::DELETE) == ERR_OK;
+        auto res = bmsExtensionDataMgr.KeyOperation(infos, CodeOperation::DELETE);
+        ProcessEncryptedKeyExisted(res, CodeOperation::DELETE, infos);
+        return res == ERR_OK;
     }
-    if (isAppExist_ && (innerBundleInfo.GetApplicationReservedFlag() ==
-        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION))) {
+    if (isAppExist_ && newAppEncrypted) {
         // update a new encrypted app, need to update operation
         GetAllConeCodeProtectBundleInfos(infos, innerBundleInfo);
-        return bmsExtensionDataMgr.KeyOperation(infos, CodeOperation::UPDATE) == ERR_OK;
+        auto res = bmsExtensionDataMgr.KeyOperation(infos, CodeOperation::UPDATE);
+        ProcessEncryptedKeyExisted(res, CodeOperation::UPDATE, infos);
+        return res == ERR_OK;
     }
     return true;
+}
+
+void BaseBundleInstaller::ProcessEncryptedKeyExisted(int32_t res, uint32_t type,
+    const std::vector<CodeProtectBundleInfo> &infos)
+{
+    if (!InitDataMgr() || infos.empty()) {
+        LOG_E(BMS_TAG_INSTALLER, "init failed or infos is empty");
+        return;
+    }
+    std::string bundleName = infos.begin()->bundleName;
+    if (type == CodeOperation::ADD) {
+        if (res == ERR_OK) {
+            dataMgr_->UpdateAppEncryptedStatus(bundleName, true, 0);
+        } else {
+            dataMgr_->UpdateAppEncryptedStatus(bundleName, false, 0);
+        }
+        return;
+    } else if (type == CodeOperation::DELETE) {
+        if (res == ERR_OK) {
+            dataMgr_->UpdateAppEncryptedStatus(bundleName, false, 0);
+        } else {
+            dataMgr_->UpdateAppEncryptedStatus(bundleName, true, 0);
+        }
+        return;
+    }
+    // UPDATE
+    if (res == ERR_OK) {
+        dataMgr_->UpdateAppEncryptedStatus(bundleName, true, 0);
+        for (const auto &codeProtectBundleInfo : infos) {
+            dataMgr_->UpdateAppEncryptedStatus(bundleName, true, codeProtectBundleInfo.appIndex);
+        }
+    } else {
+        dataMgr_->UpdateAppEncryptedStatus(bundleName, false, 0);
+        for (const auto &codeProtectBundleInfo : infos) {
+            dataMgr_->UpdateAppEncryptedStatus(bundleName, false, codeProtectBundleInfo.appIndex);
+        }
+    }
 }
 
 void BaseBundleInstaller::GetAllConeCodeProtectBundleInfos(std::vector<CodeProtectBundleInfo> &infos,
@@ -4410,7 +4602,9 @@ void BaseBundleInstaller::GetAllConeCodeProtectBundleInfos(std::vector<CodeProte
 
 bool BaseBundleInstaller::DeleteEncryptedStatus(const std::string &bundleName, int32_t uid)
 {
-    if (oldApplicationReservedFlag_ != static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION)) {
+    bool oldAppEncrypted = oldApplicationReservedFlag_ &
+        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION);
+    if (!oldAppEncrypted) {
         return true;
     }
     CodeProtectBundleInfo info;
@@ -4463,14 +4657,11 @@ bool BaseBundleInstaller::CheckReleaseTypeIsCompatible(
         LOG_W(BMS_TAG_INSTALLER, "the releaseType not same: [%{public}s, %{public}s] vs [%{public}s, %{public}s]",
             oldInfo.GetCurModuleName().c_str(), oldInfo.GetReleaseType().c_str(),
             newInfo.GetCurModuleName().c_str(), newInfo.GetReleaseType().c_str());
-        if (!oldInfo.IsHsp() && !newInfo.IsHsp()) {
-            return false;
-        }
     }
     return true;
 }
 
-ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleInfo, bool needRemoveData)
+ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleInfo, bool isKeepData)
 {
     auto bundleName = innerBundleInfo.GetBundleName();
     LOG_D(BMS_TAG_INSTALLER, "remove user(%{public}d) in bundle(%{public}s)", userId_, bundleName.c_str());
@@ -4507,7 +4698,7 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
     }
 
     ErrCode result = ERR_OK;
-    if (!needRemoveData) {
+    if (!isKeepData) {
         result = RemoveBundleDataDir(innerBundleInfo);
         if (result != ERR_OK) {
             LOG_E(BMS_TAG_INSTALLER, "remove user data directory failed");
@@ -4649,6 +4840,11 @@ void BaseBundleInstaller::ResetInstallProperties()
     appIdentifier_.clear();
     targetSoPathMap_.clear();
     isAppService_ = false;
+    oldApplicationReservedFlag_ = 0;
+    newExtensionDirs_.clear();
+    createExtensionDirs_.clear();
+    removeExtensionDirs_.clear();
+    existBeforeKeepDataApp_ = false;
 }
 
 void BaseBundleInstaller::OnSingletonChange(bool killProcess)
@@ -4659,7 +4855,7 @@ void BaseBundleInstaller::OnSingletonChange(bool killProcess)
 
     InnerBundleInfo info;
     bool isExist = false;
-    if (!GetInnerBundleInfo(info, isExist) || !isExist) {
+    if (!GetInnerBundleInfoWithDisable(info, isExist) || !isExist) {
         LOG_E(BMS_TAG_INSTALLER, "Get innerBundleInfo failed when singleton changed");
         return;
     }
@@ -4729,7 +4925,7 @@ void BaseBundleInstaller::GetInstallEventInfo(EventInfo &eventInfo)
     LOG_D(BMS_TAG_INSTALLER, "GetInstallEventInfo start, bundleName:%{public}s", bundleName_.c_str());
     InnerBundleInfo info;
     bool isExist = false;
-    if (!GetInnerBundleInfo(info, isExist) || !isExist) {
+    if (!GetInnerBundleInfoWithDisable(info, isExist) || !isExist) {
         LOG_E(BMS_TAG_INSTALLER, "Get innerBundleInfo failed, bundleName: %{public}s", bundleName_.c_str());
         return;
     }
@@ -5256,7 +5452,7 @@ ErrCode BaseBundleInstaller::CheckHapEncryption(const std::unordered_map<std::st
     LOG_D(BMS_TAG_INSTALLER, "begin to check hap encryption");
     InnerBundleInfo oldInfo;
     bool isExist = false;
-    if (!GetInnerBundleInfo(oldInfo, isExist) || !isExist) {
+    if (!GetInnerBundleInfoWithDisable(oldInfo, isExist) || !isExist) {
         LOG_E(BMS_TAG_INSTALLER, "Get innerBundleInfo failed, bundleName: %{public}s", bundleName_.c_str());
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
@@ -5663,7 +5859,7 @@ void BaseBundleInstaller::VerifyDomain()
     LOG_D(BMS_TAG_INSTALLER, "start to verify domain");
     InnerBundleInfo bundleInfo;
     bool isExist = false;
-    if (!GetInnerBundleInfo(bundleInfo, isExist) || !isExist) {
+    if (!GetInnerBundleInfoWithDisable(bundleInfo, isExist) || !isExist) {
         LOG_E(BMS_TAG_INSTALLER, "Get innerBundleInfo failed, bundleName: %{public}s", bundleName_.c_str());
         return;
     }
@@ -5726,6 +5922,14 @@ ErrCode BaseBundleInstaller::DeleteShaderCache(const std::string &bundleName) co
     shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleName);
     LOG_D(BMS_TAG_INSTALLER, "DeleteShaderCache %{public}s", shaderCachePath.c_str());
     return InstalldClient::GetInstance()->RemoveDir(shaderCachePath);
+}
+
+ErrCode BaseBundleInstaller::CleanShaderCache(const std::string &bundleName) const
+{
+    std::string shaderCachePath;
+    shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleName);
+    LOG_D(BMS_TAG_INSTALLER, "CleanShaderCache %{public}s", shaderCachePath.c_str());
+    return InstalldClient::GetInstance()->CleanBundleDataDir(shaderCachePath);
 }
 
 void BaseBundleInstaller::CreateCloudShader(const std::string &bundleName, int32_t uid, int32_t gid) const
@@ -5853,6 +6057,7 @@ ErrCode BaseBundleInstaller::RollbackHmpCommonInfo(const std::string &bundleName
         LOG_W(BMS_TAG_INSTALLER, "bundleName: %{public}s delete appProvisionInfo failed",
             oldInfo.GetBundleName().c_str());
     }
+    DeleteRouterInfo(oldInfo.GetBundleName());
     BundleResourceHelper::DeleteResourceInfo(oldInfo.GetBundleName());
     RemoveProfileFromCodeSign(oldInfo.GetBundleName());
     ClearDomainVerifyStatus(oldInfo.GetAppIdentifier(), oldInfo.GetBundleName());
@@ -5903,7 +6108,7 @@ void BaseBundleInstaller::MarkInstallFinish()
 {
     InnerBundleInfo info;
     bool isExist = false;
-    if (!GetInnerBundleInfo(info, isExist) || !isExist) {
+    if (!GetInnerBundleInfoWithDisable(info, isExist) || !isExist) {
         LOG_W(BMS_TAG_INSTALLER, "mark finish failed");
         return;
     }

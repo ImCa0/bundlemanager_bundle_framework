@@ -541,7 +541,7 @@ HWTEST_F(BmsDataMgrTest, AddBundleInfo_0100, Function | SmallTest | Level0)
     InnerBundleInfo info1;
     bool ret1 = dataMgr->UpdateBundleInstallState(BUNDLE_NAME, InstallState::INSTALL_START);
     bool ret2 = dataMgr->AddInnerBundleInfo(BUNDLE_NAME, info);
-    bool ret3 = dataMgr->GetInnerBundleInfo(BUNDLE_NAME, info1);
+    bool ret3 = dataMgr->GetInnerBundleInfoWithDisable(BUNDLE_NAME, info1);
     EXPECT_TRUE(ret1);
     EXPECT_TRUE(ret2);
     EXPECT_TRUE(ret3);
@@ -574,19 +574,20 @@ HWTEST_F(BmsDataMgrTest, AddBundleInfo_0200, Function | SmallTest | Level0)
     info1.SetBaseBundleInfo(bundleInfo1);
     info1.SetBaseApplicationInfo(applicationInfo1);
     info1.AddInnerBundleUserInfo(innerBundleUserInfo);
+    info1.SetInstallMark(BUNDLE_NAME, "", InstallExceptionStatus::INSTALL_FINISH);
 
     InnerBundleInfo info2;
     BundleInfo bundleInfo2;
     bundleInfo2.name = BUNDLE_NAME;
     bundleInfo2.applicationInfo.name = APP_NAME;
     bundleInfo2.applicationInfo.bundleName = BUNDLE_NAME;
-    ApplicationInfo applicationInfo2;
-    applicationInfo2.name = BUNDLE_NAME;
-    applicationInfo2.bundleName = BUNDLE_NAME;
-    applicationInfo2.deviceId = DEVICE_ID;
+    applicationInfo1.name = BUNDLE_NAME;
+    applicationInfo1.bundleName = BUNDLE_NAME;
+    applicationInfo1.deviceId = DEVICE_ID;
     info2.SetBaseBundleInfo(bundleInfo2);
-    info2.SetBaseApplicationInfo(applicationInfo2);
+    info2.SetBaseApplicationInfo(applicationInfo1);
     info2.AddInnerBundleUserInfo(innerBundleUserInfo);
+    info2.SetInstallMark(BUNDLE_NAME, "", InstallExceptionStatus::INSTALL_FINISH);
 
     auto dataMgr = GetDataMgr();
     EXPECT_NE(dataMgr, nullptr);
@@ -625,7 +626,7 @@ HWTEST_F(BmsDataMgrTest, AddBundleInfo_0300, Function | SmallTest | Level0)
     InnerBundleInfo info;
     InnerBundleInfo info1;
     bool ret = dataMgr->AddInnerBundleInfo("", info);
-    bool ret1 = dataMgr->GetInnerBundleInfo("", info1);
+    bool ret1 = dataMgr->GetInnerBundleInfoWithDisable("", info1);
     EXPECT_FALSE(ret);
     EXPECT_FALSE(ret1);
 }
@@ -706,11 +707,11 @@ HWTEST_F(BmsDataMgrTest, AddBundleInfo_0500, Function | SmallTest | Level0)
     bool ret3 = dataMgr->UpdateBundleInstallState(BUNDLE_NAME, InstallState::UPDATING_START);
     bool ret4 = dataMgr->UpdateBundleInstallState(BUNDLE_NAME, InstallState::UPDATING_SUCCESS);
     bool ret5 = dataMgr->AddNewModuleInfo(BUNDLE_NAME, info2, info1);
-    bool ret6 = dataMgr->GetInnerBundleInfo(BUNDLE_NAME, info3);
+    bool ret6 = dataMgr->GetInnerBundleInfoWithDisable(BUNDLE_NAME, info3);
     bool ret7 = dataMgr->UpdateBundleInstallState(BUNDLE_NAME, InstallState::INSTALL_SUCCESS);
     bool ret8 = dataMgr->UpdateBundleInstallState(BUNDLE_NAME, InstallState::UPDATING_START);
     bool ret9 = dataMgr->RemoveModuleInfo(BUNDLE_NAME, PACKAGE_NAME, info1);
-    bool ret10 = dataMgr->GetInnerBundleInfo(BUNDLE_NAME, info4);
+    bool ret10 = dataMgr->GetInnerBundleInfoWithDisable(BUNDLE_NAME, info4);
     EXPECT_TRUE(ret1);
     EXPECT_TRUE(ret2);
     EXPECT_TRUE(ret3);
@@ -879,6 +880,8 @@ HWTEST_F(BmsDataMgrTest, QueryAbilityInfo_0100, Function | SmallTest | Level0)
     info1.InsertAbilitiesInfo(BUNDLE_NAME + PACKAGE_NAME + ABILITY_NAME, abilityInfo);
     info1.AddInnerBundleUserInfo(innerBundleUserInfo);
     info1.SetAbilityEnabled(Constants::EMPTY_STRING, ABILITY_NAME, true, USERID);
+    std::string packageName;
+    info1.SetInstallMark(BUNDLE_NAME, packageName, InstallExceptionStatus::INSTALL_FINISH);
     auto dataMgr = GetDataMgr();
     EXPECT_NE(dataMgr, nullptr);
     dataMgr->AddUserId(USERID);
@@ -1005,6 +1008,8 @@ HWTEST_F(BmsDataMgrTest, GetApplicationInfo_0100, Function | SmallTest | Level0)
     info1.SetBaseBundleInfo(bundleInfo1);
     info1.SetBaseApplicationInfo(applicationInfo1);
     info1.AddInnerBundleUserInfo(innerBundleUserInfo);
+    std::string packageName;
+    info1.SetInstallMark(BUNDLE_NAME, packageName, InstallExceptionStatus::INSTALL_FINISH);
 
     auto dataMgr = GetDataMgr();
     EXPECT_NE(dataMgr, nullptr);
@@ -2280,6 +2285,32 @@ HWTEST_F(BmsDataMgrTest, GetAllExtensionInfos_0100, Function | SmallTest | Level
 }
 
 /**
+ * @tc.number: GetAllExtensionInfosByExtensionTypeName_0100
+ * @tc.name: test GetAllExtensionInfosForAms
+ * @tc.desc: 1.test get all extended information
+ */
+HWTEST_F(BmsDataMgrTest, GetAllExtensionInfosByExtensionTypeName_0100, Function | SmallTest | Level1)
+{
+    auto dataMgr = GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    uint32_t flags = 0;
+    int32_t userId = 0;
+    InnerBundleInfo info;
+    std::vector<ExtensionAbilityInfo> infos;
+    int32_t appIndex = 0;
+    std::string typeName = "";
+    dataMgr->GetAllExtensionInfosByExtensionTypeName(typeName, flags, userId, info, infos, appIndex);
+    EXPECT_EQ(infos.empty(), true);
+    ExtensionAbilityInfo extensionAbilityInfo;
+    info.InsertExtensionInfo("", extensionAbilityInfo);
+    dataMgr->GetAllExtensionInfosByExtensionTypeName(typeName, flags, userId, info, infos, appIndex);
+    EXPECT_EQ(infos.empty(), false);
+    flags = 1;
+    dataMgr->GetAllExtensionInfosByExtensionTypeName(typeName, flags, userId, info, infos, appIndex);
+    EXPECT_EQ(infos.empty(), false);
+}
+
+/**
  * @tc.number: GetAppServiceHspBundleInfo_0100
  * @tc.name: test GetAppServiceHspBundleInfo
  * @tc.desc: 1.obtain information on the Hsp bundle for application service
@@ -2434,6 +2465,8 @@ HWTEST_F(BmsDataMgrTest, QueryAbilityInfoByContinueType_0200, Function | SmallTe
     applicationInfo.bundleName = BUNDLE_NAME;
     InnerBundleInfo innerBundleInfo;
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    std::string packageName;
+    innerBundleInfo.SetInstallMark(BUNDLE_NAME, packageName, InstallExceptionStatus::INSTALL_FINISH);
     int32_t userId = Constants::ALL_USERID;
     BundleUserInfo userInfo;
     userInfo.userId = userId;
@@ -2531,6 +2564,8 @@ HWTEST_F(BmsDataMgrTest, GetInnerBundleInfoWithFlags_0100, Function | SmallTest 
     InnerBundleUserInfo innerBundleUserInfo;
     innerBundleUserInfo.bundleUserInfo = userInfo;
     innerBundleInfo.AddInnerBundleUserInfo(innerBundleUserInfo);
+    std::string packageName;
+    innerBundleInfo.SetInstallMark(BUNDLE_NAME, packageName, InstallExceptionStatus::INSTALL_FINISH);
     dataMgr->multiUserIdsSet_.insert(userId);
     dataMgr->bundleInfos_.emplace(BUNDLE_NAME, innerBundleInfo);
     ErrCode res =
