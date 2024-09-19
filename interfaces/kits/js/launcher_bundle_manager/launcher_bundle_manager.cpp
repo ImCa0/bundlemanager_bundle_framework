@@ -409,6 +409,7 @@ static ErrCode InnerStartShortcut(const OHOS::AppExecFwk::ShortcutInfo &shortcut
     auto res = AAFwk::AbilityManagerClient::GetInstance()->StartShortcut(want, startOptions);
     auto it = START_SHORTCUT_RES_MAP.find(res);
     if (it == START_SHORTCUT_RES_MAP.end()) {
+	    APP_LOGW("StartShortcut failed, res: %{public}d", res);
         return ERR_BUNDLE_MANAGER_START_SHORTCUT_FAILED;
     }
     return it->second;
