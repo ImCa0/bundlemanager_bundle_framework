@@ -8671,6 +8671,7 @@ ErrCode BundleDataMgr::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInf
     auto uid = IPCSkeleton::GetCallingUid();
     int32_t userId = GetUserIdByUid(uid);
     int32_t bundleId = uid - userId * Constants::BASE_USER_RANGE;
+    LOG_I(BMS_TAG_QUERY, "xxx %{public}d, %{public}d, %{public}d", uid, userId, bundleId);
     std::string keyName;
     {
         std::shared_lock<std::shared_mutex> bundleIdLock(bundleIdMapMutex_);
@@ -8684,13 +8685,14 @@ ErrCode BundleDataMgr::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInf
     std::string bundleName = keyName;
     int32_t appIndex = 0;
     GetBundleNameAndIndexByName(keyName, bundleName, appIndex);
+    LOG_I(BMS_TAG_QUERY, "xxx %{public}s, %{public}s, %{public}d", keyName.c_str(), bundleName.c_str(), bundleId);
 
     InnerBundleInfo innerBundleInfo;
     {
         std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
         auto bundleInfoIter = bundleInfos_.find(bundleName);
         if (bundleInfoIter == bundleInfos_.end()) {
-            LOG_W(BMS_TAG_QUERY, "bundleName %{public}s not existed", bundleName.c_str());
+            LOG_W(BMS_TAG_QUERY, "xxx bundleName %{public}s not existed", bundleName.c_str());
             return ERR_BUNDLE_MANAGER_INVALID_UID;
         }
         innerBundleInfo = bundleInfoIter->second;
@@ -8698,7 +8700,7 @@ ErrCode BundleDataMgr::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInf
     }
     ProcessBundleMenu(bundleInfo, flags, true);
     ProcessBundleRouterMap(bundleInfo, flags);
-    LOG_D(BMS_TAG_QUERY, "getForSelf -n %{public}s, -u (%{public}d)", bundleName.c_str(), userId);
+    LOG_I(BMS_TAG_QUERY, "xxx getForSelf -n %{public}s, -u (%{public}d)", bundleName.c_str(), userId);
     return ERR_OK;
 }
 }  // namespace AppExecFwk
