@@ -18,7 +18,6 @@
 #include <fcntl.h>
 #include <sys/wait.h>
 #include <unistd.h>
-#include <unistd.h>
 
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"

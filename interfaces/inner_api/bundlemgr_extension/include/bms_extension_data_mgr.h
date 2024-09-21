@@ -22,6 +22,7 @@
 #include "appexecfwk_errors.h"
 #include "bms_extension.h"
 #include "bundle_info.h"
+#include "code_protect_bundle_info.h"
 #include "interfaces/hap_verify.h"
 #include "want.h"
 #include "abs_rdb_predicates.h"
@@ -60,6 +61,7 @@ public:
     ErrCode OptimizeDisposedPredicates(const std::string &callingName, const std::string &appId,
         int32_t userId, int32_t appIndex, NativeRdb::AbsRdbPredicates &absRdbPredicates);
     bool IsAppInBlocklist(const std::string &bundleName, const int32_t userId);
+    ErrCode KeyOperation(const std::vector<CodeProtectBundleInfo> &codeProtectBundleInfos, int32_t type);
     bool CheckWhetherCanBeUninstalled(const std::string &bundleName);
     void CheckBundleNameAndStratAbility(const std::string &bundleName, const std::string &appIdentifier);
     bool DetermineCloneNum(const std::string &bundleName, const std::string &appIdentifier, int32_t &cloneNum);
