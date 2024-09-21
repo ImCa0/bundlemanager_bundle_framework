@@ -211,6 +211,9 @@ int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePar
         case static_cast<uint32_t>(InstalldInterfaceCode::ADD_USER_DIR_DELETE_DFX):
             result = this->HandleAddUserDirDeleteDfx(data, reply);
             break;
+        case static_cast<uint32_t>(InstalldInterfaceCode::CLEAN_SHADER_CACHE_BY_BUNDLE_NAMES):
+            result = this->HandleCleanShaderCacheByBundleNames(data, reply);
+            break;
         default :
             LOG_W(BMS_TAG_INSTALLD, "installd host receives unknown code, code = %{public}u", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -886,6 +889,24 @@ bool InstalldHost::HandleAddUserDirDeleteDfx(MessageParcel &data, MessageParcel 
     if (result != ERR_OK) {
         return false;
     }
+    return true;
+}
+
+bool InstalldHost::HandleCleanShaderCacheByBundleNames(MessageParcel &data, MessageParcel &reply)
+{
+    auto bundleNamesSize = data.ReadInt32();
+    if (bundleNamesSize <= 0 || bundleNamesSize > Constants::MAX_PARCEL_CAPACITY) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, ERR_APPEXECFWK_PARCEL_ERROR);
+        return true;
+    }
+    std::vector<std::string> bundleNames;
+    bundleNames.reserve(bundleNamesSize);
+    for (int32_t index = 0; index < bundleNamesSize; ++index) {
+        std::string bundleName = Str16ToStr8(data.ReadString16());
+        bundleNames.emplace_back(bundleName);
+    }
+    ErrCode result = CleanShaderCacheByBundleNames(bundleNames);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }
 

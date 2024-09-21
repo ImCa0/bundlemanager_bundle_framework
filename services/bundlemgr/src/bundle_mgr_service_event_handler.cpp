@@ -3872,23 +3872,10 @@ void BMSEventHandler::CleanAllBundleShaderCache() const
         LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
         return;
     }
-    std::vector<BundleInfo> bundleInfos;
-    ErrCode res = dataMgr->GetBundleInfosV9(
-        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE), bundleInfos, Constants::ALL_USERID);
+    std::vector<std::string> bundleNames = dataMgr->GetAllBundleNamesIncludeDisable();
+    ErrCode res = InstalldClient::GetInstance()->CleanShaderCacheByBundleNames(bundleNames);
     if (res != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "GetAllBundleInfos failed");
-        return;
-    }
-    for (const auto &bundleInfo : bundleInfos) {
-        if (bundleInfo.name.empty()) {
-            continue;
-        }
-        std::string shaderCachePath;
-        shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleInfo.name);
-        ErrCode res = InstalldClient::GetInstance()->CleanBundleDataDir(shaderCachePath);
-        if (res != ERR_OK) {
-            LOG_NOFUNC_I(BMS_TAG_DEFAULT, "%{public}s clean shader fail %{public}d", bundleInfo.name.c_str(), res);
-        }
+        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "clean all shader fail %{public}d", res);
     }
 }
 }  // namespace AppExecFwk

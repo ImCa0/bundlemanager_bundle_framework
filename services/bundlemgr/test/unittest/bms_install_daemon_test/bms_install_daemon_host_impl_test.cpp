@@ -21,6 +21,7 @@
 #include "installd/installd_host_impl.h"
 #include "installd/installd_operator.h"
 #include "ipc/installd_proxy.h"
+#include "scope_guard.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;
@@ -32,6 +33,7 @@ const std::string HAP_FILE_PATH =
     "/data/app/el1/bundle/public/com.example.test/entry.hap";
 const std::string TEST_PATH = "/data/app/el1/bundle/public/com.example.test/";
 const std::string TEST_PATH_TARGET = "/data/test";
+const std::string TEST_BUNDLE_NAME = "com.example.test";
 const std::string OVER_MAX_PATH_SIZE(300, 'x');
 }; // namespace
 class BmsInstallDaemonHostImplTest : public testing::Test {
@@ -1300,6 +1302,34 @@ HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_7400, Function | Sma
     ASSERT_NE(hostImpl, nullptr);
     std::vector<std::string> typeList;
     ErrCode res = hostImpl->GetExtensionSandboxTypeList(typeList);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: InstalldHostImplTest_7500
+ * @tc.name: test function of InstallHostImpl
+ * @tc.desc: 1. calling CleanShaderCacheByBundleNames of hostImpl permission denied
+*/
+HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_7500, Function | SmallTest | Level0)
+{
+    auto hostImpl = GetInstalldHostImpl();
+    ASSERT_NE(hostImpl, nullptr);
+    ErrCode res = hostImpl->CleanShaderCacheByBundleNames({TEST_BUNDLE_NAME});
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: InstalldHostImplTest_7600
+ * @tc.name: test function of InstallHostImpl
+ * @tc.desc: 1. calling CleanShaderCacheByBundleNames of hostImpl
+*/
+HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_7600, Function | SmallTest | Level0)
+{
+    setuid(Constants::FOUNDATION_UID);
+    ScopeGuard uidGuard([&] { setuid(Constants::ROOT_UID); });
+    auto hostImpl = GetInstalldHostImpl();
+    ASSERT_NE(hostImpl, nullptr);
+    ErrCode res = hostImpl->CleanShaderCacheByBundleNames({TEST_BUNDLE_NAME});
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
 }
 } // OHOS

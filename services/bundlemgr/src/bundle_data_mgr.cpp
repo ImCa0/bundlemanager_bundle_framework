@@ -3113,6 +3113,21 @@ bool BundleDataMgr::GetBundleList(
     return find;
 }
 
+std::vector<std::string> BundleDataMgr::GetAllBundleNamesIncludeDisable() const
+{
+    std::vector<std::string> bundleNames;
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    for (const auto &infoItem : bundleInfos_) {
+        const InnerBundleInfo &innerBundleInfo = infoItem.second;
+        if (innerBundleInfo.GetApplicationBundleType() == BundleType::SHARED ||
+            innerBundleInfo.GetApplicationBundleType() == BundleType::APP_SERVICE_FWK) {
+            continue;
+        }
+        bundleNames.emplace_back(infoItem.first);
+    }
+    return bundleNames;
+}
+
 bool BundleDataMgr::GetBundleInfos(
     int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId) const
 {

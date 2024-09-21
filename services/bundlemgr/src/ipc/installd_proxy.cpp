@@ -894,6 +894,20 @@ ErrCode InstalldProxy::AddUserDirDeleteDfx(int32_t userId)
     return ERR_OK;
 }
 
+ErrCode InstalldProxy::CleanShaderCacheByBundleNames(const std::vector<std::string> &bundleNames)
+{
+    uint32_t bundleNamesSize = bundleNames.size();
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    INSTALLD_PARCEL_WRITE(data, Uint32, bundleNamesSize);
+    for (const auto &bundleName : bundleNames) {
+        INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
+    }
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+    return TransactInstalldCmd(InstalldInterfaceCode::CLEAN_SHADER_CACHE_BY_BUNDLE_NAMES, data, reply, option);
+}
+
 ErrCode InstalldProxy::CreateExtensionDataDir(const CreateDirParam &createDirParam)
 {
     MessageParcel data;

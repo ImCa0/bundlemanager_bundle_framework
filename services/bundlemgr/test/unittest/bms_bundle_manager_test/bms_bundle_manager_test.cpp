@@ -6017,4 +6017,21 @@ HWTEST_F(BmsBundleManagerTest, PreInstallDataStorageRdb_0100, Function | SmallTe
     ret = preInstallDataStorage->LoadPreInstallBundleInfo(bundleName, preInstallBundleInfo);
     EXPECT_FALSE(ret);
 }
+
+/**
+ * @tc.number: GetAllBundleNamesIncludeDisable_0010
+ * @tc.name: test GetAllBundleNamesIncludeDisable
+ * @tc.desc: bundle names not empty
+ */
+HWTEST_F(BmsBundleManagerTest, GetAllBundleNamesIncludeDisable_0010, Function | SmallTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    ASSERT_EQ(installResult, ERR_OK);
+
+    std::vector<std::string> bundleNames = GetBundleDataMgr()->GetAllBundleNamesIncludeDisable();
+    EXPECT_EQ(bundleNames.empty(), false);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
 } // OHOS

@@ -795,6 +795,22 @@ ErrCode InstalldHostImpl::RemoveModuleDataDir(const std::string &ModuleDir, cons
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::CleanShaderCacheByBundleNames(const std::vector<std::string> &bundleNames)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    for (const std::string &bundleName : bundleNames) {
+        std::string shaderCachePath;
+        shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleName);
+        if (!InstalldOperator::DeleteFiles(shaderCachePath)) {
+            LOG_D(BMS_TAG_INSTALLD, "installd clean shader fail %{public}d -n %{public}s", errno, bundleName.c_str());
+        }
+    }
+    return ERR_OK;
+}
+
 ErrCode InstalldHostImpl::RemoveDir(const std::string &dir)
 {
     LOG_D(BMS_TAG_INSTALLD, "InstalldHostImpl::RemoveDir:%{public}s", dir.c_str());

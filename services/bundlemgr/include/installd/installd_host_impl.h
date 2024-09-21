@@ -232,6 +232,8 @@ public:
 
     virtual ErrCode AddUserDirDeleteDfx(int32_t userId) override;
 
+    virtual ErrCode CleanShaderCacheByBundleNames(const std::vector<std::string> &bundleNames) override;
+
 private:
     std::string GetAppDataPath(const std::string &bundleName, const std::string &el,
         const int32_t userId, const int32_t appIndex);
