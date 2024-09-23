@@ -282,36 +282,36 @@ bool CommonFunc::ParseStringPropertyFromObject(napi_env env, napi_value args, co
     bool isNecessary, std::string &value)
 {
     napi_valuetype type = napi_undefined;
-        NAPI_CALL_BASE(env, napi_typeof(env, args, &type), false);
-        if (type != napi_object) {
-            return false;
-        }
-        bool hasKey = false;
-        napi_has_named_property(env, args, propertyName.c_str(), &hasKey);
-        if (!hasKey) {
-            if (isNecessary) {
-                APP_LOGE("%{public}s is not existed", propertyName.c_str());
-                return false;
-            }
-            return true;
-        }
-        napi_value property = nullptr;
-        napi_status status = napi_get_named_property(env, args, propertyName.c_str(), &property);
-        if (status != napi_ok) {
-            return false;
-        }
-        napi_typeof(env, property, &type);
-        if (type != napi_string) {
-            return false;
-        }
-        if (property == nullptr) {
-            return false;
-        }
-        if (!CommonFunc::ParseString(env, property, value)) {
-            APP_LOGE("parse string failed");
+    NAPI_CALL_BASE(env, napi_typeof(env, args, &type), false);
+    if (type != napi_object) {
+        return false;
+    }
+    bool hasKey = false;
+    napi_has_named_property(env, args, propertyName.c_str(), &hasKey);
+    if (!hasKey) {
+        if (isNecessary) {
+            APP_LOGE("%{public}s is not existed", propertyName.c_str());
             return false;
         }
         return true;
+    }
+    napi_value property = nullptr;
+    napi_status status = napi_get_named_property(env, args, propertyName.c_str(), &property);
+    if (status != napi_ok) {
+        return false;
+    }
+    napi_typeof(env, property, &type);
+    if (type != napi_string) {
+        return false;
+    }
+    if (property == nullptr) {
+        return false;
+    }
+    if (!CommonFunc::ParseString(env, property, value)) {
+        APP_LOGE("parse string failed");
+        return false;
+    }
+    return true;
 }
 
 bool CommonFunc::ParsePropertyFromObject(napi_env env, napi_value args, const PropertyInfo &propertyInfo,

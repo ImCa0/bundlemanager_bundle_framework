@@ -1032,8 +1032,6 @@ public:
     virtual ErrCode GetContinueBundleNames(const std::string &continueBundleName, std::vector<std::string> &bundleNames,
         int32_t userId = Constants::UNSPECIFIED_USERID) override;
 
-private:
-    const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();
 #ifdef DISTRIBUTED_BUNDLE_FRAMEWORK
     const OHOS::sptr<IDistributedBms> GetDistributedBundleMgrService();
 #endif

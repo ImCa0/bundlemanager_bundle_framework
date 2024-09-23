@@ -31,7 +31,6 @@
 #include "bundle_connect_ability_mgr.h"
 #include "bundle_distributed_manager.h"
 #endif
-#include "bundle_constants.h"
 #include "bundle_data_mgr.h"
 #include "bundle_installer_host.h"
 #include "bundle_mgr_host_impl.h"

@@ -16,8 +16,6 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_PRE_INSTALL_BUNDLE_INFO_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_PRE_INSTALL_BUNDLE_INFO_H
 
-#include "inner_bundle_info.h"
-
 namespace OHOS {
 namespace AppExecFwk {
 class PreInstallBundleInfo {
