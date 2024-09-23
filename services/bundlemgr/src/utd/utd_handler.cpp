@@ -46,28 +46,35 @@ void UtdHandler::InstallUtdAsync(const std::string &bundleName, const int32_t us
             LOG_W(BMS_TAG_INSTALLER, "getBundleInfo failed,%{public}s,%{public}d", bundleName.c_str(), userId);
             return;
         }
-        for (const HapModuleInfo &hapInfo : bundleInfo.hapModuleInfos) {
-            if (hapInfo.moduleType != ModuleType::ENTRY) {
-                continue;
+        std::string entryHapPath;
+        for (const auto &hapInfo : bundleInfo.hapModuleInfos) {
+            if (hapInfo.moduleType == ModuleType::ENTRY) {
+                entryHapPath = hapInfo.hapPath;
+                break;
             }
-            BundleExtractor bundleExtractor(hapInfo.hapPath);
-            if (!bundleExtractor.Init()) {
-                LOG_W(BMS_TAG_INSTALLER, "extractor init failed");
-                continue;
-            }
-            if (!bundleExtractor.HasEntry(UTD_PROFILE_PATH)) {
-                continue;
-            }
-            std::ostringstream utdJsonStream;
-            if (!bundleExtractor.ExtractByName(UTD_PROFILE_PATH, utdJsonStream)) {
-                LOG_W(BMS_TAG_INSTALLER, "extract utd profile failed");
-                continue;
-            }
-            std::string utdJson = utdJsonStream.str();
-            LOG_I(BMS_TAG_INSTALLER, "install utd,%{public}s,%{public}d,%{public}zu",
-                bundleName.c_str(), userId, utdJson.size());
-            // UDMF::UtdClient::GetInstance().Install(bundleName, userId, utdJson);
         }
+        if (entryHapPath.empty()) {
+            LOG_I(BMS_TAG_INSTALLER, "no entry,skip");
+            return;
+        }
+        BundleExtractor bundleExtractor(entryHapPath);
+        if (!bundleExtractor.Init()) {
+            LOG_W(BMS_TAG_INSTALLER, "extractor init failed");
+            return;
+        }
+        if (!bundleExtractor.HasEntry(UTD_PROFILE_PATH)) {
+            LOG_I(BMS_TAG_INSTALLER, "no utd profile,skip");
+            return;
+        }
+        std::ostringstream utdJsonStream;
+        if (!bundleExtractor.ExtractByName(UTD_PROFILE_PATH, utdJsonStream)) {
+            LOG_W(BMS_TAG_INSTALLER, "extract utd profile failed");
+            return;
+        }
+        std::string utdJson = utdJsonStream.str();
+        LOG_I(BMS_TAG_INSTALLER, "install utd,%{public}s,%{public}d,%{public}zu",
+            bundleName.c_str(), userId, utdJson.size());
+        // UDMF::UtdClient::GetInstance().Install(bundleName, userId, utdJson);
     };
     ffrt::submit(installUtdTask);
 #endif
