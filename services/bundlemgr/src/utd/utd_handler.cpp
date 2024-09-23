@@ -35,10 +35,10 @@ void UtdHandler::InstallUtdAsync(const std::string &bundleName, const int32_t us
 #ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     auto installUtdTask = [bundleName, userId]() {
         std::string entryHapPath = UtdHandler::GetEntryHapPath(bundleName, userId);
-        std::string utdString = UtdHandler::GetUtdStringFromHap(entryHapPath);
+        std::string utdProfile = UtdHandler::GetUtdProfileFromHap(entryHapPath);
         LOG_I(BMS_TAG_INSTALLER, "install utd,%{public}s,%{public}d,%{public}zu",
-            bundleName.c_str(), userId, utdString.size());
-        // UDMF::UtdClient::GetInstance().Install(bundleName, userId, utdString);
+            bundleName.c_str(), userId, utdProfile.size());
+        // UDMF::UtdClient::GetInstance().Install(bundleName, userId, utdProfile);
     };
     ffrt::submit(installUtdTask);
 #endif
@@ -78,7 +78,7 @@ std::string UtdHandler::GetEntryHapPath(const std::string &bundleName, const int
     return Constants::EMPTY_STRING;
 }
 
-std::string UtdHandler::GetUtdStringFromHap(const std::string &hapPath)
+std::string UtdHandler::GetUtdProfileFromHap(const std::string &hapPath)
 {
     if (hapPath.empty()) {
         LOG_I(BMS_TAG_INSTALLER, "hapPath empty");
