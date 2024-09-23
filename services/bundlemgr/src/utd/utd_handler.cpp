@@ -30,13 +30,7 @@ namespace {
 constexpr const char* UTD_PROFILE_PATH = "resources/rawfile/arkdata/utd/utd.json5";
 }
 
-UtdHandler& UtdHandler::GetInstance()
-{
-    static UtdHandler handler;
-    return handler;
-}
-
-void UtdHandler::InstallUtdAsync(const std::string &bundleName, const int32_t userId) const
+void UtdHandler::InstallUtdAsync(const std::string &bundleName, const int32_t userId)
 {
 #ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     auto installUtdTask = [bundleName, userId]() {
@@ -79,7 +73,7 @@ void UtdHandler::InstallUtdAsync(const std::string &bundleName, const int32_t us
 #endif
 }
 
-void UtdHandler::UninstallUtdAsync(const std::string &bundleName, const int32_t userId) const
+void UtdHandler::UninstallUtdAsync(const std::string &bundleName, const int32_t userId)
 {
 #ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     auto uninstallUtdTask = [bundleName, userId]() {

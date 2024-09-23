@@ -339,7 +339,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
     }
 
     if (result == ERR_OK) {
-        UtdHandler::GetInstance().UninstallUtdAsync(bundleName, BundleUtil::GetUserIdByUid(uid));
+        UtdHandler::UninstallUtdAsync(bundleName, BundleUtil::GetUserIdByUid(uid));
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
         DefaultAppMgr::GetInstance().HandleUninstallBundle(userId_, bundleName);
 #endif
@@ -1294,7 +1294,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     ProcessQuickFixWhenInstallNewModule(installParam, newInfos);
     BundleResourceHelper::AddResourceInfoByBundleName(bundleName_, userId_);
     VerifyDomain();
-    UtdHandler::GetInstance().InstallUtdAsync(bundleName_, userId_);
+    UtdHandler::InstallUtdAsync(bundleName_, userId_);
     MarkInstallFinish();
     return result;
 }

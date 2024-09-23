@@ -24,13 +24,8 @@ namespace OHOS {
 namespace AppExecFwk {
 class UtdHandler final {
 public:
-    static UtdHandler& GetInstance();
-    void InstallUtdAsync(const std::string &bundleName, const int32_t userId) const;
-    void UninstallUtdAsync(const std::string &bundleName, const int32_t userId) const;
-private:
-    UtdHandler() = default;
-    ~UtdHandler() = default;
-    DISALLOW_COPY_AND_MOVE(UtdHandler);
+    static void InstallUtdAsync(const std::string &bundleName, const int32_t userId);
+    static void UninstallUtdAsync(const std::string &bundleName, const int32_t userId);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
