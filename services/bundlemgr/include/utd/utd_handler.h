@@ -26,6 +26,9 @@ class UtdHandler final {
 public:
     static void InstallUtdAsync(const std::string &bundleName, const int32_t userId);
     static void UninstallUtdAsync(const std::string &bundleName, const int32_t userId);
+private:
+    static std::string GetEntryHapPath(const std::string &bundleName, const int32_t userId);
+    static std::string GetUtdStringFromHap(const std::string &hapPath);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

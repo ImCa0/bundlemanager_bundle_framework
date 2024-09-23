@@ -34,47 +34,11 @@ void UtdHandler::InstallUtdAsync(const std::string &bundleName, const int32_t us
 {
 #ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
     auto installUtdTask = [bundleName, userId]() {
-        auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
-        if (dataMgr == nullptr) {
-            LOG_W(BMS_TAG_INSTALLER, "dataMgr is null");
-            return;
-        }
-        BundleInfo bundleInfo;
-        int32_t flags = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE);
-        ErrCode ret = dataMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId);
-        if (ret != ERR_OK) {
-            LOG_W(BMS_TAG_INSTALLER, "getBundleInfo failed,%{public}s,%{public}d", bundleName.c_str(), userId);
-            return;
-        }
-        std::string entryHapPath;
-        for (const auto &hapInfo : bundleInfo.hapModuleInfos) {
-            if (hapInfo.moduleType == ModuleType::ENTRY) {
-                entryHapPath = hapInfo.hapPath;
-                break;
-            }
-        }
-        if (entryHapPath.empty()) {
-            LOG_I(BMS_TAG_INSTALLER, "no entry,skip");
-            return;
-        }
-        BundleExtractor bundleExtractor(entryHapPath);
-        if (!bundleExtractor.Init()) {
-            LOG_W(BMS_TAG_INSTALLER, "extractor init failed");
-            return;
-        }
-        if (!bundleExtractor.HasEntry(UTD_PROFILE_PATH)) {
-            LOG_I(BMS_TAG_INSTALLER, "no utd profile,skip");
-            return;
-        }
-        std::ostringstream utdJsonStream;
-        if (!bundleExtractor.ExtractByName(UTD_PROFILE_PATH, utdJsonStream)) {
-            LOG_W(BMS_TAG_INSTALLER, "extract utd profile failed");
-            return;
-        }
-        std::string utdJson = utdJsonStream.str();
+        std::string entryHapPath = UtdHandler::GetEntryHapPath(bundleName, userId);
+        std::string utdString = UtdHandler::GetUtdStringFromHap(entryHapPath);
         LOG_I(BMS_TAG_INSTALLER, "install utd,%{public}s,%{public}d,%{public}zu",
-            bundleName.c_str(), userId, utdJson.size());
-        // UDMF::UtdClient::GetInstance().Install(bundleName, userId, utdJson);
+            bundleName.c_str(), userId, utdString.size());
+        // UDMF::UtdClient::GetInstance().Install(bundleName, userId, utdString);
     };
     ffrt::submit(installUtdTask);
 #endif
@@ -89,6 +53,52 @@ void UtdHandler::UninstallUtdAsync(const std::string &bundleName, const int32_t 
     };
     ffrt::submit(uninstallUtdTask);
 #endif
+}
+
+std::string UtdHandler::GetEntryHapPath(const std::string &bundleName, const int32_t userId)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_W(BMS_TAG_INSTALLER, "dataMgr is null");
+        return Constants::EMPTY_STRING;
+    }
+    BundleInfo bundleInfo;
+    int32_t flags = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE);
+    ErrCode ret = dataMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId);
+    if (ret != ERR_OK) {
+        LOG_W(BMS_TAG_INSTALLER, "getBundleInfo failed,%{public}s,%{public}d", bundleName.c_str(), userId);
+        return Constants::EMPTY_STRING;
+    }
+    for (const auto &hapInfo : bundleInfo.hapModuleInfos) {
+        if (hapInfo.moduleType == ModuleType::ENTRY) {
+            return hapInfo.hapPath;
+        }
+    }
+    LOG_I(BMS_TAG_INSTALLER, "no entry");
+    return Constants::EMPTY_STRING;
+}
+
+std::string UtdHandler::GetUtdStringFromHap(const std::string &hapPath)
+{
+    if (hapPath.empty()) {
+        LOG_I(BMS_TAG_INSTALLER, "hapPath empty");
+        return Constants::EMPTY_STRING;
+    }
+    BundleExtractor bundleExtractor(hapPath);
+    if (!bundleExtractor.Init()) {
+        LOG_W(BMS_TAG_INSTALLER, "extractor init failed");
+        return Constants::EMPTY_STRING;
+    }
+    if (!bundleExtractor.HasEntry(UTD_PROFILE_PATH)) {
+        LOG_I(BMS_TAG_INSTALLER, "no utd profile");
+        return Constants::EMPTY_STRING;
+    }
+    std::ostringstream utdJsonStream;
+    if (!bundleExtractor.ExtractByName(UTD_PROFILE_PATH, utdJsonStream)) {
+        LOG_W(BMS_TAG_INSTALLER, "extract utd profile failed");
+        return Constants::EMPTY_STRING;
+    }
+    return utdJsonStream.str();
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
