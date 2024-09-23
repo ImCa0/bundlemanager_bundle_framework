@@ -114,7 +114,7 @@ ErrCode BundleCloneInstaller::UninstallAllCloneApps(const std::string &bundleNam
     }
     ScopeGuard bundleEnabledGuard([&] { dataMgr_->EnableBundle(bundleName); });
     InnerBundleInfo info;
-    bool isExist = dataMgr_->GetInnerBundleInfo(bundleName, info);
+    bool isExist = dataMgr_->GetInnerBundleInfoWithDisable(bundleName, info);
     if (!isExist) {
         APP_LOGE("the bundle is not installed");
         return ERR_APPEXECFWK_CLONE_UNINSTALL_APP_NOT_EXISTED;
@@ -324,8 +324,9 @@ bool BundleCloneInstaller::AddKeyOperation(
         APP_LOGE("get failed");
         return false;
     }
-    if (innerBundleInfo.GetApplicationReservedFlag() !=
-        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION)) {
+    bool appEncrypted = innerBundleInfo.GetApplicationReservedFlag() &
+        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION);
+    if (!appEncrypted) {
         return true;
     }
     CodeProtectBundleInfo info;
@@ -336,7 +337,13 @@ bool BundleCloneInstaller::AddKeyOperation(
     info.appIndex = appIndex;
 
     BmsExtensionDataMgr bmsExtensionDataMgr;
-    return bmsExtensionDataMgr.KeyOperation(std::vector<CodeProtectBundleInfo> { info }, CodeOperation::ADD) == ERR_OK;
+    auto res = bmsExtensionDataMgr.KeyOperation(std::vector<CodeProtectBundleInfo> { info }, CodeOperation::ADD);
+    if (res == ERR_OK) {
+        dataMgr_->UpdateAppEncryptedStatus(bundleName, true, appIndex);
+    } else {
+        dataMgr_->UpdateAppEncryptedStatus(bundleName, false, appIndex);
+    }
+    return res == ERR_OK;
 }
 
 ErrCode BundleCloneInstaller::CreateCloneDataDir(InnerBundleInfo &info,

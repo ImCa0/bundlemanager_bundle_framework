@@ -2412,20 +2412,6 @@ HWTEST_F(BmsBundleDataMgrTest, GetHapModuleInfo_0200, Function | MediumTest | Le
 }
 
 /**
- * @tc.number: IsAppOrAbilityInstalled_0100
- * @tc.name: test IsAppOrAbilityInstalled
- * @tc.desc: 1.system run normally
- *           2.check IsAppOrAbilityInstalled failed
- */
-HWTEST_F(BmsBundleDataMgrTest, IsAppOrAbilityInstalled_0100, Function | SmallTest | Level1)
-{
-    GetBundleDataMgr()->installStates_.clear();
-    GetBundleDataMgr()->installStates_.emplace(BUNDLE_TEST2, InstallState::USER_CHANGE);
-    bool res = GetBundleDataMgr()->IsAppOrAbilityInstalled(BUNDLE_TEST2);
-    EXPECT_EQ(res, false);
-}
-
-/**
  * @tc.number: GetInnerBundleInfoWithFlags_0100
  * @tc.name: test GetInnerBundleInfoWithFlags
  * @tc.desc: 1.system run normally
@@ -2442,6 +2428,27 @@ HWTEST_F(BmsBundleDataMgrTest, GetInnerBundleInfoWithFlags_0100, Function | Smal
     GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
     bool res = GetBundleDataMgr()->GetInnerBundleInfoWithFlags(
         BUNDLE_NAME_TEST, GET_ABILITY_INFO_DEFAULT, innerBundleInfo, USERID);
+    EXPECT_EQ(res, false);
+    GetBundleDataMgr()->multiUserIdsSet_.clear();
+}
+
+/**
+ * @tc.number: GetInnerBundleInfoWithFlagsForAms_0100
+ * @tc.name: test GetInnerBundleInfoWithFlagsForAms
+ * @tc.desc: 1.system run normally
+ *           2.check GetInnerBundleInfoWithFlagsForAms failed
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetInnerBundleInfoWithFlagsForAms_0200, Function | SmallTest | Level1)
+{
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_NAME_TEST;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    innerBundleInfo.SetBundleStatus(InnerBundleInfo::BundleStatus::DISABLED);
+    GetBundleDataMgr()->multiUserIdsSet_.insert(USERID);
+    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
+    bool res = GetBundleDataMgr()->GetInnerBundleInfoWithFlags(
+        BUNDLE_NAME_TEST, GET_ABILITY_INFO_DEFAULT, USERID);
     EXPECT_EQ(res, false);
     GetBundleDataMgr()->multiUserIdsSet_.clear();
 }
@@ -7279,5 +7286,112 @@ HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0500, Function | SmallTest
     ASSERT_NE(bundleMgrHostImpl_, nullptr);
     auto ret = bundleMgrHostImpl_->GetContinueBundleNames(continueBundleName, bundleNames, userId);
     EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: GetContinueBundleNames_0600
+ * @tc.name: test GetContinueBundleNames
+ * @tc.desc: 1.system run normally
+ *           2.check GetContinueBundleNames success
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0600, Function | SmallTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::vector<std::string> bundleNames;
+    std::string continueBundleName;
+    int32_t userId = 100;
+    auto ret = bundleMgrProxy->GetContinueBundleNames(continueBundleName, bundleNames, userId);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+}
+
+/**
+ * @tc.number: GetContinueBundleNames_0700
+ * @tc.name: test GetContinueBundleNames
+ * @tc.desc: 1.system run normally
+ *           2.check GetContinueBundleNames success
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0700, Function | SmallTest | Level1)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::vector<std::string> bundleNames;
+    std::string continueBundleName{ "com.example.test" };
+    int32_t userId = -4;
+    auto ret = bundleMgrProxy->GetContinueBundleNames(continueBundleName, bundleNames, userId);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: BundleDataMgr_0100
+ * @tc.name: BatchQueryAbilityInfos
+ * @tc.desc: test BatchQueryAbilityInfos the BundleDataMgr
+ */
+HWTEST_F(BmsBundleDataMgrTest, BundleDataMgr_0100, Function | SmallTest | Level1)
+{
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+
+    std::vector<Want> wants;
+    Want want;
+    std::vector<AbilityInfo> abilityInfos;
+    bundleDataMgr->ImplicitQueryCloneAbilityInfos(want, 0, 100, abilityInfos);
+
+    want.SetAction("test");
+    bundleDataMgr->bundleInfos_.clear();
+    bundleDataMgr->ImplicitQueryCloneAbilityInfos(want, 0, 100, abilityInfos);
+
+    ErrCode ret = bundleDataMgr->BatchQueryAbilityInfos(wants, 0, -1, abilityInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+}
+
+/**
+ * @tc.number: BundleDataMgr_0200
+ * @tc.name: GetCloneAppIndexesNoLock
+ * @tc.desc: test GetCloneAppIndexesNoLock the BundleDataMgr
+ */
+HWTEST_F(BmsBundleDataMgrTest, BundleDataMgr_0200, Function | SmallTest | Level1)
+{
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+
+    std::string bundleName;
+    std::vector<int32_t> ret = bundleDataMgr->GetCloneAppIndexesNoLock(bundleName, -2);
+    EXPECT_EQ(ret.size(), 0);
+}
+
+/**
+ * @tc.number: BundleDataMgr_0300
+ * @tc.name: GetApplicationInfoWithResponseId
+ * @tc.desc: test GetApplicationInfoWithResponseId the BundleDataMgr
+ */
+HWTEST_F(BmsBundleDataMgrTest, BundleDataMgr_0300, Function | SmallTest | Level1)
+{
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+
+    std::string appName;
+    ApplicationInfo appInfo;
+    int32_t userId = -1;
+    ErrCode ret = bundleDataMgr->GetApplicationInfoWithResponseId(appName, 0, userId, appInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+}
+
+/**
+ * @tc.number: BundleDataMgr_0400
+ * @tc.name: CheckInnerBundleInfoWithFlagsV9
+ * @tc.desc: test CheckInnerBundleInfoWithFlagsV9 the BundleDataMgr
+ */
+HWTEST_F(BmsBundleDataMgrTest, BundleDataMgr_0400, Function | SmallTest | Level1)
+{
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+
+    InnerBundleInfo innerBundleInfo;
+    innerBundleInfo.bundleStatus_ = AppExecFwk::InnerBundleInfo::BundleStatus::DISABLED;
+    ErrCode ret = bundleDataMgr->CheckInnerBundleInfoWithFlagsV9(innerBundleInfo, 0, 100, 1);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 }
 } // OHOS

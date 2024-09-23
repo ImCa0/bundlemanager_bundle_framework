@@ -407,7 +407,8 @@ bool BundleMgrHostImpl::GetBundleInfos(const BundleFlag flag, std::vector<Bundle
 
 bool BundleMgrHostImpl::GetBundleInfos(int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
-    LOG_D(BMS_TAG_QUERY, "start GetBundleInfos, flags : %{public}d, userId : %{public}d", flags, userId);
+    LOG_I(BMS_TAG_QUERY, "-f: %{public}d, -u: %{public}d uid:%{public}d", flags,
+        userId, IPCSkeleton::GetCallingUid());
     // API9 need to be system app
     if (!BundlePermissionMgr::IsSystemApp() &&
         !BundlePermissionMgr::VerifyCallingBundleSdkVersion(ServiceConstants::API_VERSION_NINE)) {
@@ -440,7 +441,8 @@ bool BundleMgrHostImpl::GetBundleInfos(int32_t flags, std::vector<BundleInfo> &b
 
 ErrCode BundleMgrHostImpl::GetBundleInfosV9(int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
-    LOG_D(BMS_TAG_QUERY, "start GetBundleInfosV9, flags : %{public}d, userId : %{public}d", flags, userId);
+    LOG_I(BMS_TAG_QUERY, "-f: %{public}d, -u: %{public}d uid:%{public}d", flags,
+        userId, IPCSkeleton::GetCallingUid());
     if (!BundlePermissionMgr::IsSystemApp()) {
         LOG_E(BMS_TAG_QUERY, "non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -1554,6 +1556,10 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
             }
             std::copy(cache.begin(), cache.end(), std::back_inserter(caches));
         }
+
+        std::string shaderCachePath;
+        shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleName);
+        caches.push_back(shaderCachePath);
 
         bool succeed = true;
         if (!caches.empty()) {
@@ -3692,9 +3698,15 @@ ErrCode BundleMgrHostImpl::QueryExtensionAbilityInfosOnlyWithTypeName(const std:
         return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
     }
     std::vector<ExtensionAbilityInfo> infos;
-    ErrCode ret = dataMgr->QueryExtensionAbilityInfos(flags, userId, infos);
+    ErrCode ret = dataMgr->QueryExtensionAbilityInfosByExtensionTypeName(typeName, flags, userId, infos);
     if (ret != ERR_OK) {
         APP_LOGE("QueryExtensionAbilityInfos is failed");
+        return ret;
+    }
+    if ((flags &
+        static_cast<uint32_t>(GetExtensionAbilityInfoFlag::GET_EXTENSION_ABILITY_INFO_BY_TYPE_NAME)) ==
+        static_cast<uint32_t>(GetExtensionAbilityInfoFlag::GET_EXTENSION_ABILITY_INFO_BY_TYPE_NAME)) {
+        extensionInfos = infos;
         return ret;
     }
     for_each(infos.begin(), infos.end(), [&typeName, &extensionInfos](const auto &info)->decltype(auto) {
@@ -3802,6 +3814,21 @@ ErrCode BundleMgrHostImpl::CreateBundleDataDir(int32_t userId)
     return dataMgr->CreateBundleDataDir(userId);
 }
 
+ErrCode BundleMgrHostImpl::UpdateAppEncryptedStatus(const std::string &bundleName, bool isExisted, int32_t appIndex)
+{
+    if (!BundlePermissionMgr::IsCallingUidValid(Constants::CODE_PROTECT_UID)) {
+        APP_LOGE("IsCallingUidValid failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return dataMgr->UpdateAppEncryptedStatus(bundleName, isExisted, appIndex);
+}
+
 sptr<IBundleResource> BundleMgrHostImpl::GetBundleResourceProxy()
 {
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
@@ -3857,10 +3884,10 @@ ErrCode BundleMgrHostImpl::GetRecoverableApplicationInfo(
         APP_LOGE("userId %{public}d is invalid", userId);
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
+    BmsExtensionDataMgr bmsExtensionDataMgr;
     std::vector<PreInstallBundleInfo> recoverableBundleInfos = dataMgr->GetRecoverablePreInstallBundleInfos();
     for (auto recoverableBundleInfo: recoverableBundleInfos) {
         std::string bundleName = recoverableBundleInfo.GetBundleName();
-        BmsExtensionDataMgr bmsExtensionDataMgr;
         if (bmsExtensionDataMgr.IsAppInBlocklist(bundleName, userId)) {
             APP_LOGI("recover app %{public}s is in blocklist", bundleName.c_str());
             continue;
@@ -4053,7 +4080,34 @@ ErrCode BundleMgrHostImpl::SwitchUninstallState(const std::string &bundleName, c
         APP_LOGE("DataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    return dataMgr->SwitchUninstallState(bundleName, state);
+    auto resCode = dataMgr->SwitchUninstallState(bundleName, state);
+    if (resCode != ERR_OK) {
+        APP_LOGE("set status fail");
+        return resCode;
+    }
+    InnerBundleInfo innerBundleInfo;
+    bool isSuccess = dataMgr->FetchInnerBundleInfo(bundleName, innerBundleInfo);
+    if (!isSuccess) {
+        APP_LOGE("get innerBundleInfo fail");
+        return resCode;
+    }
+    AbilityInfo mainAbilityInfo;
+    innerBundleInfo.GetMainAbilityInfo(mainAbilityInfo);
+    NotifyBundleEvents installRes = {
+        .isModuleUpdate = true,
+        .type = NotifyType::UPDATE,
+        .resultCode = ERR_OK,
+        .accessTokenId = innerBundleInfo.GetAccessTokenId(innerBundleInfo.GetUserId()),
+        .uid = innerBundleInfo.GetUid(innerBundleInfo.GetUserId()),
+        .bundleType = static_cast<int32_t>(innerBundleInfo.GetApplicationBundleType()),
+        .bundleName = innerBundleInfo.GetBundleName(),
+        .modulePackage = innerBundleInfo.GetModuleNameVec()[0],
+        .abilityName = mainAbilityInfo.name,
+        .appDistributionType = innerBundleInfo.GetAppDistributionType(),
+    };
+    std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
+    commonEventMgr->NotifyBundleStatus(installRes, dataMgr);
+    return resCode;
 }
 
 void BundleMgrHostImpl::SetProvisionInfoToInnerBundleInfo(const std::string &hapPath, InnerBundleInfo &info)
@@ -4207,6 +4261,25 @@ ErrCode BundleMgrHostImpl::GetCloneAppIndexes(const std::string &bundleName, std
     }
     appIndexes = dataMgr->GetCloneAppIndexes(bundleName, userId);
     return ERR_OK;
+}
+
+ErrCode BundleMgrHostImpl::GetLaunchWant(Want &want)
+{
+    APP_LOGD("start GetLaunchWant");
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    auto uid = IPCSkeleton::GetCallingUid();
+    std::string bundleName;
+    auto ret = dataMgr->GetBundleNameForUid(uid, bundleName);
+    if (!ret) {
+        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleNameForUid failed uid:%{public}d", uid);
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    int32_t userId = AccountHelper::GetOsAccountLocalIdFromUid(uid);
+    return dataMgr->GetLaunchWantForBundle(bundleName, want, userId);
 }
 
 ErrCode BundleMgrHostImpl::QueryCloneExtensionAbilityInfoWithAppIndex(const ElementName &element, int32_t flags,

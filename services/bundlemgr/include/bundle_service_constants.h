@@ -38,6 +38,7 @@ constexpr const char* DIR_EL1 = "el1";
 constexpr const char* DIR_EL2 = "el2";
 constexpr const char* DIR_EL3 = "el3";
 constexpr const char* DIR_EL4 = "el4";
+constexpr const char* DIR_EL5 = "el5";
 const std::vector<std::string> BUNDLE_EL = {DIR_EL1, DIR_EL2, DIR_EL3, DIR_EL4};
 constexpr const char* ARM_EABI = "armeabi";
 constexpr const char* ARM_EABI_V7A = "armeabi-v7a";
@@ -84,6 +85,9 @@ constexpr const char* SCREEN_LOCK_FILE_DATA_PATH = "/data/app/el5";
 constexpr int NOT_EXIST_USERID = -5;
 constexpr int PATH_MAX_SIZE = 256;
 constexpr int32_t API_VERSION_NINE = 9;
+constexpr int32_t API_VERSION_TWELVE = 12;
+constexpr int32_t API_VERSION_THIRTEEN = 13;
+constexpr int32_t API_VERSION_MOD = 1000;
 constexpr int32_t BACKUP_DEFAULT_APP_KEY = -2;
 // native so
 constexpr const char* ABI_DEFAULT = "default";

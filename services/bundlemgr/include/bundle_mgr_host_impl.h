@@ -993,6 +993,8 @@ public:
     virtual ErrCode GetCloneAppIndexes(const std::string &bundleName, std::vector<int32_t> &appIndexes,
         int32_t userId = Constants::UNSPECIFIED_USERID) override;
 
+    virtual ErrCode GetLaunchWant(Want &want) override;
+
     virtual ErrCode QueryCloneExtensionAbilityInfoWithAppIndex(const ElementName &elementName, int32_t flags,
         int32_t appIndex, ExtensionAbilityInfo &extensionAbilityInfo,
         int32_t userId = Constants::UNSPECIFIED_USERID) override;
@@ -1006,6 +1008,9 @@ public:
     virtual ErrCode GetAllDesktopShortcutInfo(int32_t userId, std::vector<ShortcutInfo> &shortcutInfos) override;
 
     virtual ErrCode GetOdidByBundleName(const std::string &bundleName, std::string &odid) override;
+
+    virtual ErrCode UpdateAppEncryptedStatus(const std::string &bundleName,
+        bool isExisted, int32_t appIndex = 0) override;
 
     /**
      * @brief Obtains continuable BundleInfo of all bundles available in the system.

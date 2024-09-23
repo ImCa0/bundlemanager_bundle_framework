@@ -97,7 +97,8 @@ constexpr const char* INSTALL_LIST_CAPABILITY_CONFIG = "/install_list_capability
 constexpr const char* EXTENSION_TYPE_LIST_CONFIG = "/extension_type_config.json";
 constexpr const char* SHARED_BUNDLES_INSTALL_LIST_CONFIG = "/shared_bundles_install_list.json";
 constexpr const char* SYSTEM_RESOURCES_APP_PATH = "/system/app/ohos.global.systemres";
-constexpr const char* QUICK_FIX_APP_PATH = "/data/update/quickfix/app/temp/cold/internal";
+constexpr const char* QUICK_FIX_APP_PATH = "/data/update/quickfix/app/temp/cold";
+constexpr const char* SYSTEM_BUNDLE_PATH = "/internal";
 constexpr const char* RESTOR_BUNDLE_NAME_LIST = "list";
 constexpr const char* QUICK_FIX_APP_RECOVER_FILE = "/data/update/quickfix/app/temp/quickfix_app_recover.json";
 
@@ -273,7 +274,9 @@ void BMSEventHandler::AfterBmsStart()
 {
     LOG_I(BMS_TAG_DEFAULT, "BMSEventHandler AfterBmsStart start");
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
-    DelayedSingleton<QuickFixBootScanner>::GetInstance()->ProcessQuickFixBootUp();
+    if (OHOS::system::GetBoolParameter(ServiceConstants::DEVELOPERMODE_STATE, false)) {
+        DelayedSingleton<QuickFixBootScanner>::GetInstance()->ProcessQuickFixBootUp();
+    }
 #endif
     DelayedSingleton<BundleMgrService>::GetInstance()->CheckAllUser();
     SetAllInstallFlag();
@@ -812,10 +815,7 @@ void BMSEventHandler::SaveInstallInfoToCache(InnerBundleInfo &info)
     {
         auto &mtx = dataMgr->GetBundleMutex(bundleName);
         std::lock_guard lock { mtx };
-        bundleExist = dataMgr->GetInnerBundleInfo(bundleName, dbInfo);
-        if (bundleExist) {
-            dataMgr->EnableBundle(bundleName);
-        }
+        bundleExist = dataMgr->FetchInnerBundleInfo(bundleName, dbInfo);
     }
 
     if (!bundleExist) {
@@ -927,6 +927,8 @@ void BMSEventHandler::ProcessSystemHspInstall(const PreScanInfo &preScanInfo)
     InstallParam installParam;
     installParam.isPreInstallApp = true;
     installParam.removable = false;
+    installParam.copyHapToInstallPath = false;
+    installParam.needSavePreInstallInfo = true;
     AppServiceFwkInstaller installer;
     SavePreInstallExceptionAppService(preScanInfo.bundleDir);
     ErrCode ret = installer.Install({preScanInfo.bundleDir}, installParam);
@@ -942,6 +944,8 @@ bool BMSEventHandler::ProcessSystemHspInstall(const std::string &systemHspDir)
     InstallParam installParam;
     installParam.isPreInstallApp = true;
     installParam.removable = false;
+    installParam.copyHapToInstallPath = false;
+    installParam.needSavePreInstallInfo = true;
     AppServiceFwkInstaller installer;
     ErrCode ret = installer.Install({systemHspDir}, installParam);
     if (ret != ERR_OK) {
@@ -1137,6 +1141,8 @@ void BMSEventHandler::ProcessRebootBundle()
     ProcessNewBackupDir();
     RefreshQuotaForAllUid();
     ProcessCheckRecoverableApplicationInfo();
+    // Driver update may cause shader cache invalidity and need to be cleared
+    CleanAllBundleShaderCache();
 }
 
 bool BMSEventHandler::CheckOtaFlag(OTAFlag flag, bool &result)
@@ -1352,11 +1358,16 @@ void BMSEventHandler::InnerProcessCheckShaderCacheDir()
         return;
     }
     std::vector<BundleInfo> bundleInfos;
-    if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, Constants::ALL_USERID)) {
+    ErrCode res = dataMgr->GetBundleInfosV9(
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE), bundleInfos, Constants::ALL_USERID);
+    if (res != ERR_OK) {
         LOG_E(BMS_TAG_DEFAULT, "GetAllBundleInfos failed");
         return;
     }
     for (const auto &bundleInfo : bundleInfos) {
+        if (bundleInfo.name.empty()) {
+            continue;
+        }
         std::string shaderCachePath;
         shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleInfo.name);
         ErrCode res = InstalldClient::GetInstance()->Mkdir(shaderCachePath, S_IRWXU, bundleInfo.uid, bundleInfo.gid);
@@ -1652,6 +1663,7 @@ void BMSEventHandler::ProcessReBootPreBundleProFileInstall()
     InnerProcessRebootSharedBundleInstall(sharedBundleDirs, Constants::AppType::SYSTEM_APP);
     InnerProcessRebootBundleInstall(bundleDirs, Constants::AppType::SYSTEM_APP);
     InnerProcessStockBundleProvisionInfo();
+    InnerProcessStockBundleRouterInfo();
 }
 
 void BMSEventHandler::ProcessRebootBundleInstallFromScan()
@@ -1661,6 +1673,7 @@ void BMSEventHandler::ProcessRebootBundleInstallFromScan()
     GetBundleDirFromScan(bundleDirs);
     InnerProcessRebootBundleInstall(bundleDirs, Constants::AppType::SYSTEM_APP);
     InnerProcessStockBundleProvisionInfo();
+    InnerProcessStockBundleRouterInfo();
 }
 
 void BMSEventHandler::InnerProcessRebootBundleInstall(
@@ -2086,6 +2099,8 @@ ErrCode BMSEventHandler::OTAInstallSystemHsp(const std::vector<std::string> &fil
     installParam.isPreInstallApp = true;
     installParam.removable = false;
     installParam.isOTA = true;
+    installParam.copyHapToInstallPath = false;
+    installParam.needSavePreInstallInfo = true;
     AppServiceFwkInstaller installer;
 
     return installer.Install(filePaths, installParam);
@@ -3304,6 +3319,14 @@ void BMSEventHandler::ListeningUserUnlocked() const
     subscribeInfo.SetThreadMode(EventFwk::CommonEventSubscribeInfo::COMMON);
 
     auto subscriberPtr = std::make_shared<UserUnlockedEventSubscriber>(subscribeInfo);
+    if (AccountHelper::IsOsAccountVerified(Constants::START_USERID)) {
+        LOG_I(BMS_TAG_DEFAULT, "user 100 is unlocked");
+        OHOS::AAFwk::Want want;
+        want.SetAction(EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED);
+        EventFwk::CommonEventData data { want };
+        data.SetCode(Constants::START_USERID);
+        subscriberPtr->OnReceiveEvent(data);
+    }
     if (!EventFwk::CommonEventManager::SubscribeCommonEvent(subscriberPtr)) {
         LOG_W(BMS_TAG_DEFAULT, "BMSEventHandler subscribe common event %{public}s failed",
             EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED.c_str());
@@ -3494,9 +3517,97 @@ void BMSEventHandler::ProcessSharedBundleProvisionInfo(const std::unordered_set<
     }
 }
 
+void BMSEventHandler::InnerProcessStockBundleRouterInfo()
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return;
+    }
+    std::set<std::string> bundleNames;
+    dataMgr->GetAllBundleNames(bundleNames);
+    std::vector<BundleInfo> bundleInfos;
+    if (dataMgr->GetBundleInfosV9(static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE),
+        bundleInfos, Constants::ALL_USERID) != ERR_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "GetBundleInfos failed");
+        return;
+    }
+    for (const auto &bundleInfo : bundleInfos) {
+        bool hasRouter = false;
+        for (const HapModuleInfo &hapModuleInfo : bundleInfo.hapModuleInfos) {
+            if (!hapModuleInfo.routerMap.empty()) {
+                hasRouter = true;
+                break;
+            }
+        }
+        if (hasRouter && (bundleNames.find(bundleInfo.name) == bundleNames.end())) {
+            dataMgr->UpdateRouterInfo(bundleInfo.name);
+        }
+    }
+}
+
 void BMSEventHandler::ProcessRebootQuickFixBundleInstall(const std::string &path, bool isOta)
 {
-    LOG_I(BMS_TAG_DEFAULT, "ProcessRebootQuickFixBundleInstall start, isOta:%{public}d", isOta);
+    LOG_I(BMS_TAG_DEFAULT, "start, isOta:%{public}d", isOta);
+    std::string systemHspPath = path + ServiceConstants::PATH_SEPARATOR + MODULE_UPDATE_APP_SERVICE_DIR;
+    std::string systemBundlePath = path + SYSTEM_BUNDLE_PATH;
+    PatchSystemHspInstall(systemHspPath, isOta);
+    PatchSystemBundleInstall(systemBundlePath, isOta);
+    LOG_I(BMS_TAG_DEFAULT, "end");
+}
+
+void BMSEventHandler::PatchSystemHspInstall(const std::string &path, bool isOta)
+{
+    LOG_I(BMS_TAG_DEFAULT, "start");
+    std::list<std::string> bundleDirs;
+    ProcessScanDir(path, bundleDirs);
+    if (bundleDirs.empty()) {
+        LOG_I(BMS_TAG_DEFAULT, "end, bundleDirs is empty");
+        return;
+    }
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return;
+    }
+    for (auto &scanPathIter : bundleDirs) {
+        std::unordered_map<std::string, InnerBundleInfo> infos;
+        if (!ParseHapFiles(scanPathIter, infos) || infos.empty()) {
+            LOG_E(BMS_TAG_DEFAULT, "ParseHapFiles failed : %{public}s ", scanPathIter.c_str());
+            continue;
+        }
+        auto bundleName = infos.begin()->second.GetBundleName();
+        auto versionCode = infos.begin()->second.GetVersionCode();
+        InnerBundleInfo hasInstalledInfo;
+        auto hasBundleInstalled = dataMgr->FetchInnerBundleInfo(bundleName, hasInstalledInfo);
+        if (!hasBundleInstalled) {
+            LOG_W(BMS_TAG_DEFAULT, "bundleName %{public}s not exist", bundleName.c_str());
+            continue;
+        }
+        if (versionCode <= hasInstalledInfo.GetVersionCode()) {
+            LOG_W(BMS_TAG_DEFAULT, "bundleName: %{public}s downgrade",
+                bundleName.c_str());
+            continue;
+        }
+        InstallParam installParam;
+        installParam.SetKillProcess(false);
+        installParam.removable = false;
+        installParam.needSendEvent = false;
+        installParam.copyHapToInstallPath = true;
+        installParam.needSavePreInstallInfo = false;
+        installParam.isOTA = isOta;
+        AppServiceFwkInstaller installer;
+        std::vector<std::string> filePaths { scanPathIter };
+        if (installer.Install(filePaths, installParam) != ERR_OK) {
+            LOG_W(BMS_TAG_DEFAULT, "bundleName: %{public}s: install failed", bundleName.c_str());
+        }
+    }
+    LOG_I(BMS_TAG_DEFAULT, "end");
+}
+
+void BMSEventHandler::PatchSystemBundleInstall(const std::string &path, bool isOta)
+{
+    LOG_I(BMS_TAG_DEFAULT, "start");
     std::list<std::string> bundleDirs;
     ProcessScanDir(path, bundleDirs);
     if (bundleDirs.empty()) {
@@ -3536,11 +3647,11 @@ void BMSEventHandler::ProcessRebootQuickFixBundleInstall(const std::string &path
         installParam.isOTA = isOta;
         SystemBundleInstaller installer;
         std::vector<std::string> filePaths { scanPathIter };
-        if (!installer.OTAInstallSystemBundle(filePaths, installParam, Constants::AppType::SYSTEM_APP)) {
+        if (installer.OTAInstallSystemBundle(filePaths, installParam, Constants::AppType::SYSTEM_APP) != ERR_OK) {
             LOG_W(BMS_TAG_DEFAULT, "bundleName: %{public}s: install failed", bundleName.c_str());
         }
     }
-    LOG_I(BMS_TAG_DEFAULT, "ProcessRebootQuickFixBundleInstall end");
+    LOG_I(BMS_TAG_DEFAULT, "end");
 }
 
 void BMSEventHandler::CheckALLResourceInfo()
@@ -3712,6 +3823,7 @@ void BMSEventHandler::ProcessRebootQuickFixUnInstallAndRecover(const std::string
             installParam.SetIsUninstallAndRecover(true);
             installParam.SetKillProcess(false);
             installParam.needSendEvent = false;
+            installParam.isKeepData = true;
             installer->UninstallAndRecover(bundleName, installParam, innerReceiverImpl);
         }
     }
@@ -3756,6 +3868,33 @@ void BMSEventHandler::ProcessCheckAppEl1Dir()
         UpdateAppDataMgr::ProcessUpdateAppDataDir(userId, bundleInfos, ServiceConstants::DIR_EL1);
     }
     LOG_I(BMS_TAG_DEFAULT, "ProcessCheckAppEl1Dir end");
+}
+
+void BMSEventHandler::CleanAllBundleShaderCache() const
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return;
+    }
+    std::vector<BundleInfo> bundleInfos;
+    ErrCode res = dataMgr->GetBundleInfosV9(
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE), bundleInfos, Constants::ALL_USERID);
+    if (res != ERR_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "GetAllBundleInfos failed");
+        return;
+    }
+    for (const auto &bundleInfo : bundleInfos) {
+        if (bundleInfo.name.empty()) {
+            continue;
+        }
+        std::string shaderCachePath;
+        shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleInfo.name);
+        ErrCode res = InstalldClient::GetInstance()->CleanBundleDataDir(shaderCachePath);
+        if (res != ERR_OK) {
+            LOG_NOFUNC_I(BMS_TAG_DEFAULT, "%{public}s clean shader fail %{public}d", bundleInfo.name.c_str(), res);
+        }
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

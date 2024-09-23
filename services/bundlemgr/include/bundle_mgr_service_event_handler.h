@@ -530,6 +530,7 @@ private:
     void PrepareBundleDirQuota(const std::string &bundleName, const int32_t uid,
         const std::string &bundleDataDirPath, const int32_t limitSize) const;
     void RefreshQuotaForAllUid();
+    void InnerProcessStockBundleRouterInfo();
 
     bool InnerProcessUninstallModule(const BundleInfo &bundleInfo,
         const std::unordered_map<std::string, InnerBundleInfo> &infos, bool &isDownGrade);
@@ -558,6 +559,8 @@ private:
         bool isPreInstall, bool debug);
     static bool IsQuickfixFlagExsit(const BundleInfo &bundleInfo);
     static bool GetValueFromJson(nlohmann::json &jsonObject);
+    static void PatchSystemHspInstall(const std::string &path, bool isOta);
+    static void PatchSystemBundleInstall(const std::string &path, bool isOta);
 #ifdef USE_PRE_BUNDLE_PROFILE
     void UpdateRemovable(const std::string &bundleName, bool removable);
     void UpdateAllPrivilegeCapability();
@@ -624,6 +627,7 @@ private:
         const std::unordered_map<std::string, InnerBundleInfo> &innerBundleInfos);
     void InnerProcessRebootUninstallWrongBundle();
     void ProcessCheckAppEl1Dir();
+    void CleanAllBundleShaderCache() const;
     // Used to save the information parsed by Hap in the scanned directory.
     std::map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hapParseInfoMap_;
     // Used to save application information that already exists in the Db.

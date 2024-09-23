@@ -45,6 +45,7 @@
 #define SELINUX_HAP_DEBUGGABLE 2
 #endif
 #endif // WITH_SELINUX
+#include "hitrace_meter.h"
 #include "installd/installd_operator.h"
 #include "installd/installd_permission_mgr.h"
 #include "parameters.h"
@@ -372,6 +373,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDirWithVector(const std::vector<Create
         LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
+    LOG_I(BMS_TAG_INSTALLD, "begin");
     ErrCode res = ERR_OK;
     for (const auto &item : createDirParams) {
         auto result = CreateBundleDataDir(item);
@@ -381,6 +383,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDirWithVector(const std::vector<Create
             res = result;
         }
     }
+    LOG_I(BMS_TAG_INSTALLD, "end");
     return res;
 }
 
@@ -391,7 +394,7 @@ ErrCode InstalldHostImpl::AddUserDirDeleteDfx(int32_t userId)
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
     std::vector<std::string> elPath(ServiceConstants::BUNDLE_EL);
-    elPath.push_back("el5");
+    elPath.push_back(ServiceConstants::DIR_EL5);
     for (const auto &el : elPath) {
         std::string bundleDataDir = GetBundleDataDir(el, userId) + ServiceConstants::BASE;
         if (access(bundleDataDir.c_str(), F_OK) != 0) {
@@ -413,6 +416,7 @@ ErrCode InstalldHostImpl::AddUserDirDeleteDfx(int32_t userId)
 
 ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirParam)
 {
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
@@ -852,7 +856,9 @@ ErrCode InstalldHostImpl::CleanBundleDataDirByName(const std::string &bundleName
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     std::string suffixName = bundleName;
-    for (const auto &el : ServiceConstants::BUNDLE_EL) {
+    std::vector<std::string> elPath(ServiceConstants::BUNDLE_EL);
+    elPath.push_back(ServiceConstants::DIR_EL5);
+    for (const auto &el : elPath) {
         if (el == ServiceConstants::BUNDLE_EL[1]) {
             CleanBundleDataForEl2(bundleName, userid, appIndex);
             continue;
@@ -902,7 +908,7 @@ std::string InstalldHostImpl::GetAppDataPath(const std::string &bundleName, cons
 }
 
 int64_t InstalldHostImpl::HandleAppDataSizeStats(const std::string &bundleName,
-    const int32_t userId, const int32_t appIndex, std::vector<std::string> &cachePath)
+    const int32_t userId, const int32_t appIndex)
 {
     std::vector<std::string> bundlePath;
     bundlePath.push_back(std::string(Constants::BUNDLE_CODE_DIR) +
@@ -917,7 +923,6 @@ int64_t InstalldHostImpl::HandleAppDataSizeStats(const std::string &bundleName,
         std::string filePath = GetAppDataPath(bundleName, el, userId, appIndex);
         LOG_D(BMS_TAG_INSTALLD, "filePath = %{public}s", filePath.c_str());
         if (appIndex > 0) {
-            InstalldOperator::TraverseCacheDirectory(filePath, cachePath);
             continue;
         }
         allBundleLocalSize += InstalldOperator::GetDiskUsage(filePath);
@@ -928,7 +933,6 @@ int64_t InstalldHostImpl::HandleAppDataSizeStats(const std::string &bundleName,
         } else {
             bundlePath.push_back(filePath);
         }
-        InstalldOperator::TraverseCacheDirectory(filePath, cachePath);
     }
     int64_t bundleLocalSize = InstalldOperator::GetDiskUsageFromPath(bundlePath);
     LOG_D(BMS_TAG_INSTALLD,
@@ -955,9 +959,7 @@ ErrCode InstalldHostImpl::GetBundleStats(const std::string &bundleName, const in
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
-    std::vector<std::string> cachePath;
-    int64_t appDataSize = HandleAppDataSizeStats(bundleName, userId, appIndex, cachePath);
-    LOG_D(BMS_TAG_INSTALLD, "cachePath.size() = %{public}zu", cachePath.size());
+    int64_t appDataSize = HandleAppDataSizeStats(bundleName, userId, appIndex);
     // index 0 : bundle data size
     bundleStats.push_back(appDataSize);
     // index 1 : local bundle data size
@@ -965,9 +967,8 @@ ErrCode InstalldHostImpl::GetBundleStats(const std::string &bundleName, const in
     bundleStats.push_back(bundleDataSize);
     bundleStats.push_back(0);
     bundleStats.push_back(0);
-    int64_t cacheSize = InstalldOperator::GetDiskUsageFromPath(cachePath);
     // index 4 : cache size
-    bundleStats.push_back(cacheSize);
+    bundleStats.push_back(0);
     return ERR_OK;
 }
 
@@ -989,9 +990,6 @@ ErrCode InstalldHostImpl::GetAllBundleStats(const std::vector<std::string> &bund
         std::vector<std::string> bundlePath;
         bundlePath.push_back(std::string(Constants::BUNDLE_CODE_DIR) +
             ServiceConstants::PATH_SEPARATOR + bundleName); // bundle code
-        bundlePath.push_back(ARK_CACHE_PATH + bundleName); // ark cache file
-        // ark profile
-        bundlePath.push_back(ARK_PROFILE_PATH + std::to_string(userId) + ServiceConstants::PATH_SEPARATOR + bundleName);
         int64_t fileSize = InstalldOperator::GetDiskUsageFromPath(bundlePath);
         // index 0 : bundle data size
         totalFileSize += fileSize;

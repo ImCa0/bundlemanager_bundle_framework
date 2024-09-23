@@ -632,7 +632,7 @@ bool BundleInstallChecker::FindModuleInInstalledPackage(
 
     ScopeGuard enableGuard([&dataMgr, &bundleName] { dataMgr->EnableBundle(bundleName); });
     InnerBundleInfo bundleInfo;
-    bool isBundleExist = dataMgr->GetInnerBundleInfo(bundleName, bundleInfo);
+    bool isBundleExist = dataMgr->FetchInnerBundleInfo(bundleName, bundleInfo);
     if (!isBundleExist) {
         LOG_E(BMS_TAG_INSTALLER, "the bundle: %{public}s is not install", bundleName.c_str());
         return false;
@@ -686,6 +686,11 @@ void BundleInstallChecker::CollectProvisionInfo(
 #endif
     newInfo.AddOldAppId(newInfo.GetAppId());
     newInfo.SetAppIdentifier(provisionInfo.bundleInfo.appIdentifier);
+    if (provisionInfo.type == Security::Verify::ProvisionType::DEBUG) {
+        newInfo.SetCertificate(provisionInfo.bundleInfo.developmentCertificate);
+    } else {
+        newInfo.SetCertificate(provisionInfo.bundleInfo.distributionCertificate);
+    }
 }
 
 void BundleInstallChecker::SetAppProvisionMetadata(const std::vector<Security::Verify::Metadata> &provisionMetadatas,
@@ -900,10 +905,7 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
     ErrCode ret = ERR_OK;
     std::string bundleName = (infos.begin()->second).GetBundleName();
     uint32_t versionCode = (infos.begin()->second).GetVersionCode();
-    uint32_t minCompatibleVersionCode = (infos.begin()->second).GetMinCompatibleVersionCode();
-    uint32_t target = (infos.begin()->second).GetTargetVersion();
     auto [isHsp, moduleName, releaseType] = GetValidReleaseType(infos);
-    uint32_t compatible = (infos.begin()->second).GetCompatibleVersion();
     bool singleton = (infos.begin()->second).IsSingleton();
     Constants::AppType appType = (infos.begin()->second).GetAppType();
     bool isStage = (infos.begin()->second).GetIsNewVersion();
@@ -1016,9 +1018,6 @@ ErrCode BundleInstallChecker::CheckMultiArkNativeFile(
             arkNativeFileAbi = info.second.GetArkNativeFileAbi();
             continue;
         }
-        if (arkNativeFileAbi != info.second.GetArkNativeFileAbi()) {
-            return ERR_APPEXECFWK_INSTALL_AN_INCOMPATIBLE;
-        }
     }
 
     // Ensure the an is consistent in multiple haps
@@ -1044,10 +1043,6 @@ ErrCode BundleInstallChecker::CheckMultiNativeSo(
             nativeLibraryPath = info.second.GetNativeLibraryPath();
             cpuAbi = info.second.GetCpuAbi();
             continue;
-        }
-        if (nativeLibraryPath != info.second.GetNativeLibraryPath()
-            || cpuAbi != info.second.GetCpuAbi()) {
-            return ERR_APPEXECFWK_INSTALL_SO_INCOMPATIBLE;
         }
     }
 

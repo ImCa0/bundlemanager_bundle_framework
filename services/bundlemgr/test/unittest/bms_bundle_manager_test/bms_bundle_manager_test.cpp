@@ -1695,6 +1695,34 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0017, Function | SmallTest | Lev
 }
 
 /**
+ * @tc.number: GetInnerBundleInfoWithFlags2_0001
+ * @tc.name: test GetInnerBundleInfoWithFlags
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetInnerBundleInfoWithFlags2_0001, Function | SmallTest | Level1)
+{
+    bool testRet = GetBundleDataMgr()->GetInnerBundleInfoWithFlags(
+        TEST_BUNDLE_NAME, 0, USERID);
+    EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetInnerBundleInfoWithFlags2_0002
+ * @tc.name: test GetInnerBundleInfoWithFlagsForAms
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetInnerBundleInfoWithFlags2_0002, Function | SmallTest | Level1)
+{
+    GetBundleDataMgr()->bundleInfos_.clear();
+    bool testRet = GetBundleDataMgr()->GetInnerBundleInfoWithFlags(
+        TEST_BUNDLE_NAME, 0, USERID);
+    EXPECT_EQ(testRet, false);
+    EXPECT_EQ(GetBundleDataMgr()->bundleInfos_.empty(), true);
+}
+
+/**
  * @tc.number: bundleInfosFalse_0018
  * @tc.name: test GetInnerBundleInfoWithFlagsV9
  * @tc.desc: 1.system run normally
@@ -3119,27 +3147,6 @@ HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0003, Function | SmallTest | Leve
 }
 
 /**
- * @tc.number: TestMgrByUserId_0004
- * @tc.name: test IsAppOrAbilityInstalled
- * @tc.desc: 1.system run normally
-*/
-HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0004, Function | SmallTest | Level1)
-{
-    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
-    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
-    EXPECT_EQ(installResult, ERR_OK);
-
-    bool testRet = GetBundleDataMgr()->IsAppOrAbilityInstalled("");
-    EXPECT_EQ(testRet, false);
-    testRet = GetBundleDataMgr()->IsAppOrAbilityInstalled(BUNDLE_BACKUP_NAME);
-    EXPECT_EQ(testRet, true);
-    testRet = GetBundleDataMgr()->IsAppOrAbilityInstalled("bundlename");
-    EXPECT_EQ(testRet, false);
-
-    UnInstallBundle(BUNDLE_BACKUP_NAME);
-}
-
-/**
  * @tc.number: TestMgrByUserId_0007
  * @tc.name: test GetPreInstallBundleInfo
  * @tc.desc: 1.system run normally
@@ -3589,14 +3596,14 @@ HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0006, Function | SmallTest 
 
 /**
  * @tc.number: GetMgrFalseByNoBundle_0007
- * @tc.name: test GetInnerBundleInfo
+ * @tc.name: test GetInnerBundleInfoWithDisable
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
 */
 HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0007, Function | SmallTest | Level1)
 {
     InnerBundleInfo info;
-    bool testRet = GetBundleDataMgr()->GetInnerBundleInfo(
+    bool testRet = GetBundleDataMgr()->GetInnerBundleInfoWithDisable(
         TEST_BUNDLE_NAME, info);
     EXPECT_EQ(testRet, false);
 }
@@ -5978,5 +5985,36 @@ HWTEST_F(BmsBundleManagerTest, GetAllDriverBundleName_0200, Function | SmallTest
     std::vector<std::string> ret = dataMgr->GetAllDriverBundleName();
     EXPECT_EQ(ret.size(), 1);
     dataMgr->bundleInfos_.clear();
+}
+
+/**
+* @tc.number: PreInstallDataStorageRdb_0100
+* @tc.name: test LoadAllPreInstallBundleInfos
+* @tc.desc: 1.test LoadAllPreInstallBundleInfos the PreInstallDataStorageRdb
+*/
+HWTEST_F(BmsBundleManagerTest, PreInstallDataStorageRdb_0100, Function | SmallTest | Level1)
+{
+    std::unique_ptr<PreInstallDataStorageRdb> preInstallDataStorage =
+        std::make_unique<PreInstallDataStorageRdb>();
+    ASSERT_NE(preInstallDataStorage, nullptr);
+
+    preInstallDataStorage->rdbDataManager_ = nullptr;
+    std::string bundleName = "com.acts.example";
+    std::vector<PreInstallBundleInfo> preInstallBundleInfos;
+    std::map<std::string, PreInstallBundleInfo> infos;
+    PreInstallBundleInfo preInstallBundleInfo;
+
+    bool ret = preInstallDataStorage->LoadAllPreInstallBundleInfos(preInstallBundleInfos);
+    EXPECT_FALSE(ret);
+
+    preInstallDataStorage->UpdateDataBase(infos);
+    ret = preInstallDataStorage->SavePreInstallStorageBundleInfo(preInstallBundleInfo);
+    EXPECT_FALSE(ret);
+
+    ret = preInstallDataStorage->DeletePreInstallStorageBundleInfo(preInstallBundleInfo);
+    EXPECT_FALSE(ret);
+
+    ret = preInstallDataStorage->LoadPreInstallBundleInfo(bundleName, preInstallBundleInfo);
+    EXPECT_FALSE(ret);
 }
 } // OHOS

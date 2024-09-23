@@ -186,6 +186,8 @@ protected:
 
     ErrCode RollbackHmpCommonInfo(const std::string &bundleName);
 
+    bool HasDriverExtensionAbility(const std::string &bundleName);
+
 private:
     /**
      * @brief The real procedure for system and normal bundle install.
@@ -466,7 +468,7 @@ private:
      * @param isAppExist Indicates if the innerBundleInfo is existed or not.
      * @return Returns ERR_OK if the innerBundleInfo is obtained successfully; returns error code otherwise.
      */
-    bool GetInnerBundleInfo(InnerBundleInfo &info, bool &isAppExist);
+    bool GetInnerBundleInfoWithDisable(InnerBundleInfo &info, bool &isAppExist);
     /**
      * @brief To check whether the version code is compatible for application or not.
      * @param oldInfo Indicates the original innerBundleInfo of the bundle.
@@ -613,6 +615,8 @@ private:
     ErrCode CleanAsanDirectory(InnerBundleInfo &info) const;
     void AddAppProvisionInfo(const std::string &bundleName,
         const Security::Verify::ProvisionInfo &provisionInfo, const InstallParam &installParam) const;
+    void UpdateRouterInfo();
+    void DeleteRouterInfo(const std::string &bundleName, const std::string &moduleName = "");
     ErrCode UninstallHspBundle(std::string &uninstallDir, const std::string &bundleName);
     ErrCode UninstallHspVersion(std::string &uninstallDir, int32_t versionCode, InnerBundleInfo &info);
     ErrCode CheckProxyDatas(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
@@ -670,6 +674,8 @@ private:
         const InnerBundleInfo &innerBundleInfo);
     bool UpdateEncryptedStatus();
     bool DeleteEncryptedStatus(const std::string &bundleName, int32_t uid);
+    void ProcessEncryptedKeyExisted(int32_t res, uint32_t type,
+        const std::vector<CodeProtectBundleInfo> &infos);
     ErrCode VerifyCodeSignatureForNativeFiles(InnerBundleInfo &info, const std::string &cpuAbi,
         const std::string &targetSoPath, const std::string &signatureFileDir) const;
     ErrCode VerifyCodeSignatureForHap(const std::unordered_map<std::string, InnerBundleInfo> &infos,
@@ -686,6 +692,7 @@ private:
     void SetAppDistributionType(const std::unordered_map<std::string, InnerBundleInfo> &infos);
     ErrCode CreateShaderCache(const std::string &bundleName, int32_t uid, int32_t gid) const;
     ErrCode DeleteShaderCache(const std::string &bundleName) const;
+    ErrCode CleanShaderCache(const std::string &bundleName) const;
     void CreateCloudShader(const std::string &bundleName, int32_t uid, int32_t gid) const;
     bool VerifyActivationLock() const;
     std::vector<std::string> GenerateScreenLockProtectionDir(const std::string &bundleName) const;
@@ -723,7 +730,18 @@ private:
     bool CheckWhetherCanBeUninstalled(const std::string &bundleName) const;
     void CheckSystemFreeSizeAndClean() const;
     void CheckBundleNameAndStratAbility(const std::string &bundleName, const std::string &appIdentifier) const;
+    void GetUninstallBundleInfo(bool isKeepData, int32_t userId,
+        const InnerBundleInfo &oldInfo, UninstallBundleInfo &uninstallBundleInfo);
+    bool CheckInstallOnKeepData(const std::string &bundleName, bool isOTA,
+        const std::unordered_map<std::string, InnerBundleInfo> &infos);
+    void SaveUninstallBundleInfo(const std::string bundleName, bool isKeepData,
+        const UninstallBundleInfo &uninstallBundleInfo);
+    void DeleteUninstallBundleInfo(const std::string &bundleName);
     void MarkInstallFinish();
+    bool IsArkWeb(const std::string &bundleName) const;
+#ifdef WEBVIEW_ENABLE
+    ErrCode VerifyArkWebInstall(const std::string &bundleName);
+#endif
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
@@ -778,6 +796,8 @@ private:
     bool isEnterpriseBundle_ = false;
     bool isInternaltestingBundle_ = false;
     std::string appIdentifier_ = "";
+    // When it is true, it means that the same bundleName and same userId was uninstalled with keepData before
+    bool existBeforeKeepDataApp_ = false;
     Security::Verify::HapVerifyResult verifyRes_;
     std::map<std::string, std::string> targetSoPathMap_;
     bool copyHapToInstallPath_ = false;

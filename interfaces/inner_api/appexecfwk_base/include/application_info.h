@@ -66,8 +66,10 @@ enum class CompatiblePolicy {
     BACKWARD_COMPATIBILITY = 1,
 };
 
+// Each bit of this ApplicationReservedFlag value identifies relevant information
 enum class ApplicationReservedFlag {
     ENCRYPTED_APPLICATION = 0x00000001,
+    ENCRYPTED_KEY_EXISTED = 0x00000002,
 };
 
 enum class MultiAppModeType : uint8_t {
@@ -221,7 +223,7 @@ struct ApplicationInfo : public Parcelable {
     bool distributedNotificationEnabled = true;
     std::vector<int32_t> resourcesApply;
     std::vector<std::string> allowCommonEvent;
-    
+
     bool allowEnableNotification = false;
     bool gwpAsanEnabled = false;
     int32_t supportedModes = 0;  // returns 0 if the application does not support the driving mode
@@ -274,7 +276,6 @@ struct ApplicationInfo : public Parcelable {
     // switch
     bool multiProjects = false;
 
-    // unused
     bool isCompressNativeLibs = true;
     int32_t flags = 0;
     std::string icon;
@@ -315,7 +316,7 @@ struct ApplicationInfo : public Parcelable {
     bool ReadMetaDataFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static ApplicationInfo *Unmarshalling(Parcel &parcel);
-    void Dump(std::string prefix, int fd);
+    void Dump(const std::string &prefix, int fd);
     void ConvertToCompatibleApplicationInfo(CompatibleApplicationInfo& compatibleApplicationInfo) const;
     bool CheckNeedPreload(const std::string &moduleName) const;
 };

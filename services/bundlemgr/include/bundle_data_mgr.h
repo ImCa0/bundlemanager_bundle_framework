@@ -42,8 +42,10 @@
 #include "inner_bundle_clone_info.h"
 #include "inner_bundle_info.h"
 #include "inner_bundle_user_info.h"
+#include "uninstall_data_mgr_storage_rdb.h"
 #include "module_info.h"
 #include "preinstall_data_storage_interface.h"
+#include "router_data_storage_interface.h"
 #include "shortcut_data_storage_interface.h"
 #ifdef GLOBAL_RESMGR_ENABLE
 #include "resource_manager.h"
@@ -129,7 +131,7 @@ public:
      * @param info Indicates the obtained InnerBundleInfo object.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    bool GetInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info);
+    bool GetInnerBundleInfoWithDisable(const std::string &bundleName, InnerBundleInfo &info);
     /**
      * @brief Generate UID and GID for a bundle.
      * @param innerBundleUserInfo Indicates the InnerBundleUserInfo object.
@@ -695,6 +697,9 @@ public:
      */
     ErrCode QueryExtensionAbilityInfos(uint32_t flags, int32_t userId,
         std::vector<ExtensionAbilityInfo> &extensionInfos, int32_t appIndex = 0) const;
+
+    ErrCode QueryExtensionAbilityInfosByExtensionTypeName(const std::string &typeName, uint32_t flags,
+        int32_t userId, std::vector<ExtensionAbilityInfo> &extensionInfos, int32_t appIndex = 0) const;
     /**
      * @brief Obtains the PreInstallBundleInfo objects in Cache.
      * @return Returns PreInstallBundleInfos.
@@ -777,6 +782,8 @@ public:
      */
     bool GetInnerBundleInfoWithFlags(const std::string &bundleName, const int32_t flags,
         InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID, int32_t appIndex = 0) const;
+    bool GetInnerBundleInfoWithFlags(const std::string &bundleName, const int32_t flags,
+        int32_t userId = Constants::UNSPECIFIED_USERID, int32_t appIndex = 0) const;
     bool GetInnerBundleInfoWithBundleFlagsAndLock(const std::string &bundleName, int32_t flags,
         InnerBundleInfo &info, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     ErrCode GetInnerBundleInfoWithFlagsV9(const std::string &bundleName, int32_t flags,
@@ -813,6 +820,10 @@ public:
         const std::string &bundleName, InnerBundleInfo &innerBundleInfo);
     bool GetInnerBundleInfoUsers(const std::string &bundleName, std::set<int32_t> &userIds);
     bool IsSystemHsp(const std::string &bundleName);
+
+    bool UpdateUninstallBundleInfo(const std::string &bundleName, const UninstallBundleInfo &uninstallBundleInfo);
+    bool GetUninstallBundleInfo(const std::string &bundleName, UninstallBundleInfo &uninstallBundleInfo);
+    bool DeleteUninstallBundleInfo(const std::string &bundleName, int32_t userId);
 
     bool UpdateQuickFixInnerBundleInfo(const std::string &bundleName, const InnerBundleInfo &innerBundleInfo);
 
@@ -909,6 +920,10 @@ public:
     void GenerateOdid(const std::string &developerId, std::string &odid) const;
     ErrCode GetOdid(std::string &odid) const;
     ErrCode GetOdidByBundleName(const std::string &bundleName, std::string &odid) const;
+    void UpdateRouterInfo(const std::string &bundleName);
+    bool DeleteRouterInfo(const std::string &bundleName);
+    bool DeleteRouterInfo(const std::string &bundleName, const std::string &moduleName);
+    void GetAllBundleNames(std::set<std::string> &bundleNames);
 
     /**
      * @brief Check whether the link can be opened.
@@ -947,6 +962,8 @@ public:
     ErrCode GetAppIdByBundleName(const std::string &bundleName, std::string &appId) const;
 
     ErrCode GetSignatureInfoByBundleName(const std::string &bundleName, SignatureInfo &signatureInfo) const;
+
+    ErrCode UpdateAppEncryptedStatus(const std::string &bundleName, bool isExisted, int32_t appIndex = 0);
 
     ErrCode AddDesktopShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId);
     ErrCode DeleteDesktopShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId);
@@ -993,12 +1010,6 @@ private:
      */
     void DeleteBundleInfo(const std::string &bundleName, const InstallState state);
     /**
-     * @brief Determine whether app is installed.
-     * @param bundleName Indicates the bundle Names.
-     * @return Returns true if install state is INSTALL_SUCCESS; returns false otherwise.
-     */
-    bool IsAppOrAbilityInstalled(const std::string &bundleName) const;
-    /**
      * @brief Implicit query abilityInfos by the given Want.
      * @param want Indicates the information of the ability.
      * @param flags Indicates the information contained in the AbilityInfo object to be returned.
@@ -1039,7 +1050,9 @@ private:
         std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex = 0) const;
     void GetAllExtensionInfos(uint32_t flags, int32_t userId, const InnerBundleInfo &info,
         std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex = 0) const;
-    bool MatchUtd(const Skill &skill, const std::string &utd, int32_t count) const;
+    void GetAllExtensionInfosByExtensionTypeName(const std::string &typeName, uint32_t flags, int32_t userId,
+        const InnerBundleInfo &info, std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex = 0) const;
+    bool MatchUtd(Skill &skill, const std::string &utd, int32_t count) const;
     bool MatchUtd(const std::string &skillUtd, const std::string &wantUtd) const;
     bool MatchTypeWithUtd(const std::string &mimeType, const std::string &wantUtd) const;
     std::vector<int32_t> GetCloneAppIndexesNoLock(const std::string &bundleName, int32_t userId) const;
@@ -1081,7 +1094,7 @@ private:
     void ImplicitQueryAllExtensionInfosV9(const Want &want, int32_t flags, int32_t userId,
         std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const;
     ErrCode ImplicitQueryAllExtensionInfos(uint32_t flags, int32_t userId,
-        std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const;
+        std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex, const std::string &typeName = "") const;
     void GetMatchLauncherAbilityInfosForCloneInfos(const InnerBundleInfo& info, const AbilityInfo &abilityInfo,
         const InnerBundleUserInfo &bundleUserInfo, std::vector<AbilityInfo>& abilityInfos) const;
     void ModifyApplicationInfoByCloneInfo(const InnerBundleCloneInfo &cloneInfo,
@@ -1151,7 +1164,6 @@ private:
     void ConvertServiceHspToSharedBundleInfo(const InnerBundleInfo &innerBundleInfo,
         std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos) const;
     void ProcessBundleRouterMap(BundleInfo& bundleInfo, int32_t flag) const;
-    void updateTsanEnabled(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const;
     void ProcessAllowedAcls(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const;
     void FilterAbilityInfosByAppLinking(const Want &want, int32_t flags,
         std::vector<AbilityInfo> &abilityInfos) const;
@@ -1162,6 +1174,8 @@ private:
     void PreProcessAnyUserFlag(const std::string &bundleName, int32_t& flags, int32_t &userId) const;
     void PostProcessAnyUserFlags(int32_t flags, int32_t userId,
         int32_t originalUserId, BundleInfo &bundleInfo) const;
+    void GetExtensionAbilityInfoByTypeName(uint32_t flags, int32_t userId,
+        std::vector<ExtensionAbilityInfo> &infos, const std::string &typeName) const;
 
 private:
     mutable std::shared_mutex bundleInfoMutex_;
@@ -1201,6 +1215,8 @@ private:
     mutable std::mutex hspBundleNameMutex_;
     std::set<std::string> appServiceHspBundleName_;
     std::shared_ptr<IShortcutDataStorage> shortcutStorage_;
+    std::shared_ptr<IRouterDataStorage> routerStorage_;
+    std::shared_ptr<UninstallDataMgrStorageRdb> uninstallDataMgr_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

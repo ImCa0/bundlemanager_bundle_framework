@@ -51,7 +51,7 @@ ErrCode BundleMultiUserInstaller::InstallExistedApp(const std::string &bundleNam
     BmsExtensionDataMgr bmsExtensionDataMgr;
     if (bmsExtensionDataMgr.IsAppInBlocklist(bundleName, userId)) {
         APP_LOGE("app %{public}s is in blocklist", bundleName.c_str());
-        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+        return ERR_APPEXECFWK_INSTALL_APP_IN_BLOCKLIST;
     }
 
     if (GetDataMgr() != ERR_OK) {
@@ -96,7 +96,7 @@ ErrCode BundleMultiUserInstaller::ProcessBundleInstall(const std::string &bundle
     // 1. check whether original application installed or not
     ScopeGuard bundleEnabledGuard([&] { dataMgr_->EnableBundle(bundleName); });
     InnerBundleInfo info;
-    bool isExist = dataMgr_->GetInnerBundleInfo(bundleName, info);
+    bool isExist = dataMgr_->GetInnerBundleInfoWithDisable(bundleName, info);
     if (!isExist) {
         APP_LOGE("the bundle is not installed");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
@@ -121,6 +121,10 @@ ErrCode BundleMultiUserInstaller::ProcessBundleInstall(const std::string &bundle
         || appDistributionType == Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM) {
         APP_LOGE("the origin application is enterprise, not allow to install here");
         return ERR_APPEXECFWK_INSTALL_EXISTED_ENTERPRISE_BUNDLE_NOT_ALLOWED;
+    }
+    if (appDistributionType == Constants::APP_DISTRIBUTION_TYPE_INTERNALTESTING) {
+        APP_LOGE("the origin application is inrternaltesting, not allow to install here");
+        return ERR_APPEXECFWK_INSTALL_FAILED_CONTROLLED;
     }
 
     // uid

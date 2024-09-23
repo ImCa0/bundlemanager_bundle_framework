@@ -31,6 +31,7 @@ config("bundlemgr_common_config") {
     "include/distributed_manager",
     "include/driver",
     "include/extend_resource",
+    "include/uninstall_data_mgr",
     "include/overlay",
     "include/quick_fix",
     "include/sandbox_app",
@@ -459,6 +460,11 @@ ohos_shared_library("libbms") {
   if (code_signature_enable) {
     sources += [ "src/aot/aot_sign_data_cache_mgr.cpp" ]
     defines += [ "CODE_SIGNATURE_ENABLE" ]
+  }
+
+  if (webview_enable) {
+    external_deps += [ "webview:app_fwk_update_service" ]
+    defines += [ "WEBVIEW_ENABLE" ]
   }
 
   subsystem_name = "bundlemanager"

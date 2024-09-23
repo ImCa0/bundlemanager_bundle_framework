@@ -75,9 +75,9 @@ struct InnerModuleInfo {
     bool isEncrypted = false;
     bool asanEnabled = false;
     bool gwpAsanEnabled = false;
+    bool tsanEnabled = false;
     bool needDelete = false;
     uint32_t innerModuleInfoFlag = 0;
-    bool ubsanEnabled = false;
     uint32_t labelId = 0;
     uint32_t descriptionId = 0;
     uint32_t iconId = 0;
@@ -161,8 +161,9 @@ enum InstallExceptionStatus : uint8_t {
     UNKNOWN_STATUS,
 };
 
-enum class GetInnerModuleInfoFlag {
-    GET_INNER_MODULE_INFO_WITH_HWASANENABLED = 0x00000001,
+enum class GetInnerModuleInfoFlag : uint8_t {
+    GET_INNER_MODULE_INFO_WITH_HWASANENABLED = 1,
+    GET_INNER_MODULE_INFO_WITH_UBSANENABLED = 2,
 };
 
 struct InstallMark {
@@ -532,6 +533,16 @@ public:
     void InsertInnerModuleInfo(const std::string &modulePackage, const InnerModuleInfo &innerModuleInfo)
     {
         innerModuleInfos_.try_emplace(modulePackage, innerModuleInfo);
+    }
+
+      /**
+     * @brief replace innerModuleInfos.
+     * @param modulePackage Indicates the modulePackage object as key.
+     * @param innerModuleInfo Indicates the InnerModuleInfo object as value.
+     */
+    void ReplaceInnerModuleInfo(const std::string &modulePackage, const InnerModuleInfo &innerModuleInfo)
+    {
+        innerModuleInfos_[modulePackage] = innerModuleInfo;
     }
     /**
      * @brief Insert AbilityInfo.
@@ -2193,6 +2204,7 @@ public:
     void GetOdid(std::string &odid) const;
     bool IsAsanEnabled() const;
     bool IsGwpAsanEnabled() const;
+    bool IsTsanEnabled() const;
     bool GetUninstallState() const;
     void SetUninstallState(const bool &uninstallState);
     void UpdateMultiAppMode(const InnerBundleInfo &newInfo);
@@ -2210,7 +2222,9 @@ public:
     void AdaptMainLauncherResourceInfo(ApplicationInfo &applicationInfo) const;
     bool IsHwasanEnabled() const;
     bool IsUbsanEnabled() const;
+    ErrCode UpdateAppEncryptedStatus(const std::string &bundleName, bool isExisted, int32_t appIndex);
     std::set<int32_t> GetCloneBundleAppIndexes() const;
+    static uint8_t GetSanitizerFlag(GetInnerModuleInfoFlag flag);
 
 private:
     bool IsExistLauncherAbility() const;
@@ -2235,6 +2249,7 @@ private:
     void InnerProcessRequestPermissions(
         const std::unordered_map<std::string, std::string> &moduleNameMap,
         std::vector<RequestPermission> &requestPermissions) const;
+    void GetApplicationReservedFlagAdaptClone(ApplicationInfo &appInfo, int32_t appIndex) const;
 
     // using for get
     Constants::AppType appType_ = Constants::AppType::THIRD_PARTY_APP;

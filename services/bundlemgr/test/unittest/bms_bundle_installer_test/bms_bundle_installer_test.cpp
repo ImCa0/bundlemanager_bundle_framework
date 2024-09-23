@@ -40,7 +40,6 @@
 #include "directory_ex.h"
 #include "hmp_bundle_installer.h"
 #include "install_param.h"
-#include "installd/installd_load_callback.h"
 #include "installd/installd_service.h"
 #include "installd_client.h"
 #include "mock_status_receiver.h"
@@ -96,6 +95,7 @@ const std::string LOG = "log";
 const int32_t EDM_UID = 3057;
 const uint32_t INSTALLER_ID = 1;
 const uint32_t INDEX = 1;
+const uint32_t TARGET_VERSION_FOURTEEN = 14;
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
 const std::string EMPTY_STRING = "";
 const std::string APPID_INPUT = "com.third.hiworld.example1";
@@ -1918,75 +1918,6 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1800, Function | SmallTest 
 }
 
 /**
- * @tc.number: baseBundleInstaller_1900
- * @tc.name: test CheckArkNativeFileWithOldInfo
- * @tc.desc: 1.Test the CheckArkNativeFileWithOldInfo of BaseBundleInstaller
-*/
-HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1900, Function | SmallTest | Level0)
-{
-    BaseBundleInstaller installer;
-    InnerBundleInfo oldInfo;
-    std::unordered_map<std::string, InnerBundleInfo> newInfos;
-    ApplicationInfo applicationInfo;
-    oldInfo.SetBaseApplicationInfo(applicationInfo);
-    oldInfo.SetArkNativeFileAbi("x86");
-    InnerBundleInfo info;
-    info.SetBaseApplicationInfo(applicationInfo);
-    info.SetArkNativeFileAbi("");
-    newInfos.try_emplace("so", info);
-    ErrCode ret = installer.CheckArkNativeFileWithOldInfo(oldInfo, newInfos);
-    EXPECT_EQ(ret, ERR_OK);
-
-    newInfos.clear();
-    info.SetArkNativeFileAbi("arm");
-    newInfos.try_emplace("so", info);
-    ret = installer.CheckArkNativeFileWithOldInfo(oldInfo, newInfos);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_AN_INCOMPATIBLE);
-
-    newInfos.clear();
-    info.SetArkNativeFileAbi("x86");
-    newInfos.try_emplace("so", info);
-    ret = installer.CheckArkNativeFileWithOldInfo(oldInfo, newInfos);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
- * @tc.number: baseBundleInstaller_2000
- * @tc.name: test CheckNativeSoWithOldInfo
- * @tc.desc: 1.Test the CheckNativeSoWithOldInfo of BaseBundleInstaller
-*/
-HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2000, Function | SmallTest | Level0)
-{
-    BaseBundleInstaller installer;
-    InnerBundleInfo oldInfo;
-    ApplicationInfo applicationInfo;
-    oldInfo.SetBaseApplicationInfo(applicationInfo);
-    oldInfo.SetNativeLibraryPath("/an/x86/x86.so");
-    InnerBundleInfo info;
-    info.SetBaseApplicationInfo(applicationInfo);
-    info.SetNativeLibraryPath("/an/arm/arm.so");
-    std::unordered_map<std::string, InnerBundleInfo> newInfos;
-    newInfos.try_emplace("so", info);
-    ErrCode ret = installer.CheckNativeSoWithOldInfo(oldInfo, newInfos);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_SO_INCOMPATIBLE);
-
-    newInfos.clear();
-    info.SetNativeLibraryPath("/an/x86/x86.so");
-    oldInfo.SetCpuAbi("arm");
-    info.SetCpuAbi("x86");
-    newInfos.try_emplace("so", info);
-    ret = installer.CheckNativeSoWithOldInfo(oldInfo, newInfos);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_SO_INCOMPATIBLE);
-
-    newInfos.clear();
-    info.SetNativeLibraryPath("");
-    oldInfo.SetCpuAbi("x86");
-    newInfos.try_emplace("so", info);
-    ret = installer.CheckNativeSoWithOldInfo(oldInfo, newInfos);
-    EXPECT_EQ(ret, ERR_OK);
-}
-
-/**
  * @tc.number: baseBundleInstaller_2100
  * @tc.name: test baseBundleInstaller
  * @tc.desc: 1.Test the dataMgr_ is nullptr
@@ -2014,7 +1945,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2100, Function | SmallTest 
         "bundleName", installParam, uid);
     EXPECT_EQ(ret, ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR);
     InnerBundleInfo info;
-    bool res = installer.GetInnerBundleInfo(info, recoverMode);
+    bool res = installer.GetInnerBundleInfoWithDisable(info, recoverMode);
     EXPECT_EQ(res, false);
     ResetDataMgr();
 
@@ -4432,6 +4363,36 @@ HWTEST_F(BmsBundleInstallerTest, BmsBundleInstallerTest_0010, TestSize.Level1)
 }
 
 /**
+ * @tc.number: InnerProcessNativeLibs_0100
+ * @tc.name: InnerProcessNativeLibs
+ * @tc.desc: test InnerProcessNativeLibs of BaseBundleInstaller with api13
+ */
+HWTEST_F(BmsBundleInstallerTest, InnerProcessNativeLibs_0100, TestSize.Level1)
+{
+    InnerBundleInfo info;
+    info.currentPackage_ = MODULE_NAME_TEST;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.name = MODULE_NAME_TEST;
+    moduleInfo.moduleName = MODULE_NAME_TEST;
+    moduleInfo.modulePackage = MODULE_NAME_TEST;
+    moduleInfo.cpuAbi = "libs/arm";
+    moduleInfo.nativeLibraryPath = "libs/arm";
+    moduleInfo.isLibIsolated = true;
+    moduleInfo.compressNativeLibs = false;
+    info.baseBundleInfo_->targetVersion = TARGET_VERSION_FOURTEEN;
+    info.innerModuleInfos_[MODULE_NAME_TEST] = moduleInfo;
+    info.baseApplicationInfo_->cpuAbi = "";
+    info.baseApplicationInfo_->nativeLibraryPath = "";
+
+    BaseBundleInstaller installer;
+    installer.modulePackage_ = MODULE_NAME_TEST;
+    std::string modulePath = "/data/test/bms_bundle_installer";
+    installer.modulePath_ = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
+    ErrCode ret = installer.InnerProcessNativeLibs(info, modulePath);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
  * @tc.number: BmsBundleInstallerTest_0020
  * @tc.name: InnerProcessNativeLibs
  * @tc.desc: test InnerProcessNativeLibs isLibIsolated true
@@ -5425,7 +5386,7 @@ HWTEST_F(BmsBundleInstallerTest, BeforeInstall_0100, Function | SmallTest | Leve
     installParam.isPreInstallApp = false;
 
     auto res = appServiceFwkInstaller.BeforeInstall(hspPaths, installParam);
-    EXPECT_EQ(res, ERR_APP_SERVICE_FWK_INSTALL_NOT_PREINSTALL);
+    EXPECT_EQ(res, ERR_OK);
 
     installParam.isPreInstallApp = true;
     res = appServiceFwkInstaller.BeforeInstall(hspPaths, installParam);
@@ -6019,6 +5980,25 @@ HWTEST_F(BmsBundleInstallerTest, ExtractEncryptedSoFiles_0100, Function | SmallT
 }
 
 /**
+ * @tc.number: ExtractEncryptedSoFiles_0200
+ * @tc.name: test ExtractEncryptedSoFiles
+ * @tc.desc: test ExtractEncryptedSoFiles of BaseBundleInstaller with api13
+ */
+HWTEST_F(BmsBundleInstallerTest, ExtractEncryptedSoFiles_0200, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo innerBundleInfo;
+    InnerModuleInfo moduleInfo;
+    moduleInfo.compressNativeLibs = true;
+    innerBundleInfo.innerModuleInfos_["aaa"] = moduleInfo;
+    innerBundleInfo.baseBundleInfo_->targetVersion = TARGET_VERSION_FOURTEEN;
+    std::string tmpSoPath = "";
+    int32_t uid = -1;
+    bool ret = installer.ExtractEncryptedSoFiles(innerBundleInfo, tmpSoPath, uid);
+    EXPECT_TRUE(ret);
+}
+
+/**
  * @tc.number: CopyPgoFile_0100
  * @tc.name: test CopyPgoFile
  * @tc.desc: test CopyPgoFile of BaseBundleInstaller
@@ -6524,23 +6504,6 @@ HWTEST_F(BmsBundleInstallerTest, GetInstallEventInfo_0100, Function | SmallTest 
 }
 
 /**
- * @tc.number: CheckArkNativeFileWithOldInfo_0100
- * @tc.name: test CheckArkNativeFileWithOldInfo
- * @tc.desc: test CheckArkNativeFileWithOldInfo of BaseBundleInstaller
-*/
-HWTEST_F(BmsBundleInstallerTest, CheckArkNativeFileWithOldInfo_0100, Function | SmallTest | Level1)
-{
-    BaseBundleInstaller installer;
-    InnerBundleInfo oldInfo;
-    std::unordered_map<std::string, InnerBundleInfo> newInfos;
-    ApplicationInfo applicationInfo;
-    oldInfo.SetBaseApplicationInfo(applicationInfo);
-    oldInfo.SetArkNativeFileAbi("x86");
-    ErrCode ret = installer.CheckArkNativeFileWithOldInfo(oldInfo, newInfos);
-    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_AN_INCOMPATIBLE);
-}
-
-/**
  * @tc.number: SetAppDistributionType_0100
  * @tc.name: test SetAppDistributionType
  * @tc.desc: test SetAppDistributionType of BaseBundleInstaller
@@ -6961,49 +6924,5 @@ HWTEST_F(BmsBundleInstallerTest, PreInstallBundleInfo_0100, Function | MediumTes
     nlohmann::json jsonObject;
     preInstallBundleInfo.ToJson(jsonObject);
     EXPECT_EQ(jsonObject["bundleName"], "com.acts.example");
-}
-
-/**
- * @tc.number: InstalldLoadCallback_0100
- * @tc.name: test InstalldLoadCallback
- * @tc.desc: test OnLoadSystemAbilitySuccess of InstalldLoadCallback
-*/
-HWTEST_F(BmsBundleInstallerTest, InstalldLoadCallback_0100, Function | SmallTest | Level1)
-{
-    InstalldLoadCallback installdLoadCallback;
-
-    int32_t systemAbilityId = INSTALLD_SERVICE_ID + 1;
-    sptr<ISystemAbilityManager> systemAbilityManager =
-        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
-    if (!systemAbilityManager) {
-        systemAbilityManager = nullptr;
-    }
-    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
-    if (!remoteObject) {
-        remoteObject = nullptr;
-    }
-    installdLoadCallback.OnLoadSystemAbilitySuccess(systemAbilityId, remoteObject);
-
-    systemAbilityId = INSTALLD_SERVICE_ID;
-    installdLoadCallback.OnLoadSystemAbilitySuccess(systemAbilityId, remoteObject);
-
-    remoteObject = nullptr;
-    installdLoadCallback.OnLoadSystemAbilitySuccess(systemAbilityId, remoteObject);
-}
-
-/**
- * @tc.number: InstalldLoadCallback_0200
- * @tc.name: test InstalldLoadCallback
- * @tc.desc: test OnLoadSystemAbilityFail of InstalldLoadCallback
-*/
-HWTEST_F(BmsBundleInstallerTest, InstalldLoadCallback_0200, Function | SmallTest | Level1)
-{
-    InstalldLoadCallback installdLoadCallback;
-
-    int32_t systemAbilityId = INSTALLD_SERVICE_ID + 1;
-    installdLoadCallback.OnLoadSystemAbilityFail(systemAbilityId);
-
-    systemAbilityId = INSTALLD_SERVICE_ID;
-    installdLoadCallback.OnLoadSystemAbilityFail(systemAbilityId);
 }
 } // OHOS
