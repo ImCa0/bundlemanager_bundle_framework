@@ -285,9 +285,6 @@ ErrCode BaseBundleInstaller::Recover(
     }
     int32_t uid = Constants::INVALID_UID;
     ErrCode result = ProcessRecover(bundleName, installParam, uid);
-    if (result == ERR_OK) {
-        UtdHandler::InstallUtdAsync(bundleName, userId_);
-    }
     if (installParam.needSendEvent && dataMgr_) {
         NotifyBundleEvents installRes = {
             .type = NotifyType::INSTALL,
@@ -1297,8 +1294,8 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     ProcessQuickFixWhenInstallNewModule(installParam, newInfos);
     BundleResourceHelper::AddResourceInfoByBundleName(bundleName_, userId_);
     VerifyDomain();
-    UtdHandler::InstallUtdAsync(bundleName_, userId_);
     MarkInstallFinish();
+    UtdHandler::InstallUtdAsync(bundleName_, userId_);
     return result;
 }
 
@@ -1894,6 +1891,7 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
             userGuard.Dismiss();
             uid = oldInfo.GetUid(userId_);
             GetInstallEventInfo(oldInfo, sysEventInfo_);
+            UtdHandler::InstallUtdAsync(bundleName, userId_);
             return ERR_OK;
         }
     }
