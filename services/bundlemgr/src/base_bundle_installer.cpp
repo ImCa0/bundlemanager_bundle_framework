@@ -285,6 +285,9 @@ ErrCode BaseBundleInstaller::Recover(
     }
     int32_t uid = Constants::INVALID_UID;
     ErrCode result = ProcessRecover(bundleName, installParam, uid);
+    if (result == ERR_OK) {
+        UtdHandler::InstallUtdAsync(bundleName, userId_);
+    }
     if (installParam.needSendEvent && dataMgr_) {
         NotifyBundleEvents installRes = {
             .type = NotifyType::INSTALL,
