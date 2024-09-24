@@ -3295,7 +3295,12 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
         }
     }
 
-    ExtractResourceFiles(info, modulePath);
+    int32_t apiTargetVersion = info.GetBaseApplicationInfo().apiTargetVersion;
+    if (!info.IsPreInstallApp() && apiTargetVersion <= ServiceConstants::API_VERSION_NINE) {
+        ExtractResourceFiles(modulePath);
+        LOG_D(BMS_TAG_INSTALLER, "apiTargetVersion is %{public}d, extract resource files", apiTargetVersion);
+    }
+    
 
     result = ExtractResFileDir(modulePath);
     if (result != ERR_OK) {
@@ -3333,15 +3338,9 @@ ErrCode BaseBundleInstaller::ExtractModule(InnerBundleInfo &info, const std::str
     return ERR_OK;
 }
 
-void BaseBundleInstaller::ExtractResourceFiles(const InnerBundleInfo &info, const std::string &targetPath) const
+void BaseBundleInstaller::ExtractResourceFiles(const std::string &targetPath) const
 {
     LOG_D(BMS_TAG_INSTALLER, "ExtractResourceFiles begin");
-    int32_t apiTargetVersion = info.GetBaseApplicationInfo().apiTargetVersion;
-    if (info.IsPreInstallApp() || apiTargetVersion > ServiceConstants::API_VERSION_NINE) {
-        LOG_D(BMS_TAG_INSTALLER, "no need to extract resource files");
-        return;
-    }
-    LOG_D(BMS_TAG_INSTALLER, "apiTargetVersion is %{public}d, extract resource files", apiTargetVersion);
     ExtractParam extractParam;
     extractParam.srcPath = modulePath_;
     extractParam.targetPath = targetPath + ServiceConstants::PATH_SEPARATOR;
