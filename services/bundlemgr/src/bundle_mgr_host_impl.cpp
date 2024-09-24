@@ -2652,7 +2652,7 @@ bool BundleMgrHostImpl::QueryExtensionAbilityInfos(const ExtensionAbilityType &e
     return true;
 }
 
-const std::shared_ptr<BundleDataMgr> BundleMgrHostImpl::GetDataMgrFromService()
+const std::shared_ptr<BundleDataMgr> GetDataMgrFromService()
 {
     return DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
 }
