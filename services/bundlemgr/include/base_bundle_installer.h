@@ -732,7 +732,7 @@ private:
     void CheckBundleNameAndStratAbility(const std::string &bundleName, const std::string &appIdentifier) const;
     void GetUninstallBundleInfo(bool isKeepData, int32_t userId,
         const InnerBundleInfo &oldInfo, UninstallBundleInfo &uninstallBundleInfo);
-    bool CheckInstallOnKeepData(const std::string &bundleName, bool isOTA,
+    bool CheckInstallOnKeepData(const std::string &bundleName, bool isPreInstallApp,
         const std::unordered_map<std::string, InnerBundleInfo> &infos);
     void SaveUninstallBundleInfo(const std::string bundleName, bool isKeepData,
         const UninstallBundleInfo &uninstallBundleInfo);
