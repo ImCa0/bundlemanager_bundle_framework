@@ -1565,6 +1565,11 @@ public:
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
+    virtual ErrCode GetDirByBundleNameAndAppIndex(const std::string &bundleName, int32_t appIndex,
+        std::string &dataDir)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
 
     /**
      * @brief Obtains BundleInfo of all continuable bundles available in the system.

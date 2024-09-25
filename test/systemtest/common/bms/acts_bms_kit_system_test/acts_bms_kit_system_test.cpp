@@ -9552,6 +9552,69 @@ std::cout << "END GetOdidByBundleName_0002" << std::endl;
 }
 
 /**
+ * @tc.number: GetDirByBundleNameAndAppIndex_0001
+ * @tc.name: test GetDirByBundleNameAndAppIndex interface
+ * @tc.desc: GetDirByBundleNameAndAppIndex failed for app index is invalid
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetDirByBundleNameAndAppIndex_0001, Function | MediumTest | Level1)
+{
+std::cout << "START GetDirByBundleNameAndAppIndex_0001" << std::endl;
+sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+ASSERT_NE(bundleMgrProxy, nullptr);
+
+std::string dataDir;
+std::string bundleName = "com.example.application";
+auto queryResult = bundleMgrProxy->GetDirByBundleNameAndAppIndex(bundleName, -1, dataDir);
+
+EXPECT_NE(queryResult, ERR_OK);
+EXPECT_TRUE(dataDir.empty());
+
+std::cout << "END GetDirByBundleNameAndAppIndex_0001" << std::endl;
+}
+
+/**
+ * @tc.number: GetDirByBundleNameAndAppIndex_0002
+ * @tc.name: test GetDirByBundleNameAndAppIndex interface
+ * @tc.desc: ret is ERR_OK
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetDirByBundleNameAndAppIndex_0002, Function | MediumTest | Level1)
+{
+std::cout << "START GetDirByBundleNameAndAppIndex_0001" << std::endl;
+sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+ASSERT_NE(bundleMgrProxy, nullptr);
+
+std::string dataDir;
+std::string bundleName = "com.example.application";
+auto queryResult = bundleMgrProxy->GetDirByBundleNameAndAppIndex(bundleName, 1, dataDir);
+
+EXPECT_EQ(queryResult, ERR_OK);
+EXPECT_EQ(dataDir, "+clone-1+com.example.application");
+APP_LOGE("GetDirByBundleNameAndAppIndex_0002 dataDir: %{public}s", dataDir.c_str());
+std::cout << "END GetDirByBundleNameAndAppIndex_0002" << std::endl;
+}
+
+/**
+ * @tc.number: GetDirByBundleNameAndAppIndex_0003
+ * @tc.name: test GetDirByBundleNameAndAppIndex interface
+ * @tc.desc: ret is ERR_OK
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetDirByBundleNameAndAppIndex_0003, Function | MediumTest | Level1)
+{
+std::cout << "START GetDirByBundleNameAndAppIndex_0001" << std::endl;
+sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+ASSERT_NE(bundleMgrProxy, nullptr);
+
+std::string dataDir;
+std::string bundleName = "com.example.application";
+auto queryResult = bundleMgrProxy->GetDirByBundleNameAndAppIndex(bundleName, 0, dataDir);
+
+EXPECT_EQ(queryResult, ERR_OK);
+EXPECT_EQ(dataDir, "com.example.application");
+APP_LOGE("GetDirByBundleNameAndAppIndex_0002 dataDir: %{public}s", dataDir.c_str());
+std::cout << "END GetDirByBundleNameAndAppIndex_0003" << std::endl;
+}
+
+/**
  * @tc.number: GetSignatureInfoByBundleName_0100
  * @tc.name: test GetSignatureInfoByBundleName interface
  * @tc.desc: 1.ret is ERR_OK
