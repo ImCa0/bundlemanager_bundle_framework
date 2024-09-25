@@ -4877,24 +4877,15 @@ bool BundleDataMgr::GetShortcutInfosByInnerBundleInfo(
 }
 
 ErrCode BundleDataMgr::GetShortcutInfoV9(
-    const std::string &bundleName, int32_t userId, std::vector<ShortcutInfo> &shortcutInfos) const
+    const std::string &bundleName, std::vector<ShortcutInfo> &shortcutInfos) const
 {
-    int32_t requestUserId = GetUserId(userId);
-    if (requestUserId == Constants::INVALID_USERID) {
-        APP_LOGW("input invalid userid, bundleName:%{public}s, userId:%{public}d", bundleName.c_str(), userId);
-        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
-    }
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
-    InnerBundleInfo innerBundleInfo;
-    ErrCode ret = GetInnerBundleInfoWithFlagsV9(bundleName,
-        BundleFlag::GET_BUNDLE_DEFAULT, innerBundleInfo, requestUserId);
-    if (ret != ERR_OK) {
-        APP_LOGD("GetInnerBundleInfoWithFlagsV9 failed, bundleName:%{public}s, requestUserId:%{public}d",
-            bundleName.c_str(), requestUserId);
-        return ret;
+    auto it = bundleInfos_.find(bundleName);
+    if (it == bundleInfos_.end()) {
+        APP_LOGE("%{public}s not found", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
-
-    GetShortcutInfosByInnerBundleInfo(innerBundleInfo, shortcutInfos);
+    GetShortcutInfosByInnerBundleInfo(it->second, shortcutInfos);
     return ERR_OK;
 }
 

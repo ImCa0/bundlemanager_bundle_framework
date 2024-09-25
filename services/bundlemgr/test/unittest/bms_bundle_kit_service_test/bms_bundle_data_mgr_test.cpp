@@ -2661,7 +2661,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetShortcutInfoV9_0100, Function | SmallTest | Le
 {
     std::vector<ShortcutInfo> shortcutInfos;
     GetBundleDataMgr()->multiUserIdsSet_.insert(USERID);
-    ErrCode res = GetBundleDataMgr()->GetShortcutInfoV9("", USERID, shortcutInfos);
+    ErrCode res = GetBundleDataMgr()->GetShortcutInfoV9("", shortcutInfos);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
     GetBundleDataMgr()->multiUserIdsSet_.clear();
 }
@@ -7197,7 +7197,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetBundleInfosForContinuation_0100, Function | Sm
     bundleInfo.abilityInfos.push_back(abilityInfo);
     bundleInfos.push_back(bundleInfo);
     ClearDataMgr();
- 
+
     ResetDataMgr();
     GetBundleDataMgr()->GetBundleInfosForContinuation(bundleInfos);
     EXPECT_TRUE(bundleInfos.empty());
