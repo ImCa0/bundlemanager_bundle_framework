@@ -934,10 +934,6 @@ ErrCode BundleInstallChecker::CheckAppLabelInfo(
             LOG_W(BMS_TAG_INSTALLER, "releaseType not same: [%{public}s, %{public}s] vs [%{public}s, %{public}s]",
                 moduleName.c_str(), releaseType.c_str(),
                 info.second.GetCurModuleName().c_str(), info.second.GetReleaseType().c_str());
-            if (!isHsp && !info.second.IsHsp()) {
-                LOG_E(BMS_TAG_INSTALLER, "releaseType not same");
-                return ERR_APPEXECFWK_INSTALL_RELEASETYPE_NOT_SAME;
-            }
         }
         if (singleton != info.second.IsSingleton()) {
             LOG_E(BMS_TAG_INSTALLER, "singleton not same");
