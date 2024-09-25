@@ -2646,9 +2646,22 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
 
     for (auto &loadIter : loadExistData_) {
         std::string bundleName = loadIter.first;
+        BundleInfo hasInstalledInfo;
+        auto hasBundleInstalled = dataMgr->GetBundleInfo(
+            bundleName, BundleFlag::GET_BUNDLE_DEFAULT, hasInstalledInfo, Constants::ANY_USERID);
+        if (!hasBundleInstalled) {
+            LOG_W(BMS_TAG_DEFAULT, "app(%{public}s) maybe has been uninstall", bundleName.c_str());
+            continue;
+        }
         auto listIter = hapParseInfoMap_.find(bundleName);
         if (listIter == hapParseInfoMap_.end()) {
             LOG_I(BMS_TAG_DEFAULT, "ProcessRebootBundleUninstall OTA uninstall app(%{public}s)", bundleName.c_str());
+            for (const auto &hapModuleInfo : bundleInfo.hapModuleInfos) {
+                if (hapModuleInfo.hapPath.find(Constants::BUNDLE_CODE_DIR) == 0) {
+                    LOG_I(BMS_TAG_DEFAULT, "no need to uninstall app(%{public}s) deu to update", bundleName.c_str());
+                    continue;
+                }
+            }
             SystemBundleInstaller installer;
             if (!installer.UninstallSystemBundle(bundleName)) {
                 LOG_E(BMS_TAG_DEFAULT, "OTA uninstall app(%{public}s) error", bundleName.c_str());
@@ -2661,13 +2674,6 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
             continue;
         }
 
-        BundleInfo hasInstalledInfo;
-        auto hasBundleInstalled = dataMgr->GetBundleInfo(
-            bundleName, BundleFlag::GET_BUNDLE_DEFAULT, hasInstalledInfo, Constants::ANY_USERID);
-        if (!hasBundleInstalled) {
-            LOG_W(BMS_TAG_DEFAULT, "app(%{public}s) maybe has been uninstall", bundleName.c_str());
-            continue;
-        }
         // Check the installed module
         bool isDownGrade = false;
         if (InnerProcessUninstallModule(hasInstalledInfo, listIter->second, isDownGrade)) {
