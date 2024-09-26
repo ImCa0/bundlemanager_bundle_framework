@@ -3407,7 +3407,7 @@ HWTEST_F(BmsBundleManagerTest, TestMgrByUserId_0022, Function | SmallTest | Leve
         TEST_BUNDLE_NAME, Constants::INVALID_USERID, shortcutInfos);
     EXPECT_EQ(testRet, false);
     ErrCode testRet1 = GetBundleDataMgr()->GetShortcutInfoV9(
-        TEST_BUNDLE_NAME, Constants::INVALID_USERID, shortcutInfos);
+        TEST_BUNDLE_NAME, shortcutInfos);
     EXPECT_EQ(testRet1, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
 }
 
