@@ -1255,4 +1255,53 @@ HWTEST_F(BmsEventHandlerTest, InnerMultiProcessBundleInstall_0100, Function | Sm
         EXPECT_TRUE(ret);
     }
 }
+
+/**
+ * @tc.number: BMSEventHandler_0100
+ * @tc.name: test CheckHapPaths
+ * @tc.desc: 1.Test CheckHapPaths the BMSEventHandler
+*/
+HWTEST_F(BmsEventHandlerTest, BMSEventHandler_0100, Function | MediumTest | Level1)
+{
+    std::shared_ptr<BMSEventHandler> handle = std::make_shared<BMSEventHandler>();
+    ASSERT_NE(handle, nullptr);
+
+    int32_t userId = 100;
+    handle->ProcessBootBundleInstallFromScan(userId);
+
+    PreScanInfo preScanInfo;
+    handle->ProcessSystemHspInstall(preScanInfo);
+
+    int32_t taskPriority = 1;
+    std::vector<PreScanInfo> tasks;
+    handle->AddTaskParallel(taskPriority, tasks, userId);
+
+    handle->OnBundleRebootStart();
+
+    handle->ProcessRebootBundle();
+
+    handle->InnerProcessCheckPreinstallData();
+
+    handle->ProcessCheckAppLogDir();
+
+    handle->InnerProcessCheckAppLogDir();
+
+    handle->ProcessCheckAppFileManagerDir();
+
+    handle->InnerProcessCheckAppFileManagerDir();
+
+    handle->ProcessCheckShaderCacheDir();
+
+    handle->InnerProcessCheckShaderCacheDir();
+
+    handle->ProcessCheckCloudShaderDir();
+
+    handle->ProcessNewBackupDir();
+
+    handle->InnerProcessCheckCloudShaderDir();
+
+    std::vector<std::string> hapPaths;
+    std::vector<std::string> ret = handle->CheckHapPaths(hapPaths);
+    EXPECT_EQ(ret.size(), 0);
+}
 } // OHOS

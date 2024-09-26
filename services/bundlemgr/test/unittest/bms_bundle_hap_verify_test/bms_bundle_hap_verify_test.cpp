@@ -145,6 +145,19 @@ HWTEST_F(BmsBundleHapVerifyTest, EnableDebug_0100, Function | SmallTest | Level0
 }
 
 /**
+ * @tc.number: EnableDebug_0200
+ * Function: enableDebug
+ * @tc.name: test enableDebug
+ * @tc.desc: enableDebug
+ */
+HWTEST_F(BmsBundleHapVerifyTest, EnableDebug_0200, Function | SmallTest | Level0)
+{
+    BundleVerifyMgr::isDebug_ = true;
+    BundleVerifyMgr::EnableDebug();
+    EXPECT_TRUE(BundleVerifyMgr::isDebug_);
+}
+
+/**
  * @tc.number: DisableDebug_0100
  * Function: DisableDebug
  * @tc.name: test DisableDebug

@@ -6017,4 +6017,30 @@ HWTEST_F(BmsBundleManagerTest, PreInstallDataStorageRdb_0100, Function | SmallTe
     ret = preInstallDataStorage->LoadPreInstallBundleInfo(bundleName, preInstallBundleInfo);
     EXPECT_FALSE(ret);
 }
+
+/**
+ * @tc.number: PreInstallDataStorageRdb_0200
+ * @tc.name: test LoadAllPreInstallBundleInfos
+ * @tc.desc: test LoadAllPreInstallBundleInfos the PreInstallDataStorageRdb
+ */
+HWTEST_F(BmsBundleManagerTest, PreInstallDataStorageRdb_0200, Function | SmallTest | Level1)
+{
+    std::unique_ptr<PreInstallDataStorageRdb> preInstallDataStorage =
+        std::make_unique<PreInstallDataStorageRdb>();
+    ASSERT_NE(preInstallDataStorage, nullptr);
+    
+    std::map<std::string, std::string> datas;
+    std::vector<PreInstallBundleInfo> preInstallBundleInfos;
+    preInstallDataStorage->TransformStrToInfo(datas, preInstallBundleInfos);
+
+    std::map<std::string, PreInstallBundleInfo> infos;
+    preInstallDataStorage->UpdateDataBase(infos);
+
+    bool ret = preInstallDataStorage->LoadAllPreInstallBundleInfos(preInstallBundleInfos);
+    EXPECT_TRUE(ret);
+
+    preInstallDataStorage->rdbDataManager_ = nullptr;
+    ret = preInstallDataStorage->LoadAllPreInstallBundleInfos(preInstallBundleInfos);
+    EXPECT_FALSE(ret);
+}
 } // OHOS

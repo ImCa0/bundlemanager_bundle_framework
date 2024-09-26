@@ -34,6 +34,7 @@
 #include "app_domain_verify_mgr_client.h"
 #endif
 #include "app_service_fwk/app_service_fwk_installer.h"
+#include "bms_key_event_mgr.h"
 #include "bundle_info.h"
 #include "bundle_installer_host.h"
 #include "bundle_mgr_service.h"
@@ -6483,6 +6484,22 @@ HWTEST_F(BmsBundleInstallerTest, HmpBundleInstaller_0300, Function | MediumTest 
 }
 
 /**
+ * @tc.number: CodeSignHelper_0100
+ * @tc.name: test IsHapChecked
+ * @tc.desc: 1.Test IsHapChecked the CodeSignHelper
+*/
+HWTEST_F(BmsBundleInstallerTest, CodeSignHelper_0100, Function | MediumTest | Level1)
+{
+    CodeSignHelper helper;
+
+    bool checked = true;
+    helper.SetHapChecked(checked);
+
+    bool ret = helper.IsHapChecked();
+    EXPECT_TRUE(ret);
+}
+
+/**
  * @tc.number: GetInstallEventInfo_0100
  * @tc.name: test GetInstallEventInfo
  * @tc.desc: test GetInstallEventInfo of BaseBundleInstaller
@@ -6922,5 +6939,42 @@ HWTEST_F(BmsBundleInstallerTest, PreInstallBundleInfo_0100, Function | MediumTes
     nlohmann::json jsonObject;
     preInstallBundleInfo.ToJson(jsonObject);
     EXPECT_EQ(jsonObject["bundleName"], "com.acts.example");
+}
+
+/**
+ * @tc.number: BundleMgrService_0200
+ * @tc.name: test GetAppControlProxy
+ * @tc.desc: 1.Test GetAppControlProxy the BundleMgrService
+*/
+HWTEST_F(BmsBundleInstallerTest, BundleMgrService_0200, Function | MediumTest | Level1)
+{
+    BundleMgrService service;
+
+    int32_t type = 5;
+    int32_t level = 0;
+    std::string action;
+    service.OnDeviceLevelChanged(type, level, action);
+
+    auto ret = service.GetAppControlProxy();
+    EXPECT_NE(ret, nullptr);
+
+    service.ready_ = true;
+    bool isInit = service.Init();
+    EXPECT_FALSE(isInit);
+}
+
+/**
+ * @tc.number: BmsKeyEventMgr_0100
+ * @tc.name: test ProcessMainBundleStatusFinally
+ * @tc.desc: 1.Test ProcessMainBundleStatusFinally the BmsKeyEventMgr
+*/
+HWTEST_F(BmsBundleInstallerTest, BmsKeyEventMgr_0100, Function | MediumTest | Level1)
+{
+    std::string bundleName;
+    int32_t errCode = 0;
+    BmsKeyEventMgr::ProcessMainBundleInstallFailed(bundleName, errCode);
+    BmsKeyEventMgr::ProcessMainBundleStatusFinally();
+
+    EXPECT_TRUE(BmsKeyEventMgr::isMainBundleReady_);
 }
 } // OHOS
