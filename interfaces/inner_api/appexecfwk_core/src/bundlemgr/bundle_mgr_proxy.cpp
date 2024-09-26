@@ -5227,6 +5227,23 @@ ErrCode BundleMgrProxy::GetOdidByBundleName(const std::string &bundleName, std::
     return ret;
 }
 
+ErrCode BundleMgrProxy::GetDirByBundleNameAndAppIndex(const std::string &bundleName, int32_t appIndex,
+        std::string &dataDir)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "GetDirByBundleNameAndAppIndex called");
+    if (appIndex < 0) {
+        return ERR_BUNDLE_MANAGER_GET_DIR_INVALID_APP_INDEX;
+    }
+    if (appIndex == 0) {
+        dataDir = bundleName;
+    } else {
+        dataDir = "+clone-" + std::to_string(appIndex) + "+" + bundleName;
+
+    }
+    return ERR_OK;
+}
+
 bool BundleMgrProxy::GetBundleInfosForContinuation(
     int32_t flags, std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {

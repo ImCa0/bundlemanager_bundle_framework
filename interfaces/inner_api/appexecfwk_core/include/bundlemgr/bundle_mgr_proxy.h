@@ -1091,6 +1091,9 @@ public:
 
     virtual ErrCode GetOdidByBundleName(const std::string &bundleName, std::string &odid) override;
 
+    virtual ErrCode GetDirByBundleNameAndAppIndex(const std::string &bundleName, int32_t appIndex,
+        std::string &dataDir) override;
+
     /**
      * @brief Obtains BundleInfo of all continuable bundles available in the system through the proxy object.
      * @param flag Indicates the flag used to specify information contained in the BundleInfo that will be returned.
