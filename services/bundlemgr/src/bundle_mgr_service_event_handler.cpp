@@ -212,7 +212,7 @@ void BMSEventHandler::OnBmsStarting()
 {
     LOG_I(BMS_TAG_DEFAULT, "BMSEventHandler OnBmsStarting start");
     // Judge whether there is install info in the persistent Db
-    if (LoadInstallInfosFromDb()) {
+    if (!GetOldSystemFingerprint().empty() && LoadInstallInfosFromDb()) {
         LOG_NOFUNC_I(BMS_TAG_DEFAULT, "OnBmsStarting Load install info from db success");
         BundleRebootStartEvent();
         return;
