@@ -15,6 +15,7 @@
 #define private public
 
 #include <gtest/gtest.h>
+#include <thread>
 
 #include "bundle_constants.h"
 #include "bundle_data_storage_rdb.h"
@@ -24,12 +25,14 @@
 #endif
 #include "preinstall_data_storage_rdb.h"
 #include "rdb_data_manager.h"
+#include "thread_pool.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;
 using namespace OHOS;
 
 namespace {
+const int8_t CHECK_INTERVAL = 50; // 50ms
 const std::string DB_PATH = "/data/test/";
 const std::string DB_NAME = "rdbTestDb.db";
 const std::string TABLE_NAME = "rdbTestTable";
@@ -45,6 +48,8 @@ const uint32_t TEST_VERSION = 1;
 const std::string TEST_BUNDLE_NAME_TWO = "com.test.rdbtwo";
 const std::string TEST_NAME_TWO = "NameTwo";
 const uint32_t TEST_VERSION_TWO = 2;
+const int8_t TASK_NUM = 2;
+const char* THREAD_POOL_NAME = "rdbTestThreadPool";
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 const int32_t TEST_USERID = 500;
 const std::string TEST_DEFAULT_APP_TYPE = "IMAGE";
@@ -522,6 +527,52 @@ HWTEST_F(BmsRdbDataManagerTest, RdbDataManager_1000, Function | SmallTest | Leve
     NativeRdb::AbsRdbPredicates absRdbPredicates("TableName");
     auto ret = rdbDataManager->QueryData(absRdbPredicates);
     EXPECT_EQ(ret, nullptr);
+}
+
+/**
+ * @tc.number: RdbDataManager_1100
+ * @tc.name: test retry
+ * @tc.desc: 1.test the interface of RdbDataManager
+ */
+HWTEST_F(BmsRdbDataManagerTest, RdbDataManager_1100, Function | SmallTest | Level1)
+{
+    auto rdbDataManager = OpenDbAndTable();
+    ASSERT_NE(rdbDataManager, nullptr);
+
+    std::shared_ptr<ThreadPool> threadPool = std::make_shared<ThreadPool>(THREAD_POOL_NAME);
+    ASSERT_NE(threadPool, nullptr);
+
+    bool ret1 = false;
+    bool ret2 = true;
+    threadPool->Start(TASK_NUM);
+    threadPool->SetMaxTaskNum(TASK_NUM);
+    std::vector<NativeRdb::ValuesBucket> valuesBuckets;
+    for (int32_t i = 0; i < 500000; i++) {
+        NativeRdb::ValuesBucket valuesBucket;
+        valuesBucket.PutString("KEY", KEY_ONE);
+        valuesBucket.PutString("VALUE", VALUE_ONE);
+        valuesBuckets.push_back(valuesBucket);
+    }
+    auto task1 = [rdbDataManager, &ret1, &valuesBuckets]() {
+        int64_t insertNum = 0;
+        ret1 = rdbDataManager->BatchInsert(insertNum, valuesBuckets);
+    };
+    auto task2 = [rdbDataManager, &ret2]() {
+        for (int32_t i = 0; i < 100000; i++) {
+            ret2 = rdbDataManager->InsertData(KEY_TWO, VALUE_TWO);
+            if (!ret2) {
+                break;
+            }
+        }
+    };
+    threadPool->AddTask(task1);
+    threadPool->AddTask(task2);
+    while (threadPool->GetCurTaskNum() > 0) {
+        std::this_thread::sleep_for(std::chrono::milliseconds(CHECK_INTERVAL));
+    }
+    threadPool->Stop();
+    EXPECT_EQ(ret1, true);
+    EXPECT_EQ(ret2, false);
 }
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
