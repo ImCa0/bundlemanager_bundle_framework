@@ -873,7 +873,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     auto it = newInfos.begin();
     if (!isAppExist_) {
         LOG_I(BMS_TAG_INSTALLER, "app is not exist");
-        if (!CheckInstallOnKeepData(bundleName_, installParam.isOTA, newInfos)) {
+        if (!CheckInstallOnKeepData(bundleName_, installParam.isPreInstallApp, newInfos)) {
             LOG_E(BMS_TAG_INSTALLER, "check failed");
             return ERR_APPEXECFWK_INSTALL_FAILED_INCONSISTENT_SIGNATURE;
         }
@@ -3126,10 +3126,10 @@ void BaseBundleInstaller::DeleteUninstallBundleInfo(const std::string &bundleNam
     }
 }
 
-bool BaseBundleInstaller::CheckInstallOnKeepData(const std::string &bundleName, bool isOTA,
+bool BaseBundleInstaller::CheckInstallOnKeepData(const std::string &bundleName, bool isPreInstallApp,
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
-    if (isOTA) {
+    if (isPreInstallApp) {
         return true;
     }
     if (!InitDataMgr() || infos.empty()) {
