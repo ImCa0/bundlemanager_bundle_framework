@@ -524,6 +524,55 @@ HWTEST_F(BmsRdbDataManagerTest, RdbDataManager_1000, Function | SmallTest | Leve
     EXPECT_EQ(ret, nullptr);
 }
 
+/**
+ * @tc.number: RdbDataManager_1100
+ * @tc.name: test update insert query delete
+ * @tc.desc: 1.test the interface of RdbDataManager
+ */
+HWTEST_F(BmsRdbDataManagerTest, RdbDataManager_1100, Function | SmallTest | Level1)
+{
+    auto rdbDataManager = OpenDbAndTable();
+    ASSERT_NE(rdbDataManager, nullptr);
+
+    auto rdbStore = rdbDataManager->GetRdbStore();
+    ASSERT_NE(rdbStore, nullptr);
+
+    NativeRdb::ValuesBucket valuesBucket_1;
+    valuesBucket_1.PutString("key", KEY_ONE);
+    valuesBucket_1.PutString("value", VALUE_ONE);
+    NativeRdb::AbsRdbPredicates absRdbPredicates(TABLE_NAME);
+    absRdbPredicates.EqualTo("key", KEY_ONE);
+    int64_t rowId = -1;
+
+    auto ret_1 = rdbDataManager->InsertWithRetry(rdbStore, rowId, valuesBucket_1);
+    EXPECT_EQ(ret_1 == NativeRdb::E_OK, true);
+
+    NativeRdb::ValuesBucket valuesBucket_2;
+    valuesBucket_2.PutString("key", KEY_ONE);
+    valuesBucket_2.PutString("value", VALUE_TWO);
+    int32_t id = -1;
+    auto ret_2 = rdbDataManager->UpdateWithRetry(rdbStore, id, valuesBucket_2, absRdbPredicates);
+    EXPECT_EQ(ret_2 == NativeRdb::E_OK, true);
+
+    std::vector<NativeRdb::ValuesBucket> valuesBuckets;
+    valuesBuckets.push_back(valuesBucket_1);
+    int64_t outInsertNum = 0;
+    auto ret_3 = rdbDataManager->BatchInsertWithRetry(rdbStore, outInsertNum, valuesBuckets);
+    EXPECT_EQ(ret_3 == NativeRdb::E_OK, true);
+
+    std::shared_ptr<NativeRdb::AbsSharedResultSet> absSharedResultSet = nullptr;
+    auto ret_4 = rdbDataManager->QueryWithRetry(rdbStore, absSharedResultSet, absRdbPredicates);
+    EXPECT_EQ(ret_4, true);
+
+    std::shared_ptr<NativeRdb::ResultSet> resultSet = nullptr;
+    rdbDataManager->QueryByStepWithRetry(rdbStore, resultSet, absRdbPredicates);
+    EXPECT_NE(resultSet, nullptr);
+
+    id = -1;
+    auto ret_5 = rdbDataManager->DeleteWithRetry(rdbStore, id, absRdbPredicates);
+    EXPECT_EQ(ret_5 == NativeRdb::E_OK, true);
+}
+
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 /**
  * @tc.number: DefaultAppRdb_0100

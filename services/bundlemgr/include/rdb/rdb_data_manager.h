@@ -58,6 +58,21 @@ public:
     bool CheckIsSatisfyTime();
 private:
     std::shared_ptr<NativeRdb::RdbStore> GetRdbStore();
+    int32_t UpdateWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore, int32_t &rowId,
+        const NativeRdb::ValuesBucket &valuesBucket,  const NativeRdb::AbsRdbPredicates &absRdbPredicates);
+    int32_t DeleteWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore, int32_t &rowId,
+        const NativeRdb::AbsRdbPredicates &absRdbPredicates);
+    int32_t InsertWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore, int64_t &rowId,
+        const NativeRdb::ValuesBucket &valuesBucket);
+    int32_t BatchInsertWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore, int64_t &outInsertNum,
+        const std::vector<NativeRdb::ValuesBucket> &valuesBuckets);
+    bool QueryWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore,
+        std::shared_ptr<NativeRdb::AbsSharedResultSet> &absSharedResultSet,
+        const NativeRdb::AbsRdbPredicates &absRdbPredicates);
+    void QueryByStepWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore,
+        std::shared_ptr<NativeRdb::ResultSet> &resultSet,
+        const NativeRdb::AbsRdbPredicates &absRdbPredicates);
+    bool IsRetryErrCode(int32_t errCode);
     std::mutex rdbMutex_;
     std::shared_ptr<NativeRdb::RdbStore> rdbStore_;
     bool isInitial_ = false;
