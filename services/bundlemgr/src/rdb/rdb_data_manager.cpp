@@ -34,6 +34,8 @@ constexpr const char* BMS_BACK_UP_RDB_NAME = "bms-backup.db";
 constexpr int32_t OPERATION_TYPE_OF_INSUFFICIENT_DISK = 3;
 static std::atomic<int64_t> g_lastReportTime = 0;
 constexpr int64_t REPORTING_INTERVAL = 1000 * 60 * 30; // 30min
+constexpr int32_t RETRY_TIMES = 2;
+constexpr int32_t RETRY_INTERVAL = 1; // 1ms
 }
 
 std::mutex RdbDataManager::restoreRdbMutex_;
@@ -159,8 +161,7 @@ bool RdbDataManager::InsertData(const std::string &key, const std::string &value
     NativeRdb::ValuesBucket valuesBucket;
     valuesBucket.PutString(BMS_KEY, key);
     valuesBucket.PutString(BMS_VALUE, value);
-    auto ret = rdbStore->InsertWithConflictResolution(
-        rowId, bmsRdbConfig_.tableName, valuesBucket, NativeRdb::ConflictResolution::ON_CONFLICT_REPLACE);
+    auto ret = InsertWithRetry(rdbStore, rowId, valuesBucket);
     return ret == NativeRdb::E_OK;
 }
 
@@ -174,8 +175,7 @@ bool RdbDataManager::InsertData(const NativeRdb::ValuesBucket &valuesBucket)
     }
 
     int64_t rowId = -1;
-    auto ret = rdbStore->InsertWithConflictResolution(
-        rowId, bmsRdbConfig_.tableName, valuesBucket, NativeRdb::ConflictResolution::ON_CONFLICT_REPLACE);
+    auto ret = InsertWithRetry(rdbStore, rowId, valuesBucket);
     return ret == NativeRdb::E_OK;
 }
 
@@ -187,7 +187,7 @@ bool RdbDataManager::BatchInsert(int64_t &outInsertNum, const std::vector<Native
         APP_LOGE("RdbStore is null");
         return false;
     }
-    auto ret = rdbStore->BatchInsert(outInsertNum, bmsRdbConfig_.tableName, valuesBuckets);
+    auto ret = BatchInsertWithRetry(rdbStore, outInsertNum, valuesBuckets);
     return ret == NativeRdb::E_OK;
 }
 
@@ -206,7 +206,7 @@ bool RdbDataManager::UpdateData(const std::string &key, const std::string &value
     NativeRdb::ValuesBucket valuesBucket;
     valuesBucket.PutString(BMS_KEY, key);
     valuesBucket.PutString(BMS_VALUE, value);
-    auto ret = rdbStore->Update(rowId, valuesBucket, absRdbPredicates);
+    auto ret = UpdateWithRetry(rdbStore, rowId, valuesBucket, absRdbPredicates);
     return ret == NativeRdb::E_OK;
 }
 
@@ -224,7 +224,7 @@ bool RdbDataManager::UpdateData(
         return false;
     }
     int32_t rowId = -1;
-    auto ret = rdbStore->Update(rowId, valuesBucket, absRdbPredicates);
+    auto ret = UpdateWithRetry(rdbStore, rowId, valuesBucket, absRdbPredicates);
     return ret == NativeRdb::E_OK;
 }
 
@@ -242,12 +242,11 @@ bool RdbDataManager::UpdateOrInsertData(
         return false;
     }
     int32_t rowId = -1;
-    auto ret = rdbStore->Update(rowId, valuesBucket, absRdbPredicates);
+    auto ret = UpdateWithRetry(rdbStore, rowId, valuesBucket, absRdbPredicates);
     if ((ret == NativeRdb::E_OK) && (rowId == 0)) {
         APP_LOGI_NOFUNC("data not exist, need insert data");
         int64_t rowIdInsert = -1;
-        ret = rdbStore->InsertWithConflictResolution(
-            rowIdInsert, bmsRdbConfig_.tableName, valuesBucket, NativeRdb::ConflictResolution::ON_CONFLICT_REPLACE);
+        ret = InsertWithRetry(rdbStore, rowIdInsert, valuesBucket);
     }
     return ret == NativeRdb::E_OK;
 }
@@ -264,7 +263,7 @@ bool RdbDataManager::DeleteData(const std::string &key)
     int32_t rowId = -1;
     NativeRdb::AbsRdbPredicates absRdbPredicates(bmsRdbConfig_.tableName);
     absRdbPredicates.EqualTo(BMS_KEY, key);
-    auto ret = rdbStore->Delete(rowId, absRdbPredicates);
+    auto ret = DeleteWithRetry(rdbStore, rowId, absRdbPredicates);
     return ret == NativeRdb::E_OK;
 }
 
@@ -280,7 +279,7 @@ bool RdbDataManager::DeleteData(const NativeRdb::AbsRdbPredicates &absRdbPredica
         return false;
     }
     int32_t rowId = -1;
-    auto ret = rdbStore->Delete(rowId, absRdbPredicates);
+    auto ret = DeleteWithRetry(rdbStore, rowId, absRdbPredicates);
     return ret == NativeRdb::E_OK;
 }
 
@@ -295,23 +294,15 @@ bool RdbDataManager::QueryData(const std::string &key, std::string &value)
 
     NativeRdb::AbsRdbPredicates absRdbPredicates(bmsRdbConfig_.tableName);
     absRdbPredicates.EqualTo(BMS_KEY, key);
-    auto absSharedResultSet = rdbStore->Query(absRdbPredicates, std::vector<std::string>());
-    if (absSharedResultSet == nullptr) {
-        APP_LOGE("absSharedResultSet failed");
+    std::shared_ptr<NativeRdb::AbsSharedResultSet> absSharedResultSet = nullptr;
+    if (!QueryWithRetry(rdbStore, absSharedResultSet, absRdbPredicates)) {
+        if (absSharedResultSet != nullptr) {
+            absSharedResultSet->Close();
+        }
         return false;
     }
     ScopeGuard stateGuard([&] { absSharedResultSet->Close(); });
-    if (!absSharedResultSet->HasBlock()) {
-        APP_LOGE("absSharedResultSet has no block");
-        return false;
-    }
-    auto ret = absSharedResultSet->GoToFirstRow();
-    if (ret != NativeRdb::E_OK) {
-        APP_LOGE("GoToFirstRow failed, ret: %{public}d", ret);
-        return false;
-    }
-
-    ret = absSharedResultSet->GetString(BMS_VALUE_INDEX, value);
+    auto ret = absSharedResultSet->GetString(BMS_VALUE_INDEX, value);
     if (ret != NativeRdb::E_OK) {
         APP_LOGE("QueryData failed, ret: %{public}d", ret);
         return false;
@@ -333,8 +324,12 @@ std::shared_ptr<NativeRdb::AbsSharedResultSet> RdbDataManager::QueryData(
         APP_LOGE("RdbStore table is invalid");
         return nullptr;
     }
-    auto absSharedResultSet = rdbStore->Query(absRdbPredicates, std::vector<std::string>());
+    std::shared_ptr<NativeRdb::AbsSharedResultSet> absSharedResultSet = nullptr;
+    QueryWithRetry(rdbStore, absSharedResultSet, absRdbPredicates);
     if (absSharedResultSet == nullptr || !absSharedResultSet->HasBlock()) {
+        if (absSharedResultSet != nullptr) {
+            absSharedResultSet->Close();
+        }
         APP_LOGE("absSharedResultSet failed");
         return nullptr;
     }
@@ -351,22 +346,14 @@ bool RdbDataManager::QueryAllData(std::map<std::string, std::string> &datas)
     }
 
     NativeRdb::AbsRdbPredicates absRdbPredicates(bmsRdbConfig_.tableName);
-    auto absSharedResultSet = rdbStore->Query(absRdbPredicates, std::vector<std::string>());
-    if (absSharedResultSet == nullptr) {
-        APP_LOGE("absSharedResultSet failed");
+    std::shared_ptr<NativeRdb::AbsSharedResultSet> absSharedResultSet = nullptr;
+    if (!QueryWithRetry(rdbStore, absSharedResultSet, absRdbPredicates)) {
+        if (absSharedResultSet != nullptr) {
+            absSharedResultSet->Close();
+        }
         return false;
     }
     ScopeGuard stateGuard([&] { absSharedResultSet->Close(); });
-    if (!absSharedResultSet->HasBlock()) {
-        APP_LOGE("absSharedResultSet has no block");
-        return false;
-    }
-
-    if (absSharedResultSet->GoToFirstRow() != NativeRdb::E_OK) {
-        APP_LOGE("GoToFirstRow failed");
-        return false;
-    }
-
     do {
         std::string key;
         if (absSharedResultSet->GetString(BMS_KEY_INDEX, key) != NativeRdb::E_OK) {
@@ -447,12 +434,153 @@ std::shared_ptr<NativeRdb::ResultSet> RdbDataManager::QueryByStep(
         APP_LOGE("RdbStore table is invalid");
         return nullptr;
     }
-    auto absSharedResultSet = rdbStore->QueryByStep(absRdbPredicates, std::vector<std::string>());
-    if (absSharedResultSet == nullptr) {
-        APP_LOGE("absSharedResultSet failed");
+    std::shared_ptr<NativeRdb::ResultSet> resultSet = nullptr;
+    QueryByStepWithRetry(rdbStore, resultSet, absRdbPredicates);
+    if (resultSet == nullptr) {
+        APP_LOGE("resultSet failed");
         return nullptr;
     }
-    return absSharedResultSet;
+    return resultSet;
+}
+
+int32_t RdbDataManager::UpdateWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore, int32_t &rowId,
+    const NativeRdb::ValuesBucket &valuesBucket,  const NativeRdb::AbsRdbPredicates &absRdbPredicates)
+{
+    int32_t retryCnt = 0;
+    int32_t ret = 0;
+    do {
+        ret = rdbStore->Update(rowId, valuesBucket, absRdbPredicates);
+        if (ret == NativeRdb::E_OK || !IsRetryErrCode(ret)) {
+            break;
+        }
+        if (++retryCnt < RETRY_TIMES) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(RETRY_INTERVAL));
+        }
+        APP_LOGW("rdb update failed, retry count: %{public}d, ret: %{public}d", retryCnt, ret);
+    } while (retryCnt < RETRY_TIMES);
+    return ret;
+}
+
+int32_t RdbDataManager::DeleteWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore, int32_t &rowId,
+    const NativeRdb::AbsRdbPredicates &absRdbPredicates)
+{
+    int32_t retryCnt = 0;
+    int32_t ret = 0;
+    do {
+        ret = rdbStore->Delete(rowId, absRdbPredicates);
+        if (ret == NativeRdb::E_OK || !IsRetryErrCode(ret)) {
+            break;
+        }
+        if (++retryCnt < RETRY_TIMES) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(RETRY_INTERVAL));
+        }
+        APP_LOGW("rdb delete failed, retry count: %{public}d, ret: %{public}d", retryCnt, ret);
+    } while (retryCnt < RETRY_TIMES);
+    return ret;
+}
+
+int32_t RdbDataManager::InsertWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore, int64_t &rowId,
+    const NativeRdb::ValuesBucket &valuesBucket)
+{
+    int32_t retryCnt = 0;
+    int32_t ret = 0;
+    do {
+        ret = rdbStore->InsertWithConflictResolution(rowId, bmsRdbConfig_.tableName,
+            valuesBucket, NativeRdb::ConflictResolution::ON_CONFLICT_REPLACE);
+        if (ret == NativeRdb::E_OK || !IsRetryErrCode(ret)) {
+            break;
+        }
+        if (++retryCnt < RETRY_TIMES) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(RETRY_INTERVAL));
+        }
+        APP_LOGW("rdb insert failed, retry count: %{public}d, ret: %{public}d", retryCnt, ret);
+    } while (retryCnt < RETRY_TIMES);
+    return ret;
+}
+
+int32_t RdbDataManager::BatchInsertWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore, int64_t &outInsertNum,
+    const std::vector<NativeRdb::ValuesBucket> &valuesBuckets)
+{
+    int32_t retryCnt = 0;
+    int32_t ret = 0;
+    do {
+        ret = rdbStore->BatchInsert(outInsertNum, bmsRdbConfig_.tableName, valuesBuckets);
+        if (ret == NativeRdb::E_OK || !IsRetryErrCode(ret)) {
+            break;
+        }
+        if (++retryCnt < RETRY_TIMES) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(RETRY_INTERVAL));
+        }
+        APP_LOGW("rdb batch insert failed, retry count: %{public}d, ret: %{public}d", retryCnt, ret);
+    } while (retryCnt < RETRY_TIMES);
+    return ret;
+}
+
+bool RdbDataManager::QueryWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore,
+    std::shared_ptr<NativeRdb::AbsSharedResultSet> &absSharedResultSet,
+    const NativeRdb::AbsRdbPredicates &absRdbPredicates)
+{
+    int32_t retryCnt = 0;
+    int32_t ret = 0;
+    do {
+        absSharedResultSet = rdbStore->Query(absRdbPredicates, std::vector<std::string>());
+        if (absSharedResultSet == nullptr) {
+            APP_LOGE("absSharedResultSet failed");
+            return false;
+        }
+        if (!absSharedResultSet->HasBlock()) {
+            APP_LOGE("absSharedResultSet has no block");
+            return false;
+        }
+        ret = absSharedResultSet->GoToFirstRow();
+        if (ret == NativeRdb::E_OK) {
+            return true;
+        }
+        if (!IsRetryErrCode(ret)) {
+            break;
+        }
+        if (++retryCnt < RETRY_TIMES) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(RETRY_INTERVAL));
+            absSharedResultSet->Close();
+        }
+        APP_LOGW("rdb query failed, retry count: %{public}d, ret: %{public}d", retryCnt, ret);
+    } while (retryCnt < RETRY_TIMES);
+    APP_LOGE("GoToFirstRow failed, ret: %{public}d", ret);
+    return false;
+}
+
+void RdbDataManager::QueryByStepWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore,
+    std::shared_ptr<NativeRdb::ResultSet> &resultSet,
+    const NativeRdb::AbsRdbPredicates &absRdbPredicates)
+{
+    int32_t retryCnt = 0;
+    int32_t ret = 0;
+    do {
+        resultSet = rdbStore->QueryByStep(absRdbPredicates, std::vector<std::string>());
+        if (resultSet == nullptr) {
+            return;
+        }
+        ret = resultSet->GoToFirstRow();
+        if (ret == NativeRdb::E_OK || !IsRetryErrCode(ret)) {
+            return;
+        }
+        if (++retryCnt < RETRY_TIMES) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(RETRY_INTERVAL));
+        }
+        APP_LOGW("rdb querybystep failed, retry count: %{public}d, ret: %{public}d", retryCnt, ret);
+    } while (retryCnt < RETRY_TIMES);
+}
+
+bool RdbDataManager::IsRetryErrCode(int32_t errCode)
+{
+    if (errCode == NativeRdb::E_DATABASE_BUSY ||
+        errCode == NativeRdb::E_SQLITE_BUSY ||
+        errCode == NativeRdb::E_SQLITE_LOCKED ||
+        errCode == NativeRdb::E_SQLITE_NOMEM ||
+        errCode == NativeRdb::E_SQLITE_IOERR ||isErr_) {
+        return true;
+    }
+    return false;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
