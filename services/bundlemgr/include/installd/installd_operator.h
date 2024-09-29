@@ -293,6 +293,19 @@ public:
 
     static bool DeleteKeyId(const std::string &keyId);
 
+    /**
+     * @brief Add file Delete dfx
+     * @param path Indicates the directory path to add dfx.
+     * @return
+     */
+    static void AddDeleteDfx(const std::string &path);
+    
+   /**
+     * @brief Rmv file Delete dfx
+     * @param path Indicates the directory path to add dfx.
+     * @return
+     */
+    static void RmvDeleteDfx(const std::string &path);
 private:
     static bool ObtainNativeSoFile(const BundleExtractor &extractor, const std::string &cpuAbi,
         std::vector<std::string> &soEntryFiles);

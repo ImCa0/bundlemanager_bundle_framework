@@ -59,6 +59,7 @@ InstalldService::~InstalldService()
 void InstalldService::OnStart()
 {
     LOG_NOFUNC_I(BMS_TAG_INSTALLD, "installd OnStart");
+    InstalldOperator::AddDeleteDfx(Constants::BUNDLE_CODE_DIR);
     Start();
     if (!Publish(hostImpl_)) {
         LOG_E(BMS_TAG_INSTALLD, "Publish failed");

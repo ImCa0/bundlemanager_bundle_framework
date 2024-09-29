@@ -118,6 +118,7 @@ ErrCode BundleUserMgrHostImpl::CreateNewUser(int32_t userId, const std::vector<s
 void BundleUserMgrHostImpl::BeforeCreateNewUser(int32_t userId)
 {
     ClearBundleEvents();
+    InstalldClient::GetInstance()->AddUserDirDeleteDfx(userId);
 }
 
 void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, const std::vector<std::string> &disallowList)
