@@ -35,6 +35,7 @@
 #include "bundle_event_callback_interface.h"
 #include "bundle_promise.h"
 #include "bundle_sandbox_app_helper.h"
+#include "bundle_stat_info.h"
 #include "bundle_state_storage.h"
 #include "bundle_status_callback_interface.h"
 #include "common_event_data.h"
@@ -768,6 +769,9 @@ public:
     bool GetBundleStats(const std::string &bundleName,
         const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t appIndex = 0) const;
     bool GetAllBundleStats(const int32_t userId, std::vector<int64_t> &bundleStats) const;
+    ErrCode BatchGetBundleStats(
+        const std::vector<std::string> &bundleNames, const int32_t userId,
+        std::vector<BundleStatInfo> &bundleStats) const;
     bool HasUserInstallInBundle(const std::string &bundleName, const int32_t userId) const;
     bool GetAllDependentModuleNames(const std::string &bundleName, const std::string &moduleName,
         std::vector<std::string> &dependentModuleNames);

@@ -999,6 +999,35 @@ ErrCode InstalldHostImpl::GetAllBundleStats(const int32_t userId,
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::BatchGetBundleStats(std::vector<FileStat> &fileStats)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    if (fileStats.empty()) {
+        LOG_E(BMS_TAG_INSTALLD, "file stat is empty");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    for (size_t index = 0; index < fileStats.size(); ++index) {
+        if (fileStats[index].uid <= 0) {
+            fileStats[index].bundleStats = {0, 0};
+            continue;
+        }
+        int64_t dataSize = InstalldOperator::GetDiskUsageFromQuota(fileStats[index].uid);
+        // clone bundle only has data size
+        if (fileStats[index].appIndex > 0) {
+            fileStats[index].bundleStats = {0, dataSize};
+            continue;
+        }
+        std::string codePath = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR +
+            fileStats[index].bundleName;
+        int64_t appSize = OHOS::GetFolderSize(codePath);
+        fileStats[index].bundleStats = {appSize, dataSize};
+    }
+    return ERR_OK;
+}
+
 unsigned int InstalldHostImpl::GetHapFlags(const bool isPreInstallApp, const bool debug, const bool isDlpSandbox)
 {
     unsigned int hapFlags = 0;

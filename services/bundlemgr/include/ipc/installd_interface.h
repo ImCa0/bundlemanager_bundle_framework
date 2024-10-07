@@ -205,6 +205,11 @@ public:
     {
         return ERR_OK;
     }
+
+    virtual ErrCode BatchGetBundleStats(std::vector<FileStat> &fileStats)
+    {
+        return ERR_OK;
+    }
     /**
      * @brief Set dir apl.
      * @param dir Indicates the data dir.

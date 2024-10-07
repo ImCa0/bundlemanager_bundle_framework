@@ -94,6 +94,9 @@ int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePar
         case static_cast<uint32_t>(InstalldInterfaceCode::GET_ALL_BUNDLE_STATS):
             result = this->HandleGetAllBundleStats(data, reply);
             break;
+        case static_cast<uint32_t>(InstalldInterfaceCode::BATCH_GET_BUNDLE_STATS):
+            result = this->HandleBatchGetBundleStats(data, reply);
+            break;
         case static_cast<uint32_t>(InstalldInterfaceCode::GET_BUNDLE_CACHE_PATH):
             result = this->HandleGetBundleCachePath(data, reply);
             break;
@@ -478,6 +481,37 @@ bool InstalldHost::HandleGetAllBundleStats(MessageParcel &data, MessageParcel &r
         LOG_E(BMS_TAG_INSTALLD, "HandleGetAllBundleStats write failed");
         return false;
     }
+    return true;
+}
+
+bool InstalldHost::HandleBatchGetBundleStats(MessageParcel &data, MessageParcel &reply)
+{
+    LOG_I(BMS_TAG_INSTALLD, "start");
+    auto fileStatParamSize = data.ReadInt32();
+    if (fileStatParamSize <= 0 || fileStatParamSize > Constants::MAX_PARCEL_CAPACITY) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, ERR_APPEXECFWK_PARCEL_ERROR);
+        return false;
+    }
+    std::vector<FileStat> fileStats;
+    for (int32_t index = 0; index < fileStatParamSize; ++index) {
+        std::unique_ptr<FileStat> info(data.ReadParcelable<FileStat>());
+        if (info == nullptr) {
+            LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
+            return false;
+        }
+        fileStats.emplace_back(*info);
+    }
+
+    ErrCode result = BatchGetBundleStats(fileStats);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, fileStats.size());
+    for (auto &fileStat : fileStats) {
+        if (!reply.WriteParcelable(&fileStat)) {
+            LOG_E(BMS_TAG_INSTALLD, "WriteParcelable failed");
+            return false;
+        }
+    }
+    LOG_I(BMS_TAG_INSTALLD, "end");
     return true;
 }
 

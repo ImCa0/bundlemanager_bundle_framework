@@ -330,6 +330,42 @@ ErrCode InstalldProxy::GetAllBundleStats(const int32_t userId,
     return ret;
 }
 
+ErrCode InstalldProxy::BatchGetBundleStats(std::vector<FileStat> &fileStats)
+{
+    APP_LOGI("start");
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    if (!data.WriteInt32(fileStats.size())) {
+        APP_LOGE("fail to BatchGetBundleInfo due to write bundle name count fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    for (size_t index = 0; index < fileStats.size(); ++index) {
+        if (!data.WriteParcelable(&fileStats[index])) {
+            APP_LOGE("write fileStat %{public}zu failed", index);
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+    auto ret = TransactInstalldCmd(InstalldInterfaceCode::BATCH_GET_BUNDLE_STATS, data, reply, option);
+    if (ret != ERR_OK) {
+        return ret;
+    }
+    std::vector<FileStat> tempFileStats;
+    int32_t resultSize = reply.ReadInt32();
+    for (int32_t index = 0; index < resultSize; ++index) {
+        std::unique_ptr<FileStat> info(reply.ReadParcelable<FileStat>());
+        if (info == nullptr) {
+            LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
+            return false;
+        }
+        tempFileStats.emplace_back(*info);
+    }
+    fileStats = tempFileStats;
+    APP_LOGI("end");
+    return ERR_OK;
+}
+
 ErrCode InstalldProxy::SetDirApl(const std::string &dir, const std::string &bundleName, const std::string &apl,
     bool isPreInstallApp, bool debug)
 {

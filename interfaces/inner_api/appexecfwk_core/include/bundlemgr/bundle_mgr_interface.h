@@ -25,6 +25,7 @@
 #include "bundle_info.h"
 #include "bundle_pack_info.h"
 #include "bundle_installer_interface.h"
+#include "bundle_stat_info.h"
 #include "bundle_status_callback_interface.h"
 #include "bundle_user_mgr_interface.h"
 #include "clean_cache_callback_interface.h"
@@ -1236,6 +1237,13 @@ public:
     virtual bool GetAllBundleStats(int32_t userId, std::vector<int64_t> &bundleStats)
     {
         return false;
+    }
+
+    virtual ErrCode BatchGetBundleStats(
+        const std::vector<std::string> &bundleNames, const int32_t userId,
+        std::vector<BundleStatInfo> &bundleStats)
+    {
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
     virtual sptr<IExtendResourceManager> GetExtendResourceManager()

@@ -386,6 +386,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_ALL_BUNDLE_STATS):
             errCode = this->HandleGetAllBundleStats(data, reply);
             break;
+        case static_cast<uint32_t>(BundleMgrInterfaceCode::BATCH_GET_BUNDLE_STATS):
+            errCode = this->HandleBatchGetBundleStats(data, reply);
+            break;
         case static_cast<uint32_t>(BundleMgrInterfaceCode::CHECK_ABILITY_ENABLE_INSTALL):
             errCode = this->HandleCheckAbilityEnableInstall(data, reply);
             break;
@@ -2989,6 +2992,32 @@ ErrCode BundleMgrHost::HandleGetAllBundleStats(MessageParcel &data, MessageParce
     }
     if (ret && !reply.WriteInt64Vector(bundleStats)) {
         APP_LOGE("write bundleStats failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleBatchGetBundleStats(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    int32_t bundleNameCount = data.ReadInt32();
+    if (bundleNameCount <= 0 || bundleNameCount > MAX_BATCH_QUERY_BUNDLE_SIZE) {
+        APP_LOGE("bundleName count is error");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+    std::vector<std::string> bundleNames;
+    for (int32_t index = 0; index < bundleNameCount; ++index) {
+        bundleNames.push_back(data.ReadString());
+    }
+    int32_t userId = data.ReadInt32();
+    std::vector<BundleStatInfo> bundleStats;
+    ErrCode ret = BatchGetBundleStats(bundleNames, userId, bundleStats);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write result failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if ((ret == ERR_OK) && !WriteParcelableVector(bundleStats, reply)) {
+        APP_LOGE("Write bundle stat infos failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;

@@ -3599,6 +3599,61 @@ bool BundleDataMgr::GetAllBundleStats(const int32_t userId, std::vector<int64_t>
     return true;
 }
 
+ErrCode BundleDataMgr::BatchGetBundleStats(
+    const std::vector<std::string> &bundleNames, const int32_t userId,
+    std::vector<BundleStatInfo> &bundleStats) const
+{
+    if (bundleNames.empty()) {
+        APP_LOGE("bundleNames is empty");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    if (!HasUserId(userId)) {
+        APP_LOGE("-u %{public}d is not exist", userId);
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+    std::vector<FileStat> fileStats;
+    {
+        FileStat fileStat;
+        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+        for (const auto &bundleName : bundleNames) {
+            auto infoItem = bundleInfos_.find(bundleName);
+            if (infoItem == bundleInfos_.end()) {
+                APP_LOGE("-n %{public}s is not exist", bundleName.c_str());
+                return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+            }
+            int32_t responseUserId = infoItem->second.GetResponseUserId(userId);
+            InnerBundleUserInfo innerBundleUserInfo;
+            if (!infoItem->second.GetInnerBundleUserInfo(responseUserId, innerBundleUserInfo)) {
+                APP_LOGE("-n %{public}s not exist in -u %{public}d", bundleName.c_str(), responseUserId);
+                return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+            }
+            fileStat.bundleName = bundleName;
+            fileStat.appIndex = 0;
+            fileStat.uid = innerBundleUserInfo.uid;
+            fileStats.emplace_back(fileStat);
+            // for clone bundle
+            for (const auto &cloneInfo : innerBundleUserInfo.cloneInfos) {
+                fileStat.appIndex = cloneInfo.second.appIndex;
+                fileStat.uid = cloneInfo.second.uid;
+                fileStats.emplace_back(fileStat);
+            }
+        }
+    }
+    ErrCode ret = InstalldClient::GetInstance()->BatchGetBundleStats(fileStats);
+    if (ret == ERR_OK) {
+        BundleStatInfo bundleStat;
+        for (const auto &fileStat : fileStats) {
+            bundleStat.bundleName = fileStat.bundleName;
+            bundleStat.appIndex = fileStat.appIndex;
+            bundleStat.bundleStats = fileStat.bundleStats;
+            bundleStats.emplace_back(bundleStat);
+        }
+    } else {
+        APP_LOGE("BatchGetBundleStats failed, userId: %{public}d", userId);
+    }
+    return ret;
+}
+
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 int64_t BundleDataMgr::GetBundleSpaceSize(const std::string &bundleName) const
 {

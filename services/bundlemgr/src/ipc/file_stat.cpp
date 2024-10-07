@@ -16,6 +16,7 @@
 #include "ipc/file_stat.h"
 
 #include "parcel_macro.h"
+#include "string_ex.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -26,6 +27,16 @@ bool FileStat::ReadFromParcel(Parcel &parcel)
     lastModifyTime = parcel.ReadInt64();
     isDir = parcel.ReadBool();
     mode = parcel.ReadInt32();
+
+    appIndex = parcel.ReadInt32();
+    bundleName = Str16ToStr8(parcel.ReadString16());
+    int32_t bundleStatsSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, bundleStatsSize);
+    CONTAINER_SECURITY_VERIFY(parcel, bundleStatsSize, &bundleStats);
+    for (int32_t index = 0; index < bundleStatsSize; ++index) {
+        bundleStats.emplace_back(parcel.ReadInt64());
+    }
+
     return true;
 }
 
@@ -36,6 +47,12 @@ bool FileStat::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int64, parcel, lastModifyTime);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isDir);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, mode);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, appIndex);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(bundleName));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, bundleStats.size());
+    for (auto &bundleStat : bundleStats) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int64, parcel, bundleStat);
+    }
     return true;
 }
 

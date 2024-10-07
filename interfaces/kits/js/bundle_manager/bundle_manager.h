@@ -290,6 +290,14 @@ struct CloneAppBundleInfosCallbackInfo : public BaseCallbackInfo {
     std::vector<BundleInfo> bundleInfos;
 };
 
+struct BundleStatInfoCallbackInfo : public BaseCallbackInfo {
+    explicit BundleStatInfoCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+
+    std::vector<std::string> bundleNames;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    std::vector<BundleStatInfo> bundleStatInfos;
+};
+
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
 napi_value GetBundleNameByUid(napi_env env, napi_callback_info info);
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
@@ -339,6 +347,7 @@ napi_value GetAppCloneBundleInfo(napi_env env, napi_callback_info info);
 napi_value GetAllAppCloneBundleInfo(napi_env env, napi_callback_info info);
 napi_value GetAppCloneIdentity(napi_env env, napi_callback_info info);
 napi_value GetLaunchWant(napi_env env, napi_callback_info info);
+napi_value GetBundleStatInfo(napi_env env, napi_callback_info info);
 void CreateApplicationFlagObject(napi_env env, napi_value value);
 void CreateAbilityFlagObject(napi_env env, napi_value value);
 void CreateExtensionAbilityFlagObject(napi_env env, napi_value value);

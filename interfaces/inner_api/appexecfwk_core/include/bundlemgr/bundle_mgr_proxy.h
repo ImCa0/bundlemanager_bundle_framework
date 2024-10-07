@@ -886,6 +886,10 @@ public:
 
     virtual bool GetAllBundleStats(int32_t userId, std::vector<int64_t> &bundleStats) override;
 
+    virtual ErrCode BatchGetBundleStats(
+        const std::vector<std::string> &bundleNames, const int32_t userId,
+        std::vector<BundleStatInfo> &bundleStats) override;
+
     virtual sptr<IExtendResourceManager> GetExtendResourceManager() override;
 
     virtual bool CheckAbilityEnableInstall(

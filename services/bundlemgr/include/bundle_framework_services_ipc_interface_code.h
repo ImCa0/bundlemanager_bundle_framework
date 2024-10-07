@@ -76,7 +76,8 @@ enum class InstalldInterfaceCode : uint32_t {
     IS_EXIST_EXTENSION_DIR,
     CREATE_EXTENSION_DATA_DIR,
     GET_EXTENSION_SANDBOX_TYPE_LIST,
-    ADD_USER_DIR_DELETE_DFX
+    ADD_USER_DIR_DELETE_DFX,
+    BATCH_GET_BUNDLE_STATS,
 };
 
 } // namespace AppExecFwk

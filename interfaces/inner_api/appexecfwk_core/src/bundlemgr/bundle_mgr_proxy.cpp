@@ -3175,6 +3175,40 @@ bool BundleMgrProxy::GetAllBundleStats(int32_t userId, std::vector<int64_t> &bun
     return true;
 }
 
+ErrCode BundleMgrProxy::BatchGetBundleStats(
+    const std::vector<std::string> &bundleNames, const int32_t userId,
+    std::vector<BundleStatInfo> &bundleStats)
+{
+    APP_LOGI("start");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("write token failed");
+        return false;
+    }
+    if (!data.WriteInt32(bundleNames.size())) {
+        APP_LOGE("fail to BatchGetBundleInfo due to write bundle name count fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    for (size_t index = 0; index < bundleNames.size(); ++index) {
+        if (!data.WriteString(bundleNames[index])) {
+            APP_LOGE("write bundleName %{public}zu failed", index);
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("write userId failed");
+        return false;
+    }
+
+    ErrCode ret = GetParcelableInfosWithErrCode(BundleMgrInterfaceCode::BATCH_GET_BUNDLE_STATS, data, bundleStats);
+    if (ret != ERR_OK) {
+        APP_LOGE("write userId failed");
+    }
+    APP_LOGI("end");
+    return ret;
+}
+
 bool BundleMgrProxy::CheckAbilityEnableInstall(
     const Want &want, int32_t missionId, int32_t userId, const sptr<IRemoteObject> &callback)
 {

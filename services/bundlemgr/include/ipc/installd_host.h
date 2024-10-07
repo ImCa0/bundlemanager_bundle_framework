@@ -139,7 +139,8 @@ private:
     bool HandleGetBundleStats(MessageParcel &data, MessageParcel &reply);
 
     bool HandleGetAllBundleStats(MessageParcel &data, MessageParcel &reply);
-    
+
+    bool HandleBatchGetBundleStats(MessageParcel &data, MessageParcel &reply);
     /**
      * @brief Handles the set dir apl function called from a IInstalld proxy object.
      * @param data Indicates the data to be read.

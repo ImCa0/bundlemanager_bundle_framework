@@ -201,6 +201,16 @@ ErrCode InstalldClient::GetAllBundleStats(const int32_t userId,
     return CallService(&IInstalld::GetAllBundleStats, userId, bundleStats, uids);
 }
 
+ErrCode InstalldClient::BatchGetBundleStats(std::vector<FileStat> &fileStats)
+{
+    if (fileStats.empty()) {
+        APP_LOGE("fileStats is empty");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+
+    return CallService(&IInstalld::BatchGetBundleStats, fileStats);
+}
+
 ErrCode InstalldClient::SetDirApl(const std::string &dir, const std::string &bundleName, const std::string &apl,
     bool isPreInstallApp, bool debug)
 {

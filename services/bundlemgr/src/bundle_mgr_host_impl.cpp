@@ -3097,6 +3097,26 @@ bool BundleMgrHostImpl::GetAllBundleStats(int32_t userId, std::vector<int64_t> &
     return dataMgr->GetAllBundleStats(userId, bundleStats);
 }
 
+ErrCode BundleMgrHostImpl::BatchGetBundleStats(
+    const std::vector<std::string> &bundleNames, const int32_t userId,
+    std::vector<BundleStatInfo> &bundleStats)
+{
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGD("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->BatchGetBundleStats(bundleNames, userId, bundleStats);
+}
+
 std::string BundleMgrHostImpl::GetStringById(const std::string &bundleName, const std::string &moduleName,
     uint32_t resId, int32_t userId, const std::string &localeInfo)
 {
