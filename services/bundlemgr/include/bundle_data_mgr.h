@@ -984,6 +984,12 @@ public:
     ErrCode GetContinueBundleNames(
         const std::string &continueBundleName, std::vector<std::string> &bundleNames, int32_t userId);
 
+    /**
+     * @brief Obtains all bundle names include disabled except HSP.
+     * @return bundle Names
+     */
+    std::vector<std::string> GetAllBundleNamesIncludeDisable() const;
+
 private:
     /**
      * @brief Init transferStates.

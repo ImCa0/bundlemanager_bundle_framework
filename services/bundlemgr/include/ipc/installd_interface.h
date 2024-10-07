@@ -421,6 +421,11 @@ public:
     {
         return ERR_OK;
     }
+
+    virtual ErrCode CleanShaderCacheByBundleNames(const std::vector<std::string> &bundleNames)
+    {
+        return ERR_APPEXECFWK_INSTALLD_CLEAN_DIR_FAILED;
+    }
 };
 
 #define INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(parcel, token)                        \

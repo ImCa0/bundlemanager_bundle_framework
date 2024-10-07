@@ -235,6 +235,8 @@ public:
 
     ErrCode AddUserDirDeleteDfx(int32_t userId);
 
+    ErrCode CleanShaderCacheByBundleNames(const std::vector<std::string> &bundleNames);
+
 private:
     /**
      * @brief Get the installd proxy object.

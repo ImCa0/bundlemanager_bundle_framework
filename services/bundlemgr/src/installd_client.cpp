@@ -570,5 +570,14 @@ ErrCode InstalldClient::AddUserDirDeleteDfx(int32_t userId)
 {
     return CallService(&IInstalld::AddUserDirDeleteDfx, userId);
 }
+
+ErrCode InstalldClient::CleanShaderCacheByBundleNames(const std::vector<std::string> &bundleNames)
+{
+    if (bundleNames.empty()) {
+        APP_LOGI("bundleNames empty");
+        return ERR_OK;
+    }
+    return CallService(&IInstalld::CleanShaderCacheByBundleNames, bundleNames);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
