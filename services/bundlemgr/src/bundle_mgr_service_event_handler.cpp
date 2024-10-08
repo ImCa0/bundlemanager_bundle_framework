@@ -495,7 +495,15 @@ ResultCode BMSEventHandler::ReInstallAllInstallDirApps()
 {
     // First, reinstall all preInstall app from preInstall dir
     std::vector<std::string> preInstallDirs;
-    GetPreInstallDir(preInstallDirs);
+    std::vector<std::string> appServiceDirs;
+    GetPreInstallDir(preInstallDirs, appServiceDirs);
+    for (const auto &systemHspDir : appServiceDirs) {
+        SavePreInstallExceptionAppService(systemHspDir);
+        if (ProcessSystemHspInstall(systemHspDir)) {
+            LOG_I(BMS_TAG_DEFAULT, "install %{public}s success", systemHspDir.c_str());
+            DeletePreInstallExceptionAppService(systemHspDir);
+        }
+    }
     for (const auto &preInstallDir : preInstallDirs) {
         std::vector<std::string> filePaths { preInstallDir };
         bool removable = IsPreInstallRemovable(preInstallDir);
@@ -506,16 +514,39 @@ ResultCode BMSEventHandler::ReInstallAllInstallDirApps()
             continue;
         }
     }
+    // Second, reInstall all common install app from install dir
+    ProcessInstallDataArea();
+
+    return ResultCode::REINSTALL_OK;
+}
+
+void BMSEventHandler::ProcessInstallDataArea()
+{
+    std::map<std::string, std::vector<std::string>> hapPathsMap;
+    std::map<std::string, std::vector<std::string>> hspPathsMap;
+    ScanInstallDir(hapPathsMap, hspPathsMap);
+    for (const auto &hspItem : hspPathsMap) {
+        if (hspItem.second.empty()) {
+            continue;
+        }
+        InstallParam installParam;
+        installParam.SetKillProcess(false);
+        installParam.removable = false;
+        installParam.needSendEvent = false;
+        installParam.copyHapToInstallPath = true;
+        installParam.needSavePreInstallInfo = false;
+        installParam.isOTA = true;
+        AppServiceFwkInstaller installer;
+        if (installer.Install(hspItem.second, installParam) != ERR_OK) {
+            LOG_W(BMS_TAG_DEFAULT, "%{public}s: install failed", hspItem.first.c_str());
+        }
+    }
 
     auto installer = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
     if (installer == nullptr) {
         LOG_E(BMS_TAG_DEFAULT, "installer is nullptr");
-        return ResultCode::SYSTEM_ERROR;
+        return;
     }
-
-    // Second, reInstall all common install app from install dir
-    std::map<std::string, std::vector<std::string>> hapPathsMap;
-    ScanInstallDir(hapPathsMap);
     for (const auto &hapPaths : hapPathsMap) {
         InstallParam installParam;
         installParam.userId = Constants::ALL_USERID;
@@ -526,8 +557,6 @@ ResultCode BMSEventHandler::ReInstallAllInstallDirApps()
         MoveTempPath(hapPaths.second, hapPaths.first, tempHaps);
         installer->Install(tempHaps, installParam, innerReceiverImpl);
     }
-
-    return ResultCode::REINSTALL_OK;
 }
 
 void BMSEventHandler::ScanAndAnalyzeInstallInfos(
@@ -535,17 +564,21 @@ void BMSEventHandler::ScanAndAnalyzeInstallInfos(
 {
     // Scan the installed directory
     std::map<std::string, std::vector<std::string>> hapPathsMap;
-    ScanInstallDir(hapPathsMap);
-    AnalyzeHaps(false, hapPathsMap, installInfos);
+    std::map<std::string, std::vector<std::string>> hspPathsMap;
+    ScanInstallDir(hapPathsMap, hspPathsMap);
+    AnalyzeHaps(false, hapPathsMap, hspPathsMap, installInfos);
 
     // Scan preBundle directory
     std::vector<std::string> preInstallDirs;
-    GetPreInstallDir(preInstallDirs);
+    std::vector<std::string> appServiceDirs;
+    GetPreInstallDir(preInstallDirs, appServiceDirs);
+    AnalyzeHaps(true, appServiceDirs, installInfos);
     AnalyzeHaps(true, preInstallDirs, installInfos);
 }
 
 void BMSEventHandler::ScanInstallDir(
-    std::map<std::string, std::vector<std::string>> &hapPathsMap)
+    std::map<std::string, std::vector<std::string>> &hapPathsMap,
+    std::map<std::string, std::vector<std::string>> &hspPathsMap)
 {
     LOG_D(BMS_TAG_DEFAULT, "Scan the installed directory start");
     std::vector<std::string> bundleNameList;
@@ -567,27 +600,26 @@ void BMSEventHandler::ScanInstallDir(
             continue;
         }
 
-        std::vector<std::string> checkHapPaths = CheckHapPaths(hapPaths);
-        hapPathsMap.emplace(bundleName, checkHapPaths);
+        CheckHapPaths(hapPaths, hapPathsMap[bundleName], hspPathsMap[bundleName]);
     }
 
     LOG_D(BMS_TAG_DEFAULT, "Scan the installed directory end");
 }
 
-std::vector<std::string> BMSEventHandler::CheckHapPaths(
-    const std::vector<std::string> &hapPaths)
+void BMSEventHandler::CheckHapPaths(
+    const std::vector<std::string> &hapPaths,
+    std::vector<std::string> &checkHapPaths,
+    std::vector<std::string> &checkHspPaths)
 {
-    std::vector<std::string> checkHapPaths;
-    for (const auto &hapPath : hapPaths) {
-        if (!BundleUtil::CheckFileType(hapPath, ServiceConstants::INSTALL_FILE_SUFFIX)) {
-            LOG_E(BMS_TAG_DEFAULT, "Check hapPath(%{public}s) failed", hapPath.c_str());
+    for (const auto &path : hapPaths) {
+        if (BundleUtil::CheckFileType(path, ServiceConstants::INSTALL_FILE_SUFFIX)) {
+            checkHapPaths.emplace_back(path);
             continue;
         }
-
-        checkHapPaths.emplace_back(hapPath);
+        if (BundleUtil::CheckFileType(path, ServiceConstants::HSP_FILE_SUFFIX)) {
+            checkHspPaths.emplace_back(path);
+        }
     }
-
-    return checkHapPaths;
 }
 
 void BMSEventHandler::GetPreInstallRootDirList(std::vector<std::string> &rootDirList)
@@ -676,11 +708,14 @@ void BMSEventHandler::ParsePreBundleProFile(const std::string &dir)
         dir + SHARED_BUNDLES_INSTALL_LIST_CONFIG, installList_);
 }
 
-void BMSEventHandler::GetPreInstallDir(std::vector<std::string> &bundleDirs)
+void BMSEventHandler::GetPreInstallDir(std::vector<std::string> &bundleDirs, std::vector<std::string> &appServiceDirs)
 {
 #ifdef USE_PRE_BUNDLE_PROFILE
     if (LoadPreInstallProFile()) {
         GetPreInstallDirFromLoadProFile(bundleDirs);
+        for (const auto &systemHspScanInfo : systemHspList_) {
+            appServiceDirs.emplace_back(systemHspScanInfo.bundleDir);
+        }
         return;
     }
 #endif
@@ -710,8 +745,12 @@ void BMSEventHandler::GetPreInstallDirFromScan(std::vector<std::string> &bundleD
 void BMSEventHandler::AnalyzeHaps(
     bool isPreInstallApp,
     const std::map<std::string, std::vector<std::string>> &hapPathsMap,
+    const std::map<std::string, std::vector<std::string>> &hspPathsMap,
     std::map<std::string, std::vector<InnerBundleInfo>> &installInfos)
 {
+    for (const auto &hspPaths : hspPathsMap) {
+        AnalyzeHaps(isPreInstallApp, hspPaths.second, installInfos);
+    }
     for (const auto &hapPaths : hapPathsMap) {
         AnalyzeHaps(isPreInstallApp, hapPaths.second, installInfos);
     }
@@ -767,15 +806,21 @@ bool BMSEventHandler::CombineBundleInfoAndUserInfo(
 
     for (auto hasInstallInfo : installInfos) {
         auto bundleName = hasInstallInfo.first;
+        for (auto &info : hasInstallInfo.second) {
+            SaveInstallInfoToCache(info);
+        }
+        if (!hasInstallInfo.second.empty() &&
+            (hasInstallInfo.second[0].GetApplicationBundleType() == BundleType::APP_SERVICE_FWK ||
+            hasInstallInfo.second[0].GetApplicationBundleType() == BundleType::SHARED)) {
+            LOG_D(BMS_TAG_DEFAULT, "%{public}s is appService or shared", bundleName.c_str());
+            continue;
+        }
+
         auto userIter = userInfoMaps.find(bundleName);
         if (userIter == userInfoMaps.end()) {
             LOG_E(BMS_TAG_DEFAULT, "User data directory missing with bundle %{public}s ", bundleName.c_str());
             needRebootOta_ = true;
             continue;
-        }
-
-        for (auto &info : hasInstallInfo.second) {
-            SaveInstallInfoToCache(info);
         }
 
         for (const auto &userInfo : userIter->second) {

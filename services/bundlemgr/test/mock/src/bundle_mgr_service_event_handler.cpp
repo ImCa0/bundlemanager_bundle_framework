@@ -175,15 +175,18 @@ ResultCode BMSEventHandler::ReInstallAllInstallDirApps()
 void BMSEventHandler::ScanAndAnalyzeInstallInfos(std::map<std::string, std::vector<InnerBundleInfo>>& installInfos)
 {
     std::map<std::string, std::vector<std::string>> hapPathsMap;
-    ScanInstallDir(hapPathsMap);
-    AnalyzeHaps(false, hapPathsMap, installInfos);
+    std::map<std::string, std::vector<std::string>> hspPathsMap;
+    ScanInstallDir(hapPathsMap, hspPathsMap);
+    AnalyzeHaps(false, hapPathsMap, hspPathsMap, installInfos);
 
     std::vector<std::string> preInstallDirs;
-    GetPreInstallDir(preInstallDirs);
+    std::vector<std::string> dirs;
+    GetPreInstallDir(preInstallDirs, dirs);
     AnalyzeHaps(true, preInstallDirs, installInfos);
 }
 
-void BMSEventHandler::ScanInstallDir(std::map<std::string, std::vector<std::string>>& hapPathsMap)
+void BMSEventHandler::ScanInstallDir(std::map<std::string, std::vector<std::string>>& hapPathsMap,
+    std::map<std::string, std::vector<std::string>> &hspPathsMap)
 {
     std::vector<std::string> bundleNameList;
     if (!ScanDir(Constants::BUNDLE_CODE_DIR, ScanMode::SUB_FILE_DIR, ResultMode::RELATIVE_PATH, bundleNameList)) {
@@ -201,15 +204,15 @@ void BMSEventHandler::ScanInstallDir(std::map<std::string, std::vector<std::stri
             continue;
         }
 
-        std::vector<std::string> checkHapPaths = CheckHapPaths(hapPaths);
+        std::vector<std::string> checkHapPaths;
         hapPathsMap.emplace(bundleName, checkHapPaths);
     }
 }
 
-std::vector<std::string> BMSEventHandler::CheckHapPaths(const std::vector<std::string>& hapPaths)
+void CheckHapPaths(const std::vector<std::string> &hapPaths,
+    std::vector<std::string> &checkHapPaths, std::vector<std::string> &checkHspPaths)
 {
-    std::vector<std::string> checkHapPaths;
-    return checkHapPaths;
+    return;
 }
 
 void BMSEventHandler::GetPreInstallRootDirList(std::vector<std::string>& rootDirList) {}
@@ -228,17 +231,23 @@ bool BMSEventHandler::HasPreInstallProfile()
 
 void BMSEventHandler::ParsePreBundleProFile(const std::string& dir) {}
 
-void BMSEventHandler::GetPreInstallDir(std::vector<std::string>& bundleDirs) {}
+void BMSEventHandler::GetPreInstallDir(
+    std::vector<std::string> &bundleDirs, std::vector<std::string> &appServiceDirs) {}
 
-void BMSEventHandler::GetPreInstallDirFromLoadProFile(std::vector<std::string>& bundleDirs) {}
+void BMSEventHandler::GetPreInstallDirFromLoadProFile(std::vector<std::string> &bundleDirs) {}
 
 void BMSEventHandler::GetPreInstallDirFromScan(std::vector<std::string>& bundleDirs) {}
 
-void BMSEventHandler::AnalyzeHaps(bool isPreInstallApp,
-    const std::map<std::string, std::vector<std::string>>& hapPathsMap,
-    std::map<std::string, std::vector<InnerBundleInfo>>& installInfos)
+void BMSEventHandler::AnalyzeHaps(
+    bool isPreInstallApp,
+    const std::map<std::string, std::vector<std::string>> &hapPathsMap,
+    const std::map<std::string, std::vector<std::string>> &hspPathsMap,
+    std::map<std::string, std::vector<InnerBundleInfo>> &installInfos)
 {
-    for (const auto& hapPaths : hapPathsMap) {
+    for (const auto &hspPaths : hspPathsMap) {
+        AnalyzeHaps(isPreInstallApp, hspPaths.second, installInfos);
+    }
+    for (const auto &hapPaths : hapPathsMap) {
         AnalyzeHaps(isPreInstallApp, hapPaths.second, installInfos);
     }
 }
