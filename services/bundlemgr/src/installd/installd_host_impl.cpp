@@ -79,6 +79,7 @@ constexpr const char* EXTENSION_CONFIG_FILE_PATH = "/etc/ams_extension_config.js
 constexpr const char* EXTENSION_CONFIG_NAME = "ams_extension_config";
 constexpr const char* EXTENSION_TYPE_NAME = "extension_type_name";
 constexpr const char* EXTENSION_SERVICE_NEED_CREATE_SANDBOX = "need_create_sandbox";
+constexpr const char* ENTRY_DIR = "entry";
 constexpr int32_t INSTALLS_UID = 3060;
 enum class DirType : uint8_t {
     DIR_EL1,
@@ -946,8 +947,30 @@ int64_t InstalldHostImpl::HandleAppDataSizeStats(const std::string &bundleName,
     return 0;
 }
 
+int64_t InstalldHostImpl::HandleAppCacheSize(const std::string &bundleName,
+    const int32_t userId, const int32_t appIndex, bool needCache)
+{
+    if (!needCache) {
+        return 0;
+    }
+    std::string bundleNameDir = bundleName;
+    if (appIndex > 0) {
+        bundleNameDir = BundleCloneCommonHelper::GetCloneDataDir(bundleName, appIndex);
+    }
+    std::vector<std::string> cachePaths;
+    std::vector<std::string> elPath = {ServiceConstants::DIR_EL1, ServiceConstants::DIR_EL2};
+    for (const auto &el : elPath) {
+        cachePaths.push_back(std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el +
+            ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::BASE + Constants::CACHE_DIR);
+        cachePaths.push_back(std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el +
+            ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::BASE +
+            ServiceConstants::HAPS + ENTRY_DIR + ServiceConstants::PATH_SEPARATOR + Constants::CACHE_DIR);
+    }
+    return InstalldOperator::GetDiskUsageFromPath(cachePaths);
+}
+
 ErrCode InstalldHostImpl::GetBundleStats(const std::string &bundleName, const int32_t userId,
-    std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex)
+    std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex, bool needCache)
 {
     LOG_D(BMS_TAG_INSTALLD,
         "GetBundleStats, bundleName = %{public}s, userId = %{public}d, uid = %{public}d, appIndex = %{public}d",
@@ -968,8 +991,9 @@ ErrCode InstalldHostImpl::GetBundleStats(const std::string &bundleName, const in
     bundleStats.push_back(bundleDataSize);
     bundleStats.push_back(0);
     bundleStats.push_back(0);
+    int64_t cacheSize = HandleAppCacheSize(bundleName, userId, appIndex, needCache);
     // index 4 : cache size
-    bundleStats.push_back(0);
+    bundleStats.push_back(cacheSize);
     return ERR_OK;
 }
 

@@ -136,7 +136,7 @@ public:
      */
     virtual ErrCode GetBundleStats(const std::string &bundleName, const int32_t userId,
         std::vector<int64_t> &bundleStats, const int32_t uid = Constants::INVALID_UID,
-        const int32_t appIndex = 0) override;
+        const int32_t appIndex = 0, bool needCache = true) override;
 
     virtual ErrCode GetAllBundleStats(const int32_t userId,
         std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids) override;
@@ -236,6 +236,8 @@ private:
     std::string GetAppDataPath(const std::string &bundleName, const std::string &el,
         const int32_t userId, const int32_t appIndex);
     int64_t HandleAppDataSizeStats(const std::string &bundleName, const int32_t userId, const int32_t appIndex);
+    int64_t HandleAppCacheSize(const std::string &bundleName, const int32_t userId,
+        const int32_t appIndex, bool needCache);
     std::string GetExtensionConfigPath() const;
     void LoadNeedCreateSandbox(const nlohmann::json &object, std::vector<std::string> &typeList);
     bool LoadExtensionNeedCreateSandbox(const nlohmann::json &object, std::string extensionTypeName);
