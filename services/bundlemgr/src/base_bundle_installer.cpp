@@ -1544,6 +1544,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     auto res = RemoveDataGroupDirs(oldInfo.GetBundleName(), userId_, installParam.isKeepData);
     if (res != ERR_OK) {
         APP_LOGW("remove group dir failed for %{public}s", oldInfo.GetBundleName().c_str());
+        SendBundleSystemEvent(bundleName, BundleEventType::UNINSTALL, sysEventInfo_.preBundleScene, res);
     }
 
     DeleteEncryptionKeyId(oldInfo, installParam.isKeepData);
@@ -1586,24 +1587,24 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     result = DeleteOldArkNativeFile(oldInfo);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "delete old arkNativeFile failed");
-        return result;
+        SendBundleSystemEvent(bundleName, BundleEventType::UNINSTALL, sysEventInfo_.preBundleScene, result);
     }
 
     result = DeleteArkProfile(bundleName, userId_);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "fail to removeArkProfile, error is %{public}d", result);
-        return result;
+        SendBundleSystemEvent(bundleName, BundleEventType::UNINSTALL, sysEventInfo_.preBundleScene, result);
     }
 
     result = DeleteShaderCache(bundleName);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "fail to DeleteShaderCache, error is %{public}d", result);
-        return result;
+        SendBundleSystemEvent(bundleName, BundleEventType::UNINSTALL, sysEventInfo_.preBundleScene, result);
     }
 
     if ((result = CleanAsanDirectory(oldInfo)) != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "fail to remove asan log path, error is %{public}d", result);
-        return result;
+        SendBundleSystemEvent(bundleName, BundleEventType::UNINSTALL, sysEventInfo_.preBundleScene, result);
     }
 
     enableGuard.Dismiss();
@@ -2002,7 +2003,7 @@ ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info, bool isKeepData
     ErrCode result = RemoveBundleAndDataDir(info, isKeepData);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "remove bundle dir failed");
-        return result;
+        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, sysEventInfo_.preBundleScene, result);
     }
 
     accessTokenId_ = info.GetAccessTokenId(userId_);
@@ -4728,19 +4729,22 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
         result = RemoveBundleDataDir(innerBundleInfo);
         if (result != ERR_OK) {
             LOG_E(BMS_TAG_INSTALLER, "remove user data directory failed");
-            return result;
+            SendBundleSystemEvent(innerBundleInfo.GetBundleName(), BundleEventType::UNINSTALL,
+                sysEventInfo_.preBundleScene, result);
         }
     }
 
     result = DeleteArkProfile(bundleName, userId_);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "fail to removeArkProfile, error is %{public}d", result);
-        return result;
+        SendBundleSystemEvent(innerBundleInfo.GetBundleName(), BundleEventType::UNINSTALL,
+                sysEventInfo_.preBundleScene, result);
     }
 
     if ((result = CleanAsanDirectory(innerBundleInfo)) != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "fail to remove asan log path, error is %{public}d", result);
-        return result;
+        SendBundleSystemEvent(innerBundleInfo.GetBundleName(), BundleEventType::UNINSTALL,
+                sysEventInfo_.preBundleScene, result);
     }
 
     if (dataMgr_->DeleteDesktopShortcutInfo(bundleName, userId_, 0) != ERR_OK) {
@@ -4909,6 +4913,13 @@ void BaseBundleInstaller::OnSingletonChange(bool killProcess)
             UninstallBundle(bundleName_, installParam);
         }
     }
+}
+
+void BaseBundleInstaller::SendBundleSystemEvent(const std::string &bundleName, BundleEventType bundleEventType,
+    InstallScene preBundleScene, ErrCode errCode)
+{
+    InstallParam param;
+    SendBundleSystemEvent(bundleName, bundleEventType, param, preBundleScene, errCode);
 }
 
 void BaseBundleInstaller::SendBundleSystemEvent(const std::string &bundleName, BundleEventType bundleEventType,
