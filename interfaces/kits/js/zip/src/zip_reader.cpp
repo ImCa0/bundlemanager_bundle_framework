@@ -23,6 +23,7 @@
 #include "app_log_wrapper.h"
 #include "checked_cast.h"
 #include "contrib/minizip/unzip.h"
+#include "directory_ex.h"
 #include "string_ex.h"
 #include "zip_internal.h"
 #include "zip_utils.h"
@@ -294,6 +295,10 @@ void FilePathWriterDelegate::SetTimeModified(const struct tm *time)
 {
     fclose(file_);
     file_ = nullptr;
+    mode_t mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP;
+    if (!OHOS::ChangeModeFile(outputFilePath_.Value(), mode)) {
+        APP_LOGW("change mode failed");
+    }
 }
 
 }  // namespace LIBZIP
