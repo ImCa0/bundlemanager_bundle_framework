@@ -137,7 +137,9 @@ bool BmsBundleManagerTest::InstallSystemBundle(const std::string &filePath) cons
     InstallParam installParam;
     installParam.userId = USERID;
     installParam.isPreInstallApp = true;
-    installParam.noSkipsKill = false;
+    setuid(Constants::FOUNDATION_UID);
+    installParam.SetKillProcess(false);
+    setuid(Constants::ROOT_UID);
     installParam.needSendEvent = false;
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
@@ -4983,6 +4985,37 @@ HWTEST_F(BmsBundleManagerTest, AgingUtilTest_0001, Function | SmallTest | Level1
     bundle2.recentlyUsedTime_ = NUMBER_ONE;
     bool ret = util.SortTwoAgingBundleInfos(bundle1, bundle2);
     EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: AgingUtilTest_0002
+ * @tc.name: test GetNowSysTimeMs
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, AgingUtilTest_0002, Function | SmallTest | Level1)
+{
+    std::vector<AgingBundleInfo> bundles;
+    AgingBundleInfo bundle1("bundle1", 0, 0);
+    AgingBundleInfo bundle2("bundle2", 0, 0);
+    bundles.push_back(bundle1);
+    bundles.push_back(bundle2);
+    AgingUtil::SortAgingBundles(bundles);
+
+    int64_t ret = AgingUtil::GetNowSysTimeMs();
+    EXPECT_NE(ret, 0);
+}
+
+/**
+ * @tc.number: AgingUtilTest_0003
+ * @tc.name: test GetUnusedTimeMsBaseOnCurrentTime
+ * @tc.desc: 1.system run normally
+*/
+HWTEST_F(BmsBundleManagerTest, AgingUtilTest_0003, Function | SmallTest | Level1)
+{
+    int64_t currentTimeMs = 1722583028;
+    int32_t days = 10;
+    int64_t ret = AgingUtil::GetUnusedTimeMsBaseOnCurrentTime(currentTimeMs, days);
+    EXPECT_NE(ret, 0);
 }
 
 /**

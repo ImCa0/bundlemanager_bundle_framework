@@ -816,6 +816,15 @@ private:
     ErrCode HandleGetAllDesktopShortcutInfo(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleGetOdidByBundleName(MessageParcel &data, MessageParcel &reply);
+
+    /**
+     * @brief Handles the GetContinueBundleNames function called from a IBundleMgr proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    ErrCode HandleGetContinueBundleNames(MessageParcel &data, MessageParcel &reply);
+
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.
@@ -849,6 +858,9 @@ private:
     ErrCode WriteParcelInfoIntelligent(const T &parcelInfo, MessageParcel &reply) const;
 
     ErrCode WriteBigString(const std::string &str, MessageParcel &reply) const;
+
+    template<typename T>
+    ErrCode ReadParcelInfoIntelligent(MessageParcel &data, T &parcelInfo);
 
     std::mutex bundleAshmemMutex_;
     int32_t ashmemNum_ = 0;

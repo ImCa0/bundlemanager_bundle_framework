@@ -4709,6 +4709,28 @@ ErrCode BundleMgrProxy::InnerGetParcelInfo(MessageParcel &reply, T &parcelInfo)
     return ERR_OK;
 }
 
+template<typename T>
+ErrCode BundleMgrProxy::WriteParcelInfoIntelligent(const T &parcelInfo, MessageParcel &reply) const
+{
+    Parcel tempParcel;
+    (void)tempParcel.SetMaxCapacity(Constants::MAX_PARCEL_CAPACITY);
+    if (!tempParcel.WriteParcelable(&parcelInfo)) {
+        APP_LOGE("Write parcelable failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    size_t dataSize = tempParcel.GetDataSize();
+    if (!reply.WriteUint32(dataSize)) {
+        APP_LOGE("Write parcel size failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    if (!reply.WriteRawData(reinterpret_cast<uint8_t *>(tempParcel.GetData()), dataSize)) {
+        APP_LOGE("Write parcel raw data failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
 ErrCode BundleMgrProxy::GetBigString(BundleMgrInterfaceCode code, MessageParcel &data, std::string &result)
 {
     MessageParcel reply;
@@ -5081,12 +5103,13 @@ ErrCode BundleMgrProxy::AddDesktopShortcutInfo(const ShortcutInfo &shortcutInfo,
         APP_LOGE("AddDesktopShortcutInfo write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (!data.WriteParcelable(&shortcutInfo)) {
-        APP_LOGE("AddDesktopShortcutInfo write shortcutInfo fail");
+    auto ret = WriteParcelInfoIntelligent(shortcutInfo, data);
+    if (ret != ERR_OK) {
+        APP_LOGE("AddDesktopShortcutInfo write ParcelInfo fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("AddDesktopShortcutInfo write bundleName fail");
+        APP_LOGE("AddDesktopShortcutInfo write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     MessageParcel reply;
@@ -5105,12 +5128,13 @@ ErrCode BundleMgrProxy::DeleteDesktopShortcutInfo(const ShortcutInfo &shortcutIn
         APP_LOGE("DeleteDesktopShortcutInfo write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (!data.WriteParcelable(&shortcutInfo)) {
-        APP_LOGE("DeleteDesktopShortcutInfo write shortcutInfo");
+    auto ret = WriteParcelInfoIntelligent(shortcutInfo, data);
+    if (ret != ERR_OK) {
+        APP_LOGE("DeleteDesktopShortcutInfo write ParcelInfo fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("DeleteDesktopShortcutInfo write bundleName fail");
+        APP_LOGE("DeleteDesktopShortcutInfo write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     MessageParcel reply;
@@ -5133,7 +5157,7 @@ ErrCode BundleMgrProxy::GetAllDesktopShortcutInfo(int32_t userId, std::vector<Sh
         APP_LOGE("GetAllDesktopShortcutInfo write bundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    return GetParcelableInfosWithErrCode<ShortcutInfo>(
+    return GetVectorFromParcelIntelligentWithErrCode<ShortcutInfo>(
         BundleMgrInterfaceCode::GET_ALL_DESKTOP_SHORTCUT_INFO, data, shortcutInfos);
 }
 
@@ -5161,6 +5185,41 @@ ErrCode BundleMgrProxy::GetOdidByBundleName(const std::string &bundleName, std::
     }
     APP_LOGD("GetOdidByBundleName ret: %{public}d, odid: %{private}s", ret, odid.c_str());
     return ret;
+}
+
+ErrCode BundleMgrProxy::GetContinueBundleNames(
+    const std::string &continueBundleName, std::vector<std::string> &bundleNames, int32_t userId)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("Write interface token fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(continueBundleName)) {
+        APP_LOGE("Write bundle name fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("Write user id fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::GET_CONTINUE_BUNDLE_NAMES, data, reply)) {
+        APP_LOGE("Fail to GetContinueBundleNames from server");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    auto ret = reply.ReadInt32();
+    if (ret != ERR_OK) {
+        APP_LOGE("Reply err : %{public}d", ret);
+        return ret;
+    }
+    if (!reply.ReadStringVector(&bundleNames)) {
+        APP_LOGE("Fail to GetContinueBundleNames from reply");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

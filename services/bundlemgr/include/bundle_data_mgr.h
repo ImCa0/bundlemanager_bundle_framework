@@ -437,7 +437,8 @@ public:
      * @param isEnable Indicates the application status is enabled.
      * @return Returns result of the operation.
      */
-    ErrCode IsApplicationEnabled(const std::string &bundleName, int32_t appIndex, bool &isEnable) const;
+    ErrCode IsApplicationEnabled(const std::string &bundleName,
+        int32_t appIndex, bool &isEnable, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     /**
      * @brief Set the application status.
      * @param bundleName Indicates the bundle name.
@@ -958,6 +959,16 @@ public:
     ErrCode GetAllDesktopShortcutInfo(int32_t userId, std::vector<ShortcutInfo> &shortcutInfos);
     ErrCode DeleteDesktopShortcutInfo(const std::string &bundleName);
     ErrCode DeleteDesktopShortcutInfo(const std::string &bundleName, int32_t userId, int32_t appIndex);
+
+    /**
+     * @brief Get a list of application package names that continue the specified package name.
+     * @param continueBundleName The package name that is being continued.
+     * @param bundleNames Continue the list of specified package names.
+     * @param userId Indicates the user ID.
+     * @return Returns ERR_OK if successfully obtained; returns error code otherwise.
+     */
+    ErrCode GetContinueBundleNames(
+        const std::string &continueBundleName, std::vector<std::string> &bundleNames, int32_t userId);
 
 private:
     /**

@@ -158,7 +158,9 @@ bool BmsBundleInstallerTest::InstallSystemBundle(const std::string &filePath) co
     InstallParam installParam;
     installParam.userId = USERID;
     installParam.isPreInstallApp = true;
-    installParam.noSkipsKill = false;
+    setuid(Constants::FOUNDATION_UID);
+    installParam.SetKillProcess(false);
+    setuid(Constants::ROOT_UID);
     installParam.needSendEvent = false;
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
@@ -175,7 +177,9 @@ bool BmsBundleInstallerTest::OTAInstallSystemBundle(const std::string &filePath)
     InstallParam installParam;
     installParam.userId = USERID;
     installParam.isPreInstallApp = true;
-    installParam.noSkipsKill = false;
+    setuid(Constants::FOUNDATION_UID);
+    installParam.SetKillProcess(false);
+    setuid(Constants::ROOT_UID);
     installParam.needSendEvent = false;
     installParam.needSavePreInstallInfo = true;
     installParam.copyHapToInstallPath = false;
@@ -2033,9 +2037,9 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2700, Function | SmallTest 
     InnerBundleInfo newInfo;
     newInfo.currentPackage_ = "";
     bool isReplace = false;
-    bool noSkipsKill = false;
+    bool killProcess = false;
 
-    auto res = installer.ProcessBundleUpdateStatus(oldInfo, newInfo, isReplace, noSkipsKill);
+    auto res = installer.ProcessBundleUpdateStatus(oldInfo, newInfo, isReplace, killProcess);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
 }
 
@@ -2052,9 +2056,9 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2800, Function | SmallTest 
     InnerBundleInfo newInfo;
     newInfo.currentPackage_ = MODULE_NAME;
     bool isReplace = false;
-    bool noSkipsKill = false;
+    bool killProcess = false;
 
-    auto res = installer.ProcessBundleUpdateStatus(oldInfo, newInfo, isReplace, noSkipsKill);
+    auto res = installer.ProcessBundleUpdateStatus(oldInfo, newInfo, isReplace, killProcess);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_SINGLETON_INCOMPATIBLE);
 }
 
@@ -2071,9 +2075,9 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2900, Function | SmallTest 
     newInfo.currentPackage_ = MODULE_NAME;
     newInfo.baseApplicationInfo_->singleton = true;
     bool isReplace = false;
-    bool noSkipsKill = false;
+    bool killProcess = false;
 
-    auto res = installer.ProcessBundleUpdateStatus(oldInfo, newInfo, isReplace, noSkipsKill);
+    auto res = installer.ProcessBundleUpdateStatus(oldInfo, newInfo, isReplace, killProcess);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_SINGLETON_INCOMPATIBLE);
 
     installer.modulePackage_ = MODULE_NAME;
@@ -4646,9 +4650,9 @@ HWTEST_F(BmsBundleInstallerTest, ProcessModuleUpdate_0020, Function | SmallTest 
     InnerBundleInfo innerBundleInfo;
     InnerBundleInfo oldInfo;
     bool isReplace = true;
-    bool noSkipsKill = false;
+    bool killProcess = false;
     innerBundleInfo.userId_ = USERID;
-    ErrCode res = installer.ProcessModuleUpdate(innerBundleInfo, oldInfo, isReplace, noSkipsKill);
+    ErrCode res = installer.ProcessModuleUpdate(innerBundleInfo, oldInfo, isReplace, killProcess);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_INCONSISTENT_MODULE_NAME);
 }
 
@@ -4770,11 +4774,11 @@ HWTEST_F(BmsBundleInstallerTest, CheckApiInfo_0010, Function | SmallTest | Level
 {
     BaseBundleInstaller installer;
     installer.singletonState_ = AppExecFwk::BaseBundleInstaller::SingletonState::SINGLETON_TO_NON;
-    bool noSkipsKill = false;
+    bool killProcess = false;
     std::unordered_map<std::string, InnerBundleInfo> info;
     InnerBundleInfo innerBundleInfo;
     innerBundleInfo.baseApplicationInfo_->compileSdkType = "OpenHarmony";
-    installer.OnSingletonChange(noSkipsKill);
+    installer.OnSingletonChange(killProcess);
     info.try_emplace("OpenHarmony", innerBundleInfo);
 
     bool res = installer.CheckApiInfo(info);
@@ -4790,12 +4794,12 @@ HWTEST_F(BmsBundleInstallerTest, CheckApiInfo_0030, Function | SmallTest | Level
 {
     BaseBundleInstaller installer;
     installer.singletonState_ = AppExecFwk::BaseBundleInstaller::SingletonState::NON_TO_SINGLETON;
-    bool noSkipsKill = false;
+    bool killProcess = false;
     std::unordered_map<std::string, InnerBundleInfo> info;
     InnerBundleInfo innerBundleInfo;
     innerBundleInfo.baseApplicationInfo_->compileSdkType = "OpenHarmony1";
     innerBundleInfo.baseBundleInfo_->compatibleVersion = COMPATIBLE_VERSION;
-    installer.OnSingletonChange(noSkipsKill);
+    installer.OnSingletonChange(killProcess);
     info.try_emplace("OpenHarmony2", innerBundleInfo);
 
     bool res = installer.CheckApiInfo(info);
@@ -6225,5 +6229,118 @@ HWTEST_F(BmsBundleInstallerTest, ExtractModule_0100, Function | SmallTest | Leve
 
     ErrCode ret = appServiceFwkInstaller.ExtractModule(newInfo, bundlePath);
     EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: AddNotifyBundleEvents_0100
+ * @tc.name: test AddNotifyBundleEvents
+ * @tc.desc: test AddNotifyBundleEvents of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, AddNotifyBundleEvents_0100, Function | SmallTest | Level1)
+{
+    BaseBundleInstaller installer;
+    NotifyBundleEvents installRes;
+    installer.AddNotifyBundleEvents(installRes);
+    installRes.abilityName = "testAbilityName";
+    installer.AddBundleStatus(installRes);
+    bool ret = installer.NotifyAllBundleStatus();
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: GetInstallEventInfo_0100
+ * @tc.name: test GetInstallEventInfo
+ * @tc.desc: test GetInstallEventInfo of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, GetInstallEventInfo_0100, Function | SmallTest | Level1)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo bundleInfo;
+    EventInfo eventInfo;
+    installer.GetInstallEventInfo(bundleInfo, eventInfo);
+    EXPECT_EQ(eventInfo.hideDesktopIcon, bundleInfo.IsHideDesktopIcon());
+
+    std::string appDistributionType = "hos_normal_type";
+    bundleInfo.SetAppDistributionType(appDistributionType);
+    installer.GetInstallEventInfo(bundleInfo, eventInfo);
+    EXPECT_EQ(eventInfo.appDistributionType, appDistributionType);
+}
+
+/**
+ * @tc.number: CheckArkNativeFileWithOldInfo_0100
+ * @tc.name: test CheckArkNativeFileWithOldInfo
+ * @tc.desc: test CheckArkNativeFileWithOldInfo of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, CheckArkNativeFileWithOldInfo_0100, Function | SmallTest | Level1)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    std::unordered_map<std::string, InnerBundleInfo> newInfos;
+    ApplicationInfo applicationInfo;
+    oldInfo.SetBaseApplicationInfo(applicationInfo);
+    oldInfo.SetArkNativeFileAbi("x86");
+    ErrCode ret = installer.CheckArkNativeFileWithOldInfo(oldInfo, newInfos);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_AN_INCOMPATIBLE);
+}
+
+/**
+ * @tc.number: SetAppDistributionType_0100
+ * @tc.name: test SetAppDistributionType
+ * @tc.desc: test SetAppDistributionType of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, SetAppDistributionType_0100, Function | SmallTest | Level1)
+{
+    BaseBundleInstaller installer;
+    InnerBundleInfo oldInfo;
+    std::unordered_map<std::string, InnerBundleInfo> innerBundleInfos;
+    installer.SetAppDistributionType(innerBundleInfos);
+
+    ApplicationInfo applicationInfo;
+    InnerBundleInfo info;
+    info.SetBaseApplicationInfo(applicationInfo);
+    std::string appDistributionType = "hos_normal_type";
+    info.SetAppDistributionType(appDistributionType);
+    innerBundleInfos.try_emplace("so", info);
+    installer.SetAppDistributionType(innerBundleInfos);
+    EXPECT_EQ(installer.appDistributionType_, appDistributionType);
+}
+
+/**
+ * @tc.number: RemoveOldExtensionDirs_0100
+ * @tc.name: test RemoveOldExtensionDirs
+ * @tc.desc: test RemoveOldExtensionDirs of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, RemoveOldExtensionDirs_0100, Function | SmallTest | Level1)
+{
+    BaseBundleInstaller installer;
+    installer.removeExtensionDirs_.clear();
+    installer.RemoveOldExtensionDirs();
+    EXPECT_TRUE(installer.removeExtensionDirs_.empty());
+
+    installer.createExtensionDirs_.clear();
+    installer.RemoveCreatedExtensionDirsForException();
+    EXPECT_TRUE(installer.createExtensionDirs_.empty());
+}
+
+/**
+ * @tc.number: GetValidDataGroupIds_0100
+ * @tc.name: test GetValidDataGroupIds
+ * @tc.desc: test GetValidDataGroupIds of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, GetValidDataGroupIds_0100, Function | SmallTest | Level1)
+{
+    BaseBundleInstaller installer;
+    std::vector<std::string> extensionDataGroupIds;
+    std::vector<std::string> bundleDataGroupIds;
+    std::vector<std::string> validGroupIds;
+    installer.GetValidDataGroupIds(extensionDataGroupIds, bundleDataGroupIds, validGroupIds);
+
+    extensionDataGroupIds.push_back(TEST_STRING);
+    installer.GetValidDataGroupIds(extensionDataGroupIds, bundleDataGroupIds, validGroupIds);
+
+    bundleDataGroupIds.push_back(TEST_STRING);
+    installer.GetValidDataGroupIds(extensionDataGroupIds, bundleDataGroupIds, validGroupIds);
+    std::string dataGroupId = validGroupIds.back();
+    EXPECT_EQ(dataGroupId, TEST_STRING);
 }
 } // OHOS

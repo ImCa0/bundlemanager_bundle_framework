@@ -29,6 +29,7 @@
 #include "json_util.h"
 #include "preinstalled_application_info.h"
 #include "string_ex.h"
+#include "securec.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -62,6 +63,29 @@ inline void ClearAshmem(sptr<Ashmem> &optMem)
         optMem->UnmapAshmem();
         optMem->CloseAshmem();
     }
+}
+
+bool GetData(void *&buffer, size_t size, const void *data)
+{
+    if (data == nullptr) {
+        APP_LOGE("GetData failed due to null data");
+        return false;
+    }
+    if (size == 0 || size > MAX_PARCEL_CAPACITY) {
+        APP_LOGE("GetData failed due to zero size");
+        return false;
+    }
+    buffer = malloc(size);
+    if (buffer == nullptr) {
+        APP_LOGE("GetData failed due to malloc buffer failed");
+        return false;
+    }
+    if (memcpy_s(buffer, size, data, size) != EOK) {
+        free(buffer);
+        APP_LOGE("GetData failed due to memcpy_s failed");
+        return false;
+    }
+    return true;
 }
 }  // namespace
 
@@ -566,6 +590,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
             break;
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_ODID_BY_BUNDLENAME):
             errCode = this->HandleGetOdidByBundleName(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_CONTINUE_BUNDLE_NAMES):
+            errCode = HandleGetContinueBundleNames(data, reply);
             break;
         default :
             APP_LOGW("bundleMgr host receives unknown code %{public}u", code);
@@ -3649,6 +3676,29 @@ ErrCode BundleMgrHost::WriteBigString(const std::string &str, MessageParcel &rep
     return ERR_OK;
 }
 
+template<typename T>
+ErrCode BundleMgrHost::ReadParcelInfoIntelligent(MessageParcel &data, T &parcelInfo)
+{
+    size_t dataSize = data.ReadUint32();
+    void *buffer = nullptr;
+    if (!GetData(buffer, dataSize, data.ReadRawData(dataSize))) {
+        APP_LOGE("GetData failed dataSize : %{public}zu", dataSize);
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    MessageParcel tempParcel;
+    if (!tempParcel.ParseFrom(reinterpret_cast<uintptr_t>(buffer), dataSize)) {
+        APP_LOGE("ParseFrom failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    std::unique_ptr<T> info(tempParcel.ReadParcelable<T>());
+    if (info == nullptr) {
+        APP_LOGE("ReadParcelable failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    parcelInfo = *info;
+    return ERR_OK;
+}
+
 ErrCode BundleMgrHost::HandleCanOpenLink(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -3894,13 +3944,14 @@ ErrCode BundleMgrHost::HandleGetSignatureInfoByBundleName(MessageParcel &data, M
 ErrCode BundleMgrHost::HandleAddDesktopShortcutInfo(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::unique_ptr<ShortcutInfo> shortcutInfo(data.ReadParcelable<ShortcutInfo>());
-    if (shortcutInfo == nullptr) {
-        APP_LOGE("ReadParcelable<ShortcutInfo> failed");
+    ShortcutInfo shortcutInfo;
+    auto ret = ReadParcelInfoIntelligent(data, shortcutInfo);
+    if (ret != ERR_OK) {
+        APP_LOGE("Read ParcelInfo failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     int32_t userId = data.ReadInt32();
-    auto ret = AddDesktopShortcutInfo(*shortcutInfo, userId);
+    ret = AddDesktopShortcutInfo(shortcutInfo, userId);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("Write result failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -3911,13 +3962,14 @@ ErrCode BundleMgrHost::HandleAddDesktopShortcutInfo(MessageParcel &data, Message
 ErrCode BundleMgrHost::HandleDeleteDesktopShortcutInfo(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::unique_ptr<ShortcutInfo> shortcutInfo(data.ReadParcelable<ShortcutInfo>());
-    if (shortcutInfo == nullptr) {
-        APP_LOGE("ReadParcelable<ShortcutInfo> failed");
+    ShortcutInfo shortcutInfo;
+    auto ret = ReadParcelInfoIntelligent(data, shortcutInfo);
+    if (ret != ERR_OK) {
+        APP_LOGE("Read ParcelInfo failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     int32_t userId = data.ReadInt32();
-    auto ret = DeleteDesktopShortcutInfo(*shortcutInfo, userId);
+    ret = DeleteDesktopShortcutInfo(shortcutInfo, userId);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("Write result failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
@@ -3935,7 +3987,7 @@ ErrCode BundleMgrHost::HandleGetAllDesktopShortcutInfo(MessageParcel &data, Mess
         APP_LOGE("Write result failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    if (ret == ERR_OK && !WriteParcelableVector(infos, reply)) {
+    if (ret == ERR_OK && !WriteVectorToParcelIntelligent(infos, reply)) {
         APP_LOGE("Write shortcut infos failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -3957,6 +4009,27 @@ ErrCode BundleMgrHost::HandleGetOdidByBundleName(MessageParcel &data, MessagePar
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     APP_LOGD("odid is %{private}s", odid.c_str());
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleGetContinueBundleNames(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string continueBundleName = data.ReadString();
+    int userId = data.ReadInt32();
+
+    reply.SetDataCapacity(MAX_CAPACITY_BUNDLES);
+    std::vector<std::string> bundleNames;
+
+    auto ret = GetContinueBundleNames(continueBundleName, bundleNames, userId);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("GetContinueBundleNames write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret == ERR_OK && !reply.WriteStringVector(bundleNames)) {
+        APP_LOGE("Write bundleNames results failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
     return ERR_OK;
 }
 }  // namespace AppExecFwk

@@ -16,6 +16,7 @@ import("../../../appexecfwk.gni")
 config("bundlemgr_test_config") {
   include_dirs = [
     "${inner_api_path}/appexecfwk_base/include",
+    "${inner_api_path}/appexecfwk_base/include/bundle_resource",
     "${inner_api_path}/appexecfwk_base/include/distributed_manager",
     "${inner_api_path}/appexecfwk_base/include/free_install",
     "${inner_api_path}/appexecfwk_base/include/quick_fix",
@@ -48,6 +49,7 @@ group("unittest") {
   if (bundle_framework_graphics) {
     deps += [
       "unittest/bms_ability_manager_helper_test:unittest",
+      "unittest/bms_app_control_proxy_test:unittest",
       "unittest/bms_bundle_accesstokenid_test:unittest",
       "unittest/bms_bundle_aot_test:unittest",
       "unittest/bms_bundle_app_control_test:unittest",
