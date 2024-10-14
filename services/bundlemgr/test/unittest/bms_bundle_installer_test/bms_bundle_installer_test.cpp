@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -5359,6 +5359,22 @@ HWTEST_F(BmsBundleInstallerTest, BeforeInstall_0100, Function | SmallTest | Leve
 }
 
 /**
+ * @tc.number: BeforeInstall_0200
+ * @tc.name: test BeforeInstall
+ * @tc.desc: 1.Test the BeforeInstall
+*/
+HWTEST_F(BmsBundleInstallerTest, BeforeInstall_0200, Function | SmallTest | Level0)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    std::vector<std::string> hspPaths;
+    InstallParam installParam;
+    installParam.isPreInstallApp = false;
+
+    ErrCode res = appServiceFwkInstaller.BeforeInstall(hspPaths, installParam);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+}
+
+/**
  * @tc.number: CheckFileType_0100
  * @tc.name: test CheckFileType
  * @tc.desc: 1.Test the CheckFileType
@@ -6138,6 +6154,81 @@ HWTEST_F(BmsBundleInstallerTest, CreateSharedBundleTempDir_0100, Function | Smal
     BundleUtil bundleUtil;
     auto ret = bundleUtil.CreateSharedBundleTempDir(INSTALLER_ID, INDEX);
     EXPECT_FALSE(ret.empty());
+}
+
+/**
+ * @tc.number: LoadExtensionNeedCreateSandbox_0100
+ * @tc.name: test LoadExtensionNeedCreateSandbox
+ * @tc.desc: test LoadExtensionNeedCreateSandbox of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, LoadExtensionNeedCreateSandbox_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    nlohmann::json object;
+    std::vector<std::string> typeList;
+    hostImpl.LoadNeedCreateSandbox(object, typeList);
+    std::string extensionTypeName;
+    bool ret = hostImpl.LoadExtensionNeedCreateSandbox(object, extensionTypeName);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InnerRemoveAtomicServiceBundleDataDir_0100
+ * @tc.name: test InnerRemoveAtomicServiceBundleDataDir
+ * @tc.desc: test InnerRemoveAtomicServiceBundleDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, InnerRemoveAtomicServiceBundleDataDir_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    std::string bundleName = BUNDLE_NAME;
+    int32_t userId = USERID;
+    ErrCode ret = hostImpl.InnerRemoveAtomicServiceBundleDataDir(bundleName, userId);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: ReadFileIntoJson_0100
+ * @tc.name: test ReadFileIntoJson
+ * @tc.desc: test ReadFileIntoJson of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, ReadFileIntoJson_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    std::string filePath;
+    filePath.resize(PATH_MAX + 1);
+    nlohmann::json jsonBuf;
+    bool ret = hostImpl.ReadFileIntoJson(filePath, jsonBuf);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: ExtractModule_0100
+ * @tc.name: test ExtractModule
+ * @tc.desc: 1.Test the ExtractModule
+*/
+HWTEST_F(BmsBundleInstallerTest, ExtractModule_0100, Function | SmallTest | Level0)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    InnerBundleInfo newInfo;
+    std::string bundlePath;
+
+    appServiceFwkInstaller.newInnerBundleInfo_.baseApplicationInfo_->bundleName = "com.acts.example";
+    appServiceFwkInstaller.MergeBundleInfos(newInfo);
+
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
+
+    appServiceFwkInstaller.GenerateOdid(infos, hapVerifyRes);
+
+    Security::Verify::HapVerifyResult hapVerifyResult;
+    Security::Verify::ProvisionInfo provisionInfo;
+    hapVerifyResult.SetProvisionInfo(provisionInfo);
+    hapVerifyRes.push_back(hapVerifyResult);
+
+    appServiceFwkInstaller.GenerateOdid(infos, hapVerifyRes);
+
+    ErrCode ret = appServiceFwkInstaller.ExtractModule(newInfo, bundlePath);
+    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
