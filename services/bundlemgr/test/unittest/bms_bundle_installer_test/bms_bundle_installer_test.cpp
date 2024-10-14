@@ -177,6 +177,7 @@ bool BmsBundleInstallerTest::OTAInstallSystemBundle(const std::string &filePath)
     InstallParam installParam;
     installParam.userId = USERID;
     installParam.isPreInstallApp = true;
+
     setuid(Constants::FOUNDATION_UID);
     installParam.SetKillProcess(false);
     setuid(Constants::ROOT_UID);
