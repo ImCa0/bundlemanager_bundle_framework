@@ -33,6 +33,13 @@ constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL1_NEW = "/data/app/el1/%/base/";
 constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL2_NEW = "/data/app/el2/%/base/";
 constexpr const char* BUNDLE_BACKUP_INNER_DIR = "/.backup";
 constexpr const char* PERMISSION_PROTECT_SCREEN_LOCK_DATA = "ohos.permission.PROTECT_SCREEN_LOCK_DATA";
+const std::vector<std::string> BUNDLE_SHAREFILES_DATA_DIR = {
+    "/cache",
+    "/files",
+    "/temp",
+    "/preferences",
+    "/haps"
+};
 }
 UserUnlockedEventSubscriber::UserUnlockedEventSubscriber(
     const EventFwk::CommonEventSubscribeInfo &subscribeInfo) : EventFwk::CommonEventSubscriber(subscribeInfo)
@@ -170,6 +177,58 @@ void UpdateAppDataMgr::CreateDataGroupDir(const BundleInfo &bundleInfo, int32_t 
         }
     }
 }
+
+void UpdateAppDataMgr::ProcessCreateSharefilesDataDirEl2(const std::vector<BundleInfo> &bundleInfos, int32_t userId)
+{
+    APP_LOGI("==============ProcessCreateSharefilesDataDirEl2 begin for userid: [%{public}d]", userId);
+    std::string parentDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
+        ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::SHAREFILES;
+    for (const auto &bundleInfo : bundleInfos) {
+        auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+        if (dataMgr == nullptr) {
+            APP_LOGE("==============ProcessCreateSharefilesDataDirEl2 failed: DataMgr is nullptr");
+            return;
+        }
+
+        std::string sharefilesDataDir = parentDir + bundleInfo.name;
+        bool isExist = false;
+        if (InstalldClient::GetInstance()->IsExistDir(sharefilesDataDir, isExist) != ERR_OK) {
+            APP_LOGW("path: %{public}s IsExistDir failed", sharefilesDataDir.c_str());
+        }
+        isExist = true;
+        if (isExist) {
+            FileStat fileStat;
+            if (InstalldClient::GetInstance()->GetFileStat(sharefilesDataDir, fileStat) != ERR_OK) {
+                APP_LOGW("GetFileStat path(%{public}s) failed", sharefilesDataDir.c_str());
+                continue;
+            }
+            uint32_t fileMode = static_cast<uint32_t>(fileStat.mode);
+            if ((fileStat.uid != bundleInfo.uid) || (fileStat.gid != bundleInfo.gid) ||
+                ((fileMode & MODE_BASE) != (S_IRWXU))) {
+                APP_LOGW("path: %{public}s uid or gid or mode not same: fileStat.uid:%{public}d,"
+                    "bundleInfo.uid:%{public}d, fileStat.gid:%{public}d ", sharefilesDataDir.c_str(),
+                    static_cast<int32_t>(fileStat.uid), bundleInfo.uid, static_cast<int32_t>(fileStat.mode));
+                isExist = false;
+            }
+        }
+        if (!isExist) {
+            APP_LOGI_NOFUNC("path: %{public}s need CreateSharefilesDataDirEl2", sharefilesDataDir.c_str());
+            CreateDirParam createDirParam;
+            createDirParam.userId = userId;
+            createDirParam.bundleName = bundleInfo.name;
+            createDirParam.uid = bundleInfo.uid;
+            createDirParam.gid = bundleInfo.gid;
+            createDirParam.apl = bundleInfo.applicationInfo.appPrivilegeLevel;
+            createDirParam.isPreInstallApp = bundleInfo.isPreInstallApp;
+            createDirParam.debug = bundleInfo.applicationInfo.appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
+            if (InstalldClient::GetInstance()->CreateSharefilesDataDirEl2(createDirParam) != ERR_OK) {
+                APP_LOGW("failed to CreateSharefilesDataDirEl2 for: %{public}s", bundleInfo.name.c_str());
+            }
+        }
+    }
+    APP_LOGI("==============ProcessCreateSharefilesDataDirEl2 end for userid: [%{public}d]", userId);
+}
+
 
 void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
 {
