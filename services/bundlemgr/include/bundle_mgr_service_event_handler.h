@@ -630,6 +630,9 @@ private:
     void InnerProcessRebootUninstallWrongBundle();
     void ProcessCheckAppEl1Dir();
     void static ProcessCheckAppEl1DirTask();
+    // check el2 data dir for all userids's bundleinfos
+    void ProcessCheckAppEl2Dir();
+    void static ProcessCheckAppEl2DirTask();
     void CleanAllBundleShaderCache() const;
     // Used to save the information parsed by Hap in the scanned directory.
     std::map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hapParseInfoMap_;
