@@ -290,6 +290,7 @@ void BMSEventHandler::AfterBmsStart()
     BundleResourceHelper::RegisterCommonEventSubscriber();
     BundleResourceHelper::RegisterConfigurationObserver();
     ProcessCheckAppEl1Dir();
+    ProcessCheckAppEl2Dir();
     LOG_I(BMS_TAG_DEFAULT, "BMSEventHandler AfterBmsStart end");
 }
 
@@ -3883,6 +3884,34 @@ void BMSEventHandler::ProcessCheckAppEl1DirTask()
         }
 
         UpdateAppDataMgr::ProcessUpdateAppDataDir(userId, bundleInfos, ServiceConstants::DIR_EL1);
+    }
+    LOG_I(BMS_TAG_DEFAULT, "end");
+}
+
+void BMSEventHandler::ProcessCheckAppEl2Dir()
+{
+    LOG_I(BMS_TAG_DEFAULT, "start");
+    std::thread thread(ProcessCheckAppEl2DirTask);
+    thread.detach();
+}
+
+void BMSEventHandler::ProcessCheckAppEl2DirTask()
+{
+    LOG_I(BMS_TAG_DEFAULT, "begin");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return;
+    }
+
+    std::set<int32_t> userIds = dataMgr->GetAllUser();
+    for (const auto &userId : userIds) {
+        std::vector<BundleInfo> bundleInfos;
+        if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId)) {
+            LOG_W(BMS_TAG_DEFAULT, "Failed to GetBundleInfos for: [%{public}d]", userId);
+            continue;
+        }
+        UpdateAppDataMgr::ProcessAddSharefilesDataDirEl2(bundleInfos, userId);
     }
     LOG_I(BMS_TAG_DEFAULT, "end");
 }
