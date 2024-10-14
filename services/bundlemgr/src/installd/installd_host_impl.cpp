@@ -67,6 +67,7 @@ constexpr const char* CLOUD_FILE_PATH = "/data/service/el2/%/hmdfs/cloud/data/";
 constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL2 = "/data/service/el2/%/backup/bundles/";
 constexpr const char* DISTRIBUTED_FILE = "/data/service/el2/%/hmdfs/account/data/";
 constexpr const char* SHARE_FILE_PATH = "/data/service/el2/%/share/";
+constexpr const char* SHAREFILES_DATA_PATH_EL2 = "/data/app/el2/%/sharefiles/";
 constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL1 = "/data/service/el1/%/backup/bundles/";
 constexpr const char* DISTRIBUTED_FILE_NON_ACCOUNT = "/data/service/el2/%/hmdfs/non_account/data/";
 constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL2_NEW = "/data/app/el2/%/base/";
@@ -368,6 +369,52 @@ static void CreateCloudDir(const std::string &bundleName, const int32_t userid, 
         });
     }
 }
+
+/**
+ * @brief Create bundle data dir(BUNDLE_DATA_DIR) in /data/app/el2/userid/sharefiles/
+ * @return NA
+ */
+ErrCode InstalldHostImpl::CreateSharefilesDataDirEl2(const CreateDirParam & createDirParam)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    ErrCode res = ERR_OK;
+    bool isExist = false;
+    FileStat fileStat;
+    std::string bundleName = createDirParam.bundleName;
+    int32_t uid = createDirParam.uid;
+    int32_t gid = createDirParam.gid;
+    std::string shareFilesDataDir = SHAREFILES_DATA_PATH_EL2;
+    shareFilesDataDir.replace(shareFilesDataDir.find("%"), 1, std::to_string(createDirParam.userId));
+    LOG_I(BMS_TAG_INSTALLD, "==============CreateSharefilesDataDirEl2 begin for %{public}s", bundleName.c_str());
+    // check /data/app/el2/userid/sharefiles exist or not
+    if (access(shareFilesDataDir.c_str(), F_OK) != 0) {
+        LOG_W(BMS_TAG_INSTALLD, "No %{public}s, bundleName:%{public}s", shareFilesDataDir.c_str(), bundleName.c_str());
+        // need keep:return, just for test;
+    }
+    isExist = true;
+    std::string bundleShareFilesDataDir = shareFilesDataDir + bundleName;
+    LOG_I(BMS_TAG_INSTALLD, "==============CreateSharefilesDataDirEl2 %{public}s: check same or mkdir %{public}s",
+        bundleName.c_str(), bundleShareFilesDataDir.c_str());
+    for (const auto &dir : BUNDLE_DATA_DIR) {
+        std::string childBundleDataDir = bundleShareFilesDataDir + dir;
+        if (!InstalldOperator::MkOwnerDir(childBundleDataDir, S_IRWXU, uid, gid)) {
+            LOG_W(BMS_TAG_INSTALLD, "===========CreateSharefilesDataDirEl2 MkOwnerDir [%{public}s] failed: %{public}d",
+                childBundleDataDir.c_str(), errno);
+        }
+    }
+    unsigned int hapFlags = GetHapFlags(createDirParam.isPreInstallApp, createDirParam.debug,
+        createDirParam.isDlpSandbox);
+    if (SetDirApl(shareFilesDataDir, createDirParam.bundleName, createDirParam.apl, hapFlags) != ERR_OK) {
+        LOG_W(BMS_TAG_INSTALLD, "==========CreateSharefilesDataDirEl2 SetDirApl sharefiles failed: %{public}s",
+            bundleName.c_str());
+    }
+    LOG_I(BMS_TAG_INSTALLD, "==============CreateSharefilesDataDirEl2 succeed for %{public}s", bundleName.c_str());
+    return res;
+}
+
 ErrCode InstalldHostImpl::CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams)
 {
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
@@ -417,20 +464,26 @@ ErrCode InstalldHostImpl::AddUserDirDeleteDfx(int32_t userId)
 
 ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirParam)
 {
+    const std::string bundleName = createDirParam.bundleName;
+    const int32_t userId = createDirParam.userId;
+    LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s begin, %{public}d",
+        bundleName.c_str(), userId);
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
-        LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
+        LOG_E(BMS_TAG_INSTALLD, "==============installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
     if (createDirParam.bundleName.empty() || createDirParam.userId < 0 ||
         createDirParam.uid < 0 || createDirParam.gid < 0) {
-        LOG_E(BMS_TAG_INSTALLD, "Calling the function CreateBundleDataDir with invalid param, bundleName %{public}s "
+        LOG_E(BMS_TAG_INSTALLD, "==============CreateBundleDataDir invalid param, bundleName %{public}s "
             "userId %{public}d uid %{public}d gid %{public}d", createDirParam.bundleName.c_str(),
             createDirParam.userId, createDirParam.uid, createDirParam.gid);
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     unsigned int hapFlags = GetHapFlags(createDirParam.isPreInstallApp, createDirParam.debug,
         createDirParam.isDlpSandbox);
+    LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s: get hapFlags succeed",
+        bundleName.c_str());
     for (const auto &el : ServiceConstants::BUNDLE_EL) {
         if ((createDirParam.createDirFlag == CreateDirFlag::CREATE_DIR_UNLOCKED) &&
             (el == ServiceConstants::BUNDLE_EL[0])) {
@@ -439,28 +492,36 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
 
         std::string bundleDataDir = GetBundleDataDir(el, createDirParam.userId) + ServiceConstants::BASE;
         if (access(bundleDataDir.c_str(), F_OK) != 0) {
-            LOG_W(BMS_TAG_INSTALLD, "Base directory %{public}s does not existed, bundleName:%{public}s",
+            LOG_W(BMS_TAG_INSTALLD, "==============Base directory %{public}s does not existed, bundleName:%{public}s",
                 bundleDataDir.c_str(), createDirParam.bundleName.c_str());
+            LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s: Base dir no existed",
+                bundleName.c_str());
             return ERR_OK;
         }
         // create base extension dir
         if (CreateExtensionDir(createDirParam, bundleDataDir, S_IRWXU, createDirParam.gid) != ERR_OK) {
-            LOG_W(BMS_TAG_INSTALLD, "create extension dir failed, parent dir %{public}s", bundleDataDir.c_str());
+            LOG_W(BMS_TAG_INSTALLD, "==============create extension dir failed, parent dir %{public}s",
+                bundleDataDir.c_str());
         }
         bundleDataDir += createDirParam.bundleName;
         if (!InstalldOperator::MkOwnerDir(bundleDataDir, S_IRWXU, createDirParam.uid, createDirParam.gid)) {
-            LOG_E(BMS_TAG_INSTALLD, "CreateBundledatadir MkOwnerDir failed errno:%{public}d", errno);
+            LOG_E(BMS_TAG_INSTALLD, "==============CreateBundledatadir MkOwnerDir failed errno:%{public}d", errno);
             return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
         }
+        LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s: mk base dir succeed",
+            bundleName.c_str());
         InstalldOperator::RmvDeleteDfx(bundleDataDir);
         if (el == ServiceConstants::BUNDLE_EL[1]) {
             for (const auto &dir : BUNDLE_DATA_DIR) {
                 if (!InstalldOperator::MkOwnerDir(bundleDataDir + dir, S_IRWXU,
                     createDirParam.uid, createDirParam.gid)) {
-                    LOG_E(BMS_TAG_INSTALLD, "CreateBundledatadir MkOwnerDir el2 failed errno:%{public}d", errno);
+                    LOG_E(BMS_TAG_INSTALLD, "==============CreateBundledatadir MkOwnerDir el2 failed errno:%{public}d",
+                        errno);
                     return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
                 }
             }
+            LOG_I(BMS_TAG_INSTALLD, "==========CreateBundleDataDir %{public}s: mk base sub dirs succeed",
+                bundleName.c_str());
             std::string logParentDir = GetBundleDataDir(el, createDirParam.userId) + ServiceConstants::LOG;
             std::string logDir = logParentDir + createDirParam.bundleName;
             if (!InstalldOperator::MkOwnerDir(
@@ -468,28 +529,38 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
                 LOG_E(BMS_TAG_INSTALLD, "create log dir failed errno:%{public}d", errno);
                 return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
             }
+            LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s: mk logdir succeed",
+                bundleName.c_str());
             // create log extension dir
             if (CreateExtensionDir(createDirParam, logParentDir, S_IRWXU | S_IRWXG,
                 ServiceConstants::LOG_DIR_GID, true) != ERR_OK) {
                 LOG_W(BMS_TAG_INSTALLD, "create extension dir failed, parent dir %{public}s", logParentDir.c_str());
             }
+            LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s: mk log extension succeed",
+                bundleName.c_str());
+            std::string shareFilesDataDir = SHAREFILES_DATA_PATH_EL2;
+            shareFilesDataDir.replace(shareFilesDataDir.find("%"), 1, std::to_string(createDirParam.userId));
+            CreateSharefilesDataDirEl2(createDirParam);
         }
         ErrCode ret = SetDirApl(bundleDataDir, createDirParam.bundleName, createDirParam.apl, hapFlags);
         if (ret != ERR_OK) {
-            LOG_E(BMS_TAG_INSTALLD, "CreateBundleDataDir SetDirApl failed");
+            LOG_E(BMS_TAG_INSTALLD, "==============CreateBundleDataDir SetDirApl failed");
             return ret;
         }
+        
         std::string databaseParentDir = GetBundleDataDir(el, createDirParam.userId) + ServiceConstants::DATABASE;
         std::string databaseDir = databaseParentDir + createDirParam.bundleName;
         if (!InstalldOperator::MkOwnerDir(
             databaseDir, S_IRWXU | S_IRWXG | S_ISGID, createDirParam.uid, ServiceConstants::DATABASE_DIR_GID)) {
-            LOG_E(BMS_TAG_INSTALLD, "CreateBundle databaseDir MkOwnerDir failed errno:%{public}d", errno);
+            LOG_E(BMS_TAG_INSTALLD, "==============CreateBundle databaseDir MkOwnerDir failed errno:%{public}d", errno);
             return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
         }
+        LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s: mk database succeed",
+            bundleName.c_str());
         InstalldOperator::RmvDeleteDfx(databaseDir);
         ret = SetDirApl(databaseDir, createDirParam.bundleName, createDirParam.apl, hapFlags);
         if (ret != ERR_OK) {
-            LOG_E(BMS_TAG_INSTALLD, "CreateBundleDataDir SetDirApl failed");
+            LOG_E(BMS_TAG_INSTALLD, "==============CreateBundleDataDir SetDirApl failed");
             return ret;
         }
         // create database extension dir
@@ -519,6 +590,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "CreateBackupExtHomeDir DIR_EL2 SetDirApl failed, errno is %{public}d", ret);
     }
+    LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s: mk el2 backup succeed", bundleName.c_str());
 
     CreateBackupExtHomeDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, bundleBackupDir,
         DirType::DIR_EL1);
@@ -526,6 +598,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "CreateBackupExtHomeDir DIR_EL1 SetDirApl failed, errno is %{public}d", ret);
     }
+    LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s: mk el1 backup succeed", bundleName.c_str());
 
     std::string newBundleBackupDir;
     CreateNewBackupExtHomeDir(createDirParam.bundleName,
@@ -535,16 +608,23 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "CreateNewBackupExtHomeDir DIR_EL2 SetDirApl failed, errno is %{public}d", ret);
     }
+    LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s: mk el2 new backup succeed",
+        bundleName.c_str());
+
     CreateNewBackupExtHomeDir(createDirParam.bundleName,
         createDirParam.userId, createDirParam.uid, newBundleBackupDir, DirType::DIR_EL1);
     ret = SetDirApl(newBundleBackupDir, createDirParam.bundleName, createDirParam.apl,
         createDirParam.isPreInstallApp, createDirParam.debug);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLD, "CreateNewBackupExtHomeDir DIR_EL1 SetDirApl failed, errno is %{public}d", ret);
+        LOG_E(BMS_TAG_INSTALLD, "==============CreateNewBackupExtHomeDir DIR_EL1 SetDirApl failed: %{public}d", ret);
     }
+    LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s: mk el1 new backup succeed",
+        bundleName.c_str());
 
     CreateShareDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, createDirParam.gid);
+    LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s: mk share succeed", bundleName.c_str());
     CreateCloudDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, ServiceConstants::DFS_GID);
+    LOG_I(BMS_TAG_INSTALLD, "==============CreateBundleDataDir %{public}s: mk cloud succeed", bundleName.c_str());
     return ERR_OK;
 }
 
@@ -723,6 +803,19 @@ static void CleanCloudDir(const std::string &bundleName, const int userid)
     }
 }
 
+static void CleanBundleDataSubDirs(const std::string &bundleDataDir)
+{
+    for (const auto &dir : BUNDLE_DATA_DIR) {
+        std::string subDir = bundleDataDir + dir;
+        if (!InstalldOperator::DeleteFiles(subDir)) {
+            LOG_W(BMS_TAG_INSTALLD, "clean dir %{public}s failed: %{public}d", subDir.c_str(), errno);
+        }
+    }
+    if (!InstalldOperator::DeleteFilesExceptDirs(bundleDataDir, BUNDLE_DATA_DIR)) {
+        LOG_W(BMS_TAG_INSTALLD, "clean dir %{public}s failed errno:%{public}d", bundleDataDir.c_str(), errno);
+    }
+}
+
 static void CleanBundleDataForEl2(const std::string &bundleName, const int userid, const int appIndex)
 {
     std::string suffixName = bundleName;
@@ -740,15 +833,11 @@ static void CleanBundleDataForEl2(const std::string &bundleName, const int useri
         LOG_W(BMS_TAG_INSTALLD, "clean dir %{public}s failed errno:%{public}d", logDir.c_str(), errno);
     }
     std::string bundleDataDir = dataDir + ServiceConstants::BASE + suffixName;
-    for (const auto &dir : BUNDLE_DATA_DIR) {
-        std::string subDir = bundleDataDir + dir;
-        if (!InstalldOperator::DeleteFiles(subDir)) {
-            LOG_W(BMS_TAG_INSTALLD, "clean dir %{public}s failed errno:%{public}d", subDir.c_str(), errno);
-        }
-    }
-    if (!InstalldOperator::DeleteFilesExceptDirs(bundleDataDir, BUNDLE_DATA_DIR)) {
-        LOG_W(BMS_TAG_INSTALLD, "clean dir %{public}s failed errno:%{public}d", bundleDataDir.c_str(), errno);
-    }
+    CleanBundleDataSubDirs(bundleDataDir);
+
+    // add data sharefiles bundle dir to be cleaned
+    std::string dataShareFilesBundleDir = dataDir + ServiceConstants::SHAREFILES + suffixName;
+    CleanBundleDataSubDirs(dataShareFilesBundleDir);
 }
 
 ErrCode InstalldHostImpl::RemoveBundleDataDir(const std::string &bundleName, const int32_t userId,
@@ -1853,20 +1942,28 @@ ErrCode InstalldHostImpl::InnerRemoveAtomicServiceBundleDataDir(const std::strin
 ErrCode InstalldHostImpl::InnerRemoveBundleDataDir(const std::string &bundleName, const int32_t userId)
 {
     for (const auto &el : ServiceConstants::BUNDLE_EL) {
-        std::string bundleDataDir = GetBundleDataDir(el, userId) + ServiceConstants::BASE + bundleName;
+        std::string dataDir = GetBundleDataDir(el, userId);
+        std::string bundleDataDir = dataDir + ServiceConstants::BASE + bundleName;
         if (!InstalldOperator::DeleteDir(bundleDataDir)) {
             LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed errno:%{public}d", bundleDataDir.c_str(), errno);
             return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
         }
-        std::string databaseDir = GetBundleDataDir(el, userId) + ServiceConstants::DATABASE + bundleName;
+        std::string databaseDir = dataDir + ServiceConstants::DATABASE + bundleName;
         if (!InstalldOperator::DeleteDir(databaseDir)) {
             LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed errno:%{public}d", databaseDir.c_str(), errno);
             return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
         }
         if (el == ServiceConstants::BUNDLE_EL[1]) {
-            std::string logDir = GetBundleDataDir(el, userId) + ServiceConstants::LOG + bundleName;
+            std::string logDir = dataDir + ServiceConstants::LOG + bundleName;
             if (!InstalldOperator::DeleteDir(logDir)) {
                 LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed errno:%{public}d", logDir.c_str(), errno);
+                return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+            }
+
+            // remove SHAREFILES_DATA_PATH_EL2
+            std::string shareFilesDataDir = dataDir + ServiceConstants::SHAREFILES + bundleName;
+            if (!InstalldOperator::DeleteDir(shareFilesDataDir)) {
+                LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed: %{public}d", shareFilesDataDir.c_str(), errno);
                 return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
             }
         }
