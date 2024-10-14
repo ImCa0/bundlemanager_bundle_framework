@@ -1585,6 +1585,7 @@ HWTEST_F(BmsBundleInstallerTest, OTASystemInstall_0100, Function | SmallTest | L
     std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
     bool result = OTAInstallSystemBundle(bundleFile);
     EXPECT_TRUE(result) << "the bundle file install failed: " << bundleFile;
+    EXPECT_TRUE(result) << "the bundle file install failed: " << bundleFile;
     CheckFileExist();
     ClearBundleInfo();
 }
