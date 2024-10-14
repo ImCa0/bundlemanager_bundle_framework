@@ -770,8 +770,8 @@ public:
         std::map<std::string, std::vector<std::string>> &freeInstallModules) const;
 #endif
 
-    bool GetBundleStats(const std::string &bundleName,
-        const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t appIndex = 0) const;
+    bool GetBundleStats(const std::string &bundleName, const int32_t userId, std::vector<int64_t> &bundleStats,
+        const int32_t appIndex = 0, bool needCache = true) const;
     bool GetAllBundleStats(const int32_t userId, std::vector<int64_t> &bundleStats) const;
     bool HasUserInstallInBundle(const std::string &bundleName, const int32_t userId) const;
     bool GetAllDependentModuleNames(const std::string &bundleName, const std::string &moduleName,

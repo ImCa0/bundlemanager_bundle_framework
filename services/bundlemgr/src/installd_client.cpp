@@ -180,14 +180,14 @@ ErrCode InstalldClient::CleanBundleDataDirByName(const std::string &bundleName, 
 }
 
 ErrCode InstalldClient::GetBundleStats(const std::string &bundleName, const int32_t userId,
-    std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex)
+    std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex, bool needCache)
 {
     if (bundleName.empty()) {
         APP_LOGE("bundleName is empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
-    return CallService(&IInstalld::GetBundleStats, bundleName, userId, bundleStats, uid, appIndex);
+    return CallService(&IInstalld::GetBundleStats, bundleName, userId, bundleStats, uid, appIndex, needCache);
 }
 
 ErrCode InstalldClient::GetAllBundleStats(const int32_t userId,
