@@ -33,6 +33,13 @@ constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL1_NEW = "/data/app/el1/%/base/";
 constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL2_NEW = "/data/app/el2/%/base/";
 constexpr const char* BUNDLE_BACKUP_INNER_DIR = "/.backup";
 constexpr const char* PERMISSION_PROTECT_SCREEN_LOCK_DATA = "ohos.permission.PROTECT_SCREEN_LOCK_DATA";
+const std::vector<std::string> BUNDLE_SHAREFILES_DATA_DIR = {
+    "/cache",
+    "/files",
+    "/temp",
+    "/preferences",
+    "/haps"
+};
 }
 UserUnlockedEventSubscriber::UserUnlockedEventSubscriber(
     const EventFwk::CommonEventSubscribeInfo &subscribeInfo) : EventFwk::CommonEventSubscriber(subscribeInfo)
@@ -170,6 +177,45 @@ void UpdateAppDataMgr::CreateDataGroupDir(const BundleInfo &bundleInfo, int32_t 
         }
     }
 }
+
+void UpdateAppDataMgr::ProcessAddSharefilesDataDirEl2(const std::vector<BundleInfo> &bundleInfos, int32_t userId)
+{
+    std::string baseBundleDataDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
+        ServiceConstants::PATH_SEPARATOR + std::to_string(userId);
+    for (const auto &bundleInfo : bundleInfos) {
+        if ((userId != Constants::DEFAULT_USERID && bundleInfo.singleton) ||
+            !CreateBundleDataDir(bundleInfo, userId, ServiceConstants::BUNDLE_EL[1])) {
+            continue;
+        }
+
+        auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+        if (dataMgr == nullptr) {
+            APP_LOGE("ProcessAddSharefilesDataDirEl2 failed: DataMgr is nullptr");
+            return;
+        }
+
+        std::string bundleShareFilesDataDir = baseBundleDataDir + ServiceConstants::SHAREFILES + bundleInfo.name;
+        if (!BundleUtil::IsExistDir(bundleShareFilesDataDir)) {
+            APP_LOGE("No bundleShareFilesDataDir: [%{public}s]", bundleShareFilesDataDir.c_str());
+            for (const auto &dir : BUNDLE_SHAREFILES_DATA_DIR) {
+                std::string subDir = bundleShareFilesDataDir + dir;
+                auto result = InstalldClient::GetInstance()->Mkdir(
+                    subDir, S_IRWXU, bundleInfo.uid, bundleInfo.gid);
+                if (result != ERR_OK) {
+                    APP_LOGW("Failed to create dir: %{public}s", subDir.c_str());
+                }
+            }
+        }
+
+        if (InstalldClient::GetInstance()->SetDirApl(bundleShareFilesDataDir, bundleInfo.name,
+            bundleInfo.applicationInfo.appPrivilegeLevel, bundleInfo.isPreInstallApp,
+            bundleInfo.applicationInfo.appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG) != ERR_OK) {
+            APP_LOGW_NOFUNC("failed to SetDirApl sharefiles dir");
+            continue;
+        }
+    }
+}
+
 
 void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
 {
