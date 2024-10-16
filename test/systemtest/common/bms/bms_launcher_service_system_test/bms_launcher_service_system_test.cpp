@@ -514,6 +514,7 @@ HWTEST_F(BmsLauncherServiceSystemTest, BMS_Register_0500, Function | MediumTest 
     sptr<TestBundleStatusCallback> callback = new (std::nothrow) TestBundleStatusCallback();
     std::string code = "callback2";
     sptr<TestBundleStatusCallback> callback2 = new (std::nothrow) TestBundleStatusCallback(code);
+    
     EXPECT_TRUE(launcherservice.RegisterCallback(callback));
     EXPECT_TRUE(launcherservice.RegisterCallback(callback2));
     Install(bundleFilePath, InstallFlag::NORMAL, message);
