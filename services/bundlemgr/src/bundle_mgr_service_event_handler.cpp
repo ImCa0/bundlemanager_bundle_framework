@@ -290,6 +290,7 @@ void BMSEventHandler::AfterBmsStart()
     BundleResourceHelper::RegisterCommonEventSubscriber();
     BundleResourceHelper::RegisterConfigurationObserver();
     ProcessCheckAppEl1Dir();
+    ProcessCheckAppEl2Dir();
     LOG_I(BMS_TAG_DEFAULT, "BMSEventHandler AfterBmsStart end");
 }
 
@@ -3885,6 +3886,42 @@ void BMSEventHandler::ProcessCheckAppEl1DirTask()
         UpdateAppDataMgr::ProcessUpdateAppDataDir(userId, bundleInfos, ServiceConstants::DIR_EL1);
     }
     LOG_I(BMS_TAG_DEFAULT, "end");
+}
+
+void BMSEventHandler::ProcessCheckAppEl2Dir()
+{
+    LOG_I(BMS_TAG_DEFAULT, "start");
+    std::thread thread(ProcessCheckAppEl2DirTask);
+    thread.detach();
+}
+
+void BMSEventHandler::ProcessCheckAppEl2DirTask()
+{
+    LOG_I(BMS_TAG_DEFAULT, "==============ProcessCheckAppEl2DirTask begin");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "==============ProcessCheckAppEl2DirTask DataMgr is nullptr");
+        return;
+    }
+
+    std::set<int32_t> userIds = dataMgr->GetAllUser();
+    for (const auto &userId : userIds) {
+        std::vector<BundleInfo> bundleInfos;
+        if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId)) {
+            LOG_W(BMS_TAG_DEFAULT, "==============ProcessCheckAppEl2DirTask failed to GetBundleInfos for: [%{public}d]", userId);
+            continue;
+        }
+        std::string shareFilesDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
+            ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::SHAREFILES;
+        bool isExist = true;
+        ErrCode result = InstalldClient::GetInstance()->IsExistDir(shareFilesDir, isExist);
+        if (result != ERR_OK) {
+            LOG_W(BMS_TAG_DEFAULT, "==============ProcessCheckAppEl2DirTask sharefile dir no exist: %{public}s", shareFilesDir.c_str());
+            continue;
+        }
+        UpdateAppDataMgr::ProcessCreateSharefilesDataDirEl2(bundleInfos, userId);
+    }
+    LOG_I(BMS_TAG_DEFAULT, "==============ProcessCheckAppEl2DirTask end");
 }
 
 void BMSEventHandler::CleanAllBundleShaderCache() const
