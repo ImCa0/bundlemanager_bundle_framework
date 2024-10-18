@@ -116,6 +116,14 @@ const char* ARK_WEB_BUNDLE_NAME_PARAM = "persist.arkwebcore.package_name";
 const char* OLD_ARK_WEB_BUNDLE_NAME = "com.ohos.nweb";
 const char* NEW_ARK_WEB_BUNDLE_NAME = "com.ohos.arkwebcore";
 
+const std::vector<std::string> BUNDLE_SHAREFILES_DATA_DIR = {
+    "/cache",
+    "/files",
+    "/temp",
+    "/preferences",
+    "/haps"
+};
+
 std::string GetHapPath(const InnerBundleInfo &info, const std::string &moduleName)
 {
     std::string fileSuffix = ServiceConstants::INSTALL_FILE_SUFFIX;
@@ -903,7 +911,6 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
     CreateExtensionDataDir(bundleInfo);
-
     ScopeGuard userGuard([&] {
         if (!hasInstalledInUser_ || (!isAppExist_)) {
             RemoveBundleUserData(oldInfo, false);
@@ -946,6 +953,9 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 
     uid = bundleInfo.GetUid(userId_);
     mainAbility_ = bundleInfo.GetMainAbility();
+    APP_LOGI("==============CreateSharefilesDataDirEl2: userid [%{public}d], bundle [%{public}s]",
+        userId_, bundleInfo.GetBundleName().c_str());
+    CreateSharefilesDataDirEl2(bundleInfo);
     return result;
 }
 
@@ -3832,6 +3842,45 @@ void BaseBundleInstaller::CreateDataGroupDir(InnerBundleInfo &info) const
                 dataGroupInfo.uuid.c_str(), userId_);
         }
     }
+}
+
+void BaseBundleInstaller::CreateSharefilesDataDirEl2(const InnerBundleInfo &info) const
+{
+    std::string bundleName = info.GetBundleName();
+    APP_LOGI("==============CreateSharefilesDataDirEl2 begin: userid [%{public}d], bundle [%{public}s]",
+        userId_, bundleName.c_str());
+
+    if (dataMgr_ == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "dataMgr_ is nullptr");
+        return;
+    }
+    InnerBundleUserInfo newInnerBundleUserInfo;
+    if (!info.GetInnerBundleUserInfo(userId_, newInnerBundleUserInfo)) {
+        LOG_E(BMS_TAG_INSTALLER, "==============CreateSharefilesDataDirEl2 (%{public}s) get user(%{public}d) failed",
+            bundleName.c_str(), userId_);
+        return;
+    }
+
+    if (!dataMgr_->GenerateUidAndGid(newInnerBundleUserInfo)) {
+        LOG_E(BMS_TAG_INSTALLER, "==============CreateSharefilesDataDirEl2 fail to generate uid and gid");
+        return;
+    }
+    CreateDirParam createDirParam;
+    createDirParam.bundleName = bundleName;
+    createDirParam.userId = userId_;
+    createDirParam.uid = newInnerBundleUserInfo.uid;
+    createDirParam.gid = newInnerBundleUserInfo.uid;
+    createDirParam.apl = info.GetAppPrivilegeLevel();
+    createDirParam.isPreInstallApp = info.IsPreInstallApp();
+    createDirParam.debug = info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
+
+    auto result = InstalldClient::GetInstance()->CreateSharefilesDataDirEl2(createDirParam);
+    if (result != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "==============CreateSharefilesDataDirEl2 failed, error is %{public}d", result);
+        return;
+    }
+    APP_LOGI("==============CreateSharefilesDataDirEl2 succeed: userid [%{public}d], bundle [%{public}s]",
+        userId_, bundleName.c_str());
 }
 
 void BaseBundleInstaller::GetCreateExtensionDirs(std::unordered_map<std::string, InnerBundleInfo> &newInfos)
