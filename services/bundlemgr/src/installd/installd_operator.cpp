@@ -770,7 +770,16 @@ bool InstalldOperator::DeleteFiles(const std::string &dataPath)
             ret = OHOS::ForceRemoveDirectory(subPath);
         } else {
             if (access(subPath.c_str(), F_OK) == 0) {
-                ret = OHOS::RemoveFile(subPath);
+                LOG_I(BMS_TAG_INSTALLD, "========access %{public}s ok", subPath.c_str());
+                if (!OHOS::RemoveFile(subPath)) {
+                    LOG_I(BMS_TAG_INSTALLD, "========RemoveFile %{public}s failed", subPath.c_str());
+                }
+            } else {
+                if (std::filesystem::is_symlink(std::filesystem::path(subPath))) {
+                    if (!OHOS::RemoveFile(subPath)) {
+                        LOG_I(BMS_TAG_INSTALLD, "========RemoveFile %{public}s failed", subPath.c_str());
+                    }
+                }
             }
         }
     }
