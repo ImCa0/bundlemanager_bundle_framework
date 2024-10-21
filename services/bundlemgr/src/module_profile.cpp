@@ -249,7 +249,7 @@ struct App {
     uint32_t minAPIVersion = 0;
     int32_t targetAPIVersion = 0;
     int32_t targetPriority = 0;
-    int32_t maxChildProcess = OHOS::system::GetIntParameter(MAX_CHILD_PROCESS, 1);
+    int32_t maxChildProcess = -1;
     std::string bundleName;
     std::string icon;
     std::string label;
@@ -1976,7 +1976,16 @@ bool ToApplicationInfo(
             }
         }
     }
-    applicationInfo.maxChildProcess = app.maxChildProcess;
+    if ((applicationInfo.apiTargetVersion % ServiceConstants::API_VERSION_MOD) >=
+        ServiceConstants::API_VERSION_FIFTEEN) {
+        applicationInfo.maxChildProcess = app.maxChildProcess;
+        if (applicationInfo.maxChildProcess == -1) {
+            applicationInfo.maxChildProcess = OHOS::system::GetIntParameter(Profile::MAX_CHILD_PROCESS, 1);
+        }
+    } else {
+        applicationInfo.maxChildProcess = 0;
+    }
+    
     if (app.configuration != "") {
         ToInnerProfileConfiguration(bundleExtractor, app.configuration, applicationInfo.configuration);
     }
