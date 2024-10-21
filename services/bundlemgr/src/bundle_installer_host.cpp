@@ -54,11 +54,11 @@ int BundleInstallerHost::OnRemoteRequest(
     uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
 {
     BundleMemoryGuard memoryGuard;
-    LOG_D(BMS_TAG_INSTALLER, "bundle installer host onReceived message, the message code is %{public}u", code);
+    LOG_D(BMS_TAG_INSTALLER, "Host onReceived message: %{public}u", code);
     std::u16string descripter = GetDescriptor();
     std::u16string remoteDescripter = data.ReadInterfaceToken();
     if (descripter != remoteDescripter) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to write reply message in bundle mgr host due to the reply is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "Null reply");
         return OBJECT_NULL;
     }
     switch (code) {
@@ -107,6 +107,7 @@ int BundleInstallerHost::OnRemoteRequest(
         default:
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
+    LOG_D(BMS_TAG_INSTALLER, "End");
     return NO_ERROR;
 }
 
@@ -346,6 +347,7 @@ void BundleInstallerHost::HandleUninstallAndRecoverMessage(MessageParcel &data)
 bool BundleInstallerHost::Install(
     const std::string &bundleFilePath, const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
+    LOG_D(BMS_TAG_INSTALLER, "Begin bundleFilePath %{public}s", bundleFilePath.c_str());
     if (!CheckBundleInstallerManager(statusReceiver)) {
         LOG_E(BMS_TAG_INSTALLER, "statusReceiver invalid");
         return false;
@@ -371,12 +373,14 @@ bool BundleInstallerHost::Install(
     }
 
     manager_->CreateInstallTask(bundleFilePath, installParam, statusReceiver);
+    LOG_D(BMS_TAG_INSTALLER, "End");
     return true;
 }
 
 bool BundleInstallerHost::Install(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam,
     const sptr<IStatusReceiver> &statusReceiver)
 {
+    LOG_D(BMS_TAG_INSTALLER, "Begin");
     if (!CheckBundleInstallerManager(statusReceiver)) {
         LOG_E(BMS_TAG_INSTALLER, "statusReceiver invalid");
         return false;
@@ -402,6 +406,7 @@ bool BundleInstallerHost::Install(const std::vector<std::string> &bundleFilePath
     }
 
     manager_->CreateInstallTask(bundleFilePaths, installParam, statusReceiver);
+    LOG_D(BMS_TAG_INSTALLER, "End");
     return true;
 }
 
@@ -430,6 +435,7 @@ bool BundleInstallerHost::Recover(
 bool BundleInstallerHost::Uninstall(
     const std::string &bundleName, const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
+    LOG_D(BMS_TAG_INSTALLER, "Begin %{public}s bundle", bundleName.c_str());
     if (!CheckBundleInstallerManager(statusReceiver)) {
         LOG_E(BMS_TAG_INSTALLER, "statusReceiver invalid");
         return false;
@@ -446,12 +452,14 @@ bool BundleInstallerHost::Uninstall(
         return false;
     }
     manager_->CreateUninstallTask(bundleName, CheckInstallParam(installParam), statusReceiver);
+    LOG_D(BMS_TAG_INSTALLER, "End");
     return true;
 }
 
 bool BundleInstallerHost::Uninstall(const std::string &bundleName, const std::string &modulePackage,
     const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
+    LOG_D(BMS_TAG_INSTALLER,  "Begin %{public}s in %{public}s", bundleName.c_str(), modulePackage.c_str());
     if (!CheckBundleInstallerManager(statusReceiver)) {
         LOG_E(BMS_TAG_INSTALLER, "statusReceiver invalid");
         return false;
@@ -469,12 +477,14 @@ bool BundleInstallerHost::Uninstall(const std::string &bundleName, const std::st
     }
     manager_->CreateUninstallTask(
         bundleName, modulePackage, CheckInstallParam(installParam), statusReceiver);
+    LOG_D(BMS_TAG_INSTALLER, "End");
     return true;
 }
 
 bool BundleInstallerHost::Uninstall(const UninstallParam &uninstallParam,
     const sptr<IStatusReceiver> &statusReceiver)
 {
+    LOG_D(BMS_TAG_INSTALLER, "Begin");
     if (!CheckBundleInstallerManager(statusReceiver)) {
         LOG_E(BMS_TAG_INSTALLER, "statusReceiver invalid");
         return false;
@@ -490,6 +500,7 @@ bool BundleInstallerHost::Uninstall(const UninstallParam &uninstallParam,
         return false;
     }
     manager_->CreateUninstallTask(uninstallParam, statusReceiver);
+    LOG_D(BMS_TAG_INSTALLER, "End");
     return true;
 }
 

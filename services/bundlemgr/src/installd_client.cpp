@@ -29,11 +29,12 @@ constexpr int16_t LOAD_SA_TIMEOUT_MS = 4 * 1000;
 
 ErrCode InstalldClient::CreateBundleDir(const std::string &bundleDir)
 {
+    APP_LOGD("Begin bundleDir %{public}s", bundleDir.c_str());
     if (bundleDir.empty()) {
-        APP_LOGE("bundle dir is empty");
+        APP_LOGE("Empty bundleDir");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-
+    APP_LOGD("End");
     return CallService(&IInstalld::CreateBundleDir, bundleDir);
 }
 
