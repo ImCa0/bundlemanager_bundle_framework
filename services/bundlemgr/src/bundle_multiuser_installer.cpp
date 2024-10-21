@@ -138,9 +138,23 @@ ErrCode BundleMultiUserInstaller::ProcessBundleInstall(const std::string &bundle
 
     // 4. generate the accesstoken id and inherit original permissions
     Security::AccessToken::AccessTokenIDEx newTokenIdEx;
-    if (BundlePermissionMgr::InitHapToken(info, userId, 0, newTokenIdEx) != ERR_OK) {
-        APP_LOGE("bundleName:%{public}s InitHapToken failed", bundleName.c_str());
-        return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
+    UninstallBundleInfo uninstallBundleInfo;
+    auto ret = dataMgr_->GetUninstallBundleInfo(bundleName, uninstallBundleInfo);
+    if (ret) {
+        if (uninstallBundleInfo.userInfos.find(std::to_string(userId)) != uninstallBundleInfo.userInfos.end()) {
+            newTokenIdEx.tokenIdExStruct.tokenID =
+                uninstallBundleInfo.userInfos.at(std::to_string(userId)).accessTokenId;
+            newTokenIdEx.tokenIDEx = uninstallBundleInfo.userInfos.at(std::to_string(userId)).accessTokenIdEx;
+            BundlePermissionMgr::UpdateHapToken(newTokenIdEx, info);
+        } else {
+            ret = false;
+        }
+    }
+    if (!ret) {
+        if (BundlePermissionMgr::InitHapToken(info, userId, 0, newTokenIdEx) != ERR_OK) {
+            APP_LOGE("bundleName:%{public}s InitHapToken failed", bundleName.c_str());
+            return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
+        }
     }
     ScopeGuard applyAccessTokenGuard([&] {
         BundlePermissionMgr::DeleteAccessTokenId(newTokenIdEx.tokenIdExStruct.tokenID);

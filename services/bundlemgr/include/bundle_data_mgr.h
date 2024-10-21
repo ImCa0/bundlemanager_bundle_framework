@@ -830,6 +830,7 @@ public:
     bool UpdateUninstallBundleInfo(const std::string &bundleName, const UninstallBundleInfo &uninstallBundleInfo);
     bool GetUninstallBundleInfo(const std::string &bundleName, UninstallBundleInfo &uninstallBundleInfo);
     bool DeleteUninstallBundleInfo(const std::string &bundleName, int32_t userId);
+    bool GetAllUninstallBundleInfo(std::vector<UninstallBundleInfo> &uninstallBundleInfos);
 
     bool UpdateQuickFixInnerBundleInfo(const std::string &bundleName, const InnerBundleInfo &innerBundleInfo);
 
@@ -1191,6 +1192,7 @@ private:
         std::vector<ExtensionAbilityInfo> &infos, const std::string &typeName) const;
     bool GetShortcutInfosByInnerBundleInfo(
         const InnerBundleInfo &info, std::vector<ShortcutInfo> &shortcutInfos) const;
+    bool CheckUninstallBundleInfo(std::vector<UninstallBundleInfo> &uninstallBundleInfos, int32_t bundleId);
 private:
     mutable std::shared_mutex bundleInfoMutex_;
     mutable std::mutex stateMutex_;
@@ -1231,6 +1233,8 @@ private:
     std::shared_ptr<IShortcutDataStorage> shortcutStorage_;
     std::shared_ptr<IRouterDataStorage> routerStorage_;
     std::shared_ptr<UninstallDataMgrStorageRdb> uninstallDataMgr_;
+    int32_t addId_ = Constants::BASE_APP_UID;
+    int32_t remainIdCount_ = 0;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

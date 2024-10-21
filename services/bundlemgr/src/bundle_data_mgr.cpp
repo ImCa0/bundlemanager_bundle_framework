@@ -131,6 +131,7 @@ BundleDataMgr::BundleDataMgr()
     if (baseAppUid_ < Constants::BASE_APP_UID || baseAppUid_ >= MAX_APP_UID) {
         baseAppUid_ = Constants::BASE_APP_UID;
     }
+    addId_ = baseAppUid_;
     APP_LOGI("BundleDataMgr instance is created");
 }
 
@@ -491,6 +492,15 @@ bool BundleDataMgr::GetUninstallBundleInfo(const std::string &bundleName, Uninst
         return false;
     }
     return uninstallDataMgr_->GetUninstallBundleInfo(bundleName, uninstallBundleInfo);
+}
+
+bool BundleDataMgr::GetAllUninstallBundleInfo(std::vector<UninstallBundleInfo> &uninstallBundleInfos)
+{
+    if (uninstallDataMgr_ == nullptr) {
+        APP_LOGE("null uninstallDataMgr_");
+        return false;
+    }
+    return uninstallDataMgr_->GetAllUninstallBundleInfo(uninstallBundleInfos);
 }
 
 bool BundleDataMgr::DeleteUninstallBundleInfo(const std::string &bundleName, int32_t userId)
@@ -4507,17 +4517,55 @@ bool BundleDataMgr::UnregisterBundleStatusCallback()
     return true;
 }
 
+bool BundleDataMgr::CheckUninstallBundleInfo(std::vector<UninstallBundleInfo> &uninstallBundleInfos, int32_t bundleId)
+{
+    for (auto &bundleInfo : uninstallBundleInfos) {
+        int32_t remainBundleId = bundleInfo.userInfos.begin()->second.uid
+            - stoi(bundleInfo.userInfos.begin()->first) * Constants::BASE_USER_RANGE;
+        if (bundleId == remainBundleId) {
+            bundleIdMap_.erase(bundleId);
+            return true;
+        }
+    }
+    return false;
+}
+
 bool BundleDataMgr::GenerateUidAndGid(InnerBundleUserInfo &innerBundleUserInfo)
 {
+    std::unique_lock<std::shared_mutex> lock(bundleIdMapMutex_);
     if (innerBundleUserInfo.bundleName.empty()) {
         APP_LOGW("bundleName is null");
         return false;
     }
 
     int32_t bundleId = INVALID_BUNDLEID;
-    if (!GenerateBundleId(innerBundleUserInfo.bundleName, bundleId)) {
-        APP_LOGW("Generate bundleId failed, bundleName: %{public}s", innerBundleUserInfo.bundleName.c_str());
-        return false;
+    UninstallBundleInfo uninstallBundleInfo;
+    if (GetUninstallBundleInfo(innerBundleUserInfo.bundleName, uninstallBundleInfo)) {
+        bundleId = uninstallBundleInfo.userInfos.begin()->second.uid
+            - stoi(uninstallBundleInfo.userInfos.begin()->first) * Constants::BASE_USER_RANGE;
+        bundleIdMap_.emplace(bundleId, innerBundleUserInfo.bundleName);
+        BundleUtil::MakeFsConfig(innerBundleUserInfo.bundleName, bundleId, ServiceConstants::HMDFS_CONFIG_PATH);
+        BundleUtil::MakeFsConfig(innerBundleUserInfo.bundleName, bundleId, ServiceConstants::SHAREFS_CONFIG_PATH);
+        if (addId_ == baseAppUid_) {
+            addId_ = bundleId;
+        }
+    } else {
+        std::vector<UninstallBundleInfo> uninstallBundleInfos;
+        auto ret = GetAllUninstallBundleInfo(uninstallBundleInfos);
+        remainIdCount_ = uninstallBundleInfos.size();
+        do {
+            if (!GenerateBundleId(innerBundleUserInfo.bundleName, bundleId)) {
+                APP_LOGW("generate bundleId fail, bundleName: %{public}s", innerBundleUserInfo.bundleName.c_str());
+                return false;
+            }
+            if (ret && !CheckUninstallBundleInfo(uninstallBundleInfos, bundleId)) {
+                ret = false;
+            }
+            if (ret) {
+                BundleUtil::RemoveFsConfig(innerBundleUserInfo.bundleName, ServiceConstants::HMDFS_CONFIG_PATH);
+                BundleUtil::RemoveFsConfig(innerBundleUserInfo.bundleName, ServiceConstants::SHAREFS_CONFIG_PATH);
+            }
+        } while (ret);
     }
 
     innerBundleUserInfo.uid = innerBundleUserInfo.bundleUserInfo.userId * Constants::BASE_USER_RANGE
@@ -4528,7 +4576,6 @@ bool BundleDataMgr::GenerateUidAndGid(InnerBundleUserInfo &innerBundleUserInfo)
 
 bool BundleDataMgr::GenerateBundleId(const std::string &bundleName, int32_t &bundleId)
 {
-    std::unique_lock<std::shared_mutex> lock(bundleIdMapMutex_);
     if (bundleIdMap_.empty()) {
         APP_LOGD("first app install");
         bundleId = baseAppUid_;
@@ -4543,26 +4590,22 @@ bool BundleDataMgr::GenerateBundleId(const std::string &bundleName, int32_t &bun
         }
     }
 
-    for (int32_t i = baseAppUid_; i < bundleIdMap_.rbegin()->first; ++i) {
-        if (bundleIdMap_.find(i) == bundleIdMap_.end()) {
-            APP_LOGD("the %{public}d app install bundleName:%{public}s", i, bundleName.c_str());
-            bundleId = i;
+    while (true) {
+        bundleId = ++addId_;
+        if (bundleId >= MAX_APP_UID) {
+            if ((bundleIdMap_.size() + remainIdCount_) == (MAX_APP_UID - baseAppUid_)) {
+                APP_LOGW("bundleId exceeding maximum value, bundleName:%{public}s", bundleName.c_str());
+                return false;
+            } else {
+                addId_ = baseAppUid_ - 1;
+            }
+        } else if (bundleIdMap_.find(bundleId) == bundleIdMap_.end()) {
             bundleIdMap_.emplace(bundleId, bundleName);
             BundleUtil::MakeFsConfig(bundleName, bundleId, ServiceConstants::HMDFS_CONFIG_PATH);
             BundleUtil::MakeFsConfig(bundleName, bundleId, ServiceConstants::SHAREFS_CONFIG_PATH);
-            return true;
+            break;
         }
     }
-
-    if (bundleIdMap_.rbegin()->first == MAX_APP_UID) {
-        APP_LOGW("the bundleId exceeding the maximum value, bundleName:%{public}s", bundleName.c_str());
-        return false;
-    }
-
-    bundleId = bundleIdMap_.rbegin()->first + 1;
-    bundleIdMap_.emplace(bundleId, bundleName);
-    BundleUtil::MakeFsConfig(bundleName, bundleId, ServiceConstants::HMDFS_CONFIG_PATH);
-    BundleUtil::MakeFsConfig(bundleName, bundleId, ServiceConstants::SHAREFS_CONFIG_PATH);
     return true;
 }
 
