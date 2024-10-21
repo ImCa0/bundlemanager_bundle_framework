@@ -34,7 +34,6 @@ group("bms_target") {
 
 group("test_target") {
   testonly = true
-
   deps = [ "test/fuzztest:fuzztest" ]
 
   if (!use_libfuzzer) {
