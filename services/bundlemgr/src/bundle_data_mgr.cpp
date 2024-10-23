@@ -3529,7 +3529,7 @@ bool BundleDataMgr::HasUserInstallInBundle(
 }
 
 bool BundleDataMgr::GetBundleStats(const std::string &bundleName,
-    const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t appIndex) const
+    const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t appIndex, const int32_t noStatFlag) const
 {
     int32_t responseUserId = -1;
     int32_t uid = -1;
@@ -3543,8 +3543,8 @@ bool BundleDataMgr::GetBundleStats(const std::string &bundleName,
         uid = infoItem->second.GetUid(responseUserId, appIndex);
     }
 
-    ErrCode ret =
-        InstalldClient::GetInstance()->GetBundleStats(bundleName, responseUserId, bundleStats, uid, appIndex);
+    ErrCode ret = InstalldClient::GetInstance()->GetBundleStats(
+        bundleName, responseUserId, bundleStats, uid, appIndex, noStatFlag);
     if (ret != ERR_OK) {
         APP_LOGW("%{public}s getStats failed", bundleName.c_str());
         return false;
