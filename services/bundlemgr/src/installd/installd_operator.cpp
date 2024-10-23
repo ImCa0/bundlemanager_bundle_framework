@@ -2146,6 +2146,17 @@ void InstalldOperator::RmvDeleteDfx(const std::string &path)
     return;
 }
 
+void InstalldOperator::SplitBundleModuleNames(const std::string &moduleNames, std::vector<std::string> &splitRes)
+{
+    constexpr char SEPARATOR = ';';
+    std::istringstream stream(moduleNames);
+    std::string token;
+    // get all module names
+    while (getline(stream, token, SEPARATOR)) {
+        splitRes.push_back(token);
+    }
+}
+
 #if defined(CODE_ENCRYPTION_ENABLE)
 std::mutex InstalldOperator::encryptionMutex_;
 void *InstalldOperator::encryptionHandle_ = nullptr;
