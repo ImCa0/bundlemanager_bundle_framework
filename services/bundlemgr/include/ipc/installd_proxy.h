@@ -138,7 +138,7 @@ public:
      */
     virtual ErrCode GetBundleStats(const std::string &bundleName, const int32_t userId,
         std::vector<int64_t> &bundleStats, const int32_t uid = Constants::INVALID_UID,
-        const int32_t appIndex = 0) override;
+        const int32_t appIndex = 0, const int32_t noStatFlag = 0) override;
 
     virtual ErrCode GetAllBundleStats(const int32_t userId,
         std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids) override;

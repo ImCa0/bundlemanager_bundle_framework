@@ -195,7 +195,7 @@ public:
      * @return Returns ERR_OK if get stats successfully; returns error code otherwise.
      */
     virtual ErrCode GetBundleStats(const std::string &bundleName, const int32_t userId,
-        std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex = 0)
+        std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex = 0, const int32_t noStatFlag = 0)
     {
         return ERR_OK;
     }

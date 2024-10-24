@@ -954,6 +954,7 @@ int64_t InstalldOperator::GetDiskUsageFromPath(const std::vector<std::string> &p
 {
     int64_t fileSize = 0;
     for (auto &st : path) {
+        LOG_I(BMS_TAG_INSTALLD, "GetBundleStats get size of path: %{public}s", st.c_str());
         fileSize += GetDiskUsage(st);
     }
     return fileSize;

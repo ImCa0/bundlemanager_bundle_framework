@@ -29,6 +29,7 @@
 
 #include "aot/aot_executor.h"
 #include "app_log_tag_wrapper.h"
+#include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_service_constants.h"
 #if defined(CODE_SIGNATURE_ENABLE)
@@ -74,6 +75,7 @@ constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL2_NEW = "/data/app/el2/%/base/";
 constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL1_NEW = "/data/app/el1/%/base/";
 constexpr const char* BUNDLE_BACKUP_INNER_DIR = "/.backup";
 constexpr const char* EXTENSION_CONFIG_DEFAULT_PATH = "/system/etc/ams_extension_config.json";
+constexpr const char* ENTRY_DIR = "entry";
 #ifdef CONFIG_POLOCY_ENABLE
 constexpr const char* EXTENSION_CONFIG_FILE_PATH = "/etc/ams_extension_config.json";
 #endif
@@ -85,6 +87,12 @@ constexpr int32_t INSTALLS_UID = 3060;
 enum class DirType : uint8_t {
     DIR_EL1,
     DIR_EL2,
+};
+enum class NoGetBundleStatsFlag : int32_t {
+    GET_BUNDLE_WITH_ALL_SIZE = 0,
+    GET_BUNDLE_WITHOUT_INSTALL_SIZE = 1,
+    GET_BUNDLE_WITHOUT_DATA_SIZE = 2,
+    GET_BUNDLE_WITHOUT_CACHE_SIZE = 3,
 };
 #if defined(CODE_SIGNATURE_ENABLE)
 using namespace OHOS::Security::CodeSign;
@@ -910,12 +918,35 @@ std::string InstalldHostImpl::GetBundleDataDir(const std::string &el, const int 
     return dataDir;
 }
 
-ErrCode InstalldHostImpl::GetBundleStats(const std::string &bundleName, const int32_t userId,
-    std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex)
+int64_t InstalldHostImpl::GetAppCacheSize(const std::string &bundleName,
+    const int32_t userId, const int32_t appIndex)
 {
-    LOG_D(BMS_TAG_INSTALLD,
+    std::string bundleNameDir = bundleName;
+    if (appIndex > 0) {
+        bundleNameDir = BundleCloneCommonHelper::GetCloneDataDir(bundleName, appIndex);
+    }
+    std::vector<std::string> cachePaths;
+    std::vector<std::string> elPath(ServiceConstants::BUNDLE_EL);
+    elPath.push_back(ServiceConstants::DIR_EL5);
+    for (const auto &el : elPath) {
+        cachePaths.push_back(std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el +
+            ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::BASE +
+            bundleNameDir + ServiceConstants::PATH_SEPARATOR + Constants::CACHE_DIR);
+        cachePaths.push_back(std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el +
+            ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::BASE + bundleNameDir +
+            ServiceConstants::HAPS + ENTRY_DIR + ServiceConstants::PATH_SEPARATOR + Constants::CACHE_DIR);
+    }
+    return InstalldOperator::GetDiskUsageFromPath(cachePaths);
+}
+
+ErrCode InstalldHostImpl::GetBundleStats(const std::string &bundleName, const int32_t userId,
+    std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex, const int32_t noStatFlag)
+{
+    LOG_I(BMS_TAG_INSTALLD,
         "GetBundleStats, bundleName = %{public}s, userId = %{public}d, uid = %{public}d, appIndex = %{public}d",
         bundleName.c_str(), userId, uid, appIndex);
+    LOG_I(BMS_TAG_INSTALLD,
+        "GetBundleStats, noStatFlag = %{public}d", noStatFlag);
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
@@ -923,19 +954,48 @@ ErrCode InstalldHostImpl::GetBundleStats(const std::string &bundleName, const in
     if (bundleName.empty()) {
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-
+    bundleStats = {0, 0, 0, 0, 0};
     std::vector<std::string> bundlePath;
     bundlePath.push_back(std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR + bundleName);
-    int64_t appDataSize = appIndex == 0 ? InstalldOperator::GetDiskUsageFromPath(bundlePath) : 0;
+    int64_t appDataSize = 0;
+    int64_t bundleDataSize = 0;
+    int64_t bundleCacheSize = 0;
+    switch (static_cast<int32_t>(noStatFlag)) {
+        case static_cast<int32_t>(NoGetBundleStatsFlag::GET_BUNDLE_WITH_ALL_SIZE):
+            LOG_I(BMS_TAG_INSTALLD, "GetBundleStats, noStatFlag = GET_BUNDLE_WITH_ALL_SIZE");
+            appDataSize = appIndex == 0 ? InstalldOperator::GetDiskUsageFromPath(bundlePath) : 0;
+            bundleDataSize = InstalldOperator::GetDiskUsageFromQuota(uid);
+            bundleCacheSize = GetAppCacheSize(bundleName, userId, appIndex);
+            break;
+        case static_cast<int32_t>(NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_INSTALL_SIZE):
+            LOG_I(BMS_TAG_INSTALLD, "GetBundleStats, noStatFlag = GET_BUNDLE_WITHOUT_INSTALL_SIZE");
+            bundleDataSize = InstalldOperator::GetDiskUsageFromQuota(uid);
+            bundleCacheSize = GetAppCacheSize(bundleName, userId, appIndex);
+            break;
+        case static_cast<int32_t>(NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_DATA_SIZE):
+            LOG_I(BMS_TAG_INSTALLD, "GetBundleStats, noStatFlag = GET_BUNDLE_WITHOUT_DATA_SIZE");
+            appDataSize = appIndex == 0 ? InstalldOperator::GetDiskUsageFromPath(bundlePath) : 0;
+            bundleCacheSize = GetAppCacheSize(bundleName, userId, appIndex);
+            break;
+        case static_cast<int32_t>(NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_CACHE_SIZE):
+            LOG_I(BMS_TAG_INSTALLD, "GetBundleStats, noStatFlag = GET_BUNDLE_WITHOUT_CACHE_SIZE");
+            appDataSize = appIndex == 0 ? InstalldOperator::GetDiskUsageFromPath(bundlePath) : 0;
+            bundleDataSize = InstalldOperator::GetDiskUsageFromQuota(uid);
+            break;
+        default :
+            LOG_E(BMS_TAG_INSTALLD, "GetBundleStats invalid param, noStatFlag = %{public}d", noStatFlag);
+            return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
     // index 0 : bundle data size
-    bundleStats.push_back(appDataSize);
+    bundleStats[0] = appDataSize;
+    APP_LOGI("GetBundleStats appDataSize: %{public}" PRId64, appDataSize);
+    
     // index 1 : local bundle data size
-    int64_t bundleDataSize = InstalldOperator::GetDiskUsageFromQuota(uid);
-    bundleStats.push_back(bundleDataSize);
-    bundleStats.push_back(0);
-    bundleStats.push_back(0);
+    bundleStats[1] = bundleDataSize;
+    APP_LOGI("GetBundleStats appDataSize: %{public}" PRId64, bundleDataSize);
     // index 4 : cache size
-    bundleStats.push_back(0);
+    bundleStats[4] = bundleCacheSize;
+    APP_LOGI("GetBundleStats appDataSize: %{public}" PRId64, bundleCacheSize);
     return ERR_OK;
 }
 
