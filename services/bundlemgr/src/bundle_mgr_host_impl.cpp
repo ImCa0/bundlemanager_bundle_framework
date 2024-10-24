@@ -4485,5 +4485,38 @@ ErrCode BundleMgrHostImpl::IsBundleInstalled(const std::string &bundleName, int3
     }
     return dataMgr->IsBundleInstalled(bundleName, userId, appIndex, isInstalled);
 }
+
+ErrCode BundleMgrHostImpl::GetCompatibleDeviceTypeNative(std::string &deviceType)
+{
+    APP_LOGD("start GetCompatibleDeviceTypeNative");
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    std::string bundleName;
+    dataMgr->GetBundleNameForUid(IPCSkeleton::GetCallingUid(), bundleName);
+    return dataMgr->GetCompatibleDeviceType(bundleName, deviceType);
+}
+
+ErrCode BundleMgrHostImpl::GetCompatibleDeviceType(const std::string &bundleName, std::string &deviceType)
+{
+    APP_LOGD("start GetCompatibleDeviceType");
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("Verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return dataMgr->GetCompatibleDeviceType(bundleName, deviceType);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
