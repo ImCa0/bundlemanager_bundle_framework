@@ -238,13 +238,13 @@ ErrCode BundleSandboxDataMgr::GetSandboxHapModuleInfo(const AbilityInfo &ability
 
 ErrCode BundleSandboxDataMgr::GetInnerBundleInfoByUid(const int32_t &uid, InnerBundleInfo &innerBundleInfo) const
 {
-    APP_LOGD("GetInnerBundleInfoByUid with uid is %{public}d", uid);
+    APP_LOGI("zhrq GetInnerBundleInfoByUid with uid is %{public}d", uid);
     if (uid < Constants::BASE_APP_UID) {
-        APP_LOGD("the uid(%{public}d) is not an application", uid);
+        APP_LOGI("zhrq the uid(%{public}d) is not an application", uid);
         return ERR_APPEXECFWK_SANDBOX_QUERY_NO_SANDBOX_APP;
     }
     int32_t userId = BundleUtil::GetUserIdByUid(uid);
-    APP_LOGD("GetInnerBundleInfoByUid with userId is %{public}d", userId);
+    APP_LOGI("zhrq GetInnerBundleInfoByUid with userId is %{public}d", userId);
 
     {
         std::shared_lock<std::shared_mutex> lock(sandboxAppMutex_);
@@ -252,7 +252,7 @@ ErrCode BundleSandboxDataMgr::GetInnerBundleInfoByUid(const int32_t &uid, InnerB
             for (const auto &item : sandboxAppInfos_) {
                 const InnerBundleInfo &info = item.second;
                 auto innerUid = info.GetUid(userId);
-                APP_LOGD("GetInnerBundleInfoByUid with innerUid is %{public}d", innerUid);
+                APP_LOGI("zhrq GetInnerBundleInfoByUid with innerUid is %{public}d", innerUid);
                 if (innerUid == uid) {
                     innerBundleInfo = info;
                     return ERR_OK;
