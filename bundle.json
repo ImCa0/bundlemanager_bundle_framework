@@ -173,6 +173,9 @@
                       ]
                     },
                     "name": "//foundation/bundlemanager/bundle_framework/interfaces/kits/js/common:bundle_napi_common"
+                  },
+                  {
+                    "name": "//foundation/bundlemanager/bundle_framework/services/bundlemgr:libbms"
                   }
             ],
             "test": [
