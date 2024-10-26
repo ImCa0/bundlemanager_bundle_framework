@@ -29,6 +29,7 @@
 
 #include "aot/aot_executor.h"
 #include "app_log_tag_wrapper.h"
+#include "app_log_wrapper.h"
 #include "bundle_constants.h"
 #include "bundle_service_constants.h"
 #if defined(CODE_SIGNATURE_ENABLE)
@@ -86,6 +87,7 @@ enum class DirType : uint8_t {
     DIR_EL1,
     DIR_EL2,
 };
+
 #if defined(CODE_SIGNATURE_ENABLE)
 using namespace OHOS::Security::CodeSign;
 #endif
@@ -910,12 +912,42 @@ std::string InstalldHostImpl::GetBundleDataDir(const std::string &el, const int 
     return dataDir;
 }
 
+int64_t InstalldHostImpl::GetAppCacheSize(const std::string &bundleName,
+    const int32_t userId, const int32_t appIndex, const std::string &bundleModuleNames)
+{
+    std::vector<std::string> splitModuleNames;
+    InstalldOperator::SplitBundleModuleNames(bundleModuleNames, splitModuleNames);
+    std::string bundleNameDir = bundleName;
+    if (appIndex > 0) {
+        bundleNameDir = BundleCloneCommonHelper::GetCloneDataDir(bundleName, appIndex);
+    }
+    std::vector<std::string> cachePaths;
+    std::vector<std::string> elPath(ServiceConstants::BUNDLE_EL);
+    elPath.push_back(ServiceConstants::DIR_EL5);
+    for (const auto &el : elPath) {
+        cachePaths.push_back(std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el +
+            ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::BASE +
+            bundleNameDir + ServiceConstants::PATH_SEPARATOR + Constants::CACHE_DIR);
+        for (const auto &moduleName : splitModuleNames) {
+            std::string moduleCachePath = std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el +
+                ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::BASE + bundleNameDir +
+                ServiceConstants::HAPS + moduleName + ServiceConstants::PATH_SEPARATOR + Constants::CACHE_DIR;
+            cachePaths.push_back(moduleCachePath);
+            LOG_D(BMS_TAG_INSTALLD, "GetBundleStats, add module cache path: %{public}s", moduleCachePath.c_str());
+        }
+    }
+    return InstalldOperator::GetDiskUsageFromPath(cachePaths);
+}
+
 ErrCode InstalldHostImpl::GetBundleStats(const std::string &bundleName, const int32_t userId,
-    std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex)
+    std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex,
+    const uint32_t noStatFlag, const std::string &bundleModuleNames)
 {
     LOG_D(BMS_TAG_INSTALLD,
         "GetBundleStats, bundleName = %{public}s, userId = %{public}d, uid = %{public}d, appIndex = %{public}d",
         bundleName.c_str(), userId, uid, appIndex);
+    LOG_D(BMS_TAG_INSTALLD,
+        "GetBundleStats, noStatFlag = %{public}d", noStatFlag);
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
@@ -923,19 +955,30 @@ ErrCode InstalldHostImpl::GetBundleStats(const std::string &bundleName, const in
     if (bundleName.empty()) {
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-
+    bundleStats = {0, 0, 0, 0, 0};
     std::vector<std::string> bundlePath;
     bundlePath.push_back(std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR + bundleName);
-    int64_t appDataSize = appIndex == 0 ? InstalldOperator::GetDiskUsageFromPath(bundlePath) : 0;
+    int64_t appDataSize = 0;
+    int64_t bundleDataSize = 0;
+    int64_t bundleCacheSize = 0;
+    if ((noStatFlag & OHOS::AppExecFwk::Constants::NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_INSTALL_SIZE) !=
+        OHOS::AppExecFwk::Constants::NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_INSTALL_SIZE) {
+        appDataSize = appIndex == 0 ? InstalldOperator::GetDiskUsageFromPath(bundlePath) : 0;
+    }
+    if ((noStatFlag & OHOS::AppExecFwk::Constants::NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_DATA_SIZE) !=
+        OHOS::AppExecFwk::Constants::NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_DATA_SIZE) {
+        bundleDataSize = InstalldOperator::GetDiskUsageFromQuota(uid);
+    }
+    if ((noStatFlag & OHOS::AppExecFwk::Constants::GET_BUNDLE_WITHOUT_CACHE_SIZE) !=
+        OHOS::AppExecFwk::Constants::NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_CACHE_SIZE) {
+        bundleCacheSize = GetAppCacheSize(bundleName, userId, appIndex, bundleModuleNames);
+    }
     // index 0 : bundle data size
-    bundleStats.push_back(appDataSize);
+    bundleStats[0] = appDataSize;
     // index 1 : local bundle data size
-    int64_t bundleDataSize = InstalldOperator::GetDiskUsageFromQuota(uid);
-    bundleStats.push_back(bundleDataSize);
-    bundleStats.push_back(0);
-    bundleStats.push_back(0);
+    bundleStats[1] = bundleDataSize;
     // index 4 : cache size
-    bundleStats.push_back(0);
+    bundleStats[4] = bundleCacheSize;
     return ERR_OK;
 }
 

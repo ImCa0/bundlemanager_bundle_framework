@@ -306,6 +306,13 @@ public:
      */
     static void RmvDeleteDfx(const std::string &path);
 
+    /**
+     * @brief split moduleNames string by ';'
+     * @param moduleNames Indicates the module names.
+     * @return
+     */
+    static void SplitBundleModuleNames(const std::string &moduleNames, std::vector<std::string> &splitRes);
+
 private:
     static bool ObtainNativeSoFile(const BundleExtractor &extractor, const std::string &cpuAbi,
         std::vector<std::string> &soEntryFiles);
