@@ -2792,4 +2792,36 @@ HWTEST_F(BmsDataMgrTest, GetAllDesktopShortcutInfo_0002, Function | MediumTest |
     shortcutDataStorageRdb->GetAllDesktopShortcutInfo(USERID, vecShortcutInfo);
     EXPECT_EQ(shortcutDataStorageRdb->rdbDataManager_, nullptr);
 }
+
+/**
+ * @tc.number: GetCompatibleDeviceType_0100
+ * @tc.name: test GetCompatibleDeviceType
+ * @tc.desc: 1.test GetCompatibleDeviceType
+ */
+HWTEST_F(BmsDataMgrTest, GetCompatibleDeviceType_0100, Function | SmallTest | Level1)
+{
+    APP_LOGE("begin GetCompatibleDeviceType_0100 test");
+    auto dataMgr = GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    std::string deviceType = "";
+    ErrCode ret = dataMgr->GetCompatibleDeviceType("", deviceType);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetCompatibleDeviceType_0200
+ * @tc.name: test GetCompatibleDeviceType
+ * @tc.desc: 1.test GetCompatibleDeviceType
+ */
+HWTEST_F(BmsDataMgrTest, GetCompatibleDeviceType_0200, Function | SmallTest | Level1)
+{
+    auto dataMgr = GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    std::string deviceType = "";
+    InnerBundleInfo innerBundleInfo;
+    dataMgr->bundleInfos_.emplace(BUNDLE_NAME, innerBundleInfo);
+    ErrCode ret = dataMgr->GetCompatibleDeviceType(BUNDLE_NAME, deviceType);
+    EXPECT_EQ(ret, ERR_OK);
+    dataMgr->bundleInfos_.erase(BUNDLE_NAME);
+}
 } // OHOS

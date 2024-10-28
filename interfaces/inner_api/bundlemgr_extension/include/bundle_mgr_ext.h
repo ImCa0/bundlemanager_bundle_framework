@@ -153,6 +153,10 @@ public:
     {
         return false;
     }
+    virtual ErrCode GetCompatibleDeviceType(const std::string &bundleName, std::string &deviceType)
+    {
+        return ERR_BUNDLE_MANAGER_EXTENSION_DEFAULT_ERR;
+    }
 };
 
 } // AppExecFwk

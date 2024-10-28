@@ -62,6 +62,7 @@
 
 #include "router_data_storage_rdb.h"
 #include "shortcut_data_storage_rdb.h"
+#include "bms_extension_data_mgr.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -8854,6 +8855,20 @@ void BundleDataMgr::UpdateIsPreInstallApp(const std::string &bundleName, bool is
         infoItem->second.SetIsPreInstallApp(isPreInstallApp);
         SaveInnerBundleInfo(infoItem->second);
     }
+}
+
+ErrCode BundleDataMgr::GetCompatibleDeviceType(const std::string &bundleName, std::string &deviceType) const
+{
+    APP_LOGD("start GetCompatibleDeviceType, bundleName: %{public}s", bundleName.c_str());
+    std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("BundleName: %{public}s does not exist", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    BmsExtensionDataMgr bmsExtensionDataMgr;
+    bmsExtensionDataMgr.GetCompatibleDeviceType(bundleName, deviceType);
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
