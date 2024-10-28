@@ -148,6 +148,14 @@ public:
      * @param info Indicates the InnerBundleInfo object.
      */
     void RecycleUidAndGid(const InnerBundleInfo &info);
+
+    /**
+     * @brief Recycle uid and gid .
+     * @param bundleName
+     * @param uid
+     * @param userId
+     */
+    void RecycleUidAndGid(const std::string &bundleName, int32_t uid, int32_t userId);
     /**
      * @brief Query the AbilityInfo by the given Want.
      * @param want Indicates the information of the ability.
