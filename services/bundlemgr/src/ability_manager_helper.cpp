@@ -30,8 +30,7 @@ bool AbilityManagerHelper::UninstallApplicationProcesses(
     const std::string &bundleName, const int uid, bool isUpgradeApp, int32_t appIndex)
 {
 #ifdef ABILITY_RUNTIME_ENABLE
-    APP_LOGI("uninstall kill running processes, app name is %{public}s, isUpgradeApp : %{public}d",
-        bundleName.c_str(), isUpgradeApp);
+    APP_LOGI("Kill running processes %{public}s, isUpgradeApp : %{public}d", bundleName.c_str(), isUpgradeApp);
     int ret = 0;
     if (isUpgradeApp) {
         ret = SystemAbilityHelper::UpgradeApp(bundleName, uid, appIndex);

@@ -36,38 +36,38 @@ BundleStreamInstallerProxy:: ~BundleStreamInstallerProxy()
 
 int32_t BundleStreamInstallerProxy::CreateStream(const std::string &fileName)
 {
-    LOG_D(BMS_TAG_INSTALLER, "bundle stream installer proxy create stream begin");
+    LOG_D(BMS_TAG_INSTALLER, "Begin");
     int32_t fd = Constants::DEFAULT_STREAM_FD;
     if (fileName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "BundleStreamInstallerProxy create stream faile due to empty fileName");
+        LOG_E(BMS_TAG_INSTALLER, "Empty fileName");
         return fd;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(BundleStreamInstallerProxy::GetDescriptor())) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreateStream due to write interface token fail");
+        LOG_E(BMS_TAG_INSTALLER, "WriteInterfaceToken failed");
         return fd;
     }
     if (!data.WriteString(fileName)) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreateStream due to write fileName fail");
+        LOG_E(BMS_TAG_INSTALLER, "Write fileName failed");
         return fd;
     }
 
     MessageParcel reply;
     if (!SendStreamInstallRequest(BundleStreamInstallerInterfaceCode::CREATE_STREAM, data, reply)) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to SendStreamInstallRequest");
+        LOG_E(BMS_TAG_INSTALLER, "SendStreamInstallRequest failed");
         return fd;
     }
 
     int32_t sharedFd = reply.ReadFileDescriptor();
     if (sharedFd < 0) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreateStream");
+        LOG_E(BMS_TAG_INSTALLER, "Failed");
         return fd;
     }
 
     fd = dup(sharedFd);
     close(sharedFd);
 
-    LOG_D(BMS_TAG_INSTALLER, "bundle stream installer proxy create stream end");
+    LOG_D(BMS_TAG_INSTALLER, "End");
     return fd;
 }
 

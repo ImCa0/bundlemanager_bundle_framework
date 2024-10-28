@@ -5196,17 +5196,17 @@ napi_value Install(napi_env env, napi_callback_info info)
     retFirst = ParseStringArray(env, bundleFilePaths, argv[PARAM0]);
     retSecond = ParseInstallParam(env, installParam, argv[PARAM1]);
     if (retFirst == nullptr || !retSecond) {
-        APP_LOGE("Install installParam error");
+        APP_LOGE("installParam error");
         asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
     }
     asyncCallbackInfo->hapFiles = bundleFilePaths;
     asyncCallbackInfo->installParam = installParam;
     if (argc > (ARGS_SIZE_THREE - CALLBACK_SIZE)) {
-        APP_LOGI("Install asyncCallback");
+        APP_LOGI("AsyncCallback");
         napi_valuetype valuetype = napi_undefined;
         NAPI_CALL(env, napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype));
         if (valuetype != napi_function) {
-            APP_LOGE("Wrong argument type. Function expected");
+            APP_LOGE("Wrong type");
             return nullptr;
         }
         NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
