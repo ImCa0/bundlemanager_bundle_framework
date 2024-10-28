@@ -2401,9 +2401,11 @@ void BaseBundleInstaller::ProcessQuickFixWhenInstallNewModule(const InstallParam
 {
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     // hqf extract diff file or apply diff patch failed does not affect the hap installation
+    if (!InitDataMgr()) {
+        return;
+    }
     InnerBundleInfo bundleInfo;
-    bool isBundleExist = false;
-    if (!GetInnerBundleInfoWithDisable(bundleInfo, isBundleExist) || !isBundleExist) {
+    if (!dataMgr_->FetchInnerBundleInfo(bundleName_, bundleInfo)) {
         return;
     }
     for (auto &info : newInfos) {
@@ -4954,7 +4956,13 @@ void BaseBundleInstaller::OnSingletonChange(bool killProcess)
     if (singletonState_ == SingletonState::DEFAULT) {
         return;
     }
-
+    if (!InitDataMgr()) {
+        return;
+    }
+    // need enable bundle when return
+    ScopeGuard enableGuard([&] {
+        dataMgr_->EnableBundle(bundleName_);
+    });
     InnerBundleInfo info;
     bool isExist = false;
     if (!GetInnerBundleInfoWithDisable(info, isExist) || !isExist) {
@@ -5025,10 +5033,12 @@ void BaseBundleInstaller::GetCallingEventInfo(EventInfo &eventInfo)
 void BaseBundleInstaller::GetInstallEventInfo(EventInfo &eventInfo)
 {
     LOG_D(BMS_TAG_INSTALLER, "GetInstallEventInfo start, bundleName:%{public}s", bundleName_.c_str());
+    if (!InitDataMgr()) {
+        return;
+    }
     InnerBundleInfo info;
-    bool isExist = false;
-    if (!GetInnerBundleInfoWithDisable(info, isExist) || !isExist) {
-        LOG_E(BMS_TAG_INSTALLER, "Get innerBundleInfo failed, bundleName: %{public}s", bundleName_.c_str());
+    if (!dataMgr_->FetchInnerBundleInfo(bundleName_, info)) {
+        LOG_E(BMS_TAG_INSTALLER, "get -n %{public}s failed when singleton changed", bundleName_.c_str());
         return;
     }
     eventInfo.fingerprint = info.GetCertificateFingerprint();
@@ -5995,9 +6005,11 @@ void BaseBundleInstaller::VerifyDomain()
 {
 #ifdef APP_DOMAIN_VERIFY_ENABLED
     LOG_D(BMS_TAG_INSTALLER, "start to verify domain");
+    if (!InitDataMgr()) {
+        return;
+    }
     InnerBundleInfo bundleInfo;
-    bool isExist = false;
-    if (!GetInnerBundleInfoWithDisable(bundleInfo, isExist) || !isExist) {
+    if (!dataMgr_->FetchInnerBundleInfo(bundleName_, bundleInfo)) {
         LOG_E(BMS_TAG_INSTALLER, "Get innerBundleInfo failed, bundleName: %{public}s", bundleName_.c_str());
         return;
     }
