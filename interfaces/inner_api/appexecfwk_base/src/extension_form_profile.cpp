@@ -355,6 +355,8 @@ bool GetMetadata(const ExtensionFormProfileInfo &form, ExtensionFormInfo &info)
         }
         supportDimensionSet.emplace(DIMENSION_MAP_VALUE[i]);
     }
+    APP_LOGW("defaultDimensiontest invalid form %{public}s", form.name.c_str());
+    APP_LOGW("defaultDimensiontest invalid form %{public}s", form.name.c_str());
     for (i = 0; i < len; i++) {
         if (DIMENSION_MAP_KEY[i] == form.defaultDimension) break;
     }
