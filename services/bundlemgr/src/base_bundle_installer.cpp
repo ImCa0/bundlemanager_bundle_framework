@@ -5038,7 +5038,7 @@ void BaseBundleInstaller::GetInstallEventInfo(EventInfo &eventInfo)
     }
     InnerBundleInfo info;
     if (!dataMgr_->FetchInnerBundleInfo(bundleName_, info)) {
-        LOG_E(BMS_TAG_INSTALLER, "get -n %{public}s failed when singleton changed", bundleName_.c_str());
+        LOG_E(BMS_TAG_INSTALLER, "get -n %{public}s failed when GetInstallEventInfo", bundleName_.c_str());
         return;
     }
     eventInfo.fingerprint = info.GetCertificateFingerprint();
