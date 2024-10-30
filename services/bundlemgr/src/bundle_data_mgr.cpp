@@ -7913,7 +7913,7 @@ ErrCode BundleDataMgr::CanOpenLink(
     }
 
     canOpen = !abilityInfos.empty();
-    APP_LOGI("canOpen : %{public}d", canOpen);
+    APP_LOGI("canOpen is %{public}d", canOpen);
     return ERR_OK;
 }
 
