@@ -57,6 +57,9 @@ void ClearCharPointer(char** ptr, int count)
 
 CArrString ConvertArrString(std::vector<std::string> vecStr)
 {
+    if (vecStr.size() == 0) {
+        return {nullptr, 0};
+    }
     char **retValue = static_cast<char **>(malloc(sizeof(char *) * vecStr.size()));
     if (retValue == nullptr) {
         return {nullptr, 0};
@@ -164,7 +167,9 @@ RetCArrSkillUri ConvertArrSkillUris(std::vector<AppExecFwk::SkillUri> cUris)
     RetCArrSkillUri skillUris;
     skillUris.size = static_cast<int64_t>(cUris.size());
     skillUris.head = nullptr;
-
+    if (skillUris.size == 0) {
+        return skillUris;
+    }
     RetSkillUri *retValue = reinterpret_cast<RetSkillUri *>(malloc(sizeof(RetSkillUri) * skillUris.size));
     if (retValue != nullptr) {
         for (int32_t i = 0; i < skillUris.size; i++) {
@@ -193,6 +198,9 @@ RetCArrSkill ConvertSkills(std::vector<AppExecFwk::Skill> cSkills)
     RetCArrSkill skills;
     skills.size = static_cast<int64_t>(cSkills.size());
     skills.head = nullptr;
+    if (skills.size == 0) {
+        return skills;
+    }
     RetSkill *retValue = reinterpret_cast<RetSkill *>(malloc(sizeof(RetSkill) * skills.size));
     if (retValue != nullptr) {
         for (int32_t i = 0; i < skills.size; i++) {
@@ -434,7 +442,9 @@ CArrDataItem ConvertArrDataItem(std::map<std::string, std::string> data)
     CArrDataItem dataItems;
     dataItems.size = static_cast<int64_t>(data.size());
     dataItems.head = nullptr;
-
+    if (dataItems.size == 0) {
+        return dataItems;
+    }
     CDataItem *retValue = reinterpret_cast<CDataItem *>
                                         (malloc(sizeof(CDataItem) * dataItems.size));
     if (retValue != nullptr) {
@@ -468,7 +478,9 @@ CArrRouterItem ConvertRouterMap(std::vector<AppExecFwk::RouterItem> routerArray)
     CArrRouterItem routerMap;
     routerMap.size = static_cast<int64_t>(routerArray.size());
     routerMap.head = nullptr;
-
+    if (routerMap.size == 0) {
+        return routerMap;
+    }
     CRouterItem *retValue = reinterpret_cast<CRouterItem *>
                                         (malloc(sizeof(CRouterItem) * routerMap.size));
     if (retValue != nullptr) {
@@ -542,10 +554,13 @@ CArrHapInfo ConvertArrHapInfo(std::vector<AppExecFwk::HapModuleInfo> hapModuleIn
 {
     CArrHapInfo hapInfos;
     hapInfos.size = static_cast<int64_t>(hapModuleInfos.size());
+    hapInfos.head = nullptr;
+    if (hapInfos.size == 0) {
+        return hapInfos;
+    }
     RetHapModuleInfo *retValue = reinterpret_cast<RetHapModuleInfo *>(malloc(sizeof(RetHapModuleInfo) * hapInfos.size));
     if (retValue == nullptr) {
         APP_LOGE("ConvertArrHapInfo malloc failed");
-        hapInfos.head = nullptr;
         return hapInfos;
     }
     for (int32_t i = 0; i < hapInfos.size; i++) {
