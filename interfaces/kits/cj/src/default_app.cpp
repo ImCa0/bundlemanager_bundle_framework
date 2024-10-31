@@ -59,22 +59,22 @@ static OHOS::sptr<OHOS::AppExecFwk::IDefaultApp> GetDefaultAppProxy()
 {
     auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (systemAbilityManager == nullptr) {
-        APP_LOGE("systemAbilityManager is null.");
+        APP_LOGE("null systemAbilityManager");
         return nullptr;
     }
     auto bundleMgrSa = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     if (bundleMgrSa == nullptr) {
-        APP_LOGE("bundleMgrSa is null.");
+        APP_LOGE("null bundleMgrSa");
         return nullptr;
     }
     auto bundleMgr = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
     if (bundleMgr == nullptr) {
-        APP_LOGE("iface_cast failed.");
+        APP_LOGE("null bundleMgr");
         return nullptr;
     }
     auto defaultAppProxy = bundleMgr->GetDefaultAppProxy();
     if (defaultAppProxy == nullptr) {
-        APP_LOGE("GetDefaultAppProxy failed.");
+        APP_LOGE("null defaultAppProxy");
         return nullptr;
     }
     return defaultAppProxy;

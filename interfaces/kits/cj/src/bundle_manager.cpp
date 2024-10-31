@@ -44,7 +44,7 @@ int32_t BundleManagerImpl::VerifyAbc(std::vector<std::string> abcPaths, bool fla
 {
     auto verifyManager = AppExecFwk::CommonFunc::GetVerifyManager();
     if (verifyManager == nullptr) {
-        APP_LOGE("VerifyAbc failed due to iBundleMgr is null");
+        APP_LOGE("null verifyManager");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
  
@@ -109,12 +109,12 @@ std::tuple<int32_t, std::vector<std::string>> BundleManagerImpl::GetProfileByExt
     std::string moduleName, std::string extensionAbilityName, char* metadataName)
 {
     if (moduleName.empty()) {
-        APP_LOGE("GetProfileByExtensionAbility failed due to empty moduleName");
+        APP_LOGE("moduleName empty");
         return {ERROR_MODULE_NOT_EXIST, {}};
     }
 
     if (extensionAbilityName.empty()) {
-        APP_LOGE("GetProfileByExtensionAbility failed due to empty extensionAbilityName");
+        APP_LOGE("extensionAbilityName empty");
         return {ERROR_ABILITY_NOT_EXIST, {}};
     }
     auto naBundleMgr = AppExecFwk::CommonFunc::GetBundleMgr();
@@ -201,11 +201,11 @@ std::tuple<int32_t, std::vector<std::string>> BundleManagerImpl::GetProfileByAbi
 {
     APP_LOGI("GetProfileByAbility called");
     if (moduleName.empty()) {
-        APP_LOGE("GetProfileByAbility failed due to empty moduleName");
+        APP_LOGE("moduleName empty");
         return {ERROR_MODULE_NOT_EXIST, {}};
     }
     if (abilityName.empty()) {
-        APP_LOGE("GetProfileByAbility failed due to empty abilityName");
+        APP_LOGE("abilityName empty");
         return {ERROR_ABILITY_NOT_EXIST, {}};
     }
     auto iBundleMgr = AppExecFwk::CommonFunc::GetBundleMgr();
@@ -242,7 +242,7 @@ bool BundleManagerImpl::InnerCanOpenLink(std::string link, int32_t& code)
     bool canOpen = false;
     auto iBundleMgr = AppExecFwk::CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         code = ERROR_BUNDLE_SERVICE_EXCEPTION;
         return canOpen;
     }

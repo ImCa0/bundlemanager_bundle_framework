@@ -198,7 +198,7 @@ void BundleInstallerManager::AddTask(const ThreadPoolTask &task, const std::stri
     std::lock_guard<std::mutex> guard(mutex_);
     LOG_NOFUNC_I(BMS_TAG_INSTALLER, "hold mutex");
     if (threadPool_ == nullptr) {
-        LOG_NOFUNC_I(BMS_TAG_INSTALLER, "begin to start InstallerThreadPool");
+        LOG_NOFUNC_I(BMS_TAG_INSTALLER, "start InstallerThreadPool");
         threadPool_ = std::make_shared<ThreadPool>(THREAD_POOL_NAME);
         threadPool_->Start(THREAD_NUMBER);
         threadPool_->SetMaxTaskNum(MAX_TASK_NUMBER);
@@ -212,23 +212,23 @@ void BundleInstallerManager::AddTask(const ThreadPoolTask &task, const std::stri
 
 void BundleInstallerManager::DelayStopThreadPool()
 {
-    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "DelayStopThreadPool begin");
+    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "begin");
     BundleMemoryGuard memoryGuard;
 
     do {
-        LOG_NOFUNC_I(BMS_TAG_INSTALLER, "sleep for 60s");
+        LOG_NOFUNC_I(BMS_TAG_INSTALLER, "sleep 60s");
         std::this_thread::sleep_for(std::chrono::seconds(DELAY_INTERVAL_SECONDS));
     } while (threadPool_ != nullptr && threadPool_->GetCurTaskNum() != 0);
 
     std::lock_guard<std::mutex> guard(mutex_);
     if (threadPool_ == nullptr) {
-        LOG_NOFUNC_I(BMS_TAG_INSTALLER, "InstallerThreadPool is null, no need to stop");
+        LOG_NOFUNC_E(BMS_TAG_INSTALLER, "null threadPool_");
         return;
     }
-    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "begin to stop InstallerThreadPool");
+    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "stop InstallerThreadPool");
     threadPool_->Stop();
     threadPool_ = nullptr;
-    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "DelayStopThreadPool end");
+    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "end");
 }
 
 size_t BundleInstallerManager::GetCurTaskNum()

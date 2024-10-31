@@ -52,12 +52,12 @@ static OHOS::sptr<OHOS::AppExecFwk::IAppControlMgr> GetAppControlProxy()
 {
     auto bundleMgr = CommonFunc::GetBundleMgr();
     if (bundleMgr == nullptr) {
-        APP_LOGE("CommonFunc::GetBundleMgr failed");
+        APP_LOGE("null bundleMgr");
         return nullptr;
     }
     auto appControlProxy = bundleMgr->GetAppControlProxy();
     if (appControlProxy == nullptr) {
-        APP_LOGE("GetAppControlProxy failed");
+        APP_LOGE("null appControlProxy");
         return nullptr;
     }
     return appControlProxy;
@@ -67,7 +67,7 @@ static ErrCode InnerGetDisposedStatus(napi_env, const std::string& appId, Want& 
 {
     auto appControlProxy = GetAppControlProxy();
     if (appControlProxy == nullptr) {
-        APP_LOGE("AppControlProxy is null");
+        APP_LOGE("null appControlProxy");
         return ERROR_SYSTEM_ABILITY_NOT_FOUND;
     }
     ErrCode ret = appControlProxy->GetDisposedStatus(appId, disposedWant);
@@ -78,7 +78,7 @@ static ErrCode InnerSetDisposedStatus(napi_env, const std::string& appId, Want& 
 {
     auto appControlProxy = GetAppControlProxy();
     if (appControlProxy == nullptr) {
-        APP_LOGE("AppControlProxy is null");
+        APP_LOGE("null appControlProxy");
         return ERROR_SYSTEM_ABILITY_NOT_FOUND;
     }
     ErrCode ret = appControlProxy->SetDisposedStatus(appId, disposedWant);
@@ -89,7 +89,7 @@ static ErrCode InnerDeleteDisposedStatus(napi_env, const std::string& appId)
 {
     auto appControlProxy = GetAppControlProxy();
     if (appControlProxy == nullptr) {
-        APP_LOGE("AppControlProxy is null");
+        APP_LOGE("null appControlProxy");
         return ERROR_SYSTEM_ABILITY_NOT_FOUND;
     }
     ErrCode ret = appControlProxy->DeleteDisposedStatus(appId);
@@ -113,7 +113,7 @@ void SetDisposedStatusComplete(napi_env env, napi_status status, void *data)
 {
     DisposedStatus *asyncCallbackInfo = reinterpret_cast<DisposedStatus *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
@@ -134,7 +134,7 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
     NapiArg args(env, info);
     DisposedStatus *asyncCallbackInfo = new (std::nothrow) DisposedStatus(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
@@ -209,7 +209,7 @@ napi_value SetDisposedStatusSync(napi_env env, napi_callback_info info)
     }
     auto appControlProxy = GetAppControlProxy();
     if (appControlProxy == nullptr) {
-        APP_LOGE("AppControlProxy is null");
+        APP_LOGE("null appControlProxy");
         napi_value error = BusinessError::CreateCommonError(env, ERROR_SYSTEM_ABILITY_NOT_FOUND,
             SET_DISPOSED_STATUS_SYNC);
         napi_throw(env, error);
@@ -231,7 +231,7 @@ void DeleteDisposedStatusExec(napi_env env, void *data)
 {
     DisposedStatus *asyncCallbackInfo = reinterpret_cast<DisposedStatus *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err == NO_ERROR) {
@@ -243,7 +243,7 @@ void DeleteDisposedStatusComplete(napi_env env, napi_status, void *data)
 {
     DisposedStatus *asyncCallbackInfo = reinterpret_cast<DisposedStatus *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
@@ -264,7 +264,7 @@ napi_value DeleteDisposedStatus(napi_env env, napi_callback_info info)
     NapiArg args(env, info);
     DisposedStatus *asyncCallbackInfo = new (std::nothrow) DisposedStatus(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
@@ -316,7 +316,7 @@ static napi_value InnerDeleteDisposedStatusSync(napi_env env, std::string &appId
     }
     auto appControlProxy = GetAppControlProxy();
     if (appControlProxy == nullptr) {
-        APP_LOGE("AppControlProxy is null");
+        APP_LOGE("null appControlProxy");
         napi_value error = BusinessError::CreateCommonError(env, ERROR_SYSTEM_ABILITY_NOT_FOUND,
             DELETE_DISPOSED_STATUS_SYNC);
         napi_throw(env, error);
@@ -362,7 +362,7 @@ napi_value DeleteDisposedStatusSync(napi_env env, napi_callback_info info)
     }
     if (args.GetMaxArgc() == ARGS_SIZE_TWO) {
         if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], appIndex)) {
-            APP_LOGW("parse appIndex falied");
+            APP_LOGW("parse appIndex fail");
         }
         return InnerDeleteDisposedStatusSync(env, appId, appIndex);
     }
@@ -375,7 +375,7 @@ void GetDisposedStatusExec(napi_env env, void *data)
 {
     DisposedStatus *asyncCallbackInfo = reinterpret_cast<DisposedStatus *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err == NO_ERROR) {
@@ -388,7 +388,7 @@ void GetDisposedStatusComplete(napi_env env, napi_status status, void *data)
 {
     DisposedStatus *asyncCallbackInfo = reinterpret_cast<DisposedStatus *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
@@ -411,7 +411,7 @@ napi_value GetDisposedStatus(napi_env env, napi_callback_info info)
     NapiArg args(env, info);
     DisposedStatus *asyncCallbackInfo = new (std::nothrow) DisposedStatus(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
@@ -474,7 +474,7 @@ napi_value GetDisposedStatusSync(napi_env env, napi_callback_info info)
     }
     auto appControlProxy = GetAppControlProxy();
     if (appControlProxy == nullptr) {
-        APP_LOGE("AppControlProxy is null");
+        APP_LOGE("null appControlProxy");
         napi_value error = BusinessError::CreateCommonError(env, ERROR_SYSTEM_ABILITY_NOT_FOUND,
             GET_DISPOSED_STATUS_SYNC);
         napi_throw(env, error);
@@ -621,7 +621,7 @@ static napi_value InnerGetDisposedRule(napi_env env, std::string &appId, int32_t
     }
     auto appControlProxy = GetAppControlProxy();
     if (appControlProxy == nullptr) {
-        APP_LOGE("AppControlProxy is null");
+        APP_LOGE("null appControlProxy");
         napi_value error = BusinessError::CreateCommonError(env, ERROR_SYSTEM_ABILITY_NOT_FOUND,
             GET_DISPOSED_STATUS_SYNC);
         napi_throw(env, error);
@@ -669,7 +669,7 @@ napi_value GetDisposedRule(napi_env env, napi_callback_info info)
     }
     if (args.GetMaxArgc() == ARGS_SIZE_TWO) {
         if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], appIndex)) {
-            APP_LOGW("parse appIndex falied");
+            APP_LOGW("parse appIndex fail");
         }
         return InnerGetDisposedRule(env, appId, appIndex);
     }
@@ -684,7 +684,7 @@ static napi_value InnerSetDisposedRule(napi_env env, std::string &appId, Dispose
     napi_get_undefined(env, &nRet);
     auto appControlProxy = GetAppControlProxy();
     if (appControlProxy == nullptr) {
-        APP_LOGE("AppControlProxy is null.");
+        APP_LOGE("null appControlProxy");
         napi_value error = BusinessError::CreateCommonError(env, ERROR_SYSTEM_ABILITY_NOT_FOUND,
             SET_DISPOSED_STATUS_SYNC);
         napi_throw(env, error);
@@ -731,7 +731,7 @@ napi_value SetDisposedRule(napi_env env, napi_callback_info info)
     }
     DisposedRule rule;
     if (!ParseDiposedRule(env, args[ARGS_POS_ONE], rule)) {
-        APP_LOGE("rule invalid!");
+        APP_LOGE("rule invalid");
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, DISPOSED_RULE, DISPOSED_RULE_TYPE);
         return nRet;
     }
@@ -741,7 +741,7 @@ napi_value SetDisposedRule(napi_env env, napi_callback_info info)
     }
     if (args.GetMaxArgc() == ARGS_SIZE_THREE) {
         if (!CommonFunc::ParseInt(env, args[ARGS_POS_TWO], appIndex)) {
-            APP_LOGW("parse appIndex falied");
+            APP_LOGW("parse appIndex fail");
         }
         return InnerSetDisposedRule(env, appId, rule, appIndex);
     }

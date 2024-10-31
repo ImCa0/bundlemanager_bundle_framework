@@ -30,7 +30,7 @@ constexpr int16_t LOAD_SA_TIMEOUT_MS = 4 * 1000;
 ErrCode InstalldClient::CreateBundleDir(const std::string &bundleDir)
 {
     if (bundleDir.empty()) {
-        APP_LOGE("bundle dir is empty");
+        APP_LOGE("bundleDir empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -106,7 +106,7 @@ ErrCode InstalldClient::CreateBundleDataDir(const CreateDirParam &createDirParam
 {
     if (createDirParam.bundleName.empty() || createDirParam.userId < 0
         || createDirParam.uid < 0 || createDirParam.gid < 0) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -122,7 +122,7 @@ ErrCode InstalldClient::RemoveBundleDataDir(
     const std::string &bundleName, const int32_t userId, bool isAtomicService)
 {
     if (bundleName.empty() || userId < 0) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -132,7 +132,7 @@ ErrCode InstalldClient::RemoveBundleDataDir(
 ErrCode InstalldClient::RemoveModuleDataDir(const std::string &ModuleName, const int userid)
 {
     if (ModuleName.empty() || userid < 0) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -162,7 +162,7 @@ int64_t InstalldClient::GetDiskUsage(const std::string &dir, bool isRealPath)
 ErrCode InstalldClient::CleanBundleDataDir(const std::string &bundleDir)
 {
     if (bundleDir.empty()) {
-        APP_LOGE("bundle dir is empty");
+        APP_LOGE("bundleDir empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -172,7 +172,7 @@ ErrCode InstalldClient::CleanBundleDataDir(const std::string &bundleDir)
 ErrCode InstalldClient::CleanBundleDataDirByName(const std::string &bundleName, const int userid, const int appIndex)
 {
     if (bundleName.empty() || userid < 0 || appIndex < 0 || appIndex > Constants::INITIAL_SANDBOX_APP_INDEX) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -184,7 +184,7 @@ ErrCode InstalldClient::GetBundleStats(const std::string &bundleName, const int3
     const uint32_t statFlag, const std::vector<std::string> &moduleNameList)
 {
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -196,7 +196,7 @@ ErrCode InstalldClient::GetAllBundleStats(const int32_t userId,
     std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids)
 {
     if (uids.empty()) {
-        APP_LOGE("uids is empty");
+        APP_LOGE("uids empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -207,7 +207,7 @@ ErrCode InstalldClient::SetDirApl(const std::string &dir, const std::string &bun
     bool isPreInstallApp, bool debug)
 {
     if (dir.empty() || bundleName.empty() || apl.empty()) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -217,7 +217,7 @@ ErrCode InstalldClient::SetDirApl(const std::string &dir, const std::string &bun
 ErrCode InstalldClient::GetBundleCachePath(const std::string &dir, std::vector<std::string> &cachePath)
 {
     if (dir.empty()) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -290,7 +290,7 @@ sptr<IInstalld> InstalldClient::GetInstalldProxy()
 
     recipient_ = new (std::nothrow) InstalldDeathRecipient();
     if (recipient_ == nullptr) {
-        APP_LOGE("the death recipient is nullptr");
+        APP_LOGE("null recipient");
         return nullptr;
     }
     installdProxy_->AsObject()->AddDeathRecipient(recipient_);
@@ -301,7 +301,7 @@ ErrCode InstalldClient::ScanDir(
     const std::string &dir, ScanMode scanMode, ResultMode resultMode, std::vector<std::string> &paths)
 {
     if (dir.empty()) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -311,7 +311,7 @@ ErrCode InstalldClient::ScanDir(
 ErrCode InstalldClient::MoveFile(const std::string &oldPath, const std::string &newPath)
 {
     if (oldPath.empty() || newPath.empty()) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -322,7 +322,7 @@ ErrCode InstalldClient::CopyFile(const std::string &oldPath, const std::string &
     const std::string &signatureFilePath)
 {
     if (oldPath.empty() || newPath.empty()) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -333,7 +333,7 @@ ErrCode InstalldClient::Mkdir(
     const std::string &dir, const int32_t mode, const int32_t uid, const int32_t gid)
 {
     if (dir.empty()) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -343,7 +343,7 @@ ErrCode InstalldClient::Mkdir(
 ErrCode InstalldClient::GetFileStat(const std::string &file, FileStat &fileStat)
 {
     if (file.empty()) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -409,7 +409,7 @@ ErrCode InstalldClient::GetNativeLibraryFileNames(const std::string &filePath, c
 ErrCode InstalldClient::VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam)
 {
     if (codeSignatureParam.modulePath.empty()) {
-        APP_LOGE("module path is empty");
+        APP_LOGE("modulePath empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     return CallService(&IInstalld::VerifyCodeSignature, codeSignatureParam);
@@ -418,7 +418,7 @@ ErrCode InstalldClient::VerifyCodeSignature(const CodeSignatureParam &codeSignat
 ErrCode InstalldClient::CheckEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption)
 {
     if (checkEncryptionParam.modulePath.empty()) {
-        APP_LOGE("module path is empty");
+        APP_LOGE("modulePath empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     return CallService(&IInstalld::CheckEncryption, checkEncryptionParam, isEncryption);
@@ -427,7 +427,7 @@ ErrCode InstalldClient::CheckEncryption(const CheckEncryptionParam &checkEncrypt
 ErrCode InstalldClient::MoveFiles(const std::string &srcDir, const std::string &desDir)
 {
     if (srcDir.empty() || desDir.empty()) {
-        APP_LOGE("src dir or des dir is empty");
+        APP_LOGE("src dir or des dir empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     return CallService(&IInstalld::MoveFiles, srcDir, desDir);
@@ -438,7 +438,7 @@ ErrCode InstalldClient::ExtractDriverSoFiles(const std::string &srcPath,
     const std::unordered_multimap<std::string, std::string> &dirMap)
 {
     if (srcPath.empty() || dirMap.empty()) {
-        APP_LOGE("src path or dir map is empty");
+        APP_LOGE("src path or dir map empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     return CallService(&IInstalld::ExtractDriverSoFiles, srcPath, dirMap);
@@ -447,7 +447,7 @@ ErrCode InstalldClient::ExtractDriverSoFiles(const std::string &srcPath,
 ErrCode InstalldClient::VerifyCodeSignatureForHap(const CodeSignatureParam &codeSignatureParam)
 {
     if (codeSignatureParam.modulePath.empty()) {
-        APP_LOGE("module path is empty");
+        APP_LOGE("modulePath empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     return CallService(&IInstalld::VerifyCodeSignatureForHap, codeSignatureParam);
@@ -466,7 +466,7 @@ ErrCode InstalldClient::DeliverySignProfile(const std::string &bundleName, int32
 ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
 {
     if (bundleName.empty()) {
-        APP_LOGE("bundle name is empty");
+        APP_LOGE("bundleName empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     return CallService(&IInstalld::RemoveSignProfile, bundleName);
@@ -509,7 +509,7 @@ ErrCode InstalldClient::ExtractEncryptedSoFiles(const std::string &hapPath, cons
     const std::string &cpuAbi, const std::string &tmpSoPath, int32_t uid)
 {
     if (hapPath.empty() || tmpSoPath.empty() || cpuAbi.empty()) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     return CallService(&IInstalld::ExtractEncryptedSoFiles, hapPath, realSoFilesPath, cpuAbi, tmpSoPath, uid);
@@ -519,7 +519,7 @@ ErrCode InstalldClient::SetEncryptionPolicy(int32_t uid, const std::string &bund
     const int32_t userId, std::string &keyId)
 {
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     return CallService(&IInstalld::SetEncryptionPolicy, uid, bundleName, userId, keyId);
@@ -528,7 +528,7 @@ ErrCode InstalldClient::SetEncryptionPolicy(int32_t uid, const std::string &bund
 ErrCode InstalldClient::DeleteEncryptionKeyId(const std::string &bundleName, const int32_t userId)
 {
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     return CallService(&IInstalld::DeleteEncryptionKeyId, bundleName, userId);
@@ -546,7 +546,7 @@ ErrCode InstalldClient::RemoveExtensionDir(int32_t userId, const std::vector<std
 ErrCode InstalldClient::IsExistExtensionDir(int32_t userId, const std::string &extensionBundleDir, bool &isExist)
 {
     if (extensionBundleDir.empty() || userId < 0) {
-        APP_LOGE("extensionBundleDir is empty or userId is invalid");
+        APP_LOGE("extensionBundleDir empty or userId invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     return CallService(&IInstalld::IsExistExtensionDir, userId, extensionBundleDir, isExist);
@@ -556,7 +556,7 @@ ErrCode InstalldClient::CreateExtensionDataDir(const CreateDirParam &createDirPa
 {
     if (createDirParam.bundleName.empty() || createDirParam.userId < 0
         || createDirParam.uid < 0 || createDirParam.gid < 0 || createDirParam.extensionDirs.empty()) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
@@ -576,7 +576,7 @@ ErrCode InstalldClient::AddUserDirDeleteDfx(int32_t userId)
 ErrCode InstalldClient::MoveHapToCodeDir(const std::string &originPath, const std::string &targetPath)
 {
     if (originPath.empty() || targetPath.empty()) {
-        APP_LOGE("params are invalid");
+        APP_LOGE("params invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 

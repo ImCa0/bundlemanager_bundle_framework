@@ -163,7 +163,7 @@ bool BundleUtil::CheckFileType(const std::string &fileName, const std::string &e
 bool BundleUtil::CheckFileName(const std::string &fileName)
 {
     if (fileName.empty()) {
-        APP_LOGE("the file name is empty");
+        APP_LOGE("fileName empty");
         return false;
     }
     if (fileName.size() > ServiceConstants::PATH_MAX_SIZE) {
@@ -239,7 +239,7 @@ bool BundleUtil::GetHapFilesFromBundlePath(const std::string& currentBundlePath,
     if (dir == nullptr) {
         char errMsg[256] = {0};
         strerror_r(errno, errMsg, sizeof(errMsg));
-        APP_LOGE("GetHapFilesFromBundlePath open bundle dir:%{public}s failed due to %{public}s, errno:%{public}d",
+        APP_LOGE("open bundle dir:%{public}s failed due to %{public}s, errno:%{public}d",
             currentBundlePath.c_str(), errMsg, errno);
         return false;
     }
@@ -448,7 +448,7 @@ int32_t BundleUtil::CreateFileDescriptor(const std::string &bundlePath, long lon
 {
     int fd = -1;
     if (bundlePath.length() > ServiceConstants::PATH_MAX_SIZE) {
-        APP_LOGE("the length of the bundlePath exceeds maximum limitation");
+        APP_LOGE("length of bundlePath exceeds maximum limitation");
         return fd;
     }
     if ((fd = open(bundlePath.c_str(), O_CREAT | O_RDWR, S_IRUSR | S_IWUSR)) < 0) {
@@ -465,7 +465,7 @@ int32_t BundleUtil::CreateFileDescriptorForReadOnly(const std::string &bundlePat
 {
     int fd = -1;
     if (bundlePath.length() > ServiceConstants::PATH_MAX_SIZE) {
-        APP_LOGE("the length of the bundlePath exceeds maximum limitation");
+        APP_LOGE("length of bundlePath exceeds maximum limitation");
         return fd;
     }
     std::string realPath;
@@ -566,7 +566,7 @@ int64_t BundleUtil::CalculateFileSize(const std::string &bundlePath)
 bool BundleUtil::RenameFile(const std::string &oldPath, const std::string &newPath)
 {
     if (oldPath.empty() || newPath.empty()) {
-        APP_LOGE("oldPath or newPath is empty");
+        APP_LOGE("oldPath or newPath empty");
         return false;
     }
 
@@ -644,19 +644,19 @@ bool BundleUtil::CopyFile(
     const std::string &sourceFile, const std::string &destinationFile)
 {
     if (sourceFile.empty() || destinationFile.empty()) {
-        APP_LOGE("Copy file failed due to sourceFile or destinationFile is empty");
+        APP_LOGE("sourceFile or destinationFile empty");
         return false;
     }
 
     std::ifstream in(sourceFile);
     if (!in.is_open()) {
-        APP_LOGE("Copy file failed due to open sourceFile failed errno:%{public}d", errno);
+        APP_LOGE("open sourceFile fail errno:%{public}d", errno);
         return false;
     }
 
     std::ofstream out(destinationFile);
     if (!out.is_open()) {
-        APP_LOGE("Copy file failed due to open destinationFile failed errno:%{public}d", errno);
+        APP_LOGE("open destinationFile fail errno:%{public}d", errno);
         in.close();
         return false;
     }
@@ -734,7 +734,7 @@ Resource BundleUtil::GetResource(const std::string &bundleName, const std::strin
 bool BundleUtil::CreateDir(const std::string &dir)
 {
     if (dir.empty()) {
-        APP_LOGE("path is empty");
+        APP_LOGE("path empty");
         return false;
     }
 
@@ -764,7 +764,7 @@ bool BundleUtil::RevertToRealPath(const std::string &sandBoxPath, const std::str
 {
     if (sandBoxPath.empty() || bundleName.empty() ||
         sandBoxPath.find(ServiceConstants::SANDBOX_DATA_PATH) == std::string::npos) {
-        APP_LOGE("input sandboxPath or bundleName invalid");
+        APP_LOGE("sandboxPath or bundleName invalid");
         return false;
     }
 

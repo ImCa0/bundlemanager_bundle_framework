@@ -146,7 +146,7 @@ ErrCode BundleInstallChecker::CheckSysCap(const std::vector<std::string> &bundle
 {
     LOG_D(BMS_TAG_INSTALLER, "check hap syscaps start");
     if (bundlePaths.empty()) {
-        LOG_NOFUNC_E(BMS_TAG_INSTALLER, "empty bundlePaths check hap syscaps fail");
+        LOG_NOFUNC_E(BMS_TAG_INSTALLER, "bundlePaths empty");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
 
@@ -180,7 +180,7 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
 {
     LOG_D(BMS_TAG_INSTALLER, "Check multiple haps signInfo");
     if (bundlePaths.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "check hap sign info failed due to empty bundlePaths");
+        LOG_E(BMS_TAG_INSTALLER, "bundlePaths empty");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
     for (const std::string &bundlePath : bundlePaths) {
@@ -269,7 +269,7 @@ bool BundleInstallChecker::VaildInstallPermission(const InstallParam &installPar
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
         if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE) {
             if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
-                LOG_E(BMS_TAG_INSTALLER, "enterprise bundle can not be installed by shell");
+                LOG_E(BMS_TAG_INSTALLER, "enterprise bundle not installed by shell");
                 return false;
             }
             if (!isCallByShell && installEnterpriseBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
@@ -316,7 +316,7 @@ bool BundleInstallChecker::VaildEnterpriseInstallPermission(const InstallParam &
     PermissionStatus installEtpNormalBundleStatus = installParam.installEtpNormalBundlePermissionStatus;
     PermissionStatus installEtpMdmBundleStatus = installParam.installEtpMdmBundlePermissionStatus;
     if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
-        LOG_E(BMS_TAG_INSTALLER, "enterprise normal/mdm bundle can not be installed by shell");
+        LOG_E(BMS_TAG_INSTALLER, "enterprise normal/mdm bundle not installed by shell");
         return false;
     }
     if (!isCallByShell &&
@@ -474,7 +474,7 @@ bool BundleInstallChecker::VaildInstallPermissionForShare(const InstallCheckPara
         Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
         if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE) {
             if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
-                LOG_E(BMS_TAG_INSTALLER, "enterprise bundle can not be installed by shell");
+                LOG_E(BMS_TAG_INSTALLER, "enterprise bundle not installed by shell");
                 return false;
             }
             if (!isCallByShell && installEnterpriseBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
@@ -513,7 +513,7 @@ bool BundleInstallChecker::VaildEnterpriseInstallPermissionForShare(const Instal
     PermissionStatus installEtpNormalBundleStatus = checkParam.installEtpNormalBundlePermissionStatus;
     PermissionStatus installEtpMdmBundleStatus = checkParam.installEtpMdmBundlePermissionStatus;
     if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
-        LOG_E(BMS_TAG_INSTALLER, "enterprise normal/mdm bundle can not be installed by shell");
+        LOG_E(BMS_TAG_INSTALLER, "enterprise normal/mdm bundle not installed by shell");
         return false;
     }
     if (!isCallByShell &&
@@ -555,10 +555,10 @@ ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, In
             if (FindModuleInInstallingPackage(dependency.moduleName, bundleName, infos)) {
                 continue;
             }
-            LOG_W(BMS_TAG_INSTALLER, "The depend module:%{public}s is not exist in installing package",
+            LOG_W(BMS_TAG_INSTALLER, "depend module:%{public}s not exist in installing package",
                 dependency.moduleName.c_str());
             if (!FindModuleInInstalledPackage(dependency.moduleName, bundleName, info.second.GetVersionCode())) {
-                LOG_E(BMS_TAG_INSTALLER, "The depend :%{public}s is not exist", dependency.moduleName.c_str());
+                LOG_E(BMS_TAG_INSTALLER, "depend :%{public}s not exist", dependency.moduleName.c_str());
                 SetCheckResultMsg(
                     moduleInfo.moduleName + "'s dependent module: " + dependency.moduleName + " does not exist");
                 return ERR_APPEXECFWK_INSTALL_DEPENDENT_MODULE_NOT_EXIST;
@@ -624,7 +624,7 @@ bool BundleInstallChecker::FindModuleInInstalledPackage(
         moduleName.c_str(), bundleName.c_str());
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "Get dataMgr shared_ptr nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr");
         return false;
     }
 
@@ -632,15 +632,15 @@ bool BundleInstallChecker::FindModuleInInstalledPackage(
     InnerBundleInfo bundleInfo;
     bool isBundleExist = dataMgr->FetchInnerBundleInfo(bundleName, bundleInfo);
     if (!isBundleExist) {
-        LOG_E(BMS_TAG_INSTALLER, "the bundle: %{public}s is not install", bundleName.c_str());
+        LOG_E(BMS_TAG_INSTALLER, "bundle: %{public}s not install", bundleName.c_str());
         return false;
     }
     if (!bundleInfo.FindModule(moduleName)) {
-        LOG_E(BMS_TAG_INSTALLER, "the module: %{public}s is not install", moduleName.c_str());
+        LOG_E(BMS_TAG_INSTALLER, "module: %{public}s not install", moduleName.c_str());
         return false;
     }
     if (bundleInfo.GetVersionCode() != versionCode) {
-        LOG_E(BMS_TAG_INSTALLER, "the versionCode %{public}d of dependency is not consistent with the installed module",
+        LOG_E(BMS_TAG_INSTALLER, "versionCode %{public}d of dependency not consistent with the installed module",
             bundleInfo.GetVersionCode());
         return false;
     }
@@ -652,7 +652,7 @@ ErrCode BundleInstallChecker::CheckBundleName(const std::string &provisionBundle
     LOG_D(BMS_TAG_INSTALLER, "CheckBundleName provisionBundleName:%{public}s, bundleName:%{public}s",
         provisionBundleName.c_str(), bundleName.c_str());
     if (provisionBundleName.empty() || bundleName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "CheckBundleName provisionBundleName:%{public}s, bundleName:%{public}s failed",
+        LOG_E(BMS_TAG_INSTALLER, "provisionBundleName:%{public}s, bundleName:%{public}s failed",
             provisionBundleName.c_str(), bundleName.c_str());
         return ERR_APPEXECFWK_INSTALL_FAILED_BUNDLE_SIGNATURE_VERIFICATION_FAILURE;
     }
@@ -695,7 +695,7 @@ void BundleInstallChecker::SetAppProvisionMetadata(const std::vector<Security::V
     InnerBundleInfo &newInfo)
 {
     if (provisionMetadatas.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "provisionMetadatas is empty");
+        LOG_E(BMS_TAG_INSTALLER, "provisionMetadatas empty");
         return;
     }
     std::vector<Metadata> metadatas;
@@ -773,7 +773,7 @@ ErrCode BundleInstallChecker::ParseBundleInfo(
     for (const auto &item : extensions) {
         if (item.second.type == ExtensionAbilityType::UNSPECIFIED &&
             !BMSEventHandler::CheckExtensionTypeInConfig(item.second.extensionTypeName)) {
-            LOG_W(BMS_TAG_INSTALLER, "Parse error, There is no corresponding type in the configuration");
+            LOG_W(BMS_TAG_INSTALLER, "no corresponding type in the configuration");
         }
     }
 
@@ -855,7 +855,7 @@ ErrCode BundleInstallChecker::CheckHapHashParams(
         std::vector<std::string> moduleNames;
         info.second.GetModuleNames(moduleNames);
         if (moduleNames.empty()) {
-            LOG_E(BMS_TAG_INSTALLER, "hap(%{public}s) moduleName is empty", info.first.c_str());
+            LOG_E(BMS_TAG_INSTALLER, "hap(%{public}s) moduleName empty", info.first.c_str());
             return ERR_APPEXECFWK_INSTALL_FAILED_MODULE_NAME_EMPTY;
         }
 
@@ -1085,11 +1085,11 @@ ErrCode BundleInstallChecker::CheckModuleNameForMulitHaps(
     for (const auto &info : infos) {
         std::vector<std::string> moduleVec = info.second.GetDistroModuleName();
         if (moduleVec.empty()) {
-            LOG_E(BMS_TAG_INSTALLER, "moduleName vector is empty");
+            LOG_E(BMS_TAG_INSTALLER, "moduleVec empty");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
         if (moduleSet.count(moduleVec[0])) {
-            LOG_E(BMS_TAG_INSTALLER, "the moduleName: %{public}s is not unique in the haps", moduleVec[0].c_str());
+            LOG_E(BMS_TAG_INSTALLER, "moduleName: %{public}s not unique in the haps", moduleVec[0].c_str());
             SetCheckResultMsg("the moduleName: " + moduleVec[0] + " is not unique in the haps");
             return ERR_APPEXECFWK_INSTALL_NOT_UNIQUE_DISTRO_MODULE_NAME;
         }
@@ -1103,7 +1103,7 @@ bool BundleInstallChecker::IsExistedDistroModule(const InnerBundleInfo &newInfo,
     std::string moduleName = newInfo.GetCurModuleName();
     std::string packageName = newInfo.GetCurrentModulePackage();
     if (packageName.empty() || moduleName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "IsExistedDistroModule failed due to invalid packageName or moduleName");
+        LOG_E(BMS_TAG_INSTALLER, "packageName or moduleName empty");
         return false;
     }
     std::string oldModuleName = info.GetModuleNameByPackage(packageName);
@@ -1132,7 +1132,7 @@ bool BundleInstallChecker::IsContainModuleName(const InnerBundleInfo &newInfo, c
     std::string moduleName = newInfo.GetCurModuleName();
     std::vector<std::string> moduleVec = info.GetDistroModuleName();
     if (moduleName.empty() || moduleVec.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "IsContainModuleName failed due to invalid moduleName or modulevec");
+        LOG_E(BMS_TAG_INSTALLER, "moduleName or modulevec empty");
         return false;
     }
     return (find(moduleVec.cbegin(), moduleVec.cend(), moduleName) == moduleVec.cend()) ? false : true;
@@ -1250,7 +1250,7 @@ bool BundleInstallChecker::MatchSignature(
     const std::vector<std::string> &appSignatures, const std::string &signature)
 {
     if (appSignatures.empty() || signature.empty()) {
-        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "appSignature of signature is empty");
+        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "appSignature or signature empty");
         return false;
     }
 
@@ -1377,7 +1377,7 @@ ErrCode BundleInstallChecker::CheckDeviceType(std::unordered_map<std::string, In
     for (const auto &info : infos) {
         std::vector<std::string> devVec = info.second.GetDeviceType(info.second.GetCurrentModulePackage());
         if (devVec.empty()) {
-            LOG_NOFUNC_W(BMS_TAG_INSTALLER, "deviceTypes is empty");
+            LOG_NOFUNC_W(BMS_TAG_INSTALLER, "deviceTypes empty");
             continue;
         }
 
@@ -1431,13 +1431,13 @@ std::string GetBundleNameFromUri(const std::string &uri)
 {
     std::size_t firstSlashPos = uri.find(DOUBLE_SLASH);
     if (firstSlashPos == std::string::npos) {
-        LOG_E(BMS_TAG_INSTALLER, "dataproxy uri is invalid");
+        LOG_E(BMS_TAG_INSTALLER, "dataproxy uri invalid");
         return Constants::EMPTY_STRING;
     }
 
     std::size_t secondSlashPos = uri.find(SLASH, firstSlashPos + SLAH_OFFSET);
     if (secondSlashPos == std::string::npos) {
-        LOG_E(BMS_TAG_INSTALLER, "dataproxy uri is invalid");
+        LOG_E(BMS_TAG_INSTALLER, "dataproxy uri invalid");
         return Constants::EMPTY_STRING;
     }
 
@@ -1532,16 +1532,16 @@ ErrCode BundleInstallChecker::CheckIsolationMode(const std::unordered_map<std::s
 ErrCode BundleInstallChecker::CheckSignatureFileDir(const std::string &signatureFileDir) const
 {
     if (!BundleUtil::CheckFileName(signatureFileDir)) {
-        LOG_E(BMS_TAG_INSTALLER, "code signature file dir is invalid");
+        LOG_E(BMS_TAG_INSTALLER, "code signature file dir invalid");
         return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID;
     }
     if (!BundleUtil::CheckFileType(signatureFileDir, ServiceConstants::CODE_SIGNATURE_FILE_SUFFIX)) {
-        LOG_E(BMS_TAG_INSTALLER, "signatureFileDir is not suffixed with .sig");
+        LOG_E(BMS_TAG_INSTALLER, "signatureFileDir not suffixed with .sig");
         return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID;
     }
     // signatureFileDir not support relevant dir
     if (signatureFileDir.find(ServiceConstants::RELATIVE_PATH) != std::string::npos) {
-        LOG_E(BMS_TAG_INSTALLER, "signatureFileDir is invalid");
+        LOG_E(BMS_TAG_INSTALLER, "signatureFileDir invalid");
         return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID;
     }
     return ERR_OK;

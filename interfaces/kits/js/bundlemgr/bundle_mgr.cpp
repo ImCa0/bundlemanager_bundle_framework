@@ -169,17 +169,17 @@ static OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> GetBundleMgr()
         if (bundleMgr_ == nullptr) {
             auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
             if (systemAbilityManager == nullptr) {
-                APP_LOGE("GetBundleMgr GetSystemAbilityManager is null");
+                APP_LOGE("null systemAbilityManager");
                 return nullptr;
             }
             auto bundleMgrSa = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
             if (bundleMgrSa == nullptr) {
-                APP_LOGE("GetBundleMgr GetSystemAbility is null");
+                APP_LOGE("null bundleMgrSa");
                 return nullptr;
             }
             auto bundleMgr = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
             if (bundleMgr == nullptr) {
-                APP_LOGE("GetBundleMgr iface_cast get null");
+                APP_LOGE("null bundleMgr");
             }
             bundleMgr_ = bundleMgr;
             bundleMgr_->AsObject()->AddDeathRecipient(bundleMgrDeathRecipient);
@@ -213,7 +213,7 @@ static bool CheckIsSystemApp()
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
 
@@ -642,7 +642,7 @@ static void ProcessAbilityInfos(
     napi_env env, napi_value result, const std::vector<OHOS::AppExecFwk::AbilityInfo> &abilityInfos)
 {
     if (abilityInfos.size() > 0) {
-        APP_LOGI("-----abilityInfos is not null-----");
+        APP_LOGI("abilityInfos is not null");
         size_t index = 0;
         for (const auto &item : abilityInfos) {
             APP_LOGI("name: %{public}s ", item.name.c_str());
@@ -653,7 +653,7 @@ static void ProcessAbilityInfos(
             index++;
         }
     } else {
-        APP_LOGI("-----abilityInfos is null-----");
+        APP_LOGI("null abilityInfos");
     }
 }
 
@@ -1119,7 +1119,7 @@ static bool InnerGetApplicationInfos(napi_env env, int32_t flags, const int user
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     return iBundleMgr->GetApplicationInfos(flags, userId, appInfos);
@@ -1143,7 +1143,7 @@ static void ProcessApplicationInfos(
             index++;
         }
     } else {
-        APP_LOGI("-----appInfos is null-----");
+        APP_LOGI("null appInfos");
     }
 }
 /**
@@ -1288,7 +1288,7 @@ static bool InnerQueryAbilityInfos(napi_env env, const Want &want,
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     return iBundleMgr->QueryAbilityInfos(want, flags, userId, abilityInfos);
@@ -1576,7 +1576,7 @@ static napi_value ParseString(napi_env env, std::string &param, napi_value args)
     napi_valuetype valuetype;
     NAPI_CALL(env, napi_typeof(env, args, &valuetype));
     if (valuetype != napi_string) {
-        APP_LOGE("Wrong argument type. String expected");
+        APP_LOGE("wrong argument type string expected");
         return nullptr;
     }
     param = GetStringFromNAPI(env, args);
@@ -1592,7 +1592,7 @@ static bool InnerGetBundleInfos(
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     return iBundleMgr->GetBundleInfos(flags, bundleInfos, userId);
@@ -1602,7 +1602,7 @@ static void ProcessBundleInfos(
     napi_env env, napi_value result, const std::vector<OHOS::AppExecFwk::BundleInfo> &bundleInfos)
 {
     if (bundleInfos.size() > 0) {
-        APP_LOGI("-----bundleInfos is not null-----");
+        APP_LOGI("bundleInfos is not null");
         size_t index = 0;
         for (const auto &item : bundleInfos) {
             APP_LOGD("name is %{public}s and bundleName is %{public}s ",
@@ -1618,7 +1618,7 @@ static void ProcessBundleInfos(
             index++;
         }
     } else {
-        APP_LOGI("-----bundleInfos is null-----");
+        APP_LOGI("null bundleInfos");
     }
 }
 
@@ -1627,7 +1627,7 @@ void GetBundleInfosExec(napi_env env, void *data)
     APP_LOGD("NAPI begin");
     AsyncBundleInfosCallbackInfo* asyncCallbackInfo = reinterpret_cast<AsyncBundleInfosCallbackInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err == NO_ERROR) {
@@ -1642,7 +1642,7 @@ void GetBundleInfosComplete(napi_env env, napi_status status, void *data)
     APP_LOGD("NAPI begin");
     AsyncBundleInfosCallbackInfo* asyncCallbackInfo = reinterpret_cast<AsyncBundleInfosCallbackInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<AsyncBundleInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -1689,7 +1689,7 @@ napi_value GetBundleInfos(napi_env env, napi_callback_info info)
     APP_LOGD("argc = [%{public}zu]", argc);
     AsyncBundleInfosCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncBundleInfosCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<AsyncBundleInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -1722,7 +1722,7 @@ static bool InnerGetPermissionDef(const std::string &permissionName, PermissionD
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     };
     ErrCode ret = iBundleMgr->GetPermissionDef(permissionName, permissionDef);
@@ -1738,7 +1738,7 @@ void GetPermissionDefExec(napi_env env, void *data)
     APP_LOGD("NAPI begin");
     AsyncPermissionDefCallbackInfo *asyncCallbackInfo = reinterpret_cast<AsyncPermissionDefCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err == NO_ERROR) {
@@ -1754,7 +1754,7 @@ void GetPermissionDefComplete(napi_env env, napi_status status, void *data)
     AsyncPermissionDefCallbackInfo *asyncCallbackInfo =
         reinterpret_cast<AsyncPermissionDefCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<AsyncPermissionDefCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -1825,7 +1825,7 @@ static bool VerifyCallingPermission(std::string permissionName)
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     return iBundleMgr->VerifyCallingPermission(permissionName);
@@ -1835,7 +1835,7 @@ static bool VerifySystemApi()
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     return iBundleMgr->VerifySystemApi();
@@ -2047,7 +2047,7 @@ static bool InnerGetAllFormsInfo(napi_env env, std::vector<OHOS::AppExecFwk::For
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     return iBundleMgr->GetAllFormsInfo(formInfos);
@@ -2056,7 +2056,7 @@ static bool InnerGetAllFormsInfo(napi_env env, std::vector<OHOS::AppExecFwk::For
 static void ProcessFormsInfo(napi_env env, napi_value result, const std::vector<OHOS::AppExecFwk::FormInfo> &formInfos)
 {
     if (formInfos.size() > 0) {
-        APP_LOGI("-----formInfos is not null-----");
+        APP_LOGI("formInfos is not null");
         size_t index = 0;
         for (const auto &item : formInfos) {
             APP_LOGI("name: %{public}s, bundleName: %{public}s ", item.name.c_str(), item.bundleName.c_str());
@@ -2067,7 +2067,7 @@ static void ProcessFormsInfo(napi_env env, napi_value result, const std::vector<
             index++;
         }
     } else {
-        APP_LOGI("-----formInfos is null-----");
+        APP_LOGI("null formInfos");
     }
 }
 /**
@@ -2094,7 +2094,7 @@ napi_value GetAllFormsInfo(napi_env env, napi_callback_info info)
         napi_valuetype valuetype = napi_undefined;
         NAPI_CALL(env, napi_typeof(env, argv[PARAM0], &valuetype));
         if (valuetype != napi_function) {
-            APP_LOGE("Wrong argument type. Function expected");
+            APP_LOGE("wrong argument type func expected");
             return nullptr;
         }
         NAPI_CALL(env, napi_create_reference(env, argv[PARAM0], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
@@ -2150,7 +2150,7 @@ napi_value GetAllFormsInfo(napi_env env, napi_callback_info info)
                 InnerGetAllFormsInfo(env, asyncCallbackInfo->formInfos);
             },
             [](napi_env env, napi_status status, void *data) {
-                APP_LOGI("=================load=================");
+                APP_LOGI("load");
                 AsyncFormInfosCallbackInfo *asyncCallbackInfo =
                     reinterpret_cast<AsyncFormInfosCallbackInfo *>(data);
                 std::unique_ptr<AsyncFormInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -2173,7 +2173,7 @@ static bool InnerGetFormInfosByModule(napi_env env, const std::string &bundleNam
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     return iBundleMgr->GetFormsInfoByModule(bundleName, moduleName, formInfos);
@@ -2209,7 +2209,7 @@ napi_value GetFormsInfoByModule(napi_env env, napi_callback_info info)
         napi_valuetype valuetype = napi_undefined;
         NAPI_CALL(env, napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype));
         if (valuetype != napi_function) {
-            APP_LOGE("Wrong argument type. Function expected");
+            APP_LOGE("wrong argument type func expected");
             return nullptr;
         }
         NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
@@ -2267,7 +2267,7 @@ napi_value GetFormsInfoByModule(napi_env env, napi_callback_info info)
                     env, asyncCallbackInfo->bundleName, asyncCallbackInfo->moduleName, asyncCallbackInfo->formInfos);
             },
             [](napi_env env, napi_status status, void *data) {
-                APP_LOGI("=================load=================");
+                APP_LOGI("load");
                 AsyncFormInfosByModuleCallbackInfo *asyncCallbackInfo =
                     reinterpret_cast<AsyncFormInfosByModuleCallbackInfo *>(data);
                 std::unique_ptr<AsyncFormInfosByModuleCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -2290,7 +2290,7 @@ static bool InnerGetFormInfosByApp(
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     return iBundleMgr->GetFormsInfoByApp(bundleName, formInfos);
@@ -2322,7 +2322,7 @@ napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info)
         napi_valuetype valuetype = napi_undefined;
         napi_typeof(env, argv[ARGS_SIZE_ONE], &valuetype);
         if (valuetype != napi_function) {
-            APP_LOGE("Wrong argument type. Function expected");
+            APP_LOGE("wrong argument type func expected");
             return nullptr;
         }
         NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_ONE], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
@@ -2379,7 +2379,7 @@ napi_value GetFormsInfoByApp(napi_env env, napi_callback_info info)
                 InnerGetFormInfosByApp(env, asyncCallbackInfo->bundleName, asyncCallbackInfo->formInfos);
             },
             [](napi_env env, napi_status status, void *data) {
-                APP_LOGI("=================load=================");
+                APP_LOGI("load");
                 AsyncFormInfosByAppCallbackInfo *asyncCallbackInfo =
                     reinterpret_cast<AsyncFormInfosByAppCallbackInfo *>(data);
                 std::unique_ptr<AsyncFormInfosByAppCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -2401,7 +2401,7 @@ static bool InnerGetBundleGids(napi_env env, const std::string &bundleName, std:
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     };
     auto ret = iBundleMgr->GetBundleGids(bundleName, gids);
@@ -2411,7 +2411,7 @@ static bool InnerGetBundleGids(napi_env env, const std::string &bundleName, std:
 static void ProcessGids(napi_env env, napi_value result, const std::vector<int32_t> &gids)
 {
     if (gids.size() > 0) {
-        APP_LOGI("-----gids is not null-----");
+        APP_LOGI("gids is not null");
         size_t index = 0;
         for (const auto &item : gids) {
             napi_value value;
@@ -2419,9 +2419,9 @@ static void ProcessGids(napi_env env, napi_value result, const std::vector<int32
             NAPI_CALL_RETURN_VOID(env, napi_set_element(env, result, index, value));
             index++;
         }
-        APP_LOGI("-----gids is not null  end-----");
+        APP_LOGI("gids is not null  end");
     } else {
-        APP_LOGI("-----ShortcutInfos is null-----");
+        APP_LOGI("null ShortcutInfos");
     }
 }
 
@@ -2444,7 +2444,7 @@ AsyncGetBundleGidsCallbackInfo *CreateAsyncGetBundleGidsCallbackInfo(napi_env en
     APP_LOGI("called");
     AsyncGetBundleGidsCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncGetBundleGidsCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
 
@@ -2457,7 +2457,7 @@ void GetBundleGidsExecute(napi_env env, void *data)
     APP_LOGI("NAPI_GetBundleGids, worker pool thread execute");
     AsyncGetBundleGidsCallbackInfo *asyncCallbackInfo = static_cast<AsyncGetBundleGidsCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("NAPI_GetBundleGids, asyncCallbackInfo == nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
 
@@ -2542,7 +2542,7 @@ napi_value GetBundleGidsPromise(napi_env env, AsyncGetBundleGidsCallbackInfo *as
 {
     APP_LOGI("promise");
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("param == nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     napi_value resourceName = nullptr;
@@ -2564,7 +2564,7 @@ napi_value GetBundleGidsWrap(napi_env env, napi_callback_info info, AsyncGetBund
 {
     APP_LOGI("asyncCallback");
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
 
@@ -2607,7 +2607,7 @@ napi_value GetBundleGids(napi_env env, napi_callback_info info)
     std::unique_ptr<AsyncGetBundleGidsCallbackInfo> callbackPtr {asyncCallbackInfo};
     napi_value ret = GetBundleGidsWrap(env, info, asyncCallbackInfo);
     if (ret == nullptr) {
-        APP_LOGE("ret == nullptr");
+        APP_LOGE("null ret");
         ret = WrapVoidToJS(env);
     } else {
         callbackPtr.release();
@@ -2620,7 +2620,7 @@ static bool InnerSetApplicationEnabled(const std::string &bundleName, bool isEna
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     ErrCode result = iBundleMgr->SetApplicationEnabled(bundleName, isEnable);
@@ -2636,7 +2636,7 @@ static bool InnerSetAbilityEnabled(const OHOS::AppExecFwk::AbilityInfo &abilityI
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     ErrCode result = iBundleMgr->SetAbilityEnabled(abilityInfo, isEnable);
@@ -2652,11 +2652,11 @@ static bool InnerCleanBundleCacheCallback(
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     if (cleanCacheCallback == nullptr) {
-        APP_LOGE("callback nullptr");
+        APP_LOGE("null cleanCacheCallback");
         return false;
     }
     int32_t userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
@@ -2680,7 +2680,7 @@ bool ParseModuleName(napi_env env, napi_value param, std::string &moduleName)
         napi_get_named_property(env, param, "moduleName", &prop);
         napi_typeof(env, prop, &valueType);
         if (valueType == napi_undefined) {
-            APP_LOGE("begin to parse moduleName failed");
+            APP_LOGE("parse moduleName fail");
             return false;
         }
         moduleName = GetStringFromNAPI(env, prop);
@@ -2729,7 +2729,7 @@ static bool InnerGetNameForUid(int32_t uid, std::string &bundleName)
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     if (iBundleMgr->GetNameForUid(uid, bundleName) != ERR_OK) {
@@ -3327,7 +3327,7 @@ static bool InnerGetApplicationInfo(
 {
     auto iBundleMgr = GetBundleMgr();
     if (!iBundleMgr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     return iBundleMgr->GetApplicationInfo(bundleName, flags, userId, appInfo);
@@ -3338,7 +3338,7 @@ static bool InnerGetBundleInfo(
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     bool ret = iBundleMgr->GetBundleInfo(bundleName, flags, bundleInfo, bundleOptions.userId);
@@ -3355,7 +3355,7 @@ void GetAllApplicationInfoExec(napi_env env, void *data)
     AsyncApplicationInfosCallbackInfo* asyncCallbackInfo =
         reinterpret_cast<AsyncApplicationInfosCallbackInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err == NO_ERROR) {
@@ -3373,7 +3373,7 @@ void GetAllApplicationInfoComplete(napi_env env, napi_status status, void* data)
     AsyncApplicationInfosCallbackInfo* asyncCallbackInfo =
         reinterpret_cast<AsyncApplicationInfosCallbackInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<AsyncApplicationInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3419,7 +3419,7 @@ napi_value GetAllApplicationInfo(napi_env env, napi_callback_info info)
     APP_LOGI("argc = [%{public}zu]", argc);
     AsyncApplicationInfosCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncApplicationInfosCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<AsyncApplicationInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3473,7 +3473,7 @@ void GetApplicationInfoExec(napi_env env, void *data)
     AsyncApplicationInfoCallbackInfo* asyncCallbackInfo =
         reinterpret_cast<AsyncApplicationInfoCallbackInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err == NO_ERROR) {
@@ -3491,7 +3491,7 @@ void GetApplicationInfoComplete(napi_env env, napi_status status, void *data)
     AsyncApplicationInfoCallbackInfo* asyncCallbackInfo =
         reinterpret_cast<AsyncApplicationInfoCallbackInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<AsyncApplicationInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3537,7 +3537,7 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
     APP_LOGD("argc = [%{public}zu]", argc);
     AsyncApplicationInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncApplicationInfoCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<AsyncApplicationInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3591,7 +3591,7 @@ void GetAbilityIconExec(napi_env env, void *data)
     APP_LOGD("NAPI begin");
     AbilityIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<AbilityIconCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err != NO_ERROR) {
@@ -3609,7 +3609,7 @@ void GetAbilityIconComplete(napi_env env, napi_status status, void *data)
     APP_LOGD("NAPI begin");
     AbilityIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<AbilityIconCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<AbilityIconCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3636,7 +3636,7 @@ napi_value GetAbilityIcon(napi_env env, napi_callback_info info)
     APP_LOGD("NAPI begin");
     AbilityIconCallbackInfo *asyncCallbackInfo = new (std::nothrow) AbilityIconCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     asyncCallbackInfo->err = NO_ERROR;
@@ -3705,7 +3705,7 @@ void GetAbilityIconComplete(napi_env env, napi_status status, void *data)
     APP_LOGD("NAPI begin");
     AbilityIconCallbackInfo *asyncCallbackInfo = reinterpret_cast<AbilityIconCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<AbilityIconCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3724,7 +3724,7 @@ napi_value GetAbilityIcon(napi_env env, napi_callback_info info)
     APP_LOGD("NAPI begin");
     AbilityIconCallbackInfo *asyncCallbackInfo = new (std::nothrow) AbilityIconCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<AbilityIconCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3742,7 +3742,7 @@ void GetBundleArchiveInfoExec(napi_env env, void *data)
     APP_LOGD("NAPI begin");
     GetBundleArchiveInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetBundleArchiveInfoCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err != NO_ERROR) {
@@ -3751,7 +3751,7 @@ void GetBundleArchiveInfoExec(napi_env env, void *data)
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("iBundleMgr is null");
+        APP_LOGE("null iBundleMgr");
         return;
     }
     APP_LOGD("start GetBundleArchiveInfo, hapFilePath %{public}s", asyncCallbackInfo->hapFilePath.c_str());
@@ -3765,7 +3765,7 @@ void GetBundleArchiveInfoComplete(napi_env env, napi_status status, void *data)
     APP_LOGD("NAPI begin");
     GetBundleArchiveInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetBundleArchiveInfoCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<GetBundleArchiveInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3794,7 +3794,7 @@ napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info)
     NapiArg args(env, info);
     GetBundleArchiveInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) GetBundleArchiveInfoCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<GetBundleArchiveInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3838,7 +3838,7 @@ void GetLaunchWantForBundleExec(napi_env env, void *data)
     APP_LOGD("NAPI begin");
     LaunchWantCallbackInfo* asyncCallbackInfo = reinterpret_cast<LaunchWantCallbackInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err != NO_ERROR) {
@@ -3847,7 +3847,7 @@ void GetLaunchWantForBundleExec(napi_env env, void *data)
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("iBundleMgr is null");
+        APP_LOGE("null iBundleMgr");
         return;
     }
     APP_LOGD("start GetLaunchWantForBundle, bundleName %{public}s", asyncCallbackInfo->bundleName.c_str());
@@ -3861,7 +3861,7 @@ void GetLaunchWantForBundleComplete(napi_env env, napi_status status, void *data
     APP_LOGD("NAPI begin");
     LaunchWantCallbackInfo *asyncCallbackInfo = reinterpret_cast<LaunchWantCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<LaunchWantCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3889,7 +3889,7 @@ napi_value GetLaunchWantForBundle(napi_env env, napi_callback_info info)
     APP_LOGD("NAPI begin");
     LaunchWantCallbackInfo *asyncCallbackInfo = new (std::nothrow) LaunchWantCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<LaunchWantCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3928,7 +3928,7 @@ void IsAbilityEnabledExec(napi_env env, void *data)
     APP_LOGD("NAPI begin");
     AbilityEnableCallbackInfo *asyncCallbackInfo = reinterpret_cast<AbilityEnableCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err != NO_ERROR) {
@@ -3937,7 +3937,7 @@ void IsAbilityEnabledExec(napi_env env, void *data)
     }
     auto bundleMgr = CommonFunc::GetBundleMgr();
     if (bundleMgr == nullptr) {
-        APP_LOGE("CommonFunc::GetBundleMgr failed");
+        APP_LOGE("null bundleMgr");
         return;
     }
     bundleMgr->IsAbilityEnabled(asyncCallbackInfo->abilityInfo, asyncCallbackInfo->isEnable);
@@ -3949,7 +3949,7 @@ void IsAbilityEnabledComplete(napi_env env, napi_status status, void *data)
     APP_LOGD("NAPI begin");
     AbilityEnableCallbackInfo *asyncCallbackInfo = reinterpret_cast<AbilityEnableCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<AbilityEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3971,7 +3971,7 @@ napi_value IsAbilityEnabled(napi_env env, napi_callback_info info)
     APP_LOGD("NAPI begin");
     AbilityEnableCallbackInfo *asyncCallbackInfo = new (std::nothrow) AbilityEnableCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<AbilityEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -4010,7 +4010,7 @@ void IsApplicationEnabledExec(napi_env env, void *data)
     APP_LOGD("NAPI begin");
     ApplicationEnableCallbackInfo *asyncCallbackInfo = reinterpret_cast<ApplicationEnableCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err != NO_ERROR) {
@@ -4019,7 +4019,7 @@ void IsApplicationEnabledExec(napi_env env, void *data)
     }
     auto bundleMgr = CommonFunc::GetBundleMgr();
     if (bundleMgr == nullptr) {
-        APP_LOGE("CommonFunc::GetBundleMgr failed");
+        APP_LOGE("null bundleMgr");
         return;
     }
     bundleMgr->IsApplicationEnabled(asyncCallbackInfo->bundleName, asyncCallbackInfo->isEnable);
@@ -4031,7 +4031,7 @@ void IsApplicationEnabledComplete(napi_env env, napi_status status, void *data)
     APP_LOGD("NAPI begin");
     ApplicationEnableCallbackInfo *asyncCallbackInfo = reinterpret_cast<ApplicationEnableCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<ApplicationEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -4053,7 +4053,7 @@ napi_value IsApplicationEnabled(napi_env env, napi_callback_info info)
     APP_LOGD("NAPI begin");
     ApplicationEnableCallbackInfo *asyncCallbackInfo = new (std::nothrow) ApplicationEnableCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<ApplicationEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -4091,7 +4091,7 @@ void GetBundleInfoExec(napi_env env, void *data)
 {
     AsyncBundleInfoCallbackInfo* asyncCallbackInfo = reinterpret_cast<AsyncBundleInfoCallbackInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err == 0) {
@@ -4105,7 +4105,7 @@ void GetBundleInfoForSelfExec(napi_env env, napi_status status, void* data)
     AsyncBundleInfoCallbackInfo* asyncCallbackInfo = reinterpret_cast<AsyncBundleInfoCallbackInfo*>(data);
     std::unique_ptr<AsyncBundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     napi_value result[2] = { 0 };
@@ -4149,7 +4149,7 @@ napi_value GetBundleInfo(napi_env env, napi_callback_info info)
     APP_LOGD("argc = [%{public}zu]", argc);
     AsyncBundleInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncBundleInfoCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<AsyncBundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -4188,7 +4188,7 @@ void GetBundleNameByUidExec(napi_env env, void *data)
     AsyncGetNameByUidInfo* asyncCallbackInfo =
         reinterpret_cast<AsyncGetNameByUidInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (asyncCallbackInfo->err == 0) {
@@ -4202,7 +4202,7 @@ void GetBundleNameByUidComplete(napi_env env, napi_status status, void *data)
         reinterpret_cast<AsyncGetNameByUidInfo*>(data);
     std::unique_ptr<AsyncGetNameByUidInfo> callbackPtr {asyncCallbackInfo};
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     napi_value result[ARGS_SIZE_TWO] = { 0 };
@@ -4245,7 +4245,7 @@ napi_value GetNameForUid(napi_env env, napi_callback_info info)
     NAPI_CALL(env, (argc >= requireArgc) ? napi_ok : napi_invalid_arg);
     AsyncGetNameByUidInfo *asyncCallbackInfo = new (std::nothrow) AsyncGetNameByUidInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<AsyncGetNameByUidInfo> callbackPtr {asyncCallbackInfo};
@@ -4274,7 +4274,7 @@ static bool InnerGetAbilityInfo(const std::string &bundleName, const std::string
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     if (hasModuleName) {
@@ -4288,7 +4288,7 @@ void StartGetAbilityInfoExecuteCB(napi_env env, void *data)
     AsyncAbilityInfosCallbackInfo *asyncCallbackInfo =
         reinterpret_cast<AsyncAbilityInfosCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo == nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (!asyncCallbackInfo->err) {
@@ -4305,7 +4305,7 @@ void StartGetAbilityInfoCompletedCB(napi_env env, napi_status status, void *data
     AsyncAbilityInfosCallbackInfo *asyncCallbackInfo =
         reinterpret_cast<AsyncAbilityInfosCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<AsyncAbilityInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -4415,7 +4415,7 @@ AsyncAbilityLabelCallbackInfo *CreateAbilityLabelCallbackInfo(napi_env env)
     AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = new (std::nothrow) AsyncAbilityLabelCallbackInfo(env);
 
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo == nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
 
@@ -4428,7 +4428,7 @@ static std::string InnerGetAbilityLabel(napi_env env, std::string &bundleName, s
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return Constants::EMPTY_STRING;
     }
     if (!hasModuleName) {
@@ -4448,7 +4448,7 @@ void GetAbilityLabelPromiseComplete(napi_env env, napi_status status, void *data
     APP_LOGD("NAPI_GetAbilityLabel, main event thread complete");
     AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = static_cast<AsyncAbilityLabelCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<AsyncAbilityLabelCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -4470,7 +4470,7 @@ void GetAbilityLabelExecute(napi_env env, void *data)
     APP_LOGD("NAPI_GetAbilityLabel, worker pool thread execute");
     AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = static_cast<AsyncAbilityLabelCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("NAPI_GetAbilityLabel, asyncCallbackInfo == nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (!asyncCallbackInfo->err) {
@@ -4488,7 +4488,7 @@ void GetAbilityLabelAsyncComplete(napi_env env, napi_status status, void *data)
     APP_LOGD("NAPI_GetAbilityLabel, main event thread complete");
     AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = static_cast<AsyncAbilityLabelCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<AsyncAbilityLabelCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -4556,7 +4556,7 @@ napi_value GetAbilityLabelPromise(napi_env env, AsyncAbilityLabelCallbackInfo *a
 napi_value GetAbilityLabelWrap(napi_env env, napi_callback_info info, AsyncAbilityLabelCallbackInfo *asyncCallbackInfo)
 {
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo == nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
 
@@ -4732,7 +4732,7 @@ void SetAbilityEnabledExec(napi_env env, void *data)
     EnabledInfo* asyncCallbackInfo =
         reinterpret_cast<EnabledInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     if (!asyncCallbackInfo->errCode) {
@@ -4749,7 +4749,7 @@ void SetAbilityEnabledComplete(napi_env env, napi_status status, void *data)
     EnabledInfo* asyncCallbackInfo =
         reinterpret_cast<EnabledInfo*>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<EnabledInfo> callbackPtr {asyncCallbackInfo};
@@ -5015,7 +5015,7 @@ static void InnerInstall(napi_env env, const std::vector<std::string> &bundleFil
     }
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return;
     }
     auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
@@ -5030,7 +5030,7 @@ static void InnerInstall(napi_env env, const std::vector<std::string> &bundleFil
 
     sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
     if (callback == nullptr) {
-        APP_LOGE("callback nullptr");
+        APP_LOGE("null callback");
         return;
     }
 
@@ -5071,7 +5071,7 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
     AsyncGetBundleInstallerCallbackInfo *asyncCallbackInfo =
         new (std::nothrow) AsyncGetBundleInstallerCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is nullptr");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<AsyncGetBundleInstallerCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -5080,7 +5080,7 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
         napi_valuetype valuetype = napi_undefined;
         NAPI_CALL(env, napi_typeof(env, argv[PARAM0], &valuetype));
         if (valuetype != napi_function) {
-            APP_LOGE("Wrong argument type. Function expected");
+            APP_LOGE("wrong argument type func expected");
             return nullptr;
         }
         NAPI_CALL(env, napi_create_reference(env, argv[PARAM0], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
@@ -5096,7 +5096,7 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
                 AsyncGetBundleInstallerCallbackInfo *asyncCallbackInfo =
                     reinterpret_cast<AsyncGetBundleInstallerCallbackInfo *>(data);
                 if (asyncCallbackInfo == nullptr) {
-                    APP_LOGE("asyncCallbackInfo is nullptr");
+                    APP_LOGE("null asyncCallbackInfo");
                     return;
                 }
                 std::unique_ptr<AsyncGetBundleInstallerCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -5146,11 +5146,11 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
             resourceName,
             [](napi_env env, void *data) { APP_LOGI("GetBundleInstaller promise async done"); },
             [](napi_env env, napi_status status, void *data) {
-                APP_LOGI("=================load=================");
+                APP_LOGI("load");
                 AsyncGetBundleInstallerCallbackInfo *asyncCallbackInfo =
                     reinterpret_cast<AsyncGetBundleInstallerCallbackInfo *>(data);
                 if (asyncCallbackInfo == nullptr) {
-                    APP_LOGE("asyncCallbackInfo is nullptr");
+                    APP_LOGE("null asyncCallbackInfo");
                     return;
                 }
                 std::unique_ptr<AsyncGetBundleInstallerCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -5206,7 +5206,7 @@ napi_value Install(napi_env env, napi_callback_info info)
         napi_valuetype valuetype = napi_undefined;
         NAPI_CALL(env, napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype));
         if (valuetype != napi_function) {
-            APP_LOGE("Wrong argument type. Function expected");
+            APP_LOGE("wrong argument type, func expected");
             return nullptr;
         }
         NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
@@ -5337,13 +5337,13 @@ static void InnerRecover(napi_env env, const std::string &bundleName, InstallPar
     }
     auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
     if (iBundleInstaller == nullptr) {
-        APP_LOGE("can not get iBundleInstaller");
+        APP_LOGE("null iBundleInstaller");
         return;
     }
 
     OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
     if (callback == nullptr) {
-        APP_LOGE("callback nullptr");
+        APP_LOGE("null callback");
         return;
     }
     iBundleInstaller->Recover(bundleName, installParam, callback);
@@ -5368,7 +5368,7 @@ napi_value Recover(napi_env env, napi_callback_info info)
     ParseString(env, bundleName, argv[PARAM0]);
     InstallParam installParam;
     if (!ParseInstallParam(env, installParam, argv[PARAM1])) {
-        APP_LOGE("Recover installParam error, bundleName is %{public}s", bundleName.c_str());
+        APP_LOGE("installParam error, bundleName is %{public}s", bundleName.c_str());
         asyncCallbackInfo->errCode = PARAM_TYPE_ERROR;
     }
 
@@ -5379,7 +5379,7 @@ napi_value Recover(napi_env env, napi_callback_info info)
         napi_valuetype valuetype = napi_undefined;
         NAPI_CALL(env, napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype));
         if (valuetype != napi_function) {
-            APP_LOGE("Wrong argument type. Function expected");
+            APP_LOGE("wrong argument type, func expected");
             return nullptr;
         }
         NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
@@ -5501,7 +5501,7 @@ static void InnerUninstall(
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return;
     }
     auto iBundleInstaller = iBundleMgr->GetBundleInstaller();
@@ -5512,7 +5512,7 @@ static void InnerUninstall(
     installParam.installFlag = InstallFlag::NORMAL;
     OHOS::sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
     if (callback == nullptr) {
-        APP_LOGE("callback nullptr");
+        APP_LOGE("null callback");
         return;
     }
 
@@ -5555,7 +5555,7 @@ napi_value Uninstall(napi_env env, napi_callback_info info)
         napi_valuetype valuetype = napi_undefined;
         NAPI_CALL(env, napi_typeof(env, argv[ARGS_SIZE_TWO], &valuetype));
         if (valuetype != napi_function) {
-            APP_LOGE("Wrong argument type. Function expected");
+            APP_LOGE("wrong argument type, func expected");
             return nullptr;
         }
         NAPI_CALL(env, napi_create_reference(env, argv[ARGS_SIZE_TWO], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));

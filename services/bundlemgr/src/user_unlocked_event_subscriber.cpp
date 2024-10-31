@@ -144,7 +144,7 @@ bool UpdateAppDataMgr::CreateEl5Dir(const CreateDirParam &createDirParam)
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("CreateDataGroupDir failed for DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     dataMgr->CreateEl5Dir(std::vector<CreateDirParam> {createDirParam});
@@ -155,7 +155,7 @@ void UpdateAppDataMgr::CreateDataGroupDir(const BundleInfo &bundleInfo, int32_t 
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("CreateDataGroupDir failed for DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return;
     }
     std::vector<DataGroupInfo> dataGroupInfos;
@@ -186,16 +186,16 @@ void UpdateAppDataMgr::CreateDataGroupDir(const BundleInfo &bundleInfo, int32_t 
 
 void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
 {
-    APP_LOGI("UpdateAppDataDirSelinuxLabel userId:%{public}d start", userId);
+    APP_LOGI("userId:%{public}d start", userId);
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("UpdateAppDataDirSelinuxLabel DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return;
     }
     std::vector<BundleInfo> bundleInfos;
     if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_WITH_EXTENSION_INFO |
         BundleFlag::GET_BUNDLE_WITH_REQUESTED_PERMISSION, bundleInfos, userId)) {
-        APP_LOGE("UpdateAppDataDirSelinuxLabel GetAllBundleInfos failed");
+        APP_LOGE("GetBundleInfos failed");
         return;
     }
 
@@ -208,7 +208,7 @@ void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
     ProcessUpdateAppLogDir(bundleInfos, userId);
     ProcessFileManagerDir(bundleInfos, userId);
     ProcessNewBackupDir(bundleInfos, userId);
-    APP_LOGI("UpdateAppDataDirSelinuxLabel userId:%{public}d end", userId);
+    APP_LOGI("userId:%{public}d end", userId);
 }
 
 void UpdateAppDataMgr::ProcessUpdateAppDataDir(

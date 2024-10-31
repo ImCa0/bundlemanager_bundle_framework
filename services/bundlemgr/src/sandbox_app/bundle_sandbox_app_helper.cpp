@@ -26,7 +26,7 @@ void BundleSandboxAppHelper::SaveSandboxAppInfo(const InnerBundleInfo &info, con
 #ifdef BUNDLE_FRAMEWORK_SANDBOX_APP
     APP_LOGD("enter SaveSandboxAppInfo");
     if (sandboxDataMgr_ == nullptr) {
-        APP_LOGE("sandboxDataMgr_ is nullptr");
+        APP_LOGE("null sandboxDataMgr_");
         return;
     }
     sandboxDataMgr_->SaveSandboxAppInfo(info, appIndex);
@@ -40,7 +40,7 @@ void BundleSandboxAppHelper::DeleteSandboxAppInfo(const std::string &bundleName,
 #ifdef BUNDLE_FRAMEWORK_SANDBOX_APP
     APP_LOGD("enter DeleteSandboxAppInfo");
     if (sandboxDataMgr_ == nullptr) {
-        APP_LOGE("sandboxDataMgr_ is nullptr");
+        APP_LOGE("null sandboxDataMgr_");
         return;
     }
     sandboxDataMgr_->DeleteSandboxAppInfo(bundleName, appIndex);
@@ -55,7 +55,7 @@ ErrCode BundleSandboxAppHelper::GetSandboxAppBundleInfo(
 #ifdef BUNDLE_FRAMEWORK_SANDBOX_APP
     APP_LOGD("enter GetSandboxAppBundleInfo");
     if (sandboxDataMgr_ == nullptr) {
-        APP_LOGE("sandboxDataMgr_ is nullptr");
+        APP_LOGE("null sandboxDataMgr_");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
     return sandboxDataMgr_->GetSandboxAppBundleInfo(bundleName, appIndex, userId, info);
@@ -70,7 +70,7 @@ int32_t BundleSandboxAppHelper::GenerateSandboxAppIndex(const std::string &bundl
 #ifdef BUNDLE_FRAMEWORK_SANDBOX_APP
     APP_LOGD("enter GenerateSandboxAppIndex");
     if (sandboxDataMgr_ == nullptr) {
-        APP_LOGE("sandboxDataMgr_ is nullptr");
+        APP_LOGE("null sandboxDataMgr_");
         return Constants::INITIAL_SANDBOX_APP_INDEX;
     }
     return sandboxDataMgr_->GenerateSandboxAppIndex(bundleName);
@@ -85,7 +85,7 @@ bool BundleSandboxAppHelper::DeleteSandboxAppIndex(const std::string &bundleName
 #ifdef BUNDLE_FRAMEWORK_SANDBOX_APP
     APP_LOGD("enter DeleteSandboxAppIndex");
     if (sandboxDataMgr_ == nullptr) {
-        APP_LOGE("sandboxDataMgr_ is nullptr");
+        APP_LOGE("null sandboxDataMgr_");
         return false;
     }
     return sandboxDataMgr_->DeleteSandboxAppIndex(bundleName, appIndex);
@@ -100,7 +100,7 @@ std::unordered_map<std::string, InnerBundleInfo> BundleSandboxAppHelper::GetSand
 #ifdef BUNDLE_FRAMEWORK_SANDBOX_APP
     APP_LOGD("enter GetSandboxAppInfoMap");
     if (sandboxDataMgr_ == nullptr) {
-        APP_LOGE("sandboxDataMgr_ is nullptr");
+        APP_LOGE("null sandboxDataMgr_");
         std::unordered_map<std::string, InnerBundleInfo> innerBundleInfoMap;
         return innerBundleInfoMap;
     }
@@ -118,7 +118,7 @@ ErrCode BundleSandboxAppHelper::GetSandboxAppInfo(
 #ifdef BUNDLE_FRAMEWORK_SANDBOX_APP
     APP_LOGD("enter GetSandboxAppInfo");
     if (sandboxDataMgr_ == nullptr) {
-        APP_LOGE("sandboxDataMgr_ is nullptr");
+        APP_LOGE("null sandboxDataMgr_");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
     return sandboxDataMgr_->GetSandboxAppInfo(bundleName, appIndex, userId, info);
@@ -134,7 +134,7 @@ ErrCode BundleSandboxAppHelper::GetSandboxHapModuleInfo(
 #ifdef BUNDLE_FRAMEWORK_SANDBOX_APP
     APP_LOGD("enter GetSandboxHapModuleInfo");
     if (sandboxDataMgr_ == nullptr) {
-        APP_LOGE("sandboxDataMgr_ is nullptr");
+        APP_LOGE("null sandboxDataMgr_");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
     return sandboxDataMgr_->GetSandboxHapModuleInfo(abilityInfo, appIndex, userId, hapModuleInfo);
@@ -149,7 +149,7 @@ ErrCode BundleSandboxAppHelper::GetInnerBundleInfoByUid(const int32_t &uid, Inne
 #ifdef BUNDLE_FRAMEWORK_SANDBOX_APP
     APP_LOGD("enter GetInnerBundleInfoByUid");
     if (sandboxDataMgr_ == nullptr) {
-        APP_LOGE("sandboxDataMgr_ is nullptr");
+        APP_LOGE("null sandboxDataMgr_");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
     return sandboxDataMgr_->GetInnerBundleInfoByUid(uid, innerBundleInfo);
@@ -202,7 +202,7 @@ void BundleSandboxAppHelper::RestoreSandboxUidAndGid(std::map<int32_t, std::stri
 #ifdef BUNDLE_FRAMEWORK_SANDBOX_APP
     APP_LOGD("enter RestoreSandboxUidAndGid");
     if (sandboxDataMgr_ == nullptr) {
-        APP_LOGE("sandboxDataMgr_ is nullptr");
+        APP_LOGE("null sandboxDataMgr_");
         return;
     }
     sandboxDataMgr_->RestoreSandboxUidAndGid(bundleIdMap);

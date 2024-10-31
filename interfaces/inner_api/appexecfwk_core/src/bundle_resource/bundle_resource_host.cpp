@@ -208,26 +208,26 @@ ErrCode BundleResourceHost::WriteParcelableIntoAshmem(MessageParcel &tempParcel,
     sptr<Ashmem> ashmem = Ashmem::CreateAshmem(
         (BUNDLE_RESOURCE_ASHMEM_NAME + std::to_string(AllocatAshmemNum())).c_str(), dataSize);
     if (ashmem == nullptr) {
-        APP_LOGE("Create shared memory failed");
+        APP_LOGE("null ashmem");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
     // Set the read/write mode of the ashme.
     if (!ashmem->MapReadAndWriteAshmem()) {
-        APP_LOGE("Map shared memory fail");
+        APP_LOGE("map shared memory fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     // Write the size and content of each item to the ashmem.
     int32_t offset = 0;
     if (!ashmem->WriteToAshmem(reinterpret_cast<uint8_t *>(tempParcel.GetData()), dataSize, offset)) {
-        APP_LOGE("Write info to shared memory fail");
+        APP_LOGE("write info to shared memory fail");
         ClearAshmem(ashmem);
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
     if (!reply.WriteAshmem(ashmem)) {
         ClearAshmem(ashmem);
-        APP_LOGE("Write ashmem to tempParcel fail");
+        APP_LOGE("write ashmem to tempParcel fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     ClearAshmem(ashmem);

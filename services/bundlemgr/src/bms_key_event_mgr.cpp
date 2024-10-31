@@ -39,15 +39,15 @@ std::atomic_uint BmsKeyEventMgr::isMainBundleReady_ = true;
 
 void BmsKeyEventMgr::ProcessMainBundleStatusFinally()
 {
-    LOG_I(BMS_TAG_DEFAULT, "ProcessMainBundleStatus start");
+    LOG_I(BMS_TAG_DEFAULT, "start");
     if (isMainBundleReady_) {
         if (!system::SetParameter(BOOTEVENT_BMS_MAIN_BUNDLES_READY, BMS_PARAM_TRUE)) {
             LOG_E(BMS_TAG_DEFAULT, "bms set parameter failed");
         }
     } else {
-        LOG_E(BMS_TAG_DEFAULT, "ProcessMainBundleStatus main bundle not ready");
+        LOG_E(BMS_TAG_DEFAULT, "main bundle not ready");
     }
-    LOG_I(BMS_TAG_DEFAULT, "ProcessMainBundleStatus end");
+    LOG_I(BMS_TAG_DEFAULT, "end");
 }
 
 void BmsKeyEventMgr::ProcessMainBundleInstallFailed(const std::string &bundleName, int32_t errCode)

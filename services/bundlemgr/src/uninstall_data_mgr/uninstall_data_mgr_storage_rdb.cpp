@@ -52,7 +52,7 @@ bool UninstallDataMgrStorageRdb::UpdateUninstallBundleInfo(const std::string &bu
 {
     APP_LOGI("update -n %{public}s", bundleName.c_str());
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
     if (bundleName.empty()) {
@@ -70,7 +70,7 @@ bool UninstallDataMgrStorageRdb::GetUninstallBundleInfo(const std::string &bundl
     UninstallBundleInfo &uninstallbundleInfo)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
     if (bundleName.empty()) {
@@ -107,7 +107,7 @@ bool UninstallDataMgrStorageRdb::GetUninstallBundleInfo(const std::string &bundl
 bool UninstallDataMgrStorageRdb::DeleteUninstallBundleInfo(const std::string &bundleName)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
     if (bundleName.empty()) {

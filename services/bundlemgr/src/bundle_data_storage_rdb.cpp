@@ -25,7 +25,7 @@ const int8_t CLOSE_TIME = 15; // delay 15s to backup
 }
 BundleDataStorageRdb::BundleDataStorageRdb()
 {
-    APP_LOGI("BundleDataStorageRdb instance is created");
+    APP_LOGI("instance created");
     BmsRdbConfig bmsRdbConfig;
     bmsRdbConfig.dbName = ServiceConstants::BUNDLE_RDB_NAME;
     bmsRdbConfig.tableName = BUNDLE_RDB_TABLE_NAME;
@@ -35,14 +35,14 @@ BundleDataStorageRdb::BundleDataStorageRdb()
 
 BundleDataStorageRdb::~BundleDataStorageRdb()
 {
-    APP_LOGI("BundleDataStorageRdb instance is destroyed");
+    APP_LOGI("instance destroyed");
 }
 
 bool BundleDataStorageRdb::LoadAllData(std::map<std::string, InnerBundleInfo> &infos)
 {
     APP_LOGI("Load all installed bundle data to map");
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
 
@@ -60,9 +60,9 @@ void BundleDataStorageRdb::TransformStrToInfo(
     const std::map<std::string, std::string> &datas,
     std::map<std::string, InnerBundleInfo> &infos)
 {
-    APP_LOGI("TransformStrToInfo start");
+    APP_LOGI("start");
     if (rdbDataManager_ == nullptr || datas.empty()) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return;
     }
 
@@ -108,7 +108,7 @@ void BundleDataStorageRdb::UpdateDataBase(std::map<std::string, InnerBundleInfo>
 {
     APP_LOGD("Begin to update database");
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return;
     }
 
@@ -123,7 +123,7 @@ void BundleDataStorageRdb::UpdateDataBase(std::map<std::string, InnerBundleInfo>
 bool BundleDataStorageRdb::SaveStorageBundleInfo(const InnerBundleInfo &innerBundleInfo)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
 
@@ -137,7 +137,7 @@ bool BundleDataStorageRdb::SaveStorageBundleInfo(const InnerBundleInfo &innerBun
 bool BundleDataStorageRdb::DeleteStorageBundleInfo(const InnerBundleInfo &innerBundleInfo)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
 
@@ -164,13 +164,13 @@ void BundleDataStorageRdb::BackupRdb()
         std::this_thread::sleep_for(std::chrono::seconds(CLOSE_TIME));
         auto sharedPtr = weakPtr.lock();
         if (sharedPtr == nullptr) {
-            APP_LOGE("sharedPtr is null");
+            APP_LOGE("null sharedPtr");
             return;
         }
         if (sharedPtr->rdbDataManager_ != nullptr) {
             sharedPtr->rdbDataManager_->BackupRdb();
         } else {
-            APP_LOGE("rdbDataManager_ is null");
+            APP_LOGE("null rdbDataManager_");
         }
         sharedPtr->isBackingUp_ = false;
         APP_LOGI("bms.db backup end");

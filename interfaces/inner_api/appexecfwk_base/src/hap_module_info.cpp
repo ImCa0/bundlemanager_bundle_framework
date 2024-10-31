@@ -140,7 +140,7 @@ void from_json(const nlohmann::json &jsonObject, PreloadItem &preloadItem)
         false,
         parseResult);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read PreloadItem database error : %{public}d", parseResult);
+        APP_LOGE("read preloadItem error : %{public}d", parseResult);
     }
 }
 
@@ -216,7 +216,7 @@ bool ProxyData::ReadFromParcel(Parcel &parcel)
     requiredWritePermission = Str16ToStr8(parcel.ReadString16());
     std::unique_ptr<Metadata> data(parcel.ReadParcelable<Metadata>());
     if (!data) {
-        APP_LOGE("ReadParcelable<Metadata> failed");
+        APP_LOGE("read metadata fail");
         return false;
     }
     metadata = *data;
@@ -466,7 +466,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < abilityInfosSize; i++) {
         std::unique_ptr<AbilityInfo> abilityInfo(parcel.ReadParcelable<AbilityInfo>());
         if (!abilityInfo) {
-            APP_LOGE("ReadParcelable<AbilityInfo> failed");
+            APP_LOGE("read abilityInfo fail");
             return false;
         }
         abilityInfos.emplace_back(*abilityInfo);
@@ -478,7 +478,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < extensionInfosSize; i++) {
         std::unique_ptr<ExtensionAbilityInfo> extensionAbilityInfo(parcel.ReadParcelable<ExtensionAbilityInfo>());
         if (!extensionAbilityInfo) {
-            APP_LOGE("ReadParcelable<ExtensionAbilityInfo> failed");
+            APP_LOGE("read extensionAbilityInfo fail");
             return false;
         }
         extensionInfos.emplace_back(*extensionAbilityInfo);
@@ -521,7 +521,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < dependenciesSize; i++) {
         std::unique_ptr<Dependency> dependency(parcel.ReadParcelable<Dependency>());
         if (!dependency) {
-            APP_LOGE("ReadParcelable<Dependency> failed");
+            APP_LOGE("read dependency fail");
             return false;
         }
         dependencies.emplace_back(*dependency);
@@ -557,7 +557,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < metadataSize; ++i) {
         std::unique_ptr<Metadata> meta(parcel.ReadParcelable<Metadata>());
         if (!meta) {
-            APP_LOGE("ReadParcelable<Metadata> failed");
+            APP_LOGE("read metadata fail");
             return false;
         }
         metadata.emplace_back(*meta);
@@ -567,7 +567,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     compileMode = static_cast<CompileMode>(parcel.ReadInt32());
     std::unique_ptr<HqfInfo> hqfInfoPtr(parcel.ReadParcelable<HqfInfo>());
     if (hqfInfoPtr == nullptr) {
-        APP_LOGE("ReadParcelable<HqfInfo> failed");
+        APP_LOGE("null hqfInfoPtr");
         return false;
     }
     hqfInfo = *hqfInfoPtr;
@@ -582,7 +582,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < overlayModuleInfosSize; i++) {
         std::unique_ptr<OverlayModuleInfo> overlayModuleInfo(parcel.ReadParcelable<OverlayModuleInfo>());
         if (!overlayModuleInfo) {
-            APP_LOGE("ReadParcelable<OverlayModuleInfo> failed");
+            APP_LOGE("read overlayModuleInfo fail");
             return false;
         }
         overlayModuleInfos.emplace_back(*overlayModuleInfo);
@@ -594,7 +594,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < preloadsSize; ++i) {
         std::unique_ptr<PreloadItem> preload(parcel.ReadParcelable<PreloadItem>());
         if (!preload) {
-            APP_LOGE("ReadParcelable<PreloadItem> failed");
+            APP_LOGE("read preloadItem fail");
             return false;
         }
         preloads.emplace_back(*preload);
@@ -605,7 +605,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < proxyDatasSize; ++i) {
         std::unique_ptr<ProxyData> proxyData(parcel.ReadParcelable<ProxyData>());
         if (!proxyData) {
-            APP_LOGE("ReadParcelable<ProxyData> failed");
+            APP_LOGE("read proxyData fail");
             return false;
         }
         proxyDatas.emplace_back(*proxyData);
@@ -629,7 +629,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < routerArraySize; ++i) {
         std::unique_ptr<RouterItem> routerItem(parcel.ReadParcelable<RouterItem>());
         if (!routerItem) {
-            APP_LOGE("ReadParcelable<RouterItem> failed");
+            APP_LOGE("read routerItem fail");
             return false;
         }
         routerArray.emplace_back(*routerItem);
@@ -640,7 +640,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < appEnvironmentsSize; ++i) {
         std::unique_ptr<AppEnvironment> appEnvironment(parcel.ReadParcelable<AppEnvironment>());
         if (!appEnvironment) {
-            APP_LOGE("ReadParcelable<AppEnvironment> failed");
+            APP_LOGE("read appEnvironment fail");
             return false;
         }
         appEnvironments.emplace_back(*appEnvironment);
@@ -1232,7 +1232,7 @@ void from_json(const nlohmann::json &jsonObject, HapModuleInfo &hapModuleInfo)
         false,
         parseResult);
     if (parseResult != ERR_OK) {
-        APP_LOGW("HapModuleInfo from_json error : %{public}d", parseResult);
+        APP_LOGW("error : %{public}d", parseResult);
     }
 }
 }  // namespace AppExecFwk

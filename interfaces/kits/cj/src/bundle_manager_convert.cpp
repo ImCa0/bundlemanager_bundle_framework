@@ -41,7 +41,7 @@ char *MallocCString(const std::string &origin)
     auto len = origin.length() + 1;
     char* res = static_cast<char *>(malloc(sizeof(char) * len));
     if (res == nullptr) {
-        APP_LOGE("MallocCString malloc failed");
+        APP_LOGE("null res");
         return nullptr;
     }
     return std::char_traits<char>::copy(res, origin.c_str(), len);
@@ -113,7 +113,7 @@ CArrMetadata ConvertArrMetadata(std::vector<AppExecFwk::Metadata> cdata)
             }
             data.head = retValue;
         } else {
-            APP_LOGE("ConvertArrMetadata malloc failed");
+            APP_LOGE("malloc failed");
             return data;
         }
     }
@@ -134,7 +134,7 @@ CArrMoMeta ConvertArrMoMeta(std::map<std::string, std::vector<AppExecFwk::Metada
                 retValue[i++].metadata = ConvertArrMetadata(item.second);
             }
         } else {
-            APP_LOGE("ConvertArrMoMeta malloc failed");
+            APP_LOGE("malloc failed");
             return arrMdata;
         }
         arrMdata.head = retValue;
@@ -172,7 +172,7 @@ RetCArrSkillUri ConvertArrSkillUris(std::vector<AppExecFwk::SkillUri> cUris)
         }
         skillUris.head = retValue;
     } else {
-        APP_LOGE("ConvertArrSkillUris malloc failed");
+        APP_LOGE("malloc failed");
         return skillUris;
     }
     return skillUris;
@@ -200,7 +200,7 @@ RetCArrSkill ConvertSkills(std::vector<AppExecFwk::Skill> cSkills)
         }
         skills.head = retValue;
     } else {
-        APP_LOGE("ConvertSkills malloc failed");
+        APP_LOGE("malloc failed");
         return skills;
     }
     return skills;
@@ -302,7 +302,7 @@ CArrRetExtensionAbilityInfo ConvertArrExtensionAbilityInfo(
             }
             exAbInfo.head = retValue;
         } else {
-            APP_LOGE("ConvertArrExtensionAbilityInfo malloc failed");
+            APP_LOGE("malloc failed");
             return exAbInfo;
         }
     }
@@ -350,7 +350,7 @@ RetAbilityInfo ConvertAbilityInfo(AppExecFwk::AbilityInfo cAbilityInfos)
             }
             abInfo.supportWindowModes.head = retValue;
         } else {
-            APP_LOGE("ConvertAbilityInfo malloc failed");
+            APP_LOGE("malloc failed");
             return abInfo;
         }
     }
@@ -380,7 +380,7 @@ CArrRetAbilityInfo ConvertArrAbilityInfo(std::vector<AppExecFwk::AbilityInfo> ab
             }
             abInfo.head = retValue;
         } else {
-            APP_LOGE("ConvertArrAbilityInfo malloc failed");
+            APP_LOGE("malloc failed");
             return abInfo;
         }
     }
@@ -400,7 +400,7 @@ CArrRetPreloadItem ConvertPreloadItem(std::vector<AppExecFwk::PreloadItem> prelo
             }
             pLoad.head = retValue;
         } else {
-            APP_LOGE("ConvertPreloadItem malloc failed");
+            APP_LOGE("malloc failed");
             return pLoad;
         }
     }
@@ -422,7 +422,7 @@ CArrRetDependency ConvertDependency(std::vector<AppExecFwk::Dependency> dependen
             }
             dep.head = retValue;
         } else {
-            APP_LOGE("ConvertDependency malloc failed");
+            APP_LOGE("malloc failed");
             return dep;
         }
     }
@@ -446,7 +446,7 @@ CArrDataItem ConvertArrDataItem(std::map<std::string, std::string> data)
         }
         dataItems.head = retValue;
     } else {
-        APP_LOGE("ConvertArrDataItem malloc failed");
+        APP_LOGE("malloc failed");
         return dataItems;
     }
     return dataItems;
@@ -477,7 +477,7 @@ CArrRouterItem ConvertRouterMap(std::vector<AppExecFwk::RouterItem> routerArray)
         }
         routerMap.head = retValue;
     } else {
-        APP_LOGE("ConvertRouterMap malloc failed");
+        APP_LOGE("malloc failed");
         return routerMap;
     }
     return routerMap;
@@ -569,7 +569,7 @@ CArrReqPerDetail ConvertArrReqPerDetail(std::vector<AppExecFwk::RequestPermissio
             }
             perDetail.head = retValue;
         } else {
-            APP_LOGE("ConvertArrReqPerDetail malloc failed");
+            APP_LOGE("malloc failed");
             return perDetail;
         }
     }
@@ -649,7 +649,7 @@ RetBundleInfo ConvertBundleInfo(AppExecFwk::BundleInfo cBundleInfo, int32_t flag
             }
             bundleInfo.state.head = retValue;
         } else {
-            APP_LOGE("ConvertBundleInfo malloc failed");
+            APP_LOGE("malloc failed");
             return bundleInfo;
         }
     }

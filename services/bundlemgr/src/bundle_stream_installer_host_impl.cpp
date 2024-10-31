@@ -43,7 +43,7 @@ bool BundleStreamInstallerHostImpl::Init(const InstallParam &installParam, const
     receiver_ = statusReceiver;
     std::string tempDir = BundleUtil::CreateInstallTempDir(installerId_, DirType::STREAM_INSTALL_DIR);
     if (tempDir.empty()) {
-        APP_LOGE("tempDir is empty");
+        APP_LOGE("tempDir empty");
         return false;
     }
     tempDir_ = tempDir;
@@ -63,13 +63,13 @@ bool BundleStreamInstallerHostImpl::Init(const InstallParam &installParam, const
 
     tempSignatureFileDir_ = BundleUtil::CreateInstallTempDir(installerId_, DirType::SIG_FILE_DIR);
     if (tempSignatureFileDir_.empty()) {
-        APP_LOGE("tempSignatureFileDir_ is empty");
+        APP_LOGE("tempSignatureFileDir_ empty");
         return false;
     }
 
     tempPgoFileDir_ = BundleUtil::CreateInstallTempDir(installerId_, DirType::PGO_FILE_DIR);
     if (tempPgoFileDir_.empty()) {
-        APP_LOGE("tempPgoFileDir_ is empty");
+        APP_LOGE("tempPgoFileDir_ empty");
         return false;
     }
     return true;
@@ -92,7 +92,7 @@ void BundleStreamInstallerHostImpl::UnInit()
 int32_t BundleStreamInstallerHostImpl::CreateStream(const std::string &fileName)
 {
     if (fileName.empty()) {
-        APP_LOGE("CreateStream param fileName is empty");
+        APP_LOGE("fileName empty");
         return Constants::DEFAULT_STREAM_FD;
     }
 
@@ -107,7 +107,7 @@ int32_t BundleStreamInstallerHostImpl::CreateStream(const std::string &fileName)
         !BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_INSTALL_SELF_BUNDLE) &&
         !BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_INSTALL_SANDBOX_BUNDLE) &&
         !BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_INSTALL_QUICK_FIX_BUNDLE)) {
-        APP_LOGE("CreateStream permission denied");
+        APP_LOGE("permission denied");
         return Constants::DEFAULT_STREAM_FD;
     }
 
@@ -144,7 +144,7 @@ int32_t BundleStreamInstallerHostImpl::CreateSignatureFileStream(const std::stri
     const std::string &fileName)
 {
     if (moduleName.empty() || fileName.empty()) {
-        APP_LOGE("CreateSignatureFileStream params are invalid");
+        APP_LOGE("params invalid");
         return Constants::DEFAULT_STREAM_FD;
     }
 
@@ -159,7 +159,7 @@ int32_t BundleStreamInstallerHostImpl::CreateSignatureFileStream(const std::stri
         !BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_INSTALL_SELF_BUNDLE) &&
         !BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_INSTALL_SANDBOX_BUNDLE) &&
         !BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_INSTALL_QUICK_FIX_BUNDLE)) {
-        APP_LOGE("CreateSignatureFileStream permission denied");
+        APP_LOGE("permission denied");
         return Constants::DEFAULT_STREAM_FD;
     }
 
@@ -210,7 +210,7 @@ int32_t BundleStreamInstallerHostImpl::CreateSharedBundleStream(const std::strin
         !BundlePermissionMgr::VerifyCallingPermissionForAll(
             ServiceConstants::PERMISSION_INSTALL_INTERNALTESTING_BUNDLE) &&
         !BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_INSTALL_SELF_BUNDLE)) {
-        APP_LOGE("CreateSharedBundleStream permission denied");
+        APP_LOGE("permission denied");
         return Constants::DEFAULT_STREAM_FD;
     }
 
@@ -254,7 +254,7 @@ int32_t BundleStreamInstallerHostImpl::CreatePgoFileStream(const std::string &mo
     const std::string &fileName)
 {
     if (moduleName.empty() || fileName.empty()) {
-        APP_LOGE("CreatePgoFileStream params are invalid");
+        APP_LOGE("params invalid");
         return Constants::DEFAULT_STREAM_FD;
     }
 
@@ -267,7 +267,7 @@ int32_t BundleStreamInstallerHostImpl::CreatePgoFileStream(const std::string &mo
         !BundlePermissionMgr::VerifyCallingPermissionForAll(
             ServiceConstants::PERMISSION_INSTALL_INTERNALTESTING_BUNDLE) &&
         !BundlePermissionMgr::VerifyCallingPermissionForAll(ServiceConstants::PERMISSION_INSTALL_SELF_BUNDLE)) {
-        APP_LOGE("CreatePgoFileStream permission denied");
+        APP_LOGE("permission denied");
         return Constants::DEFAULT_STREAM_FD;
     }
 
@@ -304,7 +304,7 @@ int32_t BundleStreamInstallerHostImpl::CreatePgoFileStream(const std::string &mo
 bool BundleStreamInstallerHostImpl::Install()
 {
     if (receiver_ == nullptr) {
-        APP_LOGE("receiver_ is nullptr");
+        APP_LOGE("null receiver_");
         return false;
     }
     receiver_->SetStreamInstallId(installerId_);

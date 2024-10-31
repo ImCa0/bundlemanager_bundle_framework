@@ -40,12 +40,12 @@ BmsParam::~BmsParam()
 bool BmsParam::GetBmsParam(const std::string &key, std::string &value)
 {
     if (key.empty()) {
-        APP_LOGE("key is empty");
+        APP_LOGE("key empty");
         return false;
     }
 
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
 
@@ -55,12 +55,12 @@ bool BmsParam::GetBmsParam(const std::string &key, std::string &value)
 bool BmsParam::SaveBmsParam(const std::string &paramKeyInfo, const std::string &paramValueInfo)
 {
     if (paramKeyInfo.empty() || paramValueInfo.empty()) {
-        APP_LOGE("key or value is empty");
+        APP_LOGE("key or value empty");
         return false;
     }
 
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
 
@@ -70,12 +70,12 @@ bool BmsParam::SaveBmsParam(const std::string &paramKeyInfo, const std::string &
 bool BmsParam::DeleteBmsParam(const std::string &key)
 {
     if (key.empty()) {
-        APP_LOGE("key is empty");
+        APP_LOGE("key empty");
         return false;
     }
 
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
 

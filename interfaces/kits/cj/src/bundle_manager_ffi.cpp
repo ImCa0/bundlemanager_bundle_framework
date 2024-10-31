@@ -46,7 +46,7 @@ CArrString VectorToCArrString(std::vector<std::string> &vec)
 {
     char** result = new char* [vec.size()];
     if (result == nullptr) {
-        APP_LOGE("VectorToCArrString malloc failed");
+        APP_LOGE("null result");
         return {nullptr, 0};
     }
     size_t temp = 0;

@@ -22,7 +22,7 @@ constexpr const char* PRE_BUNDLE_RDB_TABLE_NAME = "preinstalled_bundle";
 }
 PreInstallDataStorageRdb::PreInstallDataStorageRdb()
 {
-    APP_LOGI("PreInstallDataStorageRdb instance is created");
+    APP_LOGI("instance created");
     BmsRdbConfig bmsRdbConfig;
     bmsRdbConfig.dbName = ServiceConstants::BUNDLE_RDB_NAME;
     bmsRdbConfig.tableName = PRE_BUNDLE_RDB_TABLE_NAME;
@@ -32,7 +32,7 @@ PreInstallDataStorageRdb::PreInstallDataStorageRdb()
 
 PreInstallDataStorageRdb::~PreInstallDataStorageRdb()
 {
-    APP_LOGI("PreInstallDataStorageRdb instance is destroyed");
+    APP_LOGI("instance destroyed");
 }
 
 bool PreInstallDataStorageRdb::LoadAllPreInstallBundleInfos(
@@ -40,7 +40,7 @@ bool PreInstallDataStorageRdb::LoadAllPreInstallBundleInfos(
 {
     APP_LOGI_NOFUNC("Load all prebundle data to vector");
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
 
@@ -60,7 +60,7 @@ void PreInstallDataStorageRdb::TransformStrToInfo(
 {
     APP_LOGD("TransformStrToInfo start");
     if (rdbDataManager_ == nullptr || datas.empty()) {
-        APP_LOGE("data is null");
+        APP_LOGE("null data");
         return;
     }
 
@@ -98,7 +98,7 @@ void PreInstallDataStorageRdb::UpdateDataBase(
 {
     APP_LOGD("Begin to update preInstall database");
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return;
     }
 
@@ -114,7 +114,7 @@ bool PreInstallDataStorageRdb::SavePreInstallStorageBundleInfo(
     const PreInstallBundleInfo &preInstallBundleInfo)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
 
@@ -133,7 +133,7 @@ bool PreInstallDataStorageRdb::DeletePreInstallStorageBundleInfo(
     const PreInstallBundleInfo &preInstallBundleInfo)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
 
@@ -151,19 +151,19 @@ bool PreInstallDataStorageRdb::LoadPreInstallBundleInfo(const std::string &bundl
     PreInstallBundleInfo &preInstallBundleInfo)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
 
     if (bundleName.empty()) {
-        APP_LOGE("Query failed due to key is empty");
+        APP_LOGE("bundleName empty");
         return false;
     }
 
     std::string value;
     bool ret = rdbDataManager_->QueryData(bundleName, value);
     if (!ret) {
-        APP_LOGE("LoadPreInstallBundleInfo QueryData failed");
+        APP_LOGE("QueryData fail");
         return ret;
     }
     nlohmann::json jsonObject = nlohmann::json::parse(value, nullptr, false);

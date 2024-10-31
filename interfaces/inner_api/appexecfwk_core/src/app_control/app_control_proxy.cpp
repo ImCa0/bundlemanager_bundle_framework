@@ -39,7 +39,7 @@ ErrCode AppControlProxy::AddAppInstallControlRule(const std::vector<std::string>
 {
     LOG_D(BMS_TAG_DEFAULT, "begin to call AddAppInstallControlRule");
     if (appIds.empty()) {
-        LOG_E(BMS_TAG_DEFAULT, "AddAppInstallControlRule failed due to params error");
+        LOG_E(BMS_TAG_DEFAULT, "failed due to params error");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
     MessageParcel data;
@@ -69,12 +69,12 @@ ErrCode AppControlProxy::DeleteAppInstallControlRule(const AppInstallControlRule
 {
     LOG_D(BMS_TAG_DEFAULT, "begin to call DeleteAppInstallControlRule");
     if (appIds.empty()) {
-        LOG_E(BMS_TAG_DEFAULT, "DeleteAppInstallControlRule failed due to params error");
+        LOG_E(BMS_TAG_DEFAULT, "failed due to params error");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
+        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(static_cast<int32_t>(controlRuleType))) {
@@ -100,7 +100,7 @@ ErrCode AppControlProxy::DeleteAppInstallControlRule(
     LOG_D(BMS_TAG_DEFAULT, "begin to call DeleteAppInstallControlRule");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
+        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(static_cast<int32_t>(controlRuleType))) {
@@ -122,7 +122,7 @@ ErrCode AppControlProxy::GetAppInstallControlRule(
     LOG_D(BMS_TAG_DEFAULT, "begin to call GetAppInstallControlRule");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
+        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(static_cast<int32_t>(controlRuleType))) {
@@ -141,12 +141,12 @@ ErrCode AppControlProxy::AddAppRunningControlRule(
 {
     LOG_D(BMS_TAG_DEFAULT, "begin to call AddAppRunningControlRule");
     if (controlRules.empty()) {
-        LOG_E(BMS_TAG_DEFAULT, "AddAppRunningControlRule failed due to params error");
+        LOG_E(BMS_TAG_DEFAULT, "failed due to params error");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
+        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!WriteParcelableVector(controlRules, data)) {
@@ -165,12 +165,12 @@ ErrCode AppControlProxy::DeleteAppRunningControlRule(
 {
     LOG_D(BMS_TAG_DEFAULT, "begin to call delete AppRunningControlRules");
     if (controlRules.empty()) {
-        LOG_E(BMS_TAG_DEFAULT, "DeleteAppRunningControlRule failed due to params error");
+        LOG_E(BMS_TAG_DEFAULT, "failed due to params error");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
+        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!WriteParcelableVector(controlRules, data)) {
@@ -191,7 +191,7 @@ ErrCode AppControlProxy::DeleteAppRunningControlRule(int32_t userId)
     LOG_D(BMS_TAG_DEFAULT, "begin to call delete appRunningControlRuleType");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
+        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
@@ -208,7 +208,7 @@ ErrCode AppControlProxy::GetAppRunningControlRule(int32_t userId, std::vector<st
     LOG_D(BMS_TAG_DEFAULT, "begin to call GetAppInstallControlRule");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
+        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
@@ -224,11 +224,11 @@ ErrCode AppControlProxy::GetAppRunningControlRule(
     LOG_D(BMS_TAG_DEFAULT, "begin to call GetAppRunningControlRuleResult");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
+        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        LOG_E(BMS_TAG_DEFAULT, "fail to GetMediaData due to write bundleName fail");
+        LOG_E(BMS_TAG_DEFAULT, "write bundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
@@ -243,20 +243,20 @@ ErrCode AppControlProxy::ConfirmAppJumpControlRule(const std::string &callerBund
     const std::string &targetBundleName, int32_t userId)
 {
     if (callerBundleName.empty() || targetBundleName.empty()) {
-        LOG_E(BMS_TAG_DEFAULT, "ConfirmAppJumpControlRule failed due to params error");
+        LOG_E(BMS_TAG_DEFAULT, "failed due to params error");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
+        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(callerBundleName)) {
-        LOG_E(BMS_TAG_DEFAULT, "fail to write callerBundleName fail");
+        LOG_E(BMS_TAG_DEFAULT, "write callerBundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(targetBundleName)) {
-        LOG_E(BMS_TAG_DEFAULT, "fail to write targetBundleName fail");
+        LOG_E(BMS_TAG_DEFAULT, "write targetBundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
@@ -270,7 +270,7 @@ ErrCode AppControlProxy::ConfirmAppJumpControlRule(const std::string &callerBund
 ErrCode AppControlProxy::AddAppJumpControlRule(const std::vector<AppJumpControlRule> &controlRules, int32_t userId)
 {
     if (controlRules.empty()) {
-        LOG_E(BMS_TAG_DEFAULT, "DeleteAppJumpControlRule failed due to params error");
+        LOG_E(BMS_TAG_DEFAULT, "failed due to params error");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
     MessageParcel data;
@@ -318,7 +318,7 @@ ErrCode AppControlProxy::DeleteRuleByCallerBundleName(const std::string &callerB
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(callerBundleName)) {
-        LOG_E(BMS_TAG_DEFAULT, "fail to write callerBundleName fail");
+        LOG_E(BMS_TAG_DEFAULT, "write callerBundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
@@ -337,7 +337,7 @@ ErrCode AppControlProxy::DeleteRuleByTargetBundleName(const std::string &targetB
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(targetBundleName)) {
-        LOG_E(BMS_TAG_DEFAULT, "fail to write targetBundleName fail");
+        LOG_E(BMS_TAG_DEFAULT, "write targetBundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
@@ -358,11 +358,11 @@ ErrCode AppControlProxy::GetAppJumpControlRule(const std::string &callerBundleNa
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(callerBundleName)) {
-        LOG_E(BMS_TAG_DEFAULT, "fail to write callerBundleName fail");
+        LOG_E(BMS_TAG_DEFAULT, "write callerBundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(targetBundleName)) {
-        LOG_E(BMS_TAG_DEFAULT, "fail to write targetBundleName fail");
+        LOG_E(BMS_TAG_DEFAULT, "write targetBundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
@@ -468,25 +468,25 @@ ErrCode AppControlProxy::SetDisposedRule(
     LOG_D(BMS_TAG_DEFAULT, "proxy begin to SetDisposedRule.");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed.");
+        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(appId)) {
-        LOG_E(BMS_TAG_DEFAULT, "write appId failed.");
+        LOG_E(BMS_TAG_DEFAULT, "write appId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteParcelable(&disposedRule)) {
-        LOG_E(BMS_TAG_DEFAULT, "write disposedRule failed.");
+        LOG_E(BMS_TAG_DEFAULT, "write disposedRule fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_DEFAULT, "write userId failed.");
+        LOG_E(BMS_TAG_DEFAULT, "write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     MessageParcel reply;
     ErrCode ret = SendRequest(AppControlManagerInterfaceCode::SET_DISPOSED_RULE, data, reply);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "SendRequest failed.");
+        LOG_E(BMS_TAG_DEFAULT, "sendRequest fail");
         return ret;
     }
     ret = reply.ReadInt32();
@@ -729,7 +729,7 @@ ErrCode AppControlProxy::GetParcelableInfosWithErrCode(AppControlManagerInterfac
 {
     MessageParcel reply;
     if (SendRequest(code, data, reply) != NO_ERROR) {
-        APP_LOGE("SendTransactCmd failed");
+        APP_LOGE("sendTransactCmd fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -740,7 +740,7 @@ ErrCode AppControlProxy::GetParcelableInfosWithErrCode(AppControlManagerInterfac
         for (int32_t i = 0; i < infoSize; i++) {
             std::unique_ptr<T> info(reply.ReadParcelable<T>());
             if (info == nullptr) {
-                APP_LOGE("Read Parcelable infos failed");
+                APP_LOGE("null info");
                 return ERR_APPEXECFWK_PARCEL_ERROR;
             }
             parcelableInfos.emplace_back(*info);
@@ -756,7 +756,7 @@ int32_t AppControlProxy::SendRequest(AppControlManagerInterfaceCode code, Messag
     MessageOption option(MessageOption::TF_SYNC);
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "failed to send request %{public}hhu due to remote object null", code);
+        LOG_E(BMS_TAG_DEFAULT, "failed to send request %{public}hhu due to null remote", code);
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);

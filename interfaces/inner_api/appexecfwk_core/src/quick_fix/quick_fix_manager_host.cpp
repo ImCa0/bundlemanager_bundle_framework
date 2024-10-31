@@ -67,7 +67,7 @@ int QuickFixManagerHost::OnRemoteRequest(uint32_t code, MessageParcel& data,
 
 ErrCode QuickFixManagerHost::HandleDeployQuickFix(MessageParcel& data, MessageParcel& reply)
 {
-    LOG_I(BMS_TAG_DEFAULT, "begin to HandleDeployQuickFix");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<std::string> bundleFilePaths;
     if (!data.ReadStringVector(&bundleFilePaths)) {
@@ -93,13 +93,13 @@ ErrCode QuickFixManagerHost::HandleDeployQuickFix(MessageParcel& data, MessagePa
 
 ErrCode QuickFixManagerHost::HandleSwitchQuickFix(MessageParcel& data, MessageParcel& reply)
 {
-    LOG_I(BMS_TAG_DEFAULT, "begin to HandleSwitchQuickFix");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
     bool enable = data.ReadBool();
     sptr<IRemoteObject> object = data.ReadRemoteObject();
     if (object == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "read statusCallback failed");
+        LOG_E(BMS_TAG_DEFAULT, "null object");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     sptr<IQuickFixStatusCallback> statusCallback = iface_cast<IQuickFixStatusCallback>(object);
@@ -114,12 +114,12 @@ ErrCode QuickFixManagerHost::HandleSwitchQuickFix(MessageParcel& data, MessagePa
 
 ErrCode QuickFixManagerHost::HandleDeleteQuickFix(MessageParcel& data, MessageParcel& reply)
 {
-    LOG_I(BMS_TAG_DEFAULT, "begin to HandleDeleteQuickFix");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string bundleName = data.ReadString();
     sptr<IRemoteObject> object = data.ReadRemoteObject();
     if (object == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "read statusCallback failed");
+        LOG_E(BMS_TAG_DEFAULT, "null object");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     sptr<IQuickFixStatusCallback> statusCallback = iface_cast<IQuickFixStatusCallback>(object);

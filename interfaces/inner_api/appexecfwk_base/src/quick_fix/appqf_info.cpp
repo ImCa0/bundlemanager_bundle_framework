@@ -76,7 +76,7 @@ void from_json(const nlohmann::json &jsonObject, AppqfInfo &appqfInfo)
         JsonType::ARRAY, false, parseResult,
         ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "read module appqfInfo from jsonObject error, error code : %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module appqfInfo error, error code : %{public}d", parseResult);
     }
 }
 
@@ -93,7 +93,7 @@ bool AppqfInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < hqfSize; i++) {
         std::unique_ptr<HqfInfo> hqfInfoPtr(parcel.ReadParcelable<HqfInfo>());
         if (!hqfInfoPtr) {
-            LOG_E(BMS_TAG_DEFAULT, "ReadParcelable<HqfInfo> failed");
+            LOG_E(BMS_TAG_DEFAULT, "read HqfInfo fail");
             return false;
         }
         hqfInfos.emplace_back(*hqfInfoPtr);

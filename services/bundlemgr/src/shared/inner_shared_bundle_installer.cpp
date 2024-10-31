@@ -126,7 +126,7 @@ void InnerSharedBundleInstaller::sendStartSharedBundleInstallNotify(const Instal
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
     if (!installCheckParam.needSendEvent) {
-        APP_LOGW("sendStartSharedBundleInstallNotify needSendEvent is false");
+        APP_LOGW("needSendEvent false");
         return;
     }
     for (auto item : infos) {
@@ -150,7 +150,7 @@ ErrCode InnerSharedBundleInstaller::NotifyBundleStatusOfShared(const NotifyBundl
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
@@ -253,14 +253,14 @@ void InnerSharedBundleInstaller::SendBundleSystemEvent(const EventInfo &eventTem
 ErrCode InnerSharedBundleInstaller::CheckAppLabelInfo()
 {
     if (parsedBundles_.empty()) {
-        APP_LOGE("parsedBundles is empty");
+        APP_LOGE("parsedBundles empty");
         return ERR_OK;
     }
     bundleName_ = parsedBundles_.begin()->second.GetBundleName();
 
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
 
@@ -691,7 +691,7 @@ ErrCode InnerSharedBundleInstaller::ProcessNativeLibrary(
     if (newInfo.IsCompressNativeLibs(moduleName)) {
         std::string tempNativeLibraryPath = ObtainTempSoPath(moduleName, nativeLibraryPath_);
         if (tempNativeLibraryPath.empty()) {
-            APP_LOGE("tempNativeLibraryPath is empty");
+            APP_LOGE("tempNativeLibraryPath empty");
             return ERR_APPEXECFWK_INSTALLD_EXTRACT_FILES_FAILED;
         }
         std::string tempSoPath = versionDir + ServiceConstants::PATH_SEPARATOR + tempNativeLibraryPath;

@@ -77,26 +77,26 @@ BundleMgrService::~BundleMgrService()
     if (hidumpHelper_) {
         hidumpHelper_.reset();
     }
-    APP_LOGI("BundleMgrService instance is destroyed");
+    APP_LOGI("instance destroyed");
 }
 
 void BundleMgrService::OnStart()
 {
-    APP_LOGI("BundleMgrService OnStart start");
+    APP_LOGI("start");
     if (!Init()) {
-        APP_LOGE("BundleMgrService init fail");
+        APP_LOGE("init fail");
         return;
     }
 
     AddSystemAbilityListener(COMMON_EVENT_SERVICE_ID);
     AddSystemAbilityListener(BUNDLE_BROKER_SERVICE_ABILITY_ID);
     AddSystemAbilityListener(EL5_FILEKEY_SERVICE_ABILITY_ID);
-    APP_LOGI("BundleMgrService OnStart end");
+    APP_LOGI("end");
 }
 
 void BundleMgrService::OnStop()
 {
-    APP_LOGI("OnStop is called");
+    APP_LOGI("called");
     SelfClean();
 }
 
@@ -123,7 +123,7 @@ bool BundleMgrService::Init()
         return false;
     }
 
-    APP_LOGI("BundleMgrService Init begin");
+    APP_LOGI("init begin");
     CreateBmsServiceDir();
     InitBmsParam();
     InitPreInstallExceptionMgr();
@@ -143,7 +143,7 @@ bool BundleMgrService::Init()
     CHECK_INIT_RESULT(InitBundleResourceMgr(), "Init BundleResourceMgr fail");
     BundleResourceHelper::BundleSystemStateInit();
     ready_ = true;
-    APP_LOGI("BundleMgrService Init success");
+    APP_LOGI("init success");
     return true;
 }
 
@@ -472,7 +472,7 @@ void BundleMgrService::CheckAllUser()
 
         bool isExists = false;
         if (AccountHelper::IsOsAccountExists(userId, isExists) != ERR_OK) {
-            APP_LOGW("Failed query whether user(%{public}d) exists", userId);
+            APP_LOGW("fail query whether user(%{public}d) exists", userId);
             continue;
         }
 
@@ -494,10 +494,10 @@ void BundleMgrService::RegisterService()
 {
     if (!registerToService_) {
         if (!SystemAbilityHelper::AddSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID, host_)) {
-            APP_LOGE("fail to register to system ability manager");
+            APP_LOGE("fail register sam");
             return;
         }
-        APP_LOGI("BundleMgrService register to sam success");
+        APP_LOGI("register sam success");
         registerToService_ = true;
     }
 
@@ -507,21 +507,21 @@ void BundleMgrService::RegisterService()
 
 void BundleMgrService::NotifyBundleScanStatus()
 {
-    APP_LOGI("PublishCommonEvent for bundle scan finished");
+    APP_LOGI("bundle scan finished");
     AAFwk::Want want;
     want.SetAction(COMMON_EVENT_BUNDLE_SCAN_FINISHED);
     EventFwk::CommonEventData commonEventData { want };
     if (!EventFwk::CommonEventManager::PublishCommonEvent(commonEventData)) {
         notifyBundleScanStatus = true;
-        APP_LOGE("PublishCommonEvent for bundle scan finished failed");
+        APP_LOGE("publishCommonEvent failed");
     } else {
-        APP_LOGI("PublishCommonEvent for bundle scan finished succeed");
+        APP_LOGI("publishCommonEvent succeed");
     }
 }
 
 void BundleMgrService::OnAddSystemAbility(int32_t systemAbilityId, const std::string& deviceId)
 {
-    APP_LOGI("OnAddSystemAbility systemAbilityId:%{public}d added", systemAbilityId);
+    APP_LOGI("systemAbilityId:%{public}d added", systemAbilityId);
     if (COMMON_EVENT_SERVICE_ID == systemAbilityId && notifyBundleScanStatus) {
         NotifyBundleScanStatus();
     }
@@ -538,7 +538,7 @@ void BundleMgrService::OnAddSystemAbility(int32_t systemAbilityId, const std::st
     }
     if (EL5_FILEKEY_SERVICE_ABILITY_ID == systemAbilityId) {
         int32_t reg = Security::AccessToken::El5FilekeyManagerKit::RegisterCallback(sptr(new El5FilekeyCallback()));
-        APP_LOGI("Register El5FilekeyCallback result: %{public}d", reg);
+        APP_LOGI("register result: %{public}d", reg);
     }
 }
 

@@ -51,7 +51,7 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
 
     if (bundleName.empty()) {
-        APP_LOGE("the bundle name is empty");
+        APP_LOGE("bundleName empty");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     bundleName_ = bundleName;
@@ -60,7 +60,7 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
     InnerBundleInfo info;
     bool isExist = false;
     if (!GetInnerBundleInfoWithDisable(info, isExist) || !isExist) {
-        APP_LOGE("the bundle is not installed");
+        APP_LOGE("bundle not installed");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_APP_NOT_EXISTED;
     }
 
@@ -72,7 +72,7 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
     userId_ = userId;
 
     if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("the user %{public}d does not exist when when install sandbox application", userId_);
+        APP_LOGE("user %{public}d not exist when install sandbox application", userId_);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
     }
 
@@ -166,7 +166,7 @@ ErrCode BundleSandboxInstaller::UninstallSandboxApp(
     }
     userId_ = userId;
     if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("The user %{public}d does not exist when uninstall sandbox application", userId_);
+        APP_LOGE("user %{public}d not exist when uninstall sandbox application", userId_);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
     }
 
@@ -185,7 +185,7 @@ ErrCode BundleSandboxInstaller::UninstallSandboxApp(
     // 3. check whether sandbox app is installed at current user
     InnerBundleUserInfo userInfo;
     if (!info.GetInnerBundleUserInfo(userId_, userInfo)) {
-        APP_LOGE("the sandbox app is not installed at this user %{public}d", userId_);
+        APP_LOGE("sandbox app not installed at this user %{public}d", userId_);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID;
     }
 
@@ -223,7 +223,7 @@ ErrCode BundleSandboxInstaller::UninstallSandboxApp(
     // 8. remove sandbox persistent info
     bool saveBundleInfoRes = sandboxDataMgr_->RemoveSandboxPersistentInfo(innerBundleName);
     if (!saveBundleInfoRes) {
-        APP_LOGE("UninstallSandboxApp RemoveSandboxPersistentInfo failed");
+        APP_LOGE("RemoveSandboxPersistentInfo fail");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_DATABASE_OPERATION_FAILED;
     }
 
@@ -262,7 +262,7 @@ ErrCode BundleSandboxInstaller::CreateSandboxDataDir(
     std::string dataBaseDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
         ServiceConstants::DATABASE + innerDataDir;
     info.SetAppDataBaseDir(dataBaseDir);
-    APP_LOGI("CreateSandboxDataDir successfully");
+    APP_LOGI("success");
     return result;
 }
 

@@ -124,7 +124,7 @@ bool RequestPermission::ReadFromParcel(Parcel &parcel)
     reasonId = parcel.ReadUint32();
     std::unique_ptr<RequestPermissionUsedScene> scene(parcel.ReadParcelable<RequestPermissionUsedScene>());
     if (!scene) {
-        APP_LOGE("ReadParcelable<RequestPermissionUsedScene> failed");
+        APP_LOGE("read requestPermissionUsedScene fail");
         return false;
     }
     usedScene = *scene;
@@ -186,7 +186,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
 {
     std::unique_ptr<ApplicationInfo> appInfo(parcel.ReadParcelable<ApplicationInfo>());
     if (!appInfo) {
-        APP_LOGE("ReadParcelable<ApplicationInfo> failed");
+        APP_LOGE("read appInfo fail");
         return false;
     }
     applicationInfo = *appInfo;
@@ -197,7 +197,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < abilityInfosSize; i++) {
         std::unique_ptr<AbilityInfo> abilityInfo(parcel.ReadParcelable<AbilityInfo>());
         if (!abilityInfo) {
-            APP_LOGE("ReadParcelable<AbilityInfo> failed");
+            APP_LOGE("read abilityInfo fail");
             return false;
         }
         abilityInfos.emplace_back(*abilityInfo);
@@ -209,7 +209,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < extensionInfosSize; i++) {
         std::unique_ptr<ExtensionAbilityInfo> extensionAbilityInfo(parcel.ReadParcelable<ExtensionAbilityInfo>());
         if (!extensionAbilityInfo) {
-            APP_LOGE("ReadParcelable<ExtensionAbilityInfo> failed");
+            APP_LOGE("read extensionAbilityInfo fail");
             return false;
         }
         extensionInfos.emplace_back(*extensionAbilityInfo);
@@ -221,7 +221,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < hapModuleInfosSize; i++) {
         std::unique_ptr<HapModuleInfo> hapModuleInfo(parcel.ReadParcelable<HapModuleInfo>());
         if (!hapModuleInfo) {
-            APP_LOGE("ReadParcelable<HapModuleInfo> failed");
+            APP_LOGE("read hapModuleInfo fail");
             return false;
         }
         hapModuleInfos.emplace_back(*hapModuleInfo);
@@ -313,7 +313,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < reqPermissionDetailsSize; i++) {
         std::unique_ptr<RequestPermission> requestPermission(parcel.ReadParcelable<RequestPermission>());
         if (!requestPermission) {
-            APP_LOGE("ReadParcelable<RequestPermission> failed");
+            APP_LOGE("read requestPermission fail");
             return false;
         }
         reqPermissionDetails.emplace_back(*requestPermission);
@@ -343,7 +343,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < overlayBundleInfoSize; i++) {
         std::unique_ptr<OverlayBundleInfo> overlayBundleInfo(parcel.ReadParcelable<OverlayBundleInfo>());
         if (!overlayBundleInfo) {
-            APP_LOGE("ReadParcelable<OverlayBundleInfo> failed");
+            APP_LOGE("read overlayBundleInfo fail");
             return false;
         }
         overlayBundleInfos.emplace_back(*overlayBundleInfo);
@@ -360,7 +360,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < routerArraySize; ++i) {
         std::unique_ptr<RouterItem> routerItem(parcel.ReadParcelable<RouterItem>());
         if (!routerItem) {
-            APP_LOGE("ReadParcelable<RouterItem> failed");
+            APP_LOGE("read routerItem fail");
             return false;
         }
         routerArray.emplace_back(*routerItem);
@@ -554,7 +554,7 @@ void from_json(const nlohmann::json &jsonObject, RequestPermissionUsedScene &use
         false,
         parseResult);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read RequestPermissionUsedScene error : %{public}d", parseResult);
+        APP_LOGE("read requestPermissionUsedScene error : %{public}d", parseResult);
     }
 }
 
@@ -597,7 +597,7 @@ void from_json(const nlohmann::json &jsonObject, RequestPermission &requestPermi
         false,
         parseResult);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read RequestPermission error : %{public}d", parseResult);
+        APP_LOGE("read requestPermission error : %{public}d", parseResult);
     }
 }
 
@@ -624,7 +624,7 @@ void from_json(const nlohmann::json &jsonObject, SignatureInfo &signatureInfo)
         false,
         parseResult);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read SignatureInfo error : %{public}d", parseResult);
+        APP_LOGE("read signatureInfo error : %{public}d", parseResult);
     }
 }
 

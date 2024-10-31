@@ -42,10 +42,10 @@ VerifyManagerProxy::~VerifyManagerProxy()
 
 ErrCode VerifyManagerProxy::Verify(const std::vector<std::string> &abcPaths)
 {
-    APP_LOGI("begin to call Verify");
+    APP_LOGI("begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (abcPaths.empty()) {
-        APP_LOGE("Verify failed due to params error");
+        APP_LOGE("abcPaths error");
         return ERR_BUNDLE_MANAGER_VERIFY_PARAM_ERROR;
     }
 
@@ -88,10 +88,10 @@ ErrCode VerifyManagerProxy::RemoveFiles(const std::vector<std::string> &abcPaths
 
 ErrCode VerifyManagerProxy::DeleteAbc(const std::string &path)
 {
-    APP_LOGI("begin to call DeleteAbc");
+    APP_LOGI("begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (path.empty()) {
-        APP_LOGE("DeleteAbc failed due to params error");
+        APP_LOGE("params error");
         return ERR_BUNDLE_MANAGER_DELETE_ABC_PARAM_ERROR;
     }
 
@@ -120,7 +120,7 @@ bool VerifyManagerProxy::SendRequest(
     MessageOption option(MessageOption::TF_SYNC);
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        APP_LOGE("send request %{public}hhd failed due to remote object null", code);
+        APP_LOGE("send request %{public}hhd failed due to null remote object", code);
         return false;
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);

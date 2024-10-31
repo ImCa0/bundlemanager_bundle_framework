@@ -50,7 +50,7 @@ void BundleEventCallbackProxy::OnReceiveEvent(const EventFwk::CommonEventData ev
     }
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        APP_LOGE("remote is null");
+        APP_LOGE("null remote");
         return;
     }
     int32_t ret = remote->SendRequest(

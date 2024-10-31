@@ -35,17 +35,17 @@ sptr<IBundleMgr> BundleGraphicsClientImpl::GetBundleMgr()
     if (bundleMgr_ == nullptr) {
         auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
         if (systemAbilityManager == nullptr) {
-            APP_LOGE("GetBundleMgr GetSystemAbilityManager is null");
+            APP_LOGE("null systemAbilityManager");
             return nullptr;
         }
         auto bundleMgrSa = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
         if (bundleMgrSa == nullptr) {
-            APP_LOGE("GetBundleMgr GetSystemAbility is null");
+            APP_LOGE("null bundleMgrSa");
             return nullptr;
         }
         auto bundleMgr = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
         if (bundleMgr == nullptr) {
-            APP_LOGE("GetBundleMgr iface_cast get null");
+            APP_LOGE("null bundleMgr");
         }
         bundleMgr_ = bundleMgr;
     }
@@ -80,7 +80,7 @@ ErrCode BundleGraphicsClientImpl::GetAbilityPixelMapIcon(const std::string &bund
     APP_LOGI("begin");
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
     std::unique_ptr<uint8_t[]> mediaDataPtr = nullptr;
@@ -95,7 +95,7 @@ ErrCode BundleGraphicsClientImpl::GetAbilityPixelMapIcon(const std::string &bund
     }
     auto pixelMapPtr = LoadImageFile(mediaDataPtr.get(), len);
     if (pixelMapPtr == nullptr) {
-        APP_LOGE("loadImageFile failed");
+        APP_LOGE("null pixelMapPtr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     pixelMap = std::move(pixelMapPtr);

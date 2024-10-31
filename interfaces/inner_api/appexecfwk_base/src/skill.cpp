@@ -660,14 +660,14 @@ bool Skill::Marshalling(Parcel &parcel) const
 
 void Skill::Dump(std::string prefix, int fd)
 {
-    APP_LOGI("called dump Skill");
+    APP_LOGI("called");
     if (fd < 0) {
-        APP_LOGE("dump Skill fd error");
+        APP_LOGE("dump fd error");
         return;
     }
     int flags = fcntl(fd, F_GETFL);
     if (flags < 0) {
-        APP_LOGE("dump Skill fcntl error : %{public}d", errno);
+        APP_LOGE("dump fcntl error : %{public}d", errno);
         return;
     }
     uint uflags = static_cast<uint>(flags);

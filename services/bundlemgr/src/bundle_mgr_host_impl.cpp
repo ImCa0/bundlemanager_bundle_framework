@@ -82,7 +82,7 @@ bool BundleMgrHostImpl::GetApplicationInfo(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return false;
     }
     return dataMgr->GetApplicationInfo(appName, flags, userId, appInfo);
@@ -106,7 +106,7 @@ ErrCode BundleMgrHostImpl::GetApplicationInfoV9(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetApplicationInfoV9(appName, flags, userId, appInfo);
@@ -139,7 +139,7 @@ bool BundleMgrHostImpl::GetApplicationInfos(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return false;
     }
     return dataMgr->GetApplicationInfos(flags, userId, appInfos);
@@ -159,7 +159,7 @@ ErrCode BundleMgrHostImpl::GetApplicationInfosV9(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         BundlePermissionMgr::AddPermissionUsedRecord(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST, 0, 1);
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
@@ -202,7 +202,7 @@ bool BundleMgrHostImpl::GetBundleInfo(
     LOG_D(BMS_TAG_QUERY, "verify permission success, begin to GetBundleInfo");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return false;
     }
     bool res = dataMgr->GetBundleInfo(bundleName, flags, bundleInfo, userId);
@@ -226,7 +226,7 @@ ErrCode BundleMgrHostImpl::GetBaseSharedBundleInfos(const std::string &bundleNam
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetBaseSharedBundleInfos(bundleName, baseSharedBundleInfos, flag);
@@ -251,7 +251,7 @@ ErrCode BundleMgrHostImpl::GetBundleInfoV9(
     LOG_D(BMS_TAG_QUERY, "verify permission success, begin to GetBundleInfoV9");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     auto res = dataMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId);
@@ -280,7 +280,7 @@ ErrCode BundleMgrHostImpl::BatchGetBundleInfo(const std::vector<std::string> &bu
     APP_LOGD("verify permission success, begin to BatchGetBundleInfo");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     dataMgr->BatchGetBundleInfo(bundleNames, flags, bundleInfos, userId);
@@ -302,7 +302,7 @@ ErrCode BundleMgrHostImpl::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundl
     std::string bundleName;
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     int32_t appIndex = 0;
@@ -319,7 +319,7 @@ ErrCode BundleMgrHostImpl::GetDependentBundleInfo(const std::string &sharedBundl
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
@@ -372,7 +372,7 @@ ErrCode BundleMgrHostImpl::GetBundlePackInfo(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     return dataMgr->GetBundlePackInfo(bundleName, flags, bundlePackInfo, userId);
@@ -383,7 +383,7 @@ bool BundleMgrHostImpl::GetBundleUserInfo(
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetInnerBundleUserInfoByUserId(bundleName, userId, innerBundleUserInfo);
@@ -394,7 +394,7 @@ bool BundleMgrHostImpl::GetBundleUserInfos(
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetInnerBundleUserInfos(bundleName, innerBundleUserInfos);
@@ -428,7 +428,7 @@ bool BundleMgrHostImpl::GetBundleInfos(int32_t flags, std::vector<BundleInfo> &b
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return false;
     }
     dataMgr->GetBundleInfos(flags, bundleInfos, userId);
@@ -454,7 +454,7 @@ ErrCode BundleMgrHostImpl::GetBundleInfosV9(int32_t flags, std::vector<BundleInf
     LOG_D(BMS_TAG_QUERY, "verify permission success, begin to GetBundleInfosV9");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         BundlePermissionMgr::AddPermissionUsedRecord(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST, 0, 1);
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
@@ -493,7 +493,7 @@ bool BundleMgrHostImpl::GetBundleNameForUid(const int uid, std::string &bundleNa
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetBundleNameForUid(uid, bundleName);
@@ -513,7 +513,7 @@ bool BundleMgrHostImpl::GetBundlesForUid(const int uid, std::vector<std::string>
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetBundlesForUid(uid, bundleNames);
@@ -537,7 +537,7 @@ ErrCode BundleMgrHostImpl::GetNameForUid(const int uid, std::string &name)
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     auto ret = dataMgr->GetNameForUid(uid, name);
@@ -566,7 +566,7 @@ ErrCode BundleMgrHostImpl::GetNameAndIndexForUid(const int uid, std::string &bun
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetBundleNameAndIndexForUid(uid, bundleName, appIndex);
@@ -582,7 +582,7 @@ bool BundleMgrHostImpl::GetBundleGids(const std::string &bundleName, std::vector
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetBundleGids(bundleName, gids);
@@ -598,7 +598,7 @@ bool BundleMgrHostImpl::GetBundleGidsByUid(const std::string &bundleName, const 
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetBundleGidsByUid(bundleName, uid, gids);
@@ -617,7 +617,7 @@ bool BundleMgrHostImpl::CheckIsSystemAppByUid(const int uid)
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->CheckIsSystemAppByUid(uid);
@@ -632,7 +632,7 @@ bool BundleMgrHostImpl::GetBundleInfosByMetaData(const std::string &metaData, st
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetBundleInfosByMetaData(metaData, bundleInfos);
@@ -658,7 +658,7 @@ bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_
     }
     auto connectAbilityMgr = GetConnectAbilityMgrFromService();
     if (connectAbilityMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "connectAbilityMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null connectAbilityMgr");
         return false;
     }
     return connectAbilityMgr->QueryAbilityInfo(want, flags, userId, abilityInfo, callBack);
@@ -669,7 +669,7 @@ bool BundleMgrHostImpl::SilentInstall(const Want &want, int32_t userId, const sp
     APP_LOGD("SilentInstall in");
     auto connectMgr = GetConnectAbilityMgrFromService();
     if (connectMgr == nullptr) {
-        APP_LOGE("connectMgr is nullptr");
+        APP_LOGE("null connectMgr");
         return false;
     }
     return connectMgr->SilentInstall(want, userId, callBack);
@@ -688,7 +688,7 @@ void BundleMgrHostImpl::UpgradeAtomicService(const Want &want, int32_t userId)
     }
     auto connectAbilityMgr = GetConnectAbilityMgrFromService();
     if (connectAbilityMgr == nullptr) {
-        APP_LOGE("connectAbilityMgr is nullptr");
+        APP_LOGE("null connectAbilityMgr");
         return;
     }
     connectAbilityMgr->UpgradeAtomicService(want, userId);
@@ -729,7 +729,7 @@ bool BundleMgrHostImpl::ProcessPreload(const Want &want)
     APP_LOGD("begin to process preload");
     auto connectAbilityMgr = GetConnectAbilityMgrFromService();
     if (connectAbilityMgr == nullptr) {
-        APP_LOGE("connectAbilityMgr is nullptr");
+        APP_LOGE("null connectAbilityMgr");
         return false;
     }
     return connectAbilityMgr->ProcessPreload(want);
@@ -753,7 +753,7 @@ bool BundleMgrHostImpl::QueryAbilityInfo(const Want &want, int32_t flags, int32_
     APP_LOGD("verify permission success, begin to QueryAbilityInfo");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return false;
     }
     bool res = dataMgr->QueryAbilityInfo(want, flags, userId, abilityInfo);
@@ -790,7 +790,7 @@ bool BundleMgrHostImpl::QueryAbilityInfos(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return false;
     }
     dataMgr->QueryAbilityInfos(want, flags, userId, abilityInfos);
@@ -818,7 +818,7 @@ ErrCode BundleMgrHostImpl::QueryAbilityInfosV9(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     auto res = dataMgr->QueryAbilityInfosV9(want, flags, userId, abilityInfos);
@@ -850,7 +850,7 @@ ErrCode BundleMgrHostImpl::BatchQueryAbilityInfos(
     APP_LOGD("verify permission success, begin to BatchQueryAbilityInfos");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     auto res = dataMgr->BatchQueryAbilityInfos(wants, flags, userId, abilityInfos);
@@ -879,7 +879,7 @@ ErrCode BundleMgrHostImpl::QueryLauncherAbilityInfos(
     APP_LOGD("verify permission success, begin to QueryLauncherAbilityInfos");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
@@ -907,7 +907,7 @@ bool BundleMgrHostImpl::QueryAllAbilityInfos(const Want &want, int32_t userId, s
     APP_LOGD("verify permission success, begin to QueryAllAbilityInfos");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return false;
     }
     bool res = dataMgr->QueryLauncherAbilityInfos(want, userId, abilityInfos) == ERR_OK;
@@ -935,7 +935,7 @@ bool BundleMgrHostImpl::QueryAbilityInfoByUri(const std::string &abilityUri, Abi
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return false;
     }
     return dataMgr->QueryAbilityInfoByUri(abilityUri, Constants::UNSPECIFIED_USERID, abilityInfo);
@@ -955,7 +955,7 @@ bool BundleMgrHostImpl::QueryAbilityInfosByUri(const std::string &abilityUri, st
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return false;
     }
     return dataMgr->QueryAbilityInfosByUri(abilityUri, abilityInfos);
@@ -978,7 +978,7 @@ bool BundleMgrHostImpl::QueryAbilityInfoByUri(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return false;
     }
     return dataMgr->QueryAbilityInfoByUri(abilityUri, userId, abilityInfo);
@@ -992,7 +992,7 @@ bool BundleMgrHostImpl::QueryKeepAliveBundleInfos(std::vector<BundleInfo> &bundl
         return false;
     }
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->QueryKeepAliveBundleInfos(bundleInfos);
@@ -1017,7 +1017,7 @@ std::string BundleMgrHostImpl::GetAbilityLabel(const std::string &bundleName, co
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");;
         return Constants::EMPTY_STRING;
     }
     std::string label;
@@ -1043,7 +1043,7 @@ ErrCode BundleMgrHostImpl::GetAbilityLabel(const std::string &bundleName, const 
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
     return dataMgr->GetAbilityLabel(bundleName, moduleName, abilityName, label);
@@ -1073,7 +1073,7 @@ bool BundleMgrHostImpl::GetBundleArchiveInfo(
         std::string realPath;
         auto ret = BundleUtil::CheckFilePath(hapFilePath, realPath);
         if (ret != ERR_OK) {
-            APP_LOGE("GetBundleArchiveInfo file path %{private}s invalid", hapFilePath.c_str());
+            APP_LOGE("file path %{private}s invalid", hapFilePath.c_str());
             return false;
         }
 
@@ -1117,7 +1117,7 @@ ErrCode BundleMgrHostImpl::GetBundleArchiveInfoV9(
     std::string realPath;
     ErrCode ret = BundleUtil::CheckFilePath(hapFilePath, realPath);
     if (ret != ERR_OK) {
-        APP_LOGE("GetBundleArchiveInfoV9 file path %{private}s invalid", hapFilePath.c_str());
+        APP_LOGE("file path %{private}s invalid", hapFilePath.c_str());
         return ERR_BUNDLE_MANAGER_INVALID_HAP_PATH;
     }
     InnerBundleInfo info;
@@ -1150,19 +1150,19 @@ ErrCode BundleMgrHostImpl::GetBundleArchiveInfoBySandBoxPath(const std::string &
     }
     std::string hapRealPath;
     if (!BundleUtil::RevertToRealPath(hapFilePath, bundleName, hapRealPath)) {
-        APP_LOGE("GetBundleArchiveInfo RevertToRealPath failed");
+        APP_LOGE("RevertToRealPath failed");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     std::string tempHapPath = std::string(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH) +
         ServiceConstants::PATH_SEPARATOR + std::to_string(BundleUtil::GetCurrentTimeNs());
     if (!BundleUtil::CreateDir(tempHapPath)) {
-        APP_LOGE("GetBundleArchiveInfo make temp dir failed");
+        APP_LOGE("make temp dir failed");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     std::string hapName = hapFilePath.substr(hapFilePath.find_last_of("//") + 1);
     std::string tempHapFile = tempHapPath + ServiceConstants::PATH_SEPARATOR + hapName;
     if (InstalldClient::GetInstance()->CopyFile(hapRealPath, tempHapFile) != ERR_OK) {
-        APP_LOGE("GetBundleArchiveInfo copy hap file failed");
+        APP_LOGE("copy hap file failed");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     std::string realPath;
@@ -1212,7 +1212,7 @@ bool BundleMgrHostImpl::GetHapModuleInfo(const AbilityInfo &abilityInfo, int32_t
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetHapModuleInfo(abilityInfo, hapModuleInfo, userId);
@@ -1235,7 +1235,7 @@ ErrCode BundleMgrHostImpl::GetLaunchWantForBundle(const std::string &bundleName,
     APP_LOGD("verify permission success, begin to GetLaunchWantForBundle");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
@@ -1253,7 +1253,7 @@ ErrCode BundleMgrHostImpl::GetPermissionDef(const std::string &permissionName, P
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
     if (permissionName.empty()) {
-        APP_LOGW("fail to GetPermissionDef due to params empty");
+        APP_LOGW("permissionName empty");
         return ERR_BUNDLE_MANAGER_QUERY_PERMISSION_DEFINE_FAILED;
     }
     return BundlePermissionMgr::GetPermissionDef(permissionName, permissionDef);
@@ -1350,8 +1350,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
 ErrCode BundleMgrHostImpl::CleanBundleCacheFilesGetCleanSize(const std::string &bundleName,
     int32_t userId, uint64_t &cleanCacheSize)
 {
-    APP_LOGI("start CleanBundleCacheFilesGetCleanSize, bundleName : %{public}s, userId : %{public}d",
-        bundleName.c_str(), userId);
+    APP_LOGI("start, bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
 
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
@@ -1359,13 +1358,13 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesGetCleanSize(const std::string &
     }
 
     if (userId < 0) {
-        APP_LOGE("userId is invalid");
+        APP_LOGE("userId invalid");
         EventReport::SendCleanCacheSysEvent(bundleName, userId, true, true);
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
 
     if (bundleName.empty()) {
-        APP_LOGE("the bundleName empty");
+        APP_LOGE("bundleName empty");
         EventReport::SendCleanCacheSysEvent(bundleName, userId, true, true);
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
@@ -1373,7 +1372,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesGetCleanSize(const std::string &
     ApplicationInfo applicationInfo;
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         EventReport::SendCleanCacheSysEvent(bundleName, userId, true, true);
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
@@ -1450,18 +1449,18 @@ bool BundleMgrHostImpl::CheckAppIndex(const std::string &bundleName, int32_t use
         return true;
     }
     if (appIndex < 0) {
-        APP_LOGE("appIndex is invalid");
+        APP_LOGE("appIndex invalid");
         return false;
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     std::vector<int32_t> appIndexes = dataMgr->GetCloneAppIndexes(bundleName, userId);
     bool isAppIndexValid = std::find(appIndexes.cbegin(), appIndexes.cend(), appIndex) == appIndexes.cend();
     if (isAppIndexValid) {
-        APP_LOGE("appIndex is not in the installed appIndexes range");
+        APP_LOGE("appIndex not in installed appIndexes range");
         return false;
     }
     return true;
@@ -1480,7 +1479,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
     }
     if (userId < 0) {
-        APP_LOGE("userId is invalid");
+        APP_LOGE("userId invalid");
         EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, true, true);
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
@@ -1489,7 +1488,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
         return ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE;
     }
     if (bundleName.empty() || !cleanCacheCallback) {
-        APP_LOGE("the cleanCacheCallback is nullptr or bundleName empty");
+        APP_LOGE("null cleanCacheCallback or bundleName empty");
         EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, true, true);
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
@@ -1508,7 +1507,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
     ApplicationInfo applicationInfo;
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, true, true);
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
@@ -1617,7 +1616,7 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
 
 bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, const int userId, const int appIndex)
 {
-    APP_LOGI("start CleanBundleDataFiles, bundleName : %{public}s, userId:%{public}d, appIndex:%{public}d",
+    APP_LOGI("start, bundleName : %{public}s, userId:%{public}d, appIndex:%{public}d",
         bundleName.c_str(), userId, appIndex);
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("ohos.permission.REMOVE_CACHE_FILES system api denied");
@@ -1625,7 +1624,7 @@ bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, cons
         return false;
     }
     if (bundleName.empty() || userId < 0) {
-        APP_LOGE("the  bundleName empty or invalid userid");
+        APP_LOGE("bundleName empty or invalid userid");
         EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, false, true);
         return false;
     }
@@ -1684,7 +1683,7 @@ bool BundleMgrHostImpl::RegisterBundleStatusCallback(const sptr<IBundleStatusCal
 {
     APP_LOGD("start RegisterBundleStatusCallback");
     if ((!bundleStatusCallback) || (bundleStatusCallback->GetBundleName().empty())) {
-        APP_LOGE("the bundleStatusCallback is nullptr or bundleName empty");
+        APP_LOGE("null bundleStatusCallback or bundleName empty");
         return false;
     }
     // check permission
@@ -1695,7 +1694,7 @@ bool BundleMgrHostImpl::RegisterBundleStatusCallback(const sptr<IBundleStatusCal
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->RegisterBundleStatusCallback(bundleStatusCallback);
@@ -1705,7 +1704,7 @@ bool BundleMgrHostImpl::RegisterBundleEventCallback(const sptr<IBundleEventCallb
 {
     APP_LOGD("begin to RegisterBundleEventCallback");
     if (bundleEventCallback == nullptr) {
-        APP_LOGE("bundleEventCallback is null");
+        APP_LOGE("null bundleEventCallback");
         return false;
     }
     auto uid = IPCSkeleton::GetCallingUid();
@@ -1715,7 +1714,7 @@ bool BundleMgrHostImpl::RegisterBundleEventCallback(const sptr<IBundleEventCallb
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->RegisterBundleEventCallback(bundleEventCallback);
@@ -1725,7 +1724,7 @@ bool BundleMgrHostImpl::UnregisterBundleEventCallback(const sptr<IBundleEventCal
 {
     APP_LOGD("begin to UnregisterBundleEventCallback");
     if (bundleEventCallback == nullptr) {
-        APP_LOGE("bundleEventCallback is null");
+        APP_LOGE("null bundleEventCallback");
         return false;
     }
     auto uid = IPCSkeleton::GetCallingUid();
@@ -1735,7 +1734,7 @@ bool BundleMgrHostImpl::UnregisterBundleEventCallback(const sptr<IBundleEventCal
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->UnregisterBundleEventCallback(bundleEventCallback);
@@ -1745,7 +1744,7 @@ bool BundleMgrHostImpl::ClearBundleStatusCallback(const sptr<IBundleStatusCallba
 {
     APP_LOGD("start ClearBundleStatusCallback");
     if (!bundleStatusCallback) {
-        APP_LOGE("the bundleStatusCallback is nullptr");
+        APP_LOGE("null bundleStatusCallback");
         return false;
     }
 
@@ -1757,7 +1756,7 @@ bool BundleMgrHostImpl::ClearBundleStatusCallback(const sptr<IBundleStatusCallba
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->ClearBundleStatusCallback(bundleStatusCallback);
@@ -1774,7 +1773,7 @@ bool BundleMgrHostImpl::UnregisterBundleStatusCallback()
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->UnregisterBundleStatusCallback();
@@ -1858,7 +1857,7 @@ bool BundleMgrHostImpl::DumpAllBundleInfoNamesByUserId(int32_t userId, std::stri
     APP_LOGI("DumpAllBundleInfoNamesByUserId begin");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
 
@@ -1876,7 +1875,7 @@ bool BundleMgrHostImpl::DumpAllBundleInfoNamesByUserId(int32_t userId, std::stri
         result.append(name);
         result.append("\n");
     }
-    APP_LOGI("DumpAllBundleInfoNamesByUserId successfully");
+    APP_LOGI("success");
     return true;
 }
 
@@ -1966,7 +1965,7 @@ ErrCode BundleMgrHostImpl::IsModuleRemovable(const std::string &bundleName, cons
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     return dataMgr->IsModuleRemovable(bundleName, moduleName, isRemovable);
@@ -1980,7 +1979,7 @@ bool BundleMgrHostImpl::SetModuleRemovable(const std::string &bundleName, const 
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->SetModuleRemovable(bundleName, moduleName, isEnable);
@@ -1994,7 +1993,7 @@ bool BundleMgrHostImpl::GetModuleUpgradeFlag(const std::string &bundleName, cons
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetModuleUpgradeFlag(bundleName, moduleName);
@@ -2014,7 +2013,7 @@ ErrCode BundleMgrHostImpl::SetModuleUpgradeFlag(const std::string &bundleName,
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     return dataMgr->SetModuleUpgradeFlag(bundleName, moduleName, upgradeFlag);
@@ -2031,7 +2030,7 @@ ErrCode BundleMgrHostImpl::IsApplicationEnabled(const std::string &bundleName, b
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
     return dataMgr->IsApplicationEnabled(bundleName, 0, isEnable);
@@ -2048,7 +2047,7 @@ ErrCode BundleMgrHostImpl::IsCloneApplicationEnabled(const std::string &bundleNa
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
     return dataMgr->IsApplicationEnabled(bundleName, appIndex, isEnable);
@@ -2077,7 +2076,7 @@ ErrCode BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, 
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         EventReport::SendComponentStateSysEventForException(bundleName, "", userId, isEnable, 0);
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
@@ -2130,7 +2129,7 @@ ErrCode BundleMgrHostImpl::SetCloneApplicationEnabled(
     APP_LOGD("verify permission success, begin to SetCloneApplicationEnabled");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         EventReport::SendComponentStateSysEventForException(bundleName, "", userId, isEnable, appIndex);
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
@@ -2173,7 +2172,7 @@ ErrCode BundleMgrHostImpl::IsAbilityEnabled(const AbilityInfo &abilityInfo, bool
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
     return dataMgr->IsAbilityEnabled(abilityInfo, 0, isEnable);
@@ -2189,7 +2188,7 @@ ErrCode BundleMgrHostImpl::IsCloneAbilityEnabled(const AbilityInfo &abilityInfo,
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
     return dataMgr->IsAbilityEnabled(abilityInfo, appIndex, isEnable);
@@ -2219,7 +2218,7 @@ ErrCode BundleMgrHostImpl::SetAbilityEnabled(const AbilityInfo &abilityInfo, boo
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         EventReport::SendComponentStateSysEventForException(abilityInfo.bundleName, abilityInfo.name,
             userId, isEnabled, 0);
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
@@ -2268,7 +2267,7 @@ ErrCode BundleMgrHostImpl::SetCloneAbilityEnabled(const AbilityInfo &abilityInfo
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         EventReport::SendComponentStateSysEventForException(abilityInfo.bundleName, abilityInfo.name,
             userId, isEnabled, appIndex);
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
@@ -2314,7 +2313,7 @@ sptr<IBundleUserMgr> BundleMgrHostImpl::GetBundleUserMgr()
 {
     int32_t callingUid = IPCSkeleton::GetCallingUid();
     if (callingUid != ServiceConstants::ACCOUNT_UID) {
-        APP_LOGE("invalid calling uid %{public}d to GetbundleUserMgr", callingUid);
+        APP_LOGE("invalid calling uid %{public}d", callingUid);
         return nullptr;
     }
     return DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleUserMgr();
@@ -2339,7 +2338,7 @@ bool BundleMgrHostImpl::GetAllFormsInfo(std::vector<FormInfo> &formInfos)
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetAllFormsInfo(formInfos);
@@ -2355,7 +2354,7 @@ bool BundleMgrHostImpl::GetFormsInfoByApp(const std::string &bundleName, std::ve
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetFormsInfoByApp(bundleName, formInfos);
@@ -2373,7 +2372,7 @@ bool BundleMgrHostImpl::GetFormsInfoByModule(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetFormsInfoByModule(bundleName, moduleName, formInfos);
@@ -2385,7 +2384,7 @@ bool BundleMgrHostImpl::GetShortcutInfos(
     int32_t currentUserId = AccountHelper::GetCurrentActiveUserId();
     APP_LOGD("current active userId is %{public}d", currentUserId);
     if (currentUserId == Constants::INVALID_USERID) {
-        APP_LOGW("current userId is invalid");
+        APP_LOGW("current userId invalid");
         return false;
     }
 
@@ -2409,7 +2408,7 @@ bool BundleMgrHostImpl::GetShortcutInfos(
     APP_LOGD("verify permission success, begin to GetShortcutInfos");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetShortcutInfos(bundleName, userId, shortcutInfos);
@@ -2430,7 +2429,7 @@ ErrCode BundleMgrHostImpl::GetShortcutInfoV9(const std::string &bundleName,
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetShortcutInfoV9(bundleName, userId, shortcutInfos);
@@ -2446,7 +2445,7 @@ bool BundleMgrHostImpl::GetAllCommonEventInfo(const std::string &eventKey,
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetAllCommonEventInfo(eventKey, commonEventInfos);
@@ -2469,7 +2468,7 @@ bool BundleMgrHostImpl::GetDistributedBundleInfo(const std::string &networkId, c
     }
     auto distributedBundleMgr = GetDistributedBundleMgrService();
     if (distributedBundleMgr == nullptr) {
-        APP_LOGE("DistributedBundleMgrService is nullptr");
+        APP_LOGE("null distributedBundleMgr");
         return false;
     }
     return distributedBundleMgr->GetDistributedBundleInfo(networkId, bundleName, distributedBundleInfo);
@@ -2498,7 +2497,7 @@ bool BundleMgrHostImpl::QueryExtensionAbilityInfos(const Want &want, const int32
     LOG_D(BMS_TAG_QUERY, "want uri is %{private}s", want.GetUriString().c_str());
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     (void)dataMgr->QueryExtensionAbilityInfos(want, flag, userId, extensionInfos);
@@ -2528,7 +2527,7 @@ ErrCode BundleMgrHostImpl::QueryExtensionAbilityInfosV9(const Want &want, int32_
     LOG_D(BMS_TAG_QUERY, "want uri is %{private}s", want.GetUriString().c_str());
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     ErrCode ret = dataMgr->QueryExtensionAbilityInfosV9(want, flags, userId, extensionInfos);
@@ -2563,7 +2562,7 @@ bool BundleMgrHostImpl::QueryExtensionAbilityInfos(const Want &want, const Exten
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     std::vector<ExtensionAbilityInfo> infos;
@@ -2601,7 +2600,7 @@ ErrCode BundleMgrHostImpl::QueryExtensionAbilityInfosV9(const Want &want, const 
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     std::vector<ExtensionAbilityInfo> infos;
@@ -2642,7 +2641,7 @@ bool BundleMgrHostImpl::QueryExtensionAbilityInfos(const ExtensionAbilityType &e
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     bool ret = dataMgr->QueryExtensionAbilityInfos(extensionType, userId, extensionInfos);
@@ -2668,7 +2667,7 @@ const OHOS::sptr<IDistributedBms> BundleMgrHostImpl::GetDistributedBundleMgrServ
 {
     auto saMgr = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (saMgr == nullptr) {
-        APP_LOGE("saMgr is nullptr");
+        APP_LOGE("null saMgr");
         return nullptr;
     }
     OHOS::sptr<OHOS::IRemoteObject> remoteObject =
@@ -2690,7 +2689,7 @@ std::set<int32_t> BundleMgrHostImpl::GetExistsCommonUserIs()
     std::set<int32_t> userIds;
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return userIds;
     }
 
@@ -2712,7 +2711,7 @@ std::string BundleMgrHostImpl::GetAppPrivilegeLevel(const std::string &bundleNam
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return Constants::EMPTY_STRING;
     }
     return dataMgr->GetAppPrivilegeLevel(bundleName, userId);
@@ -2743,7 +2742,7 @@ bool BundleMgrHostImpl::QueryExtensionAbilityInfoByUri(const std::string &uri, i
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->QueryExtensionAbilityInfoByUri(uri, userId, extensionAbilityInfo);
@@ -2759,7 +2758,7 @@ std::string BundleMgrHostImpl::GetAppIdByBundleName(const std::string &bundleNam
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return Constants::EMPTY_STRING;
     }
     BundleInfo bundleInfo;
@@ -2782,7 +2781,7 @@ std::string BundleMgrHostImpl::GetAppType(const std::string &bundleName)
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return Constants::EMPTY_STRING;
     }
     BundleInfo bundleInfo;
@@ -2812,7 +2811,7 @@ int32_t BundleMgrHostImpl::GetUidByBundleName(const std::string &bundleName, con
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return Constants::INVALID_UID;
     }
     BundleInfo bundleInfo;
@@ -2838,7 +2837,7 @@ int BundleMgrHostImpl::GetUidByDebugBundleName(const std::string &bundleName, co
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return Constants::INVALID_UID;
     }
     ApplicationInfo appInfo;
@@ -2898,7 +2897,7 @@ bool BundleMgrHostImpl::ImplicitQueryInfoByPriority(const Want &want, int32_t fl
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->ImplicitQueryInfoByPriority(want, flags, userId, abilityInfo, extensionInfo);
@@ -2921,7 +2920,7 @@ bool BundleMgrHostImpl::ImplicitQueryInfos(const Want &want, int32_t flags, int3
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     findDefaultApp = false;
@@ -2997,7 +2996,7 @@ bool BundleMgrHostImpl::GetAllDependentModuleNames(const std::string &bundleName
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetAllDependentModuleNames(bundleName, moduleName, dependentModuleNames);
@@ -3010,12 +3009,12 @@ ErrCode BundleMgrHostImpl::GetSandboxBundleInfo(
         bundleName.c_str(), appIndex, userId);
     // check bundle name
     if (bundleName.empty()) {
-        APP_LOGE("GetSandboxBundleInfo failed due to empty bundleName");
+        APP_LOGE("bundleName empty");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     // check appIndex
     if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
-        APP_LOGE("the appIndex %{public}d is invalid", appIndex);
+        APP_LOGE("appIndex %{public}d invalid", appIndex);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
@@ -3026,12 +3025,12 @@ ErrCode BundleMgrHostImpl::GetSandboxBundleInfo(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
     auto sandboxAppHelper = dataMgr->GetSandboxAppHelper();
     if (sandboxAppHelper == nullptr) {
-        APP_LOGE("sandboxAppHelper is nullptr");
+        APP_LOGE("null sandboxAppHelper");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
     int32_t requestUserId = dataMgr->GetUserId(userId);
@@ -3045,7 +3044,7 @@ bool BundleMgrHostImpl::ObtainCallingBundleName(std::string &bundleName)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     bool ret = dataMgr->GetBundleNameForUid(IPCSkeleton::GetCallingUid(), bundleName);
@@ -3075,7 +3074,7 @@ bool BundleMgrHostImpl::GetBundleStats(const std::string &bundleName, int32_t us
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     if (isBrokerServiceExisted_ && !IsBundleExist(bundleName)) {
@@ -3096,7 +3095,7 @@ bool BundleMgrHostImpl::GetAllBundleStats(int32_t userId, std::vector<int64_t> &
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetAllBundleStats(userId, bundleStats);
@@ -3113,7 +3112,7 @@ std::string BundleMgrHostImpl::GetStringById(const std::string &bundleName, cons
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return Constants::EMPTY_STRING;
     }
     return dataMgr->GetStringById(bundleName, moduleName, resId, userId, localeInfo);
@@ -3130,7 +3129,7 @@ std::string BundleMgrHostImpl::GetIconById(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return Constants::EMPTY_STRING;
     }
     return dataMgr->GetIconById(bundleName, moduleName, resId, density, userId);
@@ -3176,7 +3175,7 @@ ErrCode BundleMgrHostImpl::GetSandboxAbilityInfo(const Want &want, int32_t appIn
     APP_LOGD("start GetSandboxAbilityInfo appIndex : %{public}d, userId : %{public}d", appIndex, userId);
     // check appIndex
     if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
-        APP_LOGE("the appIndex %{public}d is invalid", appIndex);
+        APP_LOGE("appIndex %{public}d invalid", appIndex);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
@@ -3187,7 +3186,7 @@ ErrCode BundleMgrHostImpl::GetSandboxAbilityInfo(const Want &want, int32_t appIn
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR;
     }
 
@@ -3205,7 +3204,7 @@ ErrCode BundleMgrHostImpl::GetSandboxExtAbilityInfos(const Want &want, int32_t a
     APP_LOGD("start GetSandboxExtAbilityInfos appIndex : %{public}d, userId : %{public}d", appIndex, userId);
     // check appIndex
     if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
-        APP_LOGE("the appIndex %{public}d is invalid", appIndex);
+        APP_LOGE("appIndex %{public}d invalid", appIndex);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
@@ -3216,7 +3215,7 @@ ErrCode BundleMgrHostImpl::GetSandboxExtAbilityInfos(const Want &want, int32_t a
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR;
     }
 
@@ -3234,7 +3233,7 @@ ErrCode BundleMgrHostImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityInf
     APP_LOGD("start GetSandboxHapModuleInfo appIndex : %{public}d, userId : %{public}d", appIndex, userId);
     // check appIndex
     if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
-        APP_LOGE("the appIndex %{public}d is invalid", appIndex);
+        APP_LOGE("appIndex %{public}d invalid", appIndex);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
@@ -3245,12 +3244,12 @@ ErrCode BundleMgrHostImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityInf
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR;
     }
     auto sandboxAppHelper = dataMgr->GetSandboxAppHelper();
     if (sandboxAppHelper == nullptr) {
-        APP_LOGE("sandboxAppHelper is nullptr");
+        APP_LOGE("null sandboxAppHelper");
         return ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR;
     }
     int32_t requestUserId = dataMgr->GetUserId(userId);
@@ -3277,7 +3276,7 @@ ErrCode BundleMgrHostImpl::GetMediaData(const std::string &bundleName, const std
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetMediaData(bundleName, moduleName, abilityName, mediaDataPtr, len, userId);
@@ -3328,7 +3327,7 @@ ErrCode BundleMgrHostImpl::GetAppProvisionInfo(const std::string &bundleName, in
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetAppProvisionInfo(bundleName, userId, appProvisionInfo);
@@ -3345,7 +3344,7 @@ ErrCode BundleMgrHostImpl::GetProvisionMetadata(const std::string &bundleName, i
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetProvisionMetadata(bundleName, userId, provisionMetadatas);
@@ -3365,7 +3364,7 @@ ErrCode BundleMgrHostImpl::GetAllSharedBundleInfo(std::vector<SharedBundleInfo> 
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetAllSharedBundleInfo(sharedBundles);
@@ -3388,7 +3387,7 @@ ErrCode BundleMgrHostImpl::GetSharedBundleInfo(const std::string &bundleName, co
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetSharedBundleInfo(bundleName, moduleName, sharedBundles);
@@ -3413,7 +3412,7 @@ ErrCode BundleMgrHostImpl::GetSharedBundleInfoBySelf(const std::string &bundleNa
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetSharedBundleInfoBySelf(bundleName, sharedBundleInfo);
@@ -3431,7 +3430,7 @@ ErrCode BundleMgrHostImpl::GetSharedDependencies(const std::string &bundleName, 
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetSharedDependencies(bundleName, moduleName, dependencies);
@@ -3441,7 +3440,7 @@ bool BundleMgrHostImpl::VerifyDependency(const std::string &sharedBundleName)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
 
@@ -3475,7 +3474,7 @@ bool BundleMgrHostImpl::IsPreInstallApp(const std::string &bundleName)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->IsPreInstallApp(bundleName);
@@ -3490,7 +3489,7 @@ ErrCode BundleMgrHostImpl::GetProxyDataInfos(const std::string &bundleName, cons
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetProxyDataInfos(bundleName, moduleName, userId, proxyDatas);
@@ -3504,7 +3503,7 @@ ErrCode BundleMgrHostImpl::GetAllProxyDataInfos(std::vector<ProxyData> &proxyDat
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetAllProxyDataInfos(userId, proxyDatas);
@@ -3526,7 +3525,7 @@ ErrCode BundleMgrHostImpl::GetSpecifiedDistributionType(const std::string &bundl
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetSpecifiedDistributionType(bundleName, specifiedDistributionType);
@@ -3547,7 +3546,7 @@ ErrCode BundleMgrHostImpl::GetAdditionalInfo(const std::string &bundleName,
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetAdditionalInfo(bundleName, additionalInfo);
@@ -3565,7 +3564,7 @@ ErrCode BundleMgrHostImpl::SetExtNameOrMIMEToApp(const std::string &bundleName, 
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->SetExtNameOrMIMEToApp(bundleName, moduleName, abilityName, extName, mimeType);
@@ -3583,7 +3582,7 @@ ErrCode BundleMgrHostImpl::DelExtNameOrMIMEToApp(const std::string &bundleName, 
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->DelExtNameOrMIMEToApp(bundleName, moduleName, abilityName, extName, mimeType);
@@ -3599,7 +3598,7 @@ bool BundleMgrHostImpl::QueryDataGroupInfos(const std::string &bundleName, int32
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->QueryDataGroupInfos(bundleName, userId, infos);
@@ -3610,7 +3609,7 @@ bool BundleMgrHostImpl::GetGroupDir(const std::string &dataGroupId, std::string 
     APP_LOGD("GetGroupDir dataGroupId: %{public}s", dataGroupId.c_str());
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->GetGroupDir(dataGroupId, dir);
@@ -3627,7 +3626,7 @@ bool BundleMgrHostImpl::QueryAppGalleryBundleName(std::string &bundleName)
     APP_LOGD("QueryAppGalleryBundleName in bundle host impl start");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     std::string abilityName;
@@ -3655,7 +3654,7 @@ ErrCode BundleMgrHostImpl::QueryExtensionAbilityInfosWithTypeName(const Want &wa
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     std::vector<ExtensionAbilityInfo> infos;
@@ -3696,11 +3695,11 @@ ErrCode BundleMgrHostImpl::QueryExtensionAbilityInfosOnlyWithTypeName(const std:
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     if (typeName.empty()) {
-        APP_LOGE("Input typeName is empty");
+        APP_LOGE("typeName empty");
         return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
     }
     std::vector<ExtensionAbilityInfo> infos;
@@ -3735,7 +3734,7 @@ ErrCode BundleMgrHostImpl::ResetAOTCompileStatus(const std::string &bundleName, 
     APP_LOGD("ResetAOTCompileStatus begin");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is null");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     std::string callingBundleName;
@@ -3766,7 +3765,7 @@ ErrCode BundleMgrHostImpl::GetJsonProfile(ProfileType profileType, const std::st
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetJsonProfile(profileType, bundleName, moduleName, profile, userId);
@@ -3799,7 +3798,7 @@ ErrCode BundleMgrHostImpl::SetAdditionalInfo(const std::string &bundleName, cons
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->SetAdditionalInfo(bundleName, additionalInfo);
@@ -3814,7 +3813,7 @@ ErrCode BundleMgrHostImpl::CreateBundleDataDir(int32_t userId)
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->CreateBundleDataDir(userId);
@@ -3829,7 +3828,7 @@ ErrCode BundleMgrHostImpl::UpdateAppEncryptedStatus(const std::string &bundleNam
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->UpdateAppEncryptedStatus(bundleName, isExisted, appIndex);
@@ -3882,7 +3881,7 @@ ErrCode BundleMgrHostImpl::GetRecoverableApplicationInfo(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     int32_t userId = AccountHelper::GetCurrentActiveUserId();
@@ -3924,7 +3923,7 @@ ErrCode BundleMgrHostImpl::GetUninstalledBundleInfo(const std::string bundleName
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     int32_t userId = AccountHelper::GetCurrentActiveUserId();
@@ -3954,7 +3953,7 @@ bool BundleMgrHostImpl::IsBundleExist(const std::string &bundleName)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     return dataMgr->IsBundleExist(bundleName);
@@ -3979,7 +3978,7 @@ ErrCode BundleMgrHostImpl::CanOpenLink(
     APP_LOGD("start CanOpenLink, link : %{public}s", link.c_str());
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->CanOpenLink(link, canOpen);
@@ -3990,7 +3989,7 @@ ErrCode BundleMgrHostImpl::GetOdid(std::string &odid)
     APP_LOGD("start GetOdid");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetOdid(odid);
@@ -4009,7 +4008,7 @@ ErrCode BundleMgrHostImpl::GetAllPreinstalledApplicationInfos(
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     std::vector<PreInstallBundleInfo> preInstallBundleInfos = dataMgr->GetAllPreInstallBundleInfos();
@@ -4027,8 +4026,7 @@ ErrCode BundleMgrHostImpl::GetAllPreinstalledApplicationInfos(
 ErrCode BundleMgrHostImpl::GetAllBundleInfoByDeveloperId(const std::string &developerId,
     std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
-    APP_LOGI("start GetAllBundleInfoByDeveloperId for developerId: %{public}s with user: %{public}d",
-        developerId.c_str(), userId);
+    APP_LOGI("start, developerId: %{public}s, user: %{public}d", developerId.c_str(), userId);
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -4040,7 +4038,7 @@ ErrCode BundleMgrHostImpl::GetAllBundleInfoByDeveloperId(const std::string &deve
     APP_LOGI("verify permission success, begin to GetAllBundleInfoByDeveloperId");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetAllBundleInfoByDeveloperId(developerId, bundleInfos, userId);
@@ -4049,8 +4047,7 @@ ErrCode BundleMgrHostImpl::GetAllBundleInfoByDeveloperId(const std::string &deve
 ErrCode BundleMgrHostImpl::GetDeveloperIds(const std::string &appDistributionType,
     std::vector<std::string> &developerIdList, int32_t userId)
 {
-    APP_LOGI("start GetDeveloperIds for appDistributionType: %{public}s with user: %{public}d",
-        appDistributionType.c_str(), userId);
+    APP_LOGI("start, appDistributionType: %{public}s, user: %{public}d", appDistributionType.c_str(), userId);
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -4062,7 +4059,7 @@ ErrCode BundleMgrHostImpl::GetDeveloperIds(const std::string &appDistributionTyp
     APP_LOGI("verify permission success, begin to GetDeveloperIds");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetDeveloperIds(appDistributionType, developerIdList, userId);
@@ -4084,7 +4081,7 @@ ErrCode BundleMgrHostImpl::SwitchUninstallState(const std::string &bundleName, c
     APP_LOGD("verify permission success, begin to SwitchUninstallState");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     auto resCode = dataMgr->SwitchUninstallState(bundleName, state, isNeedSendNotify);
@@ -4173,7 +4170,7 @@ ErrCode BundleMgrHostImpl::QueryAbilityInfoByContinueType(const std::string &bun
     APP_LOGD("verify permission success, begin to QueryAbilityInfoByContinueType");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         EventReport::SendQueryAbilityInfoByContinueTypeSysEvent(bundleName, EMPTY_ABILITY_NAME,
             ERR_BUNDLE_MANAGER_INTERNAL_ERROR, userId, continueType);
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
@@ -4212,7 +4209,7 @@ ErrCode BundleMgrHostImpl::QueryCloneAbilityInfo(const ElementName &element,
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     auto res = dataMgr->QueryCloneAbilityInfo(element, flags, userId, appIndex, abilityInfo);
@@ -4240,7 +4237,7 @@ ErrCode BundleMgrHostImpl::GetCloneBundleInfo(const std::string &bundleName, int
     APP_LOGD("verify permission success, begin to GetCloneBundleInfo");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     auto res = dataMgr->GetCloneBundleInfo(bundleName, flags, appIndex, bundleInfo, userId);
@@ -4268,7 +4265,7 @@ ErrCode BundleMgrHostImpl::GetCloneAppIndexes(const std::string &bundleName, std
     APP_LOGD("verify permission success, begin to GetCloneAppIndexes");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     appIndexes = dataMgr->GetCloneAppIndexes(bundleName, userId);
@@ -4280,7 +4277,7 @@ ErrCode BundleMgrHostImpl::GetLaunchWant(Want &want)
     APP_LOGD("start GetLaunchWant");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     auto uid = IPCSkeleton::GetCallingUid();
@@ -4305,7 +4302,7 @@ ErrCode BundleMgrHostImpl::QueryCloneExtensionAbilityInfoWithAppIndex(const Elem
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     std::string bundleName = element.GetBundleName();
@@ -4337,7 +4334,7 @@ ErrCode BundleMgrHostImpl::GetSignatureInfoByBundleName(const std::string &bundl
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetSignatureInfoByBundleName(bundleName, signatureInfo);
@@ -4371,7 +4368,7 @@ ErrCode BundleMgrHostImpl::AddDesktopShortcutInfo(const ShortcutInfo &shortcutIn
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->AddDesktopShortcutInfo(shortcutInfo, userId);
@@ -4389,7 +4386,7 @@ ErrCode BundleMgrHostImpl::DeleteDesktopShortcutInfo(const ShortcutInfo &shortcu
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->DeleteDesktopShortcutInfo(shortcutInfo, userId);
@@ -4407,7 +4404,7 @@ ErrCode BundleMgrHostImpl::GetAllDesktopShortcutInfo(int32_t userId, std::vector
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetAllDesktopShortcutInfo(userId, shortcutInfos);
@@ -4433,7 +4430,7 @@ ErrCode BundleMgrHostImpl::GetOdidByBundleName(const std::string &bundleName, st
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetOdidByBundleName(bundleName, odid);
@@ -4462,7 +4459,7 @@ ErrCode BundleMgrHostImpl::GetContinueBundleNames(
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->GetContinueBundleNames(continueBundleName, bundleNames, userId);
@@ -4483,7 +4480,7 @@ ErrCode BundleMgrHostImpl::IsBundleInstalled(const std::string &bundleName, int3
 
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return dataMgr->IsBundleInstalled(bundleName, userId, appIndex, isInstalled);

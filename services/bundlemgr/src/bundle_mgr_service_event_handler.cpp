@@ -191,18 +191,18 @@ BMSEventHandler::~BMSEventHandler()
 
 void BMSEventHandler::BmsStartEvent()
 {
-    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "BmsStartEvent start");
+    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "start");
     BeforeBmsStart();
     OnBmsStarting();
     AfterBmsStart();
-    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "BmsStartEvent end");
+    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "end");
 }
 
 void BMSEventHandler::BeforeBmsStart()
 {
     needNotifyBundleScanStatus_ = false;
     if (!BundlePermissionMgr::Init()) {
-        LOG_W(BMS_TAG_DEFAULT, "BundlePermissionMgr::Init failed");
+        LOG_W(BMS_TAG_DEFAULT, "init failed");
     }
 
     EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_START);
@@ -210,10 +210,10 @@ void BMSEventHandler::BeforeBmsStart()
 
 void BMSEventHandler::OnBmsStarting()
 {
-    LOG_I(BMS_TAG_DEFAULT, "BMSEventHandler OnBmsStarting start");
+    LOG_I(BMS_TAG_DEFAULT, "start");
     // Judge whether there is install info in the persistent Db
     if (LoadInstallInfosFromDb()) {
-        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "OnBmsStarting Load install info from db success");
+        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "load install info from db success");
         BundleRebootStartEvent();
         return;
     }
@@ -221,7 +221,7 @@ void BMSEventHandler::OnBmsStarting()
     // If the preInstall infos does not exist in preInstall db,
     // all preInstall directory applications will be reinstalled.
     if (!LoadAllPreInstallBundleInfos()) {
-        LOG_E(BMS_TAG_DEFAULT, "OnBmsStarting Load all preInstall bundleInfos failed");
+        LOG_E(BMS_TAG_DEFAULT, "load all preInstall bundleInfos failed");
         needRebootOta_ = true;
     }
 
@@ -249,28 +249,28 @@ void BMSEventHandler::OnBmsStarting()
             break;
         }
         case ResultCode::REINSTALL_OK: {
-            LOG_I(BMS_TAG_DEFAULT, "OnBmsStarting ReInstall all haps");
+            LOG_I(BMS_TAG_DEFAULT, "reInstall all haps");
             needNotifyBundleScanStatus_ = true;
             break;
         }
         case ResultCode::NO_INSTALLED_DATA: {
             // First boot
-            LOG_I(BMS_TAG_DEFAULT, "OnBmsStarting first boot");
+            LOG_I(BMS_TAG_DEFAULT, "first boot");
             BundleBootStartEvent();
             break;
         }
         default:
-            LOG_E(BMS_TAG_DEFAULT, "System internal error, install informations missing");
+            LOG_E(BMS_TAG_DEFAULT, "system internal error");
             break;
     }
 
     SaveSystemFingerprint();
-    LOG_I(BMS_TAG_DEFAULT, "BMSEventHandler OnBmsStarting end");
+    LOG_I(BMS_TAG_DEFAULT, "end");
 }
 
 void BMSEventHandler::AfterBmsStart()
 {
-    LOG_I(BMS_TAG_DEFAULT, "BMSEventHandler AfterBmsStart start");
+    LOG_I(BMS_TAG_DEFAULT, "start");
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     if (OHOS::system::GetBoolParameter(ServiceConstants::DEVELOPERMODE_STATE, false)) {
         DelayedSingleton<QuickFixBootScanner>::GetInstance()->ProcessQuickFixBootUp();
@@ -290,7 +290,7 @@ void BMSEventHandler::AfterBmsStart()
     BundleResourceHelper::RegisterCommonEventSubscriber();
     BundleResourceHelper::RegisterConfigurationObserver();
     ProcessCheckAppEl1Dir();
-    LOG_I(BMS_TAG_DEFAULT, "BMSEventHandler AfterBmsStart end");
+    LOG_I(BMS_TAG_DEFAULT, "end");
 }
 
 void BMSEventHandler::ClearCache()
@@ -305,7 +305,7 @@ bool BMSEventHandler::LoadInstallInfosFromDb()
     LOG_I(BMS_TAG_DEFAULT, "Load install infos from db");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return false;
     }
 
@@ -360,12 +360,12 @@ void BMSEventHandler::BundleRebootStartEvent()
 
 ResultCode BMSEventHandler::GuardAgainstInstallInfosLossedStrategy()
 {
-    LOG_I(BMS_TAG_DEFAULT, "GuardAgainstInstallInfosLossedStrategy start");
+    LOG_I(BMS_TAG_DEFAULT, "start");
     // Check user path, and parse userData to InnerBundleUserInfo
     std::map<std::string, std::vector<InnerBundleUserInfo>> innerBundleUserInfoMaps;
     ScanResultCode scanResultCode = ScanAndAnalyzeUserDatas(innerBundleUserInfoMaps);
     if (scanResultCode == ScanResultCode::SCAN_NO_DATA) {
-        LOG_E(BMS_TAG_DEFAULT, "Scan the user data directory failed");
+        LOG_E(BMS_TAG_DEFAULT, "Scan failed");
         return ResultCode::NO_INSTALLED_DATA;
     }
 
@@ -382,7 +382,7 @@ ResultCode BMSEventHandler::GuardAgainstInstallInfosLossedStrategy()
     std::map<std::string, std::vector<InnerBundleInfo>> installInfos;
     ScanAndAnalyzeInstallInfos(installInfos);
     if (installInfos.empty()) {
-        LOG_E(BMS_TAG_DEFAULT, "check bundle path failed due to hap lossd or parse failed");
+        LOG_E(BMS_TAG_DEFAULT, "check bundle path failed");
         return ResultCode::SYSTEM_ERROR;
     }
 
@@ -509,7 +509,7 @@ ResultCode BMSEventHandler::ReInstallAllInstallDirApps()
 
     auto installer = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
     if (installer == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "installer is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null installer");
         return ResultCode::SYSTEM_ERROR;
     }
 
@@ -600,7 +600,7 @@ void BMSEventHandler::GetPreInstallRootDirList(std::vector<std::string> &rootDir
                 continue;
             }
 
-            LOG_NOFUNC_I(BMS_TAG_DEFAULT, "GetPreInstallRootDirList cfgDir: %{public}s", cfgDir);
+            LOG_NOFUNC_I(BMS_TAG_DEFAULT, "cfgDir: %{public}s", cfgDir);
             rootDirList.emplace_back(cfgDir);
         }
 
@@ -967,7 +967,7 @@ void BMSEventHandler::InnerProcessBootPreBundleProFileInstall(int32_t userId)
         LOG_D(BMS_TAG_DEFAULT, "Inner process boot preBundle proFile install %{public}s",
             installInfo.ToString().c_str());
         if (uninstallList_.find(installInfo.bundleDir) != uninstallList_.end()) {
-            LOG_I(BMS_TAG_DEFAULT, "bundle(%{public}s) not allowed installed when boot", installInfo.bundleDir.c_str());
+            LOG_I(BMS_TAG_DEFAULT, "bundle(%{public}s) not installed", installInfo.bundleDir.c_str());
             continue;
         }
         if (installInfo.bundleDir.find(PRE_INSTALL_HSP_PATH) != std::string::npos) {
@@ -1001,19 +1001,19 @@ void BMSEventHandler::AddTaskParallel(
 {
     int32_t taskTotalNum = static_cast<int32_t>(tasks.size());
     if (taskTotalNum <= 0) {
-        LOG_E(BMS_TAG_DEFAULT, "The number of tasks is empty");
+        LOG_E(BMS_TAG_DEFAULT, "number empty");
         return;
     }
 
     auto bundleMgrService = DelayedSingleton<BundleMgrService>::GetInstance();
     if (bundleMgrService == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "bundleMgrService is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null bundleMgrService");
         return;
     }
 
     sptr<BundleInstallerHost> installerHost = bundleMgrService->GetBundleInstaller();
     if (installerHost == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "installerHost is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null installerHost");
         return;
     }
 
@@ -1111,7 +1111,7 @@ void BMSEventHandler::SetAllInstallFlag() const
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
 
@@ -1125,7 +1125,7 @@ void BMSEventHandler::OnBundleRebootStart()
 
 void BMSEventHandler::ProcessRebootBundle()
 {
-    LOG_I(BMS_TAG_DEFAULT, "BMSEventHandler Process reboot bundle start");
+    LOG_I(BMS_TAG_DEFAULT, "start");
     LoadAllPreInstallBundleInfos();
     BundleResourceHelper::DeleteNotExistResourceInfo();
     InnerProcessRebootUninstallWrongBundle();
@@ -1154,7 +1154,7 @@ bool BMSEventHandler::CheckOtaFlag(OTAFlag flag, bool &result)
 {
     auto bmsPara = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
     if (bmsPara == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "bmsPara is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null bmsPara");
         return false;
     }
 
@@ -1203,11 +1203,11 @@ void BMSEventHandler::ProcessCheckAppDataDir()
     bool checkElDir = false;
     CheckOtaFlag(OTAFlag::CHECK_ELDIR, checkElDir);
     if (checkElDir) {
-        LOG_I(BMS_TAG_DEFAULT, "Not need to check data dir due to has checked");
+        LOG_I(BMS_TAG_DEFAULT, "has checked");
         return;
     }
 
-    LOG_I(BMS_TAG_DEFAULT, "Need to check data dir");
+    LOG_I(BMS_TAG_DEFAULT, "check data dir");
     InnerProcessCheckAppDataDir();
     UpdateOtaFlag(OTAFlag::CHECK_ELDIR);
 }
@@ -1216,7 +1216,7 @@ void BMSEventHandler::InnerProcessCheckAppDataDir()
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
 
@@ -1240,10 +1240,10 @@ void BMSEventHandler::ProcessCheckPreinstallData()
     bool checkPreinstallData = false;
     CheckOtaFlag(OTAFlag::CHECK_PREINSTALL_DATA, checkPreinstallData);
     if (checkPreinstallData) {
-        LOG_I(BMS_TAG_DEFAULT, "Not need to check preinstall app data due to has checked");
+        LOG_I(BMS_TAG_DEFAULT, "has checked");
         return;
     }
-    LOG_I(BMS_TAG_DEFAULT, "Need to check preinstall data");
+    LOG_I(BMS_TAG_DEFAULT, "check preinstall data");
     InnerProcessCheckPreinstallData();
     UpdateOtaFlag(OTAFlag::CHECK_PREINSTALL_DATA);
 }
@@ -1252,7 +1252,7 @@ void BMSEventHandler::InnerProcessCheckPreinstallData()
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::vector<PreInstallBundleInfo> preInstallBundleInfos = dataMgr->GetAllPreInstallBundleInfos();
@@ -1291,10 +1291,10 @@ void BMSEventHandler::ProcessCheckAppLogDir()
     bool checkLogDir = false;
     CheckOtaFlag(OTAFlag::CHECK_LOG_DIR, checkLogDir);
     if (checkLogDir) {
-        LOG_I(BMS_TAG_DEFAULT, "Not need to check log dir due to has checked");
+        LOG_I(BMS_TAG_DEFAULT, "has checked");
         return;
     }
-    LOG_I(BMS_TAG_DEFAULT, "Need to check log dir");
+    LOG_I(BMS_TAG_DEFAULT, "check log dir");
     InnerProcessCheckAppLogDir();
     UpdateOtaFlag(OTAFlag::CHECK_LOG_DIR);
 }
@@ -1303,7 +1303,7 @@ void BMSEventHandler::InnerProcessCheckAppLogDir()
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::vector<BundleInfo> bundleInfos;
@@ -1319,10 +1319,10 @@ void BMSEventHandler::ProcessCheckAppFileManagerDir()
     bool checkDir = false;
     CheckOtaFlag(OTAFlag::CHECK_FILE_MANAGER_DIR, checkDir);
     if (checkDir) {
-        LOG_I(BMS_TAG_DEFAULT, "Not need to check file manager dir due to has checked");
+        LOG_I(BMS_TAG_DEFAULT, "has checked");
         return;
     }
-    LOG_I(BMS_TAG_DEFAULT, "Need to check file manager dir");
+    LOG_I(BMS_TAG_DEFAULT, "check file manager dir");
     InnerProcessCheckAppFileManagerDir();
     UpdateOtaFlag(OTAFlag::CHECK_FILE_MANAGER_DIR);
 }
@@ -1331,7 +1331,7 @@ void BMSEventHandler::InnerProcessCheckAppFileManagerDir()
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::vector<BundleInfo> bundleInfos;
@@ -1347,10 +1347,10 @@ void BMSEventHandler::ProcessCheckShaderCacheDir()
     bool checkShaderCache = false;
     CheckOtaFlag(OTAFlag::CHECK_SHADER_CAHCE_DIR, checkShaderCache);
     if (checkShaderCache) {
-        LOG_I(BMS_TAG_DEFAULT, "Not need to check shader cache dir due to has checked");
+        LOG_I(BMS_TAG_DEFAULT, "has checked");
         return;
     }
-    LOG_I(BMS_TAG_DEFAULT, "Need to check shader cache dir");
+    LOG_I(BMS_TAG_DEFAULT, "check shader cache dir");
     InnerProcessCheckShaderCacheDir();
     UpdateOtaFlag(OTAFlag::CHECK_SHADER_CAHCE_DIR);
 }
@@ -1359,7 +1359,7 @@ void BMSEventHandler::InnerProcessCheckShaderCacheDir()
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::vector<BundleInfo> bundleInfos;
@@ -1403,10 +1403,10 @@ void BMSEventHandler::ProcessNewBackupDir()
         LOG_D(BMS_TAG_DEFAULT, "Not need to check back up dir due to has checked");
         return;
     }
-    LOG_I(BMS_TAG_DEFAULT, "Need to check back up dir");
+    LOG_I(BMS_TAG_DEFAULT, "check back up dir");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::set<int32_t> userIds = dataMgr->GetAllUser();
@@ -1416,7 +1416,7 @@ void BMSEventHandler::ProcessNewBackupDir()
         }
         std::vector<BundleInfo> bundleInfos;
         if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId)) {
-            LOG_W(BMS_TAG_DEFAULT, "ProcessNewBackupDir GetAllBundleInfos failed");
+            LOG_W(BMS_TAG_DEFAULT, "getAllBundleInfos failed");
             continue;
         }
         UpdateAppDataMgr::ProcessNewBackupDir(bundleInfos, userId);
@@ -1444,7 +1444,7 @@ void BMSEventHandler::InnerProcessCheckCloudShaderDir()
 
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_W(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_W(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
 
@@ -1478,7 +1478,7 @@ void BMSEventHandler::InnerProcessCheckRecoverableApplicationInfo()
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::vector<PreInstallBundleInfo> preInstallBundleInfos = dataMgr->GetAllPreInstallBundleInfos();
@@ -1526,25 +1526,25 @@ static void SendToStorageQuota(const std::string &bundleName, const int32_t uid,
 #ifdef STORAGE_SERVICE_ENABLE
     auto systemAbilityManager = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (!systemAbilityManager) {
-        LOG_W(BMS_TAG_DEFAULT, "SendToStorageQuota, systemAbilityManager error");
+        LOG_W(BMS_TAG_DEFAULT, "systemAbilityManager error");
         return;
     }
 
     auto remote = systemAbilityManager->CheckSystemAbility(STORAGE_MANAGER_MANAGER_ID);
     if (!remote) {
-        LOG_W(BMS_TAG_DEFAULT, "SendToStorageQuota, CheckSystemAbility error");
+        LOG_W(BMS_TAG_DEFAULT, "checkSystemAbility error");
         return;
     }
 
     auto proxy = iface_cast<StorageManager::IStorageManager>(remote);
     if (!proxy) {
-        LOG_W(BMS_TAG_DEFAULT, "SendToStorageQuotactl, proxy get error");
+        LOG_W(BMS_TAG_DEFAULT, "proxy get error");
         return;
     }
 
     int err = proxy->SetBundleQuota(bundleName, uid, bundleDataDirPath, limitSizeMb);
     if (err != ERR_OK) {
-        LOG_W(BMS_TAG_DEFAULT, "SendToStorageQuota, SetBundleQuota error, err=%{public}d, uid=%{public}d", err, uid);
+        LOG_W(BMS_TAG_DEFAULT, "setBundleQuota error=%{public}d, uid=%{public}d", err, uid);
     }
 #endif // STORAGE_SERVICE_ENABLE
 }
@@ -1563,7 +1563,7 @@ void BMSEventHandler::PrepareBundleDirQuota(const std::string &bundleName, const
     int32_t ret = GetParameter(SYSTEM_PARAM_ATOMICSERVICE_DATASIZE_THRESHOLD.c_str(), "",
         szAtomicDatasizeThresholdMb, THRESHOLD_VAL_LEN);
     if (ret <= 0) {
-        LOG_I(BMS_TAG_DEFAULT, "GetParameter failed");
+        LOG_E(BMS_TAG_DEFAULT, "getParameter failed");
     } else if (strcmp(szAtomicDatasizeThresholdMb, "") != 0) {
         atomicserviceDatasizeThreshold = atoi(szAtomicDatasizeThresholdMb);
         LOG_I(BMS_TAG_DEFAULT, "InstalldQuotaUtils init atomicserviceDataThreshold mb success");
@@ -1581,7 +1581,7 @@ void BMSEventHandler::RefreshQuotaForAllUid()
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::map<std::string, InnerBundleInfo> infos = dataMgr->GetAllInnerBundleInfos();
@@ -1613,7 +1613,7 @@ bool BMSEventHandler::LoadAllPreInstallBundleInfos()
 
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return false;
     }
 
@@ -1629,7 +1629,7 @@ bool BMSEventHandler::LoadAllPreInstallBundleInfos()
 
 void BMSEventHandler::ProcessRebootBundleInstall()
 {
-    LOG_I(BMS_TAG_DEFAULT, "BMSEventHandler Process reboot bundle install start");
+    LOG_I(BMS_TAG_DEFAULT, "start");
 #ifdef USE_PRE_BUNDLE_PROFILE
     if (LoadPreInstallProFile()) {
         ProcessReBootPreBundleProFileInstall();
@@ -1646,13 +1646,12 @@ void BMSEventHandler::ProcessReBootPreBundleProFileInstall()
     std::list<std::string> sharedBundleDirs;
     for (const auto &installInfo : installList_) {
         if (uninstallList_.find(installInfo.bundleDir) != uninstallList_.end()) {
-            LOG_NOFUNC_W(BMS_TAG_DEFAULT, "(%{public}s) not allowed installed when reboot",
-                installInfo.bundleDir.c_str());
+            LOG_NOFUNC_W(BMS_TAG_DEFAULT, "(%{public}s) not installed", installInfo.bundleDir.c_str());
             continue;
         }
 
         if (installInfo.bundleDir.find(PRE_INSTALL_HSP_PATH) != std::string::npos) {
-            LOG_NOFUNC_I(BMS_TAG_DEFAULT, "found shared bundle path: %{public}s", installInfo.bundleDir.c_str());
+            LOG_NOFUNC_I(BMS_TAG_DEFAULT, "shared bundle path: %{public}s", installInfo.bundleDir.c_str());
             sharedBundleDirs.emplace_back(installInfo.bundleDir);
         } else {
             bundleDirs.emplace_back(installInfo.bundleDir);
@@ -1686,7 +1685,7 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
 
@@ -1825,18 +1824,18 @@ bool BMSEventHandler::InnerMultiProcessBundleInstall(
     Constants::AppType appType)
 {
     if (needInstallMap.empty()) {
-        LOG_I(BMS_TAG_DEFAULT, "no bundle need to update when ota");
+        LOG_I(BMS_TAG_DEFAULT, "no bundle update");
         return true;
     }
     auto bundleMgrService = DelayedSingleton<BundleMgrService>::GetInstance();
     if (bundleMgrService == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "bundleMgrService is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null bundleMgrService");
         return false;
     }
 
     sptr<BundleInstallerHost> installerHost = bundleMgrService->GetBundleInstaller();
     if (installerHost == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "installerHost is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null installerHost");
         return false;
     }
 
@@ -1896,7 +1895,7 @@ void BMSEventHandler::InnerProcessRebootSharedBundleInstall(
     LOG_I(BMS_TAG_DEFAULT, "InnerProcessRebootSharedBundleInstall");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     for (const auto &scanPath : scanPathList) {
@@ -1923,7 +1922,7 @@ void BMSEventHandler::InnerProcessRebootSharedBundleInstall(
         InnerBundleInfo oldBundleInfo;
         bool hasInstalled = dataMgr->FetchInnerBundleInfo(bundleName, oldBundleInfo);
         if (!hasInstalled) {
-            LOG_W(BMS_TAG_DEFAULT, "app(%{public}s) has been uninstalled and do not OTA install", bundleName.c_str());
+            LOG_W(BMS_TAG_DEFAULT, "app(%{public}s) not OTA install", bundleName.c_str());
             continue;
         }
 
@@ -1949,7 +1948,7 @@ void BMSEventHandler::InnerProcessRebootSystemHspInstall(const std::list<std::st
     LOG_NOFUNC_I(BMS_TAG_DEFAULT, "InnerProcessRebootSystemHspInstall");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     for (const auto &scanPath : scanPathList) {
@@ -1976,7 +1975,7 @@ void BMSEventHandler::InnerProcessRebootSystemHspInstall(const std::list<std::st
         InnerBundleInfo oldBundleInfo;
         bool hasInstalled = dataMgr->FetchInnerBundleInfo(bundleName, oldBundleInfo);
         if (!hasInstalled) {
-            LOG_W(BMS_TAG_DEFAULT, "app(%{public}s) has been uninstalled and do not OTA install", bundleName.c_str());
+            LOG_W(BMS_TAG_DEFAULT, "app(%{public}s) not OTA install", bundleName.c_str());
             continue;
         }
         if (oldBundleInfo.GetVersionCode() > versionCode) {
@@ -2003,10 +2002,10 @@ void BMSEventHandler::InnerProcessRebootSystemHspInstall(const std::list<std::st
 
 void BMSEventHandler::ProcessRebootAppServiceUninstall()
 {
-    APP_LOGI("Reboot scan and OTA uninstall for appServiceFwk start");
+    APP_LOGI("start");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return;
     }
     for (const auto &loadIter : loadExistData_) {
@@ -2018,7 +2017,7 @@ void BMSEventHandler::ProcessRebootAppServiceUninstall()
 
         InnerBundleInfo info;
         if (!dataMgr->FetchInnerBundleInfo(bundleName, info)) {
-            APP_LOGW("app(%{public}s) maybe has been uninstall.", bundleName.c_str());
+            APP_LOGW("app(%{public}s) uninstall.", bundleName.c_str());
             continue;
         }
         if (info.GetApplicationBundleType() != BundleType::APP_SERVICE_FWK) {
@@ -2049,14 +2048,14 @@ void BMSEventHandler::ProcessRebootAppServiceUninstall()
             DeletePreInfoInDb(bundleName, preBundlePath, false);
         }
     }
-    APP_LOGI("Reboot scan and OTA uninstall for appServiceFwk success");
+    APP_LOGI("success");
 }
 
 bool BMSEventHandler::InnerProcessUninstallAppServiceModule(const InnerBundleInfo &innerBundleInfo,
     const std::unordered_map<std::string, InnerBundleInfo> &infos, bool &isDownGrade)
 {
     if (infos.empty()) {
-        APP_LOGI("bundleName:%{public}s infos is empty", innerBundleInfo.GetBundleName().c_str());
+        APP_LOGE("bundleName:%{public}s infos empty", innerBundleInfo.GetBundleName().c_str());
         return false;
     }
     if (innerBundleInfo.GetVersionCode() > infos.begin()->second.GetVersionCode()) {
@@ -2081,7 +2080,7 @@ bool BMSEventHandler::InnerProcessUninstallAppServiceModule(const InnerBundleInf
         }
 
         if (!isModuleExist) {
-            APP_LOGI("ProcessRebootBundleUninstall OTA app(%{public}s) uninstall module(%{public}s).",
+            APP_LOGI("ota app(%{public}s) uninstall module(%{public}s)",
                 innerBundleInfo.GetBundleName().c_str(), moduleName.c_str());
             moduleNeedUnsinstall.emplace_back(moduleName);
         }
@@ -2118,7 +2117,7 @@ bool BMSEventHandler::IsNeedToUpdateSharedHspByHash(
     std::string moduleName = newInfo.GetCurrentModulePackage();
     std::string newModuleBuildHash;
     if (!newInfo.GetModuleBuildHash(moduleName, newModuleBuildHash)) {
-        LOG_E(BMS_TAG_DEFAULT, "internal error, can not find module %{public}s", moduleName.c_str());
+        LOG_E(BMS_TAG_DEFAULT, "not find module %{public}s", moduleName.c_str());
         return false;
     }
 
@@ -2155,7 +2154,7 @@ void BMSEventHandler::SaveSystemFingerprint()
 {
     auto bmsPara = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
     if (bmsPara == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "bmsPara is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null bmsPara");
         return;
     }
 
@@ -2241,7 +2240,7 @@ bool BMSEventHandler::HandleInstallHmp(
     const std::map<std::string, std::vector<std::string>> &moduleUpdateAppServiceMap,
     const std::map<std::string, std::vector<std::string>> &moduleUpdateNotAppServiceMap)
 {
-    LOG_I(BMS_TAG_DEFAULT, "begin to HandleInstallHmp");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     for (const auto &item : moduleUpdateAppServiceMap) {
         LOG_I(BMS_TAG_DEFAULT, "begin to install hmp %{public}s", item.first.c_str());
         if (!HandleInstallModuleUpdateSystemHsp(item.second)) {
@@ -2341,7 +2340,7 @@ bool BMSEventHandler::CheckAppIsUpdatedByUser(const std::string& appDir)
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "dataMgr is null");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return false;
     }
     std::string bundleName = GetBundleNameByPreInstallPath(appDir);
@@ -2360,11 +2359,11 @@ bool BMSEventHandler::CheckAppIsUpdatedByUser(const std::string& appDir)
     for (const auto &hapInfo : bundleInfo.hapModuleInfos) {
         if (hapInfo.hapPath.size() > std::string(HAP_PATH_DATA_AREA).size() &&
             hapInfo.hapPath.compare(0, std::string(HAP_PATH_DATA_AREA).size(), std::string(HAP_PATH_DATA_AREA)) == 0) {
-            LOG_I(BMS_TAG_DEFAULT, "%{public}s has been updated by user", hapInfo.name.c_str());
+            LOG_I(BMS_TAG_DEFAULT, "%{public}s updated", hapInfo.name.c_str());
             return true;
         }
     }
-    LOG_I(BMS_TAG_DEFAULT, "%{public}s has not been updated by user", bundleName.c_str());
+    LOG_E(BMS_TAG_DEFAULT, "%{public}s not updated", bundleName.c_str());
     return false;
 }
 
@@ -2502,7 +2501,7 @@ void BMSEventHandler::ModuleUpdateRollBack()
         if (item.second) {
             continue;
         }
-        LOG_W(BMS_TAG_DEFAULT, "hmp %{public}s need to rollback", item.first.c_str());
+        LOG_W(BMS_TAG_DEFAULT, "hmp %{public}s rollback", item.first.c_str());
         // rollback hmp which install failed
         std::shared_ptr<HmpBundleInstaller> installer = std::make_shared<HmpBundleInstaller>();
         installer->RollbackHmpBundle(moduleUpdateAppService_[item.first], moduleUpdateNormalApp_[item.first]);
@@ -2546,7 +2545,7 @@ void BMSEventHandler::HandleHmpUninstall()
     for (const auto &item : hmpBundlePathInfos_) {
         std::string hmpName = item.second.hmpName;
         if (moduleUpdateStatus_ == ModuleUpdateStatus::UPDATE && !moduleUpdateInstallResults_[hmpName]) {
-            LOG_I(BMS_TAG_DEFAULT, "hmp %{public}s update failed, it has been rollback", hmpName.c_str());
+            LOG_E(BMS_TAG_DEFAULT, "hmp %{public}s update failed", hmpName.c_str());
             continue;
         }
         std::shared_ptr<HmpBundleInstaller> installer = std::make_shared<HmpBundleInstaller>();
@@ -2646,10 +2645,10 @@ void BMSEventHandler::AddParseInfosToMap(
 
 void BMSEventHandler::ProcessRebootBundleUninstall()
 {
-    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "Reboot scan and OTA uninstall start");
+    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "start");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
 
@@ -2660,7 +2659,7 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
             bundleName, BundleFlag::GET_BUNDLE_DEFAULT, hasInstalledInfo, Constants::ANY_USERID);
         auto listIter = hapParseInfoMap_.find(bundleName);
         if (listIter == hapParseInfoMap_.end()) {
-            LOG_I(BMS_TAG_DEFAULT, "ProcessRebootBundleUninstall OTA uninstall app(%{public}s)", bundleName.c_str());
+            LOG_I(BMS_TAG_DEFAULT, "OTA uninstall app(%{public}s)", bundleName.c_str());
             if (InnerProcessUninstallForExistPreBundle(hasInstalledInfo)) {
                 continue;
             }
@@ -2677,7 +2676,7 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
         }
 
         if (!hasBundleInstalled) {
-            LOG_W(BMS_TAG_DEFAULT, "app(%{public}s) maybe has been uninstall", bundleName.c_str());
+            LOG_W(BMS_TAG_DEFAULT, "app(%{public}s) uninstall", bundleName.c_str());
             continue;
         }
         // Check the installed module
@@ -2706,18 +2705,18 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
         }
     }
 
-    LOG_I(BMS_TAG_DEFAULT, "Reboot scan and OTA uninstall success");
+    LOG_I(BMS_TAG_DEFAULT, "success");
 }
 
 bool BMSEventHandler::InnerProcessUninstallModule(const BundleInfo &bundleInfo,
     const std::unordered_map<std::string, InnerBundleInfo> &infos, bool &isDownGrade)
 {
     if (infos.empty()) {
-        LOG_I(BMS_TAG_DEFAULT, "bundleName:%{public}s infos is empty", bundleInfo.name.c_str());
+        LOG_E(BMS_TAG_DEFAULT, "bundleName:%{public}s infos empty", bundleInfo.name.c_str());
         return false;
     }
     if (bundleInfo.versionCode > infos.begin()->second.GetVersionCode()) {
-        LOG_I(BMS_TAG_DEFAULT, "%{public}s version code is bigger than new pre-hap", bundleInfo.name.c_str());
+        LOG_E(BMS_TAG_DEFAULT, "%{public}s version code is bigger than new pre-hap", bundleInfo.name.c_str());
         isDownGrade = true;
         return false;
     }
@@ -2727,8 +2726,7 @@ bool BMSEventHandler::InnerProcessUninstallModule(const BundleInfo &bundleInfo,
         }
     }
     if (bundleInfo.hapModuleNames.size() == 1) {
-        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "InnerProcessUninstallModule -n %{public}s only one module forbid uninstall",
-            bundleInfo.name.c_str());
+        LOG_NOFUNC_E(BMS_TAG_DEFAULT, "%{public}s one module forbid uninstall", bundleInfo.name.c_str());
         return false;
     }
     bool needUninstallModule = false;
@@ -2745,7 +2743,7 @@ bool BMSEventHandler::InnerProcessUninstallModule(const BundleInfo &bundleInfo,
         }
 
         if (!hasModuleHapExist) {
-            LOG_I(BMS_TAG_DEFAULT, "ProcessRebootBundleUninstall OTA app(%{public}s) uninstall module(%{public}s)",
+            LOG_I(BMS_TAG_DEFAULT, "OTA app(%{public}s) uninstall module(%{public}s)",
                 bundleInfo.name.c_str(), moduleName.c_str());
             needUninstallModule = true;
             SystemBundleInstaller installer;
@@ -2763,19 +2761,19 @@ void BMSEventHandler::DeletePreInfoInDb(
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
 
     PreInstallBundleInfo preInstallBundleInfo;
     preInstallBundleInfo.SetBundleName(bundleName);
     if (bundleLevel) {
-        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "DeletePreInfoInDb bundle %{public}s bundleLevel", bundleName.c_str());
+        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "bundle %{public}s bundleLevel", bundleName.c_str());
         dataMgr->DeletePreInstallBundleInfo(bundleName, preInstallBundleInfo);
         return;
     }
 
-    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "DeletePreInfoInDb -n %{public}s bundleLevel=false path:%{public}s",
+    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "%{public}s bundleLevel=false path:%{public}s",
         bundleName.c_str(), bundlePath.c_str());
     dataMgr->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo);
     preInstallBundleInfo.DeleteBundlePath(bundlePath);
@@ -2803,11 +2801,11 @@ void BMSEventHandler::SavePreInstallException(const std::string &bundleDir)
     auto preInstallExceptionMgr =
         DelayedSingleton<BundleMgrService>::GetInstance()->GetPreInstallExceptionMgr();
     if (preInstallExceptionMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "preInstallExceptionMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null preInstallExceptionMgr");
         return;
     }
 
-    LOG_I(BMS_TAG_DEFAULT, "Starting to save pre-install exception for bundle: %{public}s", bundleDir.c_str());
+    LOG_I(BMS_TAG_DEFAULT, "save pre-install exception bundle: %{public}s", bundleDir.c_str());
     preInstallExceptionMgr->SavePreInstallExceptionPath(bundleDir);
 }
 
@@ -2816,7 +2814,7 @@ void BMSEventHandler::SavePreInstallExceptionAppService(const std::string &bundl
     auto preInstallExceptionMgr =
         DelayedSingleton<BundleMgrService>::GetInstance()->GetPreInstallExceptionMgr();
     if (preInstallExceptionMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "preInstallExceptionMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null preInstallExceptionMgr");
         return;
     }
 
@@ -2829,7 +2827,7 @@ void BMSEventHandler::DeletePreInstallExceptionAppService(const std::string &bun
     auto preInstallExceptionMgr =
         DelayedSingleton<BundleMgrService>::GetInstance()->GetPreInstallExceptionMgr();
     if (preInstallExceptionMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "preInstallExceptionMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null preInstallExceptionMgr");
         return;
     }
 
@@ -2842,7 +2840,7 @@ void BMSEventHandler::HandlePreInstallException()
     auto preInstallExceptionMgr =
         DelayedSingleton<BundleMgrService>::GetInstance()->GetPreInstallExceptionMgr();
     if (preInstallExceptionMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "preInstallExceptionMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null preInstallExceptionMgr");
         return;
     }
 
@@ -2852,7 +2850,7 @@ void BMSEventHandler::HandlePreInstallException()
     std::set<std::string> exceptionAppServiceBundleNames;
     if (!preInstallExceptionMgr->GetAllPreInstallExceptionInfo(
         exceptionPaths, exceptionBundleNames, exceptionAppServicePaths, exceptionAppServiceBundleNames)) {
-        LOG_I(BMS_TAG_DEFAULT, "No pre-install exception information found");
+        LOG_E(BMS_TAG_DEFAULT, "no pre-install exception information found");
         return;
     }
 
@@ -2877,7 +2875,7 @@ void BMSEventHandler::HandlePreInstallAppServicePathsException(
     const std::set<std::string> &exceptionAppServicePaths)
 {
     if (preInstallExceptionMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "preInstallExceptionMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null preInstallExceptionMgr");
         return;
     }
     for (const auto &pathIter : exceptionAppServicePaths) {
@@ -2896,15 +2894,15 @@ void BMSEventHandler::HandlePreInstallAppPathsException(
     std::shared_ptr<PreInstallExceptionMgr> preInstallExceptionMgr, const std::set<std::string> &exceptionPaths)
 {
     if (preInstallExceptionMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "preInstallExceptionMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null preInstallExceptionMgr");
         return;
     }
     for (const auto &pathIter : exceptionPaths) {
-        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "HandlePreInstallException path:%{public}s", pathIter.c_str());
+        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "path:%{public}s", pathIter.c_str());
         std::vector<std::string> filePaths { pathIter };
         bool removable = IsPreInstallRemovable(pathIter);
         if (!OTAInstallSystemBundle(filePaths, Constants::AppType::SYSTEM_APP, removable)) {
-            LOG_NOFUNC_W(BMS_TAG_DEFAULT, "HandlePreInstallException path(%{public}s) error", pathIter.c_str());
+            LOG_NOFUNC_W(BMS_TAG_DEFAULT, "path(%{public}s) error", pathIter.c_str());
         }
 
         preInstallExceptionMgr->DeletePreInstallExceptionPath(pathIter);
@@ -2917,15 +2915,14 @@ void BMSEventHandler::HandlePreInstallAppServiceBundleNamesException(
     const std::set<std::string> &exceptionAppServiceBundleNames)
 {
     if (preInstallExceptionMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "preInstallExceptionMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null preInstallExceptionMgr");
         return;
     }
     for (const auto &bundleNameIter : exceptionAppServiceBundleNames) {
         LOG_NOFUNC_I(BMS_TAG_DEFAULT, "handle fwk exception -n: %{public}s", bundleNameIter.c_str());
         auto iter = loadExistData_.find(bundleNameIter);
         if (iter == loadExistData_.end()) {
-            LOG_NOFUNC_W(BMS_TAG_DEFAULT, "there is no(%{public}s) in PreInstallDb",
-                bundleNameIter.c_str());
+            LOG_NOFUNC_W(BMS_TAG_DEFAULT, "no(%{public}s) in PreInstallDb", bundleNameIter.c_str());
             continue;
         }
         const auto &preInstallBundleInfo = iter->second;
@@ -2942,23 +2939,21 @@ void BMSEventHandler::HandlePreInstallBundleNamesException(
     std::shared_ptr<PreInstallExceptionMgr> preInstallExceptionMgr, const std::set<std::string> &exceptionBundleNames)
 {
     if (preInstallExceptionMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "preInstallExceptionMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null preInstallExceptionMgr");
         return;
     }
     for (const auto &bundleNameIter : exceptionBundleNames) {
-        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "HandlePreInstallException bundleName: %{public}s", bundleNameIter.c_str());
+        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "bundleName: %{public}s", bundleNameIter.c_str());
         auto iter = loadExistData_.find(bundleNameIter);
         if (iter == loadExistData_.end()) {
-            LOG_NOFUNC_W(BMS_TAG_DEFAULT, "HandlePreInstallException no bundleName(%{public}s) in PreInstallDb",
-                bundleNameIter.c_str());
+            LOG_NOFUNC_W(BMS_TAG_DEFAULT, "no bundleName(%{public}s)", bundleNameIter.c_str());
             continue;
         }
 
         const auto &preInstallBundleInfo = iter->second;
         if (!OTAInstallSystemBundle(preInstallBundleInfo.GetBundlePaths(),
             Constants::AppType::SYSTEM_APP, preInstallBundleInfo.IsRemovable())) {
-            LOG_NOFUNC_W(BMS_TAG_DEFAULT, "HandlePreInstallException bundleName(%{public}s) error",
-                bundleNameIter.c_str());
+            LOG_NOFUNC_W(BMS_TAG_DEFAULT, "bundleName(%{public}s) error", bundleNameIter.c_str());
         }
 
         LOG_NOFUNC_I(BMS_TAG_DEFAULT, "Deleting %{public}s from pre-install exception list", bundleNameIter.c_str());
@@ -3017,7 +3012,7 @@ bool BMSEventHandler::OTAInstallSystemBundleNeedCheckUser(
     installParam.preinstallSourceFlag = ApplicationInfoFlag::FLAG_OTA_INSTALLED;
     SystemBundleInstaller installer;
     ErrCode ret = installer.OTAInstallSystemBundleNeedCheckUser(filePaths, installParam, bundleName, appType);
-    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "bundle %{public}s with return code: %{public}d", bundleName.c_str(), ret);
+    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "bundle %{public}s code: %{public}d", bundleName.c_str(), ret);
     if ((ret != ERR_OK) && (ret != ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON)) {
         APP_LOGE("OTA bundle(%{public}s) failed, errCode:%{public}d", bundleName.c_str(), ret);
         if (!filePaths.empty()) {
@@ -3210,8 +3205,7 @@ bool BMSEventHandler::CheckExtensionTypeInConfig(const std::string &typeName)
 
     auto iter = extensiontype_.find(typeName);
     if (iter == extensiontype_.end()) {
-        LOG_E(BMS_TAG_DEFAULT, "ExtensionTypeConfig does not have '(%{public}s)' type",
-            typeName.c_str());
+        LOG_E(BMS_TAG_DEFAULT, "not have '(%{public}s)' type", typeName.c_str());
         return false;
     }
 
@@ -3223,7 +3217,7 @@ void BMSEventHandler::UpdateRemovable(const std::string &bundleName, bool remova
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
 
@@ -3243,7 +3237,7 @@ void BMSEventHandler::UpdatePrivilegeCapability(
     auto &bundleName = preBundleConfigInfo.bundleName;
     InnerBundleInfo innerBundleInfo;
     if (!FetchInnerBundleInfo(bundleName, innerBundleInfo)) {
-        LOG_NOFUNC_W(BMS_TAG_DEFAULT, "App(%{public}s) is not installed", bundleName.c_str());
+        LOG_NOFUNC_W(BMS_TAG_DEFAULT, "app(%{public}s) not installed", bundleName.c_str());
         return;
     }
     // match both fingerprint and appId
@@ -3292,7 +3286,7 @@ void BMSEventHandler::UpdateTrustedPrivilegeCapability(
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
 
@@ -3314,7 +3308,7 @@ bool BMSEventHandler::FetchInnerBundleInfo(
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return false;
     }
 
@@ -3323,7 +3317,7 @@ bool BMSEventHandler::FetchInnerBundleInfo(
 
 void BMSEventHandler::ListeningUserUnlocked() const
 {
-    LOG_I(BMS_TAG_DEFAULT, "BMSEventHandler listen the unlock of someone user start");
+    LOG_I(BMS_TAG_DEFAULT, "start");
     EventFwk::MatchingSkills matchingSkills;
     matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED);
     matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED);
@@ -3340,7 +3334,7 @@ void BMSEventHandler::ListeningUserUnlocked() const
         subscriberPtr->OnReceiveEvent(data);
     }
     if (!EventFwk::CommonEventManager::SubscribeCommonEvent(subscriberPtr)) {
-        LOG_W(BMS_TAG_DEFAULT, "BMSEventHandler subscribe common event %{public}s failed",
+        LOG_W(BMS_TAG_DEFAULT, "subscribe common event %{public}s failed",
             EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED.c_str());
     }
 }
@@ -3348,7 +3342,7 @@ void BMSEventHandler::ListeningUserUnlocked() const
 void BMSEventHandler::RemoveUnreservedSandbox() const
 {
 #if defined (BUNDLE_FRAMEWORK_SANDBOX_APP) && defined (DLP_PERMISSION_ENABLE)
-    LOG_I(BMS_TAG_DEFAULT, "Start to RemoveUnreservedSandbox");
+    LOG_I(BMS_TAG_DEFAULT, "Start");
     const int32_t WAIT_TIMES = 40;
     const int32_t EACH_TIME = 1000; // 1000ms
     auto execFunc = [](int32_t waitTimes, int32_t eachTime) {
@@ -3371,7 +3365,7 @@ void BMSEventHandler::RemoveUnreservedSandbox() const
     std::thread removeThread(execFunc, WAIT_TIMES, EACH_TIME);
     removeThread.detach();
 #endif
-    LOG_I(BMS_TAG_DEFAULT, "RemoveUnreservedSandbox finish");
+    LOG_I(BMS_TAG_DEFAULT, "finish");
 }
 
 void BMSEventHandler::AddStockAppProvisionInfoByOTA(const std::string &bundleName, const std::string &filePath)
@@ -3401,7 +3395,7 @@ void BMSEventHandler::UpdateAppDataSelinuxLabel(const std::string &bundleName, c
     LOG_D(BMS_TAG_DEFAULT, "UpdateAppDataSelinuxLabel bundleName: %{public}s start", bundleName.c_str());
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::set<int32_t> userIds = dataMgr->GetAllUser();
@@ -3445,11 +3439,11 @@ void BMSEventHandler::HandleSceneBoard() const
 #ifdef WINDOW_ENABLE
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "dataMgr is null");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     bool sceneBoardEnable = Rosen::SceneBoardJudgement::IsSceneBoardEnabled();
-    LOG_I(BMS_TAG_DEFAULT, "HandleSceneBoard sceneBoardEnable : %{public}d", sceneBoardEnable);
+    LOG_I(BMS_TAG_DEFAULT, "sceneBoardEnable : %{public}d", sceneBoardEnable);
     dataMgr->SetApplicationEnabled(ServiceConstants::SYSTEM_UI_BUNDLE_NAME, 0, !sceneBoardEnable,
         Constants::DEFAULT_USERID);
     std::set<int32_t> userIds = dataMgr->GetAllUser();
@@ -3482,7 +3476,7 @@ void BMSEventHandler::ProcessBundleProvisionInfo(const std::unordered_set<std::s
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::vector<BundleInfo> bundleInfos;
@@ -3504,7 +3498,7 @@ void BMSEventHandler::ProcessSharedBundleProvisionInfo(const std::unordered_set<
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::vector<SharedBundleInfo> shareBundleInfos;
@@ -3531,7 +3525,7 @@ void BMSEventHandler::InnerProcessStockBundleRouterInfo()
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::set<std::string> bundleNames;
@@ -3708,10 +3702,10 @@ void BMSEventHandler::CheckALLResourceInfo()
 
 void BMSEventHandler::ProcessBundleResourceInfo()
 {
-    LOG_I(BMS_TAG_DEFAULT, "ProcessBundleResourceInfo start");
+    LOG_I(BMS_TAG_DEFAULT, "start");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "dataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::vector<std::string> bundleNames = dataMgr->GetAllBundleName();
@@ -3729,7 +3723,7 @@ void BMSEventHandler::ProcessBundleResourceInfo()
         }
     }
     if (needAddResourceBundles.empty()) {
-        LOG_I(BMS_TAG_DEFAULT, "needAddResourceBundles is empty, no need to add resource");
+        LOG_I(BMS_TAG_DEFAULT, "needAddResourceBundles empty");
         return;
     }
 
@@ -3737,12 +3731,12 @@ void BMSEventHandler::ProcessBundleResourceInfo()
         LOG_NOFUNC_I(BMS_TAG_DEFAULT, "-n %{public}s add resource when reboot", bundleName.c_str());
         BundleResourceHelper::AddResourceInfoByBundleName(bundleName, Constants::START_USERID);
     }
-    LOG_I(BMS_TAG_DEFAULT, "ProcessBundleResourceInfo end");
+    LOG_I(BMS_TAG_DEFAULT, "end");
 }
 
 void BMSEventHandler::SendBundleUpdateFailedEvent(const BundleInfo &bundleInfo)
 {
-    LOG_I(BMS_TAG_DEFAULT, "SendBundleUpdateFailedEvent start, bundleName:%{public}s", bundleInfo.name.c_str());
+    LOG_I(BMS_TAG_DEFAULT, "start, bundleName:%{public}s", bundleInfo.name.c_str());
     EventInfo eventInfo;
     eventInfo.userId = Constants::ANY_USERID;
     eventInfo.bundleName = bundleInfo.name;
@@ -3761,7 +3755,7 @@ void BMSEventHandler::UpdatePreinstallDBForUninstalledBundle(const std::string &
     }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_W(BMS_TAG_DEFAULT, "dataMgr is nullptr");
+        LOG_W(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     PreInstallBundleInfo preInstallBundleInfo;
@@ -3828,24 +3822,24 @@ bool BMSEventHandler::GetValueFromJson(nlohmann::json &jsonObject)
 
 void BMSEventHandler::ProcessRebootQuickFixUnInstallAndRecover(const std::string &path)
 {
-    LOG_I(BMS_TAG_DEFAULT, "ProcessRebootQuickFixUnInstallAndRecover start");
+    LOG_I(BMS_TAG_DEFAULT, "start");
     if (!BundleUtil::IsExistFile(QUICK_FIX_APP_RECOVER_FILE)) {
         LOG_E(BMS_TAG_DEFAULT, "end, reinstall json file is empty");
         return;
     }
     auto installer = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleInstaller();
     if (installer == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "installer is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null installer");
         return;
     }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "dataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     sptr<InnerReceiverImpl> innerReceiverImpl(new (std::nothrow) InnerReceiverImpl());
     if (innerReceiverImpl == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "innerReceiverImpl is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null innerReceiverImpl");
         return;
     }
     nlohmann::json jsonObject;
@@ -3872,7 +3866,7 @@ void BMSEventHandler::ProcessRebootQuickFixUnInstallAndRecover(const std::string
             installer->UninstallAndRecover(bundleName, installParam, innerReceiverImpl);
         }
     }
-    LOG_I(BMS_TAG_DEFAULT, "ProcessRebootQuickFixUnInstallAndRecover end");
+    LOG_I(BMS_TAG_DEFAULT, "end");
 }
 
 void BMSEventHandler::InnerProcessRebootUninstallWrongBundle()
@@ -3905,7 +3899,7 @@ void BMSEventHandler::ProcessCheckAppEl1DirTask()
     LOG_I(BMS_TAG_DEFAULT, "begin");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
 
@@ -3926,7 +3920,7 @@ void BMSEventHandler::CleanAllBundleShaderCache() const
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return;
     }
     std::vector<BundleInfo> bundleInfos;
@@ -3944,7 +3938,7 @@ void BMSEventHandler::CleanAllBundleShaderCache() const
         shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleInfo.name);
         ErrCode res = InstalldClient::GetInstance()->CleanBundleDataDir(shaderCachePath);
         if (res != ERR_OK) {
-            LOG_NOFUNC_I(BMS_TAG_DEFAULT, "%{public}s clean shader fail %{public}d", bundleInfo.name.c_str(), res);
+            LOG_NOFUNC_E(BMS_TAG_DEFAULT, "%{public}s clean shader fail %{public}d", bundleInfo.name.c_str(), res);
         }
     }
 }

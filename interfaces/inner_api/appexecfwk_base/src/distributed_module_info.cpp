@@ -39,7 +39,7 @@ bool DistributedModuleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < abilityInfosSize; i++) {
         std::unique_ptr<DistributedAbilityInfo> abilityInfo(parcel.ReadParcelable<DistributedAbilityInfo>());
         if (!abilityInfo) {
-            APP_LOGE("ReadParcelable<AbilityInfo> failed");
+            APP_LOGE("read abilityInfo fail");
             return false;
         }
         abilities.emplace_back(*abilityInfo);
@@ -70,9 +70,9 @@ DistributedModuleInfo *DistributedModuleInfo::Unmarshalling(Parcel &parcel)
 
 void DistributedModuleInfo::Dump(const std::string &prefix, int fd)
 {
-    APP_LOGI("called dump DistributedModuleInfo");
+    APP_LOGI("called");
     if (fd < 0) {
-        APP_LOGE("dump DistributedModuleInfo fd error");
+        APP_LOGE("dump fd error");
         return;
     }
     int flags = fcntl(fd, F_GETFL);
@@ -121,7 +121,7 @@ void from_json(const nlohmann::json& jsonObject, DistributedModuleInfo& distribu
         parseResult,
         ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read distributedModuleInfo jsonObject error : %{public}d", parseResult);
+        APP_LOGE("read jsonObject error : %{public}d", parseResult);
     }
 }
 }  // namespace AppExecFwk

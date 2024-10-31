@@ -169,11 +169,11 @@ void BaseBundleInstaller::SendStartInstallNotify(const InstallParam &installPara
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
     if (!installParam.needSendEvent) {
-        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "SendStartInstallNotify needSendEvent is false");
+        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "needSendEvent false");
         return;
     }
     if (bundleName_.empty()) {
-        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "SendStartInstallNotify bundleName is empty");
+        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "bundleName empty");
         return;
     }
     for (const auto &item : infos) {
@@ -188,7 +188,7 @@ void BaseBundleInstaller::SendStartInstallNotify(const InstallParam &installPara
             .appIdentifier = item.second.GetAppIdentifier()
         };
         if (NotifyBundleStatus(installRes) != ERR_OK) {
-            LOG_W(BMS_TAG_INSTALLER, "notify status failed for start install");
+            LOG_W(BMS_TAG_INSTALLER, "notify status failed");
         }
     }
 }
@@ -220,7 +220,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
         if (installParam.allUser || HasDriverExtensionAbility(bundleName_)) {
             AddBundleStatus(installRes);
         } else if (NotifyBundleStatus(installRes) != ERR_OK) {
-            LOG_W(BMS_TAG_INSTALLER, "notify status failed for installation");
+            LOG_W(BMS_TAG_INSTALLER, "notify status failed");
         }
     }
 
@@ -263,7 +263,7 @@ ErrCode BaseBundleInstaller::InstallBundleByBundleName(
         if (installParam.concentrateSendEvent) {
             AddNotifyBundleEvents(installRes);
         } else if (NotifyBundleStatus(installRes) != ERR_OK) {
-            LOG_W(BMS_TAG_INSTALLER, "notify status failed for installation");
+            LOG_W(BMS_TAG_INSTALLER, "notify status failed");
         }
     }
 
@@ -300,7 +300,7 @@ ErrCode BaseBundleInstaller::Recover(
             .appDistributionType = appDistributionType_
         };
         if (NotifyBundleStatus(installRes) != ERR_OK) {
-            LOG_W(BMS_TAG_INSTALLER, "notify status failed for installation");
+            LOG_W(BMS_TAG_INSTALLER, "notify status failed");
         }
     }
 
@@ -362,7 +362,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
         if (installParam.concentrateSendEvent) {
             AddNotifyBundleEvents(installRes);
         } else if (NotifyBundleStatus(installRes) != ERR_OK) {
-            LOG_W(BMS_TAG_INSTALLER, "notify status failed for installation");
+            LOG_W(BMS_TAG_INSTALLER, "notify status failed");
         }
     }
 
@@ -385,7 +385,7 @@ ErrCode BaseBundleInstaller::CheckUninstallInnerBundleInfo(const InnerBundleInfo
         return ERR_APPEXECFWK_UNINSTALL_SYSTEM_APP_ERROR;
     }
     if (!info.GetUninstallState()) {
-        LOG_E(BMS_TAG_INSTALLER, "bundle : %{public}s can not be uninstalled, uninstallState : %{public}d",
+        LOG_E(BMS_TAG_INSTALLER, "bundle : %{public}s not uninstalled, uninstallState : %{public}d",
             bundleName.c_str(), info.GetUninstallState());
         return ERR_BUNDLE_MANAGER_APP_CONTROL_DISALLOWED_UNINSTALL;
     }
@@ -403,7 +403,7 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
     const std::string &bundleName = uninstallParam.bundleName;
     int32_t versionCode = uninstallParam.versionCode;
     if (bundleName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "uninstall bundle name or module name empty");
+        LOG_E(BMS_TAG_INSTALLER, "bundleName empty");
         return ERR_APPEXECFWK_UNINSTALL_SHARE_APP_LIBRARY_IS_NOT_EXIST;
     }
 
@@ -463,7 +463,7 @@ ErrCode BaseBundleInstaller::UninstallHspBundle(std::string &uninstallDir, const
         return errCode;
     }
     if (!dataMgr_->UpdateBundleInstallState(bundleName, InstallState::UNINSTALL_SUCCESS)) {
-        LOG_E(BMS_TAG_INSTALLER, "update uninstall success failed");
+        LOG_E(BMS_TAG_INSTALLER, "update failed");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->DeleteAppProvisionInfo(bundleName)) {
@@ -501,11 +501,11 @@ ErrCode BaseBundleInstaller::UninstallHspVersion(std::string &uninstallDir, int3
         return errCode;
     }
     if (!dataMgr_->RemoveHspModuleByVersionCode(versionCode, info)) {
-        LOG_E(BMS_TAG_INSTALLER, "remove hsp module by versionCode failed");
+        LOG_E(BMS_TAG_INSTALLER, "remove hsp module failed");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     if (!dataMgr_->UpdateBundleInstallState(info.GetBundleName(), InstallState::INSTALL_SUCCESS)) {
-        LOG_E(BMS_TAG_INSTALLER, "update install success failed");
+        LOG_E(BMS_TAG_INSTALLER, "update failed");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     InstallParam installParam;
@@ -556,7 +556,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(
             .appId = uninstallBundleAppId_
         };
         if (NotifyBundleStatus(installRes) != ERR_OK) {
-            LOG_W(BMS_TAG_INSTALLER, "notify status failed for installation");
+            LOG_W(BMS_TAG_INSTALLER, "notify status failed");
         }
     }
 
@@ -737,7 +737,7 @@ bool BaseBundleInstaller::CheckDuplicateProxyData(const std::vector<ProxyData> &
     std::set<std::string> uriSet;
     for (const auto &proxyData : proxyDatas) {
         if (!uriSet.insert(proxyData.uri).second) {
-            LOG_E(BMS_TAG_INSTALLER, "uri %{public}s in proxyData is duplicated", proxyData.uri.c_str());
+            LOG_E(BMS_TAG_INSTALLER, "uri %{public}s duplicated", proxyData.uri.c_str());
             return false;
         }
     }
@@ -1007,8 +1007,7 @@ bool BaseBundleInstaller::IsArkWeb(const std::string &bundleName) const
         }
     } else {
         if (bundleName != NEW_ARK_WEB_BUNDLE_NAME && bundleName != OLD_ARK_WEB_BUNDLE_NAME) {
-            LOG_I(BMS_TAG_INSTALLER, "Failed to get arkweb name and bundle name is %{public}s",
-                bundleName.c_str());
+            LOG_E(BMS_TAG_INSTALLER, "failed get arkweb name and bundle name %{public}s", bundleName.c_str());
             return false;
         }
     }
@@ -1046,7 +1045,7 @@ void BaseBundleInstaller::KillRelatedProcessIfArkWeb(const std::string &bundleNa
     }
     auto appMgrClient = DelayedSingleton<AppMgrClient>::GetInstance();
     if (appMgrClient == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "AppMgrClient is nullptr, kill ark web process failed");
+        LOG_E(BMS_TAG_INSTALLER, "null appMgrClient");
         return;
     }
     LOG_I(BMS_TAG_INSTALLER, "start to kill ark web related process");
@@ -1069,7 +1068,7 @@ ErrCode BaseBundleInstaller::CheckAppService(
             return ERR_APPEXECFWK_BUNDLE_TYPE_NOT_SAME;
         }
         if (isAppService_ && (oldInfo.GetVersionCode() < newInfo.GetVersionCode())) {
-            APP_LOGW("upgrade must first upgrade the hsp, cannot upgrade hap first");
+            APP_LOGW("upgrade must first upgrade hsp");
             return ERR_APP_SERVICE_FWK_INSTALL_TYPE_FAILED;
         }
     }
@@ -1462,7 +1461,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 {
     LOG_D(BMS_TAG_INSTALLER, "start to process %{public}s bundle uninstall", bundleName.c_str());
     if (bundleName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "uninstall bundle name empty");
+        LOG_E(BMS_TAG_INSTALLER, "bundleName empty");
         return ERR_APPEXECFWK_UNINSTALL_INVALID_NAME;
     }
 
@@ -1476,7 +1475,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     }
 
     if (!dataMgr_->HasUserId(userId_)) {
-        LOG_E(BMS_TAG_INSTALLER, "The user %{public}d does not exist when uninstall", userId_);
+        LOG_E(BMS_TAG_INSTALLER, "user %{public}d not exist", userId_);
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
@@ -1520,7 +1519,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     if (!installParam.GetForceExecuted() &&
         !oldInfo.GetUninstallState() && installParam.GetKillProcess() && !installParam.GetIsUninstallAndRecover()) {
-        LOG_E(BMS_TAG_INSTALLER, "bundle : %{public}s can not be uninstalled, uninstallState : %{public}d",
+        LOG_E(BMS_TAG_INSTALLER, "bundle : %{public}s not uninstalled, uninstallState : %{public}d",
             bundleName.c_str(), oldInfo.GetUninstallState());
         return ERR_BUNDLE_MANAGER_APP_CONTROL_DISALLOWED_UNINSTALL;
     }
@@ -1666,7 +1665,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 {
     LOG_D(BMS_TAG_INSTALLER, "process %{public}s in %{public}s uninstall", bundleName.c_str(), modulePackage.c_str());
     if (bundleName.empty() || modulePackage.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "uninstall bundle name or module name empty");
+        LOG_E(BMS_TAG_INSTALLER, "bundle name or module name empty");
         return ERR_APPEXECFWK_UNINSTALL_INVALID_NAME;
     }
     if (!InitDataMgr()) {
@@ -1679,7 +1678,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     }
 
     if (!dataMgr_->HasUserId(userId_)) {
-        LOG_E(BMS_TAG_INSTALLER, "The user %{public}d does not exist when uninstall", userId_);
+        LOG_E(BMS_TAG_INSTALLER, "user %{public}d not exist", userId_);
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
@@ -1837,7 +1836,7 @@ void BaseBundleInstaller::MarkPreInstallState(const std::string &bundleName, boo
 {
     LOG_I(BMS_TAG_INSTALLER, "bundle: %{public}s isUninstalled: %{public}d", bundleName.c_str(), isUninstalled);
     if (!dataMgr_) {
-        LOG_E(BMS_TAG_INSTALLER, "dataMgr is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr");
         return;
     }
 
@@ -1889,7 +1888,7 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
     }
 
     if (!dataMgr_->HasUserId(userId_)) {
-        LOG_E(BMS_TAG_INSTALLER, "The user %{public}d does not exist", userId_);
+        LOG_E(BMS_TAG_INSTALLER, "user %{public}d not exist", userId_);
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
@@ -1911,7 +1910,7 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
             }
 
             if (oldInfo.HasInnerBundleUserInfo(userId_)) {
-                LOG_E(BMS_TAG_INSTALLER, "App is exist in user(%{public}d)", userId_);
+                LOG_E(BMS_TAG_INSTALLER, "app exist in user(%{public}d)", userId_);
                 return ERR_APPEXECFWK_INSTALL_ALREADY_EXIST;
             }
 
@@ -1965,7 +1964,7 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
     preInstallBundleInfo.SetBundleName(bundleName);
     if (!dataMgr_->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo)
         || preInstallBundleInfo.GetBundlePaths().empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "Get PreInstallBundleInfo faile, bundleName: %{public}s", bundleName.c_str());
+        LOG_E(BMS_TAG_INSTALLER, "get preInstallBundleInfo fail, bundleName: %{public}s", bundleName.c_str());
         return ERR_APPEXECFWK_RECOVER_INVALID_BUNDLE_NAME;
     }
 
@@ -2211,7 +2210,7 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
 
     if ((!isFeatureNeedUninstall_ && !otaInstall_) &&
         bundleInstallChecker_->IsContainModuleName(newInfo, oldInfo)) {
-        LOG_E(BMS_TAG_INSTALLER, "moduleName is already existed");
+        LOG_E(BMS_TAG_INSTALLER, "moduleName existed");
         return ERR_APPEXECFWK_INSTALL_NOT_UNIQUE_DISTRO_MODULE_NAME;
     }
 
@@ -2460,7 +2459,7 @@ ErrCode BaseBundleInstaller::ProcessDeployedHqfInfo(const std::string &nativeLib
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     LOG_I(BMS_TAG_INSTALLER, "ProcessDeployedHqfInfo");
     if (dataMgr_ == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "dataMgr_ is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr_");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     auto appQuickFix = oldAppQuickFix;
@@ -2853,25 +2852,25 @@ static void SendToStorageQuota(const std::string &bundleName, const int uid,
 #ifdef STORAGE_SERVICE_ENABLE
     auto systemAbilityManager = SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (!systemAbilityManager) {
-        LOG_W(BMS_TAG_INSTALLER, "SendToStorageQuota, systemAbilityManager error");
+        LOG_W(BMS_TAG_INSTALLER, "systemAbilityManager error");
         return;
     }
 
     auto remote = systemAbilityManager->CheckSystemAbility(STORAGE_MANAGER_MANAGER_ID);
     if (!remote) {
-        LOG_W(BMS_TAG_INSTALLER, "SendToStorageQuota, CheckSystemAbility error");
+        LOG_W(BMS_TAG_INSTALLER, "checkSystemAbility error");
         return;
     }
 
     auto proxy = iface_cast<StorageManager::IStorageManager>(remote);
     if (!proxy) {
-        LOG_W(BMS_TAG_INSTALLER, "SendToStorageQuotactl, proxy get error");
+        LOG_W(BMS_TAG_INSTALLER, "proxy error");
         return;
     }
 
     int err = proxy->SetBundleQuota(bundleName, uid, bundleDataDirPath, limitSizeMb);
     if (err != ERR_OK) {
-        LOG_W(BMS_TAG_INSTALLER, "SendToStorageQuota, SetBundleQuota error, err=%{public}d, uid=%{public}d", err, uid);
+        LOG_W(BMS_TAG_INSTALLER, "setBundleQuota error, err=%{public}d, uid=%{public}d", err, uid);
     }
 #endif // STORAGE_SERVICE_ENABLE
 }
@@ -2890,7 +2889,7 @@ void BaseBundleInstaller::PrepareBundleDirQuota(const std::string &bundleName, c
     int32_t ret = GetParameter(SYSTEM_PARAM_ATOMICSERVICE_DATASIZE_THRESHOLD, "",
         szAtomicDatasizeThresholdMb, THRESHOLD_VAL_LEN);
     if (ret <= 0) {
-        LOG_I(BMS_TAG_INSTALLER, "GetParameter failed");
+        LOG_E(BMS_TAG_INSTALLER, "getParameter failed");
     } else if (strcmp(szAtomicDatasizeThresholdMb, "") != 0) {
         atomicserviceDatasizeThreshold = atoi(szAtomicDatasizeThresholdMb);
         LOG_I(BMS_TAG_INSTALLER, "InstalldQuotaUtils init atomicserviceDataThreshold mb success");
@@ -2907,7 +2906,7 @@ void BaseBundleInstaller::PrepareBundleDirQuota(const std::string &bundleName, c
 ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
 {
     if (dataMgr_ == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "dataMgr_ is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr_");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     InnerBundleUserInfo newInnerBundleUserInfo;
@@ -3008,7 +3007,7 @@ ErrCode BaseBundleInstaller::GetRemoveDataGroupDirs(
     auto oldDataGroupInfos = oldInfo.GetDataGroupInfos();
     auto newDataGroupInfos = newInfo.GetDataGroupInfos();
     if (dataMgr_ == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "dataMgr_ is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr_");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
 
@@ -3039,7 +3038,7 @@ std::vector<std::string> BaseBundleInstaller::GenerateScreenLockProtectionDir(co
 {
     std::vector<std::string> dirs;
     if (bundleName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "bundleName is empty");
+        LOG_E(BMS_TAG_INSTALLER, "bundleName empty");
         return dirs;
     }
     dirs.emplace_back(std::string(ServiceConstants::SCREEN_LOCK_FILE_DATA_PATH) + ServiceConstants::PATH_SEPARATOR +
@@ -3116,7 +3115,7 @@ void BaseBundleInstaller::CreateScreenLockProtectionExistDirs(const InnerBundleI
 
 void BaseBundleInstaller::CreateScreenLockProtectionDir()
 {
-    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "CreateScreenLockProtectionDir start");
+    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "start");
     if (!InitDataMgr()) {
         LOG_E(BMS_TAG_INSTALLER, "init failed");
         return;
@@ -3225,7 +3224,7 @@ bool BaseBundleInstaller::CheckInstallOnKeepData(const std::string &bundleName, 
 void BaseBundleInstaller::DeleteEncryptionKeyId(const InnerBundleInfo &oldInfo, bool isKeepData) const
 {
     if (oldInfo.GetBundleName().empty()) {
-        LOG_W(BMS_TAG_INSTALLER, "bundleName is empty");
+        LOG_W(BMS_TAG_INSTALLER, "bundleName empty");
         return;
     }
     std::vector<RequestPermission> reqPermissions = oldInfo.GetAllRequestPermissions();
@@ -3313,7 +3312,7 @@ ErrCode BaseBundleInstaller::RemoveDataGroupDirs(const std::string &bundleName, 
     }
     std::vector<DataGroupInfo> infos;
     if (dataMgr_ == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "dataMgr_ is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr_");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     if (!(dataMgr_->QueryDataGroupInfos(bundleName, userId, infos))) {
@@ -3446,7 +3445,7 @@ ErrCode BaseBundleInstaller::ExtractResFileDir(const std::string &modulePath) co
     extractParam.extractFileType = ExtractFileType::RES_FILE;
     ErrCode ret = InstalldClient::GetInstance()->ExtractFiles(extractParam);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLER, "ExtractResFileDir ExtractFiles failed, error is %{public}d", ret);
+        LOG_E(BMS_TAG_INSTALLER, "extractFiles failed, error is %{public}d", ret);
         return ret;
     }
     LOG_D(BMS_TAG_INSTALLER, "ExtractResFileDir end");
@@ -3469,7 +3468,7 @@ ErrCode BaseBundleInstaller::ExtractHnpFileDir(const std::string &cpuAbi, const 
     extractParam.extractFileType = ExtractFileType::HNPS_FILE;
     ErrCode ret = InstalldClient::GetInstance()->ExtractHnpFiles(hnpPackageInfoString, extractParam);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLER, "ExtractHnpFileDir ExtractFiles failed, error is %{public}d", ret);
+        LOG_E(BMS_TAG_INSTALLER, "extractFiles failed, error is %{public}d", ret);
         return ret;
     }
     LOG_D(BMS_TAG_INSTALLER, "ExtractHnpFileDir end");
@@ -3866,7 +3865,7 @@ void BaseBundleInstaller::CreateExtensionDataDir(InnerBundleInfo &info) const
 void BaseBundleInstaller::CreateDataGroupDir(InnerBundleInfo &info) const
 {
     if (dataMgr_ == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "dataMgr_ is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr_");
         return;
     }
     std::vector<DataGroupInfo> dataGroupInfos;
@@ -3919,7 +3918,7 @@ void BaseBundleInstaller::GetRemoveExtensionDirs(
     std::unordered_map<std::string, InnerBundleInfo> &newInfos, const InnerBundleInfo &oldInfo)
 {
     if (newInfos.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "newInfos is empty");
+        LOG_E(BMS_TAG_INSTALLER, "newInfos empty");
         return;
     }
     if (!isAppExist_) {
@@ -3993,13 +3992,13 @@ std::string BaseBundleInstaller::GetInstallSource(const InstallParam &installPar
     }
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_I(BMS_TAG_INSTALLER, "dataMgr is nullptr return unknown");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr");
         return INSTALL_SOURCE_UNKNOWN;
     }
     std::string callingBundleName;
     ErrCode ret = dataMgr->GetNameForUid(sysEventInfo_.callingUid, callingBundleName);
     if (ret != ERR_OK) {
-        LOG_I(BMS_TAG_INSTALLER, "get bundle name failed return unknown");
+        LOG_E(BMS_TAG_INSTALLER, "get bundle name failed");
         return INSTALL_SOURCE_UNKNOWN;
     }
     return callingBundleName;
@@ -4026,7 +4025,7 @@ void BaseBundleInstaller::SetApplicationFlagsForPreinstallSource(
 void BaseBundleInstaller::SetAppDistributionType(const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
     if (infos.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "infos is empty");
+        LOG_E(BMS_TAG_INSTALLER, "infos empty");
         return;
     }
     appDistributionType_ = infos.begin()->second.GetAppDistributionType();
@@ -4042,7 +4041,7 @@ void BaseBundleInstaller::GenerateOdid(
     }
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "Get dataMgr shared_ptr nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr");
         return;
     }
 
@@ -4075,7 +4074,7 @@ void BaseBundleInstaller::ProcessDataGroupInfo(const std::vector<std::string> &b
         }
         std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
         if (dataMgr == nullptr) {
-            LOG_E(BMS_TAG_INSTALLER, "Get dataMgr shared_ptr nullptr");
+            LOG_E(BMS_TAG_INSTALLER, "null dataMgr");
             return;
         }
         dataMgr->GenerateDataGroupInfos(infos[bundlePaths[i]], dataGroupGids, userId);
@@ -4248,7 +4247,7 @@ bool BaseBundleInstaller::InitDataMgr()
     if (dataMgr_ == nullptr) {
         dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
         if (dataMgr_ == nullptr) {
-            LOG_E(BMS_TAG_INSTALLER, "Get dataMgr shared_ptr nullptr");
+            LOG_E(BMS_TAG_INSTALLER, "null dataMgr");
             return false;
         }
     }
@@ -4402,11 +4401,11 @@ ErrCode BaseBundleInstaller::CheckUserId(const int32_t &userId) const
     }
 
     if (dataMgr_ == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "dataMgr_ is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr_");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     if (!dataMgr_->HasUserId(userId)) {
-        LOG_E(BMS_TAG_INSTALLER, "The user %{public}d does not exist when install", userId);
+        LOG_E(BMS_TAG_INSTALLER, "user %{public}d not exist when install", userId);
         return ERR_APPEXECFWK_USER_NOT_EXIST;
     }
 
@@ -4470,12 +4469,12 @@ ErrCode BaseBundleInstaller::UninstallAllSandboxApps(const std::string &bundleNa
     // All sandbox will be uninstalled when the original application is updated or uninstalled
     LOG_D(BMS_TAG_INSTALLER, "UninstallAllSandboxApps begin");
     if (bundleName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "UninstallAllSandboxApps failed due to empty bundle name");
+        LOG_E(BMS_TAG_INSTALLER, "bundleName empty");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
     auto helper = DelayedSingleton<BundleSandboxAppHelper>::GetInstance();
     if (helper == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "UninstallAllSandboxApps failed due to helper nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null helper");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     if (helper->UninstallAllSandboxApps(bundleName, userId) != ERR_OK) {
@@ -4830,7 +4829,7 @@ ErrCode BaseBundleInstaller::CheckInstallationFree(const InnerBundleInfo &innerB
 {
     for (const auto &item : infos) {
         if (innerBundleInfo.GetEntryInstallationFree() != item.second.GetEntryInstallationFree()) {
-            LOG_E(BMS_TAG_INSTALLER, "CheckInstallationFree cannot install application and hm service simultaneously");
+            LOG_E(BMS_TAG_INSTALLER, "cannot install application and hm service simultaneously");
             return ERR_APPEXECFWK_INSTALL_TYPE_ERROR;
         }
     }
@@ -5005,7 +5004,7 @@ void BaseBundleInstaller::GetCallingEventInfo(EventInfo &eventInfo)
 {
     LOG_D(BMS_TAG_INSTALLER, "GetCallingEventInfo start, bundleName:%{public}s", eventInfo.callingBundleName.c_str());
     if (dataMgr_ == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "Get dataMgr shared_ptr nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr");
         return;
     }
     if (!dataMgr_->GetBundleNameForUid(eventInfo.callingUid, eventInfo.callingBundleName)) {
@@ -5082,7 +5081,7 @@ bool BaseBundleInstaller::NotifyAllBundleStatus()
 
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
-        LOG_E(BMS_TAG_INSTALLER, "Get dataMgr shared_ptr nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr");
         return false;
     }
 
@@ -5097,7 +5096,7 @@ void BaseBundleInstaller::AddNotifyBundleEvents(const NotifyBundleEvents &notify
 {
     auto userMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleUserMgr();
     if (userMgr == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "userMgr is null");
+        LOG_E(BMS_TAG_INSTALLER, "null userMgr");
         return;
     }
 
@@ -5168,7 +5167,7 @@ ErrCode BaseBundleInstaller::CheckArkProfileDir(const InnerBundleInfo &newInfo, 
 ErrCode BaseBundleInstaller::ProcessAsanDirectory(InnerBundleInfo &info) const
 {
     if (dataMgr_ == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "dataMgr_ is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr_");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     const std::string bundleName = info.GetBundleName();
@@ -6157,7 +6156,7 @@ ErrCode BaseBundleInstaller::RollbackHmpUserInfo(const std::string &bundleName)
 ErrCode BaseBundleInstaller::RollbackHmpCommonInfo(const std::string &bundleName)
 {
     if (bundleName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "rollback hmp bundle name empty");
+        LOG_E(BMS_TAG_INSTALLER, "bundleName empty");
         return ERR_APPEXECFWK_UNINSTALL_INVALID_NAME;
     }
     if (!InitDataMgr()) {
@@ -6237,7 +6236,7 @@ void BaseBundleInstaller::CheckSystemFreeSizeAndClean() const
 void BaseBundleInstaller::CheckBundleNameAndStratAbility(const std::string &bundleName,
     const std::string &appIdentifier) const
 {
-    LOG_I(BMS_TAG_INSTALLER, "CheckBundleNameAndStratAbility %{public}s", bundleName.c_str());
+    LOG_I(BMS_TAG_INSTALLER, "start %{public}s", bundleName.c_str());
     BmsExtensionDataMgr bmsExtensionDataMgr;
     bmsExtensionDataMgr.CheckBundleNameAndStratAbility(bundleName, appIdentifier);
 }
@@ -6263,7 +6262,7 @@ bool BaseBundleInstaller::HasDriverExtensionAbility(const std::string &bundleNam
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
 

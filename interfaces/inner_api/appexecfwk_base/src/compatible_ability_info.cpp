@@ -74,7 +74,7 @@ bool CompatibleAbilityInfo::ReadFromParcel(Parcel& parcel)
     for (int32_t i = 0; i < permissionsSize; i++) {
         std::string permission = Str16ToStr8(parcel.ReadString16());
         if (permission.empty()) {
-            APP_LOGE("ReadParcelable<string> failed");
+            APP_LOGE("permission empty");
             return false;
         }
         permissions.emplace_back(permission);
@@ -89,7 +89,7 @@ bool CompatibleAbilityInfo::ReadFromParcel(Parcel& parcel)
     for (auto i = 0; i < deviceTypeSize; i++) {
         std::string deviceType = Str16ToStr8(parcel.ReadString16());
         if (deviceType.empty()) {
-            APP_LOGE("ReadParcelable<string> failed");
+            APP_LOGE("deviceType empty");
             return false;
         }
         deviceTypes.emplace_back(deviceType);
@@ -104,7 +104,7 @@ bool CompatibleAbilityInfo::ReadFromParcel(Parcel& parcel)
     for (auto i = 0; i < deviceCapabilitySize; i++) {
         std::string deviceCapability = Str16ToStr8(parcel.ReadString16());
         if (deviceCapability.empty()) {
-            APP_LOGE("ReadParcelable<string> failed");
+            APP_LOGE("deviceCapability empty");
             return false;
         }
         deviceCapabilities.emplace_back(deviceCapability);
@@ -122,7 +122,7 @@ bool CompatibleAbilityInfo::ReadFromParcel(Parcel& parcel)
     deviceId = Str16ToStr8(parcel.ReadString16());
     std::unique_ptr<CompatibleApplicationInfo> appInfo(parcel.ReadParcelable<CompatibleApplicationInfo>());
     if (!appInfo) {
-        APP_LOGE("ReadParcelable<CompatibleApplicationInfo> failed");
+        APP_LOGE("read  compatibleAppInfo fail");
         return false;
     }
     applicationInfo = *appInfo;
@@ -201,7 +201,7 @@ bool CompatibleAbilityInfo::Marshalling(Parcel& parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(bundleName));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(className));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(deviceId));
-    APP_LOGE("CompatibleAbilityInfo::Marshalling start to write application info");
+    APP_LOGI("start to write app info");
     if (!parcel.WriteParcelable(&applicationInfo)) {
         return false;
     }
