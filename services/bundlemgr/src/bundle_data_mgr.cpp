@@ -4351,7 +4351,7 @@ ErrCode BundleDataMgr::IsAbilityEnabled(const AbilityInfo &abilityInfo, int32_t 
         APP_LOGE("appIndex %{public}d is invalid", appIndex);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INVALID_APP_INDEX;
     }
-    InnerBundleInfo innerBundleInfo = infoItem->second;
+    const InnerBundleInfo &innerBundleInfo = infoItem->second;
     auto ability = innerBundleInfo.FindAbilityInfoV9(
         abilityInfo.moduleName, abilityInfo.name);
     if (!ability) {
@@ -8788,6 +8788,44 @@ ErrCode BundleDataMgr::GetContinueBundleNames(
     }
 
     APP_LOGD("The number of found continue packs, size:[%{public}d]", static_cast<int32_t>(bundleNames.size()));
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    auto uid = IPCSkeleton::GetCallingUid();
+    int32_t userId = GetUserIdByUid(uid);
+    int32_t bundleId = uid - userId * Constants::BASE_USER_RANGE;
+    std::string keyName;
+    LOG_I(BMS_TAG_QUERY, "zhrq uid %{public}d, userId %{public}d, bundleId %{public}d", uid, userId, bundleId);
+    {
+        std::shared_lock<std::shared_mutex> bundleIdLock(bundleIdMapMutex_);
+        auto bundleIdIter = bundleIdMap_.find(bundleId);
+        if (bundleIdIter == bundleIdMap_.end()) {
+            LOG_W(BMS_TAG_QUERY, "zhrq uid %{public}d not exist", uid);
+            return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+        }
+        keyName = bundleIdIter->second;
+        LOG_I(BMS_TAG_QUERY, "zhrq keyName %{public}s", keyName.c_str());
+    }
+    std::string bundleName = keyName;
+    int32_t appIndex = 0;
+    GetBundleNameAndIndexByName(keyName, bundleName, appIndex);
+    LOG_I(BMS_TAG_QUERY, "zhrq keyName %{public}s, bundleName %{public}s", keyName.c_str(), bundleName.c_str());
+    {
+        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+        auto bundleInfoIter = bundleInfos_.find(bundleName);
+        if (bundleInfoIter == bundleInfos_.end()) {
+            LOG_W(BMS_TAG_QUERY, "zhrq bundleName %{public}s not existed", bundleName.c_str());
+            return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+        }
+        const InnerBundleInfo &innerBundleInfo = bundleInfoIter->second;
+        innerBundleInfo.GetBundleInfoV9(flags, bundleInfo, userId, appIndex);
+    }
+    ProcessBundleMenu(bundleInfo, flags, true);
+    ProcessBundleRouterMap(bundleInfo, flags);
+    LOG_I(BMS_TAG_QUERY, "zhrq getForSelf -n %{public}s, -u (%{public}d)", bundleName.c_str(), userId);
     return ERR_OK;
 }
 
