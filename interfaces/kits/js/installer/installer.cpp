@@ -124,9 +124,9 @@ void GetBundleInstallerCompleted(napi_env env, napi_status status, void *data)
         reinterpret_cast<AsyncGetBundleInstallerCallbackInfo *>(data);
     std::unique_ptr<AsyncGetBundleInstallerCallbackInfo> callbackPtr {asyncCallbackInfo};
 
-    napi_value m_classBundleInstaller = nullptr;
+    napi_value classBundleInstaller = nullptr;
     NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, g_classBundleInstaller,
-        &m_classBundleInstaller));
+        &classBundleInstaller));
     napi_value result[CALLBACK_PARAM_SIZE] = {0};
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
@@ -149,7 +149,7 @@ void GetBundleInstallerCompleted(napi_env env, napi_status status, void *data)
         return;
     }
     g_isSystemApp = true;
-    NAPI_CALL_RETURN_VOID(env, napi_new_instance(env, m_classBundleInstaller, 0, nullptr, &result[SECOND_PARAM]));
+    NAPI_CALL_RETURN_VOID(env, napi_new_instance(env, classBundleInstaller, 0, nullptr, &result[SECOND_PARAM]));
 
     if (callbackPtr->deferred) {
         NAPI_CALL_RETURN_VOID(env, napi_resolve_deferred(env, callbackPtr->deferred, result[SECOND_PARAM]));
@@ -214,9 +214,9 @@ napi_value GetBundleInstaller(napi_env env, napi_callback_info info)
 napi_value GetBundleInstallerSync(napi_env env, napi_callback_info info)
 {
     APP_LOGI("NAPI GetBundleInstallerSync called");
-    napi_value m_classBundleInstaller = nullptr;
+    napi_value classBundleInstaller = nullptr;
     NAPI_CALL(env, napi_get_reference_value(env, g_classBundleInstaller,
-        &m_classBundleInstaller));
+        &classBundleInstaller));
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
         APP_LOGE("can not get iBundleMgr");
@@ -231,7 +231,7 @@ napi_value GetBundleInstallerSync(napi_env env, napi_callback_info info)
     }
     g_isSystemApp = true;
     napi_value nBundleInstaller = nullptr;
-    NAPI_CALL(env, napi_new_instance(env, m_classBundleInstaller, 0, nullptr, &nBundleInstaller));
+    NAPI_CALL(env, napi_new_instance(env, classBundleInstaller, 0, nullptr, &nBundleInstaller));
     APP_LOGD("call GetBundleInstallerSync done");
     return nBundleInstaller;
     APP_LOGI("call GetBundleInstallerSync done");
@@ -953,18 +953,20 @@ void InstallExecuter(napi_env env, void *data)
 
 static std::string GetFunctionName(const InstallOption &option)
 {
-    if (option == InstallOption::INSTALL) {
-        return RESOURCE_NAME_OF_INSTALL;
-    } else if (option == InstallOption::RECOVER) {
-        return RESOURCE_NAME_OF_RECOVER;
-    } else if (option == InstallOption::UNINSTALL) {
-        return RESOURCE_NAME_OF_UNINSTALL;
-    } else if (option == InstallOption::UPDATE_BUNDLE_FOR_SELF) {
-        return RESOURCE_NAME_OF_UPDATE_BUNDLE_FOR_SELF;
-    } else if (option == InstallOption::UNINSTALL_AND_RECOVER) {
-        return RESOURCE_NAME_OF_UNINSTALL_AND_RECOVER;
+    switch (option) {
+        case InstallOption::INSTALL:
+            return RESOURCE_NAME_OF_INSTALL;
+        case InstallOption::RECOVER:
+            return RESOURCE_NAME_OF_RECOVER;
+        case InstallOption::UNINSTALL:
+            return RESOURCE_NAME_OF_UNINSTALL;
+        case InstallOption::UPDATE_BUNDLE_FOR_SELF:
+            return RESOURCE_NAME_OF_UPDATE_BUNDLE_FOR_SELF;
+        case InstallOption::UNINSTALL_AND_RECOVER:
+            return RESOURCE_NAME_OF_UNINSTALL_AND_RECOVER;
+        default:
+            return EMPTY_STRING;
     }
-    return EMPTY_STRING;
 }
 
 void OperationCompleted(napi_env env, napi_status status, void *data)

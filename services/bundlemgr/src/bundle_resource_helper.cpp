@@ -31,7 +31,6 @@ namespace AppExecFwk {
 void BundleResourceHelper::BundleSystemStateInit()
 {
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
-    APP_LOGI("system state init start");
     // init language and colorMode
     BundleSystemState::GetInstance().SetSystemLanguage(BundleResourceParam::GetSystemLanguage());
     BundleSystemState::GetInstance().SetSystemColorMode(BundleResourceParam::GetSystemColorMode());
@@ -71,7 +70,7 @@ void BundleResourceHelper::AddResourceInfoByBundleName(const std::string &bundle
     if (!manager->AddResourceInfoByBundleName(bundleName, userId)) {
         APP_LOGW("failed, bundleName:%{public}s", bundleName.c_str());
     }
-    APP_LOGI_NOFUNC("-n %{public}s -u %{public}d add resource end", bundleName.c_str(), userId);
+    APP_LOGI_NOFUNC("add resource end");
 #endif
 }
 
@@ -167,8 +166,7 @@ bool BundleResourceHelper::AddCloneBundleResourceInfo(const std::string &bundleN
             bundleName.c_str(), appIndex);
         return false;
     }
-    APP_LOGI("end add clone bundle:%{public}s appIndex:%{public}d userId:%{public}d",
-        bundleName.c_str(), appIndex, userId);
+    APP_LOGI("end add clone");
     return true;
 #else
     APP_LOGI("bundle resource is not support");

@@ -149,11 +149,8 @@ constexpr uint32_t PREINSTALL_SOURCE_CLEAN_MASK = ~0B1110;
 
 inline CompileMode ConvertCompileMode(const std::string& compileMode)
 {
-    if (compileMode == Profile::COMPILE_MODE_ES_MODULE) {
-        return CompileMode::ES_MODULE;
-    } else {
-        return CompileMode::JS_BUNDLE;
-    }
+    return compileMode == Profile::COMPILE_MODE_ES_MODULE ? CompileMode::ES_MODULE :
+        CompileMode::JS_BUNDLE;
 }
 
 const std::string NameAndUserIdToKey(const std::string &bundleName, int32_t userId)
