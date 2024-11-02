@@ -32,13 +32,13 @@ namespace LIBZIP {
 // public if needed.
 class ZipWriter {
 public:
-    // Creates a writer that will write a ZIP file to |zipFilefd|/|zip_file|
+    // Creates a writer that will write a ZIP file to |zipFilefd|/|zipFile|
     // and which entries (specifies with AddEntries) are relative to |rootDir|.
     // All file reads are performed using |file_accessor|.
     static zipFile InitZipFileWithFd(PlatformFile zipFilefd);
     static zipFile InitZipFileWithFile(const FilePath &zip_file_path);
     ~ZipWriter();
-    explicit ZipWriter(zipFile zip_file);
+    explicit ZipWriter(zipFile zipFile);
 
     // Writes the files at |paths| to the ZIP file and closes this Zip file.
     // Note that the the FilePaths must be relative to |rootDir| specified in the

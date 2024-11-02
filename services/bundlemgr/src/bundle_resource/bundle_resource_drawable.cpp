@@ -39,10 +39,7 @@ bool IsSupportTelephonyVoice()
         LOG_W(BMS_TAG_DEFAULT, "GetParameter const.telephony.voice.capable failed");
         return true;
     }
-    if (std::strcmp(retValue, "false") == 0) {
-        return false;
-    }
-    return true;
+    return std::strcmp(retValue, "false") != 0;
 }
 }
 
