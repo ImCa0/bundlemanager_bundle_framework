@@ -302,6 +302,7 @@ ErrCode BundleMgrHostImpl::BatchGetBundleInfo(const std::vector<std::string> &bu
 ErrCode BundleMgrHostImpl::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "begin");
     int32_t timerId = XCollieHelper::SetRecoveryTimer(FUNCATION_GET_BUNDLE_INFO_FOR_SELF);
     ScopeGuard cancelTimerIdGuard([timerId] { XCollieHelper::CancelTimer(timerId); });
     auto uid = IPCSkeleton::GetCallingUid();
@@ -309,7 +310,7 @@ ErrCode BundleMgrHostImpl::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundl
     std::string bundleName;
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null DataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     int32_t appIndex = 0;
@@ -318,6 +319,7 @@ ErrCode BundleMgrHostImpl::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundl
         LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleNameForUid failed uid:%{public}d", uid);
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
+    LOG_D(BMS_TAG_QUERY, "end");
     return dataMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId, appIndex);
 }
 
@@ -1496,7 +1498,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
         return ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE;
     }
     if (bundleName.empty() || !cleanCacheCallback) {
-        APP_LOGE("the cleanCacheCallback is nullptr or bundleName empty");
+        APP_LOGE("null cleanCacheCallback or bundleName is empty");
         EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, true, true);
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
@@ -1509,13 +1511,14 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
     }
 
     if (isBrokerServiceExisted_ && !IsBundleExist(bundleName)) {
+        APP_LOGE("broker Service exist and bundle not exist");
         return ClearCache(bundleName, cleanCacheCallback, userId);
     }
 
     ApplicationInfo applicationInfo;
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null DataMgr");
         EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, true, true);
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
@@ -1535,6 +1538,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
     }
 
     CleanBundleCacheTask(bundleName, cleanCacheCallback, dataMgr, userId, appIndex);
+    APP_LOGD("end");
     return ERR_OK;
 }
 
@@ -1684,6 +1688,7 @@ bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, cons
         return false;
     }
     EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, false, false);
+    APP_LOGD("end");
     return true;
 }
 
@@ -1819,6 +1824,7 @@ ErrCode BundleMgrHostImpl::CopyAp(const std::string &bundleName, bool isAllBundl
 bool BundleMgrHostImpl::DumpInfos(
     const DumpFlag flag, const std::string &bundleName, int32_t userId, std::string &result)
 {
+    APP_LOGD("begin");
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
         APP_LOGE("verify permission failed");
         return false;
@@ -1841,12 +1847,13 @@ bool BundleMgrHostImpl::DumpInfos(
             APP_LOGE("dump flag error");
             return false;
     }
+    APP_LOGD("end");
     return ret;
 }
 
 bool BundleMgrHostImpl::DumpAllBundleInfoNames(int32_t userId, std::string &result)
 {
-    APP_LOGD("DumpAllBundleInfoNames begin");
+    APP_LOGD("begin");
     if (userId != Constants::ALL_USERID) {
         return DumpAllBundleInfoNamesByUserId(userId, result);
     }
@@ -1856,7 +1863,7 @@ bool BundleMgrHostImpl::DumpAllBundleInfoNames(int32_t userId, std::string &resu
         DumpAllBundleInfoNamesByUserId(userId, result);
     }
 
-    APP_LOGD("DumpAllBundleInfoNames success");
+    APP_LOGD("end");
     return true;
 }
 
@@ -1890,7 +1897,7 @@ bool BundleMgrHostImpl::DumpAllBundleInfoNamesByUserId(int32_t userId, std::stri
 bool BundleMgrHostImpl::DumpBundleInfo(
     const std::string &bundleName, int32_t userId, std::string &result)
 {
-    APP_LOGD("DumpBundleInfo begin");
+    APP_LOGD("begin");
     std::vector<InnerBundleUserInfo> innerBundleUserInfos;
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetBundleUserInfo(bundleName, userId, innerBundleUserInfo) &&
@@ -1923,14 +1930,14 @@ bool BundleMgrHostImpl::DumpBundleInfo(
     jsonObject["appIdentifier"] = bundleInfo.signatureInfo.appIdentifier;
     result.append(jsonObject.dump(Constants::DUMP_INDENT));
     result.append("\n");
-    APP_LOGD("DumpBundleInfo success with bundleName %{public}s", bundleName.c_str());
+    APP_LOGD("end, bundleName: %{public}s", bundleName.c_str());
     return true;
 }
 
 bool BundleMgrHostImpl::DumpShortcutInfo(
     const std::string &bundleName, int32_t userId, std::string &result)
 {
-    APP_LOGD("DumpShortcutInfo begin");
+    APP_LOGD("begin");
     std::vector<ShortcutInfo> shortcutInfos;
     if (userId == Constants::ALL_USERID) {
         std::vector<InnerBundleUserInfo> innerBundleUserInfos;
@@ -1955,7 +1962,7 @@ bool BundleMgrHostImpl::DumpShortcutInfo(
         result.append(jsonObject.dump(Constants::DUMP_INDENT));
         result.append("\n");
     }
-    APP_LOGD("DumpShortcutInfo success with bundleName %{public}s", bundleName.c_str());
+    APP_LOGD("end, bundleName: %{public}s", bundleName.c_str());
     return true;
 }
 
@@ -2084,7 +2091,7 @@ ErrCode BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, 
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null DataMgr");
         EventReport::SendComponentStateSysEventForException(bundleName, "", userId, isEnable, 0, caller);
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
@@ -2114,6 +2121,7 @@ ErrCode BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, 
     std::string identity = IPCSkeleton::ResetCallingIdentity();
     NotifyBundleStatus(installRes);
     IPCSkeleton::SetCallingIdentity(identity);
+    APP_LOGD("end");
     return ERR_OK;
 }
 
@@ -2253,6 +2261,7 @@ ErrCode BundleMgrHostImpl::SetAbilityEnabled(const AbilityInfo &abilityInfo, boo
         .abilityName = abilityInfo.name
     };
     NotifyBundleStatus(installRes);
+    APP_LOGD("end");
     return ERR_OK;
 }
 
@@ -2465,7 +2474,7 @@ bool BundleMgrHostImpl::GetAllCommonEventInfo(const std::string &eventKey,
 bool BundleMgrHostImpl::GetDistributedBundleInfo(const std::string &networkId, const std::string &bundleName,
     DistributedBundleInfo &distributedBundleInfo)
 {
-    APP_LOGD("start GetDistributedBundleInfo, bundleName : %{public}s", bundleName.c_str());
+    APP_LOGD("begin, bundleName: %{public}s", bundleName.c_str());
 #ifdef DISTRIBUTED_BUNDLE_FRAMEWORK
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("Non-system app calling system api");
@@ -2479,7 +2488,7 @@ bool BundleMgrHostImpl::GetDistributedBundleInfo(const std::string &networkId, c
     }
     auto distributedBundleMgr = GetDistributedBundleMgrService();
     if (distributedBundleMgr == nullptr) {
-        APP_LOGE("DistributedBundleMgrService is nullptr");
+        APP_LOGE("null DistributedBundleMgrService");
         return false;
     }
     return distributedBundleMgr->GetDistributedBundleInfo(networkId, bundleName, distributedBundleInfo);

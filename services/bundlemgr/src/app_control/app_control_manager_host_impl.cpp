@@ -330,7 +330,7 @@ int32_t AppControlManagerHostImpl::GetCallingUserId()
 
 ErrCode AppControlManagerHostImpl::SetDisposedStatus(const std::string &appId, const Want &want, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "host begin to SetDisposedStatus");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     if (!BundlePermissionMgr::IsSystemApp()) {
         LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -343,13 +343,14 @@ ErrCode AppControlManagerHostImpl::SetDisposedStatus(const std::string &appId, c
         userId = GetCallingUserId();
     }
     if (!appControlManager_) {
-        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null appControlManager_");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     ErrCode ret = appControlManager_->SetDisposedStatus(appId, want, userId);
     if (ret != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT, "host SetDisposedStatus error:%{public}d", ret);
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ret;
 }
 

@@ -168,6 +168,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
 void BaseBundleInstaller::SendStartInstallNotify(const InstallParam &installParam,
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin");
     if (!installParam.needSendEvent) {
         LOG_NOFUNC_W(BMS_TAG_INSTALLER, "SendStartInstallNotify needSendEvent is false");
         return;
@@ -177,7 +178,7 @@ void BaseBundleInstaller::SendStartInstallNotify(const InstallParam &installPara
         return;
     }
     for (const auto &item : infos) {
-        LOG_D(BMS_TAG_INSTALLER, "SendStartInstallNotify %{public}s  %{public}s %{public}s %{public}s",
+        LOG_D(BMS_TAG_INSTALLER, "%{public}s  %{public}s %{public}s %{public}s",
             bundleName_.c_str(), item.second.GetCurModuleName().c_str(),
             item.second.GetAppId().c_str(), item.second.GetAppIdentifier().c_str());
         NotifyBundleEvents installRes = {
@@ -191,13 +192,14 @@ void BaseBundleInstaller::SendStartInstallNotify(const InstallParam &installPara
             LOG_W(BMS_TAG_INSTALLER, "notify status failed for start install");
         }
     }
+    LOG_D(BMS_TAG_INSTALLER, "end");
 }
 
 ErrCode BaseBundleInstaller::InstallBundle(
     const std::vector<std::string> &bundlePaths, const InstallParam &installParam, const Constants::AppType appType)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "begin to process bundle install");
+    LOG_I(BMS_TAG_INSTALLER, "begin");
 
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
 
@@ -237,7 +239,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
             result);
     }
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
-    LOG_D(BMS_TAG_INSTALLER, "finish to process bundle install");
+    LOG_D(BMS_TAG_INSTALLER, "finish");
     return result;
 }
 
@@ -373,7 +375,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
         sysEventInfo_.preBundleScene,
         result);
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
-    LOG_D(BMS_TAG_INSTALLER, "finish to process %{public}s bundle uninstall", bundleName.c_str());
+    LOG_D(BMS_TAG_INSTALLER, "end");
     return result;
 }
 
@@ -567,7 +569,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(
         sysEventInfo_.preBundleScene,
         result);
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
-    LOG_D(BMS_TAG_INSTALLER, "finish uninstall %{public}s in %{public}s", modulePackage.c_str(), bundleName.c_str());
+    LOG_D(BMS_TAG_INSTALLER, "end");
     return result;
 }
 
@@ -597,7 +599,7 @@ ErrCode BaseBundleInstaller::InstallNormalAppControl(
     int32_t userId,
     bool isPreInstallApp)
 {
-    LOG_D(BMS_TAG_INSTALLER, "InstallNormalAppControl start ");
+    LOG_D(BMS_TAG_INSTALLER, "begin");
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
     if (isPreInstallApp) {
         LOG_D(BMS_TAG_INSTALLER, "the preInstalled app does not support app control feature");
@@ -621,6 +623,7 @@ ErrCode BaseBundleInstaller::InstallNormalAppControl(
 
     // disallowed list and allowed list all empty.
     if (disallowedAppIds.empty() && allowedAppIds.empty()) {
+        LOG_D(BMS_TAG_INSTALLER, "disallowed list and allowed list is empty");
         return ERR_OK;
     }
 
@@ -630,6 +633,7 @@ ErrCode BaseBundleInstaller::InstallNormalAppControl(
             LOG_E(BMS_TAG_INSTALLER, "disallowedAppIds:%{public}s is disallow install", installAppId.c_str());
             return ERR_BUNDLE_MANAGER_APP_CONTROL_DISALLOWED_INSTALL;
         }
+        LOG_D(BMS_TAG_INSTALLER, "only allowed list empty");
         return ERR_OK;
     }
 
@@ -639,6 +643,7 @@ ErrCode BaseBundleInstaller::InstallNormalAppControl(
             LOG_E(BMS_TAG_INSTALLER, "allowedAppIds:%{public}s is disallow install", installAppId.c_str());
             return ERR_BUNDLE_MANAGER_APP_CONTROL_DISALLOWED_INSTALL;
         }
+        LOG_D(BMS_TAG_INSTALLER, "only disallowed list empty");
         return ERR_OK;
     }
 
@@ -650,6 +655,7 @@ ErrCode BaseBundleInstaller::InstallNormalAppControl(
         LOG_E(BMS_TAG_INSTALLER, "disallowedAppIds:%{public}s is disallow install", installAppId.c_str());
         return ERR_BUNDLE_MANAGER_APP_CONTROL_DISALLOWED_INSTALL;
     }
+    LOG_D(BMS_TAG_INSTALLER, "end");
     return ERR_OK;
 #else
     LOG_W(BMS_TAG_INSTALLER, "app control is disable");
@@ -751,6 +757,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     LOG_I(BMS_TAG_INSTALLER, "-n %{public}s -u %{public}d -f %{public}hhd",
         bundleName_.c_str(), userId_, installParam.installFlag);
     if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "init datamagr failed");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     LOG_I(BMS_TAG_INSTALLER, "isAppExist:%{public}d", isAppExist_);
@@ -891,6 +898,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     InnerBundleInfo bundleInfo;
     bool isBundleExist = false;
     if (!GetInnerBundleInfoWithDisable(bundleInfo, isBundleExist) || !isBundleExist) {
+        LOG_E(BMS_TAG_INSTALLER, "get innerBundleInfo with bundle exist failed");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     bool isOldSystemApp = bundleInfo.IsSystemApp();
@@ -944,6 +952,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 
     uid = bundleInfo.GetUid(userId_);
     mainAbility_ = bundleInfo.GetMainAbility();
+    LOG_D(BMS_TAG_INSTALLER, "end");
     return result;
 }
 
@@ -1101,9 +1110,10 @@ ErrCode BaseBundleInstaller::CheckSingleton(const InnerBundleInfo &info, const i
 ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string> &inBundlePaths,
     const InstallParam &installParam, const Constants::AppType appType, int32_t &uid)
 {
-    LOG_D(BMS_TAG_INSTALLER, "ProcessBundleInstall bundlePath install paths=%{private}s, hspPaths=%{private}s",
+    LOG_D(BMS_TAG_INSTALLER, "bundlePath install paths=%{private}s, hspPaths=%{private}s",
         GetJsonStrFromInfo(inBundlePaths).c_str(), GetJsonStrFromInfo(installParam.sharedBundleDirPaths).c_str());
     if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "InitDataMgr failed");
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
@@ -1341,6 +1351,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     VerifyDomain();
     MarkInstallFinish();
     UtdHandler::InstallUtdAsync(bundleName_, userId_);
+    LOG_D(BMS_TAG_INSTALLER, "end");
     return result;
 }
 
@@ -1467,11 +1478,13 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     }
 
     if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "InitDataMgr failed");
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
     userId_ = GetUserId(installParam.userId);
     if (userId_ == Constants::INVALID_USERID) {
+        LOG_E(BMS_TAG_INSTALLER, "userId %{public}d invalid", userId_);
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
 
@@ -1531,6 +1544,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     }
 
     if (!CheckWhetherCanBeUninstalled(bundleName)) {
+        LOG_E(BMS_TAG_INSTALLER, "CheckWhetherCanBeUninstalled failed");
         return ERR_APPEXECFWK_UNINSTALL_CONTROLLED;
     }
 
@@ -1670,11 +1684,13 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_UNINSTALL_INVALID_NAME;
     }
     if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "InitDataMgr failed");
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
     userId_ = GetUserId(installParam.userId);
     if (userId_ == Constants::INVALID_USERID) {
+        LOG_E(BMS_TAG_INSTALLER, "userId %{public}d invalid", userId_);
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
 
@@ -4468,21 +4484,21 @@ ErrCode BaseBundleInstaller::CreateBundleUserData(InnerBundleInfo &innerBundleIn
 ErrCode BaseBundleInstaller::UninstallAllSandboxApps(const std::string &bundleName, int32_t userId)
 {
     // All sandbox will be uninstalled when the original application is updated or uninstalled
-    LOG_D(BMS_TAG_INSTALLER, "UninstallAllSandboxApps begin");
+    LOG_D(BMS_TAG_INSTALLER, "begin");
     if (bundleName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "UninstallAllSandboxApps failed due to empty bundle name");
+        LOG_E(BMS_TAG_INSTALLER, "bundle name empty");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
     auto helper = DelayedSingleton<BundleSandboxAppHelper>::GetInstance();
     if (helper == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "UninstallAllSandboxApps failed due to helper nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null helper");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     if (helper->UninstallAllSandboxApps(bundleName, userId) != ERR_OK) {
-        LOG_W(BMS_TAG_INSTALLER, "UninstallAllSandboxApps failed");
+        LOG_E(BMS_TAG_INSTALLER, "uninstallAllSandboxApps failed");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
-    LOG_D(BMS_TAG_INSTALLER, "UninstallAllSandboxApps finish");
+    LOG_D(BMS_TAG_INSTALLER, "end");
     return ERR_OK;
 }
 
@@ -5075,6 +5091,7 @@ void BaseBundleInstaller::AddBundleStatus(const NotifyBundleEvents &installRes)
 
 bool BaseBundleInstaller::NotifyAllBundleStatus()
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin");
     if (bundleEvents_.empty()) {
         LOG_E(BMS_TAG_INSTALLER, "bundleEvents is empty");
         return false;
@@ -5082,7 +5099,7 @@ bool BaseBundleInstaller::NotifyAllBundleStatus()
 
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
-        LOG_E(BMS_TAG_INSTALLER, "Get dataMgr shared_ptr nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr");
         return false;
     }
 
@@ -5090,6 +5107,7 @@ bool BaseBundleInstaller::NotifyAllBundleStatus()
     for (const auto &bundleEvent : bundleEvents_) {
         commonEventMgr->NotifyBundleStatus(bundleEvent, dataMgr);
     }
+    LOG_D(BMS_TAG_INSTALLER, "end");
     return true;
 }
 
@@ -5742,7 +5760,7 @@ void BaseBundleInstaller::UpdateAppInstallControlled(int32_t userId)
 
 ErrCode BaseBundleInstaller::UninstallBundleFromBmsExtension(const std::string &bundleName)
 {
-    LOG_D(BMS_TAG_INSTALLER, "start to uninstall bundle from bms extension");
+    LOG_D(BMS_TAG_INSTALLER, "begin, bundleName: %{public}s", bundleName.c_str());
     if (!DelayedSingleton<BundleMgrService>::GetInstance()->IsBrokerServiceStarted()) {
         LOG_W(BMS_TAG_INSTALLER, "broker is not started");
         return ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE;

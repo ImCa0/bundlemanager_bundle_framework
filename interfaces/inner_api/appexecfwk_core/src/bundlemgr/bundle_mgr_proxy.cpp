@@ -455,15 +455,15 @@ ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::vector<std::string> &bundl
 ErrCode BundleMgrProxy::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    LOG_D(BMS_TAG_QUERY, "begin to get bundle info for self");
+    LOG_D(BMS_TAG_QUERY, "begin");
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfoForSelf due to write InterfaceToken fail");
+        LOG_E(BMS_TAG_QUERY, "WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(flags)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfoForSelf due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -473,6 +473,7 @@ ErrCode BundleMgrProxy::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleIn
         LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfoForSelf failed err:%{public}d", res);
         return res;
     }
+    LOG_D(BMS_TAG_QUERY, "end");
     return ERR_OK;
 }
 
@@ -1663,80 +1664,82 @@ ErrCode BundleMgrProxy::CleanBundleCacheFiles(
     const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback, int32_t userId, int32_t appIndex)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to CleanBundleCacheFiles of %{public}s, userId:%{public}d, appIndex:%{public}d",
+    APP_LOGD("begin, bundleName:%{public}s, userId:%{public}d, appIndex:%{public}d",
         bundleName.c_str(), userId, appIndex);
     if (bundleName.empty()) {
-        APP_LOGE("fail to CleanBundleCacheFiles due to bundleName empty");
+        APP_LOGE("bundleName is empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     if (cleanCacheCallback == nullptr) {
-        APP_LOGE("fail to CleanBundleCacheFiles due to params error");
+        APP_LOGE("null cleanCacheCallback");
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to CleanBundleCacheFiles due to write InterfaceToken fail");
+        APP_LOGE("WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to CleanBundleCacheFiles due to write bundleName fail");
+        APP_LOGE("write bundleName failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteRemoteObject(cleanCacheCallback->AsObject())) {
-        APP_LOGE("fail to CleanBundleCacheFiles, for write parcel failed");
+        APP_LOGE("write parcel failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to CleanBundleCacheFiles due to write userId fail");
+        APP_LOGE("write userId failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(appIndex)) {
-        APP_LOGE("fail to CleanBundleDataFiles due to write appIndex fail");
+        APP_LOGE("write appIndex failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::CLEAN_BUNDLE_CACHE_FILES, data, reply)) {
-        APP_LOGE("fail to CleanBundleCacheFiles from server");
+        APP_LOGE("cleanBundleCacheFilesFrom failed");
         return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
     }
+    APP_LOGD("end");
     return reply.ReadInt32();
 }
 
 bool BundleMgrProxy::CleanBundleDataFiles(const std::string &bundleName, const int userId, const int appIndex)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to CleanBundleDataFiles of %{public}s, userId:%{public}d, appIndex:%{public}d",
+    APP_LOGD("begin, bundleName:%{public}s, userId:%{public}d, appIndex:%{public}d",
         bundleName.c_str(), userId, appIndex);
     if (bundleName.empty()) {
-        APP_LOGE("fail to CleanBundleDataFiles due to params empty");
+        APP_LOGE("bundleName is empty");
         return false;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to CleanBundleDataFiles due to write InterfaceToken fail");
+        APP_LOGE("WriteInterfaceToken failed");
         return false;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to CleanBundleDataFiles due to write hapFilePath fail");
+        APP_LOGE("write bundleName failed");
         return false;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to CleanBundleDataFiles due to write userId fail");
+        APP_LOGE("write userId failed");
         return false;
     }
     if (!data.WriteInt32(appIndex)) {
-        APP_LOGE("fail to CleanBundleDataFiles due to write appIndex fail");
+        APP_LOGE("write appIndex failed");
         return false;
     }
 
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::CLEAN_BUNDLE_DATA_FILES, data, reply)) {
-        APP_LOGE("fail to CleanBundleDataFiles from server");
+        APP_LOGE("cleanBundleDataFiles failed");
         return false;
     }
+    APP_LOGD("end");
     return reply.ReadBool();
 }
 
@@ -1878,28 +1881,28 @@ bool BundleMgrProxy::DumpInfos(
     const DumpFlag flag, const std::string &bundleName, int32_t userId, std::string &result)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to dump");
+    APP_LOGD("begin");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to dump due to write InterfaceToken fail");
+        APP_LOGE("WriteInterfaceToken failed");
         return false;
     }
     if (!data.WriteInt32(static_cast<int>(flag))) {
-        APP_LOGE("fail to dump due to write flag fail");
+        APP_LOGE("write flag failed");
         return false;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to dump due to write bundleName fail");
+        APP_LOGE("write bundleName failed");
         return false;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to dump due to write userId fail");
+        APP_LOGE("write userId failed");
         return false;
     }
 
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::DUMP_INFOS, data, reply)) {
-        APP_LOGE("fail to dump from server");
+        APP_LOGE("dump from server failed");
         return false;
     }
     if (!reply.ReadBool()) {
@@ -1908,10 +1911,11 @@ bool BundleMgrProxy::DumpInfos(
     }
     std::vector<std::string> dumpInfos;
     if (!reply.ReadStringVector(&dumpInfos)) {
-        APP_LOGE("fail to dump from reply");
+        APP_LOGE("dump from reply failed");
         return false;
     }
     result = std::accumulate(dumpInfos.begin(), dumpInfos.end(), result);
+    APP_LOGD("end");
     return true;
 }
 
@@ -2128,33 +2132,35 @@ ErrCode BundleMgrProxy::IsCloneApplicationEnabled(const std::string &bundleName,
 ErrCode BundleMgrProxy::SetApplicationEnabled(const std::string &bundleName, bool isEnable, int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to SetApplicationEnabled of %{public}s", bundleName.c_str());
+    APP_LOGD("begin, bundleName:%{public}s", bundleName.c_str());
     if (bundleName.empty()) {
-        APP_LOGE("fail to SetApplicationEnabled due to params empty");
+        APP_LOGE("bundleName is empty");
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to SetApplicationEnabled due to write InterfaceToken fail");
+        APP_LOGE("WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to SetApplicationEnabled due to write bundleName fail");
+        APP_LOGE("write bundleName failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteBool(isEnable)) {
-        APP_LOGE("fail to SetApplicationEnabled due to write isEnable fail");
+        APP_LOGE("write isEnable failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to SetApplicationEnabled due to write userId fail");
+        APP_LOGE("write userId failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::SET_APPLICATION_ENABLED, data, reply)) {
+        APP_LOGE("SendTransactCmd failed");
         return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
     }
+    APP_LOGD("end");
     return reply.ReadInt32();
 }
 
@@ -2261,33 +2267,35 @@ ErrCode BundleMgrProxy::IsCloneAbilityEnabled(const AbilityInfo &abilityInfo, in
 ErrCode BundleMgrProxy::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEnabled, int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to SetAbilityEnabled of %{public}s", abilityInfo.name.c_str());
+    APP_LOGD("begin,abilityInfo name:%{public}s", abilityInfo.name.c_str());
     if (abilityInfo.bundleName.empty() || abilityInfo.name.empty()) {
-        APP_LOGE("fail to SetAbilityEnabled due to params empty");
+        APP_LOGE("params empty");
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to SetAbilityEnabled due to write InterfaceToken fail");
+        APP_LOGE("WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteParcelable(&abilityInfo)) {
-        APP_LOGE("fail to SetAbilityEnabled due to write abilityInfo fail");
+        APP_LOGE("write abilityInfo failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteBool(isEnabled)) {
-        APP_LOGE("fail to SetAbilityEnabled due to write isEnabled fail");
+        APP_LOGE("write isEnable failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to SetAbilityEnabled due to write userId fail");
+        APP_LOGE("write userId failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::SET_ABILITY_ENABLED, data, reply)) {
+        APP_LOGE("SendTransactCmd failed");
         return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
     }
+    APP_LOGD("end");
     return reply.ReadInt32();
 }
 
@@ -2659,32 +2667,33 @@ bool BundleMgrProxy::GetAllCommonEventInfo(const std::string &eventKey, std::vec
 bool BundleMgrProxy::GetDistributedBundleInfo(const std::string &networkId, const std::string &bundleName,
     DistributedBundleInfo &distributedBundleInfo)
 {
-    APP_LOGD("begin to GetDistributedBundleInfo of %{public}s", bundleName.c_str());
+    APP_LOGD("begin, bundleName:%{public}s", bundleName.c_str());
     if (networkId.empty() || bundleName.empty()) {
-        APP_LOGE("fail to GetDistributedBundleInfo due to params empty");
+        APP_LOGE("params empty");
         return false;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetDistributedBundleInfo due to write MessageParcel fail");
+        APP_LOGE("write MessageParcel failed");
         return false;
     }
 
     if (!data.WriteString(networkId)) {
-        APP_LOGE("fail to GetDistributedBundleInfo due to write networkId fail");
+        APP_LOGE("write networkId failed");
         return false;
     }
 
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to GetDistributedBundleInfo due to write bundleName fail");
+        APP_LOGE("write bundleName failed");
         return false;
     }
     MessageParcel reply;
     if (!GetParcelableInfo<DistributedBundleInfo>(
             BundleMgrInterfaceCode::GET_DISTRIBUTE_BUNDLE_INFO, data, distributedBundleInfo)) {
-        APP_LOGE("fail to GetDistributedBundleInfo from server");
+        APP_LOGE("getDistributedBundleInfo failed");
         return false;
     }
+    APP_LOGD("end");
     return true;
 }
 

@@ -409,7 +409,7 @@ ErrCode AppControlManagerRdb::GetAppRunningControlRule(const std::string &appId,
 ErrCode AppControlManagerRdb::SetDisposedStatus(const std::string &callingName,
     const std::string &appId, const Want &want, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "rdb begin to SetDisposedStatus");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     ErrCode code = DeleteDisposedStatus(callingName, appId, userId);
     if (code != ERR_OK) {
         LOG_E(BMS_TAG_DEFAULT, "DeleteDisposedStatus failed");
@@ -426,7 +426,7 @@ ErrCode AppControlManagerRdb::SetDisposedStatus(const std::string &callingName,
     valuesBucket.PutString(USER_ID, std::to_string(userId));
     bool ret = rdbDataManager_->InsertData(valuesBucket);
     if (!ret) {
-        LOG_E(BMS_TAG_DEFAULT, "SetDisposedStatus callingName:%{public}s appId:%{private}s failed",
+        LOG_E(BMS_TAG_DEFAULT, "callingName:%{public}s appId:%{private}s failed",
             callingName.c_str(), appId.c_str());
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
@@ -438,6 +438,7 @@ ErrCode AppControlManagerRdb::SetDisposedStatus(const std::string &callingName,
     info.operationType = static_cast<int32_t>(OPERATION_TYPE_ENUM::OPERATION_TYPE_ADD_RULE);
     info.actionType = static_cast<int32_t>(ACTION_TYPE_ENUM::ACTION_TYPE_DISPOSE_STATUS);
     EventReport::SendAppConitolRuleEvent(info);
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 

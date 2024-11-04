@@ -130,10 +130,10 @@ void RdbDataManager::BackupRdb()
 
 bool RdbDataManager::InsertData(const std::string &key, const std::string &value)
 {
-    APP_LOGD("InsertData start");
+    APP_LOGD("begin");
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
-        APP_LOGE("RdbStore is null");
+        APP_LOGE("null rdbStore");
         return false;
     }
 
@@ -143,21 +143,23 @@ bool RdbDataManager::InsertData(const std::string &key, const std::string &value
     valuesBucket.PutString(BMS_VALUE, value);
     auto ret = rdbStore->InsertWithConflictResolution(
         rowId, bmsRdbConfig_.tableName, valuesBucket, NativeRdb::ConflictResolution::ON_CONFLICT_REPLACE);
+    APP_LOGD("end");
     return ret == NativeRdb::E_OK;
 }
 
 bool RdbDataManager::InsertData(const NativeRdb::ValuesBucket &valuesBucket)
 {
-    APP_LOGD("InsertData start");
+    APP_LOGD("begin");
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
-        APP_LOGE("RdbStore is null");
+        APP_LOGE("null rdbStore");
         return false;
     }
 
     int64_t rowId = -1;
     auto ret = rdbStore->InsertWithConflictResolution(
         rowId, bmsRdbConfig_.tableName, valuesBucket, NativeRdb::ConflictResolution::ON_CONFLICT_REPLACE);
+    APP_LOGD("end");
     return ret == NativeRdb::E_OK;
 }
 

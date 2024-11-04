@@ -2224,17 +2224,17 @@ void VerifyComplete(napi_env env, napi_status status, void *data)
 
 napi_value VerifyAbc(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("napi call VerifyAbc called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     VerifyCallbackInfo *asyncCallbackInfo = new (std::nothrow) VerifyCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("VerifyCallbackInfo asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
 
     std::unique_ptr<VerifyCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_THREE)) {
-        APP_LOGE("VerifyCallbackInfo napi func init failed");
+        APP_LOGE("init failed");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
@@ -2263,7 +2263,7 @@ napi_value VerifyAbc(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<VerifyCallbackInfo>(
         env, asyncCallbackInfo, "VerifyAbc", VerifyExec, VerifyComplete);
     callbackPtr.release();
-    APP_LOGD("napi call VerifyAbc done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -2660,17 +2660,17 @@ void DeleteAbcComplete(napi_env env, napi_status status, void *data)
 
 napi_value DeleteAbc(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("napi call DeleteAbc called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     VerifyCallbackInfo *asyncCallbackInfo = new (std::nothrow) VerifyCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("VerifyCallbackInfo asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
 
     std::unique_ptr<VerifyCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_ONE)) {
-        APP_LOGE("VerifyCallbackInfo napi func init failed");
+        APP_LOGE("init failed");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
@@ -2684,7 +2684,7 @@ napi_value DeleteAbc(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<VerifyCallbackInfo>(
         env, asyncCallbackInfo, "DeleteAbc", DeleteAbcExec, DeleteAbcComplete);
     callbackPtr.release();
-    APP_LOGD("napi call DeleteAbc done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -3015,13 +3015,13 @@ napi_value GetProfile(napi_env env, napi_callback_info info, const AbilityProfil
 
 napi_value GetProfileByAbility(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("napi begin to GetProfileByAbility");
+    APP_LOGD("begin");
     return GetProfile(env, info, AbilityProfileType::ABILITY_PROFILE);
 }
 
 napi_value GetProfileByExAbility(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("napi begin to GetProfileByExAbility");
+    APP_LOGD("begin");
     return GetProfile(env, info, AbilityProfileType::EXTENSION_PROFILE);
 }
 
@@ -4018,11 +4018,11 @@ napi_value GetBundleInfos(napi_env env, napi_callback_info info)
 
 napi_value GetBundleInfoForSelf(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("GetBundleInfoForSelf called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     BundleInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) BundleInfoCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<BundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -4053,7 +4053,7 @@ napi_value GetBundleInfoForSelf(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<BundleInfoCallbackInfo>(
         env, asyncCallbackInfo, "GetBundleInfoForSelf", GetBundleInfoForSelfExec, GetBundleInfoComplete);
     callbackPtr.release();
-    APP_LOGD("call GetBundleInfoForSelf done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -4621,7 +4621,7 @@ napi_value GetAdditionalInfo(napi_env env, napi_callback_info info)
 
 napi_value GetBundleInfoForSelfSync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("GetBundleInfoForSelfSync called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_ONE)) {
         APP_LOGE("param count invalid");
@@ -4668,6 +4668,7 @@ napi_value GetBundleInfoForSelfSync(napi_env env, napi_callback_info info)
         Query query(bundleName, GET_BUNDLE_INFO, flags, userId, env);
         CheckToCache(env, bundleInfo.uid, IPCSkeleton::GetCallingUid(), query, nBundleInfo);
     }
+    APP_LOGD("end");
     return nBundleInfo;
 }
 
