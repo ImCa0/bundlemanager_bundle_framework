@@ -81,9 +81,9 @@ struct InnerModuleInfo {
     uint32_t labelId = 0;
     uint32_t descriptionId = 0;
     uint32_t iconId = 0;
+    uint32_t versionCode = 0;
     int32_t upgradeFlag = 0;
     int32_t targetPriority;
-    uint32_t versionCode = 0;
     BundleType bundleType = BundleType::SHARED;
     AOTCompileStatus aotCompileStatus = AOTCompileStatus::NOT_COMPILED;
     ModuleColorMode colorMode = ModuleColorMode::AUTO;
@@ -171,6 +171,7 @@ struct InstallMark {
     std::string bundleName;
     std::string packageName;
 };
+
 class InnerBundleInfo {
 public:
     enum class BundleStatus : uint8_t {
@@ -2227,6 +2228,7 @@ public:
 
 private:
     bool IsExistLauncherAbility() const;
+
     void GetBundleWithAbilities(
         int32_t flags, BundleInfo &bundleInfo, int32_t appIndex, int32_t userId = Constants::UNSPECIFIED_USERID) const;
     void GetBundleWithExtension(
@@ -2251,73 +2253,68 @@ private:
     void PrintSetEnabledInfo(bool isEnabled, int32_t userId, int32_t appIndex,
         const std::string &bundleName, const std::string &caller) const;
 
-    // using for get
-    Constants::AppType appType_ = Constants::AppType::THIRD_PARTY_APP;
-    int userId_ = Constants::DEFAULT_USERID;
-    BundleStatus bundleStatus_ = BundleStatus::ENABLED;
-    std::shared_ptr<ApplicationInfo> baseApplicationInfo_;
-    std::shared_ptr<BundleInfo> baseBundleInfo_;  // applicationInfo and abilityInfo empty
-    std::string appFeature_;
-    std::vector<std::string> allowedAcls_;
-    InstallMark mark_;
-    int32_t appIndex_ = Constants::INITIAL_APP_INDEX;
     bool isSandboxApp_ = false;
-
-    // only using for install or update progress, doesn't need to save to database
-    std::string currentPackage_;
+    // use to control uninstalling
+    bool uninstallState_ = true;
+    // need to send a notification when uninstallState_ change
+    bool isNeedSendNotify_ = false;
     // Auxiliary property, which is used when the application
     // has been installed when the user is created.
     bool onlyCreateBundleUser_ = false;
-
-    std::map<std::string, InnerModuleInfo> innerModuleInfos_;
-
-    std::map<std::string, std::vector<FormInfo>> formInfos_;
-    std::map<std::string, CommonEventInfo> commonEvents_;
-    std::map<std::string, ShortcutInfo> shortcutInfos_;
-
-    std::map<std::string, AbilityInfo> baseAbilityInfos_;
-    std::map<std::string, std::vector<Skill>> skillInfos_;
-
-    std::map<std::string, InnerBundleUserInfo> innerBundleUserInfos_;
-
-    std::shared_ptr<BundlePackInfo> bundlePackInfo_;
     // new version fields
     bool isNewVersion_ = false;
-    std::map<std::string, ExtensionAbilityInfo> baseExtensionInfos_;
-    std::map<std::string, std::vector<Skill>> extensionSkillInfos_;
 
-    // quick fix hqf info
-    std::vector<HqfInfo> hqfInfos_;
+    // using for get
+    Constants::AppType appType_ = Constants::AppType::THIRD_PARTY_APP;
+    BundleStatus bundleStatus_ = BundleStatus::ENABLED;
+
     // apply quick fix frequency
     int32_t applyQuickFixFrequency_ = 0;
-
-    // overlay bundleInfo
-    std::vector<OverlayBundleInfo> overlayBundleInfo_;
+    int32_t appIndex_ = Constants::INITIAL_APP_INDEX;
     int32_t overlayType_ = NON_OVERLAY_TYPE;
 
-    // provision metadata
-    std::vector<Metadata> provisionMetadatas_;
+    int userId_ = Constants::DEFAULT_USERID;
 
-    // shared module info
-    std::map<std::string, std::vector<InnerModuleInfo>> innerSharedModuleInfos_ ;
-
-    // data group info
-    std::unordered_map<std::string, std::vector<DataGroupInfo>> dataGroupInfos_;
-
-    // key:moduleName value:ExtendResourceInfo
-    std::map<std::string, ExtendResourceInfo> extendResourceInfos_;
     // curDynamicIconModule only in ExtendResourceInfos
     std::string curDynamicIconModule_;
-
     // for odid
     std::string developerId_;
     std::string odid_;
 
-    // use to control uninstalling
-    bool uninstallState_ = true;
+    // only using for install or update progress, doesn't need to save to database
+    std::string currentPackage_;
+    std::string appFeature_;
 
-    // need to send a notification when uninstallState_ change
-    bool isNeedSendNotify_ = false;
+    std::vector<std::string> allowedAcls_;
+
+    // quick fix hqf info
+    std::vector<HqfInfo> hqfInfos_;
+    // provision metadata
+    std::vector<Metadata> provisionMetadatas_;
+    // overlay bundleInfo
+    std::vector<OverlayBundleInfo> overlayBundleInfo_;
+
+    // shared module info
+    std::map<std::string, std::vector<InnerModuleInfo>> innerSharedModuleInfos_;
+    std::map<std::string, InnerModuleInfo> innerModuleInfos_;
+    std::map<std::string, std::vector<FormInfo>> formInfos_;
+    std::map<std::string, CommonEventInfo> commonEvents_;
+    std::map<std::string, ShortcutInfo> shortcutInfos_;
+    std::map<std::string, AbilityInfo> baseAbilityInfos_;
+    std::map<std::string, std::vector<Skill>> skillInfos_;
+    std::map<std::string, InnerBundleUserInfo> innerBundleUserInfos_;
+    std::map<std::string, ExtensionAbilityInfo> baseExtensionInfos_;
+    std::map<std::string, std::vector<Skill>> extensionSkillInfos_;
+    // key:moduleName value:ExtendResourceInfo
+    std::map<std::string, ExtendResourceInfo> extendResourceInfos_;
+    // data group info
+    std::unordered_map<std::string, std::vector<DataGroupInfo>> dataGroupInfos_;
+
+    std::shared_ptr<ApplicationInfo> baseApplicationInfo_;
+    std::shared_ptr<BundleInfo> baseBundleInfo_;  // applicationInfo and abilityInfo empty
+    std::shared_ptr<BundlePackInfo> bundlePackInfo_;
+
+    InstallMark mark_;
 };
 
 void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info);
