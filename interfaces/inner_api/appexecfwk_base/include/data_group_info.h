@@ -25,11 +25,11 @@ namespace OHOS {
 namespace AppExecFwk {
 struct DataGroupInfo : public Parcelable {
 public:
-    std::string dataGroupId;
-    std::string uuid;
     int32_t uid = 0;
     int32_t gid = 0;
     int32_t userId = 0;
+    std::string uuid;
+    std::string dataGroupId;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;

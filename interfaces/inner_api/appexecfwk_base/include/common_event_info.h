@@ -22,9 +22,9 @@
 namespace OHOS {
 namespace AppExecFwk {
 struct CommonEventInfo : public Parcelable {
+    int32_t uid = -1;
     std::string name;
     std::string bundleName;
-    int uid = -1;
     std::string permission;
     std::vector<std::string> data;
     std::vector<std::string> type;

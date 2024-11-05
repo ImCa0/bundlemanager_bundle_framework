@@ -26,10 +26,10 @@ namespace OHOS {
 namespace AppExecFwk {
 struct AppqfInfo : public Parcelable {
     uint32_t versionCode = 0; // quick fix version code
+    QuickFixType type = QuickFixType::UNKNOWN; // quick fix type
     std::string versionName; // quick fix version name
     std::string cpuAbi; // quick fix abi
-    std::string nativeLibraryPath; // quick fix so path
-    QuickFixType type = QuickFixType::UNKNOWN; // quick fix type
+    std::string nativeLibraryPath; // quick fix so path 
     std::vector<HqfInfo> hqfInfos;
 
     bool ReadFromParcel(Parcel &parcel);

@@ -29,10 +29,10 @@ enum class QuickFixType : int8_t {
 };
 
 struct HqfInfo : public Parcelable {
+    QuickFixType type = QuickFixType::UNKNOWN; // quick fix type
     std::string moduleName;
     std::string hapSha256;
-    std::string hqfFilePath;
-    QuickFixType type = QuickFixType::UNKNOWN; // quick fix type
+    std::string hqfFilePath;    
     std::string cpuAbi;
     std::string nativeLibraryPath;
 
