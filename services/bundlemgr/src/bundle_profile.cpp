@@ -164,7 +164,7 @@ struct Device {
     bool keepAlive = false;
     bool directLaunch = false;
     bool supportBackup = false;
-    bool compressNativeLibs = true;
+    bool compressNativeLibs = false;
     bool debug = false;
     Ark ark;
     Network network;

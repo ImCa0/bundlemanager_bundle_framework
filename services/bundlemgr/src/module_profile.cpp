@@ -273,7 +273,7 @@ struct Module {
     bool deliveryWithInstall = false;
     bool installationFree = false;
     bool isLibIsolated = false;
-    bool compressNativeLibs = true;
+    bool compressNativeLibs = false;
     uint32_t descriptionId = 0;
     int32_t targetPriority = 0;
     std::string name;
