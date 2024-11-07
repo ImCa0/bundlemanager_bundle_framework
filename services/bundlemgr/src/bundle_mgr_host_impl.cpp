@@ -549,6 +549,9 @@ ErrCode BundleMgrHostImpl::GetNameForUid(const int uid, std::string &name)
     }
     auto ret = dataMgr->GetNameForUid(uid, name);
     if (ret != ERR_OK && isBrokerServiceExisted_) {
+        if (uid < Constants::BASE_APP_UID) {
+            return ERR_BUNDLE_MANAGER_INVALID_UID;
+        }
         auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
         ret = bmsExtensionClient->GetBundleNameByUid(uid, name);
         if (ret != ERR_OK) {
