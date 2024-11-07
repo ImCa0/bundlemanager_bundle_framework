@@ -190,7 +190,8 @@ enum class BundleMgrInterfaceCode : uint32_t {
     UPDATE_APP_ENCRYPTED_KEY_STATUS = 164,
     IS_BUNDLE_INSTALLED = 165,
     GET_COMPATIBLED_DEVICE_TYPE_NATIVE = 166,
-    GET_COMPATIBLED_DEVICE_TYPE = 167
+    GET_COMPATIBLED_DEVICE_TYPE = 167,
+    GET_DIR_BY_BUNDLENAME_AND_APPINDEX = 168
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */

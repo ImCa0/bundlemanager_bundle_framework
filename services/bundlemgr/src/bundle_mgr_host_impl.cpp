@@ -16,7 +16,9 @@
 #include "bundle_mgr_host_impl.h"
 
 #include "account_helper.h"
+#include "account_info.h"
 #include "app_log_tag_wrapper.h"
+#include "app_log_wrapper.h"
 #include "app_mgr_interface.h"
 #include "aot/aot_handler.h"
 #include "bms_extension_client.h"
@@ -30,6 +32,7 @@
 #include "installd_client.h"
 #include "ipc_skeleton.h"
 #include "iservice_registry.h"
+#include "ohos_account_kits.h"
 #include "system_ability_helper.h"
 #include "inner_bundle_clone_common.h"
 #ifdef DEVICE_USAGE_STATISTICS_ENABLED
@@ -4526,6 +4529,45 @@ ErrCode BundleMgrHostImpl::GetCompatibleDeviceType(const std::string &bundleName
     BmsExtensionDataMgr bmsExtensionDataMgr;
     deviceType = bmsExtensionDataMgr.GetCompatibleDeviceType(bundleName);
     APP_LOGI("deviceType : %{public}s", deviceType.c_str());
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHostImpl::GetDirByBundleNameAndAppIndex(const std::string &bundleName, const int32_t appIndex,
+    std::string &dataDir)
+{
+    APP_LOGD("start GetDirByBundleNameAndAppIndex");
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("Verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    BundleType type;
+    if (dataMgr->GetBundleType(bundleName, type) && (type == BundleType::ATOMIC_SERVICE)) {
+        AccountSA::OhosAccountInfo accountInfo;
+        auto ret = AccountSA::OhosAccountKits::GetInstance().GetOhosAccountInfo(accountInfo);
+        if (ret == ERR_OK) {
+            dataDir = "+auid-" + accountInfo.uid_ + bundleName;
+            accountInfo.uid_;
+        } else {
+            APP_LOGE("GetOhosAccountInfo failed, errCode: %{public}d", ret);
+            return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+        }
+        APP_LOGI("dataDir : %{public}s", dataDir.c_str());
+        return ERR_OK;
+    }
+
+    if (appIndex < 0) {
+        return ERR_BUNDLE_MANAGER_GET_DIR_INVALID_APP_INDEX;
+    } else if (appIndex == 0) {
+        dataDir = bundleName;
+    } else {
+        dataDir = "+clone-" + std::to_string(appIndex) + "+" + bundleName;
+    }
+    APP_LOGI("dataDir : %{public}s", dataDir.c_str());
     return ERR_OK;
 }
 

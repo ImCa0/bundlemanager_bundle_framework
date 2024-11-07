@@ -1037,7 +1037,11 @@ public:
         int32_t appIndex, bool &isInstalled) override;
 
     virtual ErrCode GetCompatibleDeviceTypeNative(std::string &deviceType) override;
+
     virtual ErrCode GetCompatibleDeviceType(const std::string &bundleName, std::string &deviceType) override;
+
+    virtual ErrCode GetDirByBundleNameAndAppIndex(const std::string &bundleName, const int32_t appIndex,
+        std::string &dataDir) override;
 
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();
