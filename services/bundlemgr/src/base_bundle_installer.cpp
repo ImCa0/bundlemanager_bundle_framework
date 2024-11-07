@@ -3548,8 +3548,9 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(const InnerBundleInfo &info, bo
             info.GetApplicationBundleType() == BundleType::ATOMIC_SERVICE);
     if (result != ERR_OK) {
         LOG_W(BMS_TAG_INSTALLER, "RemoveBundleDataDir failed %{public}d", result);
+        InstallParam installParam;
         SendBundleSystemEvent(
-            bundleName,
+            info.GetBundleName(),
             BundleEventType::UNINSTALL,
             installParam,
             sysEventInfo_.preBundleScene,
