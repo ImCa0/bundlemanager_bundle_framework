@@ -3551,7 +3551,16 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(const InnerBundleInfo &info, bo
     ErrCode result =
         InstalldClient::GetInstance()->RemoveBundleDataDir(info.GetBundleName(), userId_,
             info.GetApplicationBundleType() == BundleType::ATOMIC_SERVICE);
-    CHECK_RESULT(result, "RemoveBundleDataDir failed %{public}d");
+    if (result != ERR_OK) {
+        LOG_W(BMS_TAG_INSTALLER, "RemoveBundleDataDir failed %{public}d", result);
+        InstallParam installParam;
+        SendBundleSystemEvent(
+            info.GetBundleName(),
+            BundleEventType::UNINSTALL,
+            installParam,
+            sysEventInfo_.preBundleScene,
+            ERR_APPEXECFWK_UNINSTALL_BUNDLE_FILE_DELETE_FAILED);
+    }
 
     if (forException) {
         result = InstalldClient::GetInstance()->RemoveExtensionDir(userId_, createExtensionDirs_);
