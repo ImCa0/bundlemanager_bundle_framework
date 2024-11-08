@@ -3720,9 +3720,13 @@ ErrCode BundleMgrHostImpl::QueryExtensionAbilityInfosOnlyWithTypeName(const std:
     }
     std::vector<ExtensionAbilityInfo> infos;
     ErrCode ret = dataMgr->QueryExtensionAbilityInfosByExtensionTypeName(typeName, flags, userId, infos);
-    if (ret != ERR_OK) {
-        APP_LOGE("QueryExtensionAbilityInfos is failed");
-        return ret;
+    dataMgr->QueryAllCloneExtensionInfosWithOnlyTypeName(flags, userId, infos, typeName);
+    if (infos.empty()) {
+        if (ret != ERR_OK) {
+            APP_LOGE("QueryExtensionAbilityInfos is failed");
+            return ret;
+        }
+        return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
     }
     if ((flags &
         static_cast<uint32_t>(GetExtensionAbilityInfoFlag::GET_EXTENSION_ABILITY_INFO_BY_TYPE_NAME)) ==

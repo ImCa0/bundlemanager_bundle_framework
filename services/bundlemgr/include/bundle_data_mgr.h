@@ -998,6 +998,8 @@ public:
     void CreateEl5Dir(const std::vector<CreateDirParam> &el5Params, bool needSaveStorage = false);
     int32_t GetUidByBundleName(const std::string &bundleName, int32_t userId, int32_t appIndex) const;
     ErrCode GetBundleNameByAppId(const std::string &appId, std::string &bundleName);
+    ErrCode QueryAllCloneExtensionInfosWithOnlyTypeName(uint32_t flags, int32_t userId,
+        std::vector<ExtensionAbilityInfo> &infos, const std::string &typeName) const;
 
 private:
     /**
