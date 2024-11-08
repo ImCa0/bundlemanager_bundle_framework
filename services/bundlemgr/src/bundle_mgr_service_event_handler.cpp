@@ -274,7 +274,7 @@ void BMSEventHandler::OnBmsStarting()
 void BMSEventHandler::AfterBmsStart()
 {
     LOG_I(BMS_TAG_DEFAULT, "BMSEventHandler AfterBmsStart start");
-#ifdef BUNDLE_FRAMEWORK_QUICK_FIX
+#if defined (BUNDLE_FRAMEWORK_QUICK_FIX) && defined (BUNDLE_FRAMEWORK_FIX_BOOT_UP)
     if (OHOS::system::GetBoolParameter(ServiceConstants::DEVELOPERMODE_STATE, false)) {
         DelayedSingleton<QuickFixBootScanner>::GetInstance()->ProcessQuickFixBootUp();
     }

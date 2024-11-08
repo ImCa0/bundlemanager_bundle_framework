@@ -46,6 +46,7 @@ declare_args() {
   bundle_framework_launcher = true
   bundle_framework_sandbox_app = true
   bundle_framework_quick_fix = true
+  bundle_framework_fix_boot_up = true
   bundle_framework_app_control = true
   distributed_bundle_framework = true
   bundle_framework_overlay_install = true

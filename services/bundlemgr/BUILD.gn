@@ -368,6 +368,10 @@ ohos_shared_library("libbms") {
     defines += [ "CONFIG_POLOCY_ENABLE" ]
   }
 
+  if (bundle_framework_fix_boot_up) {
+    defines += [ "BUNDLE_FRAMEWORK_FIX_BOOT_UP" ]
+  }
+
   if (global_resmgr_enable) {
     defines += [ "GLOBAL_RESMGR_ENABLE" ]
     external_deps += [ "resource_management:global_resmgr" ]
