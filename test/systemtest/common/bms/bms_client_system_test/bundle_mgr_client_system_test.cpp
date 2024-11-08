@@ -2477,5 +2477,31 @@ HWTEST_F(BundleMgrClientSystemTest, GetDirByBundleNameAndAppIndex_0003, TestSize
     EXPECT_EQ(queryResult, ERR_OK);
     EXPECT_EQ(dataDir, "com.example.application");
 }
+
+/**
+ * @tc.number: GetAllBundleDirs_0001
+ * @tc.name: GetAllBundleDirs
+ * @tc.desc: Test GetAllBundleDirs.
+ */
+HWTEST_F(BundleMgrClientSystemTest, GetAllBundleDirs_0001, TestSize.Level1)
+{
+    BundleMgrClientImpl impl;
+    std::vector<BundleDir> bundleDirs;
+    ErrCode queryResult = impl.GetAllBundleDirs(DEFAULT_USERID, bundleDirs);
+    EXPECT_EQ(queryResult, ERR_OK);
+}
+
+/**
+ * @tc.number: GetAllBundleDirs_0002
+ * @tc.name: GetAllBundleDirs
+ * @tc.desc: Test GetAllBundleDirs.
+ */
+HWTEST_F(BundleMgrClientSystemTest, GetAllBundleDirs_0002, TestSize.Level1)
+{
+    BundleMgrClientImpl impl;
+    std::vector<BundleDir> bundleDirs;
+    ErrCode queryResult = impl.GetAllBundleDirs(-100, bundleDirs);
+    EXPECT_NE(queryResult, ERR_OK);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
