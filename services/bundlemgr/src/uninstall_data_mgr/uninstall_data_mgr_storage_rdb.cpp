@@ -104,6 +104,52 @@ bool UninstallDataMgrStorageRdb::GetUninstallBundleInfo(const std::string &bundl
     return true;
 }
 
+bool UninstallDataMgrStorageRdb::GetAllUninstallBundleInfo(std::vector<UninstallBundleInfo> &uninstallBundleInfos)
+{
+    if (rdbDataManager_ == nullptr) {
+        APP_LOGE("null rdbDataManager");
+        return false;
+    }
+
+    std::map<std::string, std::string> datas;
+    if (!rdbDataManager_->QueryAllData(datas)) {
+        return false;
+    }
+    TransformStrToInfo(datas, uninstallBundleInfos);
+    return !uninstallBundleInfos.empty();
+}
+
+void UninstallDataMgrStorageRdb::TransformStrToInfo(
+    const std::map<std::string, std::string> &datas,
+    std::vector<UninstallBundleInfo> &uninstallBundleInfos)
+{
+    APP_LOGI("start");
+    if (rdbDataManager_ == nullptr || datas.empty()) {
+        APP_LOGE("null rdbDataManager");
+        return;
+    }
+
+    std::map<std::string, UninstallBundleInfo> updateInfos;
+    for (const auto &data : datas) {
+        UninstallBundleInfo uninstallBundleInfo;
+        nlohmann::json jsonObject = nlohmann::json::parse(data.second, nullptr, false);
+        if (jsonObject.is_discarded()) {
+            APP_LOGE("error key: %{public}s", data.first.c_str());
+            rdbDataManager_->DeleteData(data.first);
+            continue;
+        }
+
+        from_json(jsonObject, uninstallBundleInfo);
+        if (jsonObject == nullptr) {
+            APP_LOGE("error key: %{public}s", data.first.c_str());
+            rdbDataManager_->DeleteData(data.first);
+            continue;
+        }
+
+        uninstallBundleInfos.emplace_back(uninstallBundleInfo);
+    }
+}
+
 bool UninstallDataMgrStorageRdb::DeleteUninstallBundleInfo(const std::string &bundleName)
 {
     if (rdbDataManager_ == nullptr) {

@@ -848,7 +848,15 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
             oldInfo.AddInnerBundleUserInfo(newInnerBundleUserInfo);
             ScopeGuard userGuard([&] { RemoveBundleUserData(oldInfo, false); });
             Security::AccessToken::AccessTokenIDEx accessTokenIdEx;
-            if (BundlePermissionMgr::InitHapToken(oldInfo, userId_, 0, accessTokenIdEx) != ERR_OK) {
+            UninstallBundleInfo uninstallBundleInfo;
+            auto ret = dataMgr_->GetUninstallBundleInfo(bundleName_, uninstallBundleInfo);
+            if (ret && (uninstallBundleInfo.userInfos.find(std::to_string(userId_)) !=
+                uninstallBundleInfo.userInfos.end())) {
+                accessTokenIdEx.tokenIdExStruct.tokenID =
+                    uninstallBundleInfo.userInfos.at(std::to_string(userId_)).accessTokenId;
+                accessTokenIdEx.tokenIDEx = uninstallBundleInfo.userInfos.at(std::to_string(userId_)).accessTokenIdEx;
+                BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, oldInfo);
+            } else if (BundlePermissionMgr::InitHapToken(oldInfo, userId_, 0, accessTokenIdEx) != ERR_OK) {
                 LOG_E(BMS_TAG_INSTALLER, "bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
                 return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
             }
@@ -1959,9 +1967,25 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
             oldInfo.AddInnerBundleUserInfo(curInnerBundleUserInfo);
             ScopeGuard userGuard([&] { RemoveBundleUserData(oldInfo, false); });
             Security::AccessToken::AccessTokenIDEx accessTokenIdEx;
-            if (BundlePermissionMgr::InitHapToken(oldInfo, userId_, 0, accessTokenIdEx) != ERR_OK) {
-                LOG_E(BMS_TAG_INSTALLER, "bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
-                return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
+            UninstallBundleInfo uninstallBundleInfo;
+            auto res = dataMgr_->GetUninstallBundleInfo(bundleName_, uninstallBundleInfo);
+            if (res) {
+                if (uninstallBundleInfo.userInfos.find(std::to_string(userId_)) !=
+                    uninstallBundleInfo.userInfos.end()) {
+                    accessTokenIdEx.tokenIdExStruct.tokenID =
+                        uninstallBundleInfo.userInfos.at(std::to_string(userId_)).accessTokenId;
+                    accessTokenIdEx.tokenIDEx =
+                        uninstallBundleInfo.userInfos.at(std::to_string(userId_)).accessTokenIdEx;
+                    BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, oldInfo);
+                } else {
+                    res = false;
+                }
+            }
+            if (!res) {
+                if (BundlePermissionMgr::InitHapToken(oldInfo, userId_, 0, accessTokenIdEx) != ERR_OK) {
+                    LOG_E(BMS_TAG_INSTALLER, "bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
+                    return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
+                }
             }
             accessTokenId_ = accessTokenIdEx.tokenIdExStruct.tokenID;
             oldInfo.SetAccessTokenIdEx(accessTokenIdEx, userId_);
@@ -2046,9 +2070,11 @@ ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info, bool isKeepData
     }
 
     accessTokenId_ = info.GetAccessTokenId(userId_);
-    if (BundlePermissionMgr::DeleteAccessTokenId(accessTokenId_) !=
-        AccessToken::AccessTokenKitRet::RET_SUCCESS) {
-        LOG_E(BMS_TAG_INSTALLER, "delete accessToken failed");
+    if (!isKeepData) {
+        if (BundlePermissionMgr::DeleteAccessTokenId(accessTokenId_) !=
+            AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+            LOG_E(BMS_TAG_INSTALLER, "delete accessToken failed");
+        }
     }
 
     return ERR_OK;
@@ -2099,9 +2125,23 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
     }
 
     Security::AccessToken::AccessTokenIDEx accessTokenIdEx;
-    if (BundlePermissionMgr::InitHapToken(info, userId_, 0, accessTokenIdEx) != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLER, "bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
-        return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
+    UninstallBundleInfo uninstallBundleInfo;
+    auto ret = dataMgr_->GetUninstallBundleInfo(bundleName_, uninstallBundleInfo);
+    if (ret) {
+        if (uninstallBundleInfo.userInfos.find(std::to_string(userId_)) != uninstallBundleInfo.userInfos.end()) {
+            accessTokenIdEx.tokenIdExStruct.tokenID =
+                uninstallBundleInfo.userInfos.at(std::to_string(userId_)).accessTokenId;
+            accessTokenIdEx.tokenIDEx = uninstallBundleInfo.userInfos.at(std::to_string(userId_)).accessTokenIdEx;
+            BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, info);
+        } else {
+            ret = false;
+        }
+    }
+    if (!ret) {
+        if (BundlePermissionMgr::InitHapToken(info, userId_, 0, accessTokenIdEx) != ERR_OK) {
+            LOG_E(BMS_TAG_INSTALLER, "bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
+            return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
+        }
     }
     accessTokenId_ = accessTokenIdEx.tokenIdExStruct.tokenID;
     info.SetAccessTokenIdEx(accessTokenIdEx, userId_);
@@ -4763,9 +4803,11 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
 
     // delete accessTokenId
     accessTokenId_ = innerBundleInfo.GetAccessTokenId(userId_);
-    if (BundlePermissionMgr::DeleteAccessTokenId(accessTokenId_) !=
-        AccessToken::AccessTokenKitRet::RET_SUCCESS) {
-        LOG_E(BMS_TAG_INSTALLER, "delete accessToken failed");
+    if (!isKeepData) {
+        if (BundlePermissionMgr::DeleteAccessTokenId(accessTokenId_) !=
+            AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+            LOG_E(BMS_TAG_INSTALLER, "delete accessToken failed");
+        }
     }
     if (innerBundleInfo.GetApplicationBundleType() == BundleType::ATOMIC_SERVICE) {
         int32_t uid = innerBundleInfo.GetUid(userId_);
