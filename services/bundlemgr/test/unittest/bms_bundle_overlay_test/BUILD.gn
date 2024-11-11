@@ -24,7 +24,7 @@ ohos_unittest("BmsBundleOverlayCheckerTest") {
   }
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [ "//third_party/jsoncpp/include" ]
+  include_dirs = []
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/bms_param.cpp" ]
@@ -81,6 +81,7 @@ ohos_unittest("BmsBundleOverlayCheckerTest") {
     "hitrace:hitrace_meter",
     "init:libbegetutil",
     "ipc:ipc_single",
+    "jsoncpp:jsoncpp",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
@@ -160,7 +161,7 @@ ohos_unittest("BmsBundleOverlayCheckerTest") {
 ohos_unittest("BmsBundleOverlayInfoTest") {
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [ "//third_party/json/include" ]
+  include_dirs = []
   sources = [
     "${base_path}/src/overlay/overlay_bundle_info.cpp",
     "${base_path}/src/overlay/overlay_module_info.cpp",
@@ -195,6 +196,7 @@ ohos_unittest("BmsBundleOverlayInfoTest") {
     "device_usage_statistics:usagestatsinner",
     "display_manager:displaymgr",
     "ffrt:libffrt",
+    "jsoncpp:jsoncpp",
     "power_manager:powermgr_client",
     "syscap_codec:syscap_interface_shared",
   ]
@@ -227,10 +229,7 @@ ohos_unittest("BmsBundleOverlayIpcTest") {
   }
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [
-    "//third_party/jsoncpp/include",
-    "${services_path}/bundlemgr/test/mock/include/parameter",
-  ]
+  include_dirs = [ "${services_path}/bundlemgr/test/mock/include/parameter" ]
   sources = [
     "${core_path}/src/overlay/overlay_manager_host.cpp",
     "${core_path}/src/overlay/overlay_manager_proxy.cpp",
@@ -290,6 +289,7 @@ ohos_unittest("BmsBundleOverlayIpcTest") {
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "init:libbegetutil",
+    "jsoncpp:jsoncpp",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
@@ -379,10 +379,7 @@ ohos_unittest("BmsBundleManagerOverlayIpcTest") {
   }
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [
-    "//third_party/jsoncpp/include",
-    "${services_path}/bundlemgr/test/mock/include/parameter",
-  ]
+  include_dirs = [ "${services_path}/bundlemgr/test/mock/include/parameter" ]
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/bms_param.cpp" ]
@@ -433,6 +430,7 @@ ohos_unittest("BmsBundleManagerOverlayIpcTest") {
     "hitrace:hitrace_meter",
     "init:libbegetutil",
     "ipc:ipc_single",
+    "jsoncpp:jsoncpp",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
@@ -521,10 +519,7 @@ ohos_unittest("BmsBundleSetOverlayEnabledTest") {
   }
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [
-    "//third_party/jsoncpp/include",
-    "${services_path}/bundlemgr/test/mock/include/parameter",
-  ]
+  include_dirs = [ "${services_path}/bundlemgr/test/mock/include/parameter" ]
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/bms_param.cpp" ]
@@ -576,6 +571,7 @@ ohos_unittest("BmsBundleSetOverlayEnabledTest") {
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "init:libbegetutil",
+    "jsoncpp:jsoncpp",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
@@ -664,10 +660,7 @@ ohos_unittest("BmsBundleGetOverlayModuleInfoTest") {
   }
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [
-    "//third_party/jsoncpp/include",
-    "${services_path}/bundlemgr/test/mock/include/parameter",
-  ]
+  include_dirs = [ "${services_path}/bundlemgr/test/mock/include/parameter" ]
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/bms_param.cpp" ]
@@ -720,6 +713,7 @@ ohos_unittest("BmsBundleGetOverlayModuleInfoTest") {
     "hitrace:hitrace_meter",
     "init:libbegetutil",
     "ipc:ipc_single",
+    "jsoncpp:jsoncpp",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
