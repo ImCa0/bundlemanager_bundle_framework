@@ -226,6 +226,8 @@ ErrCode BaseBundleInstaller::InstallBundle(
 
     if (result == ERR_OK) {
         OnSingletonChange(installParam.GetKillProcess());
+    } else {
+        RestoreHaps(bundlePaths, installParam);
     }
 
     if (!bundlePaths.empty()) {
@@ -4999,6 +5001,31 @@ void BaseBundleInstaller::OnSingletonChange(bool killProcess)
 
             installParam.userId = installedUserId;
             UninstallBundle(bundleName_, installParam);
+        }
+    }
+}
+
+void BaseBundleInstaller::RestoreHaps(const std::vector<std::string> &bundlePaths, const InstallParam &installParam)
+{
+    if (!installParam.renameInstall || bundlePaths_.empty() || bundlePaths.empty()) {
+        LOG_I(BMS_TAG_INSTALLER, "No need to restore haps");
+        return;
+    }
+    const std::string oldPrefix = "/data/bms_app_install/";
+    const std::string newPrefix = std::string(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH) + "/app_install/";
+    std::string targetDir = bundlePaths.front().substr(0, bundlePaths.front().find_last_of('/') + 1);
+    if (bundlePaths.front().find(oldPrefix) == 0) {
+        targetDir = newPrefix + targetDir.substr(oldPrefix.size());
+    } else {
+        LOG_W(BMS_TAG_INSTALLER, "Invalid bundle path: %{public}s", bundlePaths.front().c_str());
+        return;
+    }
+
+    for (const auto &originPath : bundlePaths_) {
+        std::string targetPath = targetDir + originPath.substr(originPath.find_last_of('/') + 1);
+        LOG_I(BMS_TAG_INSTALLER, "Restore hap: %{public}s -> %{public}s", originPath.c_str(), targetPath.c_str());
+        if (!BundleUtil::RenameFile(originPath, targetPath)) {
+            LOG_W(BMS_TAG_INSTALLER, "failed: %{public}s -> %{public}s", originPath.c_str(), targetPath.c_str());
         }
     }
 }
