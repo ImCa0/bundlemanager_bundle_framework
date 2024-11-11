@@ -79,6 +79,7 @@ const char* VERIFY_CODE_PARAM = "verifyCodeParams";
 const char* SIGNATURE_FILE_PATH = "signatureFilePath";
 const char* PGO_PARAM = "pgoParams";
 const char* PGO_FILE_PATH = "pgoFilePath";
+const char* RENAME_INSTALL = "renameInstall";
 const char* HAPS_FILE_NEEDED =
     "BusinessError 401: Parameter error. parameter hapFiles is needed for code signature";
 const char* CREATE_APP_CLONE = "CreateAppClone";
@@ -828,6 +829,27 @@ static bool ParseAdditionalInfo(napi_env env, napi_value args, std::string &addi
     return true;
 }
 
+static bool ParseRenameInstall(napi_env env, napi_value args, bool &renameInstall)
+{
+    APP_LOGD("start to parse renameInstall");
+    PropertyInfo propertyInfo = {
+        .propertyName = RENAME_INSTALL,
+        .isNecessary = false,
+        .propertyType = napi_boolean
+    };
+    napi_value property = nullptr;
+    bool res = CommonFunc::ParsePropertyFromObject(env, args, propertyInfo, property);
+    if (!res) {
+        APP_LOGE("parse renameInstall failed");
+        return res;
+    }
+    if (property != nullptr) {
+        PARSE_PROPERTY(env, property, bool, renameInstall);
+    }
+    APP_LOGD("param renameInstall is %{public}d", renameInstall);
+    return true;
+}
+
 static bool CheckInstallParam(napi_env env, InstallParam &installParam)
 {
     if (installParam.specifiedDistributionType.size() > SPECIFIED_DISTRIBUTION_TYPE_MAX_SIZE) {
@@ -876,6 +898,9 @@ static bool ParseInstallParam(napi_env env, napi_value args, InstallParam &insta
     }
     if (!ParseAdditionalInfo(env, args, installParam.additionalInfo)) {
         APP_LOGW("Parse additionalInfo failed,using default value");
+    }
+    if (!ParseRenameInstall(env, args, installParam.renameInstall)) {
+        APP_LOGW("Parse renameInstall failed,using default value");
     }
     return true;
 }

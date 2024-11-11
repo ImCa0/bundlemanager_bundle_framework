@@ -94,6 +94,7 @@ struct InstallParam : public Parcelable {
     // utilizing for code-signature
     std::map<std::string, std::string> verifyCodeParams;
     ApplicationInfoFlag preinstallSourceFlag = ApplicationInfoFlag::FLAG_INSTALLED;
+    bool renameInstall = false;
     // the parcel object function is not const.
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;

@@ -1122,11 +1122,27 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     result = CheckUserId(userId_);
     CHECK_RESULT(result, "userId check failed %{public}d");
 
+    for (const auto &path : inBundlePaths) {
+        LOG_I(BMS_TAG_INSTALLER, "imcao inBundlePaths: %{public}s", path.c_str());
+    }
+
+    std::vector<std::string> parsedPaths;
+    result = ParseHapPaths(installParam, inBundlePaths, parsedPaths);
+    CHECK_RESULT(result, "hap file parse failed %{public}d");
+
+    for (const auto &path : parsedPaths) {
+        LOG_I(BMS_TAG_INSTALLER, "imcao parsedPaths: %{public}s", path.c_str());
+    }
+
     std::vector<std::string> bundlePaths;
     // check hap paths
-    result = BundleUtil::CheckFilePath(inBundlePaths, bundlePaths);
+    result = BundleUtil::CheckFilePath(parsedPaths, bundlePaths);
     CHECK_RESULT(result, "hap file check failed %{public}d");
     UpdateInstallerState(InstallerState::INSTALL_BUNDLE_CHECKED);                  // ---- 5%
+
+    for (const auto &path : bundlePaths) {
+        LOG_I(BMS_TAG_INSTALLER, "imcao checkedPaths: %{public}s", path.c_str());
+    }
 
     // copy the haps to the dir which cannot be accessed from caller
     result = CopyHapsToSecurityDir(installParam, bundlePaths);
@@ -5469,7 +5485,7 @@ ErrCode BaseBundleInstaller::CopyHapsToSecurityDir(const InstallParam &installPa
             return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
         }
         auto destination = BundleUtil::CopyFileToSecurityDir(bundlePaths[index], DirType::STREAM_INSTALL_DIR,
-            toDeleteTempHapPath_);
+            toDeleteTempHapPath_, installParam.renameInstall);
         if (destination.empty()) {
             LOG_E(BMS_TAG_INSTALLER, "copy file %{public}s to security dir failed", bundlePaths[index].c_str());
             return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
@@ -5480,6 +5496,28 @@ ErrCode BaseBundleInstaller::CopyHapsToSecurityDir(const InstallParam &installPa
         bundlePaths[index] = destination;
     }
     bundlePaths_ = bundlePaths;
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::ParseHapPaths(const InstallParam &installParam,
+    const std::vector<std::string> &inBundlePaths, std::vector<std::string> &parsedPaths)
+{
+    parsedPaths.reserve(inBundlePaths.size());
+    if (!installParam.renameInstall) {
+        parsedPaths.assign(inBundlePaths.begin(), inBundlePaths.end());
+        return ERR_OK;
+    }
+    const std::string oldPrefix = "/data/bms_app_install/";
+    const std::string newPrefix = std::string(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH) + "/app_install/";
+
+    for (const auto &bundlePath : inBundlePaths) {
+        if (bundlePath.find(oldPrefix) == 0) {
+            std::string newPath = newPrefix + bundlePath.substr(oldPrefix.length());
+            parsedPaths.push_back(newPath);
+        } else {
+            LOG_W(BMS_TAG_INSTALLER, "path invalid: %{public}s", bundlePath.c_str());
+        }
+    }
     return ERR_OK;
 }
 
