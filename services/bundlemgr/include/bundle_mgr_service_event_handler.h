@@ -163,17 +163,18 @@ private:
         std::map<std::string, std::vector<InnerBundleInfo>> &installInfos);
     /**
      * @brief Scan and analyze common install dir.
-     * @param installInfos Indicates the install infos.
-     * @return
+     * @param hapPathsMap key is bundleName, value is .hap file list.
+     * @param hspPathsMap key is bundleName, value is .hsp file list.
      */
     void ScanInstallDir(
-        std::map<std::string, std::vector<std::string>> &hapPathsMap);
+        std::map<std::string, std::vector<std::string>> &hapPathsMap,
+        std::map<std::string, std::vector<std::string>> &hspPathsMap);
     /**
      * @brief Get preInstall haps.
      * @param bundleDirs Indicates preInstall hapPath.
      * @return
      */
-    void GetPreInstallDir(std::vector<std::string> &bundleDirs);
+    void GetPreInstallDir(std::vector<std::string> &bundleDirs, std::vector<std::string> &appServiceDirs);
     /**
      * @brief Analyze hap to InnerBundleInfo.
      * @param isPreInstallApp Indicates is preInstallApp or not.
@@ -184,6 +185,7 @@ private:
     void AnalyzeHaps(
         bool isPreInstallApp,
         const std::map<std::string, std::vector<std::string>> &hapPathsMap,
+        const std::map<std::string, std::vector<std::string>> &hspPathsMap,
         std::map<std::string, std::vector<InnerBundleInfo>> &installInfos);
     /**
      * @brief Analyze hap to InnerBundleInfo.
@@ -205,9 +207,11 @@ private:
     /**
      * @brief Check scaned hapPath whether end with .hap.
      * @param hapPaths Indicates the hapPaths.
-     * @return Returns the checked hapPaths.
+     * @param checkHapPaths Indicates .hap files
+     * @param checkHspPaths Indicates .hsp files
      */
-    std::vector<std::string> CheckHapPaths(const std::vector<std::string> &hapPaths);
+    void CheckHapPaths(const std::vector<std::string> &hapPaths,
+        std::vector<std::string> &checkHapPaths, std::vector<std::string> &checkHspPaths);
     /**
      * @brief Collect install infos from parse result.
      * @param hapInfos Indicates the parse result.
@@ -507,6 +511,7 @@ private:
     bool InnerMultiProcessBundleInstall(
         const std::unordered_map<std::string, std::pair<std::string, bool>> &needInstallMap,
         Constants::AppType appType);
+    void ProcessInstallDataArea();
 
     bool CheckOtaFlag(OTAFlag flag, bool &result);
     bool UpdateOtaFlag(OTAFlag flag);

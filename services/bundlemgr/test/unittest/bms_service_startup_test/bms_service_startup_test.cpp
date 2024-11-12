@@ -201,7 +201,9 @@ HWTEST_F(BmsServiceStartupTest, CheckHapPaths_0001, Function | SmallTest | Level
     std::vector<std::string> hapPaths;
     hapPaths.emplace_back("test1.hap");
     hapPaths.emplace_back("test2.ha");
-    std::vector<std::string> checkPaths = handler->CheckHapPaths(hapPaths);
+    std::vector<std::string> checkHspPaths;
+    std::vector<std::string> checkPaths;
+    handler->CheckHapPaths(hapPaths, checkPaths, checkHspPaths);
     EXPECT_EQ(checkPaths[0], "test1.hap");
 }
 
@@ -465,7 +467,9 @@ HWTEST_F(BmsServiceStartupTest, PreInstall_0014, Function | SmallTest | Level0)
 {
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
     std::vector<std::string> hapPaths;
-    std::vector<std::string> res = handler->CheckHapPaths(hapPaths);
+    std::vector<std::string> res;
+    std::vector<std::string> hspPaths;
+    handler->CheckHapPaths(hapPaths, res, hspPaths);
     EXPECT_EQ(res.size(), 0);
 }
 
@@ -1002,7 +1006,7 @@ HWTEST_F(BmsServiceStartupTest, BundlePermissionMgr_3600, Function | SmallTest |
 {
     int32_t ret = BundlePermissionMgr::Init();
     EXPECT_EQ(ret, true);
-    
+
     DefaultPermission permission;
     permission.appSignature.push_back("appSignature1");
     permission.appSignature.push_back("appSignature2");
@@ -1020,7 +1024,7 @@ HWTEST_F(BmsServiceStartupTest, BundlePermissionMgr_3700, Function | SmallTest |
 {
     int32_t ret = BundlePermissionMgr::Init();
     EXPECT_EQ(ret, true);
-    
+
     bool result = BundlePermissionMgr::IsShellTokenType();
     EXPECT_FALSE(result);
 }
