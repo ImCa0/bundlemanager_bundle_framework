@@ -148,7 +148,6 @@ bool BundleDataMgr::LoadDataFromPersistentStorage()
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     // Judge whether bundleState json db exists.
     // If it does not exist, create it and return the judgment result.
-    bool bundleStateDbExist = bundleStateStorage_->HasBundleUserInfoJsonDb();
     if (!dataStorage_->LoadAllData(bundleInfos_)) {
         APP_LOGW("LoadAllData failed");
         return false;
@@ -166,6 +165,7 @@ bool BundleDataMgr::LoadDataFromPersistentStorage()
     }
 
     RestoreUidAndGid();
+    bool bundleStateDbExist = bundleStateStorage_->HasBundleUserInfoJsonDb();
     if (!bundleStateDbExist) {
         // Compatible old bundle status in kV db
         CompatibleOldBundleStateInKvDb();

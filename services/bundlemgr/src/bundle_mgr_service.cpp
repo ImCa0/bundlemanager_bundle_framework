@@ -29,9 +29,6 @@
 #include "el5_filekey_callback.h"
 #include "el5_filekey_manager_kit.h"
 #include "installd_client.h"
-#ifdef BUNDLE_FRAMEWORK_APP_CONTROL
-#include "app_control_manager_host_impl.h"
-#endif
 #include "perf_profile.h"
 #include "scope_guard.h"
 #include "system_ability_definition.h"
