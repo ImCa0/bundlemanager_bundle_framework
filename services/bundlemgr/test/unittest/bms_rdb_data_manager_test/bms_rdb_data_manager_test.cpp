@@ -15,6 +15,7 @@
 #define private public
 
 #include <gtest/gtest.h>
+#include <thread>
 
 #include "bundle_constants.h"
 #include "bundle_data_storage_rdb.h"
@@ -24,12 +25,14 @@
 #endif
 #include "preinstall_data_storage_rdb.h"
 #include "rdb_data_manager.h"
+#include "thread_pool.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;
 using namespace OHOS;
 
 namespace {
+const int8_t CHECK_INTERVAL = 50; // 50ms
 const std::string DB_PATH = "/data/test/";
 const std::string DB_NAME = "rdbTestDb.db";
 const std::string TABLE_NAME = "rdbTestTable";
@@ -45,6 +48,10 @@ const uint32_t TEST_VERSION = 1;
 const std::string TEST_BUNDLE_NAME_TWO = "com.test.rdbtwo";
 const std::string TEST_NAME_TWO = "NameTwo";
 const uint32_t TEST_VERSION_TWO = 2;
+const int8_t TASK_NUM = 2;
+const char* THREAD_POOL_NAME = "rdbTestThreadPool";
+const std::string TASK1 = "task1";
+const std::string TASK2 = "task2";
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 const int32_t TEST_USERID = 500;
 const std::string TEST_DEFAULT_APP_TYPE = "IMAGE";
@@ -522,6 +529,50 @@ HWTEST_F(BmsRdbDataManagerTest, RdbDataManager_1000, Function | SmallTest | Leve
     NativeRdb::AbsRdbPredicates absRdbPredicates("TableName");
     auto ret = rdbDataManager->QueryData(absRdbPredicates);
     EXPECT_EQ(ret, nullptr);
+}
+
+/**
+ * @tc.number: RdbDataManager_1100
+ * @tc.name: test retry
+ * @tc.desc: 1.test the interface of RdbDataManager
+ */
+HWTEST_F(BmsRdbDataManagerTest, RdbDataManager_1100, Function | SmallTest | Level1)
+{
+    auto rdbDataManager = OpenDbAndTable();
+    ASSERT_NE(rdbDataManager, nullptr);
+
+    rdbDataManager->isErr_ = true;
+    NativeRdb::ValuesBucket valuesBucket;
+    valuesBucket.PutString("key1", KEY_ONE);
+    valuesBucket.PutString("value1", VALUE_ONE);
+    bool ret1 = rdbDataManager->InsertData(valuesBucket);
+    EXPECT_EQ(ret1, false);
+
+    std::string value;
+    auto ret2 = rdbDataManager->QueryData(KEY_ONE, value);
+    EXPECT_EQ(ret2, false);
+
+    NativeRdb::AbsRdbPredicates absRdbPredicates(TABLE_NAME);
+    bool ret3 = rdbDataManager->UpdateOrInsertData(valuesBucket, absRdbPredicates);
+    EXPECT_EQ(ret3, false);
+
+    auto ret4 = rdbDataManager->QueryByStep(absRdbPredicates);
+    EXPECT_NE(ret4, nullptr);
+
+    absRdbPredicates.EqualTo("key1", KEY_TWO);
+    bool ret5 = rdbDataManager->DeleteData(absRdbPredicates);
+    EXPECT_EQ(ret5, false);
+    
+    bool ret6 = rdbDataManager->UpdateData(valuesBucket, absRdbPredicates);
+    EXPECT_EQ(ret6, false);
+    
+    int64_t outInsertNum = -1;
+    std::vector<NativeRdb::ValuesBucket> valuesBuckets;
+    valuesBuckets.push_back(valuesBucket);
+    bool ret7 = rdbDataManager->BatchInsert(outInsertNum, valuesBuckets);
+    EXPECT_EQ(ret7, false);
+
+    CloseDb();
 }
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
