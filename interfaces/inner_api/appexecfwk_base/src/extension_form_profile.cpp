@@ -379,7 +379,7 @@ bool GetMetadata(const ExtensionFormProfileInfo &form, ExtensionFormInfo &info)
             }
         #endif
         APP_LOGW("dimension test in wearable Device form %{public}d", dimensionItem);
-        supportDimensionSet.emplace(dimensionItem);
+        supportDimensionSet.emplace(DIMENSION_MAP_VALUE[i]);
     }
     for (i = 0; i < len; i++) {
         if (DIMENSION_MAP_KEY[i] == form.defaultDimension) break;
