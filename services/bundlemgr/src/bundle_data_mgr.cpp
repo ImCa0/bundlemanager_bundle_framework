@@ -14,6 +14,7 @@
  */
 
 #include "bundle_data_mgr.h"
+#include "errors.h"
 
 #include <sys/stat.h>
 
@@ -63,6 +64,7 @@
 
 #include "router_data_storage_rdb.h"
 #include "shortcut_data_storage_rdb.h"
+#include "ohos_account_kits.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -8915,6 +8917,74 @@ ErrCode BundleDataMgr::GetBundleNameByAppId(const std::string &appId, std::strin
     }
     APP_LOGI("get bundleName failed %{private}s", appId.c_str());
     return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+}
+
+ErrCode BundleDataMgr::GetDirForAtomicService(const std::string &bundleName, std::string &dataDir) const
+{
+    AccountSA::OhosAccountInfo accountInfo;
+    auto ret = AccountSA::OhosAccountKits::GetInstance().GetOhosAccountInfo(accountInfo);
+    if (ret != ERR_OK) {
+        APP_LOGE("GetOhosAccountInfo failed, errCode: %{public}d", ret);
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    dataDir = "+auid-" + accountInfo.uid_ + "+" + bundleName;
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::GetDirByBundleNameAndAppIndex(const std::string &bundleName, const int32_t appIndex,
+    std::string &dataDir) const
+{
+    APP_LOGD("start GetDirByBundleNameAndAppIndex bundleName : %{public}s appIndex : %{public}d",
+        bundleName.c_str(), appIndex);
+    if (appIndex < 0) {
+        return ERR_BUNDLE_MANAGER_GET_DIR_INVALID_APP_INDEX;
+    }
+    BundleType type;
+    if (GetBundleType(bundleName, type) && (type == BundleType::ATOMIC_SERVICE)) {
+        return GetDirForAtomicService(bundleName, dataDir);
+    }
+
+    if (appIndex == 0) {
+        dataDir = bundleName;
+    } else {
+        dataDir = "+clone-" + std::to_string(appIndex) + "+" + bundleName;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) const
+{
+    APP_LOGD("start GetAllBundleDirs");
+    int32_t requestUserId = GetUserId(userId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        APP_LOGE("invalid userid :%{public}d", userId);
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+    std::vector<std::string> bundleNames = GetAllBundleName();
+    for (const std::string &bundleName: bundleNames) {
+        BundleType type;
+        GetBundleType(bundleName, type);
+        if (type != BundleType::ATOMIC_SERVICE && type != BundleType::APP) {
+            continue;
+        }
+        std::vector<int32_t> allAppIndexes = {0};
+        if (type == BundleType::APP) {
+            std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexes(bundleName, userId);
+            allAppIndexes.insert(allAppIndexes.end(), cloneAppIndexes.begin(), cloneAppIndexes.end());
+        }
+        for (int32_t appIndex: allAppIndexes) {
+            BundleDir bundleDir;
+            bundleDir.bundleName = bundleName;
+            bundleDir.appIndex = appIndex;
+            std::string dataDir;
+            if (GetDirByBundleNameAndAppIndex(bundleName, appIndex, dataDir) != ERR_OK) {
+                return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+            }
+            bundleDir.dir = dataDir;
+            bundleDirs.emplace_back(bundleDir);
+        }
+    }
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
