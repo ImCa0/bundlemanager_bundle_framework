@@ -210,7 +210,7 @@ void BMSEventHandler::BeforeBmsStart()
 
 void BMSEventHandler::OnBmsStarting()
 {
-    LOG_I(BMS_TAG_DEFAULT, "start");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     // Judge whether there is install info in the persistent Db
     if (LoadInstallInfosFromDb()) {
         LOG_NOFUNC_I(BMS_TAG_DEFAULT, "load install info from db success");
@@ -270,7 +270,7 @@ void BMSEventHandler::OnBmsStarting()
 
 void BMSEventHandler::AfterBmsStart()
 {
-    LOG_I(BMS_TAG_DEFAULT, "start");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
     if (OHOS::system::GetBoolParameter(ServiceConstants::DEVELOPERMODE_STATE, false)) {
         DelayedSingleton<QuickFixBootScanner>::GetInstance()->ProcessQuickFixBootUp();
@@ -360,7 +360,7 @@ void BMSEventHandler::BundleRebootStartEvent()
 
 ResultCode BMSEventHandler::GuardAgainstInstallInfosLossedStrategy()
 {
-    LOG_I(BMS_TAG_DEFAULT, "start");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     // Check user path, and parse userData to InnerBundleUserInfo
     std::map<std::string, std::vector<InnerBundleUserInfo>> innerBundleUserInfoMaps;
     ScanResultCode scanResultCode = ScanAndAnalyzeUserDatas(innerBundleUserInfoMaps);
@@ -1125,7 +1125,7 @@ void BMSEventHandler::OnBundleRebootStart()
 
 void BMSEventHandler::ProcessRebootBundle()
 {
-    LOG_I(BMS_TAG_DEFAULT, "start");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     LoadAllPreInstallBundleInfos();
     BundleResourceHelper::DeleteNotExistResourceInfo();
     InnerProcessRebootUninstallWrongBundle();
@@ -2002,7 +2002,7 @@ void BMSEventHandler::InnerProcessRebootSystemHspInstall(const std::list<std::st
 
 void BMSEventHandler::ProcessRebootAppServiceUninstall()
 {
-    APP_LOGI("start");
+    APP_LOGI("begin");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
         APP_LOGE("null dataMgr");
@@ -2645,7 +2645,7 @@ void BMSEventHandler::AddParseInfosToMap(
 
 void BMSEventHandler::ProcessRebootBundleUninstall()
 {
-    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "start");
+    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "begin");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
         LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
@@ -3317,7 +3317,7 @@ bool BMSEventHandler::FetchInnerBundleInfo(
 
 void BMSEventHandler::ListeningUserUnlocked() const
 {
-    LOG_I(BMS_TAG_DEFAULT, "start");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     EventFwk::MatchingSkills matchingSkills;
     matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_USER_UNLOCKED);
     matchingSkills.AddEvent(EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED);
@@ -3342,7 +3342,7 @@ void BMSEventHandler::ListeningUserUnlocked() const
 void BMSEventHandler::RemoveUnreservedSandbox() const
 {
 #if defined (BUNDLE_FRAMEWORK_SANDBOX_APP) && defined (DLP_PERMISSION_ENABLE)
-    LOG_I(BMS_TAG_DEFAULT, "Start");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     const int32_t WAIT_TIMES = 40;
     const int32_t EACH_TIME = 1000; // 1000ms
     auto execFunc = [](int32_t waitTimes, int32_t eachTime) {
@@ -3702,7 +3702,7 @@ void BMSEventHandler::CheckALLResourceInfo()
 
 void BMSEventHandler::ProcessBundleResourceInfo()
 {
-    LOG_I(BMS_TAG_DEFAULT, "start");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
         LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
@@ -3736,7 +3736,7 @@ void BMSEventHandler::ProcessBundleResourceInfo()
 
 void BMSEventHandler::SendBundleUpdateFailedEvent(const BundleInfo &bundleInfo)
 {
-    LOG_I(BMS_TAG_DEFAULT, "start, bundleName:%{public}s", bundleInfo.name.c_str());
+    LOG_I(BMS_TAG_DEFAULT, "begin, bundleName:%{public}s", bundleInfo.name.c_str());
     EventInfo eventInfo;
     eventInfo.userId = Constants::ANY_USERID;
     eventInfo.bundleName = bundleInfo.name;
@@ -3822,7 +3822,7 @@ bool BMSEventHandler::GetValueFromJson(nlohmann::json &jsonObject)
 
 void BMSEventHandler::ProcessRebootQuickFixUnInstallAndRecover(const std::string &path)
 {
-    LOG_I(BMS_TAG_DEFAULT, "start");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     if (!BundleUtil::IsExistFile(QUICK_FIX_APP_RECOVER_FILE)) {
         LOG_E(BMS_TAG_DEFAULT, "end, reinstall json file is empty");
         return;

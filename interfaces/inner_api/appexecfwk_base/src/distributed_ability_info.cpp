@@ -73,7 +73,7 @@ DistributedAbilityInfo *DistributedAbilityInfo::Unmarshalling(Parcel &parcel)
 
 void DistributedAbilityInfo::Dump(const std::string &prefix, int fd)
 {
-    APP_LOGI("called");
+    APP_LOGI("begin");
     if (fd < 0) {
         APP_LOGE("dump fd error");
         return;

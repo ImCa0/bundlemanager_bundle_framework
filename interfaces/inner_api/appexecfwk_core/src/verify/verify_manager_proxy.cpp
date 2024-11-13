@@ -45,7 +45,7 @@ ErrCode VerifyManagerProxy::Verify(const std::vector<std::string> &abcPaths)
     APP_LOGI("begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (abcPaths.empty()) {
-        APP_LOGE("abcPaths error");
+        APP_LOGE("abcPaths empty");
         return ERR_BUNDLE_MANAGER_VERIFY_PARAM_ERROR;
     }
 

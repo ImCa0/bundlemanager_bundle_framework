@@ -122,7 +122,7 @@ bool CompatibleAbilityInfo::ReadFromParcel(Parcel& parcel)
     deviceId = Str16ToStr8(parcel.ReadString16());
     std::unique_ptr<CompatibleApplicationInfo> appInfo(parcel.ReadParcelable<CompatibleApplicationInfo>());
     if (!appInfo) {
-        APP_LOGE("read  compatibleAppInfo fail");
+        APP_LOGE("read compatibleAppInfo fail");
         return false;
     }
     applicationInfo = *appInfo;

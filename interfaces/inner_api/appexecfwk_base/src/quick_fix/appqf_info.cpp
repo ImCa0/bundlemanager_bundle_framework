@@ -93,7 +93,7 @@ bool AppqfInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < hqfSize; i++) {
         std::unique_ptr<HqfInfo> hqfInfoPtr(parcel.ReadParcelable<HqfInfo>());
         if (!hqfInfoPtr) {
-            LOG_E(BMS_TAG_DEFAULT, "read HqfInfo fail");
+            LOG_E(BMS_TAG_DEFAULT, "read HqfInfo failed");
             return false;
         }
         hqfInfos.emplace_back(*hqfInfoPtr);

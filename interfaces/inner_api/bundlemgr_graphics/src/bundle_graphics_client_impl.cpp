@@ -95,7 +95,7 @@ ErrCode BundleGraphicsClientImpl::GetAbilityPixelMapIcon(const std::string &bund
     }
     auto pixelMapPtr = LoadImageFile(mediaDataPtr.get(), len);
     if (pixelMapPtr == nullptr) {
-        APP_LOGE("null pixelMapPtr");
+        APP_LOGE("loadImageFile failed");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     pixelMap = std::move(pixelMapPtr);

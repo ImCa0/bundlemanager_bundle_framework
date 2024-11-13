@@ -81,14 +81,14 @@ bool AppQuickFix::ReadFromParcel(Parcel &parcel)
     versionName = Str16ToStr8(parcel.ReadString16());
     std::unique_ptr<AppqfInfo> deployedAppqfInfoPtr(parcel.ReadParcelable<AppqfInfo>());
     if (!deployedAppqfInfoPtr) {
-        LOG_E(BMS_TAG_DEFAULT, "read AppqfInfo fail");
+        LOG_E(BMS_TAG_DEFAULT, "read AppqfInfo failed");
         return false;
     }
     deployedAppqfInfo = *deployedAppqfInfoPtr;
 
     std::unique_ptr<AppqfInfo> deployingAppqfInfoPtr(parcel.ReadParcelable<AppqfInfo>());
     if (!deployingAppqfInfoPtr) {
-        LOG_E(BMS_TAG_DEFAULT, "read AppqfInfo fail");
+        LOG_E(BMS_TAG_DEFAULT, "read AppqfInfo failed");
         return false;
     }
     deployingAppqfInfo = *deployingAppqfInfoPtr;

@@ -256,16 +256,16 @@ bool BundleMgrClientImpl::GetResProfileByMetadata(const std::vector<Metadata> &m
 {
 #ifdef GLOBAL_RESMGR_ENABLE
     if (metadata.empty()) {
-        APP_LOGE("empty metadata");
+        APP_LOGE("metadata empty");
         return false;
     }
     if (resourcePath.empty()) {
-        APP_LOGE("empty resourcePath");
+        APP_LOGE("resourcePath empty");
         return false;
     }
     std::shared_ptr<ResourceManager> resMgr = InitResMgr(resourcePath);
     if (resMgr == nullptr) {
-        APP_LOGE("null resMgr");
+        APP_LOGE("init resMgr failed");
         return false;
     }
 
@@ -316,7 +316,7 @@ std::shared_ptr<ResourceManager> BundleMgrClientImpl::InitResMgr(const std::stri
 
     APP_LOGD("resourcePath is %{private}s", resourcePath.c_str());
     if (!resourcePath.empty() && !resMgr->AddResource(resourcePath.c_str())) {
-        APP_LOGE("addResource fail");
+        APP_LOGE("AddResource failed");
         return nullptr;
     }
     return resMgr;

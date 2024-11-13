@@ -533,7 +533,7 @@ bool BundlePackInfo::ReadFromParcel(Parcel &parcel)
 {
     MessageParcel *messageParcel = reinterpret_cast<MessageParcel *>(&parcel);
     if (!messageParcel) {
-        APP_LOGE("type conversion fail");
+        APP_LOGE("type conversion failed");
         return false;
     }
     uint32_t length = messageParcel->ReadUint32();
@@ -559,17 +559,17 @@ bool BundlePackInfo::Marshalling(Parcel &parcel) const
 {
     MessageParcel *messageParcel = reinterpret_cast<MessageParcel *>(&parcel);
     if (!messageParcel) {
-        APP_LOGE("type conversion fail");
+        APP_LOGE("type conversion failed");
         return false;
     }
     nlohmann::json jsonObject = *this;
     std::string str = jsonObject.dump();
     if (!messageParcel->WriteUint32(str.size() + 1)) {
-        APP_LOGE("fail to write data size");
+        APP_LOGE("failed to write data size");
         return false;
     }
     if (!messageParcel->WriteRawData(str.c_str(), str.size() + 1)) {
-        APP_LOGE("fail to write data");
+        APP_LOGE("failed to write data");
         return false;
     }
     return true;

@@ -642,7 +642,7 @@ static void ProcessAbilityInfos(
     napi_env env, napi_value result, const std::vector<OHOS::AppExecFwk::AbilityInfo> &abilityInfos)
 {
     if (abilityInfos.size() > 0) {
-        APP_LOGI("abilityInfos is not null");
+        APP_LOGI("abilityInfos is not empty");
         size_t index = 0;
         for (const auto &item : abilityInfos) {
             APP_LOGI("name: %{public}s ", item.name.c_str());
@@ -653,7 +653,7 @@ static void ProcessAbilityInfos(
             index++;
         }
     } else {
-        APP_LOGI("null abilityInfos");
+        APP_LOGI("abilityInfos empty");
     }
 }
 
@@ -1143,7 +1143,7 @@ static void ProcessApplicationInfos(
             index++;
         }
     } else {
-        APP_LOGI("null appInfos");
+        APP_LOGI("appInfos empty");
     }
 }
 /**
@@ -1602,7 +1602,7 @@ static void ProcessBundleInfos(
     napi_env env, napi_value result, const std::vector<OHOS::AppExecFwk::BundleInfo> &bundleInfos)
 {
     if (bundleInfos.size() > 0) {
-        APP_LOGI("bundleInfos is not null");
+        APP_LOGI("bundleInfos is not empty");
         size_t index = 0;
         for (const auto &item : bundleInfos) {
             APP_LOGD("name is %{public}s and bundleName is %{public}s ",
@@ -1618,7 +1618,7 @@ static void ProcessBundleInfos(
             index++;
         }
     } else {
-        APP_LOGI("null bundleInfos");
+        APP_LOGI("bundleInfos empty");
     }
 }
 
@@ -2056,7 +2056,7 @@ static bool InnerGetAllFormsInfo(napi_env env, std::vector<OHOS::AppExecFwk::For
 static void ProcessFormsInfo(napi_env env, napi_value result, const std::vector<OHOS::AppExecFwk::FormInfo> &formInfos)
 {
     if (formInfos.size() > 0) {
-        APP_LOGI("formInfos is not null");
+        APP_LOGI("formInfos is not empty");
         size_t index = 0;
         for (const auto &item : formInfos) {
             APP_LOGI("name: %{public}s, bundleName: %{public}s ", item.name.c_str(), item.bundleName.c_str());
@@ -2067,7 +2067,7 @@ static void ProcessFormsInfo(napi_env env, napi_value result, const std::vector<
             index++;
         }
     } else {
-        APP_LOGI("null formInfos");
+        APP_LOGI("formInfos empty");
     }
 }
 /**
@@ -2411,7 +2411,7 @@ static bool InnerGetBundleGids(napi_env env, const std::string &bundleName, std:
 static void ProcessGids(napi_env env, napi_value result, const std::vector<int32_t> &gids)
 {
     if (gids.size() > 0) {
-        APP_LOGI("gids is not null");
+        APP_LOGI("gids is not empty");
         size_t index = 0;
         for (const auto &item : gids) {
             napi_value value;
@@ -2419,9 +2419,9 @@ static void ProcessGids(napi_env env, napi_value result, const std::vector<int32
             NAPI_CALL_RETURN_VOID(env, napi_set_element(env, result, index, value));
             index++;
         }
-        APP_LOGI("gids is not null  end");
+        APP_LOGI("gids is not empty end");
     } else {
-        APP_LOGI("null ShortcutInfos");
+        APP_LOGI("shortcutInfos empty");
     }
 }
 
@@ -2680,7 +2680,7 @@ bool ParseModuleName(napi_env env, napi_value param, std::string &moduleName)
         napi_get_named_property(env, param, "moduleName", &prop);
         napi_typeof(env, prop, &valueType);
         if (valueType == napi_undefined) {
-            APP_LOGE("parse moduleName fail");
+            APP_LOGE("parse moduleName failed");
             return false;
         }
         moduleName = GetStringFromNAPI(env, prop);

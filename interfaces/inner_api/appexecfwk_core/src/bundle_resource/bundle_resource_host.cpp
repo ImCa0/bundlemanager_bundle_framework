@@ -208,7 +208,7 @@ ErrCode BundleResourceHost::WriteParcelableIntoAshmem(MessageParcel &tempParcel,
     sptr<Ashmem> ashmem = Ashmem::CreateAshmem(
         (BUNDLE_RESOURCE_ASHMEM_NAME + std::to_string(AllocatAshmemNum())).c_str(), dataSize);
     if (ashmem == nullptr) {
-        APP_LOGE("null ashmem");
+        APP_LOGE("create shared memory failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 

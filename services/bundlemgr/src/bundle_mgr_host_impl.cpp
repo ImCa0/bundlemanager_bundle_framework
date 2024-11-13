@@ -1017,7 +1017,7 @@ std::string BundleMgrHostImpl::GetAbilityLabel(const std::string &bundleName, co
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("null dataMgr");;
+        APP_LOGE("null dataMgr");
         return Constants::EMPTY_STRING;
     }
     std::string label;
@@ -1350,7 +1350,7 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFilesAutomatic(uint64_t cacheSize)
 ErrCode BundleMgrHostImpl::CleanBundleCacheFilesGetCleanSize(const std::string &bundleName,
     int32_t userId, uint64_t &cleanCacheSize)
 {
-    APP_LOGI("start, bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
+    APP_LOGI("begin, bundleName : %{public}s, userId : %{public}d", bundleName.c_str(), userId);
 
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
@@ -1616,7 +1616,7 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
 
 bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, const int userId, const int appIndex)
 {
-    APP_LOGI("start, bundleName : %{public}s, userId:%{public}d, appIndex:%{public}d",
+    APP_LOGI("begin, bundleName : %{public}s, userId:%{public}d, appIndex:%{public}d",
         bundleName.c_str(), userId, appIndex);
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("ohos.permission.REMOVE_CACHE_FILES system api denied");
@@ -2076,7 +2076,7 @@ ErrCode BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, 
     }
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("null dataMgr");
+        APP_LOGE("DataMgr is nullptr");
         EventReport::SendComponentStateSysEventForException(bundleName, "", userId, isEnable, 0);
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
@@ -2129,7 +2129,7 @@ ErrCode BundleMgrHostImpl::SetCloneApplicationEnabled(
     APP_LOGD("verify permission success, begin to SetCloneApplicationEnabled");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("null dataMgr");
+        APP_LOGE("DataMgr is nullptr");
         EventReport::SendComponentStateSysEventForException(bundleName, "", userId, isEnable, appIndex);
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
@@ -4026,7 +4026,7 @@ ErrCode BundleMgrHostImpl::GetAllPreinstalledApplicationInfos(
 ErrCode BundleMgrHostImpl::GetAllBundleInfoByDeveloperId(const std::string &developerId,
     std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
-    APP_LOGI("start, developerId: %{public}s, user: %{public}d", developerId.c_str(), userId);
+    APP_LOGI("begin, developerId: %{public}s, user: %{public}d", developerId.c_str(), userId);
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -4047,7 +4047,7 @@ ErrCode BundleMgrHostImpl::GetAllBundleInfoByDeveloperId(const std::string &deve
 ErrCode BundleMgrHostImpl::GetDeveloperIds(const std::string &appDistributionType,
     std::vector<std::string> &developerIdList, int32_t userId)
 {
-    APP_LOGI("start, appDistributionType: %{public}s, user: %{public}d", appDistributionType.c_str(), userId);
+    APP_LOGI("begin, appDistributionType: %{public}s, user: %{public}d", appDistributionType.c_str(), userId);
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;

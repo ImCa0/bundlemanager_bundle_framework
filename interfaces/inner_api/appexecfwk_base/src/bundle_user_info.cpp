@@ -83,7 +83,7 @@ bool BundleUserInfo::Marshalling(Parcel &parcel) const
 
 void BundleUserInfo::Dump(const std::string &prefix, int fd)
 {
-    APP_LOGI("called");
+    APP_LOGI("begin");
     if (fd < 0) {
         APP_LOGE("dump fd error");
         return;

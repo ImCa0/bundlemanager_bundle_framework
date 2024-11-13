@@ -39,7 +39,7 @@ bool DistributedModuleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < abilityInfosSize; i++) {
         std::unique_ptr<DistributedAbilityInfo> abilityInfo(parcel.ReadParcelable<DistributedAbilityInfo>());
         if (!abilityInfo) {
-            APP_LOGE("read abilityInfo fail");
+            APP_LOGE("read abilityInfo failed");
             return false;
         }
         abilities.emplace_back(*abilityInfo);
@@ -70,7 +70,7 @@ DistributedModuleInfo *DistributedModuleInfo::Unmarshalling(Parcel &parcel)
 
 void DistributedModuleInfo::Dump(const std::string &prefix, int fd)
 {
-    APP_LOGI("called");
+    APP_LOGI("begin");
     if (fd < 0) {
         APP_LOGE("dump fd error");
         return;

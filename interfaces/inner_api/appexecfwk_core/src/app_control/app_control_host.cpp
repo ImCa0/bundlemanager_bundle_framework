@@ -119,7 +119,7 @@ ErrCode AppControlHost::HandleAddAppInstallControlRule(MessageParcel& data, Mess
     int32_t userId = data.ReadInt32();
     int32_t ret = AddAppInstallControlRule(appIds, controlRuleType, userId);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "failed");
+        LOG_E(BMS_TAG_DEFAULT, "HandleAddAppInstallControlRule failed");
     }
     return ret;
 }
@@ -140,7 +140,7 @@ ErrCode AppControlHost::HandleDeleteAppInstallControlRule(MessageParcel& data, M
     int32_t userId = data.ReadInt32();
     int32_t ret = DeleteAppInstallControlRule(controlRuleType, appIds, userId);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "failed");
+        LOG_E(BMS_TAG_DEFAULT, "HandleDeleteAppInstallControlRule failed");
     }
     return ret;
 }
@@ -151,7 +151,7 @@ ErrCode AppControlHost::HandleCleanAppInstallControlRule(MessageParcel& data, Me
     int32_t userId = data.ReadInt32();
     int32_t ret = DeleteAppInstallControlRule(controlRuleType, userId);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "failed");
+        LOG_E(BMS_TAG_DEFAULT, "HandleCleanAppInstallControlRule failed");
     }
     return ret;
 }
@@ -163,7 +163,7 @@ ErrCode AppControlHost::HandleGetAppInstallControlRule(MessageParcel& data, Mess
     std::vector<std::string> appIds;
     int32_t ret = GetAppInstallControlRule(controlRuleType, userId, appIds);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "failed");
+        LOG_E(BMS_TAG_DEFAULT, "HandleGetAppInstallControlRule failed");
         return ret;
     }
     if (!WriteStringVector(appIds, reply)) {
@@ -202,7 +202,7 @@ ErrCode AppControlHost::HandleCleanAppRunningControlRule(MessageParcel& data, Me
     int32_t userId = data.ReadInt32();
     int32_t ret = DeleteAppRunningControlRule(userId);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "failed");
+        LOG_E(BMS_TAG_DEFAULT, "HandleCleanAppInstallControlRule failed");
     }
     return ret;
 }
@@ -213,7 +213,7 @@ ErrCode AppControlHost::HandleGetAppRunningControlRule(MessageParcel& data, Mess
     std::vector<std::string> appIds;
     int32_t ret = GetAppRunningControlRule(userId, appIds);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "failed");
+        LOG_E(BMS_TAG_DEFAULT, "HandleGetAppRunningControlRule failed");
         return ret;
     }
     if (!WriteStringVector(appIds, reply)) {
@@ -230,7 +230,7 @@ ErrCode AppControlHost::HandleGetAppRunningControlRuleResult(MessageParcel& data
     AppRunningControlRuleResult ruleResult;
     int32_t ret = GetAppRunningControlRule(bundleName, userId, ruleResult);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "failed");
+        LOG_E(BMS_TAG_DEFAULT, "HandleGetAppRunningControlRuleResult failed");
     }
     if (!reply.WriteInt32(ret)) {
         LOG_E(BMS_TAG_DEFAULT, "write result failed");
@@ -250,7 +250,7 @@ ErrCode AppControlHost::HandleConfirmAppJumpControlRule(MessageParcel& data, Mes
     int32_t userId = data.ReadInt32();
     int32_t ret = ConfirmAppJumpControlRule(callerBundleName, targetBundleName, userId);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "failed");
+        LOG_E(BMS_TAG_DEFAULT, "HandleConfirmAppJumpControlRule failed");
     }
     return ret;
 }
@@ -285,7 +285,7 @@ ErrCode AppControlHost::HandleDeleteRuleByCallerBundleName(MessageParcel& data, 
     int32_t userId = data.ReadInt32();
     int32_t ret = DeleteRuleByCallerBundleName(callerBundleName, userId);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "failed");
+        LOG_E(BMS_TAG_DEFAULT, "HandleDeleteRuleByCallerBundleName failed");
     }
     return ret;
 }
@@ -296,7 +296,7 @@ ErrCode AppControlHost::HandleDeleteRuleByTargetBundleName(MessageParcel& data, 
     int32_t userId = data.ReadInt32();
     int32_t ret = DeleteRuleByTargetBundleName(targetBundleName, userId);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "failed");
+        LOG_E(BMS_TAG_DEFAULT, "HandleDeleteRuleByTargetBundleName failed");
     }
     return ret;
 }
@@ -309,7 +309,7 @@ ErrCode AppControlHost::HandleGetAppJumpControlRule(MessageParcel& data, Message
     AppJumpControlRule rule;
     int32_t ret = GetAppJumpControlRule(callerBundleName, targetBundleName, userId, rule);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "failed");
+        LOG_E(BMS_TAG_DEFAULT, "HandleGetAppJumpControlRule failed");
     }
     if (!reply.WriteInt32(ret)) {
         LOG_E(BMS_TAG_DEFAULT, "write result failed");

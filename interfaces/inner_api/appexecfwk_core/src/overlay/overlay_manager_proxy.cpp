@@ -312,7 +312,7 @@ ErrCode OverlayManagerProxy::GetOverlayBundleInfoForTarget(const std::string &ta
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (targetBundleName.empty()) {
-        APP_LOGE("targetBundleName error");
+        APP_LOGE("targetBundleName empty");
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PARAM_ERROR;
     }
 
@@ -378,7 +378,7 @@ ErrCode OverlayManagerProxy::GetParcelableInfosWithErrCode(
         for (int32_t i = 0; i < infoSize; i++) {
             std::unique_ptr<T> info(reply.ReadParcelable<T>());
             if (info == nullptr) {
-                APP_LOGE("null info");
+                APP_LOGE("read Parcelable infos failed");
                 return ERR_APPEXECFWK_PARCEL_ERROR;
             }
             parcelableInfos.emplace_back(*info);

@@ -216,7 +216,7 @@ bool ProxyData::ReadFromParcel(Parcel &parcel)
     requiredWritePermission = Str16ToStr8(parcel.ReadString16());
     std::unique_ptr<Metadata> data(parcel.ReadParcelable<Metadata>());
     if (!data) {
-        APP_LOGE("read metadata fail");
+        APP_LOGE("read metadata failed");
         return false;
     }
     metadata = *data;
@@ -466,7 +466,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < abilityInfosSize; i++) {
         std::unique_ptr<AbilityInfo> abilityInfo(parcel.ReadParcelable<AbilityInfo>());
         if (!abilityInfo) {
-            APP_LOGE("read abilityInfo fail");
+            APP_LOGE("read abilityInfo failed");
             return false;
         }
         abilityInfos.emplace_back(*abilityInfo);
@@ -478,7 +478,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < extensionInfosSize; i++) {
         std::unique_ptr<ExtensionAbilityInfo> extensionAbilityInfo(parcel.ReadParcelable<ExtensionAbilityInfo>());
         if (!extensionAbilityInfo) {
-            APP_LOGE("read extensionAbilityInfo fail");
+            APP_LOGE("read extensionAbilityInfo failed");
             return false;
         }
         extensionInfos.emplace_back(*extensionAbilityInfo);
@@ -521,7 +521,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < dependenciesSize; i++) {
         std::unique_ptr<Dependency> dependency(parcel.ReadParcelable<Dependency>());
         if (!dependency) {
-            APP_LOGE("read dependency fail");
+            APP_LOGE("read dependency failed");
             return false;
         }
         dependencies.emplace_back(*dependency);
@@ -557,7 +557,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < metadataSize; ++i) {
         std::unique_ptr<Metadata> meta(parcel.ReadParcelable<Metadata>());
         if (!meta) {
-            APP_LOGE("read metadata fail");
+            APP_LOGE("read metadata failed");
             return false;
         }
         metadata.emplace_back(*meta);
@@ -582,7 +582,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < overlayModuleInfosSize; i++) {
         std::unique_ptr<OverlayModuleInfo> overlayModuleInfo(parcel.ReadParcelable<OverlayModuleInfo>());
         if (!overlayModuleInfo) {
-            APP_LOGE("read overlayModuleInfo fail");
+            APP_LOGE("read overlayModuleInfo failed");
             return false;
         }
         overlayModuleInfos.emplace_back(*overlayModuleInfo);
@@ -594,7 +594,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < preloadsSize; ++i) {
         std::unique_ptr<PreloadItem> preload(parcel.ReadParcelable<PreloadItem>());
         if (!preload) {
-            APP_LOGE("read preloadItem fail");
+            APP_LOGE("read preloadItem failed");
             return false;
         }
         preloads.emplace_back(*preload);
@@ -605,7 +605,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < proxyDatasSize; ++i) {
         std::unique_ptr<ProxyData> proxyData(parcel.ReadParcelable<ProxyData>());
         if (!proxyData) {
-            APP_LOGE("read proxyData fail");
+            APP_LOGE("read proxyData failed");
             return false;
         }
         proxyDatas.emplace_back(*proxyData);
@@ -629,7 +629,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < routerArraySize; ++i) {
         std::unique_ptr<RouterItem> routerItem(parcel.ReadParcelable<RouterItem>());
         if (!routerItem) {
-            APP_LOGE("read routerItem fail");
+            APP_LOGE("read routerItem failed");
             return false;
         }
         routerArray.emplace_back(*routerItem);
@@ -640,7 +640,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < appEnvironmentsSize; ++i) {
         std::unique_ptr<AppEnvironment> appEnvironment(parcel.ReadParcelable<AppEnvironment>());
         if (!appEnvironment) {
-            APP_LOGE("read appEnvironment fail");
+            APP_LOGE("read appEnvironment failed");
             return false;
         }
         appEnvironments.emplace_back(*appEnvironment);

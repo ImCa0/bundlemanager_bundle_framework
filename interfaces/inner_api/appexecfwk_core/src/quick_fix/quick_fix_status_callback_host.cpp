@@ -69,7 +69,7 @@ void QuickFixStatusCallbackHost::HandleOnPatchDeployed(MessageParcel &data, Mess
     LOG_I(BMS_TAG_DEFAULT, "start to process deployed patch callback message");
     std::shared_ptr<QuickFixResult> resPtr(data.ReadParcelable<DeployQuickFixResult>());
     if (resPtr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "null resPtr");
+        LOG_E(BMS_TAG_DEFAULT, "read DeployQuickFixResult failed");
         std::shared_ptr<QuickFixResult> deployRes = std::make_shared<DeployQuickFixResult>();
         deployRes->SetResCode(ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR);
         OnPatchDeployed(deployRes);
@@ -84,7 +84,7 @@ void QuickFixStatusCallbackHost::HandleOnPatchSwitched(MessageParcel &data, Mess
     LOG_I(BMS_TAG_DEFAULT, "start to process switched patch callback message");
     std::shared_ptr<QuickFixResult> resPtr(data.ReadParcelable<SwitchQuickFixResult>());
     if (resPtr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "null resPtr");
+        LOG_E(BMS_TAG_DEFAULT, "read SwitchQuickFixResult failed");
         std::shared_ptr<QuickFixResult> switchRes = std::make_shared<SwitchQuickFixResult>();
         switchRes->SetResCode(ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR);
         OnPatchSwitched(switchRes);
@@ -99,7 +99,7 @@ void QuickFixStatusCallbackHost::HandleOnPatchDeleted(MessageParcel &data, Messa
     LOG_I(BMS_TAG_DEFAULT, "start to process deleted patch callback message");
     std::shared_ptr<DeleteQuickFixResult> resPtr(data.ReadParcelable<DeleteQuickFixResult>());
     if (resPtr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "null resPtr");
+        LOG_E(BMS_TAG_DEFAULT, "read DeleteQuickFixResult failed");
         std::shared_ptr<QuickFixResult> deleteRes = std::make_shared<DeleteQuickFixResult>();
         deleteRes->SetResCode(ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR);
         OnPatchDeleted(deleteRes);

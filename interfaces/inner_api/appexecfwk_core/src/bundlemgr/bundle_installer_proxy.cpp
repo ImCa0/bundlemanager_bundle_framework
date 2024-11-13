@@ -60,7 +60,7 @@ bool BundleInstallerProxy::Install(
     PARCEL_WRITE(data, Parcelable, &installParam);
 
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "install fail, for null statusReceiver");
+        LOG_E(BMS_TAG_INSTALLER, "install fail, null statusReceiver");
         return false;
     }
     if (!data.WriteRemoteObject(statusReceiver->AsObject())) {
@@ -88,7 +88,7 @@ bool BundleInstallerProxy::Install(const std::vector<std::string> &bundleFilePat
     PARCEL_WRITE(data, Parcelable, &installParam);
 
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "install fail, for null statusReceiver");
+        LOG_E(BMS_TAG_INSTALLER, "install fail, null statusReceiver");
         return false;
     }
     if (!data.WriteRemoteObject(statusReceiver->AsObject())) {
@@ -112,7 +112,7 @@ bool BundleInstallerProxy::Recover(const std::string &bundleName,
     PARCEL_WRITE(data, Parcelable, &installParam);
 
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "install fail, for null statusReceiver");
+        LOG_E(BMS_TAG_INSTALLER, "install fail, null statusReceiver");
         return false;
     }
     if (!data.WriteRemoteObject(statusReceiver->AsObject())) {
@@ -136,7 +136,7 @@ bool BundleInstallerProxy::Uninstall(
     PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
     PARCEL_WRITE(data, Parcelable, &installParam);
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "uninstall fail, for null statusReceiver");
+        LOG_E(BMS_TAG_INSTALLER, "uninstall fail, null statusReceiver");
         return false;
     }
     if (!data.WriteRemoteObject(statusReceiver->AsObject())) {
@@ -160,7 +160,7 @@ bool BundleInstallerProxy::Uninstall(const std::string &bundleName, const std::s
     PARCEL_WRITE(data, String16, Str8ToStr16(modulePackage));
     PARCEL_WRITE(data, Parcelable, &installParam);
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "uninstall fail, for null statusReceiver");
+        LOG_E(BMS_TAG_INSTALLER, "uninstall fail, null statusReceiver");
         return false;
     }
     if (!data.WriteRemoteObject(statusReceiver->AsObject())) {
@@ -180,7 +180,7 @@ bool BundleInstallerProxy::Uninstall(const UninstallParam &uninstallParam,
     PARCEL_WRITE_INTERFACE_TOKEN(data, GetDescriptor());
     PARCEL_WRITE(data, Parcelable, &uninstallParam);
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "uninstall fail, for null statusReceiver");
+        LOG_E(BMS_TAG_INSTALLER, "uninstall fail, null statusReceiver");
         return false;
     }
     if (!data.WriteRemoteObject(statusReceiver->AsObject())) {
@@ -272,7 +272,7 @@ sptr<IBundleStreamInstaller> BundleInstallerProxy::CreateStreamInstaller(const I
     MessageOption option(MessageOption::TF_SYNC);
 
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "install fail, for null statusReceiver");
+        LOG_E(BMS_TAG_INSTALLER, "install fail, null statusReceiver");
         return nullptr;
     }
 
@@ -311,7 +311,7 @@ sptr<IBundleStreamInstaller> BundleInstallerProxy::CreateStreamInstaller(const I
     }
     sptr<IBundleStreamInstaller> streamInstaller = iface_cast<IBundleStreamInstaller>(object);
     if (streamInstaller == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "null streamInstaller");
+        LOG_E(BMS_TAG_INSTALLER, "CreateStreamInstaller failed");
         return streamInstaller;
     }
     streamInstaller->SetInstallerId(streamInstallerId);
@@ -350,7 +350,7 @@ bool BundleInstallerProxy::UninstallAndRecover(const std::string &bundleName, co
     PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
     PARCEL_WRITE(data, Parcelable, &installParam);
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to uninstall quick fix, for null statusReceiver");
+        LOG_E(BMS_TAG_INSTALLER, "fail to uninstall quick fix, null statusReceiver");
         return false;
     }
     if (!data.WriteRemoteObject(statusReceiver->AsObject())) {

@@ -871,7 +871,7 @@ static ErrCode InnerGetAbilityIcon(const std::string &bundleName, const std::str
     }
     auto pixelMapPtr = LoadImageFile(mediaDataPtr.get(), len);
     if (pixelMapPtr == nullptr) {
-        APP_LOGE("null pixelMapPtr");
+        APP_LOGE("loadImageFile failed");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     pixelMap = std::move(pixelMapPtr);
@@ -2614,7 +2614,7 @@ ErrCode InnerDeleteAbc(const std::string &path)
 {
     auto verifyManager = CommonFunc::GetVerifyManager();
     if (verifyManager == nullptr) {
-        APP_LOGE("null iBundleMgr");
+        APP_LOGE("null verifyManager");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
 

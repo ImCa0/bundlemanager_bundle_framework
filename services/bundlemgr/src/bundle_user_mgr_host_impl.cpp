@@ -402,7 +402,7 @@ void BundleUserMgrHostImpl::HandleNotifyBundleEventsAsync()
 
 void BundleUserMgrHostImpl::HandleNotifyBundleEvents()
 {
-    APP_LOGI("start");
+    APP_LOGI("begin");
     std::lock_guard<std::mutex> lock(bundleEventMutex_);
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {

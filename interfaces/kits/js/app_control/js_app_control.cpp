@@ -362,7 +362,7 @@ napi_value DeleteDisposedStatusSync(napi_env env, napi_callback_info info)
     }
     if (args.GetMaxArgc() == ARGS_SIZE_TWO) {
         if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], appIndex)) {
-            APP_LOGW("parse appIndex fail");
+            APP_LOGW("parse appIndex failed");
         }
         return InnerDeleteDisposedStatusSync(env, appId, appIndex);
     }
@@ -669,7 +669,7 @@ napi_value GetDisposedRule(napi_env env, napi_callback_info info)
     }
     if (args.GetMaxArgc() == ARGS_SIZE_TWO) {
         if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], appIndex)) {
-            APP_LOGW("parse appIndex fail");
+            APP_LOGW("parse appIndex failed");
         }
         return InnerGetDisposedRule(env, appId, appIndex);
     }
@@ -741,7 +741,7 @@ napi_value SetDisposedRule(napi_env env, napi_callback_info info)
     }
     if (args.GetMaxArgc() == ARGS_SIZE_THREE) {
         if (!CommonFunc::ParseInt(env, args[ARGS_POS_TWO], appIndex)) {
-            APP_LOGW("parse appIndex fail");
+            APP_LOGW("parse appIndex failed");
         }
         return InnerSetDisposedRule(env, appId, rule, appIndex);
     }

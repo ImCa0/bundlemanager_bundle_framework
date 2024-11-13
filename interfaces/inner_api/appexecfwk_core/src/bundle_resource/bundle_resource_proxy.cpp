@@ -42,7 +42,7 @@ bool GetData(size_t size, const void *data, void *&buffer)
     }
     buffer = malloc(size);
     if (buffer == nullptr) {
-        APP_LOGE("null buffer");
+        APP_LOGE("malloc buffer failed");
         return false;
     }
     if (memcpy_s(buffer, size, data, size) != EOK) {
@@ -291,7 +291,7 @@ ErrCode BundleResourceProxy::GetParcelInfo(BundleResourceInterfaceCode code, Mes
 
     std::unique_ptr<T> info(tmpParcel.ReadParcelable<T>());
     if (info == nullptr) {
-        APP_LOGE("null info");
+        APP_LOGE("ReadParcelable failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     parcelInfo = *info;
@@ -379,7 +379,7 @@ ErrCode BundleResourceProxy::GetParcelInfoFromAshMem(MessageParcel &reply, void 
     int32_t offset = 0;
     const void* ashDataPtr = ashMem->ReadFromAshmem(ashMemSize, offset);
     if (ashDataPtr == nullptr) {
-        APP_LOGE("null ashDataPtr");
+        APP_LOGE("read Parcelable infos failed");
         ClearAshmem(ashMem);
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -390,7 +390,7 @@ ErrCode BundleResourceProxy::GetParcelInfoFromAshMem(MessageParcel &reply, void 
     }
     data = malloc(ashMemSize);
     if (data == nullptr) {
-        APP_LOGE("null data");
+        APP_LOGE("malloc data failed");
         ClearAshmem(ashMem);
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }

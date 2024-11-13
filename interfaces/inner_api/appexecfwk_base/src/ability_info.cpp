@@ -160,7 +160,7 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
 
     std::unique_ptr<ApplicationInfo> appInfo(parcel.ReadParcelable<ApplicationInfo>());
     if (!appInfo) {
-        APP_LOGE("read appInfo fail");
+        APP_LOGE("read appInfo failed");
         return false;
     }
     applicationInfo = *appInfo;
@@ -214,7 +214,7 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < metadataSize; i++) {
         std::unique_ptr<Metadata> metadataPtr(parcel.ReadParcelable<Metadata>());
         if (!metadataPtr) {
-            APP_LOGE("read metadata fail");
+            APP_LOGE("read metadata failed");
             return false;
         }
         metadata.emplace_back(*metadataPtr);

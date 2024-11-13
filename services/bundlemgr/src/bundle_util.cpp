@@ -650,13 +650,13 @@ bool BundleUtil::CopyFile(
 
     std::ifstream in(sourceFile);
     if (!in.is_open()) {
-        APP_LOGE("open sourceFile fail errno:%{public}d", errno);
+        APP_LOGE("open sourceFile failed errno:%{public}d", errno);
         return false;
     }
 
     std::ofstream out(destinationFile);
     if (!out.is_open()) {
-        APP_LOGE("open destinationFile fail errno:%{public}d", errno);
+        APP_LOGE("open destinationFile failed errno:%{public}d", errno);
         in.close();
         return false;
     }

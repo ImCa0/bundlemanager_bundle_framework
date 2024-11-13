@@ -69,7 +69,7 @@ static OHOS::sptr<OHOS::AppExecFwk::IDefaultApp> GetDefaultAppProxy()
     }
     auto bundleMgr = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
     if (bundleMgr == nullptr) {
-        APP_LOGE("null bundleMgr");
+        APP_LOGE("iface_cast failed");
         return nullptr;
     }
     auto defaultAppProxy = bundleMgr->GetDefaultAppProxy();

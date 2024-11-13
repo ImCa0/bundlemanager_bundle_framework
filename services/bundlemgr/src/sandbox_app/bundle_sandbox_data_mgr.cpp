@@ -136,7 +136,7 @@ ErrCode BundleSandboxDataMgr::GetSandboxAppBundleInfo(
 
 int32_t BundleSandboxDataMgr::GenerateSandboxAppIndex(const std::string &bundleName)
 {
-     APP_LOGI("begin");
+    APP_LOGI("begin");
     if (bundleName.empty()) {
         APP_LOGE("bundleName empty");
         return Constants::INITIAL_SANDBOX_APP_INDEX;

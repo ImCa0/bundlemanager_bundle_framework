@@ -99,7 +99,7 @@ ErrCode QuickFixManagerHost::HandleSwitchQuickFix(MessageParcel& data, MessagePa
     bool enable = data.ReadBool();
     sptr<IRemoteObject> object = data.ReadRemoteObject();
     if (object == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "null object");
+        LOG_E(BMS_TAG_DEFAULT, "read statusCallback failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     sptr<IQuickFixStatusCallback> statusCallback = iface_cast<IQuickFixStatusCallback>(object);
@@ -119,7 +119,7 @@ ErrCode QuickFixManagerHost::HandleDeleteQuickFix(MessageParcel& data, MessagePa
     std::string bundleName = data.ReadString();
     sptr<IRemoteObject> object = data.ReadRemoteObject();
     if (object == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "null object");
+        LOG_E(BMS_TAG_DEFAULT, "read statusCallback failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     sptr<IQuickFixStatusCallback> statusCallback = iface_cast<IQuickFixStatusCallback>(object);

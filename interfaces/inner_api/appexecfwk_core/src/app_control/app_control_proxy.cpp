@@ -74,7 +74,7 @@ ErrCode AppControlProxy::DeleteAppInstallControlRule(const AppInstallControlRule
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
+        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(static_cast<int32_t>(controlRuleType))) {
@@ -100,7 +100,7 @@ ErrCode AppControlProxy::DeleteAppInstallControlRule(
     LOG_D(BMS_TAG_DEFAULT, "begin to call DeleteAppInstallControlRule");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
+        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(static_cast<int32_t>(controlRuleType))) {
@@ -122,7 +122,7 @@ ErrCode AppControlProxy::GetAppInstallControlRule(
     LOG_D(BMS_TAG_DEFAULT, "begin to call GetAppInstallControlRule");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
+        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(static_cast<int32_t>(controlRuleType))) {
@@ -146,7 +146,7 @@ ErrCode AppControlProxy::AddAppRunningControlRule(
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
+        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!WriteParcelableVector(controlRules, data)) {
@@ -170,7 +170,7 @@ ErrCode AppControlProxy::DeleteAppRunningControlRule(
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
+        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!WriteParcelableVector(controlRules, data)) {
@@ -191,7 +191,7 @@ ErrCode AppControlProxy::DeleteAppRunningControlRule(int32_t userId)
     LOG_D(BMS_TAG_DEFAULT, "begin to call delete appRunningControlRuleType");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
+        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
@@ -208,7 +208,7 @@ ErrCode AppControlProxy::GetAppRunningControlRule(int32_t userId, std::vector<st
     LOG_D(BMS_TAG_DEFAULT, "begin to call GetAppInstallControlRule");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
+        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
@@ -224,7 +224,7 @@ ErrCode AppControlProxy::GetAppRunningControlRule(
     LOG_D(BMS_TAG_DEFAULT, "begin to call GetAppRunningControlRuleResult");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
+        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
@@ -248,7 +248,7 @@ ErrCode AppControlProxy::ConfirmAppJumpControlRule(const std::string &callerBund
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
+        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(callerBundleName)) {
@@ -468,25 +468,25 @@ ErrCode AppControlProxy::SetDisposedRule(
     LOG_D(BMS_TAG_DEFAULT, "proxy begin to SetDisposedRule.");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "writeInterfaceToken fail");
+        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(appId)) {
-        LOG_E(BMS_TAG_DEFAULT, "write appId fail");
+        LOG_E(BMS_TAG_DEFAULT, "write appId failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteParcelable(&disposedRule)) {
-        LOG_E(BMS_TAG_DEFAULT, "write disposedRule fail");
+        LOG_E(BMS_TAG_DEFAULT, "write disposedRule failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_DEFAULT, "write userId fail");
+        LOG_E(BMS_TAG_DEFAULT, "write userId failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     MessageParcel reply;
     ErrCode ret = SendRequest(AppControlManagerInterfaceCode::SET_DISPOSED_RULE, data, reply);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "sendRequest fail");
+        LOG_E(BMS_TAG_DEFAULT, "SendRequest failed");
         return ret;
     }
     ret = reply.ReadInt32();
@@ -729,7 +729,7 @@ ErrCode AppControlProxy::GetParcelableInfosWithErrCode(AppControlManagerInterfac
 {
     MessageParcel reply;
     if (SendRequest(code, data, reply) != NO_ERROR) {
-        APP_LOGE("sendTransactCmd fail");
+        APP_LOGE("SendTransactCmd failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -740,7 +740,7 @@ ErrCode AppControlProxy::GetParcelableInfosWithErrCode(AppControlManagerInterfac
         for (int32_t i = 0; i < infoSize; i++) {
             std::unique_ptr<T> info(reply.ReadParcelable<T>());
             if (info == nullptr) {
-                APP_LOGE("null info");
+                APP_LOGE("read parcelable infos failed");
                 return ERR_APPEXECFWK_PARCEL_ERROR;
             }
             parcelableInfos.emplace_back(*info);

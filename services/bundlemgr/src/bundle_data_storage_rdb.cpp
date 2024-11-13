@@ -60,7 +60,7 @@ void BundleDataStorageRdb::TransformStrToInfo(
     const std::map<std::string, std::string> &datas,
     std::map<std::string, InnerBundleInfo> &infos)
 {
-    APP_LOGI("start");
+    APP_LOGI("begin");
     if (rdbDataManager_ == nullptr || datas.empty()) {
         APP_LOGE("null rdbDataManager");
         return;

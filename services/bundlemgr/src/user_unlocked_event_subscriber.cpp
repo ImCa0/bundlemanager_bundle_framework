@@ -186,7 +186,7 @@ void UpdateAppDataMgr::CreateDataGroupDir(const BundleInfo &bundleInfo, int32_t 
 
 void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
 {
-    APP_LOGI("userId:%{public}d start", userId);
+    APP_LOGI("UpdateAppDataDirSelinuxLabel userId:%{public}d start", userId);
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
         APP_LOGE("null dataMgr");
@@ -208,7 +208,7 @@ void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
     ProcessUpdateAppLogDir(bundleInfos, userId);
     ProcessFileManagerDir(bundleInfos, userId);
     ProcessNewBackupDir(bundleInfos, userId);
-    APP_LOGI("userId:%{public}d end", userId);
+    APP_LOGI("UpdateAppDataDirSelinuxLabel userId:%{public}d end", userId);
 }
 
 void UpdateAppDataMgr::ProcessUpdateAppDataDir(

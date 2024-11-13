@@ -44,7 +44,7 @@ PreinstalledApplicationInfo *PreinstalledApplicationInfo::Unmarshalling(Parcel &
         return nullptr;
     }
     if (!info->ReadFromParcel(parcel)) {
-        APP_LOGW("read from parcel fail");
+        APP_LOGW("read from parcel failed");
         delete info;
         info = nullptr;
     }

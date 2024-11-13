@@ -77,7 +77,7 @@ bool GetData(void *&buffer, size_t size, const void *data)
     }
     buffer = malloc(size);
     if (buffer == nullptr) {
-        APP_LOGE("null buffer");
+        APP_LOGE("malloc buffer failed");
         return false;
     }
     if (memcpy_s(buffer, size, data, size) != EOK) {
@@ -2549,11 +2549,11 @@ ErrCode BundleMgrHost::HandleImplicitQueryInfoByPriority(MessageParcel &data, Me
     }
     if (ret) {
         if (!reply.WriteParcelable(&abilityInfo)) {
-            APP_LOGE("write abilityInfo fail");
+            APP_LOGE("write abilityInfo failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
         if (!reply.WriteParcelable(&extensionInfo)) {
-            APP_LOGE("write extensionInfo fail");
+            APP_LOGE("write extensionInfo failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }
@@ -2576,16 +2576,16 @@ ErrCode BundleMgrHost::HandleImplicitQueryInfos(MessageParcel &data, MessageParc
     std::vector<ExtensionAbilityInfo> extensionInfos;
     bool ret = ImplicitQueryInfos(*want, flags, userId, withDefault, abilityInfos, extensionInfos, findDefaultApp);
     if (!reply.WriteBool(ret)) {
-        APP_LOGE("write ret fail");
+        APP_LOGE("write ret failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret) {
         if (!WriteParcelableVector(abilityInfos, reply)) {
-            APP_LOGE("write abilityInfos fail");
+            APP_LOGE("write abilityInfos failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
         if (!WriteParcelableVector(extensionInfos, reply)) {
-            APP_LOGE("write extensionInfo fail");
+            APP_LOGE("write extensionInfo failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
         if (!reply.WriteBool(findDefaultApp)) {
@@ -2893,7 +2893,7 @@ bool BundleMgrHost::WriteVectorToParcelIntelligent(std::vector<T> &parcelableVec
 
     if (!reply.WriteRawData(
         reinterpret_cast<uint8_t *>(tempParcel.GetData()), dataSize)) {
-        APP_LOGE("write data fail");
+        APP_LOGE("write data failed");
         return false;
     }
 
@@ -3025,7 +3025,7 @@ ErrCode BundleMgrHost::HandleGetMediaData(MessageParcel &data, MessageParcel &re
     // write ashMem
     sptr<Ashmem> ashMem = Ashmem::CreateAshmem((__func__ + std::to_string(AllocatAshmemNum())).c_str(), len);
     if (ashMem == nullptr) {
-        APP_LOGE("null ashMem");
+        APP_LOGE("CreateAshmem failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!ashMem->MapReadAndWriteAshmem()) {
@@ -3035,7 +3035,7 @@ ErrCode BundleMgrHost::HandleGetMediaData(MessageParcel &data, MessageParcel &re
     }
     int32_t offset = 0;
     if (!ashMem->WriteToAshmem(mediaDataPtr.get(), len, offset)) {
-        APP_LOGE("writeToAshmem fail");
+        APP_LOGE("WriteToAshmem failed");
         ClearAshmem(ashMem);
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -3408,11 +3408,11 @@ ErrCode BundleMgrHost::HandleQueryExtensionAbilityInfosWithTypeName(MessageParce
     ErrCode ret =
         QueryExtensionAbilityInfosWithTypeName(*want, extensionTypeName, flags, userId, extensionAbilityInfos);
     if (!reply.WriteInt32(ret)) {
-        APP_LOGE("write ret fail");
+        APP_LOGE("write ret failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret == ERR_OK && !WriteParcelableVector(extensionAbilityInfos, reply)) {
-        APP_LOGE("write extension infos fail");
+        APP_LOGE("write extension infos failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -3428,11 +3428,11 @@ ErrCode BundleMgrHost::HandleQueryExtensionAbilityInfosOnlyWithTypeName(MessageP
     ErrCode ret =
         QueryExtensionAbilityInfosOnlyWithTypeName(extensionTypeName, flags, userId, extensionAbilityInfos);
     if (!reply.WriteInt32(ret)) {
-        APP_LOGE("write ret fail");
+        APP_LOGE("write ret failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret == ERR_OK && !WriteVectorToParcelIntelligent(extensionAbilityInfos, reply)) {
-        APP_LOGE("write extension infos fail");
+        APP_LOGE("write extension infos failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -3567,7 +3567,7 @@ bool BundleMgrHost::WriteParcelableIntoAshmem(
 
     MessageParcel *messageParcel = reinterpret_cast<MessageParcel *>(&reply);
     if (messageParcel == nullptr) {
-        APP_LOGE("null messageParcel");
+        APP_LOGE("type conversion failed");
         return false;
     }
 
@@ -3708,7 +3708,7 @@ ErrCode BundleMgrHost::ReadParcelInfoIntelligent(MessageParcel &data, T &parcelI
     }
     std::unique_ptr<T> info(tempParcel.ReadParcelable<T>());
     if (info == nullptr) {
-        APP_LOGE("null info");
+        APP_LOGE("ReadParcelable failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     parcelInfo = *info;
@@ -3768,11 +3768,11 @@ ErrCode BundleMgrHost::HandleGetAllPreinstalledApplicationInfos(MessageParcel &d
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!reply.WriteInt32(ret)) {
-        APP_LOGE("write reply fail");
+        APP_LOGE("write reply failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret == ERR_OK && !WriteParcelableVector(preinstalledApplicationInfos, reply)) {
-        APP_LOGE("write preinstalled app infos fail");
+        APP_LOGE("write preinstalled app infos failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -3995,13 +3995,13 @@ ErrCode BundleMgrHost::HandleAddDesktopShortcutInfo(MessageParcel &data, Message
     ShortcutInfo shortcutInfo;
     auto ret = ReadParcelInfoIntelligent(data, shortcutInfo);
     if (ret != ERR_OK) {
-        APP_LOGE("read parcelInfo fail");
+        APP_LOGE("read parcelInfo failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     int32_t userId = data.ReadInt32();
     ret = AddDesktopShortcutInfo(shortcutInfo, userId);
     if (!reply.WriteInt32(ret)) {
-        APP_LOGE("write result fail");
+        APP_LOGE("write result failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -4013,13 +4013,13 @@ ErrCode BundleMgrHost::HandleDeleteDesktopShortcutInfo(MessageParcel &data, Mess
     ShortcutInfo shortcutInfo;
     auto ret = ReadParcelInfoIntelligent(data, shortcutInfo);
     if (ret != ERR_OK) {
-        APP_LOGE("read parcelInfo fail");
+        APP_LOGE("read parcelInfo failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     int32_t userId = data.ReadInt32();
     ret = DeleteDesktopShortcutInfo(shortcutInfo, userId);
     if (!reply.WriteInt32(ret)) {
-        APP_LOGE("write result fail");
+        APP_LOGE("write result failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
@@ -4032,7 +4032,7 @@ ErrCode BundleMgrHost::HandleGetAllDesktopShortcutInfo(MessageParcel &data, Mess
     std::vector<ShortcutInfo> infos;
     auto ret = GetAllDesktopShortcutInfo(userId, infos);
     if (!reply.WriteInt32(ret)) {
-        APP_LOGE("write result fail");
+        APP_LOGE("write result failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret == ERR_OK && !WriteVectorToParcelIntelligent(infos, reply)) {
@@ -4097,7 +4097,7 @@ ErrCode BundleMgrHost::HandleGetContinueBundleNames(MessageParcel &data, Message
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret == ERR_OK && !reply.WriteStringVector(bundleNames)) {
-        APP_LOGE("write bundleNames results fail");
+        APP_LOGE("write bundleNames results failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;

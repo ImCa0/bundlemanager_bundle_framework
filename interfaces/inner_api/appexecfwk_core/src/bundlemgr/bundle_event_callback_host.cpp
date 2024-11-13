@@ -48,7 +48,7 @@ int BundleEventCallbackHost::OnRemoteRequest(
         case static_cast<uint32_t>(BundleEventCallbackInterfaceCode::ON_RECEIVE_EVENT): {
             std::unique_ptr<EventFwk::CommonEventData> dataPtr(data.ReadParcelable<EventFwk::CommonEventData>());
             if (dataPtr == nullptr) {
-                APP_LOGE("null dataPtr");
+                APP_LOGE("get CommonEventData failed");
                 return OBJECT_NULL;
             }
             OnReceiveEvent(*(dataPtr.get()));

@@ -6138,7 +6138,7 @@ std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceMan
             APP_LOGD("DistributedBms::InitResourceManager, moduleResPath: %{public}s", moduleResPath.c_str());
             if (!resourceManager->AddResource(moduleResPath.c_str(), Global::Resource::SELECT_STRING
             | Global::Resource::SELECT_MEDIA)) {
-                APP_LOGW("addResource failed");
+                APP_LOGW("AddResource failed");
             }
         }
     }
@@ -7957,7 +7957,7 @@ ErrCode BundleDataMgr::GetOdid(std::string &odid) const
 
 ErrCode BundleDataMgr::GetOdidByBundleName(const std::string &bundleName, std::string &odid) const
 {
-    APP_LOGI("start, bundleName %{public}s", bundleName.c_str());
+    APP_LOGI("begin, bundleName %{public}s", bundleName.c_str());
     InnerBundleInfo innerBundleInfo;
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     const auto &item = bundleInfos_.find(bundleName);
@@ -8199,7 +8199,7 @@ ErrCode BundleDataMgr::RemoveCloneBundle(const std::string &bundleName, const in
     InnerBundleInfo &innerBundleInfo = infoItem->second;
     ErrCode res = innerBundleInfo.RemoveCloneBundle(userId, appIndex);
     if (res != ERR_OK) {
-        APP_LOGE("removeCloneBundle fail");
+        APP_LOGE("RemoveCloneBundle fail");
         return res;
     }
     auto nowBundleStatus = innerBundleInfo.GetBundleStatus();

@@ -1007,7 +1007,7 @@ bool BaseBundleInstaller::IsArkWeb(const std::string &bundleName) const
         }
     } else {
         if (bundleName != NEW_ARK_WEB_BUNDLE_NAME && bundleName != OLD_ARK_WEB_BUNDLE_NAME) {
-            LOG_E(BMS_TAG_INSTALLER, "failed get arkweb name and bundle name %{public}s", bundleName.c_str());
+            LOG_W(BMS_TAG_INSTALLER, "failed get arkweb name and bundle name %{public}s", bundleName.c_str());
             return false;
         }
     }
@@ -2858,7 +2858,7 @@ static void SendToStorageQuota(const std::string &bundleName, const int uid,
 
     auto remote = systemAbilityManager->CheckSystemAbility(STORAGE_MANAGER_MANAGER_ID);
     if (!remote) {
-        LOG_W(BMS_TAG_INSTALLER, "checkSystemAbility error");
+        LOG_W(BMS_TAG_INSTALLER, "CheckSystemAbility error");
         return;
     }
 
@@ -2870,7 +2870,7 @@ static void SendToStorageQuota(const std::string &bundleName, const int uid,
 
     int err = proxy->SetBundleQuota(bundleName, uid, bundleDataDirPath, limitSizeMb);
     if (err != ERR_OK) {
-        LOG_W(BMS_TAG_INSTALLER, "setBundleQuota error, err=%{public}d, uid=%{public}d", err, uid);
+        LOG_W(BMS_TAG_INSTALLER, "SetBundleQuota error, err=%{public}d, uid=%{public}d", err, uid);
     }
 #endif // STORAGE_SERVICE_ENABLE
 }
@@ -2889,7 +2889,7 @@ void BaseBundleInstaller::PrepareBundleDirQuota(const std::string &bundleName, c
     int32_t ret = GetParameter(SYSTEM_PARAM_ATOMICSERVICE_DATASIZE_THRESHOLD, "",
         szAtomicDatasizeThresholdMb, THRESHOLD_VAL_LEN);
     if (ret <= 0) {
-        LOG_E(BMS_TAG_INSTALLER, "getParameter failed");
+        LOG_W(BMS_TAG_INSTALLER, "GetParameter failed");
     } else if (strcmp(szAtomicDatasizeThresholdMb, "") != 0) {
         atomicserviceDatasizeThreshold = atoi(szAtomicDatasizeThresholdMb);
         LOG_I(BMS_TAG_INSTALLER, "InstalldQuotaUtils init atomicserviceDataThreshold mb success");
@@ -3115,7 +3115,7 @@ void BaseBundleInstaller::CreateScreenLockProtectionExistDirs(const InnerBundleI
 
 void BaseBundleInstaller::CreateScreenLockProtectionDir()
 {
-    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "start");
+    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "begin");
     if (!InitDataMgr()) {
         LOG_E(BMS_TAG_INSTALLER, "init failed");
         return;
@@ -3445,7 +3445,7 @@ ErrCode BaseBundleInstaller::ExtractResFileDir(const std::string &modulePath) co
     extractParam.extractFileType = ExtractFileType::RES_FILE;
     ErrCode ret = InstalldClient::GetInstance()->ExtractFiles(extractParam);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLER, "extractFiles failed, error is %{public}d", ret);
+        LOG_E(BMS_TAG_INSTALLER, "ExtractFiles failed, error is %{public}d", ret);
         return ret;
     }
     LOG_D(BMS_TAG_INSTALLER, "ExtractResFileDir end");
@@ -6236,7 +6236,7 @@ void BaseBundleInstaller::CheckSystemFreeSizeAndClean() const
 void BaseBundleInstaller::CheckBundleNameAndStratAbility(const std::string &bundleName,
     const std::string &appIdentifier) const
 {
-    LOG_I(BMS_TAG_INSTALLER, "start %{public}s", bundleName.c_str());
+    LOG_I(BMS_TAG_INSTALLER, "begin %{public}s", bundleName.c_str());
     BmsExtensionDataMgr bmsExtensionDataMgr;
     bmsExtensionDataMgr.CheckBundleNameAndStratAbility(bundleName, appIdentifier);
 }

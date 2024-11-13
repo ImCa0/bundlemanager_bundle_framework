@@ -198,7 +198,7 @@ void BundleInstallerManager::AddTask(const ThreadPoolTask &task, const std::stri
     std::lock_guard<std::mutex> guard(mutex_);
     LOG_NOFUNC_I(BMS_TAG_INSTALLER, "hold mutex");
     if (threadPool_ == nullptr) {
-        LOG_NOFUNC_I(BMS_TAG_INSTALLER, "start InstallerThreadPool");
+        LOG_NOFUNC_I(BMS_TAG_INSTALLER, "begin InstallerThreadPool");
         threadPool_ = std::make_shared<ThreadPool>(THREAD_POOL_NAME);
         threadPool_->Start(THREAD_NUMBER);
         threadPool_->SetMaxTaskNum(MAX_TASK_NUMBER);
