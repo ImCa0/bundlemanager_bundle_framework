@@ -709,6 +709,7 @@ static napi_value InnerSetDisposedRule(napi_env env, std::string &appId, Dispose
 
 napi_value SetDisposedRule(napi_env env, napi_callback_info info)
 {
+    APP_LOGD("NAPI called");
     NapiArg args(env, info);
     napi_value nRet;
     napi_get_undefined(env, &nRet);

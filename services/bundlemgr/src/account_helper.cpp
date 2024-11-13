@@ -40,6 +40,7 @@ int32_t AccountHelper::GetCurrentActiveUserId()
 #ifdef ACCOUNT_ENABLE
     int32_t localId;
     int32_t ret = AccountSA::OsAccountManager::GetForegroundOsAccountLocalId(localId);
+    APP_LOGD("localId:%{public}d", localId);
     if (ret != 0) {
         APP_LOGE("GetForegroundOsAccountLocalId failed ret:%{public}d", ret);
         return Constants::INVALID_USERID;
@@ -72,6 +73,7 @@ int32_t AccountHelper::GetOsAccountLocalIdFromUid(const int32_t callingUid)
 #ifdef ACCOUNT_ENABLE
     int32_t localId;
     ErrCode err = AccountSA::OsAccountManager::GetOsAccountLocalIdFromUid(callingUid, localId);
+    APP_LOGD("callingUid:%{public}d, localId:%{public}d", callingUid, localId);
     if (err != ERR_OK || localId == Constants::DEFAULT_USERID) {
         APP_LOGW_NOFUNC("GetOsAccountLocalIdFromUid fail uid:%{public}d req from active userid", callingUid);
         return AccountHelper::GetCurrentActiveUserId();

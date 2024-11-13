@@ -198,6 +198,7 @@ ErrCode AOTExecutor::EnforceCodeSign(const std::string &anFileName, const std::v
         return ERR_OK;
     }
     uint32_t dataSize = static_cast<uint32_t>(signData.size());
+    APP_LOGD("anFileName:%{public}s", anFileName.c_str());
     auto retCS =
         Security::CodeSign::CodeSignUtils::EnforceCodeSignForFile(anFileName, signData.data(), dataSize);
     if (retCS == VerifyErrCode::CS_ERR_ENABLE) {

@@ -33,6 +33,8 @@ bool AbilityManagerHelper::UninstallApplicationProcesses(
     APP_LOGI("uninstall kill running processes, app name is %{public}s, isUpgradeApp : %{public}d",
         bundleName.c_str(), isUpgradeApp);
     int ret = 0;
+    APP_LOGD("bundleName:%{public}s, uid:%{public}d, appIndex:%{public}d",
+        bundleName.c_str(), uid, appIndex);
     if (isUpgradeApp) {
         ret = SystemAbilityHelper::UpgradeApp(bundleName, uid, appIndex);
     } else {

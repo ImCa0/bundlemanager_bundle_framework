@@ -1034,7 +1034,8 @@ ErrCode BaseBundleInstaller::VerifyArkWebInstall(const std::string &bundleName)
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     std::string hapPath = info.GetModuleHapPath(info.GetEntryModuleName());
-    LOG_I(BMS_TAG_INSTALLER, "arkweb hapPath is %{public}s", hapPath.c_str());
+    LOG_I(BMS_TAG_INSTALLER, "arkweb hapPath is %{public}s, bundleName:%{public}s",
+        hapPath.c_str(), bundleName.c_str());
     if (NWeb::AppFwkUpdateClient::GetInstance().VerifyPackageInstall(bundleName, hapPath) != ERR_OK) {
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
@@ -2807,6 +2808,7 @@ static void SendToStorageQuota(const std::string &bundleName, const int uid,
         return;
     }
 
+    LOG_D(BMS_TAG_INSTALLER, "bundleName:%{public}s, uid:%{public}d", bundleName.c_str(), uid);
     int err = proxy->SetBundleQuota(bundleName, uid, bundleDataDirPath, limitSizeMb);
     if (err != ERR_OK) {
         LOG_W(BMS_TAG_INSTALLER, "SendToStorageQuota, SetBundleQuota error, err=%{public}d, uid=%{public}d", err, uid);
@@ -5967,6 +5969,7 @@ void BaseBundleInstaller::ClearDomainVerifyStatus(const std::string &appIdentifi
         appIdentifier, bundleName)) {
         LOG_W(BMS_TAG_INSTALLER, "ClearDomainVerifyStatus failed");
     }
+    LOG_D(BMS_TAG_INSTALLER, "identity:%{public}s", identity.c_str());
     IPCSkeleton::SetCallingIdentity(identity);
 #else
     LOG_I(BMS_TAG_INSTALLER, "app domain verify is disabled");

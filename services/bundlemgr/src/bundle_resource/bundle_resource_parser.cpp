@@ -347,6 +347,7 @@ bool BundleResourceParser::ParseIconResourceByResourceManager(
     size_t len;
     std::unique_ptr<uint8_t[]> jsonBuf;
     Global::Resource::RState state = resourceManager->GetDrawableInfoById(resourceInfo.iconId_, type, len, jsonBuf, 0);
+    APP_LOGD("iconId:%{public}d, type:%{public}s", resourceInfo.iconId_, type.c_str());
     if (state != Global::Resource::SUCCESS) {
         APP_LOGE("%{public}s failed to get id:%{public}d", resourceInfo.bundleName_.c_str(),
             resourceInfo.iconId_);
@@ -426,6 +427,7 @@ bool BundleResourceParser::GetMediaDataById(
     size_t len;
     std::unique_ptr<uint8_t[]> jsonBuf;
     Global::Resource::RState state = resourceManager->GetDrawableInfoById(iconId, type, len, jsonBuf, density);
+    APP_LOGD("iconId:%{public}u, type:%{public}s", iconId, type.c_str());
     if (state != Global::Resource::SUCCESS) {
         APP_LOGE("Failed get drawable info, iconId %{public}u", iconId);
         return false;

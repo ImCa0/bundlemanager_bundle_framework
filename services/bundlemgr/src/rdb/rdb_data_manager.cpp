@@ -141,6 +141,8 @@ bool RdbDataManager::InsertData(const std::string &key, const std::string &value
     NativeRdb::ValuesBucket valuesBucket;
     valuesBucket.PutString(BMS_KEY, key);
     valuesBucket.PutString(BMS_VALUE, value);
+    APP_LOGD("key:%{public}s, value:%{public}s, tableName:%{public}s",
+        key.c_str(), value.c_str(), bmsRdbConfig_.tableName.c_str());
     auto ret = rdbStore->InsertWithConflictResolution(
         rowId, bmsRdbConfig_.tableName, valuesBucket, NativeRdb::ConflictResolution::ON_CONFLICT_REPLACE);
     return ret == NativeRdb::E_OK;
@@ -156,6 +158,7 @@ bool RdbDataManager::InsertData(const NativeRdb::ValuesBucket &valuesBucket)
     }
 
     int64_t rowId = -1;
+    APP_LOGD("tableName:%{public}s", bmsRdbConfig_.tableName.c_str());
     auto ret = rdbStore->InsertWithConflictResolution(
         rowId, bmsRdbConfig_.tableName, valuesBucket, NativeRdb::ConflictResolution::ON_CONFLICT_REPLACE);
     return ret == NativeRdb::E_OK;
@@ -245,6 +248,8 @@ bool RdbDataManager::DeleteData(const std::string &key)
 
     int32_t rowId = -1;
     NativeRdb::AbsRdbPredicates absRdbPredicates(bmsRdbConfig_.tableName);
+    APP_LOGD("key:%{public}s, tableName:%{public}s",
+        key.c_str(), bmsRdbConfig_.tableName.c_str());
     absRdbPredicates.EqualTo(BMS_KEY, key);
     auto ret = rdbStore->Delete(rowId, absRdbPredicates);
     return ret == NativeRdb::E_OK;
@@ -262,6 +267,7 @@ bool RdbDataManager::DeleteData(const NativeRdb::AbsRdbPredicates &absRdbPredica
         return false;
     }
     int32_t rowId = -1;
+    APP_LOGD("tableName:%{public}s", bmsRdbConfig_.tableName.c_str());
     auto ret = rdbStore->Delete(rowId, absRdbPredicates);
     return ret == NativeRdb::E_OK;
 }
@@ -277,6 +283,8 @@ bool RdbDataManager::QueryData(const std::string &key, std::string &value)
 
     NativeRdb::AbsRdbPredicates absRdbPredicates(bmsRdbConfig_.tableName);
     absRdbPredicates.EqualTo(BMS_KEY, key);
+    APP_LOGD("key:%{public}s, tableName:%{public}s",
+        key.c_str(), bmsRdbConfig_.tableName.c_str());
     auto absSharedResultSet = rdbStore->Query(absRdbPredicates, std::vector<std::string>());
     if (absSharedResultSet == nullptr) {
         APP_LOGE("absSharedResultSet failed");
@@ -315,6 +323,7 @@ std::shared_ptr<NativeRdb::AbsSharedResultSet> RdbDataManager::QueryData(
         APP_LOGE("RdbStore table is invalid");
         return nullptr;
     }
+    APP_LOGD("tableName:%{public}s", bmsRdbConfig_.tableName.c_str());
     auto absSharedResultSet = rdbStore->Query(absRdbPredicates, std::vector<std::string>());
     if (absSharedResultSet == nullptr || !absSharedResultSet->HasBlock()) {
         APP_LOGE("absSharedResultSet failed");

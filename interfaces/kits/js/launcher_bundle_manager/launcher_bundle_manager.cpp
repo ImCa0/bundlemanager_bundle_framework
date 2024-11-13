@@ -415,6 +415,8 @@ static ErrCode InnerStartShortcut(const OHOS::AppExecFwk::ShortcutInfo &shortcut
         want.SetParam(item.first, item.second);
     }
     want.SetParam(AAFwk::Want::PARAM_APP_CLONE_INDEX_KEY, shortcutInfo.appIndex);
+    APP_LOGD("bundleName:%{public}s, moduleName:%{public}s, abilityName:%{public}s",
+        element.GetBundleName().c_str(), element.GetModuleName().c_str(), element.GetAbilityName().c_str());
     auto res = AAFwk::AbilityManagerClient::GetInstance()->StartShortcut(want, startOptions);
     auto it = START_SHORTCUT_RES_MAP.find(res);
     if (it == START_SHORTCUT_RES_MAP.end()) {

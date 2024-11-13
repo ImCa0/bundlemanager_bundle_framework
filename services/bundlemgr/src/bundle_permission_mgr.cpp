@@ -181,6 +181,7 @@ AccessToken::HapPolicyParams BundlePermissionMgr::CreateHapPolicyParam(const Inn
 
 int32_t BundlePermissionMgr::DeleteAccessTokenId(const AccessToken::AccessTokenID tokenId)
 {
+    LOG_D(BMS_TAG_DEFAULT, "tokenId:%{public}u", tokenId);
     return AccessToken::AccessTokenKit::DeleteToken(tokenId);
 }
 
@@ -230,6 +231,7 @@ std::vector<AccessToken::PermissionStateFull> BundlePermissionMgr::GetPermission
 bool BundlePermissionMgr::GetAllReqPermissionStateFull(AccessToken::AccessTokenID tokenId,
     std::vector<AccessToken::PermissionStateFull> &newPermissionState)
 {
+    LOG_D(BMS_TAG_DEFAULT, "tokenId:%{public}u", tokenId);
     std::vector<AccessToken::PermissionStateFull> userGrantReqPermList;
     int32_t ret = AccessToken::AccessTokenKit::GetReqPermissions(tokenId, userGrantReqPermList, false);
     if (ret != AccessToken::AccessTokenKitRet::RET_SUCCESS) {
@@ -415,8 +417,9 @@ int32_t BundlePermissionMgr::GetHapApiVersion()
         return Constants::INVALID_API_VERSION;
     }
     auto appApiVersion = applicationInfo.apiTargetVersion % BASE_API_VERSION;
-    LOG_D(BMS_TAG_DEFAULT, "appApiVersion is %{public}d", appApiVersion);
     auto systemApiVersion = GetSdkApiVersion();
+    LOG_D(BMS_TAG_DEFAULT, "appApiVersion:%{public}d, systemApiVersion:%{public}d",
+        appApiVersion, systemApiVersion);
     // api version is the minimum value of {appApiVersion, systemApiVersion}
     return systemApiVersion < appApiVersion ? systemApiVersion :appApiVersion;
 }

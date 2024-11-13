@@ -342,6 +342,7 @@ bool BundleMgrClientImpl::GetResFromResMgr(const std::string &resName, const std
         APP_LOGD("compressed status");
         std::unique_ptr<uint8_t[]> fileContentPtr = nullptr;
         size_t len = 0;
+        LOG_D(BMS_TAG_QUERY, "profileName:%{public}s", profileName.c_str());
         if (resMgr->GetProfileDataByName(profileName.c_str(), len, fileContentPtr) != SUCCESS) {
             APP_LOGE("GetProfileDataByName failed");
             return false;
@@ -361,6 +362,7 @@ bool BundleMgrClientImpl::GetResFromResMgr(const std::string &resName, const std
     }
     // hap is decompressed status, get file path then read file.
     std::string resPath;
+    LOG_D(BMS_TAG_QUERY, "profileName:%{public}s", profileName.c_str());
     if (resMgr->GetProfileByName(profileName.c_str(), resPath) != SUCCESS) {
         APP_LOGE("GetResFromResMgr profileName cannot be found");
         return false;

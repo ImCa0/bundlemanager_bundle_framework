@@ -26,6 +26,7 @@ namespace AppExecFwk {
 int XCollieHelper::SetTimer(const std::string &name, unsigned int timeout, std::function<void(void *)> func, void *arg)
 {
 #ifdef HICOLLIE_ENABLE
+    APP_LOGD("name:%{public}s, timeout:%{public}u", name.c_str(), timeout);
     return HiviewDFX::XCollie::GetInstance().SetTimer(name, timeout, func, arg, HiviewDFX::XCOLLIE_FLAG_LOG);
 #else
     APP_LOGI("HICOLLIE_ENABLE is false");
@@ -37,6 +38,7 @@ int XCollieHelper::SetTimer(const std::string &name, unsigned int timeout, std::
 void XCollieHelper::CancelTimer(int id)
 {
 #ifdef HICOLLIE_ENABLE
+    APP_LOGD("cancel id:%{public}d", id);
     HiviewDFX::XCollie::GetInstance().CancelTimer(id);
 #endif
 }

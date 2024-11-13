@@ -2106,6 +2106,7 @@ ErrCode BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, 
         .bundleName = bundleName
     };
     std::string identity = IPCSkeleton::ResetCallingIdentity();
+    LOG_D(BMS_TAG_DEFAULT, "identity:%{public}s", identity.c_str());
     NotifyBundleStatus(installRes);
     IPCSkeleton::SetCallingIdentity(identity);
     return ERR_OK;
@@ -4281,6 +4282,7 @@ ErrCode BundleMgrHostImpl::GetLaunchWant(Want &want)
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     auto uid = IPCSkeleton::GetCallingUid();
+    LOG_D(BMS_TAG_DEFAULT, "callingUid:%{public}d", uid);
     std::string bundleName;
     auto ret = dataMgr->GetBundleNameForUid(uid, bundleName);
     if (!ret) {

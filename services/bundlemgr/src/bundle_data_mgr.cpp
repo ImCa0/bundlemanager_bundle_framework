@@ -3802,6 +3802,8 @@ ErrCode BundleDataMgr::GetAbilityLabel(const std::string &bundleName, const std:
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     auto state = resourceManager->GetStringById(static_cast<uint32_t>(abilityInfo.labelId), label);
+    LOG_D(BMS_TAG_DEFAULT, "labelId:%{public}d, label:%{public}s",
+        abilityInfo.labelId, label.c_str());
     if (state != OHOS::Global::Resource::RState::SUCCESS) {
         APP_LOGW("ResourceManager GetStringById failed");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
@@ -3868,6 +3870,8 @@ ErrCode BundleDataMgr::GetLaunchWantForBundle(
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
+    LOG_D(BMS_TAG_DEFAULT, "want bundleName:%{public}s, mainAbility:%{public}s",
+        bundleName.c_str(), mainAbility.c_str());
     want.SetElementName("", bundleName, mainAbility);
     want.SetAction(Constants::ACTION_HOME);
     want.AddEntity(Constants::ENTITY_HOME);
@@ -6515,6 +6519,7 @@ ErrCode BundleDataMgr::GetMediaData(const std::string &bundleName, const std::st
         APP_LOGE("InitResourceManager failed, bundleName:%{public}s", bundleName.c_str());
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
+    LOG_D(BMS_TAG_DEFAULT, "abilityInfo iconId:%{public}d", abilityInfo.iconId);
     OHOS::Global::Resource::RState ret =
         resourceManager->GetMediaDataById(static_cast<uint32_t>(abilityInfo.iconId), len, mediaDataPtr);
     if (ret != OHOS::Global::Resource::RState::SUCCESS || mediaDataPtr == nullptr || len == 0) {
@@ -7888,6 +7893,7 @@ ErrCode BundleDataMgr::CanOpenLink(
 {
     APP_LOGI("CanOpenLink link: %{public}s", link.c_str());
     auto uid = IPCSkeleton::GetCallingUid();
+    LOG_D(BMS_TAG_DEFAULT, "callingUid:%{public}d", uid);
     InnerBundleInfo innerBundleInfo;
     if (GetInnerBundleInfoByUid(uid, innerBundleInfo) != ERR_OK) {
         APP_LOGE("get innerBundleInfo by uid :%{public}d failed", uid);
@@ -8172,6 +8178,7 @@ void BundleDataMgr::FilterAbilityInfosByAppLinking(const Want &want, int32_t fla
     // call FiltedAbilityInfos
     APP_LOGI("call FilterAbilities");
     std::string identity = IPCSkeleton::ResetCallingIdentity();
+    LOG_D(BMS_TAG_DEFAULT, "identity:%{public}s", identity.c_str());
     if (!DelayedSingleton<AppDomainVerify::AppDomainVerifyMgrClient>::GetInstance()->FilterAbilities(
         want, abilityInfos, filteredAbilityInfos)) {
         APP_LOGE("FilterAbilities failed");
