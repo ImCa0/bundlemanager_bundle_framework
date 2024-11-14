@@ -20,7 +20,6 @@ config("private_config") {
     "${inner_api_path}/appexecfwk_base/include",
     "${bundle_framework_path}/libs/test/mockpermission/permission",
     "${services_path}/bundlemgr/test/mock/include",
-    "//third_party/json/include",
   ]
 }
 
@@ -62,6 +61,7 @@ ohos_unittest("BmsBundleDataStorageDatabaseTest") {
     "hilog:libhilog",
     "init:libbegetutil",
     "ipc:ipc_core",
+    "json:nlohmann_json_static",
   ]
   defines = []
   if (ability_runtime_enable) {

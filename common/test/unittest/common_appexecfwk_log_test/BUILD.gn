@@ -28,9 +28,12 @@ ohos_unittest("AppExecFwkLogTest") {
     "${common_path}/test:common_test_config",
   ]
 
-  deps = [ "//third_party/googletest:gtest_main" ]
+  deps = []
 
-  external_deps = [ "hilog:libhilog" ]
+  external_deps = [
+    "googletest:gtest_main",
+    "hilog:libhilog",
+  ]
 }
 
 group("unittest") {
