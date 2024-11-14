@@ -215,10 +215,9 @@ std::vector<AccessToken::PermissionStateFull> BundlePermissionMgr::GetPermission
         for (const auto &reqPermission : reqPermissions) {
             AccessToken::PermissionStateFull perState;
             perState.permissionName = reqPermission.name;
-            perState.isGeneral = true;
-            perState.resDeviceID.emplace_back(innerBundleInfo.GetBaseApplicationInfo().deviceId);
-            perState.grantStatus.emplace_back(AccessToken::PermissionState::PERMISSION_DENIED);
-            perState.grantFlags.emplace_back(AccessToken::PermissionFlag::PERMISSION_DEFAULT_FLAG);
+            perState.deviceID = innerBundleInfo.GetBaseApplicationInfo().deviceId;
+            perState.permGrantStatus = AccessToken::PermissionState::PERMISSION_DENIED;
+            perState.grantFlag = AccessToken::PermissionFlag::PERMISSION_DEFAULT_FLAG;
             permStateFullList.emplace_back(perState);
         }
     } else {
@@ -266,11 +265,9 @@ bool BundlePermissionMgr::GetRequestPermissionStates(
             });
         if (iter != allPermissionState.end()) {
             LOG_D(BMS_TAG_DEFAULT, "GetRequestPermissionStates request permission name: %{public}s", req.c_str());
-            for (std::vector<std::string>::size_type i = 0; i < iter->resDeviceID.size(); i++) {
-                if (iter->resDeviceID[i] == deviceId) {
-                    bundleInfo.reqPermissionStates.emplace_back(iter->grantStatus[i]);
-                    break;
-                }
+            if (iter->deviceID == deviceId) {
+                bundleInfo.reqPermissionStates.emplace_back(iter->permGrantStatus);
+                break;
             }
         } else {
             LOG_E(BMS_TAG_DEFAULT, "request permission name : %{public}s is not exit in AccessTokenMgr", req.c_str());
