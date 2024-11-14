@@ -319,8 +319,9 @@ void BundleMgrService::CreateBmsServiceDir()
         APP_LOGE("create dir failed");
     }
     ret = InstalldClient::GetInstance()->Mkdir(
-        std::string(ServiceConstants::HAP_COPY_PATH) + "/app_install/", S_IRWXU | S_IXGRP | S_IRGRP | S_IROTH | S_IXOTH,
-        Constants::FOUNDATION_UID, ServiceConstants::BMS_GID);
+        std::string(ServiceConstants::HAP_COPY_PATH) + ServiceConstants::APP_INSTALL_PATH,
+        S_IRWXU | S_IRWXG | S_IXOTH | S_ISGID,
+        Constants::FOUNDATION_UID, ServiceConstants::APP_INSTALL_GID);
     if (!ret) {
         APP_LOGE("create app_install failed");
     }

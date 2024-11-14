@@ -79,6 +79,7 @@ constexpr const char* HSP_VERSION_PREFIX = "v";
 constexpr const char* PRE_INSTALL_HSP_PATH = "/shared_bundles/";
 constexpr const char* APP_INSTALL_PATH = "/data/app/el1/bundle";
 constexpr const char* BMS_SERVICE_PATH = "/data/service";
+constexpr const char* APP_INSTALL_SANDBOX_PATH = "/data/bms_app_install/";
 const int64_t FIVE_MB = 1024 * 1024 * 5; // 5MB
 constexpr const char* DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
 constexpr const char* SKILL_URI_SCHEME_HTTPS = "https";
@@ -5007,15 +5008,15 @@ void BaseBundleInstaller::OnSingletonChange(bool killProcess)
 
 void BaseBundleInstaller::RestoreHaps(const std::vector<std::string> &bundlePaths, const InstallParam &installParam)
 {
-    if (!installParam.renameInstall || bundlePaths_.empty() || bundlePaths.empty()) {
+    if (!installParam.IsRenameInstall() || bundlePaths_.empty() || bundlePaths.empty()) {
         LOG_I(BMS_TAG_INSTALLER, "No need to restore haps");
         return;
     }
-    const std::string oldPrefix = "/data/bms_app_install/";
-    const std::string newPrefix = std::string(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH) + "/app_install/";
+    const std::string newPrefix = std::string(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH) +
+        ServiceConstants::APP_INSTALL_PATH + std::to_string(userId_) + ServiceConstants::PATH_SEPARATOR;
     std::string targetDir = bundlePaths.front().substr(0, bundlePaths.front().find_last_of('/') + 1);
-    if (bundlePaths.front().find(oldPrefix) == 0) {
-        targetDir = newPrefix + targetDir.substr(oldPrefix.size());
+    if (bundlePaths.front().find(APP_INSTALL_SANDBOX_PATH) == 0) {
+        targetDir = newPrefix + targetDir.substr(std::strlen(APP_INSTALL_SANDBOX_PATH));
     } else {
         LOG_W(BMS_TAG_INSTALLER, "Invalid bundle path: %{public}s", bundlePaths.front().c_str());
         return;
@@ -5512,7 +5513,7 @@ ErrCode BaseBundleInstaller::CopyHapsToSecurityDir(const InstallParam &installPa
             return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
         }
         auto destination = BundleUtil::CopyFileToSecurityDir(bundlePaths[index], DirType::STREAM_INSTALL_DIR,
-            toDeleteTempHapPath_, installParam.renameInstall);
+            toDeleteTempHapPath_, installParam.IsRenameInstall());
         if (destination.empty()) {
             LOG_E(BMS_TAG_INSTALLER, "copy file %{public}s to security dir failed", bundlePaths[index].c_str());
             return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
@@ -5530,16 +5531,16 @@ ErrCode BaseBundleInstaller::ParseHapPaths(const InstallParam &installParam,
     const std::vector<std::string> &inBundlePaths, std::vector<std::string> &parsedPaths)
 {
     parsedPaths.reserve(inBundlePaths.size());
-    if (!installParam.renameInstall) {
+    if (!installParam.IsRenameInstall()) {
         parsedPaths.assign(inBundlePaths.begin(), inBundlePaths.end());
         return ERR_OK;
     }
-    const std::string oldPrefix = "/data/bms_app_install/";
-    const std::string newPrefix = std::string(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH) + "/app_install/";
+    const std::string newPrefix = std::string(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH) +
+        ServiceConstants::APP_INSTALL_PATH + std::to_string(userId_) + ServiceConstants::PATH_SEPARATOR;
 
     for (const auto &bundlePath : inBundlePaths) {
-        if (bundlePath.find(oldPrefix) == 0) {
-            std::string newPath = newPrefix + bundlePath.substr(oldPrefix.length());
+        if (bundlePath.find(APP_INSTALL_SANDBOX_PATH) == 0) {
+            std::string newPath = newPrefix + bundlePath.substr(std::strlen(APP_INSTALL_SANDBOX_PATH));
             parsedPaths.push_back(newPath);
         } else {
             LOG_W(BMS_TAG_INSTALLER, "path invalid: %{public}s", bundlePath.c_str());

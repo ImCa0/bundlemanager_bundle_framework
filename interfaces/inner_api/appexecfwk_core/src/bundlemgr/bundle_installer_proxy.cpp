@@ -397,7 +397,7 @@ ErrCode BundleInstallerProxy::StreamInstall(const std::vector<std::string> &bund
     }
     ErrCode res = ERR_OK;
     // copy hap or hsp file to bms service
-    if (!installParam.renameInstall) {
+    if (!installParam.IsRenameInstall()) {
         for (const auto &path : realPaths) {
             res = WriteHapFileToStream(streamInstaller, path);
             if (res != ERR_OK) {

@@ -317,7 +317,7 @@ bool BundleStreamInstallerHostImpl::Install()
         return false;
     }
     std::vector<std::string> pathVec;
-    if (installParam_.renameInstall) {
+    if (installParam_.IsRenameInstall()) {
         pathVec = originHapPaths_;
     } else if (!isInstallSharedBundlesOnly_) {
         pathVec.emplace_back(tempDir_);
