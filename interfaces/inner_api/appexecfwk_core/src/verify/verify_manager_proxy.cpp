@@ -42,10 +42,10 @@ VerifyManagerProxy::~VerifyManagerProxy()
 
 ErrCode VerifyManagerProxy::Verify(const std::vector<std::string> &abcPaths)
 {
-    APP_LOGI("begin to call Verify");
+    APP_LOGI("begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (abcPaths.empty()) {
-        APP_LOGE("Verify failed due to params error");
+        APP_LOGE("abcPaths empty");
         return ERR_BUNDLE_MANAGER_VERIFY_PARAM_ERROR;
     }
 
@@ -65,6 +65,7 @@ ErrCode VerifyManagerProxy::Verify(const std::vector<std::string> &abcPaths)
         return ERR_BUNDLE_MANAGER_VERIFY_SEND_REQUEST_FAILED;
     }
 
+    APP_LOGD("end");
     return reply.ReadInt32();
 }
 
@@ -88,10 +89,10 @@ ErrCode VerifyManagerProxy::RemoveFiles(const std::vector<std::string> &abcPaths
 
 ErrCode VerifyManagerProxy::DeleteAbc(const std::string &path)
 {
-    APP_LOGI("begin to call DeleteAbc");
+    APP_LOGI("begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (path.empty()) {
-        APP_LOGE("DeleteAbc failed due to params error");
+        APP_LOGE("path empty");
         return ERR_BUNDLE_MANAGER_DELETE_ABC_PARAM_ERROR;
     }
 
@@ -111,6 +112,7 @@ ErrCode VerifyManagerProxy::DeleteAbc(const std::string &path)
         return ERR_BUNDLE_MANAGER_DELETE_ABC_SEND_REQUEST_FAILED;
     }
 
+    APP_LOGD("end");
     return reply.ReadInt32();
 }
 

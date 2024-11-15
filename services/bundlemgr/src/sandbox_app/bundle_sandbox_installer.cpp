@@ -303,14 +303,15 @@ void BundleSandboxInstaller::SandboxAppRollBack(InnerBundleInfo &info, const int
 
 ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundleName, int32_t userId)
 {
+    APP_LOGD("begin,bundleName:%{public}s,userId:%{public}d", bundleName.c_str(), userId);
     // All sandbox will be uninstalled when the original application is updated or uninstalled
     if (bundleName.empty()) {
-        APP_LOGE("UninstallAllSandboxApps failed due to empty bundle name");
+        APP_LOGE("bundleName empty");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
 
     if (GetDataMgr() != ERR_OK) {
-            APP_LOGE("UninstallAllSandboxApps get dataMgr shared_ptr nullptr");
+            APP_LOGE("null get dataMgr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     if (GetSandboxDataMgr() != ERR_OK) {
@@ -325,7 +326,7 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
             std::string appIndexStr = info.first.substr(0, pos - 1);
             int32_t appIndex = Constants::INITIAL_SANDBOX_APP_INDEX;
             if (!StrToInt(appIndexStr, appIndex)) {
-                APP_LOGE("UninstallAllSandboxApps obtain appIndex failed");
+                APP_LOGE("obtain appIndex failed");
                 return;
             }
             auto userInfos = info.second.GetInnerBundleUserInfos();
@@ -342,6 +343,7 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
             }
         }
     });
+    APP_LOGD("end");
     return ERR_OK;
 }
 

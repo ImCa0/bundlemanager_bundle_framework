@@ -143,7 +143,7 @@ bool ParseWantListWithParameter(napi_env env, napi_value args, std::vector<Want>
 
 napi_value SetApplicationEnabledSync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI SetApplicationEnabledSync called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_TWO)) {
         APP_LOGE("param count invalid");
@@ -170,7 +170,7 @@ napi_value SetApplicationEnabledSync(napi_env env, napi_callback_info info)
     }
     ErrCode ret = CommonFunc::ConvertErrCode(iBundleMgr->SetApplicationEnabled(bundleName, isEnable));
     if (ret != NO_ERROR) {
-        APP_LOGE("SetApplicationEnabledSync failed, bundleName is %{public}s", bundleName.c_str());
+        APP_LOGE("set application enabled failed, bundleName:%{public}s", bundleName.c_str());
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, SET_APPLICATION_ENABLED_SYNC, Constants::PERMISSION_CHANGE_ABILITY_ENABLED_STATE);
         napi_throw(env, businessError);
@@ -178,13 +178,13 @@ napi_value SetApplicationEnabledSync(napi_env env, napi_callback_info info)
     }
     napi_value nRet = nullptr;
     NAPI_CALL(env, napi_get_undefined(env, &nRet));
-    APP_LOGD("call SetApplicationEnabledSync done");
+    APP_LOGD("end");
     return nRet;
 }
 
 napi_value SetAbilityEnabledSync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI SetAbilityEnabledSync called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_TWO)) {
         APP_LOGE("param count invalid");
@@ -211,7 +211,7 @@ napi_value SetAbilityEnabledSync(napi_env env, napi_callback_info info)
     }
     ErrCode ret = CommonFunc::ConvertErrCode(iBundleMgr->SetAbilityEnabled(abilityInfo, isEnable));
     if (ret != NO_ERROR) {
-        APP_LOGE("SetAbilityEnabledSync failed");
+        APP_LOGE("set ability enabled failed");
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, SET_ABILITY_ENABLED_SYNC, Constants::PERMISSION_CHANGE_ABILITY_ENABLED_STATE);
         napi_throw(env, businessError);
@@ -219,7 +219,7 @@ napi_value SetAbilityEnabledSync(napi_env env, napi_callback_info info)
     }
     napi_value nRet = nullptr;
     NAPI_CALL(env, napi_get_undefined(env, &nRet));
-    APP_LOGD("call SetAbilityEnabledSync done");
+    APP_LOGD("end");
     return nRet;
 }
 
@@ -463,7 +463,7 @@ ErrCode QueryExtensionInfosSyncOnlyWithTypeName(napi_env env, napi_callback_info
 
 napi_value QueryExtensionInfosSync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI QueryExtensionInfosSync call");
+    APP_LOGD("begin");
     ExtensionParamInfo extensionParamInfo;
     NapiArg args(env, info);
     if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_FOUR)) {
@@ -490,7 +490,7 @@ napi_value QueryExtensionInfosSync(napi_env env, napi_callback_info info)
     napi_value nExtensionInfos = nullptr;
     NAPI_CALL(env, napi_create_array(env, &nExtensionInfos));
     CommonFunc::ConvertExtensionInfos(env, extensionInfos, nExtensionInfos);
-    APP_LOGD("call QueryExtensionInfosSync done");
+    APP_LOGD("end");
     return nExtensionInfos;
 }
 
@@ -673,7 +673,7 @@ napi_value GetLaunchWantForBundleSync(napi_env env, napi_callback_info info)
 
 napi_value GetBundleArchiveInfoSync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI getBundleArchiveInfoSync called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_TWO)) {
         APP_LOGE("param count invalid");
@@ -683,11 +683,13 @@ napi_value GetBundleArchiveInfoSync(napi_env env, napi_callback_info info)
     std::string hapFilePath;
     if (!CommonFunc::ParseString(env, args[ARGS_POS_ZERO], hapFilePath)) {
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, HAP_FILE_PATH, TYPE_STRING);
+        APP_LOGE("parse hapFilePath failed");
         return nullptr;
     }
     int32_t bundleFlags;
     if (!CommonFunc::ParseInt(env, args[ARGS_POS_ONE], bundleFlags)) {
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_FLAGS, TYPE_NUMBER);
+        APP_LOGE("parse bundleFlags failed");
         return nullptr;
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
@@ -695,6 +697,7 @@ napi_value GetBundleArchiveInfoSync(napi_env env, napi_callback_info info)
         napi_value error = BusinessError::CreateCommonError(env, ERROR_BUNDLE_SERVICE_EXCEPTION,
             GET_BUNDLE_ARCHIVE_INFO_SYNC, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
         napi_throw(env, error);
+        APP_LOGE("null iBundleMgr");
         return nullptr;
     }
     BundleInfo bundleInfo;
@@ -710,13 +713,13 @@ napi_value GetBundleArchiveInfoSync(napi_env env, napi_callback_info info)
     napi_value nBundleInfo = nullptr;
     NAPI_CALL(env, napi_create_object(env, &nBundleInfo));
     CommonFunc::ConvertBundleInfo(env, bundleInfo, nBundleInfo, bundleFlags);
-    APP_LOGD("call getBundleArchiveInfoSync done");
+    APP_LOGD("end");
     return nBundleInfo;
 }
 
 napi_value GetBundleNameByUidSync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI GetBundleNameByUidSync called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_ONE)) {
         APP_LOGE("param count invalid");
@@ -726,6 +729,7 @@ napi_value GetBundleNameByUidSync(napi_env env, napi_callback_info info)
     int32_t uid = -1;
     if (!CommonFunc::ParseInt(env, args[ARGS_POS_ZERO], uid)) {
         BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, UID, TYPE_NUMBER);
+        APP_LOGE("parse uid failed");
         return nullptr;
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
@@ -733,6 +737,7 @@ napi_value GetBundleNameByUidSync(napi_env env, napi_callback_info info)
         napi_value error = BusinessError::CreateCommonError(env, ERROR_BUNDLE_SERVICE_EXCEPTION,
             GET_BUNDLE_NAME_BY_UID_SYNC, BUNDLE_PERMISSIONS);
         napi_throw(env, error);
+        APP_LOGE("null iBundleMgr");
         return nullptr;
     }
     std::string bundleName;
@@ -748,7 +753,7 @@ napi_value GetBundleNameByUidSync(napi_env env, napi_callback_info info)
     }
     napi_value nBundleName = nullptr;
     napi_create_string_utf8(env, bundleName.c_str(), NAPI_AUTO_LENGTH, &nBundleName);
-    APP_LOGD("call GetBundleNameByUidSync done");
+    APP_LOGD("end");
     return nBundleName;
 }
 
@@ -809,7 +814,7 @@ ErrCode CheckAbilityFromBundleInfo(const BundleInfo& bundleInfo, const std::stri
 
 napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI GetProfileByAbilitySync called");
+    APP_LOGD("begin");
     std::string moduleName;
     std::string abilityName;
     std::string metadataName;
@@ -830,7 +835,7 @@ napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
     BundleInfo bundleInfo;
     ErrCode ret = CommonFunc::ConvertErrCode(iBundleMgr->GetBundleInfoForSelf(getAbilityFlag, bundleInfo));
     if (ret != ERR_OK) {
-        APP_LOGE("GetProfileByAbilitySync failed");
+        APP_LOGE("get bundleInfo for self failed");
         napi_value businessError = BusinessError::CreateCommonError(env, ret, GET_PROFILE_BY_ABILITY_SYNC);
         napi_throw(env, businessError);
         return nullptr;
@@ -838,7 +843,7 @@ napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
     AbilityInfo targetAbilityInfo;
     ret = CheckAbilityFromBundleInfo(bundleInfo, abilityName, moduleName, targetAbilityInfo);
     if (ret != ERR_OK) {
-        APP_LOGE("GetProfileByAbilitySync failed by CheckAbilityFromBundleInfo");
+        APP_LOGE("check ability from bundleInfo failed");
         napi_value businessError = BusinessError::CreateCommonError(env, ret, GET_PROFILE_BY_ABILITY_SYNC);
         napi_throw(env, businessError);
         return nullptr;
@@ -846,7 +851,7 @@ napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
     BundleMgrClient client;
     std::vector<std::string> profileVec;
     if (!client.GetProfileFromAbility(targetAbilityInfo, metadataName, profileVec)) {
-        APP_LOGE("GetProfileByAbilitySync failed by GetProfileFromAbility");
+        APP_LOGE("get profile from ability failed");
         napi_value businessError = BusinessError::CreateCommonError(
             env, ERROR_PROFILE_NOT_EXIST, GET_PROFILE_BY_ABILITY_SYNC);
         napi_throw(env, businessError);
@@ -855,6 +860,7 @@ napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
     napi_value nProfileInfos = nullptr;
     NAPI_CALL(env, napi_create_array(env, &nProfileInfos));
     CommonFunc::ConvertStringArrays(env, profileVec, nProfileInfos);
+    APP_LOGD("end");
     return nProfileInfos;
 }
 
@@ -878,11 +884,12 @@ ErrCode CheckExtensionFromBundleInfo(const BundleInfo& bundleInfo, const std::st
 
 napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI GetProfileByExAbilitySync called");
+    APP_LOGD("begin");
     std::string moduleName;
     std::string extensionAbilityName;
     std::string metadataName;
     if (ParamsProcessGetProfileByAbilitySync(env, info, moduleName, extensionAbilityName, metadataName) != ERR_OK) {
+        APP_LOGE("params process get profile by ability sync failed");
         return nullptr;
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
@@ -890,6 +897,7 @@ napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info)
         napi_value error = BusinessError::CreateCommonError(env, ERROR_BUNDLE_SERVICE_EXCEPTION,
             GET_PROFILE_BY_EXTENSION_ABILITY_SYNC);
         napi_throw(env, error);
+        APP_LOGE("null iBundleMgr");
         return nullptr;
     }
     auto baseFlag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) +
@@ -900,7 +908,7 @@ napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info)
     BundleInfo bundleInfo;
     ErrCode ret = CommonFunc::ConvertErrCode(iBundleMgr->GetBundleInfoForSelf(getExtensionFlag, bundleInfo));
     if (ret != ERR_OK) {
-        APP_LOGE("GetProfileByExAbilitySync failed");
+        APP_LOGE("get bundleInfo for self failed");
         napi_value businessError = BusinessError::CreateCommonError(env, ret, GET_PROFILE_BY_EXTENSION_ABILITY_SYNC);
         napi_throw(env, businessError);
         return nullptr;
@@ -908,7 +916,7 @@ napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info)
     ExtensionAbilityInfo targetExtensionInfo;
     ret = CheckExtensionFromBundleInfo(bundleInfo, extensionAbilityName, moduleName, targetExtensionInfo);
     if (ret != ERR_OK) {
-        APP_LOGE("GetProfileByExAbilitySync failed by CheckExtensionFromBundleInfo");
+        APP_LOGE("check extension from bundleInfo failed");
         napi_value businessError = BusinessError::CreateCommonError(env, ret, GET_PROFILE_BY_EXTENSION_ABILITY_SYNC);
         napi_throw(env, businessError);
         return nullptr;
@@ -916,7 +924,7 @@ napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info)
     BundleMgrClient client;
     std::vector<std::string> profileVec;
     if (!client.GetProfileFromExtension(targetExtensionInfo, metadataName, profileVec)) {
-        APP_LOGE("GetProfileByExAbilitySync failed by GetProfileFromExtension");
+        APP_LOGE("get profile from extension failed");
         napi_value businessError = BusinessError::CreateCommonError(
             env, ERROR_PROFILE_NOT_EXIST, GET_PROFILE_BY_EXTENSION_ABILITY_SYNC);
         napi_throw(env, businessError);

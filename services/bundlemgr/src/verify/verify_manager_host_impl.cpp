@@ -144,6 +144,7 @@ VerifyManagerHostImpl::~VerifyManagerHostImpl()
 
 ErrCode VerifyManagerHostImpl::Verify(const std::vector<std::string> &abcPaths)
 {
+    APP_LOGD("begin");
     if (!BundlePermissionMgr::IsSystemApp() &&
         !BundlePermissionMgr::VerifyCallingBundleSdkVersion(ServiceConstants::API_VERSION_TWELVE)) {
         APP_LOGE("non-system app calling system api");
@@ -177,6 +178,7 @@ ErrCode VerifyManagerHostImpl::Verify(const std::vector<std::string> &abcPaths)
 
     ErrCode ret = InnerVerify(bundleName, abcPaths);
     RemoveTempFiles(bundleName);
+    APP_LOGD("end,ret:%{public}d", ret);
     return ret;
 }
 
@@ -431,6 +433,7 @@ bool VerifyManagerHostImpl::MoveAbc(
     const std::string &bundleName,
     const std::vector<std::string> &abcPaths)
 {
+    APP_LOGD("begin");
     auto rootDir = GetRootDir(bundleName);
     auto tempRootDir = GetTempRootDir(bundleName);
     std::vector<std::string> hasMovePaths;
@@ -462,6 +465,7 @@ bool VerifyManagerHostImpl::MoveAbc(
         hasMovePaths.emplace_back(targetPath);
     }
 
+    APP_LOGD("end");
     return true;
 }
 
@@ -488,6 +492,7 @@ void VerifyManagerHostImpl::Rollback(const std::vector<std::string> &paths)
 
 ErrCode VerifyManagerHostImpl::DeleteAbc(const std::string &path)
 {
+    APP_LOGD("begin");
     if (!BundlePermissionMgr::IsSystemApp() &&
         !BundlePermissionMgr::VerifyCallingBundleSdkVersion(ServiceConstants::API_VERSION_TWELVE)) {
         APP_LOGE("non-system app calling system api");
@@ -495,26 +500,26 @@ ErrCode VerifyManagerHostImpl::DeleteAbc(const std::string &path)
     }
 
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_RUN_DYN_CODE)) {
-        APP_LOGE("DeleteAbc failed due to permission denied");
+        APP_LOGE("permission denied");
         return ERR_BUNDLE_MANAGER_VERIFY_PERMISSION_DENIED;
     }
     if (!IsValidPath(path)) {
-        APP_LOGE("DeleteAbc failed due to invalid path");
+        APP_LOGE("invalid path");
         return ERR_BUNDLE_MANAGER_DELETE_ABC_PARAM_ERROR;
     }
     if (!BundleUtil::CheckFileType(path, ABC_FILE_SUFFIX)) {
-        APP_LOGE("DeleteAbc failed due to not abc file");
+        APP_LOGE("check file type filed");
         return ERR_BUNDLE_MANAGER_DELETE_ABC_PARAM_ERROR;
     }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("DeleteAbc failed due to dataMgr is null");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_DELETE_ABC_FAILED;
     }
     int32_t callingUid = IPCSkeleton::GetCallingUid();
     InnerBundleInfo innerBundleInfo;
     if (dataMgr->GetInnerBundleInfoByUid(callingUid, innerBundleInfo) != ERR_OK) {
-        APP_LOGE("DeleteAbc failed due to get callingUid failed");
+        APP_LOGE("get callingUid failed");
         return ERR_BUNDLE_MANAGER_DELETE_ABC_FAILED;
     }
 
@@ -527,20 +532,19 @@ ErrCode VerifyManagerHostImpl::DeleteAbc(const std::string &path)
     bool isExist = false;
     auto result = InstalldClient::GetInstance()->IsExistFile(realPath, isExist);
     if (result != ERR_OK) {
-        APP_LOGE("DeleteAbc %{public}s failed due to call IsExistFile failed %{public}d",
-            realPath.c_str(), result);
+        APP_LOGE("%{public}s call IsExistFile failed %{public}d", realPath.c_str(), result);
         return ERR_BUNDLE_MANAGER_DELETE_ABC_FAILED;
     }
     if (!isExist) {
-        APP_LOGE("DeleteAbc failed due to path %{public}s is not exist", realPath.c_str());
+        APP_LOGE("path %{public}s not exist", realPath.c_str());
         return ERR_BUNDLE_MANAGER_DELETE_ABC_FAILED;
     }
     result = InstalldClient::GetInstance()->RemoveDir(realPath);
     if (result != ERR_OK) {
-        APP_LOGE("DeleteAbc failed due to remove path %{public}s failed %{public}d",
-            realPath.c_str(), result);
+        APP_LOGE("remove path %{public}s failed %{public}d", realPath.c_str(), result);
         return ERR_BUNDLE_MANAGER_DELETE_ABC_FAILED;
     }
+    APP_LOGD("end");
     return ERR_OK;
 }
 

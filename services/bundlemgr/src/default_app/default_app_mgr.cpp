@@ -131,9 +131,11 @@ ErrCode DefaultAppMgr::IsDefaultApplication(int32_t userId, const std::string& t
     for (const std::string& normalizedType : normalizedTypeVector) {
         (void)IsDefaultApplicationInternal(userId, normalizedType, isDefaultApp);
         if (isDefaultApp) {
+            LOG_D(BMS_TAG_DEFAULT, "end with isDefaultApp");
             return ERR_OK;
         }
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 

@@ -376,7 +376,7 @@ ErrCode AppControlProxy::GetAppJumpControlRule(const std::string &callerBundleNa
 ErrCode AppControlProxy::SetDisposedStatus(
     const std::string &appId, const Want &want, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "proxy begin to SetDisposedStatus");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
@@ -405,12 +405,13 @@ ErrCode AppControlProxy::SetDisposedStatus(
         LOG_E(BMS_TAG_DEFAULT, "host return error : %{public}d", ret);
         return ret;
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 
 ErrCode AppControlProxy::DeleteDisposedStatus(const std::string &appId, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "proxy begin to DeleteDisposedStatus");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
@@ -435,12 +436,13 @@ ErrCode AppControlProxy::DeleteDisposedStatus(const std::string &appId, int32_t 
         LOG_E(BMS_TAG_DEFAULT, "host return error : %{public}d", ret);
         return ret;
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 
 ErrCode AppControlProxy::GetDisposedStatus(const std::string &appId, Want &want, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "proxy begin to GetDisposedStatus");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
@@ -459,34 +461,35 @@ ErrCode AppControlProxy::GetDisposedStatus(const std::string &appId, Want &want,
         LOG_E(BMS_TAG_DEFAULT, "host return error : %{public}d", ret);
         return ret;
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 
 ErrCode AppControlProxy::SetDisposedRule(
     const std::string &appId, DisposedRule &disposedRule, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "proxy begin to SetDisposedRule.");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed.");
+        LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(appId)) {
-        LOG_E(BMS_TAG_DEFAULT, "write appId failed.");
+        LOG_E(BMS_TAG_DEFAULT, "write appId failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteParcelable(&disposedRule)) {
-        LOG_E(BMS_TAG_DEFAULT, "write disposedRule failed.");
+        LOG_E(BMS_TAG_DEFAULT, "write disposedRule failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_DEFAULT, "write userId failed.");
+        LOG_E(BMS_TAG_DEFAULT, "write userId failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     MessageParcel reply;
     ErrCode ret = SendRequest(AppControlManagerInterfaceCode::SET_DISPOSED_RULE, data, reply);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "SendRequest failed.");
+        LOG_E(BMS_TAG_DEFAULT, "SendRequest failed");
         return ret;
     }
     ret = reply.ReadInt32();
@@ -494,12 +497,13 @@ ErrCode AppControlProxy::SetDisposedRule(
         LOG_E(BMS_TAG_DEFAULT, "host return error : %{public}d", ret);
         return ret;
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 
 ErrCode AppControlProxy::GetDisposedRule(const std::string &appId, DisposedRule &rule, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "proxy begin to GetDisposedRule");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
@@ -518,6 +522,7 @@ ErrCode AppControlProxy::GetDisposedRule(const std::string &appId, DisposedRule 
         LOG_E(BMS_TAG_DEFAULT, "host return error : %{public}d", ret);
         return ret;
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 
@@ -548,7 +553,7 @@ ErrCode AppControlProxy::GetAbilityRunningControlRule(
 ErrCode AppControlProxy::SetDisposedRuleForCloneApp(
     const std::string &appId, DisposedRule &disposedRule, int32_t appIndex, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "proxy begin to SetDisposedRuleForCloneApp");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
@@ -581,13 +586,14 @@ ErrCode AppControlProxy::SetDisposedRuleForCloneApp(
         LOG_E(BMS_TAG_DEFAULT, "host return error : %{public}d", ret);
         return ret;
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 
 ErrCode AppControlProxy::GetDisposedRuleForCloneApp(const std::string &appId, DisposedRule &rule,
     int32_t appIndex, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "proxy begin to GetDisposedRuleForCloneApp");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
@@ -611,12 +617,13 @@ ErrCode AppControlProxy::GetDisposedRuleForCloneApp(const std::string &appId, Di
         LOG_E(BMS_TAG_DEFAULT, "host return error : %{public}d", ret);
         return ret;
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 
 ErrCode AppControlProxy::DeleteDisposedRuleForCloneApp(const std::string &appId, int32_t appIndex, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "proxy begin to DeleteDisposedRuleForCloneApp");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
@@ -645,6 +652,7 @@ ErrCode AppControlProxy::DeleteDisposedRuleForCloneApp(const std::string &appId,
         LOG_E(BMS_TAG_DEFAULT, "host return error : %{public}d", ret);
         return ret;
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 

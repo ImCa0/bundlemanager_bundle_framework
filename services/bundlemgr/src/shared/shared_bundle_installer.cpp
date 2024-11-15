@@ -113,6 +113,7 @@ bool SharedBundleInstaller::CheckDependency(const InnerBundleInfo &innerBundleIn
 
 ErrCode SharedBundleInstaller::Install(const EventInfo &eventTemplate)
 {
+    APP_LOGD("begin");
     if (!NeedToInstall()) {
         APP_LOGI("do not need to install");
         return ERR_OK;

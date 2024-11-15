@@ -110,9 +110,9 @@ ErrCode BundleCloneInstaller::UninstallCloneApp(
 ErrCode BundleCloneInstaller::UninstallAllCloneApps(const std::string &bundleName, int32_t userId)
 {
     // All clone will be uninstalled when the original application is updated or uninstalled
-    APP_LOGI_NOFUNC("UninstallAllCloneApps begin");
+    APP_LOGI("begin");
     if (bundleName.empty()) {
-        APP_LOGE("UninstallAllCloneApps failed due to empty bundle name");
+        APP_LOGE("bundleName empty");
         return ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_BUNDLE_NAME;
     }
     if (GetDataMgr() != ERR_OK) {
@@ -141,7 +141,7 @@ ErrCode BundleCloneInstaller::UninstallAllCloneApps(const std::string &bundleNam
             result = ERR_APPEXECFWK_CLONE_UNINSTALL_INTERNAL_ERROR;
         }
     }
-    APP_LOGI_NOFUNC("UninstallAllCloneApps end");
+    APP_LOGI("end,result:%{public}d", result);
     return result;
 }
 
@@ -254,8 +254,9 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
 ErrCode BundleCloneInstaller::ProcessCloneBundleUninstall(const std::string &bundleName,
     int32_t userId, int32_t appIndex)
 {
+    APP_LOGD("begin,bundleName:%{public}s", bundleName.c_str());
     if (bundleName.empty()) {
-        APP_LOGE("UninstallCloneApp failed due to empty bundle name");
+        APP_LOGE("bundleName empty");
         return ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_BUNDLE_NAME;
     }
     if (appIndex < ServiceConstants::CLONE_APP_INDEX_MIN || appIndex > ServiceConstants::CLONE_APP_INDEX_MAX) {

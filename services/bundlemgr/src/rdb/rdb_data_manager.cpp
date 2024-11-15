@@ -150,10 +150,10 @@ void RdbDataManager::BackupRdb()
 
 bool RdbDataManager::InsertData(const std::string &key, const std::string &value)
 {
-    APP_LOGD("InsertData start");
+    APP_LOGD("begin");
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
-        APP_LOGE("RdbStore is null");
+        APP_LOGE("null rdbStore");
         return false;
     }
 
@@ -162,20 +162,22 @@ bool RdbDataManager::InsertData(const std::string &key, const std::string &value
     valuesBucket.PutString(BMS_KEY, key);
     valuesBucket.PutString(BMS_VALUE, value);
     auto ret = InsertWithRetry(rdbStore, rowId, valuesBucket);
+    APP_LOGD("end,ret:%{public}d", ret);
     return ret == NativeRdb::E_OK;
 }
 
 bool RdbDataManager::InsertData(const NativeRdb::ValuesBucket &valuesBucket)
 {
-    APP_LOGD("InsertData start");
+    APP_LOGD("begin");
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
-        APP_LOGE("RdbStore is null");
+        APP_LOGE("null rdbStore");
         return false;
     }
 
     int64_t rowId = -1;
     auto ret = InsertWithRetry(rdbStore, rowId, valuesBucket);
+    APP_LOGD("end,ret:%{public}d", ret);
     return ret == NativeRdb::E_OK;
 }
 
@@ -270,9 +272,10 @@ bool RdbDataManager::DeleteData(const std::string &key)
 
 bool RdbDataManager::DeleteData(const NativeRdb::AbsRdbPredicates &absRdbPredicates)
 {
+    APP_LOGD("begin");
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
-        APP_LOGE("RdbStore is null");
+        APP_LOGE("null rdbStore");
         return false;
     }
     if (absRdbPredicates.GetTableName() != bmsRdbConfig_.tableName) {
@@ -281,6 +284,7 @@ bool RdbDataManager::DeleteData(const NativeRdb::AbsRdbPredicates &absRdbPredica
     }
     int32_t rowId = -1;
     auto ret = rdbStore->Delete(rowId, absRdbPredicates);
+    APP_LOGD("end,ret:%{public}d", ret);
     return ret == NativeRdb::E_OK;
 }
 
@@ -323,10 +327,10 @@ bool RdbDataManager::QueryData(const std::string &key, std::string &value)
 std::shared_ptr<NativeRdb::AbsSharedResultSet> RdbDataManager::QueryData(
     const NativeRdb::AbsRdbPredicates &absRdbPredicates)
 {
-    APP_LOGD("QueryData start");
+    APP_LOGD("begin");
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
-        APP_LOGE("RdbStore is null");
+        APP_LOGE("null rdbStore");
         return nullptr;
     }
     if (absRdbPredicates.GetTableName() != bmsRdbConfig_.tableName) {
@@ -338,6 +342,7 @@ std::shared_ptr<NativeRdb::AbsSharedResultSet> RdbDataManager::QueryData(
         APP_LOGE("absSharedResultSet failed");
         return nullptr;
     }
+    APP_LOGD("end");
     return absSharedResultSet;
 }
 

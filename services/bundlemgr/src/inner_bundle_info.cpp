@@ -2287,6 +2287,7 @@ ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, App
 
 bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32_t userId, int32_t appIndex) const
 {
+    LOG_D(BMS_TAG_QUERY, "begin");
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
         LOG_E(BMS_TAG_QUERY, "can not find userId %{public}d when GetBundleInfo bundleName:%{public}s",
@@ -2343,12 +2344,14 @@ bool InnerBundleInfo::GetBundleInfo(int32_t flags, BundleInfo &bundleInfo, int32
     }
     GetBundleWithAbilities(flags, bundleInfo, appIndex, userId);
     GetBundleWithExtension(flags, bundleInfo, appIndex, userId);
+    LOG_D(BMS_TAG_QUERY, "end");
     return true;
 }
 
 ErrCode InnerBundleInfo::GetBundleInfoV9(int32_t flags, BundleInfo &bundleInfo, int32_t userId,
     int32_t appIndex) const
 {
+    LOG_D(BMS_TAG_QUERY, "begin");
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
         LOG_E(BMS_TAG_QUERY, "can not find userId %{public}d when GetBundleInfo", userId);
@@ -2371,6 +2374,7 @@ ErrCode InnerBundleInfo::GetBundleInfoV9(int32_t flags, BundleInfo &bundleInfo, 
         bundleInfo.moduleResPaths.emplace_back(info.second.moduleResPath);
     }
     ProcessBundleFlags(flags, userId, bundleInfo, appIndex);
+    LOG_D(BMS_TAG_QUERY, "end");
     return ERR_OK;
 }
 

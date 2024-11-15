@@ -51,6 +51,7 @@ bool BundleInstallerProxy::Install(
     const std::string &bundlePath, const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_INSTALLER, "begin,bundlePath:%{public}s", bundlePath.c_str());
     MessageParcel data;
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
@@ -60,7 +61,7 @@ bool BundleInstallerProxy::Install(
     PARCEL_WRITE(data, Parcelable, &installParam);
 
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to install, for statusReceiver is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null statusReceiver");
         return false;
     }
     if (!data.WriteRemoteObject(statusReceiver->AsObject())) {
@@ -88,7 +89,7 @@ bool BundleInstallerProxy::Install(const std::vector<std::string> &bundleFilePat
     PARCEL_WRITE(data, Parcelable, &installParam);
 
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to install, for statusReceiver is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null statusReceiver");
         return false;
     }
     if (!data.WriteRemoteObject(statusReceiver->AsObject())) {
@@ -127,6 +128,7 @@ bool BundleInstallerProxy::Recover(const std::string &bundleName,
 bool BundleInstallerProxy::Uninstall(
     const std::string &bundleName, const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin,bundleName:%{public}s", bundleName.c_str());
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
     MessageParcel reply;
@@ -136,7 +138,7 @@ bool BundleInstallerProxy::Uninstall(
     PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
     PARCEL_WRITE(data, Parcelable, &installParam);
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to uninstall, for statusReceiver is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null statusReceiver");
         return false;
     }
     if (!data.WriteRemoteObject(statusReceiver->AsObject())) {
@@ -150,6 +152,8 @@ bool BundleInstallerProxy::Uninstall(
 bool BundleInstallerProxy::Uninstall(const std::string &bundleName, const std::string &modulePackage,
     const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin,bundleName:%{public}s,modulePackage:%{public}s",
+        bundleName.c_str(), modulePackage.c_str());
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
     MessageParcel reply;
@@ -160,7 +164,7 @@ bool BundleInstallerProxy::Uninstall(const std::string &bundleName, const std::s
     PARCEL_WRITE(data, String16, Str8ToStr16(modulePackage));
     PARCEL_WRITE(data, Parcelable, &installParam);
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to uninstall, for statusReceiver is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null statusReceiver");
         return false;
     }
     if (!data.WriteRemoteObject(statusReceiver->AsObject())) {
@@ -174,13 +178,14 @@ bool BundleInstallerProxy::Uninstall(const std::string &bundleName, const std::s
 bool BundleInstallerProxy::Uninstall(const UninstallParam &uninstallParam,
     const sptr<IStatusReceiver> &statusReceiver)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin");
     MessageParcel data;
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
     PARCEL_WRITE_INTERFACE_TOKEN(data, GetDescriptor());
     PARCEL_WRITE(data, Parcelable, &uninstallParam);
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to uninstall, for statusReceiver is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null statusReceiver");
         return false;
     }
     if (!data.WriteRemoteObject(statusReceiver->AsObject())) {
@@ -265,26 +270,26 @@ ErrCode BundleInstallerProxy::UninstallSandboxApp(const std::string &bundleName,
 sptr<IBundleStreamInstaller> BundleInstallerProxy::CreateStreamInstaller(const InstallParam &installParam,
     const sptr<IStatusReceiver> &statusReceiver, const std::vector<std::string> &originHapPaths)
 {
-    LOG_D(BMS_TAG_INSTALLER, "create stream installer begin");
+    LOG_D(BMS_TAG_INSTALLER, "begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
 
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to install, for receiver is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null statusReceiver");
         return nullptr;
     }
 
     bool ret = data.WriteInterfaceToken(GetDescriptor());
     if (!ret) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to write interface token into the parcel");
+        LOG_E(BMS_TAG_INSTALLER, "write interface token failed");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR, "");
         return nullptr;
     }
     ret = data.WriteParcelable(&installParam);
     if (!ret) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to write parameter into the parcel");
+        LOG_E(BMS_TAG_INSTALLER, "write param failed");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR, "");
         return nullptr;
     }
@@ -300,27 +305,27 @@ sptr<IBundleStreamInstaller> BundleInstallerProxy::CreateStreamInstaller(const I
     }
     bool res = SendInstallRequest(BundleInstallerInterfaceCode::CREATE_STREAM_INSTALLER, data, reply, option);
     if (!res) {
-        LOG_E(BMS_TAG_INSTALLER, "CreateStreamInstaller failed due to send request fail");
+        LOG_E(BMS_TAG_INSTALLER, "send request failed");
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR, "");
         return nullptr;
     }
     if (!reply.ReadBool()) {
-        LOG_E(BMS_TAG_INSTALLER, "CreateStreamInstaller failed");
+        LOG_E(BMS_TAG_INSTALLER, "read reply failed");
         return nullptr;
     }
     uint32_t streamInstallerId = reply.ReadUint32();
     sptr<IRemoteObject> object = reply.ReadRemoteObject();
     if (object == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "CreateStreamInstaller create nullptr remote object");
+        LOG_E(BMS_TAG_INSTALLER, "null object");
         return nullptr;
     }
     sptr<IBundleStreamInstaller> streamInstaller = iface_cast<IBundleStreamInstaller>(object);
     if (streamInstaller == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "CreateStreamInstaller failed");
+        LOG_E(BMS_TAG_INSTALLER, "null streamInstaller");
         return streamInstaller;
     }
     streamInstaller->SetInstallerId(streamInstallerId);
-    LOG_D(BMS_TAG_INSTALLER, "create stream installer successfully");
+    LOG_D(BMS_TAG_INSTALLER, "end");
     return streamInstaller;
 }
 
@@ -370,21 +375,21 @@ ErrCode BundleInstallerProxy::StreamInstall(const std::vector<std::string> &bund
     const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    LOG_D(BMS_TAG_INSTALLER, "stream install start");
+    LOG_D(BMS_TAG_INSTALLER, "begin");
     if (statusReceiver == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "stream install failed due to nullptr status receiver");
+        LOG_E(BMS_TAG_INSTALLER, "null statusReceiver");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
     }
 
     std::vector<std::string> realPaths;
     if (!bundleFilePaths.empty() && !BundleFileUtil::CheckFilePath(bundleFilePaths, realPaths)) {
-        LOG_E(BMS_TAG_INSTALLER, "stream install failed due to check file failed");
+        LOG_E(BMS_TAG_INSTALLER, "check file failed");
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
 
     sptr<IBundleStreamInstaller> streamInstaller = CreateStreamInstaller(installParam, statusReceiver, realPaths);
     if (streamInstaller == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "stream install failed due to nullptr stream installer");
+        LOG_E(BMS_TAG_INSTALLER, "null streamInstaller");
         return ERR_OK;
     }
     ErrCode res = ERR_OK;
@@ -394,7 +399,7 @@ ErrCode BundleInstallerProxy::StreamInstall(const std::vector<std::string> &bund
             res = WriteHapFileToStream(streamInstaller, path);
             if (res != ERR_OK) {
                 DestoryBundleStreamInstaller(streamInstaller->GetInstallerId());
-                LOG_E(BMS_TAG_INSTALLER, "WriteHapFileToStream failed due to %{public}d", res);
+                LOG_E(BMS_TAG_INSTALLER, "WriteHapFileToStream failed %{public}d", res);
                 return res;
             }
         }
@@ -403,18 +408,18 @@ ErrCode BundleInstallerProxy::StreamInstall(const std::vector<std::string> &bund
     if (!realPaths.empty() && !installParam.verifyCodeParams.empty() &&
         (realPaths.size() != installParam.verifyCodeParams.size())) {
         DestoryBundleStreamInstaller(streamInstaller->GetInstallerId());
-        LOG_E(BMS_TAG_INSTALLER, "size of hapFiles is not same with size of verifyCodeParams");
+        LOG_E(BMS_TAG_INSTALLER, "hapFiles.size != verifyCodeParams.size");
         return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FILE_IS_INVALID;
     }
     if ((res = CopySignatureFileToService(streamInstaller, installParam)) != ERR_OK) {
         DestoryBundleStreamInstaller(streamInstaller->GetInstallerId());
-        LOG_E(BMS_TAG_INSTALLER, "CopySignatureFileToService failed due to %{public}d", res);
+        LOG_E(BMS_TAG_INSTALLER, "CopySignatureFileToService failed %{public}d", res);
         return res;
     }
     // copy pgo file to bms service
     res = CopyPgoFileToService(streamInstaller, installParam);
     if (res != ERR_OK) {
-        LOG_W(BMS_TAG_INSTALLER, "CopyPgoFileToService failed due to %{public}d", res);
+        LOG_W(BMS_TAG_INSTALLER, "CopyPgoFileToService failed %{public}d", res);
     }
 
     // write shared bundles
@@ -423,7 +428,7 @@ ErrCode BundleInstallerProxy::StreamInstall(const std::vector<std::string> &bund
         realPaths.clear();
         std::vector<std::string> sharedBundleDir = {installParam.sharedBundleDirPaths[i]};
         if (!BundleFileUtil::CheckFilePath(sharedBundleDir, realPaths)) {
-            LOG_E(BMS_TAG_INSTALLER, "stream install failed due to check shared package files failed");
+            LOG_E(BMS_TAG_INSTALLER, "check shared package files failed");
             DestoryBundleStreamInstaller(streamInstaller->GetInstallerId());
             return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
         }
@@ -431,7 +436,7 @@ ErrCode BundleInstallerProxy::StreamInstall(const std::vector<std::string> &bund
             res = WriteSharedFileToStream(streamInstaller, path, i);
             if (res != ERR_OK) {
                 DestoryBundleStreamInstaller(streamInstaller->GetInstallerId());
-                LOG_E(BMS_TAG_INSTALLER, "WriteSharedFileToStream(sharedBundleDirPaths) failed due to %{public}d", res);
+                LOG_E(BMS_TAG_INSTALLER, "WriteSharedFileToStream(sharedBundleDirPaths) failed %{public}d", res);
                 return res;
             }
         }
@@ -444,7 +449,7 @@ ErrCode BundleInstallerProxy::StreamInstall(const std::vector<std::string> &bund
         statusReceiver->OnFinished(ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR, "");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
-    LOG_D(BMS_TAG_INSTALLER, "stream install end");
+    LOG_D(BMS_TAG_INSTALLER, "end");
     return ERR_OK;
 }
 
@@ -499,7 +504,7 @@ ErrCode BundleInstallerProxy::WriteHapFileToStream(sptr<IBundleStreamInstaller> 
     const std::string &path)
 {
     if (streamInstaller == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "write file to stream failed due to nullptr stream installer");
+        LOG_E(BMS_TAG_INSTALLER, "null streamInstaller");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     std::string fileName;
@@ -513,7 +518,7 @@ ErrCode BundleInstallerProxy::WriteHapFileToStream(sptr<IBundleStreamInstaller> 
 
     int32_t outputFd = streamInstaller->CreateStream(fileName);
     if (outputFd < 0) {
-        LOG_E(BMS_TAG_INSTALLER, "write file to stream failed due to invalid file descriptor");
+        LOG_E(BMS_TAG_INSTALLER, "invalid file descriptor");
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
 

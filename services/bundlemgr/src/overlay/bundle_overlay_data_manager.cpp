@@ -457,6 +457,7 @@ ErrCode OverlayDataMgr::GetOverlayModuleInfo(const std::string &bundleName, cons
 {
     APP_LOGD("start");
     if (GetBundleDataMgr() != ERR_OK) {
+        APP_LOGE("get bundle dataMgr failed");
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR;
     }
     InnerBundleInfo info;
@@ -488,6 +489,7 @@ ErrCode OverlayDataMgr::GetOverlayModuleInfo(const std::string &bundleName, cons
 
     auto innerModuleInfo = info.GetInnerModuleInfoByModuleName(moduleName);
     if (innerModuleInfo == std::nullopt) {
+        APP_LOGE("get innerMoudleInfo by moduleName failed");
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR;
     }
 
@@ -501,6 +503,7 @@ ErrCode OverlayDataMgr::GetOverlayModuleInfo(const std::string &bundleName, cons
         APP_LOGW("GetOverlayModuleState failed of bundleName %{public}s and moduleName %{public}s",
             bundleName.c_str(), moduleName.c_str());
     }
+    APP_LOGD("end");
     return ERR_OK;
 }
 
@@ -557,7 +560,7 @@ ErrCode OverlayDataMgr::GetOverlayModuleInfoForTarget(const std::string &targetB
     }
 
     if (!targetInnerBundleInfo.FindModule(targetModuleName)) {
-        APP_LOGD("the target module %{public}s is not existed in bundle %{public}s", targetModuleName.c_str(),
+        APP_LOGE("the target module %{public}s is not existed in bundle %{public}s", targetModuleName.c_str(),
             targetBundleName.c_str());
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_TARGET_MODULE_NOT_EXISTED;
     }
@@ -583,6 +586,7 @@ ErrCode OverlayDataMgr::GetOverlayModuleInfoForTarget(const std::string &targetB
             return res;
         }
     }
+    APP_LOGD("end");
     return ERR_OK;
 }
 
@@ -658,6 +662,7 @@ ErrCode OverlayDataMgr::SetOverlayEnabled(const std::string &bundleName, const s
     int32_t userId)
 {
     if (GetBundleDataMgr() != ERR_OK) {
+        APP_LOGE("get bundle dataMgr failed");
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INTERNAL_ERROR;
     }
     InnerBundleInfo innerBundleInfo;

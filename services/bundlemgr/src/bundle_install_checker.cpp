@@ -346,7 +346,7 @@ ErrCode BundleInstallChecker::ParseHapFiles(
     std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
     std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
-    LOG_D(BMS_TAG_INSTALLER, "Parse hap file");
+    LOG_D(BMS_TAG_INSTALLER, "begin");
     ErrCode result = ERR_OK;
     for (uint32_t i = 0; i < bundlePaths.size(); ++i) {
         InnerBundleInfo newInfo;
@@ -382,6 +382,7 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         SetEntryInstallationFree(packInfo, newInfo);
         result = CheckMainElement(newInfo);
         if (result != ERR_OK) {
+            LOG_E(BMS_TAG_INSTALLER, "check main element failed");
             return result;
         }
         AppPrivilegeCapability appPrivilegeCapability;
@@ -399,6 +400,7 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         // process bundleInfo by appPrivilegeCapability
         result = ProcessBundleInfoByPrivilegeCapability(appPrivilegeCapability, newInfo);
         if (result != ERR_OK) {
+            LOG_E(BMS_TAG_INSTALLER, "process bundleInfo by appPrivilegeCapability failed");
             return result;
         }
         CollectProvisionInfo(provisionInfo, appPrivilegeCapability, newInfo);
@@ -426,7 +428,7 @@ ErrCode BundleInstallChecker::ParseHapFiles(
         LOG_E(BMS_TAG_INSTALLER, "install failed due to duplicated moduleName");
         return result;
     }
-    LOG_D(BMS_TAG_INSTALLER, "finish parse hap file");
+    LOG_D(BMS_TAG_INSTALLER, "end");
     return result;
 }
 
