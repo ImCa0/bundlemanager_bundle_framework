@@ -5300,7 +5300,9 @@ void BundleDataMgr::GetOneExtensionInfosByExtensionTypeName(const std::string &t
         if (typeName != extensionAbilityInfo.second.extensionTypeName) {
             continue;
         }
-        infos.emplace_back(extensionAbilityInfo.second);
+        auto extensionAbility = extensionAbilityInfo.second;
+        extensionAbility.appIndex = appIndex;
+        infos.emplace_back(extensionAbility);
         return;
     }
 }
@@ -5828,6 +5830,34 @@ ErrCode BundleDataMgr::ImplicitQueryAllExtensionInfos(uint32_t flags, int32_t us
         }
     }
     LOG_D(BMS_TAG_QUERY, "finish to ImplicitQueryAllExtensionInfos");
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::QueryAllCloneExtensionInfosWithOnlyTypeName(uint32_t flags, int32_t userId,
+    std::vector<ExtensionAbilityInfo> &infos, const std::string &typeName) const
+{
+    LOG_D(BMS_TAG_QUERY, "begin to QueryAllCloneExtensionInfosWithOnlyTypeName");
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    for (const auto &item : bundleInfos_) {
+        auto &bundleName = item.first;
+        std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexesNoLock(bundleName, userId);
+        if (cloneAppIndexes.empty()) {
+            return false;
+        }
+        for (int32_t appIndex: cloneAppIndexes) {
+            InnerBundleInfo innerBundleInfo;
+            bool ret = GetInnerBundleInfoWithFlags(bundleName, flags, innerBundleInfo, userId, appIndex);
+            if (!ret) {
+                LOG_D(BMS_TAG_QUERY, "GetInnerBundleInfoWithFlagsV9 failed, bundleName:%{public}s",
+                    item.first.c_str());
+                continue;
+            }
+            int32_t responseUserId = innerBundleInfo.GetResponseUserId(userId);
+            GetAllExtensionInfosByExtensionTypeName(typeName, flags, responseUserId, innerBundleInfo, infos, appIndex);
+        }
+    }
+
+    LOG_D(BMS_TAG_QUERY, "finish to QueryAllCloneExtensionInfosWithOnlyTypeName");
     return ERR_OK;
 }
 
