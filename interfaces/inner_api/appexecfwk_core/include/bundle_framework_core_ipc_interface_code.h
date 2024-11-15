@@ -191,7 +191,8 @@ enum class BundleMgrInterfaceCode : uint32_t {
     IS_BUNDLE_INSTALLED = 165,
     GET_COMPATIBLED_DEVICE_TYPE_NATIVE = 166,
     GET_COMPATIBLED_DEVICE_TYPE = 167,
-    GET_BUNDLE_NAME_BY_APP_ID_OR_APP_IDENTIFIER = 168
+    GET_BUNDLE_NAME_BY_APP_ID_OR_APP_IDENTIFIER = 168,
+	GET_SIGNATURE_INFO_BY_UID = 169
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */

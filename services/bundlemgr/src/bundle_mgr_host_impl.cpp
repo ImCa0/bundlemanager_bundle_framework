@@ -4367,6 +4367,23 @@ ErrCode BundleMgrHostImpl::GetSignatureInfoByBundleName(const std::string &bundl
     return dataMgr->GetSignatureInfoByBundleName(bundleName, signatureInfo);
 }
 
+ErrCode BundleMgrHostImpl::GetSignatureInfoByUid(const int32_t uid, SignatureInfo &signatureInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("Verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    ErrCode ret = dataMgr->GetSignatureInfoByUid(uid, signatureInfo);
+    APP_LOGE("BundleMgrHostImpl::GetSignatureInfoByUid %{public}s", signatureInfo.appId.c_str());
+    return ret;
+}
+
 bool BundleMgrHostImpl::CheckCanSetEnable(const std::string &bundleName)
 {
     std::vector<std::string> noDisablingList;
