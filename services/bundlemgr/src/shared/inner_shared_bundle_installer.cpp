@@ -182,7 +182,7 @@ ErrCode InnerSharedBundleInstaller::Install(const InstallParam &installParam)
 
     // save specifiedDistributionType and additionalInfo
     SaveInstallParamInfo(bundleName_, installParam);
-
+    MarkInstallFinish();
     APP_LOGD("install shared bundle successfully: %{public}s", bundleName_.c_str());
     return result;
 }
@@ -469,7 +469,7 @@ ErrCode InnerSharedBundleInstaller::SaveBundleInfoToStorage()
     }
 
     if (isBundleExist_) {
-        if (!dataMgr->UpdateInnerBundleInfo(newBundleInfo_)) {
+        if (!dataMgr->UpdateInnerBundleInfo(newBundleInfo_, false)) {
             APP_LOGE("save bundle failed : %{public}s", bundleName_.c_str());
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
@@ -601,7 +601,7 @@ ErrCode InnerSharedBundleInstaller::SaveHspToRealInstallationDir(const std::stri
     if (!signatureFileDir_.empty()) {
         result = InstalldClient::GetInstance()->CopyFile(bundlePath, tempHspPath, signatureFileDir_);
     } else {
-        result = InstalldClient::GetInstance()->CopyFile(bundlePath, tempHspPath);
+        result = InstalldClient::GetInstance()->MoveHapToCodeDir(bundlePath, tempHspPath);
         CHECK_RESULT(result, "copy hsp to install dir failed %{public}d");
         bool isCompileSdkOpenHarmony = (compileSdkType_ == COMPILE_SDK_TYPE_OPEN_HARMONY);
         result = VerifyCodeSignatureForHsp(tempHspPath, appIdentifier_, isEnterpriseBundle_,
@@ -785,6 +785,25 @@ ErrCode InnerSharedBundleInstaller::DeliveryProfileToCodeSign(
 void InnerSharedBundleInstaller::SetCheckResultMsg(const std::string checkResultMsg) const
 {
     bundleInstallChecker_->SetCheckResultMsg(checkResultMsg);
+}
+
+void InnerSharedBundleInstaller::MarkInstallFinish()
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        return;
+    }
+    InnerBundleInfo info;
+    if (!dataMgr->FetchInnerBundleInfo(bundleName_, info)) {
+        APP_LOGE("mark finish failed, -n %{public}s not exist", bundleName_.c_str());
+        return;
+    }
+    info.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
+    info.SetInstallMark(bundleName_, info.GetCurModuleName(), InstallExceptionStatus::INSTALL_FINISH);
+    if (!dataMgr->UpdateInnerBundleInfo(info, true)) {
+        APP_LOGE("save mark failed, -n %{public}s", bundleName_.c_str());
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

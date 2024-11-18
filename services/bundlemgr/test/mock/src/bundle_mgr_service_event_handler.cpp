@@ -707,6 +707,21 @@ void BMSEventHandler::CheckALLResourceInfo() {}
 
 void BMSEventHandler::ProcessBundleResourceInfo() {}
 
+bool InnerCheckSingletonBundleUserInfo(const InnerBundleInfo &bundleInfo)
+{
+    return true;
+}
+
+bool BMSEventHandler::IsHapPathExist(const BundleInfo &bundleInfo)
+{
+    return true;
+}
+
+bool BMSEventHandler::IsHspPathExist(const InnerBundleInfo &innerBundleInfo)
+{
+    return true;
+}
+
 void BMSEventHandler::SendBundleUpdateFailedEvent(const BundleInfo& bundleInfo) {}
 
 bool BMSEventHandler::IsQuickfixFlagExsit(const BundleInfo& bundleInfo)
@@ -721,7 +736,7 @@ bool BMSEventHandler::GetValueFromJson(nlohmann::json& jsonObject)
 
 void BMSEventHandler::ProcessRebootQuickFixUnInstallAndRecover(const std::string& path) {}
 
-void BMSEventHandler::UpdatePreinstallDBForUninstalledBundle(
+void BMSEventHandler::UpdatePreinstallDBForNotUpdatedBundle(
     const std::string& bundleName, const std::unordered_map<std::string, InnerBundleInfo>& innerBundleInfos)
 {}
 

@@ -24,6 +24,7 @@
 #include <string>
 #include <sys/stat.h>
 #include <sys/types.h>
+#include <sys/xattr.h>
 #include <unistd.h>
 
 #include "aot/aot_executor.h"
@@ -41,6 +42,7 @@
 #include "directory_ex.h"
 #ifdef WITH_SELINUX
 #include "hap_restorecon.h"
+#include "selinux/selinux.h"
 #ifndef SELINUX_HAP_DEBUGGABLE
 #define SELINUX_HAP_DEBUGGABLE 2
 #endif
@@ -50,12 +52,11 @@
 #include "installd/installd_permission_mgr.h"
 #include "parameters.h"
 #include "inner_bundle_clone_common.h"
+#include "storage_acl.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
-constexpr const char* ARK_CACHE_PATH = "/data/local/ark-cache/";
-constexpr const char* ARK_PROFILE_PATH = "/data/local/ark-profile/";
 const std::vector<std::string> BUNDLE_DATA_DIR = {
     "/cache",
     "/files",
@@ -80,6 +81,7 @@ constexpr const char* EXTENSION_CONFIG_FILE_PATH = "/etc/ams_extension_config.js
 constexpr const char* EXTENSION_CONFIG_NAME = "ams_extension_config";
 constexpr const char* EXTENSION_TYPE_NAME = "extension_type_name";
 constexpr const char* EXTENSION_SERVICE_NEED_CREATE_SANDBOX = "need_create_sandbox";
+constexpr const char* SHELL_ENTRY_TXT = "g:2000:rx";
 constexpr int32_t INSTALLS_UID = 3060;
 enum class DirType : uint8_t {
     DIR_EL1,
@@ -461,6 +463,38 @@ ErrCode InstalldHostImpl::AddUserDirDeleteDfx(int32_t userId)
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::AclSetDir(bool debug, const std::string &dir, bool setAccess, bool setDefault)
+{
+    if (!debug) {
+        return ERR_OK;
+    }
+    if (setAccess) {
+        int status = StorageDaemon::AclSetAccess(dir, SHELL_ENTRY_TXT);
+        LOG_I(BMS_TAG_INSTALLD, "AclSetAccess: %{public}d, %{private}s", status, dir.c_str());
+    }
+    if (setDefault) {
+        int status = StorageDaemon::AclSetDefault(dir, SHELL_ENTRY_TXT);
+        LOG_I(BMS_TAG_INSTALLD, "AclSetDefault: %{public}d, %{private}s", status, dir.c_str());
+    }
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::AclSetExtensionDirs(bool debug, const std::string &parentDir,
+    const std::vector<std::string> &extensionDirs, bool setAccess, bool setDefault)
+{
+    if (!debug) {
+        return ERR_OK;
+    }
+    if (extensionDirs.empty()) {
+        return ERR_OK;
+    }
+    for (const auto &extension : extensionDirs) {
+        std::string extensionDir = parentDir + extension;
+        AclSetDir(debug, extensionDir, setAccess, setDefault);
+    }
+    return ERR_OK;
+}
+
 ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirParam)
 {
     const std::string bundleName = createDirParam.bundleName;
@@ -493,19 +527,22 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
             return ERR_OK;
         }
         // create base extension dir
-        if (CreateExtensionDir(createDirParam, bundleDataDir, S_IRWXU, createDirParam.gid) != ERR_OK) {
-            LOG_W(BMS_TAG_INSTALLD, "create extension dir failed, parent dir %{public}s",
-                bundleDataDir.c_str());
+        int mode = createDirParam.debug ? (S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH) : S_IRWXU;
+        if (CreateExtensionDir(createDirParam, bundleDataDir, mode, createDirParam.gid) != ERR_OK) {
+            LOG_W(BMS_TAG_INSTALLD, "create extension dir failed, parent dir %{public}s", bundleDataDir.c_str());
         }
+        AclSetExtensionDirs(createDirParam.debug, bundleDataDir, createDirParam.extensionDirs, true, true);
         bundleDataDir += createDirParam.bundleName;
-        if (!InstalldOperator::MkOwnerDir(bundleDataDir, S_IRWXU, createDirParam.uid, createDirParam.gid)) {
+        if (!InstalldOperator::MkOwnerDir(bundleDataDir, mode, createDirParam.uid, createDirParam.gid)) {
             LOG_E(BMS_TAG_INSTALLD, "CreateBundledatadir MkOwnerDir failed errno:%{public}d", errno);
             return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
         }
+        AclSetDir(createDirParam.debug, bundleDataDir, true, true);
         InstalldOperator::RmvDeleteDfx(bundleDataDir);
         if (el == ServiceConstants::BUNDLE_EL[1]) {
             for (const auto &dir : BUNDLE_DATA_DIR) {
-                if (!InstalldOperator::MkOwnerDir(bundleDataDir + dir, S_IRWXU,
+                int mode = createDirParam.debug ? (S_IRWXU | S_IRGRP | S_IXGRP) : S_IRWXU;
+                if (!InstalldOperator::MkOwnerDir(bundleDataDir + dir, mode,
                     createDirParam.uid, createDirParam.gid)) {
                     LOG_E(BMS_TAG_INSTALLD, "CreateBundledatadir MkOwnerDir el2 failed errno:%{public}d",
                         errno);
@@ -536,11 +573,13 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
         
         std::string databaseParentDir = GetBundleDataDir(el, createDirParam.userId) + ServiceConstants::DATABASE;
         std::string databaseDir = databaseParentDir + createDirParam.bundleName;
+        mode = createDirParam.debug ? (S_IRWXU | S_IRWXG | S_ISGID | S_IROTH | S_IXOTH) : (S_IRWXU | S_IRWXG | S_ISGID);
         if (!InstalldOperator::MkOwnerDir(
-            databaseDir, S_IRWXU | S_IRWXG | S_ISGID, createDirParam.uid, ServiceConstants::DATABASE_DIR_GID)) {
+            databaseDir, mode, createDirParam.uid, ServiceConstants::DATABASE_DIR_GID)) {
             LOG_E(BMS_TAG_INSTALLD, "CreateBundle databaseDir MkOwnerDir failed errno:%{public}d", errno);
             return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
         }
+        AclSetDir(createDirParam.debug, databaseDir, false, true);
         InstalldOperator::RmvDeleteDfx(databaseDir);
         ret = SetDirApl(databaseDir, createDirParam.bundleName, createDirParam.apl, hapFlags);
         if (ret != ERR_OK) {
@@ -548,10 +587,11 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
             return ret;
         }
         // create database extension dir
-        if (CreateExtensionDir(createDirParam, databaseParentDir, S_IRWXU | S_IRWXG | S_ISGID,
+        if (CreateExtensionDir(createDirParam, databaseParentDir, mode,
             ServiceConstants::DATABASE_DIR_GID) != ERR_OK) {
             LOG_W(BMS_TAG_INSTALLD, "create extension dir failed, parent dir %{public}s", databaseParentDir.c_str());
         }
+        AclSetExtensionDirs(createDirParam.debug, databaseParentDir, createDirParam.extensionDirs, false, true);
     }
     std::string distributedfile = DISTRIBUTED_FILE;
     distributedfile = distributedfile.replace(distributedfile.find("%"), 1, std::to_string(createDirParam.userId));
@@ -965,58 +1005,48 @@ std::string InstalldHostImpl::GetAppDataPath(const std::string &bundleName, cons
 {
     if (appIndex == 0) {
         return ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + el + ServiceConstants::PATH_SEPARATOR +
-                std::to_string(userId) + ServiceConstants::BASE + bundleName;
+            std::to_string(userId) + ServiceConstants::BASE + bundleName;
     } else {
         std::string innerDataDir = BundleCloneCommonHelper::GetCloneDataDir(bundleName, appIndex);
         return ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + el + ServiceConstants::PATH_SEPARATOR +
-                std::to_string(userId) + ServiceConstants::BASE + innerDataDir;
+            std::to_string(userId) + ServiceConstants::BASE + innerDataDir;
     }
 }
 
-int64_t InstalldHostImpl::HandleAppDataSizeStats(const std::string &bundleName,
-    const int32_t userId, const int32_t appIndex)
+int64_t InstalldHostImpl::GetAppCacheSize(const std::string &bundleName,
+    const int32_t userId, const int32_t appIndex, const std::vector<std::string> &moduleNameList)
 {
-    std::vector<std::string> bundlePath;
-    bundlePath.push_back(std::string(Constants::BUNDLE_CODE_DIR) +
-        ServiceConstants::PATH_SEPARATOR + bundleName); // bundle code
-    bundlePath.push_back(ARK_CACHE_PATH + bundleName); // ark cache file
-    // ark profile
-    bundlePath.push_back(ARK_PROFILE_PATH + std::to_string(userId) + ServiceConstants::PATH_SEPARATOR + bundleName);
-    int64_t fileSize = InstalldOperator::GetDiskUsageFromPath(bundlePath);
-    bundlePath.clear();
-    int64_t allBundleLocalSize = 0;
-    for (const auto &el : ServiceConstants::BUNDLE_EL) {
-        std::string filePath = GetAppDataPath(bundleName, el, userId, appIndex);
-        LOG_D(BMS_TAG_INSTALLD, "filePath = %{public}s", filePath.c_str());
-        if (appIndex > 0) {
-            continue;
-        }
-        allBundleLocalSize += InstalldOperator::GetDiskUsage(filePath);
-        if (el == ServiceConstants::BUNDLE_EL[1]) {
-            for (const auto &dataDir : BUNDLE_DATA_DIR) {
-                bundlePath.push_back(filePath + dataDir);
-            }
-        } else {
-            bundlePath.push_back(filePath);
+    std::string bundleNameDir = bundleName;
+    if (appIndex > 0) {
+        bundleNameDir = BundleCloneCommonHelper::GetCloneDataDir(bundleName, appIndex);
+    }
+    std::vector<std::string> cachePaths;
+    std::vector<std::string> elPath(ServiceConstants::BUNDLE_EL);
+    elPath.push_back(ServiceConstants::DIR_EL5);
+    for (const auto &el : elPath) {
+        cachePaths.push_back(std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el +
+            ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::BASE +
+            bundleNameDir + ServiceConstants::PATH_SEPARATOR + Constants::CACHE_DIR);
+        for (const auto &moduleName : moduleNameList) {
+            std::string moduleCachePath = std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el +
+                ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::BASE + bundleNameDir +
+                ServiceConstants::HAPS + moduleName + ServiceConstants::PATH_SEPARATOR + Constants::CACHE_DIR;
+            cachePaths.push_back(moduleCachePath);
+            LOG_D(BMS_TAG_INSTALLD, "GetBundleStats, add module cache path: %{public}s", moduleCachePath.c_str());
         }
     }
-    int64_t bundleLocalSize = InstalldOperator::GetDiskUsageFromPath(bundlePath);
-    LOG_D(BMS_TAG_INSTALLD,
-        "GetBundleStats, allBundleLocalSize = %{public}" PRId64 ", bundleLocalSize = %{public}" PRId64,
-        allBundleLocalSize, bundleLocalSize);
-    int64_t systemFolderSize = allBundleLocalSize - bundleLocalSize;
-    if (appIndex == 0) {
-        return fileSize + systemFolderSize;
-    }
-    return 0;
+    return InstalldOperator::GetDiskUsageFromPath(cachePaths);
 }
 
 ErrCode InstalldHostImpl::GetBundleStats(const std::string &bundleName, const int32_t userId,
-    std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex)
+    std::vector<int64_t> &bundleStats, const int32_t uid, const int32_t appIndex,
+    const uint32_t statFlag, const std::vector<std::string> &moduleNameList)
 {
     LOG_D(BMS_TAG_INSTALLD,
         "GetBundleStats, bundleName = %{public}s, userId = %{public}d, uid = %{public}d, appIndex = %{public}d",
         bundleName.c_str(), userId, uid, appIndex);
+    LOG_D(BMS_TAG_INSTALLD,
+        "GetBundleStats, statFlag = %{public}d", statFlag);
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
@@ -1024,17 +1054,30 @@ ErrCode InstalldHostImpl::GetBundleStats(const std::string &bundleName, const in
     if (bundleName.empty()) {
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-
-    int64_t appDataSize = HandleAppDataSizeStats(bundleName, userId, appIndex);
+    bundleStats = {0, 0, 0, 0, 0};
+    std::vector<std::string> bundlePath;
+    bundlePath.push_back(std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR + bundleName);
+    int64_t appDataSize = 0;
+    int64_t bundleDataSize = 0;
+    int64_t bundleCacheSize = 0;
+    if ((statFlag & OHOS::AppExecFwk::Constants::NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_INSTALL_SIZE) !=
+        OHOS::AppExecFwk::Constants::NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_INSTALL_SIZE) {
+        appDataSize = appIndex == 0 ? InstalldOperator::GetDiskUsageFromPath(bundlePath) : 0;
+    }
+    if ((statFlag & OHOS::AppExecFwk::Constants::NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_DATA_SIZE) !=
+        OHOS::AppExecFwk::Constants::NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_DATA_SIZE) {
+        bundleDataSize = InstalldOperator::GetDiskUsageFromQuota(uid);
+    }
+    if ((statFlag & OHOS::AppExecFwk::Constants::GET_BUNDLE_WITHOUT_CACHE_SIZE) !=
+        OHOS::AppExecFwk::Constants::NoGetBundleStatsFlag::GET_BUNDLE_WITHOUT_CACHE_SIZE) {
+        bundleCacheSize = GetAppCacheSize(bundleName, userId, appIndex, moduleNameList);
+    }
     // index 0 : bundle data size
-    bundleStats.push_back(appDataSize);
+    bundleStats[0] = appDataSize;
     // index 1 : local bundle data size
-    int64_t bundleDataSize = InstalldOperator::GetDiskUsageFromQuota(uid);
-    bundleStats.push_back(bundleDataSize);
-    bundleStats.push_back(0);
-    bundleStats.push_back(0);
+    bundleStats[1] = bundleDataSize;
     // index 4 : cache size
-    bundleStats.push_back(0);
+    bundleStats[4] = bundleCacheSize;
     return ERR_OK;
 }
 
@@ -1767,10 +1810,12 @@ ErrCode InstalldHostImpl::CreateExtensionDataDir(const CreateDirParam &createDir
                 bundleDataDir.c_str(), createDirParam.bundleName.c_str());
             return ERR_OK;
         }
-        if (CreateExtensionDir(createDirParam, bundleDataDir, S_IRWXU, createDirParam.gid) != ERR_OK) {
+        int mode = createDirParam.debug ? (S_IRWXU | S_IRWXG | S_IROTH | S_IXOTH) : S_IRWXU;
+        if (CreateExtensionDir(createDirParam, bundleDataDir, mode, createDirParam.gid) != ERR_OK) {
             LOG_W(BMS_TAG_INSTALLD, "create extension dir failed, parent dir %{public}s", bundleDataDir.c_str());
             return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
         }
+        AclSetExtensionDirs(createDirParam.debug, bundleDataDir, createDirParam.extensionDirs, true, true);
         if (el == ServiceConstants::BUNDLE_EL[1]) {
             std::string logParentDir = GetBundleDataDir(el, createDirParam.userId) + ServiceConstants::LOG;
             if (CreateExtensionDir(createDirParam, logParentDir, S_IRWXU | S_IRWXG,
@@ -1778,13 +1823,14 @@ ErrCode InstalldHostImpl::CreateExtensionDataDir(const CreateDirParam &createDir
                 LOG_W(BMS_TAG_INSTALLD, "create extension dir failed, parent dir %{public}s", logParentDir.c_str());
             }
         }
-
+        mode = createDirParam.debug ? (S_IRWXU | S_IRWXG | S_ISGID | S_IROTH | S_IXOTH) : (S_IRWXU | S_IRWXG | S_ISGID);
         std::string databaseParentDir = GetBundleDataDir(el, createDirParam.userId) + ServiceConstants::DATABASE;
-        if (CreateExtensionDir(createDirParam, databaseParentDir, S_IRWXU | S_IRWXG | S_ISGID,
+        if (CreateExtensionDir(createDirParam, databaseParentDir, mode,
             ServiceConstants::DATABASE_DIR_GID) != ERR_OK) {
             LOG_W(BMS_TAG_INSTALLD, "create extension dir failed, parent dir %{public}s", databaseParentDir.c_str());
             return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
         }
+        AclSetExtensionDirs(createDirParam.debug, databaseParentDir, createDirParam.extensionDirs, false, true);
     }
     return ERR_OK;
 }
@@ -1966,6 +2012,37 @@ ErrCode InstalldHostImpl::InnerRemoveBundleDataDir(const std::string &bundleName
         LOG_E(BMS_TAG_INSTALLD, "failed to remove distributed file dir");
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::MoveHapToCodeDir(const std::string &originPath, const std::string &targetPath)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    if (!InstalldOperator::MoveFile(originPath, targetPath)) {
+        LOG_E(BMS_TAG_INSTALLD, "move file %{public}s to %{public}s failed errno:%{public}d",
+            originPath.c_str(), targetPath.c_str(), errno);
+        return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
+    }
+    mode_t mode = S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH;
+    if (!OHOS::ChangeModeFile(targetPath, mode)) {
+        LOG_E(BMS_TAG_INSTALLD, "change mode failed");
+        return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
+    }
+    if (!InstalldOperator::ChangeFileAttr(targetPath, INSTALLS_UID, INSTALLS_UID)) {
+        LOG_E(BMS_TAG_INSTALLD, "ChangeAttr %{public}s failed errno:%{public}d", targetPath.c_str(), errno);
+        return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
+    }
+
+#ifdef WITH_SELINUX
+    const char *context = "u:object_r:data_app_el1_file:s0";
+    if (lsetfilecon(targetPath.c_str(), context) < 0) {
+        LOG_E(BMS_TAG_INSTALLD, "setcon %{public}s failed errno:%{public}d", targetPath.c_str(), errno);
+        return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
+    }
+#endif
     return ERR_OK;
 }
 }  // namespace AppExecFwk

@@ -155,6 +155,45 @@ const std::string TEST_URI_HTTP = "http://www.test.com";
 const std::string META_DATA_SHORTCUTS_NAME = "ohos.ability.shortcuts";
 constexpr int32_t MOCK_BUNDLE_MGR_EXT_FLAG = 10;
 const std::string BMS_EXTENSION_PATH = "/system/etc/app/bms-extensions.json";
+const nlohmann::json APP_LIST0 = R"(
+{
+    "app_list": [
+        {
+            "app_dir":"/data/preload/app/app_dir",
+            "appIdentifier":"5765880207853134833"
+        }
+    ]
+}
+)"_json;
+const nlohmann::json APP_LIST1 = R"(
+{
+    "app_list": [
+        {
+            "app_dir":"app_dir",
+            "appIdentifier":"5765880207853134833"
+        }
+    ]
+}
+)"_json;
+const nlohmann::json APP_LIST2 = R"(
+{
+    "app_list": [
+        {
+            "app_dir1":"app_dir",
+            "appIdentifier":""
+        }
+    ]
+}
+)"_json;
+const nlohmann::json APP_LIST3 = R"(
+{
+    "app_list":
+        {
+            "app_dir1":"app_dir",
+            "appIdentifier1":"5765880207853134833"
+        }
+}
+)"_json;
 const nlohmann::json INSTALL_LIST = R"(
 {
     "install_list": [
@@ -282,6 +321,7 @@ const std::vector<std::string> &DISALLOWLIST = {"com.example.actsregisterjserror
 const std::string ENTRY = "entry";
 const std::string FEATURE = "feature";
 constexpr const char* OVERLAY_STATE = "overlayState";
+const std::string CALLER_NAME_UT = "ut";
 }  // namespace
 
 struct Param {
@@ -2545,7 +2585,7 @@ HWTEST_F(BmsBundleDataMgrTest, SetApplicationEnabled_0100, Function | SmallTest 
     innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
     GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
     ErrCode res = GetBundleDataMgr()->SetApplicationEnabled(
-        BUNDLE_NAME_TEST, 0, isEnabled, Constants::ALL_USERID);
+        BUNDLE_NAME_TEST, 0, isEnabled, CALLER_NAME_UT, Constants::ALL_USERID);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 }
 
@@ -3951,6 +3991,71 @@ HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_1600, Function | SmallTest | Lev
 }
 
 /**
+ * @tc.number: PreBundleProfile_1700
+ * @tc.name: test TransformToAppList
+ * @tc.desc: 1. call TransformToAppList, return ERR_OK
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_1700, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreScanInfo> scanInfos;
+    ErrCode res = preBundleProfile.TransformToAppList(APP_LIST0, scanInfos);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: PreBundleProfile_1900
+ * @tc.name: test TransformToAppList
+ * @tc.desc: 1. call TransformToAppList, return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_1900, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreScanInfo> scanInfos;
+    ErrCode res = preBundleProfile.TransformToAppList(INSTALL_LIST, scanInfos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR);
+}
+
+/**
+ * @tc.number: PreBundleProfile_2000
+ * @tc.name: test TransformToAppList
+ * @tc.desc: 1. call TransformToAppList, return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_2000, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreScanInfo> scanInfos;
+    ErrCode res = preBundleProfile.TransformToAppList(APP_LIST3, scanInfos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR);
+}
+
+/**
+ * @tc.number: PreBundleProfile_2100
+ * @tc.name: test TransformToAppList
+ * @tc.desc: 1. call TransformToAppList, return ERR_APPEXECFWK_PARSE_PROFILE_MISSING_PROP
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_2100, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreScanInfo> scanInfos;
+    ErrCode res = preBundleProfile.TransformToAppList(APP_LIST1, scanInfos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_PARSE_PROFILE_MISSING_PROP);
+}
+
+/**
+ * @tc.number: PreBundleProfile_2200
+ * @tc.name: test TransformToAppList
+ * @tc.desc: 1. call TransformToAppList, return ERR_APPEXECFWK_PARSE_PROFILE_MISSING_PROP
+ */
+HWTEST_F(BmsBundleDataMgrTest, PreBundleProfile_2200, Function | SmallTest | Level1)
+{
+    PreBundleProfile preBundleProfile;
+    std::set<PreScanInfo> scanInfos;
+    ErrCode res = preBundleProfile.TransformToAppList(APP_LIST2, scanInfos);
+    EXPECT_EQ(res, ERR_APPEXECFWK_PARSE_PROFILE_MISSING_PROP);
+}
+
+/**
  * @tc.number: SetExtNameOrMIMEToApp_0001
  * @tc.name: SetExtNameOrMIMEToApp
  * @tc.desc: 1. SetMimeTypeToApp
@@ -4856,7 +4961,7 @@ HWTEST_F(BmsBundleDataMgrTest, BundleExceptionHandler_0100, TestSize.Level1)
     BundleExceptionHandler BundleExceptionHandler(dataStorageSptr);
     BundleExceptionHandler.HandleInvalidBundle(info, isBundleValid);
     auto mark = info.GetInstallMark();
-    EXPECT_EQ(mark.status, InstallExceptionStatus::INSTALL_FINISH);
+    EXPECT_EQ(mark.status, InstallExceptionStatus::UPDATING_EXISTED_START);
 
     ret = BundleUtil::DeleteDir(moduleDir);
     EXPECT_TRUE(ret);
@@ -7325,6 +7430,35 @@ HWTEST_F(BmsBundleDataMgrTest, GetContinueBundleNames_0700, Function | SmallTest
 }
 
 /**
+ * @tc.number: UpdateIsPreInstallApp_0001
+ * @tc.name: UpdateIsPreInstallApp
+ * @tc.desc: test UpdateIsPreInstallApp
+ */
+HWTEST_F(BmsBundleDataMgrTest, UpdateIsPreInstallApp_0001, Function | SmallTest | Level1)
+{
+    ResetDataMgr();
+    auto bundleDataMgr = GetBundleDataMgr();
+    EXPECT_NE(bundleDataMgr, nullptr);
+    if (bundleDataMgr != nullptr) {
+        InnerBundleInfo innerBundleInfo;
+        innerBundleInfo.SetIsPreInstallApp(true);
+        std::string bundleName = "";
+        bundleDataMgr->bundleInfos_[bundleName] = innerBundleInfo;
+        bundleDataMgr->UpdateIsPreInstallApp(bundleName, false);
+        EXPECT_TRUE(bundleDataMgr->bundleInfos_[bundleName].IsPreInstallApp());
+
+        bundleName = "com.test.bundle";
+        bundleDataMgr->bundleInfos_[bundleName] = innerBundleInfo;
+        bundleDataMgr->UpdateIsPreInstallApp(bundleName, false);
+        EXPECT_FALSE(bundleDataMgr->bundleInfos_[bundleName].IsPreInstallApp());
+
+        bundleDataMgr->UpdateIsPreInstallApp(bundleName, false);
+        EXPECT_FALSE(bundleDataMgr->bundleInfos_[bundleName].IsPreInstallApp());
+        bundleDataMgr->bundleInfos_.clear();
+    }
+}
+
+/**
  * @tc.number: BundleDataMgr_0100
  * @tc.name: BatchQueryAbilityInfos
  * @tc.desc: test BatchQueryAbilityInfos the BundleDataMgr
@@ -7557,6 +7691,59 @@ HWTEST_F(BmsBundleDataMgrTest, IsBundleInstalled_0005, Function | SmallTest | Le
         auto ret = bundleDataMgr->IsBundleInstalled(BUNDLE_NAME_TEST, 100, 1, isInstalled);
         EXPECT_EQ(ret, ERR_OK);
         EXPECT_TRUE(isInstalled);
+    }
+}
+
+/**
+ * @tc.number: GetAllBundleDirs_0001
+ * @tc.name: GetAllBundleDirs
+ * @tc.desc: test GetAllBundleDirs
+ */
+
+HWTEST_F(BmsBundleDataMgrTest, GetAllBundleDirs_0001, Function | SmallTest | Level1)
+{
+    ResetDataMgr();
+    auto bundleDataMgr = GetBundleDataMgr();
+    EXPECT_NE(bundleDataMgr, nullptr);
+    if (bundleDataMgr != nullptr) {
+        bundleDataMgr->AddUserId(100);
+        InnerBundleInfo innerBundleInfo;
+        innerBundleInfo.baseApplicationInfo_->bundleType = BundleType::APP;
+        innerBundleInfo.baseApplicationInfo_->bundleName = BUNDLE_NAME_TEST;
+        InnerBundleUserInfo innerBundleUserInfo;
+        innerBundleInfo.innerBundleUserInfos_.emplace(BUNDLE_NAME_TEST + "_100", innerBundleUserInfo);
+        bundleDataMgr->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
+        std::vector<BundleDir> bundleDirs;
+        auto ret = bundleDataMgr->GetAllBundleDirs(100, bundleDirs);
+        EXPECT_EQ(ret, ERR_OK);
+        EXPECT_EQ(bundleDirs.size(), 1);
+    }
+}
+
+/**
+ * @tc.number: GetAllBundleDirs_0002
+ * @tc.name: GetAllBundleDirs
+ * @tc.desc: test GetAllBundleDirs
+ */
+
+HWTEST_F(BmsBundleDataMgrTest, GetAllBundleDirs_0002, Function | SmallTest | Level1)
+{
+    ResetDataMgr();
+    auto bundleDataMgr = GetBundleDataMgr();
+    EXPECT_NE(bundleDataMgr, nullptr);
+    if (bundleDataMgr != nullptr) {
+        bundleDataMgr->AddUserId(100);
+        InnerBundleInfo innerBundleInfo;
+        innerBundleInfo.baseApplicationInfo_->bundleType = BundleType::SHARED;
+        innerBundleInfo.baseApplicationInfo_->bundleName = BUNDLE_NAME_TEST;
+
+        InnerBundleUserInfo innerBundleUserInfo;
+        innerBundleInfo.innerBundleUserInfos_.emplace(BUNDLE_NAME_TEST + "_100", innerBundleUserInfo);
+        bundleDataMgr->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
+        std::vector<BundleDir> bundleDirs;
+        auto ret = bundleDataMgr->GetAllBundleDirs(100, bundleDirs);
+        EXPECT_EQ(ret, ERR_OK);
+        EXPECT_EQ(bundleDirs.size(), 0);
     }
 }
 } // OHOS

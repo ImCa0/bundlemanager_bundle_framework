@@ -523,6 +523,7 @@ private:
     void InnerProcessCheckShaderCacheDir();
     void ProcessCheckCloudShaderDir();
     void InnerProcessCheckCloudShaderDir();
+    void InnerProcessCheckCloudShaderCommonDir(const int32_t uid, const int32_t gid);
     void ProcessNewBackupDir();
     void ProcessCheckRecoverableApplicationInfo();
     void InnerProcessCheckRecoverableApplicationInfo();
@@ -543,10 +544,12 @@ private:
     bool IsTestSystemUpgrade();
     bool IsSystemFingerprintChanged();
     std::string GetCurSystemFingerprint();
-    std::string GetOldSystemFingerprint();
+    static std::string GetOldSystemFingerprint();
     bool GetSystemParameter(const std::string &key, std::string &value);
     void SaveSystemFingerprint();
     void HandlePreInstallException();
+    static bool IsHapPathExist(const BundleInfo &bundleInfo);
+    static bool IsHspPathExist(const InnerBundleInfo &innerBundleInfo);
 
     bool FetchInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &innerBundleInfo);
     void GetPreInstallDirFromLoadProFile(std::vector<std::string> &bundleDirs);
@@ -625,14 +628,17 @@ private:
     void static ProcessBundleResourceInfo();
     // Used to send update failed event
     void SendBundleUpdateFailedEvent(const BundleInfo &bundleInfo);
-    void UpdatePreinstallDBForUninstalledBundle(const std::string &bundleName,
+    void UpdatePreinstallDB(const std::unordered_map<std::string, std::pair<std::string, bool>> &needInstallMap);
+    void UpdatePreinstallDBForNotUpdatedBundle(const std::string &bundleName,
         const std::unordered_map<std::string, InnerBundleInfo> &innerBundleInfos);
     void InnerProcessRebootUninstallWrongBundle();
+    bool InnerCheckSingletonBundleUserInfo(const InnerBundleInfo &bundleInfo);
     void ProcessCheckAppEl1Dir();
     void static ProcessCheckAppEl1DirTask();
     // check el2 data dir for all userids's bundleinfos
     void static CheckAndCreateShareFilesSubDataDirs();
     void CleanAllBundleShaderCache() const;
+    void CleanTempDir() const;
     // Used to save the information parsed by Hap in the scanned directory.
     std::map<std::string, std::unordered_map<std::string, InnerBundleInfo>> hapParseInfoMap_;
     // Used to save application information that already exists in the Db.

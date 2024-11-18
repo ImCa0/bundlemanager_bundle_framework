@@ -33,6 +33,18 @@ constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL1_NEW = "/data/app/el1/%/base/";
 constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL2_NEW = "/data/app/el2/%/base/";
 constexpr const char* BUNDLE_BACKUP_INNER_DIR = "/.backup";
 constexpr const char* PERMISSION_PROTECT_SCREEN_LOCK_DATA = "ohos.permission.PROTECT_SCREEN_LOCK_DATA";
+static std::mutex TASK_MUTEX;
+static std::atomic<uint32_t> CURRENT_TASK_NUM = 0;
+
+template<typename Func, typename...Args>
+inline void ReturnIfNewTask(Func func, uint32_t tempTask, Args&&... args)
+{
+    if (CURRENT_TASK_NUM != tempTask) {
+        APP_LOGI("need stop current task, new first");
+        return;
+    }
+    func(std::forward<Args>(args)...);
+}
 }
 UserUnlockedEventSubscriber::UserUnlockedEventSubscriber(
     const EventFwk::CommonEventSubscribeInfo &subscribeInfo) : EventFwk::CommonEventSubscriber(subscribeInfo)
@@ -77,6 +89,33 @@ void UserUnlockedEventSubscriber::OnReceiveEvent(const EventFwk::CommonEventData
     }
 }
 
+void UpdateAppDataMgr::CheckPathAttribute(const std::string &path, const BundleInfo &bundleInfo, bool &isExist)
+{
+    if (!isExist) {
+        return;
+    }
+    FileStat fileStat;
+    if (InstalldClient::GetInstance()->GetFileStat(path, fileStat) != ERR_OK) {
+        APP_LOGE("GetFileStat path(%{public}s) failed", path.c_str());
+        return;
+    }
+    if (fileStat.uid != bundleInfo.uid) {
+        APP_LOGW("path: %{public}s uid is not same, fileStat.uid:%{public}d, bundleInfo.uid:%{public}d",
+            path.c_str(), static_cast<int32_t>(fileStat.uid), bundleInfo.uid);
+        isExist = false;
+    }
+    if (fileStat.gid != ServiceConstants::DATABASE_DIR_GID) {
+        APP_LOGW("path: %{public}s gid is not same, fileStat.gid:%{public}d, gid:%{public}d",
+            path.c_str(), static_cast<int32_t>(fileStat.gid), ServiceConstants::DATABASE_DIR_GID);
+        isExist = false;
+    }
+    uint32_t fileMode = static_cast<uint32_t>(fileStat.mode);
+    if ((fileMode & MODE_BASE) != (S_IRWXU | S_IRWXG | S_ISGID)) {
+        APP_LOGW("path: %{public}s mode is not same, fileStat.mode:%{public}d, mode:%{public}d",
+            path.c_str(), static_cast<int32_t>(fileStat.mode), static_cast<int32_t>((S_IRWXU | S_IRWXG | S_ISGID)));
+    }
+}
+
 bool UpdateAppDataMgr::CreateBundleDataDir(
     const BundleInfo &bundleInfo, int32_t userId, const std::string &elDir)
 {
@@ -87,21 +126,7 @@ bool UpdateAppDataMgr::CreateBundleDataDir(
         APP_LOGE("path: %{public}s IsExistDir failed", baseBundleDataDir.c_str());
         return false;
     }
-    if (isExist) {
-        FileStat fileStat;
-        if (InstalldClient::GetInstance()->GetFileStat(baseBundleDataDir, fileStat) != ERR_OK) {
-            APP_LOGE("GetFileStat path(%{public}s) failed", baseBundleDataDir.c_str());
-            return false;
-        }
-        uint32_t fileMode = static_cast<uint32_t>(fileStat.mode);
-        if ((fileStat.uid != bundleInfo.uid) || (fileStat.gid != ServiceConstants::DATABASE_DIR_GID) ||
-            ((fileMode & MODE_BASE) != (S_IRWXU | S_IRWXG | S_ISGID))) {
-            APP_LOGW("path: %{public}s uid or gid or mode not same: fileStat.uid:%{public}d,"
-                "bundleInfo.uid:%{public}d, fileStat.gid:%{public}d ", baseBundleDataDir.c_str(),
-                static_cast<int32_t>(fileStat.uid), bundleInfo.uid, static_cast<int32_t>(fileStat.mode));
-            isExist = false;
-        }
-    }
+    CheckPathAttribute(baseBundleDataDir, bundleInfo, isExist);
     if (!isExist) {
         APP_LOGI_NOFUNC("path: %{public}s need CreateBundleDataDir", baseBundleDataDir.c_str());
         CreateDirParam createDirParam;
@@ -173,6 +198,13 @@ void UpdateAppDataMgr::CreateDataGroupDir(const BundleInfo &bundleInfo, int32_t 
 
 void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
 {
+    uint32_t tempTaskNum = CURRENT_TASK_NUM.fetch_add(1) + 1;
+    std::lock_guard<std::mutex> guard(TASK_MUTEX);
+    APP_LOGI("UpdateAppDataDirSelinuxLabel hold task_mutex_");
+    if (tempTaskNum != CURRENT_TASK_NUM) {
+        APP_LOGI("need stop current task, new first, -u %{public}d", userId);
+        return;
+    }
     APP_LOGI("UpdateAppDataDirSelinuxLabel userId:%{public}d start", userId);
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
@@ -186,15 +218,15 @@ void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
         return;
     }
 
-    ProcessUpdateAppDataDir(userId, bundleInfos, ServiceConstants::BUNDLE_EL[1]);
+    ReturnIfNewTask(ProcessUpdateAppDataDir, tempTaskNum, userId, bundleInfos, ServiceConstants::BUNDLE_EL[1]);
 #ifdef CHECK_ELDIR_ENABLED
-    ProcessUpdateAppDataDir(userId, bundleInfos, ServiceConstants::DIR_EL3);
-    ProcessUpdateAppDataDir(userId, bundleInfos, ServiceConstants::DIR_EL4);
+    ReturnIfNewTask(ProcessUpdateAppDataDir, tempTaskNum, userId, bundleInfos, ServiceConstants::DIR_EL3);
+    ReturnIfNewTask(ProcessUpdateAppDataDir, tempTaskNum, userId, bundleInfos, ServiceConstants::DIR_EL4);
 #endif
-    ProcessUpdateAppDataDir(userId, bundleInfos, ServiceConstants::DIR_EL5);
-    ProcessUpdateAppLogDir(bundleInfos, userId);
-    ProcessFileManagerDir(bundleInfos, userId);
-    ProcessNewBackupDir(bundleInfos, userId);
+    ReturnIfNewTask(ProcessUpdateAppDataDir, tempTaskNum, userId, bundleInfos, ServiceConstants::DIR_EL5);
+    ReturnIfNewTask(ProcessUpdateAppLogDir, tempTaskNum, bundleInfos, userId);
+    ReturnIfNewTask(ProcessFileManagerDir, tempTaskNum, bundleInfos, userId);
+    ReturnIfNewTask(ProcessNewBackupDir, tempTaskNum, bundleInfos, userId);
     APP_LOGI("UpdateAppDataDirSelinuxLabel userId:%{public}d end", userId);
 }
 
@@ -289,8 +321,16 @@ void UpdateAppDataMgr::CreateNewBackupDir(const BundleInfo &bundleInfo, int32_t 
     parentEl1Dir = parentEl1Dir.replace(parentEl1Dir.find("%"), 1, std::to_string(userId)) + bundleInfo.name;
     std::string parentEl2Dir = BUNDLE_BACKUP_HOME_PATH_EL2_NEW;
     parentEl2Dir = parentEl2Dir.replace(parentEl2Dir.find("%"), 1, std::to_string(userId)) + bundleInfo.name;
-    if (!BundleUtil::IsExistDir(parentEl1Dir) || !BundleUtil::IsExistDir(parentEl2Dir)) {
-        APP_LOGE("parent dir(%{public}s or %{public}s) missing: backup", parentEl1Dir.c_str(), parentEl2Dir.c_str());
+    bool isEl1Existed = false;
+    auto result = InstalldClient::GetInstance()->IsExistDir(parentEl1Dir, isEl1Existed);
+    if (result == ERR_OK && !isEl1Existed) {
+        APP_LOGE("parent dir(%{public}s) missing: backup", parentEl1Dir.c_str());
+        return;
+    }
+    bool isEl2Existed = false;
+    result = InstalldClient::GetInstance()->IsExistDir(parentEl2Dir, isEl2Existed);
+    if (result == ERR_OK && !isEl2Existed) {
+        APP_LOGE("parent dir(%{public}s) missing: backup", parentEl2Dir.c_str());
         return;
     }
     std::string backupDirEl1 = parentEl1Dir + BUNDLE_BACKUP_INNER_DIR;

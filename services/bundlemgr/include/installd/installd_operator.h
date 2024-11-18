@@ -38,6 +38,12 @@ using EnforceMetadataProcessForApp = int32_t (*)(const std::unordered_map<std::s
 class InstalldOperator {
 public:
     /**
+     * @brief Check link file and unlink.
+     * @param path Indicates the file path to be checked.
+     * @return Returns true if the file is link and unlink succeed; returns false otherwise.
+     */
+    static bool CheckAndDeleteLinkFile(const std::string &path);
+    /**
      * @brief Check whether a file exist.
      * @param path Indicates the file path to be checked.
      * @return Returns true if the file exist; returns false otherwise.
@@ -74,6 +80,8 @@ public:
      * @return Returns true if the directory deleted successfully; returns false otherwise.
      */
     static bool DeleteDir(const std::string &path);
+
+    static bool DeleteDirFast(const std::string &path);
     /**
      * @brief Extract the files of a compressed package to a specific directory.
      * @param srcModulePath Indicates the package file path.
@@ -322,7 +330,8 @@ private:
     static EnforceMetadataProcessForApp enforceMetadataProcessForApp_;
     static bool OpenEncryptionHandle();
 #endif
-    static void FsyncResFile(const std::string &path, const ExtractFileType &extractFileType);
+    static void FsyncFile(const std::string &path);
+    static std::string GetSameLevelTmpPath(const std::string &path);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
