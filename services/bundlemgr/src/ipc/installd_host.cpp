@@ -368,6 +368,18 @@ bool InstalldHost::HandleCreateBundleDataDir(MessageParcel &data, MessageParcel 
     return true;
 }
 
+bool InstalldHost::HandleCreateSharefilesDataDirEl2(MessageParcel &data, MessageParcel &reply)
+{
+    std::unique_ptr<CreateDirParam> info(data.ReadParcelable<CreateDirParam>());
+    if (info == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
+        return ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR;
+    }
+    ErrCode result = CreateSharefilesDataDirEl2(*info);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
 bool InstalldHost::HandleCreateBundleDataDirWithVector(MessageParcel &data, MessageParcel &reply)
 {
     auto createDirParamSize = data.ReadInt32();
