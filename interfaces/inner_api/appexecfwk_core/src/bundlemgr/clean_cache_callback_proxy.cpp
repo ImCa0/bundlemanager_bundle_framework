@@ -40,18 +40,18 @@ void CleanCacheCallbackProxy::OnCleanCacheFinished(bool succeeded)
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
     if (!data.WriteInterfaceToken(CleanCacheCallbackProxy::GetDescriptor())) {
-        APP_LOGE("fail to OnCleanCacheFinished due to write MessageParcel fail");
+        APP_LOGE("write MessageParcel fail");
         return;
     }
 
     if (!data.WriteBool(succeeded)) {
-        APP_LOGE("fail to call OnCleanCacheFinished, for write parcel code failed");
+        APP_LOGE("write parcel code failed");
         return;
     }
 
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        APP_LOGE("fail to call OnCleanCacheFinished, for Remote() is nullptr");
+        APP_LOGE("null remote");
         return;
     }
 

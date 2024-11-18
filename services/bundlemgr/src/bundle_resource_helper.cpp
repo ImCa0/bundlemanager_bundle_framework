@@ -64,7 +64,7 @@ void BundleResourceHelper::AddResourceInfoByBundleName(const std::string &bundle
     APP_LOGI_NOFUNC("-n %{public}s -u %{public}d add resource start", bundleName.c_str(), userId);
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
-        APP_LOGE("failed, manager is nullptr");
+        APP_LOGE("null manager");
         return;
     }
     // add new resource info
@@ -81,7 +81,7 @@ bool BundleResourceHelper::DeleteResourceInfo(const std::string &key, const int3
     APP_LOGI("start delete key %{public}s userId:%{public}d", key.c_str(), userId);
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
-        APP_LOGE("failed, manager is nullptr");
+        APP_LOGE("null manager");
         return false;
     }
 
@@ -102,7 +102,7 @@ void BundleResourceHelper::GetAllBundleResourceName(std::vector<std::string> &re
     APP_LOGI("start");
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
-        APP_LOGE("failed, manager is nullptr");
+        APP_LOGE("null manager");
         return;
     }
     if (!manager->GetAllResourceName(resourceNames)) {
@@ -138,7 +138,7 @@ bool BundleResourceHelper::DeleteAllResourceInfo()
 #ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
-        APP_LOGE("failed, manager is nullptr");
+        APP_LOGE("null manager");
         return false;
     }
     if (!manager->DeleteAllResourceInfo()) {
@@ -159,7 +159,7 @@ bool BundleResourceHelper::AddCloneBundleResourceInfo(const std::string &bundleN
         bundleName.c_str(), appIndex, userId);
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
-        APP_LOGE("failed, manager is nullptr");
+        APP_LOGE("null manager");
         return false;
     }
     if (!manager->AddCloneBundleResourceInfo(bundleName, appIndex)) {
@@ -184,7 +184,7 @@ bool BundleResourceHelper::DeleteCloneBundleResourceInfo(const std::string &bund
         bundleName.c_str(), appIndex, userId);
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
-        APP_LOGE("failed, manager is nullptr");
+        APP_LOGE("null manager");
         return false;
     }
 
@@ -205,7 +205,7 @@ void BundleResourceHelper::DeleteNotExistResourceInfo()
     APP_LOGI_NOFUNC("start delete not exist resource");
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
-        APP_LOGE("failed, manager is nullptr");
+        APP_LOGE("null manager");
         return;
     }
 

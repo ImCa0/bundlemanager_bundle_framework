@@ -64,7 +64,7 @@ napi_value Register(napi_env env, napi_callback_info info)
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return nullptr;
     }
     if (!iBundleMgr->VerifySystemApi(Constants::INVALID_API_VERSION)) {
@@ -103,7 +103,7 @@ napi_value Unregister(napi_env env, napi_callback_info info)
 
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return nullptr;
     }
     if (!iBundleMgr->VerifySystemApi(Constants::INVALID_API_VERSION)) {

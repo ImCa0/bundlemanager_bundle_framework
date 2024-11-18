@@ -26,19 +26,19 @@ void El5FilekeyCallback::OnRegenerateAppKey(std::vector<Security::AccessToken::A
 {
     APP_LOGI("el5 callback");
     if (infos.empty()) {
-        APP_LOGE("OnRegenerateAppKey infos is empty");
+        APP_LOGE("infos empty");
         return;
     }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("OnRegenerateAppKey dataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return;
     }
     for (auto &info : infos) {
         InnerBundleInfo bundleInfo;
         bool isAppExist = dataMgr->FetchInnerBundleInfo(info.bundleName, bundleInfo);
         if (!isAppExist) {
-            APP_LOGE("OnRegenerateAppKey bundleInfo is not exist");
+            APP_LOGE("bundleInfo not exist");
             continue;
         }
         CheckEl5Dir(info, bundleInfo);
@@ -54,7 +54,7 @@ void El5FilekeyCallback::OnRegenerateAppKey(std::vector<Security::AccessToken::A
             APP_LOGE("save keyId failed");
             continue;
         }
-        APP_LOGI("OnRegenerateAppKey success for %{public}s", info.bundleName.c_str());
+        APP_LOGI("success for %{public}s", info.bundleName.c_str());
     }
 }
 

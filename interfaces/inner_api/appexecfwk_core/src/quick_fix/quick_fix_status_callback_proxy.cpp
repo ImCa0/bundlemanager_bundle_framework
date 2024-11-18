@@ -43,7 +43,7 @@ void QuickFixStatusCallbackProxy::OnPatchDeployed(const std::shared_ptr<QuickFix
     WRITE_PARCEL_AND_RETURN(InterfaceToken, data, QuickFixStatusCallbackProxy::GetDescriptor());
     WRITE_PARCEL_AND_RETURN(Parcelable, data, result.get());
     if (!SendTransactCmd(QuickFixStatusCallbackInterfaceCode::ON_PATCH_DEPLOYED, data, reply)) {
-        LOG_E(BMS_TAG_DEFAULT, "fail to OnPatchDeployed due to transact command fail");
+        LOG_E(BMS_TAG_DEFAULT, "transact command fail");
     }
 }
 
@@ -54,7 +54,7 @@ void QuickFixStatusCallbackProxy::OnPatchSwitched(const std::shared_ptr<QuickFix
     WRITE_PARCEL_AND_RETURN(InterfaceToken, data, QuickFixStatusCallbackProxy::GetDescriptor());
     WRITE_PARCEL_AND_RETURN(Parcelable, data, result.get());
     if (!SendTransactCmd(QuickFixStatusCallbackInterfaceCode::ON_PATCH_SWITCHED, data, reply)) {
-        LOG_E(BMS_TAG_DEFAULT, "fail to OnPatchSwitched due to transact command fail");
+        LOG_E(BMS_TAG_DEFAULT, "transact command fail");
     }
 }
 
@@ -65,7 +65,7 @@ void QuickFixStatusCallbackProxy::OnPatchDeleted(const std::shared_ptr<QuickFixR
     WRITE_PARCEL_AND_RETURN(InterfaceToken, data, QuickFixStatusCallbackProxy::GetDescriptor());
     WRITE_PARCEL_AND_RETURN(Parcelable, data, result.get());
     if (!SendTransactCmd(QuickFixStatusCallbackInterfaceCode::ON_PATCH_DELETED, data, reply)) {
-        LOG_E(BMS_TAG_DEFAULT, "fail to OnPatchDeleted due to transact command fail");
+        LOG_E(BMS_TAG_DEFAULT, "transact command fail");
     }
 }
 
@@ -76,7 +76,7 @@ bool QuickFixStatusCallbackProxy::SendTransactCmd(
 
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "fail to send transact cmd %{public}hhd due to remote object", code);
+        LOG_E(BMS_TAG_DEFAULT, "fail to send transact cmd %{public}hhd due to null remote", code);
         return false;
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);

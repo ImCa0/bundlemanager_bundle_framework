@@ -91,22 +91,22 @@ static OHOS::sptr<OHOS::AppExecFwk::IDefaultApp> GetDefaultAppProxy()
 {
     auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
     if (systemAbilityManager == nullptr) {
-        APP_LOGE("systemAbilityManager is null");
+        APP_LOGE("null systemAbilityManager");
         return nullptr;
     }
     auto bundleMgrSa = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
     if (bundleMgrSa == nullptr) {
-        APP_LOGE("bundleMgrSa is null");
+        APP_LOGE("null bundleMgrSa");
         return nullptr;
     }
     auto bundleMgr = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
     if (bundleMgr == nullptr) {
-        APP_LOGE("iface_cast failed");
+        APP_LOGE("null bundleMgr");
         return nullptr;
     }
     auto defaultAppProxy = bundleMgr->GetDefaultAppProxy();
     if (defaultAppProxy == nullptr) {
-        APP_LOGE("GetDefaultAppProxy failed");
+        APP_LOGE("null defaultAppProxy");
         return nullptr;
     }
     return defaultAppProxy;
@@ -231,12 +231,12 @@ static void ConvertBundleInfo(napi_env env, napi_value objBundleInfo, const Bund
 static ErrCode InnerIsDefaultApplication(DefaultAppCallbackInfo *info)
 {
     if (info == nullptr) {
-        APP_LOGE("info is null");
+        APP_LOGE("null info");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     auto defaultAppProxy = GetDefaultAppProxy();
     if (defaultAppProxy == nullptr) {
-        APP_LOGE("defaultAppProxy is null");
+        APP_LOGE("null defaultAppProxy");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     ErrCode ret = defaultAppProxy->IsDefaultApplication(info->type, info->isDefaultApp);
@@ -248,7 +248,7 @@ void IsDefaultApplicationExec(napi_env env, void *data)
 {
     DefaultAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     asyncCallbackInfo->err = InnerIsDefaultApplication(asyncCallbackInfo);
@@ -258,7 +258,7 @@ void IsDefaultApplicationComplete(napi_env env, napi_status status, void *data)
 {
     DefaultAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<DefaultAppCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -279,7 +279,7 @@ napi_value IsDefaultApplication(napi_env env, napi_callback_info info)
     NapiArg args(env, info);
     DefaultAppCallbackInfo *asyncCallbackInfo = new (std::nothrow) DefaultAppCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<DefaultAppCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -378,12 +378,12 @@ napi_value IsDefaultApplicationSync(napi_env env, napi_callback_info info)
 static ErrCode InnerGetDefaultApplication(DefaultAppCallbackInfo *info)
 {
     if (info == nullptr) {
-        APP_LOGE("info is null");
+        APP_LOGE("null info");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     auto defaultAppProxy = GetDefaultAppProxy();
     if (defaultAppProxy == nullptr) {
-        APP_LOGE("defaultAppProxy is null");
+        APP_LOGE("null defaultAppProxy");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     ErrCode ret = defaultAppProxy->GetDefaultApplication(info->userId, info->type, info->bundleInfo);
@@ -395,7 +395,7 @@ void GetDefaultApplicationExec(napi_env env, void *data)
 {
     DefaultAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     asyncCallbackInfo->err = InnerGetDefaultApplication(asyncCallbackInfo);
@@ -405,7 +405,7 @@ void GetDefaultApplicationComplete(napi_env env, napi_status status, void *data)
 {
     DefaultAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<DefaultAppCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -427,7 +427,7 @@ napi_value GetDefaultApplication(napi_env env, napi_callback_info info)
     NapiArg args(env, info);
     DefaultAppCallbackInfo *asyncCallbackInfo = new (std::nothrow) DefaultAppCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
@@ -541,12 +541,12 @@ napi_value GetDefaultApplicationSync(napi_env env, napi_callback_info info)
 static ErrCode InnerSetDefaultApplication(const DefaultAppCallbackInfo *info)
 {
     if (info == nullptr) {
-        APP_LOGE("info is null");
+        APP_LOGE("null info");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     auto defaultAppProxy = GetDefaultAppProxy();
     if (defaultAppProxy == nullptr) {
-        APP_LOGE("defaultAppProxy is null");
+        APP_LOGE("null defaultAppProxy");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     ErrCode ret = defaultAppProxy->SetDefaultApplication(info->userId, info->type, info->want);
@@ -558,7 +558,7 @@ void SetDefaultApplicationExec(napi_env env, void *data)
 {
     DefaultAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     asyncCallbackInfo->err = InnerSetDefaultApplication(asyncCallbackInfo);
@@ -568,7 +568,7 @@ void SetDefaultApplicationComplete(napi_env env, napi_status status, void *data)
 {
     DefaultAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<DefaultAppCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -588,7 +588,7 @@ napi_value SetDefaultApplication(napi_env env, napi_callback_info info)
     NapiArg args(env, info);
     DefaultAppCallbackInfo *asyncCallbackInfo = new (std::nothrow) DefaultAppCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
@@ -714,12 +714,12 @@ napi_value SetDefaultApplicationSync(napi_env env, napi_callback_info info)
 static ErrCode InnerResetDefaultApplication(const DefaultAppCallbackInfo *info)
 {
     if (info == nullptr) {
-        APP_LOGE("info is null");
+        APP_LOGE("null info");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     auto defaultAppProxy = GetDefaultAppProxy();
     if (defaultAppProxy == nullptr) {
-        APP_LOGE("defaultAppProxy is null");
+        APP_LOGE("null defaultAppProxy");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     ErrCode ret = defaultAppProxy->ResetDefaultApplication(info->userId, info->type);
@@ -731,7 +731,7 @@ void ResetDefaultApplicationExec(napi_env env, void *data)
 {
     DefaultAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     asyncCallbackInfo->err = InnerResetDefaultApplication(asyncCallbackInfo);
@@ -741,7 +741,7 @@ void ResetDefaultApplicationComplete(napi_env env, napi_status status, void *dat
 {
     DefaultAppCallbackInfo *asyncCallbackInfo = reinterpret_cast<DefaultAppCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<DefaultAppCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -761,7 +761,7 @@ napi_value ResetDefaultApplication(napi_env env, napi_callback_info info)
     NapiArg args(env, info);
     DefaultAppCallbackInfo *asyncCallbackInfo = new (std::nothrow) DefaultAppCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;

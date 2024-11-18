@@ -135,7 +135,7 @@ bool BundleFileUtil::CheckFileType(const std::string &fileName, const std::strin
 bool BundleFileUtil::CheckFileName(const std::string &fileName)
 {
     if (fileName.empty()) {
-        APP_LOGE("the file name is empty");
+        APP_LOGE("fileName empty");
         return false;
     }
     if (fileName.size() > PATH_MAX_SIZE) {

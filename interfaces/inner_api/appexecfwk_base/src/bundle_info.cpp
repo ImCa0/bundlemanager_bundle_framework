@@ -124,7 +124,7 @@ bool RequestPermission::ReadFromParcel(Parcel &parcel)
     reasonId = parcel.ReadUint32();
     std::unique_ptr<RequestPermissionUsedScene> scene(parcel.ReadParcelable<RequestPermissionUsedScene>());
     if (!scene) {
-        APP_LOGE("ReadParcelable<RequestPermissionUsedScene> failed");
+        APP_LOGE("read requestPermissionUsedScene failed");
         return false;
     }
     usedScene = *scene;
@@ -186,7 +186,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
 {
     std::unique_ptr<ApplicationInfo> appInfo(parcel.ReadParcelable<ApplicationInfo>());
     if (!appInfo) {
-        APP_LOGE("ReadParcelable<ApplicationInfo> failed");
+        APP_LOGE("read appInfo failed");
         return false;
     }
     applicationInfo = *appInfo;
@@ -197,7 +197,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < abilityInfosSize; i++) {
         std::unique_ptr<AbilityInfo> abilityInfo(parcel.ReadParcelable<AbilityInfo>());
         if (!abilityInfo) {
-            APP_LOGE("ReadParcelable<AbilityInfo> failed");
+            APP_LOGE("read abilityInfo failed");
             return false;
         }
         abilityInfos.emplace_back(*abilityInfo);
@@ -209,7 +209,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < extensionInfosSize; i++) {
         std::unique_ptr<ExtensionAbilityInfo> extensionAbilityInfo(parcel.ReadParcelable<ExtensionAbilityInfo>());
         if (!extensionAbilityInfo) {
-            APP_LOGE("ReadParcelable<ExtensionAbilityInfo> failed");
+            APP_LOGE("read extensionAbilityInfo failed");
             return false;
         }
         extensionInfos.emplace_back(*extensionAbilityInfo);
@@ -221,7 +221,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < hapModuleInfosSize; i++) {
         std::unique_ptr<HapModuleInfo> hapModuleInfo(parcel.ReadParcelable<HapModuleInfo>());
         if (!hapModuleInfo) {
-            APP_LOGE("ReadParcelable<HapModuleInfo> failed");
+            APP_LOGE("read hapModuleInfo failed");
             return false;
         }
         hapModuleInfos.emplace_back(*hapModuleInfo);
@@ -313,7 +313,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < reqPermissionDetailsSize; i++) {
         std::unique_ptr<RequestPermission> requestPermission(parcel.ReadParcelable<RequestPermission>());
         if (!requestPermission) {
-            APP_LOGE("ReadParcelable<RequestPermission> failed");
+            APP_LOGE("read requestPermission failed");
             return false;
         }
         reqPermissionDetails.emplace_back(*requestPermission);
@@ -331,7 +331,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
 
     std::unique_ptr<SignatureInfo> sigInfo(parcel.ReadParcelable<SignatureInfo>());
     if (!sigInfo) {
-        APP_LOGE("ReadParcelable<SignatureInfo> failed");
+        APP_LOGE("read sigInfo failed");
         return false;
     }
     signatureInfo = *sigInfo;
@@ -343,7 +343,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < overlayBundleInfoSize; i++) {
         std::unique_ptr<OverlayBundleInfo> overlayBundleInfo(parcel.ReadParcelable<OverlayBundleInfo>());
         if (!overlayBundleInfo) {
-            APP_LOGE("ReadParcelable<OverlayBundleInfo> failed");
+            APP_LOGE("read overlayBundleInfo failed");
             return false;
         }
         overlayBundleInfos.emplace_back(*overlayBundleInfo);
@@ -360,7 +360,7 @@ bool BundleInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < routerArraySize; ++i) {
         std::unique_ptr<RouterItem> routerItem(parcel.ReadParcelable<RouterItem>());
         if (!routerItem) {
-            APP_LOGE("ReadParcelable<RouterItem> failed");
+            APP_LOGE("read routerItem failed");
             return false;
         }
         routerArray.emplace_back(*routerItem);
@@ -1021,7 +1021,7 @@ void from_json(const nlohmann::json &jsonObject, BundleInfo &bundleInfo)
         false,
         parseResult);
     if (parseResult != ERR_OK) {
-        APP_LOGE("BundleInfo from_json error %{public}d", parseResult);
+        APP_LOGE("error %{public}d", parseResult);
     }
 }
 }  // namespace AppExecFwk

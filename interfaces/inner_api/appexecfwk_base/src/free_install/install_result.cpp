@@ -69,7 +69,7 @@ void from_json(const nlohmann::json &jsonObject, Result &result)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "read module result from jsonObject error, error code : %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module result error, error code : %{public}d", parseResult);
     }
 }
 
@@ -102,7 +102,7 @@ void from_json(const nlohmann::json &jsonObject, Progress &progress)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "read module progress from jsonObject error, error code : %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module progress error, error code : %{public}d", parseResult);
     }
 }
 
@@ -142,7 +142,7 @@ void from_json(const nlohmann::json &jsonObject, InstallResult &installResult)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "read module installResult from jsonObject error: %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module installResult error: %{public}d", parseResult);
     }
 }
 

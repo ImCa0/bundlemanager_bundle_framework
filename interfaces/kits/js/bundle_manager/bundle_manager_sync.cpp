@@ -164,7 +164,7 @@ napi_value SetApplicationEnabledSync(napi_env env, napi_callback_info info)
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         BusinessError::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
         return nullptr;
     }
@@ -205,7 +205,7 @@ napi_value SetAbilityEnabledSync(napi_env env, napi_callback_info info)
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         BusinessError::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
         return nullptr;
     }
@@ -240,7 +240,7 @@ napi_value IsApplicationEnabledSync(napi_env env, napi_callback_info info)
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         BusinessError::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
         return nullptr;
     }
@@ -275,7 +275,7 @@ napi_value IsAbilityEnabledSync(napi_env env, napi_callback_info info)
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         BusinessError::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
         return nullptr;
     }
@@ -411,7 +411,7 @@ ErrCode QueryExtensionInfosSync(napi_env env, napi_callback_info info,
     ErrCode ret;
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         BusinessError::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
@@ -447,7 +447,7 @@ ErrCode QueryExtensionInfosSyncOnlyWithTypeName(napi_env env, napi_callback_info
     ErrCode ret;
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         BusinessError::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
@@ -510,7 +510,7 @@ napi_value GetPermissionDefSync(napi_env env, napi_callback_info info)
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         BusinessError::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
         return nullptr;
     }
@@ -574,7 +574,7 @@ napi_value GetAbilityLabelSync(napi_env env, napi_callback_info info)
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         BusinessError::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
         return nullptr;
     }
@@ -649,7 +649,7 @@ napi_value GetLaunchWantForBundleSync(napi_env env, napi_callback_info info)
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         BusinessError::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
         return nullptr;
     }
@@ -766,7 +766,7 @@ ErrCode ParamsProcessGetProfileByAbilitySync(napi_env env, napi_callback_info in
         return ERROR_PARAM_CHECK_ERROR;
     }
     if (moduleName.empty()) {
-        APP_LOGE("param failed due to empty moduleName");
+        APP_LOGE("moduleName empty");
         napi_value businessError = BusinessError::CreateCommonError(env, ERROR_MODULE_NOT_EXIST);
         napi_throw(env, businessError);
         return ERROR_MODULE_NOT_EXIST;
@@ -776,7 +776,7 @@ ErrCode ParamsProcessGetProfileByAbilitySync(napi_env env, napi_callback_info in
         return ERROR_PARAM_CHECK_ERROR;
     }
     if (abilityName.empty()) {
-        APP_LOGE("param failed due to empty abilityName");
+        APP_LOGE("abilityName empty");
         napi_value businessError = BusinessError::CreateCommonError(env, ERROR_ABILITY_NOT_EXIST);
         napi_throw(env, businessError);
         return ERROR_ABILITY_NOT_EXIST;

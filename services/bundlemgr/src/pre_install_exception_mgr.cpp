@@ -59,20 +59,20 @@ bool PreInstallExceptionMgr::LoadPreInstallExceptionInfosFromDb()
 {
     auto bmsPara = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
     if (bmsPara == nullptr) {
-        APP_LOGE("bmsPara is nullptr");
+        APP_LOGE("null bmsPara");
         return false;
     }
 
     std::string preInstallExceptionStr;
     bmsPara->GetBmsParam(PREINSTALL_EXCEPTION, preInstallExceptionStr);
     if (preInstallExceptionStr.empty()) {
-        APP_LOGI("preInstallExceptionStr is empty");
+        APP_LOGE("preInstallExceptionStr empty");
         return false;
     }
 
     nlohmann::json jsonObject = nlohmann::json::parse(preInstallExceptionStr, nullptr, false);
     if (jsonObject.is_discarded() || !jsonObject.is_object()) {
-        APP_LOGE("jsonObject is invalid");
+        APP_LOGE("jsonObject invalid");
         return false;
     }
 
@@ -104,7 +104,7 @@ void PreInstallExceptionMgr::SavePreInstallExceptionInfosToDb()
 {
     auto bmsPara = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
     if (bmsPara == nullptr) {
-        APP_LOGE("bmsPara is nullptr");
+        APP_LOGE("null bmsPara");
         return;
     }
 
@@ -120,7 +120,7 @@ void PreInstallExceptionMgr::DeletePreInstallExceptionInfosFromDb()
 {
     auto bmsPara = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
     if (bmsPara == nullptr) {
-        APP_LOGE("bmsPara is nullptr");
+        APP_LOGE("null bmsPara");
         return;
     }
 
@@ -155,7 +155,7 @@ void PreInstallExceptionMgr::SavePreInstallExceptionPath(
 {
     std::lock_guard<std::mutex> lock(preInstallExceptionMutex_);
     if (bundleDir.empty()) {
-        APP_LOGE("bundleDir is empty");
+        APP_LOGE("bundleDir empty");
         return;
     }
 
@@ -173,7 +173,7 @@ void PreInstallExceptionMgr::DeletePreInstallExceptionPath(const std::string &bu
 {
     std::lock_guard<std::mutex> lock(preInstallExceptionMutex_);
     if (bundleDir.empty()) {
-        APP_LOGE("bundleDir is empty");
+        APP_LOGE("bundleDir empty");
         return;
     }
 
@@ -184,7 +184,7 @@ void PreInstallExceptionMgr::DeletePreInstallExceptionPath(const std::string &bu
 
     auto bmsPara = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
     if (bmsPara == nullptr) {
-        APP_LOGE("bmsPara is nullptr");
+        APP_LOGE("null bmsPara");
         return;
     }
 
@@ -197,7 +197,7 @@ void PreInstallExceptionMgr::SavePreInstallExceptionBundleName(const std::string
 {
     std::lock_guard<std::mutex> lock(preInstallExceptionMutex_);
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
+        APP_LOGE("bundleName empty");
         return;
     }
 
@@ -215,7 +215,7 @@ void PreInstallExceptionMgr::DeletePreInstallExceptionBundleName(const std::stri
 {
     std::lock_guard<std::mutex> lock(preInstallExceptionMutex_);
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
+        APP_LOGE("bundleName empty");
         return;
     }
 
@@ -233,7 +233,7 @@ void PreInstallExceptionMgr::SavePreInstallExceptionAppServiceBundleName(const s
 {
     std::lock_guard<std::mutex> lock(preInstallExceptionMutex_);
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
+        APP_LOGE("bundleName empty");
         return;
     }
 
@@ -251,7 +251,7 @@ void PreInstallExceptionMgr::DeletePreInstallExceptionAppServiceBundleName(const
 {
     std::lock_guard<std::mutex> lock(preInstallExceptionMutex_);
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
+        APP_LOGE("bundleName empty");
         return;
     }
 
@@ -270,7 +270,7 @@ void PreInstallExceptionMgr::SavePreInstallExceptionAppServicePath(
 {
     std::lock_guard<std::mutex> lock(preInstallExceptionMutex_);
     if (bundleDir.empty()) {
-        APP_LOGE("bundleDir is empty");
+        APP_LOGE("bundleDir empty");
         return;
     }
 
@@ -288,7 +288,7 @@ void PreInstallExceptionMgr::DeletePreInstallExceptionAppServicePath(const std::
 {
     std::lock_guard<std::mutex> lock(preInstallExceptionMutex_);
     if (bundleDir.empty()) {
-        APP_LOGE("bundleDir is empty");
+        APP_LOGE("bundleDir empty");
         return;
     }
 
@@ -299,7 +299,7 @@ void PreInstallExceptionMgr::DeletePreInstallExceptionAppServicePath(const std::
 
     auto bmsPara = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
     if (bmsPara == nullptr) {
-        APP_LOGE("bmsPara is nullptr");
+        APP_LOGE("null bmsPara");
         return;
     }
 
@@ -313,7 +313,7 @@ void PreInstallExceptionMgr::ClearAll()
     std::lock_guard<std::mutex> lock(preInstallExceptionMutex_);
     auto bmsPara = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
     if (bmsPara == nullptr) {
-        APP_LOGE("bmsPara is nullptr");
+        APP_LOGE("null bmsPara");
         return;
     }
 

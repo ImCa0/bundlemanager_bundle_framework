@@ -27,12 +27,12 @@ namespace AppExecFwk {
 
 BundleScanner::BundleScanner()
 {
-    APP_LOGI("BundleScanner instance is created");
+    APP_LOGI("instance created");
 }
 
 BundleScanner::~BundleScanner()
 {
-    APP_LOGI("BundleScanner instance is destroyed");
+    APP_LOGI("instance destroyed");
 }
 
 const std::list<std::string> &BundleScanner::Scan(const std::string &dirPath)
@@ -43,7 +43,7 @@ const std::list<std::string> &BundleScanner::Scan(const std::string &dirPath)
     APP_LOGD("path:%{private}s", dirPath.c_str());
     if (!dirPath.empty()) {
         if (!ScanImpl(dirPath)) {
-            APP_LOGW("BundleScanner::Scan scan error");
+            APP_LOGW("scan error");
         }
     }
 
@@ -60,7 +60,7 @@ bool BundleScanner::ScanImpl(const std::string &dirPath)
 {
     DIR *dirp = opendir(dirPath.c_str());
     if (dirp == nullptr) {
-        APP_LOGE("BundleScanner::ScanImpl open dir:%{private}s fail, errno:%{public}d", dirPath.c_str(), errno);
+        APP_LOGE("open dir:%{private}s fail, errno:%{public}d", dirPath.c_str(), errno);
         return false;
     }
 

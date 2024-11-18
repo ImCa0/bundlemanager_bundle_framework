@@ -70,7 +70,7 @@ ErrCode SystemBundleInstaller::OTAInstallSystemBundle(
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
@@ -101,7 +101,7 @@ ErrCode SystemBundleInstaller::OTAInstallSystemBundleNeedCheckUser(
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
@@ -139,7 +139,7 @@ bool SystemBundleInstaller::UninstallSystemBundle(const std::string &bundleName)
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     BundleType type;
@@ -171,7 +171,7 @@ bool SystemBundleInstaller::UninstallSystemBundle(const std::string &bundleName,
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
 
@@ -198,7 +198,7 @@ bool SystemBundleInstaller::UninstallSystemBundle(const std::string &bundleName,
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
 
@@ -227,7 +227,7 @@ bool SystemBundleInstaller::UninstallSystemBundle(const std::string &bundleName,
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
     MarkPreBundleSyeEventBootTag(false);
@@ -244,7 +244,7 @@ void SystemBundleInstaller::CheckUninstallSystemHsp(const std::string &bundleNam
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return;
     }
     InnerBundleInfo info;

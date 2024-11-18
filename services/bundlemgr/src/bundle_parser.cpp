@@ -310,11 +310,11 @@ ErrCode BundleParser::ParseExtTypeConfig(
 bool BundleParser::CheckRouterData(nlohmann::json data) const
 {
     if (data.find(ROUTER_MAP_DATA) == data.end()) {
-        APP_LOGW("data is not existed");
+        APP_LOGW("data not exist");
         return false;
     }
     if (!data.at(ROUTER_MAP_DATA).is_object()) {
-        APP_LOGW("data is not a json object");
+        APP_LOGW("data not json object");
         return false;
     }
     for (nlohmann::json::iterator kt = data.at(ROUTER_MAP_DATA).begin(); kt != data.at(ROUTER_MAP_DATA).end(); ++kt) {
@@ -331,7 +331,7 @@ ErrCode BundleParser::ParseRouterArray(
     const std::string &jsonString, std::vector<RouterItem> &routerArray) const
 {
     if (jsonString.empty()) {
-        APP_LOGE("jsonString is empty");
+        APP_LOGE("jsonString empty");
         return ERR_APPEXECFWK_PARSE_NO_PROFILE;
     }
     APP_LOGD("Parse RouterItem from %{private}s", jsonString.c_str());

@@ -39,16 +39,16 @@ int32_t BundleStreamInstallerProxy::CreateStream(const std::string &fileName)
     LOG_D(BMS_TAG_INSTALLER, "bundle stream installer proxy create stream begin");
     int32_t fd = Constants::DEFAULT_STREAM_FD;
     if (fileName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "BundleStreamInstallerProxy create stream faile due to empty fileName");
+        LOG_E(BMS_TAG_INSTALLER, "fileName empty");
         return fd;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(BundleStreamInstallerProxy::GetDescriptor())) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreateStream due to write interface token fail");
+        LOG_E(BMS_TAG_INSTALLER, "write interface token fail");
         return fd;
     }
     if (!data.WriteString(fileName)) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreateStream due to write fileName fail");
+        LOG_E(BMS_TAG_INSTALLER, "write fileName fail");
         return fd;
     }
 
@@ -77,20 +77,20 @@ int32_t BundleStreamInstallerProxy::CreateSignatureFileStream(const std::string 
     LOG_D(BMS_TAG_INSTALLER, "bundle stream installer proxy create signature file stream begin");
     int32_t fd = Constants::DEFAULT_STREAM_FD;
     if (moduleName.empty() || fileName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "BundleStreamInstallerProxy create stream faile due to empty fileName or moduleName");
+        LOG_E(BMS_TAG_INSTALLER, "empty fileName or moduleName");
         return fd;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(BundleStreamInstallerProxy::GetDescriptor())) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreateSignatureFileStream due to write interface token fail");
+        LOG_E(BMS_TAG_INSTALLER, "write interface token fail");
         return fd;
     }
     if (!data.WriteString(moduleName)) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreateSignatureFileStream due to write moduleName fail");
+        LOG_E(BMS_TAG_INSTALLER, "write moduleName fail");
         return fd;
     }
     if (!data.WriteString(fileName)) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreateSignatureFileStream due to write fileName fail");
+        LOG_E(BMS_TAG_INSTALLER, "write fileName fail");
         return fd;
     }
     MessageParcel reply;
@@ -117,20 +117,20 @@ int32_t BundleStreamInstallerProxy::CreateSharedBundleStream(const std::string &
     LOG_D(BMS_TAG_INSTALLER, "bundle stream installer proxy create shared bundle stream begin");
     int32_t fd = Constants::DEFAULT_STREAM_FD;
     if (hspName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "BundleStreamInstallerProxy create shared bundle stream faile due to empty hspName");
+        LOG_E(BMS_TAG_INSTALLER, "hspName empty");
         return fd;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(BundleStreamInstallerProxy::GetDescriptor())) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreateSharedBundleStream due to write interface token fail");
+        LOG_E(BMS_TAG_INSTALLER, "write interface token fail");
         return fd;
     }
     if (!data.WriteString(hspName)) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreateSharedBundleStream due to write hspName fail");
+        LOG_E(BMS_TAG_INSTALLER, "write hspName fail");
         return fd;
     }
     if (!data.WriteUint32(index)) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreateSharedBundleStream due to write sharedBundleIdx fail");
+        LOG_E(BMS_TAG_INSTALLER, "write sharedBundleIdx fail");
         return fd;
     }
 
@@ -159,20 +159,20 @@ int32_t BundleStreamInstallerProxy::CreatePgoFileStream(const std::string &modul
     LOG_D(BMS_TAG_INSTALLER, "create pgo file stream begin");
     int32_t fd = Constants::DEFAULT_STREAM_FD;
     if (moduleName.empty() || fileName.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "create stream faile due to empty fileName or moduleName");
+        LOG_E(BMS_TAG_INSTALLER, "empty fileName or moduleName");
         return fd;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(BundleStreamInstallerProxy::GetDescriptor())) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreatePgoFileStream due to write interface token fail");
+        LOG_E(BMS_TAG_INSTALLER, "write interface token fail");
         return fd;
     }
     if (!data.WriteString(moduleName)) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreatePgoFileStream due to write moduleName fail");
+        LOG_E(BMS_TAG_INSTALLER, "write moduleName fail");
         return fd;
     }
     if (!data.WriteString(fileName)) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to CreatePgoFileStream due to write fileName fail");
+        LOG_E(BMS_TAG_INSTALLER, "write fileName fail");
         return fd;
     }
     MessageParcel reply;
@@ -228,7 +228,7 @@ bool BundleStreamInstallerProxy::SendStreamInstallRequest(BundleStreamInstallerI
 {
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "fail to send request, for remote is nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "fail to send request, for null remote");
         return false;
     }
 

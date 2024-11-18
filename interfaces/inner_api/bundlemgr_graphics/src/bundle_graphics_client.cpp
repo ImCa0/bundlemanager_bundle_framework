@@ -29,7 +29,7 @@ ErrCode BundleGraphicsClient::GetAbilityPixelMapIcon(const std::string &bundleNa
     const std::string &moduleName, const std::string &abilityName, std::shared_ptr<Media::PixelMap> &pixelMapPtr)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("bundlemgr graphics client impl is nullptr");
+        APP_LOGE("null impl_");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     return impl_->GetAbilityPixelMapIcon(bundleName, moduleName, abilityName, pixelMapPtr);
