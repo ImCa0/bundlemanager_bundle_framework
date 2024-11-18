@@ -882,7 +882,7 @@ public:
     virtual bool ObtainCallingBundleName(std::string &bundleName) override;
 
     virtual bool GetBundleStats(const std::string &bundleName, int32_t userId,
-        std::vector<int64_t> &bundleStats, int32_t appIndex = 0) override;
+        std::vector<int64_t> &bundleStats, int32_t appIndex = 0, uint32_t statFlag = 0) override;
 
     virtual bool GetAllBundleStats(int32_t userId, std::vector<int64_t> &bundleStats) override;
 
@@ -1115,6 +1115,14 @@ public:
     virtual ErrCode IsBundleInstalled(const std::string &bundleName, int32_t userId,
         int32_t appIndex, bool &isInstalled) override;
 
+    virtual ErrCode GetCompatibleDeviceType(const std::string &bundleName, std::string &deviceType) override;
+
+    virtual ErrCode GetBundleNameByAppId(const std::string &appId, std::string &bundleName) override;
+
+    virtual ErrCode GetDirByBundleNameAndAppIndex(const std::string &bundleName, const int32_t appIndex,
+        std::string &dataDir) override;
+
+    virtual ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) override;
 private:
     /**
      * @brief Send a command message from the proxy object.

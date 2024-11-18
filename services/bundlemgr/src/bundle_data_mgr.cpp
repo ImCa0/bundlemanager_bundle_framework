@@ -30,6 +30,7 @@
 #include "preinstall_data_storage_rdb.h"
 #include "bundle_event_callback_death_recipient.h"
 #include "bundle_mgr_service.h"
+#include "bundle_mgr_client.h"
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_status_callback_death_recipient.h"
@@ -62,6 +63,7 @@
 
 #include "router_data_storage_rdb.h"
 #include "shortcut_data_storage_rdb.h"
+#include "ohos_account_kits.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -107,6 +109,9 @@ const std::map<ProfileType, const char*> PROFILE_TYPE_MAP = {
 };
 const std::string SCHEME_END = "://";
 const std::string LINK_FEATURE = "linkFeature";
+const std::string ATOMIC_SERVICE_DIR_PREFIX = "+auid-";
+const std::string CLONE_APP_DIR_PREFIX = "+clone-";
+const std::string PLUS = "+";
 constexpr const char* PARAM_URI_SEPARATOR = ":///";
 constexpr const char* URI_SEPARATOR = "://";
 constexpr uint8_t PARAM_URI_SEPARATOR_LEN = 4;
@@ -215,7 +220,8 @@ void BundleDataMgr::LoadAllBundleStateDataFromJsonDb()
         InnerBundleInfo& newInfo = infoItem->second;
         for (auto& bundleUserState : bundleState.second) {
             auto& tempUserInfo = bundleUserState.second;
-            newInfo.SetApplicationEnabled(tempUserInfo.enabled, bundleUserState.first);
+            newInfo.SetApplicationEnabled(tempUserInfo.enabled, bundleUserState.second.setEnabledCaller,
+                bundleUserState.first);
             for (auto& disabledAbility : tempUserInfo.disabledAbilities) {
                 newInfo.SetAbilityEnabled("", disabledAbility, false, bundleUserState.first);
             }
@@ -317,12 +323,9 @@ bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundl
             BuildExternalOverlayConnection(info.GetCurrentModulePackage(), info, info.GetUserId());
         }
 #endif
-        if (dataStorage_->SaveStorageBundleInfo(info)) {
-            APP_LOGD("write storage success bundle:%{public}s", bundleName.c_str());
-            bundleInfos_.emplace(bundleName, info);
-            AddAppHspBundleName(info.GetApplicationBundleType(), bundleName);
-            return true;
-        }
+        bundleInfos_.emplace(bundleName, info);
+        AddAppHspBundleName(info.GetApplicationBundleType(), bundleName);
+        return true;
     }
     return false;
 }
@@ -352,6 +355,8 @@ bool BundleDataMgr::AddNewModuleInfo(
             oldInfo.UpdateRemovable(newInfo.IsPreInstallApp(), newInfo.IsRemovable());
             oldInfo.UpdateMultiAppMode(newInfo);
             oldInfo.UpdateReleaseType(newInfo);
+            oldInfo.SetAppType(newInfo.GetAppType());
+            oldInfo.SetAppFeature(newInfo.GetAppFeature());
         }
         if (oldInfo.GetOldAppIds().empty()) {
             oldInfo.AddOldAppId(oldInfo.GetAppId());
@@ -388,17 +393,15 @@ bool BundleDataMgr::AddNewModuleInfo(
             return false;
         }
 #endif
-        if (dataStorage_->SaveStorageBundleInfo(oldInfo)) {
-            APP_LOGD("update storage success bundle:%{public}s", bundleName.c_str());
-            bundleInfos_.at(bundleName) = oldInfo;
-            return true;
-        }
+        APP_LOGD("update storage success bundle:%{public}s", bundleName.c_str());
+        bundleInfos_.at(bundleName) = oldInfo;
+        return true;
     }
     return false;
 }
 
 bool BundleDataMgr::RemoveModuleInfo(
-    const std::string &bundleName, const std::string &modulePackage, InnerBundleInfo &oldInfo)
+    const std::string &bundleName, const std::string &modulePackage, InnerBundleInfo &oldInfo, bool needSaveStorage)
 {
     APP_LOGD("remove module info:%{public}s/%{public}s", bundleName.c_str(), modulePackage.c_str());
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
@@ -445,13 +448,13 @@ bool BundleDataMgr::RemoveModuleInfo(
         oldInfo.SetTsanEnabled(oldInfo.IsTsanEnabled());
         oldInfo.SetHwasanEnabled(oldInfo.IsHwasanEnabled());
         oldInfo.SetUbsanEnabled(oldInfo.IsUbsanEnabled());
-        if (dataStorage_->SaveStorageBundleInfo(oldInfo)) {
-            APP_LOGD("update storage success bundle:%{public}s", bundleName.c_str());
-            bundleInfos_.at(bundleName) = oldInfo;
-            return true;
+        if (needSaveStorage && !dataStorage_->SaveStorageBundleInfo(oldInfo)) {
+            APP_LOGE("update storage failed bundle:%{public}s", bundleName.c_str());
+            return false;
         }
         DeleteRouterInfo(bundleName, modulePackage);
-        APP_LOGD("after delete modulePackage:%{public}s info", modulePackage.c_str());
+        bundleInfos_.at(bundleName) = oldInfo;
+        APP_LOGD("update storage success bundle:%{public}s", bundleName.c_str());
     }
     return true;
 }
@@ -678,10 +681,6 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
             return false;
         }
 #endif
-        if (!dataStorage_->SaveStorageBundleInfo(oldInfo)) {
-            APP_LOGW("update storage failed bundle:%{public}s", bundleName.c_str());
-            return false;
-        }
         APP_LOGD("update storage success bundle:%{public}s", bundleName.c_str());
         bundleInfos_.at(bundleName) = oldInfo;
         return true;
@@ -1779,44 +1778,49 @@ bool BundleDataMgr::MatchShare(const Want &want, const std::vector<Skill> &skill
     }
     auto shareSummary = pickerSummary.GetWantParams(WANT_PARAM_SUMMARY);
     auto utds = shareSummary.KeySet();
-    for (const auto &utd : utds) {
-        int32_t count = shareSummary.GetIntParam(utd, DEFAULT_SUMMARY_COUNT);
-        if (count <= DEFAULT_SUMMARY_COUNT) {
-            LOG_W(BMS_TAG_QUERY, "invalid utd count");
-            return false;
-        }
-        bool match = false;
-        for (const auto &skill : shareActionSkills) {
-            if (MatchUtd(skill, utd, count)) {
-                match = true;
+    for (auto &skill : shareActionSkills) {
+        bool match = true;
+        for (const auto &utd : utds) {
+            int32_t count = shareSummary.GetIntParam(utd, DEFAULT_SUMMARY_COUNT);
+            if (!MatchUtd(skill, utd, count)) {
+                match = false;
                 break;
             }
         }
-        if (!match) {
-            LOG_D(BMS_TAG_QUERY, "match failed");
-            return false;
-        }
-    }
-    return true;
-}
-
-bool BundleDataMgr::MatchUtd(const Skill &skill, const std::string &utd, int32_t count) const
-{
-    for (const SkillUri &skillUri : skill.uris) {
-        if (skillUri.maxFileSupported < count) {
-            continue;
-        }
-        if (!skillUri.utd.empty()) {
-            if (MatchUtd(skillUri.utd, utd)) {
-                return true;
-            }
-        } else {
-            if (MatchTypeWithUtd(skillUri.type, utd)) {
-                return true;
-            }
+        if (match) {
+            return true;
         }
     }
     return false;
+}
+
+bool BundleDataMgr::MatchUtd(Skill &skill, const std::string &utd, int32_t count) const
+{
+    if (skill.uris.empty() || count <= DEFAULT_SUMMARY_COUNT) {
+        LOG_W(BMS_TAG_QUERY, "skill.uris is empty or invalid utd count");
+        return false;
+    }
+    bool isMatch = false;
+    for (SkillUri &skillUri : skill.uris) {
+        if (!skillUri.utd.empty()) {
+            if (MatchUtd(skillUri.utd, utd)) {
+                skillUri.maxFileSupported -= count;
+                isMatch = true;
+                if (skillUri.maxFileSupported < 0) {
+                    return false;
+                }
+            }
+        } else {
+            if (MatchTypeWithUtd(skillUri.type, utd)) {
+                skillUri.maxFileSupported -= count;
+                isMatch = true;
+                if (skillUri.maxFileSupported < 0) {
+                    return false;
+                }
+            }
+        }
+    }
+    return isMatch;
 }
 
 bool BundleDataMgr::MatchUtd(const std::string &skillUtd, const std::string &wantUtd) const
@@ -2401,7 +2405,7 @@ bool BundleDataMgr::GetApplicationInfo(
 }
 
 ErrCode BundleDataMgr::GetApplicationInfoV9(
-    const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo) const
+    const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo, const int32_t appIndex) const
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     int32_t requestUserId = GetUserId(userId);
@@ -2416,18 +2420,18 @@ ErrCode BundleDataMgr::GetApplicationInfoV9(
         == static_cast<uint32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE)) {
         flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE);
     }
-    auto ret = GetInnerBundleInfoWithBundleFlagsV9(appName, flag, innerBundleInfo, requestUserId);
+    auto ret = GetInnerBundleInfoWithBundleFlagsV9(appName, flag, innerBundleInfo, requestUserId, appIndex);
     if (ret != ERR_OK) {
-        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetApplicationInfoV9 failed -n:%{public}s -u:%{public}d",
-            appName.c_str(), requestUserId);
+        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetApplicationInfoV9 failed -n:%{public}s -u:%{public}d -i:%{public}d",
+            appName.c_str(), requestUserId, appIndex);
         return ret;
     }
 
     int32_t responseUserId = innerBundleInfo.GetResponseUserId(requestUserId);
-    ret = innerBundleInfo.GetApplicationInfoV9(flags, responseUserId, appInfo);
+    ret = innerBundleInfo.GetApplicationInfoV9(flags, responseUserId, appInfo, appIndex);
     if (ret != ERR_OK) {
-        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetApplicationInfoV9 failed -n:%{public}s -u:%{public}d",
-            appName.c_str(), responseUserId);
+        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetApplicationInfoV9 failed -n:%{public}s -u:%{public}d -i:%{public}d",
+            appName.c_str(), responseUserId, appIndex);
         return ret;
     }
     return ret;
@@ -3468,10 +3472,6 @@ ErrCode BundleDataMgr::GetInnerBundleInfoAndIndexByUid(const int32_t uid, InnerB
         return ERR_BUNDLE_MANAGER_INVALID_UID;
     }
 
-    if (bundleInfoIter->second.IsDisabled()) {
-        APP_LOGD("app %{public}s is disabled", bundleInfoIter->second.GetBundleName().c_str());
-        return ERR_BUNDLE_MANAGER_INVALID_UID;
-    }
     if (bundleInfoIter->second.GetUid(userId, appIndex) == uid) {
         innerBundleInfo = bundleInfoIter->second;
         return ERR_OK;
@@ -3533,10 +3533,11 @@ bool BundleDataMgr::HasUserInstallInBundle(
 }
 
 bool BundleDataMgr::GetBundleStats(const std::string &bundleName,
-    const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t appIndex) const
+    const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t appIndex, const uint32_t statFlag) const
 {
     int32_t responseUserId = -1;
     int32_t uid = -1;
+    std::vector<std::string> moduleNameList;
     {
         std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
         const auto infoItem = bundleInfos_.find(bundleName);
@@ -3545,15 +3546,14 @@ bool BundleDataMgr::GetBundleStats(const std::string &bundleName,
         }
         responseUserId = infoItem->second.GetResponseUserId(userId);
         uid = infoItem->second.GetUid(responseUserId, appIndex);
+        infoItem->second.GetModuleNames(moduleNameList);
     }
-
-    ErrCode ret =
-        InstalldClient::GetInstance()->GetBundleStats(bundleName, responseUserId, bundleStats, uid, appIndex);
+    ErrCode ret = InstalldClient::GetInstance()->GetBundleStats(
+        bundleName, responseUserId, bundleStats, uid, appIndex, statFlag, moduleNameList);
     if (ret != ERR_OK) {
         APP_LOGW("%{public}s getStats failed", bundleName.c_str());
         return false;
     }
-
     {
         std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
         const auto infoItem = bundleInfos_.find(bundleName);
@@ -3562,6 +3562,9 @@ bool BundleDataMgr::GetBundleStats(const std::string &bundleName,
         }
         if (appIndex == 0 && infoItem->second.IsPreInstallApp() && !bundleStats.empty()) {
             for (const auto &innerModuleInfo : infoItem->second.GetInnerModuleInfos()) {
+                if (innerModuleInfo.second.hapPath.find(Constants::BUNDLE_CODE_DIR) == 0) {
+                    continue;
+                }
                 bundleStats[0] += BundleUtil::GetFileSize(innerModuleInfo.second.hapPath);
             }
         }
@@ -4224,7 +4227,7 @@ ErrCode BundleDataMgr::IsApplicationEnabled(
 }
 
 ErrCode BundleDataMgr::SetApplicationEnabled(const std::string &bundleName,
-    int32_t appIndex, bool isEnable, int32_t userId)
+    int32_t appIndex, bool isEnable, const std::string &caller, int32_t userId)
 {
     APP_LOGD("SetApplicationEnabled %{public}s", bundleName.c_str());
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
@@ -4241,7 +4244,7 @@ ErrCode BundleDataMgr::SetApplicationEnabled(const std::string &bundleName,
 
     InnerBundleInfo& newInfo = infoItem->second;
     if (appIndex != 0) {
-        auto ret = newInfo.SetCloneApplicationEnabled(isEnable, appIndex, requestUserId);
+        auto ret = newInfo.SetCloneApplicationEnabled(isEnable, appIndex, caller, requestUserId);
         if (ret != ERR_OK) {
             APP_LOGW("SetCloneApplicationEnabled for innerBundleInfo fail, errCode is %{public}d", ret);
             return ret;
@@ -4252,7 +4255,7 @@ ErrCode BundleDataMgr::SetApplicationEnabled(const std::string &bundleName,
         }
         return ERR_OK;
     }
-    auto ret = newInfo.SetApplicationEnabled(isEnable, requestUserId);
+    auto ret = newInfo.SetApplicationEnabled(isEnable, caller, requestUserId);
     if (ret != ERR_OK) {
         APP_LOGW("SetApplicationEnabled failed, err %{public}d", ret);
         return ret;
@@ -4349,7 +4352,7 @@ ErrCode BundleDataMgr::IsAbilityEnabled(const AbilityInfo &abilityInfo, int32_t 
         APP_LOGE("appIndex %{public}d is invalid", appIndex);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INVALID_APP_INDEX;
     }
-    const InnerBundleInfo &innerBundleInfo = infoItem->second;
+    InnerBundleInfo innerBundleInfo = infoItem->second;
     auto ability = innerBundleInfo.FindAbilityInfoV9(
         abilityInfo.moduleName, abilityInfo.name);
     if (!ability) {
@@ -4664,6 +4667,9 @@ bool BundleDataMgr::RestoreUidAndGid()
                 } else {
                     bundleIdMap_[bundleId] = cloneBundleName;
                 }
+                BundleUtil::MakeFsConfig(cloneBundleName, bundleId, ServiceConstants::HMDFS_CONFIG_PATH);
+                BundleUtil::MakeFsConfig(cloneBundleName, bundleId,
+                    ServiceConstants::SHAREFS_CONFIG_PATH);
             }
         }
     }
@@ -4834,6 +4840,24 @@ bool BundleDataMgr::GetShortcutInfos(
     GetShortcutInfosByInnerBundleInfo(innerBundleInfo, shortcutInfos);
     return true;
 }
+
+std::string BundleDataMgr::TryGetRawDataByExtractor(const std::string &hapPath, const std::string &profileName,
+    const AbilityInfo &abilityInfo) const
+{
+    std::string rawData;
+    GetJsonProfileByExtractor(hapPath, profileName, rawData);
+    if (rawData.empty()) { // if get failed ,try get from resmgr
+        BundleMgrClient bundleMgrClient;
+        std::vector<std::string> rawJson;
+        if (!bundleMgrClient.GetResConfigFile(abilityInfo, META_DATA_SHORTCUTS_NAME, rawJson)) {
+            APP_LOGD("GetResConfigFile return false");
+            return "";
+        }
+        return rawJson.empty() ? "" : rawJson[0];
+    }
+    return rawData;
+}
+
 bool BundleDataMgr::GetShortcutInfosByInnerBundleInfo(
     const InnerBundleInfo &info, std::vector<ShortcutInfo> &shortcutInfos) const
 {
@@ -4858,7 +4882,7 @@ bool BundleDataMgr::GetShortcutInfosByInnerBundleInfo(
                 return false;
             }
             std::string profileName = PROFILE_PATH + resName.substr(pos + strlen(PROFILE_PREFIX)) + JSON_SUFFIX;
-            GetJsonProfileByExtractor(hapPath, profileName, rawData);
+            rawData = TryGetRawDataByExtractor(hapPath, profileName, abilityInfo);
             break;
         }
     }
@@ -5034,10 +5058,6 @@ bool BundleDataMgr::GetInnerBundleUserInfoByUserId(const std::string &bundleName
         APP_LOGW("bundleName:%{public}s not exist", bundleName.c_str());
         return false;
     }
-    if (infoItem->second.IsDisabled()) {
-        APP_LOGW("app %{public}s is disabled", infoItem->second.GetBundleName().c_str());
-        return false;
-    }
 
     return infoItem->second.GetInnerBundleUserInfo(requestUserId, innerBundleUserInfo);
 }
@@ -5122,10 +5142,6 @@ bool BundleDataMgr::GetInnerBundleUserInfos(
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
         APP_LOGW_NOFUNC("%{public}s not exist", bundleName.c_str());
-        return false;
-    }
-    if (infoItem->second.IsDisabled()) {
-        APP_LOGW("app %{public}s is disabled", infoItem->second.GetBundleName().c_str());
         return false;
     }
 
@@ -5280,7 +5296,7 @@ ErrCode BundleDataMgr::QueryExtensionAbilityInfosByExtensionTypeName(const std::
     return ERR_OK;
 }
 
-void BundleDataMgr::GetAllExtensionInfosByExtensionTypeName(const std::string &typeName, uint32_t flags, int32_t userId,
+void BundleDataMgr::GetOneExtensionInfosByExtensionTypeName(const std::string &typeName, uint32_t flags, int32_t userId,
     const InnerBundleInfo &info, std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex) const
 {
     auto extensionInfos = info.GetInnerExtensionInfos();
@@ -5755,7 +5771,7 @@ void BundleDataMgr::GetExtensionAbilityInfoByTypeName(uint32_t flags, int32_t us
                 continue;
             }
             int32_t responseUserId = item.second.GetResponseUserId(userId);
-            GetAllExtensionInfosByExtensionTypeName(typeName, flags, responseUserId, item.second, infos);
+            GetOneExtensionInfosByExtensionTypeName(typeName, flags, responseUserId, item.second, infos);
             if (infos.size() > 0) {
                 return;
             }
@@ -6558,7 +6574,7 @@ bool BundleDataMgr::UpdateQuickFixInnerBundleInfo(const std::string &bundleName,
     return false;
 }
 
-bool BundleDataMgr::UpdateInnerBundleInfo(const InnerBundleInfo &innerBundleInfo)
+bool BundleDataMgr::UpdateInnerBundleInfo(const InnerBundleInfo &innerBundleInfo, bool needSaveStorage)
 {
     std::string bundleName = innerBundleInfo.GetBundleName();
     if (bundleName.empty()) {
@@ -6573,12 +6589,12 @@ bool BundleDataMgr::UpdateInnerBundleInfo(const InnerBundleInfo &innerBundleInfo
         return false;
     }
 
-    if (dataStorage_->SaveStorageBundleInfo(innerBundleInfo)) {
-        bundleInfos_.at(bundleName) = innerBundleInfo;
-        return true;
+    if (needSaveStorage && !dataStorage_->SaveStorageBundleInfo(innerBundleInfo)) {
+        APP_LOGE("to update InnerBundleInfo:%{public}s failed", bundleName.c_str());
+        return false;
     }
-    APP_LOGE("to update InnerBundleInfo:%{public}s failed", bundleName.c_str());
-    return false;
+    bundleInfos_.at(bundleName) = innerBundleInfo;
+    return true;
 }
 
 bool BundleDataMgr::QueryOverlayInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info)
@@ -7560,7 +7576,6 @@ void BundleDataMgr::BuildExternalOverlayConnection(const std::string &moduleName
                     info.second.SetOverlayModuleState(overlayModule, OVERLAY_ENABLE, innerUserId);
                 }
             }
-            dataStorage_->SaveStorageBundleInfo(info.second);
         }
     }
 }
@@ -7618,7 +7633,9 @@ bool BundleDataMgr::IsUpdateInnerBundleInfoSatisified(const InnerBundleInfo &old
     const InnerBundleInfo &newInfo) const
 {
     return newInfo.GetApplicationBundleType() == BundleType::APP_SERVICE_FWK ||
-        !oldInfo.HasEntry() || newInfo.HasEntry();
+        !oldInfo.HasEntry() || newInfo.HasEntry() ||
+        (oldInfo.GetApplicationBundleType() == BundleType::ATOMIC_SERVICE &&
+        oldInfo.GetVersionCode() < newInfo.GetVersionCode());
 }
 
 std::string BundleDataMgr::GetModuleNameByBundleAndAbility(
@@ -7812,17 +7829,38 @@ ErrCode BundleDataMgr::CreateBundleDataDir(int32_t userId)
     APP_LOGI("begin create dirs");
     auto res = InstalldClient::GetInstance()->CreateBundleDataDirWithVector(createDirParams);
     APP_LOGI("end, res %{public}d", res);
-    CreateEl5Dir(el5Params);
+    CreateEl5Dir(el5Params, true);
     return res;
 }
 
-void BundleDataMgr::CreateEl5Dir(const std::vector<CreateDirParam> &el5Params)
+void BundleDataMgr::CreateEl5Dir(const std::vector<CreateDirParam> &el5Params, bool needSaveStorage)
 {
     for (const auto &el5Param : el5Params) {
         APP_LOGI("-n %{public}s -u %{public}d", el5Param.bundleName.c_str(), el5Param.userId);
         InnerCreateEl5Dir(el5Param);
-        SetEl5DirPolicy(el5Param);
+        SetEl5DirPolicy(el5Param, needSaveStorage);
     }
+}
+
+int32_t BundleDataMgr::GetUidByBundleName(const std::string &bundleName, int32_t userId, int32_t appIndex) const
+{
+    if (bundleName.empty()) {
+        APP_LOGW("bundleName is empty");
+        return Constants::INVALID_UID;
+    }
+
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGW_NOFUNC("FetchInnerBundleInfo not found %{public}s", bundleName.c_str());
+        return Constants::INVALID_UID;
+    }
+    const InnerBundleInfo &innerBundleInfo = infoItem->second;
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = GetUserIdByCallingUid();
+    }
+    int32_t responseUserId = innerBundleInfo.GetResponseUserId(userId);
+    return innerBundleInfo.GetUid(responseUserId, appIndex);
 }
 
 void BundleDataMgr::InnerCreateEl5Dir(const CreateDirParam &el5Param)
@@ -7854,7 +7892,7 @@ void BundleDataMgr::InnerCreateEl5Dir(const CreateDirParam &el5Param)
     }
 }
 
-void BundleDataMgr::SetEl5DirPolicy(const CreateDirParam &el5Param)
+void BundleDataMgr::SetEl5DirPolicy(const CreateDirParam &el5Param, bool needSaveStorage)
 {
     InnerBundleInfo info;
     if (!FetchInnerBundleInfo(el5Param.bundleName, info)) {
@@ -7875,7 +7913,7 @@ void BundleDataMgr::SetEl5DirPolicy(const CreateDirParam &el5Param)
     }
     LOG_D(BMS_TAG_INSTALLER, "%{public}s, keyId: %{public}s", info.GetBundleName().c_str(), keyId.c_str());
     info.SetkeyId(el5Param.userId, keyId);
-    if (!UpdateInnerBundleInfo(info)) {
+    if (!UpdateInnerBundleInfo(info, needSaveStorage)) {
         LOG_E(BMS_TAG_INSTALLER, "save keyId failed");
     }
 }
@@ -8613,11 +8651,8 @@ ErrCode BundleDataMgr::GetAppIdByBundleName(
     if (item == bundleInfos_.end()) {
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
-    const InnerBundleInfo &innerBundleInfo = item->second;
-    if (innerBundleInfo.IsDisabled()) {
-        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
-    }
-    appId = innerBundleInfo.GetBaseBundleInfo().appId;
+
+    appId = item->second.GetBaseBundleInfo().appId;
     return ERR_OK;
 }
 
@@ -8637,7 +8672,7 @@ ErrCode BundleDataMgr::GetSignatureInfoByBundleName(const std::string &bundleNam
 }
 
 ErrCode BundleDataMgr::UpdateAppEncryptedStatus(
-    const std::string &bundleName, bool isExisted, int32_t appIndex)
+    const std::string &bundleName, bool isExisted, int32_t appIndex, bool needSaveStorage)
 {
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto item = bundleInfos_.find(bundleName);
@@ -8654,7 +8689,7 @@ ErrCode BundleDataMgr::UpdateAppEncryptedStatus(
         LOG_E(BMS_TAG_DEFAULT, "dataStorage_ nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    if (!dataStorage_->SaveStorageBundleInfo(item->second)) {
+    if (needSaveStorage && !dataStorage_->SaveStorageBundleInfo(item->second)) {
         APP_LOGE("SaveStorageBundleInfo failed for bundle %{public}s", bundleName.c_str());
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
@@ -8797,41 +8832,6 @@ ErrCode BundleDataMgr::GetContinueBundleNames(
     return ERR_OK;
 }
 
-ErrCode BundleDataMgr::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    auto uid = IPCSkeleton::GetCallingUid();
-    int32_t userId = GetUserIdByUid(uid);
-    int32_t bundleId = uid - userId * Constants::BASE_USER_RANGE;
-    std::string keyName;
-    {
-        std::shared_lock<std::shared_mutex> bundleIdLock(bundleIdMapMutex_);
-        auto bundleIdIter = bundleIdMap_.find(bundleId);
-        if (bundleIdIter == bundleIdMap_.end()) {
-            LOG_W(BMS_TAG_QUERY, "uid %{public}d not exist", uid);
-            return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
-        }
-        keyName = bundleIdIter->second;
-    }
-    std::string bundleName = keyName;
-    int32_t appIndex = 0;
-    GetBundleNameAndIndexByName(keyName, bundleName, appIndex);
-    {
-        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
-        auto bundleInfoIter = bundleInfos_.find(bundleName);
-        if (bundleInfoIter == bundleInfos_.end()) {
-            LOG_W(BMS_TAG_QUERY, "bundleName %{public}s not existed", bundleName.c_str());
-            return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
-        }
-        const InnerBundleInfo &innerBundleInfo = bundleInfoIter->second;
-        innerBundleInfo.GetBundleInfoV9(flags, bundleInfo, userId, appIndex);
-    }
-    ProcessBundleMenu(bundleInfo, flags, true);
-    ProcessBundleRouterMap(bundleInfo, flags);
-    LOG_D(BMS_TAG_QUERY, "getForSelf -n %{public}s, -u (%{public}d)", bundleName.c_str(), userId);
-    return ERR_OK;
-}
-
 ErrCode BundleDataMgr::IsBundleInstalled(const std::string &bundleName, int32_t userId,
     int32_t appIndex, bool &isInstalled)
 {
@@ -8879,6 +8879,149 @@ ErrCode BundleDataMgr::IsBundleInstalled(const std::string &bundleName, int32_t 
         }
     }
     isInstalled = false;
+    return ERR_OK;
+}
+
+void BundleDataMgr::UpdateIsPreInstallApp(const std::string &bundleName, bool isPreInstallApp)
+{
+    APP_LOGD("UpdateIsPreInstallApp %{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        APP_LOGW("bundleName is empty");
+        return;
+    }
+
+    std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGW("can not find bundle %{public}s", bundleName.c_str());
+        return;
+    }
+
+    if (infoItem->second.IsPreInstallApp() != isPreInstallApp) {
+        infoItem->second.SetIsPreInstallApp(isPreInstallApp);
+        SaveInnerBundleInfo(infoItem->second);
+    }
+}
+
+ErrCode BundleDataMgr::GetBundleNameByAppId(const std::string &appId, std::string &bundleName)
+{
+    APP_LOGD("start GetBundleNameByAppId %{private}s", appId.c_str());
+    if (appId.empty()) {
+        APP_LOGW("appId is empty");
+        return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
+    }
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    for (const auto &[key, innerInfo] : bundleInfos_) {
+        if (innerInfo.GetAppId() == appId || innerInfo.GetAppIdentifier() == appId) {
+            bundleName = key;
+            return ERR_OK;
+        }
+    }
+    APP_LOGI("get bundleName failed %{private}s", appId.c_str());
+    return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+}
+
+ErrCode BundleDataMgr::GetDirForAtomicService(const std::string &bundleName, AccountSA::OhosAccountInfo &accountInfo,
+    std::string &dataDir) const
+{
+    if (accountInfo.uid_.empty()) {
+        auto ret = AccountSA::OhosAccountKits::GetInstance().GetOhosAccountInfo(accountInfo);
+        if (ret != ERR_OK) {
+            APP_LOGE("GetOhosAccountInfo failed, errCode: %{public}d", ret);
+            return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+        }
+    }
+    dataDir = ATOMIC_SERVICE_DIR_PREFIX + accountInfo.uid_ + PLUS + bundleName;
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::GetDirByBundleNameAndAppIndexAndType(const std::string &bundleName, const int32_t appIndex,
+    const BundleType type, AccountSA::OhosAccountInfo &accountInfo, std::string &dataDir) const
+{
+    if (type == BundleType::ATOMIC_SERVICE) {
+        return GetDirForAtomicService(bundleName, accountInfo, dataDir);
+    }
+
+    if (appIndex == 0) {
+        dataDir = bundleName;
+    } else {
+        dataDir = CLONE_APP_DIR_PREFIX + std::to_string(appIndex) + PLUS + bundleName;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::GetDirByBundleNameAndAppIndex(const std::string &bundleName, const int32_t appIndex,
+    std::string &dataDir) const
+{
+    APP_LOGD("start GetDir bundleName : %{public}s appIndex : %{public}d", bundleName.c_str(), appIndex);
+    if (appIndex < 0) {
+        return ERR_BUNDLE_MANAGER_GET_DIR_INVALID_APP_INDEX;
+    }
+    AccountSA::OhosAccountInfo accountInfo;
+    BundleType type;
+    GetBundleType(bundleName, type);
+    return GetDirByBundleNameAndAppIndexAndType(bundleName, appIndex, type, accountInfo, dataDir);
+}
+
+std::vector<int32_t> BundleDataMgr::GetCloneAppIndexesByInnerBundleInfo(const InnerBundleInfo &innerBundleInfo,
+    int32_t userId) const
+{
+    std::vector<int32_t> cloneAppIndexes;
+    InnerBundleUserInfo innerBundleUserInfo;
+    if (!innerBundleInfo.GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
+        return cloneAppIndexes;
+    }
+    const std::map<std::string, InnerBundleCloneInfo> &cloneInfos = innerBundleUserInfo.cloneInfos;
+    if (cloneInfos.empty()) {
+        return cloneAppIndexes;
+    }
+    for (const auto &cloneInfo : cloneInfos) {
+        LOG_D(BMS_TAG_QUERY, "get cloneAppIndexes by inner bundle info: %{public}d", cloneInfo.second.appIndex);
+        cloneAppIndexes.emplace_back(cloneInfo.second.appIndex);
+    }
+    return cloneAppIndexes;
+}
+
+ErrCode BundleDataMgr::GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) const
+{
+    APP_LOGD("start GetAllBundleDirs");
+    int32_t requestUserId = GetUserId(userId);
+    if (requestUserId == Constants::INVALID_USERID) {
+        APP_LOGE("invalid userid :%{public}d", userId);
+        return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
+    }
+    AccountSA::OhosAccountInfo accountInfo;
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    for (const auto &item : bundleInfos_) {
+        const InnerBundleInfo &info = item.second;
+        std::string bundleName = info.GetBundleName();
+        int32_t responseUserId = info.GetResponseUserId(requestUserId);
+        if (responseUserId == Constants::INVALID_USERID) {
+            APP_LOGD("bundle %{public}s is not installed in user %{public}d or 0", bundleName.c_str(), userId);
+            continue;
+        }
+        BundleType type = info.GetApplicationBundleType();
+        if (type != BundleType::ATOMIC_SERVICE && type != BundleType::APP) {
+            continue;
+        }
+
+        std::vector<int32_t> allAppIndexes = {0};
+        if (type == BundleType::APP) {
+            std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexesByInnerBundleInfo(info, responseUserId);
+            allAppIndexes.insert(allAppIndexes.end(), cloneAppIndexes.begin(), cloneAppIndexes.end());
+        }
+        for (int32_t appIndex: allAppIndexes) {
+            std::string dataDir;
+            if (GetDirByBundleNameAndAppIndexAndType(bundleName, appIndex, type, accountInfo, dataDir) != ERR_OK) {
+                return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+            }
+            BundleDir bundleDir;
+            bundleDir.bundleName = bundleName;
+            bundleDir.appIndex = appIndex;
+            bundleDir.dir = dataDir;
+            bundleDirs.emplace_back(bundleDir);
+        }
+    }
     return ERR_OK;
 }
 }  // namespace AppExecFwk

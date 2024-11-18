@@ -25,6 +25,7 @@
 #include <shared_mutex>
 #include <string>
 
+#include "bundle_dir.h"
 #include "want.h"
 
 #include "ability_info.h"
@@ -54,6 +55,7 @@
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "element.h"
 #endif
+#include "ohos_account_kits.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -113,7 +115,8 @@ public:
      * @param oldInfo Indicates the old InnerBundleInfo object.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    bool RemoveModuleInfo(const std::string &bundleName, const std::string &modulePackage, InnerBundleInfo &oldInfo);
+    bool RemoveModuleInfo(const std::string &bundleName, const std::string &modulePackage, InnerBundleInfo &oldInfo,
+        bool needSaveStorage = true);
 
     bool RemoveHspModuleByVersionCode(int32_t versionCode, InnerBundleInfo &info);
     /**
@@ -125,7 +128,7 @@ public:
      */
     bool UpdateInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo);
 
-    bool UpdateInnerBundleInfo(const InnerBundleInfo &innerBundleInfo);
+    bool UpdateInnerBundleInfo(const InnerBundleInfo &innerBundleInfo, bool needSaveStorage = true);
     /**
      * @brief Get an InnerBundleInfo if exist (will change the status to DISABLED).
      * @param bundleName Indicates the bundle name.
@@ -241,7 +244,8 @@ public:
      * @return Returns ERR_OK if the application is successfully obtained; returns error code otherwise.
      */
     ErrCode GetApplicationInfoV9(
-        const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo) const;
+        const std::string &appName, int32_t flags, int32_t userId,
+        ApplicationInfo &appInfo, const int32_t appIndex = 0) const;
     /**
      * @brief Obtains the ApplicationInfo based on a given bundle name.
      * @param appName Indicates the application bundle name to be queried.
@@ -449,7 +453,7 @@ public:
      * @return Returns result of the operation.
      */
     ErrCode SetApplicationEnabled(const std::string &bundleName, int32_t appIndex, bool isEnable,
-        int32_t userId = Constants::UNSPECIFIED_USERID);
+        const std::string &caller, int32_t userId = Constants::UNSPECIFIED_USERID);
     /**
      * @brief Sets whether to enable a specified ability through the proxy object.
      * @param abilityInfo Indicates information about the ability to check.
@@ -766,7 +770,8 @@ public:
 #endif
 
     bool GetBundleStats(const std::string &bundleName,
-        const int32_t userId, std::vector<int64_t> &bundleStats, const int32_t appIndex = 0) const;
+        const int32_t userId, std::vector<int64_t> &bundleStats,
+        const int32_t appIndex = 0, const uint32_t statFlag = 0) const;
     bool GetAllBundleStats(const int32_t userId, std::vector<int64_t> &bundleStats) const;
     bool HasUserInstallInBundle(const std::string &bundleName, const int32_t userId) const;
     bool GetAllDependentModuleNames(const std::string &bundleName, const std::string &moduleName,
@@ -926,6 +931,8 @@ public:
     bool DeleteRouterInfo(const std::string &bundleName, const std::string &moduleName);
     void GetAllBundleNames(std::set<std::string> &bundleNames);
 
+    void UpdateIsPreInstallApp(const std::string &bundleName, bool isPreInstallApp);
+
     /**
      * @brief Check whether the link can be opened.
      * @param link Indicates the link to be opened.
@@ -964,7 +971,8 @@ public:
 
     ErrCode GetSignatureInfoByBundleName(const std::string &bundleName, SignatureInfo &signatureInfo) const;
 
-    ErrCode UpdateAppEncryptedStatus(const std::string &bundleName, bool isExisted, int32_t appIndex = 0);
+    ErrCode UpdateAppEncryptedStatus(const std::string &bundleName, bool isExisted,
+        int32_t appIndex = 0, bool needSaveStorage = true);
 
     ErrCode AddDesktopShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId);
     ErrCode DeleteDesktopShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId);
@@ -985,15 +993,19 @@ public:
         const std::string &continueBundleName, std::vector<std::string> &bundleNames, int32_t userId);
 
     ErrCode IsBundleInstalled(const std::string &bundleName, int32_t userId, int32_t appIndex, bool &isInstalled);
-    void CreateEl5Dir(const std::vector<CreateDirParam> &el5Params);
+    void CreateEl5Dir(const std::vector<CreateDirParam> &el5Params, bool needSaveStorage = false);
+    int32_t GetUidByBundleName(const std::string &bundleName, int32_t userId, int32_t appIndex) const;
+    ErrCode GetBundleNameByAppId(const std::string &appId, std::string &bundleName);
+    ErrCode GetDirForAtomicService(const std::string &bundleName, AccountSA::OhosAccountInfo &accountInfo,
+        std::string &dataDir) const;
+    ErrCode GetDirByBundleNameAndAppIndex(const std::string &bundleName, const int32_t appIndex,
+        std::string &dataDir) const;
+    ErrCode GetDirByBundleNameAndAppIndexAndType(const std::string &bundleName, const int32_t appIndex,
+    const BundleType type, AccountSA::OhosAccountInfo &accountInfo, std::string &dataDir) const;
+    std::vector<int32_t> GetCloneAppIndexesByInnerBundleInfo(const InnerBundleInfo &innerBundleInfo,
+        int32_t userId) const;
+    ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) const;
 
-    /**
-     * @brief Obtains the BundleInfo based on a given bundle name.
-     * @param flags Indicates the information contained in the BundleInfo object to be returned.
-     * @param bundleInfo Indicates the obtained BundleInfo object.
-     * @return Returns ERR_OK if the BundleInfo is successfully obtained; returns error code otherwise.
-     */
-    ErrCode GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo);
 private:
     /**
      * @brief Init transferStates.
@@ -1061,9 +1073,9 @@ private:
         std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex = 0) const;
     void GetAllExtensionInfos(uint32_t flags, int32_t userId, const InnerBundleInfo &info,
         std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex = 0) const;
-    void GetAllExtensionInfosByExtensionTypeName(const std::string &typeName, uint32_t flags, int32_t userId,
+    void GetOneExtensionInfosByExtensionTypeName(const std::string &typeName, uint32_t flags, int32_t userId,
         const InnerBundleInfo &info, std::vector<ExtensionAbilityInfo> &infos, int32_t appIndex = 0) const;
-    bool MatchUtd(const Skill &skill, const std::string &utd, int32_t count) const;
+    bool MatchUtd(Skill &skill, const std::string &utd, int32_t count) const;
     bool MatchUtd(const std::string &skillUtd, const std::string &wantUtd) const;
     bool MatchTypeWithUtd(const std::string &mimeType, const std::string &wantUtd) const;
     std::vector<int32_t> GetCloneAppIndexesNoLock(const std::string &bundleName, int32_t userId) const;
@@ -1079,7 +1091,7 @@ private:
     void FilterAbilityInfosByModuleName(const std::string &moduleName, std::vector<AbilityInfo> &abilityInfos) const;
     void CreateGroupDir(const InnerBundleInfo &innerBundleInfo, int32_t userId) const;
     void InnerCreateEl5Dir(const CreateDirParam &el5Param);
-    void SetEl5DirPolicy(const CreateDirParam &el5Param);
+    void SetEl5DirPolicy(const CreateDirParam &el5Param, bool needSaveStorage);
 
     void FilterExtensionAbilityInfosByModuleName(const std::string &moduleName,
         std::vector<ExtensionAbilityInfo> &extensionInfos) const;
@@ -1191,6 +1203,8 @@ private:
         std::vector<ExtensionAbilityInfo> &infos, const std::string &typeName) const;
     bool GetShortcutInfosByInnerBundleInfo(
         const InnerBundleInfo &info, std::vector<ShortcutInfo> &shortcutInfos) const;
+    std::string TryGetRawDataByExtractor(const std::string &hapPath, const std::string &profileName,
+        const AbilityInfo &abilityInfo) const;
 private:
     mutable std::shared_mutex bundleInfoMutex_;
     mutable std::mutex stateMutex_;

@@ -21,6 +21,7 @@
 #include "application_info.h"
 #include "app_provision_info.h"
 #include "bundle_constants.h"
+#include "bundle_dir.h"
 #include "bundle_event_callback_interface.h"
 #include "bundle_info.h"
 #include "bundle_pack_info.h"
@@ -1228,7 +1229,7 @@ public:
     }
 
     virtual bool GetBundleStats(const std::string &bundleName, int32_t userId, std::vector<int64_t> &bundleStats,
-        int32_t appIndex = 0)
+        int32_t appIndex = 0, uint32_t statFlag = 0)
     {
         return false;
     }
@@ -1596,6 +1597,32 @@ public:
 
     virtual ErrCode IsBundleInstalled(const std::string &bundleName, int32_t userId,
         int32_t appIndex, bool &isInstalled)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetCompatibleDeviceTypeNative(std::string &deviceType)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetCompatibleDeviceType(const std::string &bundleName, std::string &deviceType)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetBundleNameByAppId(const std::string &appId, std::string &bundleName)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetDirByBundleNameAndAppIndex(const std::string &bundleName, const int32_t appIndex,
+        std::string &dataDir)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }

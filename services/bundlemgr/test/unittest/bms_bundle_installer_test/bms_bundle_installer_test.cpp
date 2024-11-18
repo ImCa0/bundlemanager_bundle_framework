@@ -208,6 +208,7 @@ ErrCode BmsBundleInstallerTest::InstallThirdPartyBundle(const std::string &fileP
     InstallParam installParam;
     installParam.userId = USERID;
     installParam.installFlag = InstallFlag::NORMAL;
+    installParam.withCopyHaps = true;
     bool result = installer->Install(filePath, installParam, receiver);
     EXPECT_TRUE(result);
     return receiver->GetResultCode();
@@ -229,6 +230,7 @@ ErrCode BmsBundleInstallerTest::UpdateThirdPartyBundle(const std::string &filePa
     InstallParam installParam;
     installParam.userId = USERID;
     installParam.installFlag = InstallFlag::REPLACE_EXISTING;
+    installParam.withCopyHaps = true;
     bool result = installer->Install(filePath, installParam, receiver);
     EXPECT_TRUE(result);
     return receiver->GetResultCode();
@@ -374,20 +376,6 @@ void BmsBundleInstallerTest::ClearBundleInfo()
     EXPECT_TRUE(result) << "the bundle info in db clear fail: " << BUNDLE_NAME;
 }
 
-
-/**
- * @tc.number: SetEncryptionDirPolicy_0100
- * @tc.name: test SetEncryptionDirPolicy
- * @tc.desc: test SetEncryptionDirPolicy of BaseBundleInstaller
-*/
-HWTEST_F(BmsBundleInstallerTest, SetEncryptionDirPolicy_0100, Function | SmallTest | Level0)
-{
-    BaseBundleInstaller installer;
-    InnerBundleInfo info;
-    bool ret = installer.SetEncryptionDirPolicy(info);
-    EXPECT_FALSE(ret);
-}
-
 /**
  * @tc.number: PrepareSkillUri_0100
  * @tc.name: test PrepareSkillUri
@@ -509,7 +497,7 @@ HWTEST_F(BmsBundleInstallerTest, ThirdPartyInstall_0100, Function | SmallTest | 
     StopInstalldService();
     std::string bundleFile = RESOURCE_ROOT_PATH + TYPE_BUNDLE;
     auto result = InstallThirdPartyBundle(bundleFile);
-    EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_GET_PROXY_ERROR);
+    EXPECT_EQ(result, ERR_APPEXECFWK_INSTALL_SYSCAP_FAILED_AND_DEVICE_TYPE_ERROR);
 }
 
 /**
@@ -611,6 +599,7 @@ HWTEST_F(BmsBundleInstallerTest, CreateInstallTask_0100, Function | SmallTest | 
     EXPECT_NE(receiver, nullptr);
     InstallParam installParam;
     installParam.userId = USERID;
+    installParam.withCopyHaps = true;
     std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
     GetBundleInstallerManager()->CreateInstallTask(bundleFile, installParam, receiver);
     ErrCode result = receiver->GetResultCode();
@@ -631,6 +620,7 @@ HWTEST_F(BmsBundleInstallerTest, CreateInstallTask_0200, Function | SmallTest | 
     EXPECT_NE(receiver, nullptr);
     InstallParam installParam;
     installParam.userId = USERID;
+    installParam.withCopyHaps = true;
     std::string bundleFile = RESOURCE_ROOT_PATH + INVALID_BUNDLE;
     GetBundleInstallerManager()->CreateInstallTask(bundleFile, installParam, receiver);
     ErrCode result = receiver->GetResultCode();
@@ -1918,6 +1908,35 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1800, Function | SmallTest 
 }
 
 /**
+ * @tc.number: baseBundleInstaller_1900
+ * @tc.name: test RemoveDataPreloadHapFiles
+ * @tc.desc: 1.Test the RemoveDataPreloadHapFiles of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_1900, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    installer.dataMgr_ = nullptr;
+    bool ret = installer.RemoveDataPreloadHapFiles(BUNDLE_NAME);
+    EXPECT_EQ(ret, false);
+
+    installer.dataMgr_ = GetBundleDataMgr();
+    ret = installer.RemoveDataPreloadHapFiles(BUNDLE_NAME);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: baseBundleInstaller_2000
+ * @tc.name: test IsDataPreloadHap
+ * @tc.desc: 1.Test the IsDataPreloadHap of BaseBundleInstaller
+*/
+HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_2000, Function | SmallTest | Level0)
+{
+    BaseBundleInstaller installer;
+    bool ret = installer.IsDataPreloadHap(SYSTEMFIEID_HAP_PATH);
+    EXPECT_EQ(ret, false);
+}
+
+/**
  * @tc.number: baseBundleInstaller_2100
  * @tc.name: test baseBundleInstaller
  * @tc.desc: 1.Test the dataMgr_ is nullptr
@@ -3062,7 +3081,7 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_0100, Function | SmallTest | Lev
     bundlePaths.push_back(bundlePath);
     BundleInstallChecker installChecker;
     auto ret = installChecker.CheckSysCap(bundlePaths);
-    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARSE_RPCID_FAILED);
 
     UnInstallBundle(BUNDLE_BACKUP_NAME);
 }
@@ -3940,6 +3959,7 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5000, Function | SmallTest 
     inBundlePaths.emplace_back(bundleFile);
     InstallParam installParam;
     installParam.isPreInstallApp = false;
+    installParam.withCopyHaps = true;
     auto appType = Constants::AppType::THIRD_PARTY_APP;
     int32_t uid = 0;
     ErrCode ret = installer.ProcessBundleInstall(
@@ -5848,7 +5868,7 @@ HWTEST_F(BmsBundleInstallerTest, RemoveOldHapIfOTA_0030, Function | SmallTest | 
     BaseBundleInstaller installer;
     installer.RemoveOldHapIfOTA(installParam, newInfos, oldInfo);
     auto exist = access(SYSTEMFIEID_HAP_PATH.c_str(), F_OK);
-    EXPECT_EQ(exist, -1);
+    EXPECT_EQ(exist, 0);
     UnInstallBundle(SYSTEMFIEID_NAME);
 }
 
@@ -6166,8 +6186,6 @@ HWTEST_F(BmsBundleInstallerTest, RollbackHmpCommonInfo_0100, Function | SmallTes
     BaseBundleInstaller installer;
 
     InnerBundleInfo info;
-    std::string dir;
-    installer.CreateScreenLockProtectionExistDirs(info, dir);
 
     std::vector<std::string> extensionDataGroupIds;
     std::vector<std::string> bundleDataGroupIds;

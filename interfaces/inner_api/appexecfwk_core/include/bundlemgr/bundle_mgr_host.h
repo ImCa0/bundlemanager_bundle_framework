@@ -839,6 +839,14 @@ private:
 
     ErrCode HandleIsBundleInstalled(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleGetCompatibleDeviceTypeNative(MessageParcel &data, MessageParcel &reply);
+    
+    ErrCode HandleGetCompatibleDeviceType(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetBundleNameByAppId(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetDirByBundleNameAndAppIndex(MessageParcel &data, MessageParcel &reply);
+    ErrCode HandleGetAllBundleDirs(MessageParcel &data, MessageParcel &reply);
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.

@@ -40,6 +40,7 @@ public:
     bool CheckApiInfo(const BundleInfo &bundleInfo, uint32_t sdkVersion);
     bool CheckApiInfo(uint32_t compatibleVersion, uint32_t sdkVersion);
     ErrCode HapVerify(const std::string &filePath, Security::Verify::HapVerifyResult &hapVerifyResult);
+    bool IsRdDevice();
     ErrCode QueryAbilityInfos(const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfos);
     ErrCode QueryAbilityInfosWithFlag(const Want &want, int32_t flags, int32_t userId,
         std::vector<AbilityInfo> &abilityInfos, bool isNewVersion = false);
@@ -75,6 +76,7 @@ public:
     void CheckBundleNameAndStratAbility(const std::string &bundleName, const std::string &appIdentifier);
 
     bool DetermineCloneNum(const std::string &bundleName, const std::string &appIdentifier, int32_t &cloneNum);
+    std::string GetCompatibleDeviceType(const std::string &bundleName);
 private:
     bool OpenHandler();
     static BmsExtension bmsExtension_;

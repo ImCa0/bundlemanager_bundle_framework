@@ -72,6 +72,8 @@ enum class ExtensionAbilityType {
     EMBEDDED_UI = 21,
     INSIGHT_INTENT_UI = 22,
     PHOTO_EDITOR = 23,
+    FENCE = 24,
+    CALLER_INFO_QUERY = 25,
     UNSPECIFIED = 255,
     UI = 256,
     HMS_ACCOUNT = 257,
@@ -178,6 +180,7 @@ struct ExtensionAbilityInfo : public Parcelable {
     bool needCreateSandbox = false;
     std::vector<std::string> dataGroupIds;
     std::vector<std::string> validDataGroupIds;
+    std::string customProcess;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
