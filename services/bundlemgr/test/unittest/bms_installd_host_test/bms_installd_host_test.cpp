@@ -663,6 +663,21 @@ HWTEST_F(BmsInstalldHostTest, HandDeliverySignProfile_0100, Function | SmallTest
 }
 
 /**
+ * @tc.number: HandDeliverySignProfile_0200
+ * @tc.name: test HandDeliverySignProfile
+ * @tc.desc: 1.HandDeliverySignProfile test
+ */
+HWTEST_F(BmsInstalldHostTest, HandDeliverySignProfile_0200, Function | SmallTest | Level1)
+{
+    InstalldHost installdHost;
+    MessageParcel data;
+    MessageParcel reply;
+    data.WriteInt32(-1);
+    ErrCode res = installdHost.HandDeliverySignProfile(data, reply);
+    EXPECT_FALSE(res);
+}
+
+/**
  * @tc.number: HandRemoveSignProfile_0100
  * @tc.name: test HandRemoveSignProfile
  * @tc.desc: 1.HandRemoveSignProfile test
