@@ -230,11 +230,7 @@ ErrCode AppControlManager::SetDisposedStatus(const std::string &appId, const Wan
         return ret;
     }
     std::string key = appId + std::string("_") + std::to_string(userId);
-    std::lock_guard<std::mutex> lock(appRunningControlMutex_);
-    auto iter = appRunningControlRuleResult_.find(key);
-    if (iter != appRunningControlRuleResult_.end()) {
-        appRunningControlRuleResult_.erase(iter);
-    }
+    DeleteAppRunningRuleCache(key);
     commonEventMgr_->NotifySetDiposedRule(appId, userId, want.ToString(), Constants::MAIN_APP_INDEX);
     return ERR_OK;
 }
@@ -247,11 +243,7 @@ ErrCode AppControlManager::DeleteDisposedStatus(const std::string &appId, int32_
         return ret;
     }
     std::string key = appId + std::string("_") + std::to_string(userId);
-    std::lock_guard<std::mutex> lock(appRunningControlMutex_);
-    auto iter = appRunningControlRuleResult_.find(key);
-    if (iter != appRunningControlRuleResult_.end()) {
-        appRunningControlRuleResult_.erase(iter);
-    }
+    DeleteAppRunningRuleCache(key);
     commonEventMgr_->NotifyDeleteDiposedRule(appId, userId, Constants::MAIN_APP_INDEX);
     return ERR_OK;
 }
