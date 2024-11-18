@@ -239,6 +239,13 @@ public:
     virtual ErrCode MoveHapToCodeDir(const std::string &originPath, const std::string &targetPath) override;
 
 private:
+    /**
+     * @brief Create /data/app/el2/userid/sharefiles/ bundle data directory.
+     * @param createDirParam Indicates param to be set to the directory.
+     * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
+     */
+    ErrCode CreateSharefilesDataDirEl2(const CreateDirParam &createDirParam);
+    ErrCode InnerRemoveEl2BundleDataDir(const std::string &bundleName, const std::string &dataDir);
     std::string GetExtensionConfigPath() const;
     void LoadNeedCreateSandbox(const nlohmann::json &object, std::vector<std::string> &typeList);
     bool LoadExtensionNeedCreateSandbox(const nlohmann::json &object, std::string extensionTypeName);
