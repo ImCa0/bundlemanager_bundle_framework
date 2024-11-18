@@ -22,7 +22,9 @@
 
 #include "nocopyable.h"
 
+// #include "appspawn.h"
 #include "access_token.h"
+#include "bundle_app_spawn_client.h"
 #include "bundle_common_event_mgr.h"
 #include "bundle_data_mgr.h"
 #include "bundle_install_checker.h"
@@ -37,13 +39,74 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+#if 0
+    enum class SpawnConnectionState { STATE_NOT_CONNECT, STATE_CONNECTED, STATE_CONNECT_FAILED };
+using HspList = std::vector<BaseSharedBundleInfo>;
+using DataGroupInfoList = std::vector<DataGroupInfo>;
+using JITPermissionsList = std::vector<std::string>;
+const int32_t MAX_FLAG_INDEX = 32;
+const int32_t MAX_PROC_NAME_LEN = 256;
+const int32_t START_FLAG_BASE = 1;
+const int32_t MAX_COST_TIME = 500;
+    struct AppSpawnEndMsg {
+    int32_t appIndex;
+    // int32_t uid;
+    // int32_t gid;
+    // std::vector<int32_t> gids;
+    std::string procName;
+    // std::string soPath;
+    // uint32_t accessTokenId;
+    // std::string apl;
+    std::string bundleName;
+    // std::string renderParam; // only nweb spawn need this param.
+    // int32_t pid;
+    int32_t code = 0; // 0: default, MSG_APP_SPAWN; 1: MSG_SPAWN_NATIVE_PROCESS; 2: MSG_GET_RENDER_TERMINATION_STATUS
+    // uint32_t flags;
+    int32_t bundleIndex;   // when dlp launch another app used, default is 0
+    // uint8_t setAllowInternet;
+    // uint8_t allowInternet; // hap socket allowed
+    // uint8_t reserved1;
+    // uint8_t reserved2;
+    // uint64_t accessTokenIdEx;
+    // uint32_t hapFlags = 0; // whether is pre installed hap
+    // HspList hspList; // list of harmony shared package
+    // std::string overlayInfo; // overlay hap resource path list
+    // DataGroupInfoList dataGroupInfoList; // list of harmony shared package
+    // uint32_t mountPermissionFlags;
+    // std::set<std::string> permissions;
+    // std::map<std::string, std::string> appEnv; // environment variable to be set to the process
+    // std::string ownerId;
+    // std::string provisionType;
+    // bool atomicServiceFlag = false;
+    // std::string atomicAccount = "";
+    // bool isolatedExtension = false; // whether is isolatedExtension
+    // std::string extensionSandboxPath;
+    // bool strictMode = false; // whether is strict mode
+    // std::string processType = "";
+    // int32_t maxChildProcess = 0;
+    // int32_t childProcessType = CHILD_PROCESS_TYPE_NOT_CHILD;
+    // std::map<std::string, int32_t> fds;
+    // bool isolationMode = false;
+};
+#endif
 class BaseBundleInstaller {
 public:
     BaseBundleInstaller();
     virtual ~BaseBundleInstaller();
     void SetCallingUid(int32_t callingUid);
+//    // bool VerifyMsg(const AppSpawnStartMsg &startMsg);
+//     ErrCode OpenConnection();
+//    // int32_t AppspawnCreateDefaultMsg(const AppSpawnStartMsg &startMsg, AppSpawnReqMsgHandle reqHandle);
+//     int32_t StopProcess(const AppSpawnEndMsg &startMsg);
+//     int32_t AppspawnCreateDefaultMsg(const AppSpawnEndMsg &endMsg, AppSpawnReqMsgHandle reqHandle);
+//    // int32_t SetMountPermission(const AppSpawnStartMsg &startMsg, AppSpawnReqMsgHandle reqHandle);
+//    // int32_t AppspawnSetExtMsg(const AppSpawnStartMsg &startMsg, AppSpawnReqMsgHandle reqHandle);
 
 protected:
+    // std::string serviceName_ = APPSPAWN_SERVER_NAME;
+    // AppSpawnClientHandle handle_ = nullptr;
+    // SpawnConnectionState state1_ = SpawnConnectionState::STATE_NOT_CONNECT;
+
     bool otaInstall_ = false;
     enum class InstallerState : uint8_t {
         INSTALL_START,
@@ -748,6 +811,7 @@ private:
     void DeleteUninstallBundleInfo(const std::string &bundleName);
     void MarkInstallFinish();
     bool IsArkWeb(const std::string &bundleName) const;
+    void UninstallDebugAppSandbox(const std::string &bundleName, int32_t userId, const int32_t uid);
 #ifdef WEBVIEW_ENABLE
     ErrCode VerifyArkWebInstall(const std::string &bundleName);
 #endif

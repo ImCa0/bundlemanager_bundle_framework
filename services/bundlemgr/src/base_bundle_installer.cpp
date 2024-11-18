@@ -1478,6 +1478,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     const std::string &bundleName, const InstallParam &installParam, int32_t &uid)
 {
     LOG_D(BMS_TAG_INSTALLER, "start to process %{public}s bundle uninstall", bundleName.c_str());
+    LOG_I(BMS_TAG_INSTALLER, "zyh BaseBundleInstaller::ProcessBundleUninstall start ------------------");
     if (bundleName.empty()) {
         LOG_E(BMS_TAG_INSTALLER, "uninstall bundle name empty");
         return ERR_APPEXECFWK_UNINSTALL_INVALID_NAME;
@@ -1486,7 +1487,6 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     if (!InitDataMgr()) {
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
-
     userId_ = GetUserId(installParam.userId);
     if (userId_ == Constants::INVALID_USERID) {
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
@@ -1565,6 +1565,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     std::shared_ptr<BundleCloneInstaller> cloneInstaller = std::make_shared<BundleCloneInstaller>();
     cloneInstaller->UninstallAllCloneApps(bundleName, installParam.userId);
+    UninstallDebugAppSandbox(bundleName, userId_, uid);
 
     auto res = RemoveDataGroupDirs(oldInfo.GetBundleName(), userId_, installParam.isKeepData);
     if (res != ERR_OK) {
@@ -1669,6 +1670,118 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     return ERR_OK;
 }
 
+void BaseBundleInstaller::UninstallDebugAppSandbox(const std::string &bundleName,int32_t userId, const int32_t uid) {
+BundleInfo bundleInfo;
+    if (!dataMgr_->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, userId)) {
+            LOG_E(BMS_TAG_INSTALLER, "Get bundleInfo failed");
+            return;
+    }
+    bool isDeveloperMode = OHOS::system::GetBoolParameter(ServiceConstants::DEVELOPERMODE_STATE, false);
+    bool isDebugApp = bundleInfo.applicationInfo.appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
+    if (isDeveloperMode && isDebugApp) {
+        int flagIndex = 0;
+        AppSpawnRemoveSandboxDirMsg removeSandboxDirMsg;
+        removeSandboxDirMsg.code = MSG_UNINSTALL_DEBUG_HAP;
+        removeSandboxDirMsg.bundleName = bundleName;
+        removeSandboxDirMsg.bundleIndex = bundleInfo.applicationInfo.appIndex;
+        removeSandboxDirMsg.uid = uid;
+        removeSandboxDirMsg.flags = static_cast<AppFlagsIndex>(flagIndex);
+        int res = BundleAppSpawnClient::GetInstance().RemoveSandboxDir(removeSandboxDirMsg);
+        if (res != 0) {
+            LOG_E(BMS_TAG_INSTALLER, "removeSandboxDir failed");
+        }
+    }
+}
+
+bool BaseBundleInstaller::InitBundleAppSpawnClient()
+{
+    if (bundleAppSpawnClient_ == nullptr) {
+        bundleAppSpawnClient_ = std::make_shared<BundleAppSpawnClient>("appspawn");
+        if (bundleAppSpawnClient_ == nullptr) {
+            LOG_E(BMS_TAG_INSTALLER, "Get bundleAppSpawnClient shared_ptr nullptr");
+            return false;
+        }
+    }
+    return true;
+}
+
+#if 0
+int32_t BaseBundleInstaller::StopProcess(const AppSpawnEndMsg &endMsg)
+{
+    LOG_I(BMS_TAG_INSTALLER, "StopProcess");
+    LOG_I(BMS_TAG_INSTALLER, "zyh bun StopProcess start ----------------------");
+
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+
+    if (endMsg.bundleName.empty() || endMsg.bundleName.size() >= MAX_PROC_NAME_LEN) {
+            LOG_E(BMS_TAG_INSTALLER,  "invalid bundleName");
+            return false;
+    }
+    if (endMsg.procName.empty() || endMsg.procName.size() >= MAX_PROC_NAME_LEN) {
+            LOG_E(BMS_TAG_INSTALLER,  "invalid bundleName");
+            return false;
+    }
+    int32_t ret = 0;
+    AppSpawnReqMsgHandle reqHandle = nullptr;
+
+    ret = OpenConnection();
+    if (ret != 0) {
+        return ret;
+    }
+
+    LOG_I(BMS_TAG_INSTALLER, "zyh StopProcess procName : %{public}s",endMsg.procName.c_str());
+    ret = AppSpawnReqMsgCreate(static_cast<AppSpawnMsgType>(endMsg.code), endMsg.procName.c_str(), &reqHandle);
+    if (ret != 0) {
+        LOG_I(BMS_TAG_INSTALLER, "AppSpawnReqMsgCreate fail");
+        return ret;
+    }
+
+    LOG_I(BMS_TAG_INSTALLER, "AppspawnSendMsg");
+    AppSpawnResult result = {0};
+    ret = AppSpawnClientSendMsg(handle_, reqHandle, &result);
+    
+    //endMsg.code = MSG_APP_SPAWN;//  ret=0
+    // endMsg.code = MSG_APP_SPAWN_TEST; ret !=0
+    if (ret != 0) {
+        LOG_I(BMS_TAG_INSTALLER, "appspawn send msg fail");
+        return ret;
+    }else{
+         LOG_I(BMS_TAG_INSTALLER, "zyh appspawn send msg success");
+         return 0;
+    }
+}
+int32_t BaseBundleInstaller::AppspawnCreateDefaultMsg(const AppSpawnEndMsg &endMsg, AppSpawnReqMsgHandle reqHandle){
+    int32_t ret = 0;
+    ret = AppSpawnReqMsgSetBundleInfo(reqHandle, endMsg.bundleIndex, endMsg.bundleName.c_str());
+        if (ret) {
+            LOG_E(BMS_TAG_INSTALLER, "fail, ret: %{public}d", ret);
+        }
+        return ret;
+}
+ErrCode BaseBundleInstaller::OpenConnection()
+{
+    LOG_I(BMS_TAG_INSTALLER, "zyh bun OpenConnection start ----------------------");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (state1_ == SpawnConnectionState::STATE_CONNECTED) {
+        return 0;
+    }
+    LOG_I(BMS_TAG_INSTALLER, "call");
+    AppSpawnClientHandle handle = nullptr;
+    ErrCode ret = 0;
+    LOG_I(BMS_TAG_INSTALLER, "zyh bun OpenConnection serviceName_ %{public}s", serviceName_.c_str());
+    ret = AppSpawnClientInit(serviceName_.c_str(), &handle);
+
+    if (FAILED(ret)) {
+        LOG_I(BMS_TAG_INSTALLER, "AppSpawnClientInit failed");
+        state1_ = SpawnConnectionState::STATE_CONNECT_FAILED;
+        return ret;
+    }
+    handle_ = handle;
+    state1_ = SpawnConnectionState::STATE_CONNECTED;
+
+    return ret;
+}
+#endif
 void BaseBundleInstaller::DeleteRouterInfo(const std::string &bundleName, const std::string &moduleName)
 {
     if (!InitDataMgr()) {

@@ -20,11 +20,13 @@
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_resource_helper.h"
+#include "bundle_service_constants.h"
 #include "code_protect_bundle_info.h"
 #include "datetime_ex.h"
 #include "hitrace_meter.h"
 #include "installd_client.h"
 #include "inner_bundle_clone_common.h"
+#include "parameters.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
 
@@ -75,6 +77,7 @@ ErrCode BundleCloneInstaller::UninstallCloneApp(
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("UninstallCloneApp %{public}s _ %{public}d begin", bundleName.c_str(), appIndex);
+    APP_LOGI("zyh BundleCloneInstaller::UninstallCloneApp start");
 
     PerfProfile::GetInstance().SetBundleUninstallStartTime(GetTickCount());
 
@@ -100,6 +103,7 @@ ErrCode BundleCloneInstaller::UninstallAllCloneApps(const std::string &bundleNam
 {
     // All clone will be uninstalled when the original application is updated or uninstalled
     APP_LOGI_NOFUNC("UninstallAllCloneApps begin");
+    APP_LOGI("zyh BundleCloneInstaller::UninstallAllCloneApps start");
     if (bundleName.empty()) {
         APP_LOGE("UninstallAllCloneApps failed due to empty bundle name");
         return ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_BUNDLE_NAME;
@@ -242,6 +246,7 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
 ErrCode BundleCloneInstaller::ProcessCloneBundleUninstall(const std::string &bundleName,
     int32_t userId, int32_t appIndex)
 {
+    APP_LOGI("zyh BundleCloneInstaller::ProcessCloneBundleUninstall start");
     if (bundleName.empty()) {
         APP_LOGE("UninstallCloneApp failed due to empty bundle name");
         return ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_BUNDLE_NAME;
@@ -269,6 +274,10 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleUninstall(const std::string &bun
     if (!info.GetInnerBundleUserInfo(userId, userInfo)) {
         APP_LOGE("the origin application is not installed at current user");
         return ERR_APPEXECFWK_CLONE_UNINSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID;
+    }
+    ApplicationInfo appInfo;
+    if (!dataMgr_->GetApplicationInfo(bundleName, ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, appInfo)){
+        APP_LOGE("Get applicationInfo failed");
     }
     auto it = userInfo.cloneInfos.find(std::to_string(appIndex));
     if (it == userInfo.cloneInfos.end()) {
@@ -422,6 +431,18 @@ ErrCode BundleCloneInstaller::GetDataMgr()
         dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
         if (dataMgr_ == nullptr) {
             APP_LOGE("Get dataMgr shared_ptr nullptr");
+            return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+        }
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleCloneInstaller::GetBundleAppSpawnClient()
+{
+    if (bundleAppSpawnClient_ == nullptr) {
+        bundleAppSpawnClient_ = std::make_shared<BundleAppSpawnClient>("appspawn");
+        if (bundleAppSpawnClient_ == nullptr) {
+            APP_LOGE("Get bundleAppSpawnClient shared_ptr nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
     }
