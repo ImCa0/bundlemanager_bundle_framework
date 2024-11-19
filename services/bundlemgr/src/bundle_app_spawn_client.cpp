@@ -173,7 +173,6 @@ int32_t BundleAppSpawnClient::StopProcess(const AppSpawnstopMsg &stopMsg)
 
     if (ret != 0) {
         LOG_I(BMS_TAG_INSTALLER, "BundleAppSpawnClient appspawn send msg fail");
-        AppSpawnReqMsgFree(reqHandle);
     }
     return ret;
 }
