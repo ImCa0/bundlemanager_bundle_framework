@@ -1676,7 +1676,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         if (bundleAppSpawnClient_->CheckDebugAppInDeveloperMode(bundleInfo.applicationInfo.debug)()) {
             LOG_I(BMS_TAG_INSTALLER,"Debugging applications in developer mode.");
             AppSpawnstopMsg stopMsg;
-            stopMsg.code = MSG_APP_SPAWN;
+            stopMsg.code = MSG_APP_SPAWN;//MSG_UNINTALL_DEBUG_HAP
             stopMsg.bundleName = bundleName;
             stopMsg.procName = bundleName;
             stopMsg.bundleIndex = bundleInfo.applicationInfo.appIndex;
