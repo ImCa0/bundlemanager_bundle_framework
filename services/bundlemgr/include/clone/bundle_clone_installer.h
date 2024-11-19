@@ -18,6 +18,7 @@
 
 #include <string>
 
+#include "bundle_app_spawn_client.h"
 #include "bundle_data_mgr.h"
 #include "inner_bundle_info.h"
 
@@ -58,12 +59,14 @@ private:
     bool AddKeyOperation(const std::string &bundleName, int32_t appIndex, int32_t userId, int32_t uid);
     void DeleteKeyOperation(const std::string &bundleName, int32_t appIndex, int32_t userId, int32_t uid);
     ErrCode GetDataMgr();
+    ErrCode GetBundleAppSpawnClient();
 
     ErrCode ProcessCloneBundleInstall(const std::string &bundleName, const int32_t userId, int32_t &appIndex);
     ErrCode ProcessCloneBundleUninstall(const std::string &bundleName, int32_t userId, int32_t appIndex);
     void ResetInstallProperties();
 
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;
+    std::shared_ptr<BundleAppSpawnClient> bundleAppSpawnClient_ = nullptr;
     int32_t uid_ = 0;
     uint32_t accessTokenId_ = 0;
 };

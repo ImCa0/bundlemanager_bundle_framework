@@ -23,6 +23,7 @@
 #include "nocopyable.h"
 
 #include "access_token.h"
+#include "bundle_app_spawn_client.h"
 #include "bundle_common_event_mgr.h"
 #include "bundle_data_mgr.h"
 #include "bundle_install_checker.h"
@@ -730,6 +731,7 @@ private:
     void RemoveOldExtensionDirs() const;
     ErrCode InnerProcessUpdateHapToken(const bool isOldSystemApp);
     bool InitDataMgr();
+    bool InitBundleAppSpawnClient();
     std::string GetInstallSource(const InstallParam &installParam) const;
     void SetInstallSourceToAppInfo(std::unordered_map<std::string, InnerBundleInfo> &infos,
         const InstallParam &installParam) const;
@@ -760,6 +762,7 @@ private:
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
+    std::shared_ptr<BundleAppSpawnClient> bundleAppSpawnClient_ = nullptr;
     std::string bundleName_;
     std::string moduleTmpDir_;
     std::string modulePath_;
