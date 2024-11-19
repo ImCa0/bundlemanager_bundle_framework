@@ -25,6 +25,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 constexpr char DEVELOPER_MODE_STATE[] = "const.security.developermode.state";
+constexpr int16_t INITIAL_SANDBOX_APP_INDEX = 1000;
 }
 
 BundleAppSpawnClient::BundleAppSpawnClient(const char* serviceName)
@@ -127,8 +128,12 @@ bool BundleAppSpawnClient::VerifyMsg(const AppSpawnstopMsg &stopMsg)
             return false;
         }
         if (stopMsg.procName.empty() || stopMsg.procName.size() >= MAX_PROC_NAME_LEN) {
-            LOG_E(BMS_TAG_INSTALLER,  "invalid bundleName");
+            LOG_E(BMS_TAG_INSTALLER,  "invalid procName");
             return false;
+        }
+        if (stopMsg.bundleIndex < 0 || stopMsg.bundleIndex > INITIAL_SANDBOX_APP_INDEX) {
+                LOG_E(BMS_TAG_INSTALLER,  "invalid bundleIndex");
+                return false;
         }
     }
     return true;
