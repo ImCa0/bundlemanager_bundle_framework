@@ -128,6 +128,7 @@ constexpr const char* EXT_RESOURCE_FILE_PATH = "filePath";
 constexpr const char* DEVELOPER_ID = "developerId";
 constexpr const char* ODID = "odid";
 constexpr const char* UNINSTALL_STATE = "uninstallState";
+constexpr const char* IS_NEED_SEND_NOTIFY = "isNeedSendNotify";
 constexpr int8_t SINGLE_HSP_VERSION = 1;
 const std::map<std::string, IsolationMode> ISOLATION_MODE_MAP = {
     {"isolationOnly", IsolationMode::ISOLATION_ONLY},
@@ -492,6 +493,7 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[DEVELOPER_ID] = developerId_;
     jsonObject[ODID] = odid_;
     jsonObject[UNINSTALL_STATE] = uninstallState_;
+    jsonObject[IS_NEED_SEND_NOTIFY] = isNeedSendNotify_;
 }
 
 void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
@@ -1415,6 +1417,12 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         jsonObjectEnd,
         UNINSTALL_STATE,
         uninstallState_,
+        false,
+        parseResult);
+    BMSJsonUtil::GetBoolValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        IS_NEED_SEND_NOTIFY,
+        isNeedSendNotify_,
         false,
         parseResult);
     if (parseResult != ERR_OK) {
