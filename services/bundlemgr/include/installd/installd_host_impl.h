@@ -251,7 +251,8 @@ private:
     ErrCode SetDirApl(const std::string &dir, const std::string &bundleName, const std::string &apl,
         unsigned int hapFlags);
     unsigned int GetHapFlags(const bool isPreInstallApp, const bool debug, const bool isDlpSandbox);
-    ErrCode InnerRemoveAtomicServiceBundleDataDir(const std::string &bundleName, const int32_t userId, const bool async);
+    ErrCode InnerRemoveAtomicServiceBundleDataDir(
+        const std::string &bundleName, const int32_t userId, const bool async);
     ErrCode InnerRemoveBundleDataDir(const std::string &bundleName, const int32_t userId, const bool async);
     ErrCode AclSetDir(bool debug, const std::string &dir, bool setAccess, bool setDefault);
     ErrCode AclSetExtensionDirs(bool debug, const std::string &parentDir,

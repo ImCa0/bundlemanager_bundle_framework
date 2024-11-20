@@ -258,7 +258,7 @@ bool InstalldOperator::DeleteDirFast(const std::string &path)
     return true;
 }
 
-bool InstalldOperator::DeleteDir(const std::string &path, const bool async)
+bool InstalldOperator::DeleteDirFlexible(const std::string &path, const bool async)
 {
     if (async) {
         return DeleteDirFast(path);
