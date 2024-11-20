@@ -32,4 +32,3 @@ group("bms_target") {
     deps += [ "interfaces/inner_api/bundlemgr_graphics:bundlemgr_graphics" ]
   }
 }
-}
