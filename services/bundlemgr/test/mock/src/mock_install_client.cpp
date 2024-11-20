@@ -79,7 +79,8 @@ ErrCode InstalldClient::CreateBundleDataDirWithVector(const std::vector<CreateDi
     return ERR_OK;
 }
 
-ErrCode InstalldClient::RemoveBundleDataDir(const std::string &bundleName, const int32_t userId, bool isAtomicService)
+ErrCode InstalldClient::RemoveBundleDataDir(
+    const std::string &bundleName, const int32_t userId, bool isAtomicService, const bool async)
 {
     if (bundleName.empty()) {
         return -1;

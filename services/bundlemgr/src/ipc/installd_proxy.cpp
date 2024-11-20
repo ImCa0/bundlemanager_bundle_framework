@@ -214,13 +214,15 @@ ErrCode InstalldProxy::CreateBundleDataDirWithVector(const std::vector<CreateDir
     return TransactInstalldCmd(InstalldInterfaceCode::CREATE_BUNDLE_DATA_DIR_WITH_VECTOR, data, reply, option);
 }
 
-ErrCode InstalldProxy::RemoveBundleDataDir(const std::string &bundleName, const int userId, bool isAtomicService)
+ErrCode InstalldProxy::RemoveBundleDataDir(
+    const std::string &bundleName, const int userId, bool isAtomicService, const bool async)
 {
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
     INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
     INSTALLD_PARCEL_WRITE(data, Int32, userId);
     INSTALLD_PARCEL_WRITE(data, Bool, isAtomicService);
+    INSTALLD_PARCEL_WRITE(data, Bool, async);
 
     MessageParcel reply;
     MessageOption option;

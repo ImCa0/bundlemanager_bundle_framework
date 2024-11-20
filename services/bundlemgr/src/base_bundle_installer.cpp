@@ -1575,7 +1575,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     if (oldInfo.GetInnerBundleUserInfos().size() > 1) {
         LOG_D(BMS_TAG_INSTALLER, "only delete userinfo %{public}d", userId_);
-        auto res = RemoveBundleUserData(oldInfo, installParam.isKeepData);
+        auto res = RemoveBundleUserData(oldInfo, installParam.isKeepData, !installParam.isRemoveUser);
         if (res != ERR_OK) {
             return res;
         }
@@ -3608,11 +3608,12 @@ ErrCode BaseBundleInstaller::RemoveBundleCodeDir(const InnerBundleInfo &info) co
     return result;
 }
 
-ErrCode BaseBundleInstaller::RemoveBundleDataDir(const InnerBundleInfo &info, bool forException)
+ErrCode BaseBundleInstaller::RemoveBundleDataDir(
+    const InnerBundleInfo &info, bool forException, const bool async)
 {
     ErrCode result =
         InstalldClient::GetInstance()->RemoveBundleDataDir(info.GetBundleName(), userId_,
-            info.GetApplicationBundleType() == BundleType::ATOMIC_SERVICE);
+            info.GetApplicationBundleType() == BundleType::ATOMIC_SERVICE, async);
     if (result != ERR_OK) {
         LOG_W(BMS_TAG_INSTALLER, "RemoveBundleDataDir failed %{public}d", result);
         InstallParam installParam;
@@ -4756,7 +4757,8 @@ bool BaseBundleInstaller::CheckReleaseTypeIsCompatible(
     return true;
 }
 
-ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleInfo, bool isKeepData)
+ErrCode BaseBundleInstaller::RemoveBundleUserData(
+    InnerBundleInfo &innerBundleInfo, bool isKeepData, const bool async)
 {
     auto bundleName = innerBundleInfo.GetBundleName();
     LOG_D(BMS_TAG_INSTALLER, "remove user(%{public}d) in bundle(%{public}s)", userId_, bundleName.c_str());
@@ -4794,7 +4796,7 @@ ErrCode BaseBundleInstaller::RemoveBundleUserData(InnerBundleInfo &innerBundleIn
 
     ErrCode result = ERR_OK;
     if (!isKeepData) {
-        result = RemoveBundleDataDir(innerBundleInfo);
+        result = RemoveBundleDataDir(innerBundleInfo, false, async);
         if (result != ERR_OK) {
             LOG_E(BMS_TAG_INSTALLER, "remove user data directory failed");
             return result;

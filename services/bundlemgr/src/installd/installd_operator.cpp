@@ -258,6 +258,14 @@ bool InstalldOperator::DeleteDirFast(const std::string &path)
     return true;
 }
 
+bool InstalldOperator::DeleteDir(const std::string &path, const bool async)
+{
+    if (async) {
+        return DeleteDirFast(path);
+    }
+    return DeleteDir(path);
+}
+
 std::string InstalldOperator::GetSameLevelTmpPath(const std::string &path)
 {
     if (path.empty()) {

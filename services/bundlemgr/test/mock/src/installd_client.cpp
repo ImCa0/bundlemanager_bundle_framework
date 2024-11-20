@@ -113,14 +113,14 @@ ErrCode InstalldClient::CreateBundleDataDirWithVector(const std::vector<CreateDi
 }
 
 ErrCode InstalldClient::RemoveBundleDataDir(
-    const std::string &bundleName, const int userId, bool isAtomicService)
+    const std::string &bundleName, const int userId, bool isAtomicService, const bool async)
 {
     if (bundleName.empty() || userId < 0) {
         APP_LOGE("params are invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
-    return CallService(&IInstalld::RemoveBundleDataDir, bundleName, userId, isAtomicService);
+    return CallService(&IInstalld::RemoveBundleDataDir, bundleName, userId, isAtomicService, async);
 }
 
 ErrCode InstalldClient::RemoveModuleDataDir(const std::string &ModuleName, const int userid)

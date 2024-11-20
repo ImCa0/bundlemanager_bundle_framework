@@ -134,7 +134,7 @@ public:
      * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
      */
     virtual ErrCode RemoveBundleDataDir(const std::string &bundleDir, const int32_t userId,
-        bool isAtomicService = false)
+        bool isAtomicService = false, const bool async = false)
     {
         return ERR_OK;
     }

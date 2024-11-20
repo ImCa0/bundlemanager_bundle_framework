@@ -395,7 +395,8 @@ bool InstalldHost::HandleRemoveBundleDataDir(MessageParcel &data, MessageParcel 
     std::string bundleName = Str16ToStr8(data.ReadString16());
     int32_t userId = data.ReadInt32();
     bool isAtomicService = data.ReadBool();
-    ErrCode result = RemoveBundleDataDir(bundleName, userId, isAtomicService);
+    bool async = data.ReadBool();
+    ErrCode result = RemoveBundleDataDir(bundleName, userId, isAtomicService, async);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }

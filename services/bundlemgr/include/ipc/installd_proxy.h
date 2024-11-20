@@ -93,7 +93,7 @@ public:
      * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
      */
     virtual ErrCode RemoveBundleDataDir(const std::string &bundleDir, const int32_t userId,
-        bool isAtomicService = false) override;
+        bool isAtomicService = false, const bool async = false) override;
     /**
      * @brief Remove a module data directory through a proxy object.
      * @param ModuleDir Indicates the module data directory path that to be created.
