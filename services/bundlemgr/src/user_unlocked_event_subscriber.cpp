@@ -15,6 +15,7 @@
 
 #include "user_unlocked_event_subscriber.h"
 
+#include <filesystem>
 #include <sys/stat.h>
 
 #include "account_helper.h"
@@ -26,6 +27,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+using namespace fs = std::filesystem;
 namespace {
 static constexpr int16_t MODE_BASE = 07777;
 static constexpr int16_t DATA_GROUP_DIR_MODE = 02770;
@@ -64,6 +66,7 @@ void UserUnlockedEventSubscriber::OnReceiveEvent(const EventFwk::CommonEventData
             userId_ = userId;
             std::thread updateDataDirThread(UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel, userId);
             updateDataDirThread.detach();
+            std::thread(UpdateAppDataMgr::DeleteUninstallTmpDirs).detach();
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
             DelayedSingleton<AppControlManager>::GetInstance()->SetAppInstallControlStatus();
 #endif
@@ -161,6 +164,80 @@ bool UpdateAppDataMgr::CreateEl5Dir(const CreateDirParam &createDirParam)
     }
     dataMgr->CreateEl5Dir(std::vector<CreateDirParam> {createDirParam});
     return true;
+}
+
+void UpdateAppDataMgr::DeleteUninstallTmpDirs()
+{
+    std::vector<std::string> dirs = GetBundleDataDirs();
+    if (dirs.empty()) {
+        LOG_I(BMS_TAG_DEFAULT, "dirs empty");
+        return;
+    }
+    for (const std::string &dir : dirs) {
+        DeleteUninstallTmpDir(dir);
+    }
+}
+
+void UpdateAppDataMgr::DeleteUninstallTmpDir(const std::string &path)
+{
+    std::vector<std::string> deleteDirs;
+    std::error_code ec;
+    if (!fs::exists(path, ec) || !fs::is_directory(path, ec)) {
+        LOG_E(BMS_TAG_DEFAULT, "invalid path:%{public}s,err:%{public}s", path.c_str(), ec.message().c_str());
+        return;
+    }
+    fs::directory_iterator dirIter(path, fs::directory_options::skip_permission_denied, ec);
+    fs::directory_iterator endIter;
+    if (ec) {
+        LOG_E(BMS_TAG_DEFAULT, "create dir iterator failed, err:%{public}s", ec.message().c_str());
+        return;
+    }
+    for (; dirIter != endIter; dirIter.increment(ec)) {
+        if (ec) {
+            LOG_E(BMS_TAG_DEFAULT, "dir iteration failed, err:%{public}s", ec.message().c_str());
+            return;
+        }
+        const fs::directory_entry &entry = *dirIter;
+        std::string fileName = entry.path().filename().string();
+        if (fileName.rfind(ServiceConstants::UNINSTALL_TMP_PREFIX, 0) == 0) {
+            deleteDirs.emplace_back(entry.path().string());
+        }
+    }
+
+    for (const std::string &dir : deleteDirs) {
+        LOG_W(BMS_TAG_INSTALLER, "begin to delete dir %{public}s", dir.c_str());
+        ErrCode ret = InstalldClient::GetInstance()->RemoveDir(dir);
+        if (ret != ERR_OK) {
+            LOG_W(BMS_TAG_INSTALLER, "delete dir %{public}s failed:%{public}d", dir.c_str(), ret);
+        }
+    }
+}
+
+std::vector<std::string> UpdateAppDataMgr::GetBundleDataDirs()
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGW("dataMgr is null");
+        return {};
+    }
+    std::set<int32_t> userIds = dataMgr->GetAllUser();
+    if (userIds.empty()) {
+        APP_LOGW("userIds empty");
+        return {};
+    }
+    std::vector<std::string> dirs;
+    std::vector<std::string> dataVector = {"base", "database"};
+    for (const std::string &el : ServiceConstants::BUNDLE_EL) {
+        fs::path elPath = fs::path(BUNDLE_APP_DATA_BASE_DIR) / el;
+        for (int32_t userId : userIds) {
+            fs::path userPath = elPath / std::to_string(userId);
+            for (const auto &data : dataVector) {
+                fs::path dataPath = userPath / data;
+                dirs.emplace_back(dataPath.string());
+            }
+        }
+    }
+    return dirs;
 }
 
 void UpdateAppDataMgr::CreateDataGroupDir(const BundleInfo &bundleInfo, int32_t userId)

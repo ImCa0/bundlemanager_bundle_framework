@@ -53,6 +53,9 @@ private:
     static bool CreateBundleCloudDir(const BundleInfo &bundleInfo, int32_t userId);
     static void CreateDataGroupDir(const BundleInfo &bundleInfo, int32_t userId);
     static bool CreateEl5Dir(const CreateDirParam &createDirParam);
+    static void DeleteUninstallTmpDirs();
+    static void DeleteUninstallTmpDir(const std::string &path);
+    static std::vector<std::string> GetBundleDataDirs();
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
