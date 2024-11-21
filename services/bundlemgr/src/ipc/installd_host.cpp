@@ -215,7 +215,7 @@ int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePar
             result = this->HandleAddUserDirDeleteDfx(data, reply);
             break;
         case static_cast<uint32_t>(InstalldInterfaceCode::DELETE_UNINSTALL_TMP_DIRS):
-            result = this->DeleteUninstallTmpDirs(data, reply);
+            result = this->HandleDeleteUninstallTmpDirs(data, reply);
             break;
         default :
             LOG_W(BMS_TAG_INSTALLD, "installd host receives unknown code, code = %{public}u", code);
