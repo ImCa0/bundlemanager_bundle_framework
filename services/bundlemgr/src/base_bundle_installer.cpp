@@ -1602,7 +1602,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ret;
     }
 
-    ErrCode result = RemoveBundle(oldInfo, installParam.isKeepData);
+    ErrCode result = RemoveBundle(oldInfo, installParam.isKeepData, !installParam.isRemoveUser);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "remove whole bundle failed");
         return result;
@@ -2012,7 +2012,7 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
     return resultCode;
 }
 
-ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info, bool isKeepData)
+ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info, bool isKeepData, const bool async)
 {
     if (!InitDataMgr()) {
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
@@ -2032,7 +2032,7 @@ ErrCode BaseBundleInstaller::RemoveBundle(InnerBundleInfo &info, bool isKeepData
             PrepareBundleDirQuota(info.GetBundleName(), uid, bundleDataDir, 0);
         }
     }
-    ErrCode result = RemoveBundleAndDataDir(info, isKeepData);
+    ErrCode result = RemoveBundleAndDataDir(info, isKeepData, async);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "remove bundle dir failed");
         return result;
@@ -3578,11 +3578,11 @@ ErrCode BaseBundleInstaller::DeleteOldArkNativeFile(const InnerBundleInfo &oldIn
     return result;
 }
 
-ErrCode BaseBundleInstaller::RemoveBundleAndDataDir(const InnerBundleInfo &info, bool isKeepData)
+ErrCode BaseBundleInstaller::RemoveBundleAndDataDir(const InnerBundleInfo &info, bool isKeepData, const bool async)
 {
     ErrCode result = ERR_OK;
     if (!isKeepData) {
-        result = RemoveBundleDataDir(info);
+        result = RemoveBundleDataDir(info, false, async);
         if (result != ERR_OK) {
             LOG_E(BMS_TAG_INSTALLER, "fail to remove bundleData dir %{public}s, error is %{public}d",
                 info.GetBundleName().c_str(), result);
