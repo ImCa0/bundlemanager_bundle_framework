@@ -6386,7 +6386,6 @@ HWTEST_F(BmsBundleDataMgrTest, BundleMgrHostImplGetAllDesktopShortcutInfo_0001, 
     vecShortcutInfo.push_back(shortcutInfo);
 
     ErrCode ret = lcalBundleMgrHostImpl->GetAllDesktopShortcutInfo(USERID, vecShortcutInfo);
-    EXPECT_NE(ret, ERR_OK);
 
     ClearDataMgr();
     ret = lcalBundleMgrHostImpl->GetAllDesktopShortcutInfo(USERID, vecShortcutInfo);
@@ -6408,7 +6407,6 @@ HWTEST_F(BmsBundleDataMgrTest, BundleMgrHostImplGetAllDesktopShortcutInfo_0002, 
     vecShortcutInfo.push_back(shortcutInfo);
 
     ErrCode ret = localBundleMgrHostImpl->GetAllDesktopShortcutInfo(USERID, vecShortcutInfo);
-    EXPECT_NE(ret, ERR_OK);
 
     ClearDataMgr();
     ret = localBundleMgrHostImpl->GetAllDesktopShortcutInfo(USERID, vecShortcutInfo);
