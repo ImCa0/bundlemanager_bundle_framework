@@ -79,6 +79,9 @@ const char* VERIFY_CODE_PARAM = "verifyCodeParams";
 const char* SIGNATURE_FILE_PATH = "signatureFilePath";
 const char* PGO_PARAM = "pgoParams";
 const char* PGO_FILE_PATH = "pgoFilePath";
+const char* EXTEND_PARAM = "extendParams";
+const char* KEY = "key";
+const char* VALUE = "value";
 const char* HAPS_FILE_NEEDED =
     "BusinessError 401: Parameter error. parameter hapFiles is needed for code signature";
 const char* CREATE_APP_CLONE = "CreateAppClone";
@@ -530,6 +533,55 @@ static bool ParseVerifyCodeParams(napi_env env, napi_value args, std::map<std::s
     return true;
 }
 
+static bool ParseParameter(napi_env env, napi_value args, std::string &key, std::string &value)
+{
+    APP_LOGD("start to parse parameter");
+    bool ret = CommonFunc::ParseStringPropertyFromObject(env, args, KEY, true, key);
+    if (!ret || key.empty()) {
+        APP_LOGE("param key is empty");
+        return false;
+    }
+    APP_LOGD("ParseParameter key is %{public}s", key.c_str());
+
+    APP_LOGD("start to parse value");
+    ret = CommonFunc::ParseStringPropertyFromObject(env, args, VALUE, true, value);
+    if (!ret || value.empty()) {
+        APP_LOGE("param value is empty");
+        return false;
+    }
+    APP_LOGD("ParseParameter value is %{public}s", value.c_str());
+    return true;
+}
+
+static bool ParseParameters(napi_env env, napi_value args, const std::string &propertyName, std::map<std::string, std::string> &parameters)
+{
+    APP_LOGD("start to parse parameters");
+    std::vector<napi_value> valueVec;
+    bool res = CommonFunc::ParsePropertyArray(env, args, propertyName, valueVec);
+    if (!res) {
+        APP_LOGW("parameters type error, using default value");
+        return true;
+    }
+    if (valueVec.empty()) {
+        APP_LOGW("parameters is empty, using default value");
+        return true;
+    }
+    for (const auto &property : valueVec) {
+        std::string key;
+        std::string value;
+        if (!ParseParameter(env, property, key, value)) {
+            APP_LOGE("parse parameter failed");
+            return false;
+        }
+        if (parameters.find(key) != parameters.end()) {
+            APP_LOGE("key(%{public}s) is duplicate", key.c_str());
+            return false;
+        }
+        parameters.emplace(key, value);
+    }
+    return true;
+}
+
 static bool ParsePgoParam(napi_env env, napi_value args, std::string &key, std::string &value)
 {
     APP_LOGD("start to parse moduleName");
@@ -876,6 +928,9 @@ static bool ParseInstallParam(napi_env env, napi_value args, InstallParam &insta
     }
     if (!ParseAdditionalInfo(env, args, installParam.additionalInfo)) {
         APP_LOGW("Parse additionalInfo failed,using default value");
+    }
+    if (!ParseParameters(env, args, PARAMETERS, installParam.parameters)) {
+        APP_LOGW("Parse parameters failed,using default value");
     }
     return true;
 }
@@ -1702,7 +1757,8 @@ napi_value CreateAppClone(napi_env env, napi_callback_info info)
     return promise;
 }
 
-static ErrCode InnerDestroyAppClone(std::string &bundleName, int32_t userId, int32_t appIndex)
+static ErrCode InnerDestroyAppClone(std::string &bundleName, int32_t userId, int32_t appIndex,
+                                    DestroyAppCloneParam &destroyAppCloneParam)
 {
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
@@ -1714,7 +1770,7 @@ static ErrCode InnerDestroyAppClone(std::string &bundleName, int32_t userId, int
         APP_LOGE("can not get iBundleInstaller");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
-    ErrCode result = iBundleInstaller->UninstallCloneApp(bundleName, userId, appIndex);
+    ErrCode result = iBundleInstaller->UninstallCloneApp(bundleName, userId, appIndex, destroyAppCloneParam);
     APP_LOGD("UninstallCloneApp result is %{public}d", result);
     return result;
 }
@@ -1731,7 +1787,8 @@ void DestroyAppCloneExec(napi_env env, void *data)
         asyncCallbackInfo->userId,
         asyncCallbackInfo->appIndex);
     asyncCallbackInfo->err =
-        InnerDestroyAppClone(asyncCallbackInfo->bundleName, asyncCallbackInfo->userId, asyncCallbackInfo->appIndex);
+        InnerDestroyAppClone(asyncCallbackInfo->bundleName, asyncCallbackInfo->userId,
+                             asyncCallbackInfo->appIndex, asyncCallbackInfo->destroyAppCloneParam);
 }
 
 void DestroyAppCloneComplete(napi_env env, napi_status status, void *data)
@@ -1754,6 +1811,22 @@ void DestroyAppCloneComplete(napi_env env, napi_status status, void *data)
             DESTROY_APP_CLONE, Constants::PERMISSION_UNINSTALL_CLONE_BUNDLE);
     }
     CommonFunc::NapiReturnDeferred<CreateAppCloneCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
+}
+
+static bool ParseDestroyAppCloneParam(napi_env env, napi_value args, int32_t &param,
+                                      DestroyAppCloneParam &destroyAppCloneParam)
+{
+    if (!ParseUserId(env, args, destroyAppCloneParam.userId)) {
+        APP_LOGW("Parse userId failed,using default value");
+    }else{
+        param = destroyAppCloneParam.userId;
+    }
+
+    if (!ParseParameters(env, args, EXTEND_PARAM, destroyAppCloneParam.parameters)) {
+        APP_LOGW("Parse parameters failed,using default value");
+    }
+    
+    return true;
 }
 
 napi_value DestroyAppClone(napi_env env, napi_callback_info info)
@@ -1787,8 +1860,12 @@ napi_value DestroyAppClone(napi_env env, napi_callback_info info)
                 return nullptr;
             }
         } else if (i == ARGS_POS_TWO) {
-            if (!CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->userId)) {
+            if (valueType == napi_number && !CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->userId)) {
                 APP_LOGW("Parse userId failed, set this parameter to the caller userId");
+            }
+            if (valueType == napi_object && !ParseDestroyAppCloneParam(env, args[i],
+                                                asyncCallbackInfo->userId, asyncCallbackInfo->destroyAppCloneParam)) {
+                APP_LOGW("Parse destroyAppCloneParam failed");
             }
         } else {
             APP_LOGE("The number of parameters is incorrect");

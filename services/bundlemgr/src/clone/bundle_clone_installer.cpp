@@ -15,6 +15,7 @@
 
 #include "bundle_clone_installer.h"
 
+#include "ability_manager_client.h"
 #include "ability_manager_helper.h"
 #include "bms_extension_data_mgr.h"
 #include "bundle_mgr_service.h"
@@ -71,10 +72,17 @@ ErrCode BundleCloneInstaller::InstallCloneApp(const std::string &bundleName,
 }
 
 ErrCode BundleCloneInstaller::UninstallCloneApp(
-    const std::string &bundleName, const int32_t userId, const int32_t appIndex)
+    const std::string &bundleName, const int32_t userId, const int32_t appIndex,
+    bool isIgnoreRule)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("UninstallCloneApp %{public}s _ %{public}d begin", bundleName.c_str(), appIndex);
+
+    auto ret = CheckUninstallDisposedRule(bundleName, isIgnoreRule, userId);
+    if (ret) {
+        APP_LOGW("CheckUninstallDisposedRule return");
+        return ERR_APPEXECFWK_UNINSTALL_DISPOSED_RULE_FAILED;
+    }
 
     PerfProfile::GetInstance().SetBundleUninstallStartTime(GetTickCount());
 
@@ -309,6 +317,16 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleUninstall(const std::string &bun
     }
 #endif
     DeleteKeyOperation(bundleName, appIndex, userId, uid_);
+    std::string callerName;
+    auto ret = dataMgr_->GetNameForUid(uid_, callerName);
+    if (ret != ERR_OK) {
+        APP_LOGW("caller not recognized");
+        callerName = std::to_string(uid_);
+    }
+    if(DelayedSingleton<AppControlManager>::GetInstance()->DeleteUninstallDisposedRule(
+        callerName, info.GetAppId(), appIndex, userId) != ERR_OK) {
+        APP_LOGW("DeleteUninstallDisposedRule failed");
+    }
     APP_LOGI("UninstallCloneApp %{public}s _ %{public}d succesfully", bundleName.c_str(), appIndex);
     return ERR_OK;
 }
@@ -433,5 +451,50 @@ void BundleCloneInstaller::ResetInstallProperties()
     uid_ = 0;
     accessTokenId_ = 0;
 }
+
+bool BundleCloneInstaller::CheckUninstallDisposedRule(const std::string &bundleName, bool isIgnoreRule, int32_t userId)
+{
+    if (isIgnoreRule) {
+        return false;
+    }
+    std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("null dataMgr");
+        return false;
+    }
+
+    InnerBundleInfo bundleInfo;
+    bool isBundleExist = dataMgr->FetchInnerBundleInfo(bundleName, bundleInfo);
+    if (!isBundleExist) {
+        APP_LOGE("the bundle: %{public}s is not install", bundleName.c_str());
+        return false;
+    }
+    auto appId = bundleInfo.GetAppId();
+    auto appIndex = bundleInfo.GetAppIndex();
+
+    int32_t uid = OHOS::IPCSkeleton::GetCallingUid();
+    std::string callerName;
+    auto ret = dataMgr->GetNameForUid(uid, callerName);
+    if (ret != ERR_OK) {
+        APP_LOGW("caller not recognized");
+        callerName = std::to_string(uid);
+    }
+    UninstallDisposedRule rule;
+    ret = DelayedSingleton<AppControlManager>::GetInstance()->GetUninstallDisposedRule(callerName,
+                                                                                       appId, rule, appIndex, userId);
+    if (ret != ERR_OK) {
+        APP_LOGE("GetUninstallDisposedRule failed code:%{public}d", ret);
+        return false;
+    }
+    if (rule.want == nullptr) {
+        APP_LOGE("null rule.want");
+        return false;
+    }
+
+    ErrCode code = AAFwk::AbilityManagerClient::GetInstance()->StartAbility(*rule.want);
+    APP_LOGW("startAbility code:%{public}d", code);
+    return true;
+}
+
 } // AppExecFwk
 } // OHOS

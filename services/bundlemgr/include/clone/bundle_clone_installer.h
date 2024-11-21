@@ -20,6 +20,7 @@
 
 #include "bundle_data_mgr.h"
 #include "inner_bundle_info.h"
+#include "install_param.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -41,9 +42,11 @@ public:
      * @param bundleName Indicates the bundleName of the clone application to uninstall.
      * @param appIndex Indicates the clone app index.
      * @param userId Indicates the clone app will be uninstalled under which user id.
+     * @param isIgnoreRule Indicates that the clone application will be unloaded under authentication.
      * @return Returns ERR_OK if the clone app uninstall successfully; returns error code otherwise.
      */
-    ErrCode UninstallCloneApp(const std::string &bundleName, const int32_t userId, const int32_t appIndex);
+    ErrCode UninstallCloneApp(const std::string &bundleName, const int32_t userId, const int32_t appIndex,
+                              bool isIgnoreRule = true);
     /**
      * @brief The main function for clone app uninstalling.
      * @param bundleName Indicates the bundleName of the clone applications to uninstall.
@@ -62,6 +65,7 @@ private:
     ErrCode ProcessCloneBundleInstall(const std::string &bundleName, const int32_t userId, int32_t &appIndex);
     ErrCode ProcessCloneBundleUninstall(const std::string &bundleName, int32_t userId, int32_t appIndex);
     void ResetInstallProperties();
+    bool CheckUninstallDisposedRule(const std::string &bundleName, bool isIgnoreRule, int32_t userId);
 
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;
     int32_t uid_ = 0;

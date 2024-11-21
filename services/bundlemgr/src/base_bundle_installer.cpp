@@ -1649,6 +1649,17 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         appControlMgr->DeleteAllDisposedRuleByBundle(oldInfo, Constants::MAIN_APP_INDEX, userId_);
     }
 #endif
+
+    std::string callerName;
+    if (dataMgr_->GetNameForUid(uid, callerName) != ERR_OK) {
+        LOG_W(BMS_TAG_INSTALLER, "caller not recognized");
+        callerName = std::to_string(uid);
+    }
+    if (DelayedSingleton<AppControlManager>::GetInstance()->DeleteUninstallDisposedRule(
+            callerName, oldInfo.GetAppId(), oldInfo.GetAppIndex(), userId_) != ERR_OK) {
+        LOG_W(BMS_TAG_INSTALLER, "DeleteUninstallDisposedRule failed");
+    }
+
     LOG_D(BMS_TAG_INSTALLER, "finish to process %{public}s bundle uninstall", bundleName.c_str());
     RemoveDataPreloadHapFiles(bundleName);
 
@@ -1749,6 +1760,16 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     if (!UninstallAppControl(oldInfo.GetAppId(), userId_)) {
         LOG_D(BMS_TAG_INSTALLER, "bundleName: %{public}s is not allow uninstall", bundleName.c_str());
         return ERR_BUNDLE_MANAGER_APP_CONTROL_DISALLOWED_UNINSTALL;
+    }
+
+    std::string callerName;
+    if (dataMgr_->GetNameForUid(uid, callerName) != ERR_OK) {
+        LOG_W(BMS_TAG_INSTALLER, "caller not recognized");
+        callerName = std::to_string(uid);
+    }
+    if (DelayedSingleton<AppControlManager>::GetInstance()->DeleteUninstallDisposedRule(
+            callerName, oldInfo.GetAppId(), oldInfo.GetAppIndex(), userId_) != ERR_OK) {
+        LOG_W(BMS_TAG_INSTALLER, "DeleteUninstallDisposedRule failed");
     }
 
     if (!dataMgr_->UpdateBundleInstallState(bundleName, InstallState::UNINSTALL_START)) {

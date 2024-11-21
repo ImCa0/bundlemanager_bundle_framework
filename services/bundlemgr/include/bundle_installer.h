@@ -113,6 +113,8 @@ private:
 
     void RecoverDriverForAllUsers(const std::string &bundleName, const InstallParam &installParam);
 
+    bool CheckUninstallDisposedRule(const std::string &bundleName, bool isIgnoreRule, int32_t userId);
+
 private:
     const int64_t installerId_ = 0;
     const sptr<IStatusReceiver> statusReceiver_;
