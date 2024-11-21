@@ -552,5 +552,58 @@ void AppControlManager::DeleteAbilityRunningRuleBmsCache(const std::string &appI
         abilityRunningControlRuleCacheForBms_.erase(iterBms);
     }
 }
+
+ErrCode AppControlManager::SetUninstallDisposedRule(const std::string &callerName, const std::string &appId,
+    const UninstallDisposedRule& rule, int32_t appIndex, int32_t userId)
+{
+    auto ret = appControlManagerDb_->SetUninstallDisposedRule(callerName, appId, rule, appIndex, userId);
+    if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "SetUninstallDisposedRule to rdb failed");
+        return ret;
+    }
+    std::string key = appId + std::string("_") + std::to_string(userId) + std::string("_") + std::to_string(appIndex);
+    {
+        std::lock_guard<std::mutex> lock(abilityRunningControlRuleMutex_);
+        auto iter = abilityRunningControlRuleCache_.find(key);
+        if (iter != abilityRunningControlRuleCache_.end()) {
+            abilityRunningControlRuleCache_.erase(iter);
+        }
+    }
+    LOG_I(BMS_TAG_DEFAULT, "%{public}s set rule, user:%{public}d index:%{public}d",
+        callerName.c_str(), userId, appIndex);
+    commonEventMgr_->NotifySetDiposedRule(appId, userId, rule.ToString(), appIndex);
+    return ERR_OK;
+}
+
+ErrCode AppControlManager::GetUninstallDisposedRule(const std::string &appId,
+    UninstallDisposedRule& rule, int32_t appIndex, int32_t userId)
+{
+    auto ret = appControlManagerDb_->GetUninstallDisposedRule(appId, rule, appIndex, userId);
+    if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "GetUninstallDisposedRule to rdb failed");
+        return ret;
+    }
+    return ERR_OK;
+}
+
+ErrCode AppControlManager::DeleteUninstallDisposedRule(
+    const std::string &callerName, const std::string &appId, int32_t appIndex, int32_t userId)
+{
+    auto ret = appControlManagerDb_->DeleteUninstallDisposedRule(callerName, appId, appIndex, userId);
+    if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "DeleteUninstallDisposedRule to rdb failed");
+        return ret;
+    }
+    std::string key = appId + std::string("_") + std::to_string(userId) + std::string("_") + std::to_string(appIndex);
+    {
+        std::lock_guard<std::mutex> lock(abilityRunningControlRuleMutex_);
+        auto iter = abilityRunningControlRuleCache_.find(key);
+        if (iter != abilityRunningControlRuleCache_.end()) {
+            abilityRunningControlRuleCache_.erase(iter);
+        }
+    }
+    commonEventMgr_->NotifyDeleteDiposedRule(appId, userId, appIndex);
+    return ERR_OK;
+}
 }
 }

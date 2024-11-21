@@ -159,6 +159,21 @@ public:
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
+    virtual ErrCode GetUninstallDisposedRule(const std::string &appId, UninstallDisposedRule &rule,
+        int32_t appIndex, int32_t userId = Constants::UNSPECIFIED_USERID)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+    virtual ErrCode SetUninstallDisposedRule(const std::string &appId, UninstallDisposedRule &rule,
+        int32_t appIndex, int32_t userId = Constants::UNSPECIFIED_USERID)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+    virtual ErrCode DeleteUninstallDisposedRule(const std::string &appId, int32_t appIndex,
+        int32_t userId = Constants::UNSPECIFIED_USERID)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
 };
 } // namespace AppExecFwk
 } // namespace OHOS

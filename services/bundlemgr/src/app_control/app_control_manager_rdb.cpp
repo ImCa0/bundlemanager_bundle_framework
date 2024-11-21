@@ -29,6 +29,7 @@ namespace {
     constexpr const char* APP_CONTROL_RDB_TABLE_NAME = "app_control";
     constexpr const char* RUNNING_CONTROL = "RunningControl";
     constexpr const char* DISPOSED_RULE = "DisposedRule";
+    constexpr const char* UNINSTALL_DISPOSED_RULE = "UninstallDisposedRule";
     constexpr const char* APP_CONTROL_EDM_DEFAULT_MESSAGE = "The app has been disabled by EDM";
     constexpr const char* DEFAULT = "default";
     constexpr int8_t CALLING_NAME_INDEX = 1;
@@ -57,6 +58,7 @@ namespace {
         ACTION_TYPE_OF_RUNUING = 2,
         ACTION_TYPE_DISPOSE_STATUS = 3,
         ACTION_TYPE_DISPOSE_RULE = 4,
+        ACTION_TYPE_UNINSTALL_DISPOSE_RULE = 5,
     };
 
     enum class OPERATION_TYPE_ENUM : int8_t {
@@ -595,7 +597,7 @@ ErrCode AppControlManagerRdb::DeleteDisposedRule(const std::string &callingName,
 ErrCode AppControlManagerRdb::DeleteAllDisposedRuleByBundle(const std::string &appId, int32_t appIndex, int32_t userId)
 {
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
-    std::vector<std::string> controlList = {DISPOSED_RULE, RUNNING_CONTROL};
+    std::vector<std::string> controlList = {DISPOSED_RULE, RUNNING_CONTROL, UNINSTALL_DISPOSED_RULE};
     absRdbPredicates.In(APP_CONTROL_LIST, controlList);
     absRdbPredicates.EqualTo(APP_ID, appId);
     absRdbPredicates.EqualTo(USER_ID, std::to_string(userId));
@@ -728,6 +730,109 @@ void AppControlManagerRdb::PrintCallerNameAndSetRuleTime(
     if (absSharedResultSet->GetInt(TIME_STAMP_INDEX, setRuleTime) == NativeRdb::E_OK) {
         LOG_NOFUNC_I(BMS_TAG_DEFAULT, "GetAbilityRunningControlRule time:%{public}d", setRuleTime);
     }
+}
+
+ErrCode AppControlManagerRdb::SetUninstallDisposedRule(const std::string &callingName,
+    const std::string &appId, const UninstallDisposedRule &rule, int32_t appIndex, int32_t userId)
+{
+    ErrCode code = DeleteUninstallDisposedRule(callingName, appId, appIndex, userId);
+    if (code != ERR_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "DeleteDisposedStatus failed.");
+        return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    int64_t timeStamp = BundleUtil::GetCurrentTime();
+    NativeRdb::ValuesBucket valuesBucket;
+    valuesBucket.PutString(CALLING_NAME, callingName);
+    valuesBucket.PutString(APP_CONTROL_LIST, UNINSTALL_DISPOSED_RULE);
+    valuesBucket.PutString(APP_ID, appId);
+    valuesBucket.PutString(DISPOSED_STATUS, rule.ToString());
+    valuesBucket.PutInt(PRIORITY, rule.priority);
+    valuesBucket.PutInt(TIME_STAMP, timeStamp);
+    valuesBucket.PutString(USER_ID, std::to_string(userId));
+    valuesBucket.PutString(APP_INDEX, std::to_string(appIndex));
+    bool ret = rdbDataManager_->InsertData(valuesBucket);
+    if (!ret) {
+        LOG_E(BMS_TAG_DEFAULT, "SetUninstallDisposedStatus callingName:%{public}s appId:%{private}s failed.",
+            callingName.c_str(), appId.c_str());
+        return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    EventInfo info;
+    info.callingName = callingName;
+    info.userId = userId;
+    info.appIds.push_back(appId);
+    info.rule = rule.ToString();
+    info.operationType = static_cast<int32_t>(OPERATION_TYPE_ENUM::OPERATION_TYPE_ADD_RULE);
+    info.actionType = static_cast<int32_t>(ACTION_TYPE_ENUM::ACTION_TYPE_UNINSTALL_DISPOSE_RULE);
+    info.appIndex = appIndex;
+    EventReport::SendAppConitolRuleEvent(info);
+    return ERR_OK;
+}
+
+ErrCode AppControlManagerRdb::DeleteUninstallDisposedRule(const std::string &callingName,
+    const std::string &appId, int32_t appIndex, int32_t userId)
+{
+    NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
+    absRdbPredicates.EqualTo(CALLING_NAME, callingName);
+    absRdbPredicates.EqualTo(APP_CONTROL_LIST, UNINSTALL_DISPOSED_RULE);
+    absRdbPredicates.EqualTo(APP_ID, appId);
+    absRdbPredicates.EqualTo(USER_ID, std::to_string(userId));
+    absRdbPredicates.EqualTo(APP_INDEX, std::to_string(appIndex));
+    bool ret = rdbDataManager_->DeleteData(absRdbPredicates);
+    if (!ret) {
+        LOG_E(BMS_TAG_DEFAULT, "DeleteUninstallDisposedStatus callingName:%{public}s appId:%{private}s failed",
+            callingName.c_str(), appId.c_str());
+        return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    EventInfo info;
+    info.callingName = callingName;
+    info.userId = userId;
+    info.appIds.push_back(appId);
+    info.operationType = static_cast<int32_t>(OPERATION_TYPE_ENUM::OPERATION_TYPE_REMOVE_RULE);
+    info.actionType = static_cast<int32_t>(ACTION_TYPE_ENUM::ACTION_TYPE_UNINSTALL_DISPOSE_RULE);
+    info.appIndex = appIndex;
+    EventReport::SendAppConitolRuleEvent(info);
+    return ERR_OK;
+}
+
+ErrCode AppControlManagerRdb::GetUninstallDisposedRule(const std::string &appId,
+    UninstallDisposedRule &rule, int32_t appIndex, int32_t userId)
+{
+    LOG_D(BMS_TAG_DEFAULT, "rdb begin to GetUninstallDisposedRule");
+    NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
+    absRdbPredicates.EqualTo(APP_CONTROL_LIST, UNINSTALL_DISPOSED_RULE);
+    absRdbPredicates.EqualTo(APP_ID, appId);
+    absRdbPredicates.EqualTo(USER_ID, std::to_string(userId));
+    absRdbPredicates.EqualTo(APP_INDEX, std::to_string(appIndex));
+    absRdbPredicates.OrderByAsc(PRIORITY);
+    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    if (absSharedResultSet == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "GetUninstallDisposedRule failed");
+        return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    ScopeGuard stateGuard([&] { absSharedResultSet->Close(); });
+    int32_t count;
+    int ret = absSharedResultSet->GetRowCount(count);
+    if (ret != NativeRdb::E_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "GetRowCount failed, ret: %{public}d", ret);
+        return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    if (count == 0) {
+        LOG_D(BMS_TAG_DEFAULT, "GetUninstallDisposedRule size 0");
+        return ERR_OK;
+    }
+    ret = absSharedResultSet->GoToFirstRow();
+    if (ret != NativeRdb::E_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "GoToFirstRow failed, ret: %{public}d", ret);
+        return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    std::string ruleString;
+    ret = absSharedResultSet->GetString(DISPOSED_STATUS_INDEX, ruleString);
+    if (ret != NativeRdb::E_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "GetString DisposedStatus failed, ret: %{public}d", ret);
+        return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    UninstallDisposedRule::FromString(ruleString, rule);
+    return ERR_OK;
 }
 }
 }
