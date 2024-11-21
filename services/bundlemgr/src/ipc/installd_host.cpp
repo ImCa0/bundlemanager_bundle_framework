@@ -214,6 +214,9 @@ int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePar
         case static_cast<uint32_t>(InstalldInterfaceCode::ADD_USER_DIR_DELETE_DFX):
             result = this->HandleAddUserDirDeleteDfx(data, reply);
             break;
+        case static_cast<uint32_t>(InstalldInterfaceCode::DELETE_UNINSTALL_TMP_DIRS):
+            result = this->DeleteUninstallTmpDirs(data, reply);
+            break;
         default :
             LOG_W(BMS_TAG_INSTALLD, "installd host receives unknown code, code = %{public}u", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -349,7 +352,11 @@ bool InstalldHost::HandleStopAOT(MessageParcel &data, MessageParcel &reply)
 
 bool InstalldHost::HandleDeleteUninstallTmpDirs(MessageParcel &data, MessageParcel &reply)
 {
-    ErrCode result = DeleteUninstallTmpDirs();
+    std::vector<std::string> dirs;
+    if (!data.ReadStringVector(&dirs)) {
+        return false;
+    }
+    ErrCode result = DeleteUninstallTmpDirs(dirs);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }

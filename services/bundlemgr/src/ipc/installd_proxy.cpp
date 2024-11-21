@@ -171,6 +171,10 @@ ErrCode InstalldProxy::DeleteUninstallTmpDirs(const std::vector<std::string> &di
 {
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    if (!data.WriteStringVector(dirs)) {
+        APP_LOGE("write dirs failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
 
     MessageParcel reply;
     MessageOption option;
