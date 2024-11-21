@@ -15,7 +15,6 @@
 
 #include "user_unlocked_event_subscriber.h"
 
-#include <filesystem>
 #include <sys/stat.h>
 
 #include "account_helper.h"
@@ -28,7 +27,6 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-namespace fs = std::filesystem;
 namespace {
 static constexpr int16_t MODE_BASE = 07777;
 static constexpr int16_t DATA_GROUP_DIR_MODE = 02770;
