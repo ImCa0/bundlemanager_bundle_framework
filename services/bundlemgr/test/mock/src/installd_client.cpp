@@ -86,6 +86,11 @@ ErrCode InstalldClient::StopAOT()
     return CallService(&IInstalld::StopAOT);
 }
 
+ErrCode InstalldClient::DeleteUninstallTmpDirs(const std::vector<std::string> &dirs)
+{
+    return CallService(&IInstalld::DeleteUninstallTmpDirs, dirs);
+}
+
 ErrCode InstalldClient::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
     if (oldPath.empty() || newPath.empty()) {

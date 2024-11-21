@@ -45,6 +45,7 @@ public:
     static void ProcessFileManagerDir(const std::vector<BundleInfo> &bundleInfos, int32_t userId);
     static void ProcessExtensionDir(const BundleInfo &bundleInfo, std::vector<std::string> &dirs);
     static void ProcessNewBackupDir(const std::vector<BundleInfo> &bundleInfos, int32_t userId);
+    static void DeleteUninstallTmpDirs();
 private:
     static void CheckPathAttribute(const std::string &path, const BundleInfo &bundleInfo, bool &isExist);
     static void CreateNewBackupDir(const BundleInfo &bundleInfo, int32_t userId);
@@ -53,8 +54,6 @@ private:
     static bool CreateBundleCloudDir(const BundleInfo &bundleInfo, int32_t userId);
     static void CreateDataGroupDir(const BundleInfo &bundleInfo, int32_t userId);
     static bool CreateEl5Dir(const CreateDirParam &createDirParam);
-    static void DeleteUninstallTmpDirs();
-    static void DeleteUninstallTmpDir(const std::string &path);
     static std::vector<std::string> GetBundleDataDirs();
 };
 }  // namespace AppExecFwk

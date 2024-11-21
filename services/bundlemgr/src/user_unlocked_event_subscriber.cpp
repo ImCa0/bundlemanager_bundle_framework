@@ -19,6 +19,7 @@
 #include <sys/stat.h>
 
 #include "account_helper.h"
+#include "app_log_tag_wrapper.h"
 #include "bundle_mgr_service.h"
 #if defined (BUNDLE_FRAMEWORK_SANDBOX_APP) && defined (DLP_PERMISSION_ENABLE)
 #include "dlp_permission_kit.h"
@@ -27,7 +28,7 @@
 
 namespace OHOS {
 namespace AppExecFwk {
-using namespace fs = std::filesystem;
+namespace fs = std::filesystem;
 namespace {
 static constexpr int16_t MODE_BASE = 07777;
 static constexpr int16_t DATA_GROUP_DIR_MODE = 02770;
@@ -173,43 +174,9 @@ void UpdateAppDataMgr::DeleteUninstallTmpDirs()
         LOG_I(BMS_TAG_DEFAULT, "dirs empty");
         return;
     }
-    for (const std::string &dir : dirs) {
-        DeleteUninstallTmpDir(dir);
-    }
-}
-
-void UpdateAppDataMgr::DeleteUninstallTmpDir(const std::string &path)
-{
-    std::vector<std::string> deleteDirs;
-    std::error_code ec;
-    if (!fs::exists(path, ec) || !fs::is_directory(path, ec)) {
-        LOG_E(BMS_TAG_DEFAULT, "invalid path:%{public}s,err:%{public}s", path.c_str(), ec.message().c_str());
-        return;
-    }
-    fs::directory_iterator dirIter(path, fs::directory_options::skip_permission_denied, ec);
-    fs::directory_iterator endIter;
-    if (ec) {
-        LOG_E(BMS_TAG_DEFAULT, "create dir iterator failed, err:%{public}s", ec.message().c_str());
-        return;
-    }
-    for (; dirIter != endIter; dirIter.increment(ec)) {
-        if (ec) {
-            LOG_E(BMS_TAG_DEFAULT, "dir iteration failed, err:%{public}s", ec.message().c_str());
-            return;
-        }
-        const fs::directory_entry &entry = *dirIter;
-        std::string fileName = entry.path().filename().string();
-        if (fileName.rfind(ServiceConstants::UNINSTALL_TMP_PREFIX, 0) == 0) {
-            deleteDirs.emplace_back(entry.path().string());
-        }
-    }
-
-    for (const std::string &dir : deleteDirs) {
-        LOG_W(BMS_TAG_INSTALLER, "begin to delete dir %{public}s", dir.c_str());
-        ErrCode ret = InstalldClient::GetInstance()->RemoveDir(dir);
-        if (ret != ERR_OK) {
-            LOG_W(BMS_TAG_INSTALLER, "delete dir %{public}s failed:%{public}d", dir.c_str(), ret);
-        }
+    ErrCode ret = InstalldClient::GetInstance()->DeleteUninstallTmpDirs(dirs);
+    if (ret != ERR_OK) {
+        LOG_W(BMS_TAG_INSTALLER, "delete tmp dirs failed:%{public}d", ret);
     }
 }
 
@@ -228,7 +195,7 @@ std::vector<std::string> UpdateAppDataMgr::GetBundleDataDirs()
     std::vector<std::string> dirs;
     std::vector<std::string> dataVector = {"base", "database"};
     for (const std::string &el : ServiceConstants::BUNDLE_EL) {
-        fs::path elPath = fs::path(BUNDLE_APP_DATA_BASE_DIR) / el;
+        fs::path elPath = fs::path(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) / el;
         for (int32_t userId : userIds) {
             fs::path userPath = elPath / std::to_string(userId);
             for (const auto &data : dataVector) {

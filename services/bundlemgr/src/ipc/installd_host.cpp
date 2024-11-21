@@ -347,6 +347,13 @@ bool InstalldHost::HandleStopAOT(MessageParcel &data, MessageParcel &reply)
     return true;
 }
 
+bool InstalldHost::HandleDeleteUninstallTmpDirs(MessageParcel &data, MessageParcel &reply)
+{
+    ErrCode result = DeleteUninstallTmpDirs();
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
 bool InstalldHost::HandleRenameModuleDir(MessageParcel &data, MessageParcel &reply)
 {
     std::string oldPath = Str16ToStr8(data.ReadString16());

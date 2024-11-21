@@ -64,6 +64,11 @@ ErrCode InstalldClient::StopAOT()
     return 0;
 }
 
+ErrCode InstalldClient::DeleteUninstallTmpDirs(const std::vector<std::string> &dirs)
+{
+    return 0;
+}
+
 ErrCode InstalldClient::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
     return 0;

@@ -253,6 +253,22 @@ ErrCode InstalldHostImpl::StopAOT()
     return AOTExecutor::GetInstance().StopAOT();
 }
 
+ErrCode InstalldHostImpl::DeleteUninstallTmpDirs(const std::vector<std::string> &dirs)
+{
+    LOG_I(BMS_TAG_INSTALLD, "DeleteUninstallTmpDirs begin");
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        LOG_E(BMS_TAG_INSTALLD, "verify permission failed");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    ErrCode ret = ERR_OK;
+    for (const std::string &dir : dirs) {
+        if (!InstalldOperator::DeleteUninstallTmpDir(dir)) {
+            ret = ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+        }
+    }
+    return ret;
+}
+
 ErrCode InstalldHostImpl::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
     LOG_D(BMS_TAG_INSTALLD, "rename %{public}s to %{public}s", oldPath.c_str(), newPath.c_str());

@@ -223,6 +223,11 @@ ErrCode InstalldHostImpl::StopAOT()
     return ERR_OK;
 }
 
+ErrCode InstalldClient::DeleteUninstallTmpDirs(const std::vector<std::string> &dirs)
+{
+    return ERR_OK;
+}
+
 ErrCode InstalldHostImpl::GetNativeLibraryFileNames(const std::string &filePath, const std::string &cpuAbi,
     std::vector<std::string> &fileNames)
 {

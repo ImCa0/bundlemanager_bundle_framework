@@ -167,6 +167,16 @@ ErrCode InstalldProxy::StopAOT()
     return TransactInstalldCmd(InstalldInterfaceCode::STOP_AOT, data, reply, option);
 }
 
+ErrCode InstalldProxy::DeleteUninstallTmpDirs(const std::vector<std::string> &dirs)
+{
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+
+    MessageParcel reply;
+    MessageOption option;
+    return TransactInstalldCmd(InstalldInterfaceCode::DELETE_UNINSTALL_TMP_DIRS, data, reply, option);
+}
+
 ErrCode InstalldProxy::RenameModuleDir(const std::string &oldPath, const std::string &newPath)
 {
     MessageParcel data;

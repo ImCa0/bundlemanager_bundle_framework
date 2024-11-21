@@ -198,6 +198,8 @@ public:
 
     ErrCode StopAOT();
 
+    ErrCode DeleteUninstallTmpDirs(const std::vector<std::string> &dirs);
+
     ErrCode VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam);
 
     ErrCode VerifyCodeSignatureForHap(const CodeSignatureParam &codeSignatureParam);

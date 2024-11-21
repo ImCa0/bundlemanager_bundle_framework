@@ -71,6 +71,8 @@ public:
     virtual ErrCode PendSignAOT(const std::string &anFileName, const std::vector<uint8_t> &signData) override;
 
     virtual ErrCode StopAOT() override;
+
+    virtual ErrCode DeleteUninstallTmpDirs(const std::vector<std::string> &dirs) override;
     /**
      * @brief Rename the module directory from temporaily path to the real path through a proxy object.
      * @param oldPath Indicates the old path name.
