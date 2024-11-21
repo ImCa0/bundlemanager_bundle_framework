@@ -15,6 +15,7 @@
 
 #include "user_unlocked_event_subscriber.h"
 
+#include <filesystem>
 #include <sys/stat.h>
 
 #include "account_helper.h"
@@ -193,11 +194,11 @@ std::vector<std::string> UpdateAppDataMgr::GetBundleDataDirs()
     std::vector<std::string> dirs;
     std::vector<std::string> dataVector = {"base", "database"};
     for (const std::string &el : ServiceConstants::BUNDLE_EL) {
-        fs::path elPath = fs::path(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) / el;
+        std::filesystem::path elPath = std::filesystem::path(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) / el;
         for (int32_t userId : userIds) {
-            fs::path userPath = elPath / std::to_string(userId);
+            std::filesystem::path userPath = elPath / std::to_string(userId);
             for (const auto &data : dataVector) {
-                fs::path dataPath = userPath / data;
+                std::filesystem::path dataPath = userPath / data;
                 dirs.emplace_back(dataPath.string());
             }
         }
