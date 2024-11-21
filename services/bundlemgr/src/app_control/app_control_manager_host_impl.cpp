@@ -643,5 +643,108 @@ ErrCode AppControlManagerHostImpl::DeleteDisposedRuleForCloneApp(const std::stri
     }
     return ret;
 }
+
+ErrCode AppControlManagerHostImpl::GetUninstallDisposedRule(const std::string &appId,
+    UninstallDisposedRule &rule, int32_t appIndex, int32_t userId)
+{
+    LOG_D(BMS_TAG_DEFAULT, "host begin to GetUninstallDisposedRule");
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({PERMISSION_DISPOSED_STATUS,
+        PERMISSION_GET_DISPOSED_STATUS})) {
+        LOG_W(BMS_TAG_DEFAULT, "verify get disposed rule permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    if (appIndex < Constants::MAIN_APP_INDEX || appIndex > ServiceConstants::CLONE_APP_INDEX_MAX) {
+        LOG_E(BMS_TAG_DEFAULT, "appIndex %{public}d is invalid", appIndex);
+        return ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE;
+    }
+    int32_t uid = OHOS::IPCSkeleton::GetCallingUid();
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = GetCallingUserId();
+    }
+    if (!appControlManager_) {
+        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    auto ret = appControlManager_->GetUninstallDisposedRule(appId, rule, appIndex, userId);
+    if (ret != ERR_OK) {
+        LOG_W(BMS_TAG_DEFAULT, "GetUninstallDisposedRule error:%{public}d, appIndex:%{public}d",
+            ret, appIndex);
+    }
+    return ret;
+}
+
+ErrCode AppControlManagerHostImpl::SetUninstallDisposedRule(const std::string &appId,
+    UninstallDisposedRule &rule, int32_t appIndex, int32_t userId)
+{
+    LOG_D(BMS_TAG_DEFAULT, "host begin to SetUninstallDisposedRule");
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(PERMISSION_DISPOSED_STATUS)) {
+        LOG_W(BMS_TAG_DEFAULT, "verify permission ohos.permission.MANAGE_DISPOSED_STATUS failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    if (appIndex < Constants::MAIN_APP_INDEX || appIndex > ServiceConstants::CLONE_APP_INDEX_MAX) {
+        LOG_E(BMS_TAG_DEFAULT, "appIndex %{public}d is invalid", appIndex);
+        return ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE;
+    }
+    int32_t uid = OHOS::IPCSkeleton::GetCallingUid();
+    std::string callerName;
+    GetCallerByUid(uid, callerName);
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = GetCallingUserId();
+    }
+    if (!appControlManager_) {
+        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    auto ret = appControlManager_->SetUninstallDisposedRule(callerName, appId, rule, appIndex, userId);
+    if (ret != ERR_OK) {
+        LOG_W(BMS_TAG_DEFAULT, "SetUninstallDisposedRule error:%{public}d, appIndex:%{public}d",
+            ret, appIndex);
+    }
+    return ret;
+}
+ErrCode AppControlManagerHostImpl::DeleteUninstallDisposedRule(const std::string &appId, int32_t appIndex,
+    int32_t userId)
+{
+    LOG_D(BMS_TAG_DEFAULT, "host begin to DeleteUninstallDisposedRule");
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(PERMISSION_DISPOSED_STATUS)) {
+        LOG_W(BMS_TAG_DEFAULT, "verify permission ohos.permission.MANAGE_DISPOSED_STATUS failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    if (appIndex < Constants::MAIN_APP_INDEX || appIndex > ServiceConstants::CLONE_APP_INDEX_MAX) {
+        LOG_E(BMS_TAG_DEFAULT, "appIndex %{public}d is invalid", appIndex);
+        return ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE;
+    }
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = GetCallingUserId();
+    }
+    if (!appControlManager_) {
+        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
+    }
+    int32_t uid = OHOS::IPCSkeleton::GetCallingUid();
+    std::string callerName;
+    GetCallerByUid(uid, callerName);
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = GetCallingUserId();
+    }
+    auto ret = appControlManager_->DeleteUninstallDisposedRule(callerName, appId, appIndex, userId);
+    if (ret != ERR_OK) {
+        LOG_W(BMS_TAG_DEFAULT, "DeleteUninstallDisposedRule error:%{public}d, appIndex:%{public}d", ret, appIndex);
+    }
+    return ret;
+}
+
 } // AppExecFwk
 } // OHOS
