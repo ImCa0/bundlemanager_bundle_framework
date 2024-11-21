@@ -32,7 +32,7 @@ const int32_t SHORTCUT_INFO_INDEX = 5;
 }
 ShortcutDataStorageRdb::ShortcutDataStorageRdb()
 {
-    APP_LOGI("ShortcutDataStorageRdb instance is created");
+    APP_LOGI("instance created");
     BmsRdbConfig bmsRdbConfig;
     bmsRdbConfig.dbName = ServiceConstants::BUNDLE_RDB_NAME;
     bmsRdbConfig.tableName = SHORTCUT_RDB_TABLE_NAME;
@@ -48,13 +48,13 @@ ShortcutDataStorageRdb::ShortcutDataStorageRdb()
 
 ShortcutDataStorageRdb::~ShortcutDataStorageRdb()
 {
-    APP_LOGI("ShortcutDataStorageRdb instance is destroyed");
+    APP_LOGI("instance destroyed");
 }
 
 bool ShortcutDataStorageRdb::AddDesktopShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId, bool &isIdIllegal)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
     if (!ShortcutIdVerification(shortcutInfo, userId)) {
@@ -79,7 +79,7 @@ bool ShortcutDataStorageRdb::AddDesktopShortcutInfo(const ShortcutInfo &shortcut
 bool ShortcutDataStorageRdb::DeleteDesktopShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(SHORTCUT_RDB_TABLE_NAME);
@@ -95,14 +95,14 @@ bool ShortcutDataStorageRdb::DeleteDesktopShortcutInfo(const ShortcutInfo &short
 void ShortcutDataStorageRdb::GetAllDesktopShortcutInfo(int32_t userId, std::vector<ShortcutInfo> &shortcutInfos)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(SHORTCUT_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(USER_ID, std::to_string(userId));
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGE("absSharedResultSet is null.");
+        APP_LOGE("null absSharedResultSet");
         return;
     }
     ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
@@ -135,7 +135,7 @@ void ShortcutDataStorageRdb::GetAllDesktopShortcutInfo(int32_t userId, std::vect
 bool ShortcutDataStorageRdb::DeleteDesktopShortcutInfo(const std::string &bundleName)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(SHORTCUT_RDB_TABLE_NAME);
@@ -148,7 +148,7 @@ bool ShortcutDataStorageRdb::DeleteDesktopShortcutInfo(const std::string &bundle
 bool ShortcutDataStorageRdb::DeleteDesktopShortcutInfo(const std::string &bundleName, int32_t userId, int32_t appIndex)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return false;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(SHORTCUT_RDB_TABLE_NAME);
@@ -173,7 +173,7 @@ bool ShortcutDataStorageRdb::ShortcutIdVerification(const ShortcutInfo &shortcut
     absRdbPredicates.EqualTo(USER_ID, userId);
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGE("absSharedResultSet is null");
+        APP_LOGE("null absSharedResultSet");
         return true;
     }
     ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
@@ -193,7 +193,7 @@ bool ShortcutDataStorageRdb::ShortcutIdVerification(const ShortcutInfo &shortcut
 void ShortcutDataStorageRdb::GetDesktopShortcutInfosByDefaultUserId(std::vector<ShortcutInfo> &shortcutInfos)
 {
     if (rdbDataManager_ == nullptr) {
-        APP_LOGE("rdbDataManager is null");
+        APP_LOGE("null rdbDataManager");
         return;
     }
     NativeRdb::AbsRdbPredicates absRdbPredicates(SHORTCUT_RDB_TABLE_NAME);
@@ -201,7 +201,7 @@ void ShortcutDataStorageRdb::GetDesktopShortcutInfosByDefaultUserId(std::vector<
     absRdbPredicates.EqualTo(USER_ID, std::to_string(userId));
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        APP_LOGE("absSharedResultSet is null.");
+        APP_LOGE("null absSharedResultSet");
         return;
     }
     ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });

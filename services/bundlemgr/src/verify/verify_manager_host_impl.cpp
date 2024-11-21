@@ -184,7 +184,7 @@ bool VerifyManagerHostImpl::GetCallingBundleName(std::string &bundleName)
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("verify failed, dataMgr is null");
+        APP_LOGE("null dataMgr");
         return false;
     }
 
@@ -262,7 +262,7 @@ std::string VerifyManagerHostImpl::GetRealPath(
     std::string el;
     std::string baseType;
     if (!GetDataDir(path, suffix, el, baseType)) {
-        APP_LOGW("The path %{public}s is illegal", path.c_str());
+        APP_LOGW("path %{public}s illegal", path.c_str());
         return filePath;
     }
 

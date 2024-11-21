@@ -59,7 +59,7 @@ std::string UtdHandler::GetEntryHapPath(const std::string &bundleName, const int
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_W(BMS_TAG_INSTALLER, "dataMgr is null");
+        LOG_W(BMS_TAG_INSTALLER, "null dataMgr");
         return Constants::EMPTY_STRING;
     }
     BundleInfo bundleInfo;

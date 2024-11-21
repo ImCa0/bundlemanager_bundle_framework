@@ -1555,7 +1555,7 @@ void GetHnpPackage(std::vector<HnpPackage> &hnpPackage, const std::vector<Profil
 bool CheckBundleNameIsValid(const std::string &bundleName)
 {
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
+        APP_LOGE("bundleName empty");
         return false;
     }
     if (bundleName.size() < Constants::MIN_BUNDLE_NAME || bundleName.size() > Constants::MAX_BUNDLE_NAME) {
@@ -1577,7 +1577,7 @@ bool CheckBundleNameIsValid(const std::string &bundleName)
 bool CheckModuleNameIsValid(const std::string &moduleName)
 {
     if (moduleName.empty()) {
-        APP_LOGE("module name is empty");
+        APP_LOGE("moduleName empty");
         return false;
     }
     if (moduleName.size() > MAX_MODULE_NAME) {
@@ -1861,7 +1861,7 @@ void ToInnerProfileConfiguration(
     std::string profilePath = PROFILE_PATH + profileConfiguration + JSON_SUFFIX;
 
     if (!bundleExtractor.HasEntry(profilePath)) {
-        APP_LOGI("profile not exist");
+        APP_LOGE("profile not exist");
         return;
     }
     std::stringstream profileStream;

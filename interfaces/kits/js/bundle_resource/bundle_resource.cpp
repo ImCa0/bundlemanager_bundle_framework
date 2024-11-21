@@ -84,12 +84,12 @@ sptr<IBundleResource> ResourceHelper::GetBundleResourceMgr()
     if (bundleResourceMgr_ == nullptr) {
         auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
         if (systemAbilityManager == nullptr) {
-            APP_LOGE("systemAbilityManager is null");
+            APP_LOGE("null systemAbilityManager");
             return nullptr;
         }
         auto bundleMgrSa = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
         if (bundleMgrSa == nullptr) {
-            APP_LOGE("bundleMgrSa is null");
+            APP_LOGE("null bundleMgrSa");
             return nullptr;
         }
         auto bundleMgr = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
@@ -228,7 +228,7 @@ static ErrCode InnerGetBundleResourceInfo(
     APP_LOGD("start");
     auto bundleResourceProxy = ResourceHelper::GetBundleResourceMgr();
     if (bundleResourceProxy == nullptr) {
-        APP_LOGE("bundleResourceProxy is null");
+        APP_LOGE("null bundleResourceProxy");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     ErrCode ret = bundleResourceProxy->GetBundleResourceInfo(bundleName, flags, resourceInfo, appIndex);
@@ -290,7 +290,7 @@ static ErrCode InnerGetLauncherAbilityResourceInfo(
     APP_LOGD("start");
     auto bundleResourceProxy = ResourceHelper::GetBundleResourceMgr();
     if (bundleResourceProxy == nullptr) {
-        APP_LOGE("bundleResourceProxy is null");
+        APP_LOGE("null bundleResourceProxy");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     ErrCode ret = bundleResourceProxy->GetLauncherAbilityResourceInfo(bundleName,
@@ -351,7 +351,7 @@ static ErrCode InnerGetAllBundleResourceInfo(uint32_t flags, std::vector<BundleR
 {
     auto bundleResourceProxy = ResourceHelper::GetBundleResourceMgr();
     if (bundleResourceProxy == nullptr) {
-        APP_LOGE("bundleResourceProxy is null");
+        APP_LOGE("null bundleResourceProxy");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     ErrCode ret = bundleResourceProxy->GetAllBundleResourceInfo(flags, bundleResourceInfos);
@@ -365,7 +365,7 @@ void GetAllBundleResourceInfoExec(napi_env env, void *data)
 {
     AllBundleResourceInfoCallback *asyncCallbackInfo = reinterpret_cast<AllBundleResourceInfoCallback *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     asyncCallbackInfo->err = InnerGetAllBundleResourceInfo(asyncCallbackInfo->flags,
@@ -376,7 +376,7 @@ void GetAllBundleResourceInfoComplete(napi_env env, napi_status status, void *da
 {
     AllBundleResourceInfoCallback *asyncCallbackInfo = reinterpret_cast<AllBundleResourceInfoCallback *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<AllBundleResourceInfoCallback> callbackPtr {asyncCallbackInfo};
@@ -403,7 +403,7 @@ napi_value GetAllBundleResourceInfo(napi_env env, napi_callback_info info)
     }
     AllBundleResourceInfoCallback *asyncCallbackInfo = new (std::nothrow) AllBundleResourceInfoCallback(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<AllBundleResourceInfoCallback> callbackPtr {asyncCallbackInfo};
@@ -438,7 +438,7 @@ static ErrCode InnerGetAllLauncherAbilityResourceInfo(uint32_t flags,
 {
     auto bundleResourceProxy = ResourceHelper::GetBundleResourceMgr();
     if (bundleResourceProxy == nullptr) {
-        APP_LOGE("bundleResourceProxy is null");
+        APP_LOGE("null bundleResourceProxy");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     ErrCode ret = bundleResourceProxy->GetAllLauncherAbilityResourceInfo(flags, launcherAbilityResourceInfos);
@@ -453,7 +453,7 @@ void GetAllLauncherAbilityResourceInfoExec(napi_env env, void *data)
     AllLauncherAbilityResourceInfoCallback *asyncCallbackInfo =
         reinterpret_cast<AllLauncherAbilityResourceInfoCallback *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     asyncCallbackInfo->err = InnerGetAllLauncherAbilityResourceInfo(
@@ -465,7 +465,7 @@ void GetAllLauncherAbilityResourceInfoComplete(napi_env env, napi_status status,
     AllLauncherAbilityResourceInfoCallback *asyncCallbackInfo =
         reinterpret_cast<AllLauncherAbilityResourceInfoCallback *>(data);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return;
     }
     std::unique_ptr<AllLauncherAbilityResourceInfoCallback> callbackPtr {asyncCallbackInfo};
@@ -494,7 +494,7 @@ napi_value GetAllLauncherAbilityResourceInfo(napi_env env, napi_callback_info in
     AllLauncherAbilityResourceInfoCallback *asyncCallbackInfo =
         new (std::nothrow) AllLauncherAbilityResourceInfoCallback(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<AllLauncherAbilityResourceInfoCallback> callbackPtr {asyncCallbackInfo};

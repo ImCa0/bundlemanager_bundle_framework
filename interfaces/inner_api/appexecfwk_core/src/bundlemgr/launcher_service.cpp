@@ -68,17 +68,17 @@ OHOS::sptr<OHOS::AppExecFwk::IBundleMgr> LauncherService::GetBundleMgr()
         if (bundleMgr_ == nullptr) {
             auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
             if (systemAbilityManager == nullptr) {
-                APP_LOGE("GetBundleMgr GetSystemAbilityManager is null");
+                APP_LOGE("null systemAbilityManager");
                 return nullptr;
             }
             auto bundleMgrSa = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
             if (bundleMgrSa == nullptr) {
-                APP_LOGE("GetBundleMgr GetSystemAbility is null");
+                APP_LOGE("null bundleMgrSa");
                 return nullptr;
             }
             bundleMgr_ = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
             if (bundleMgr_ == nullptr) {
-                APP_LOGE("GetBundleMgr iface_cast get null");
+                APP_LOGE("iface_cast get null");
                 return nullptr;
             }
             bundleMgr_->AsObject()->AddDeathRecipient(deathRecipient_);
@@ -91,14 +91,14 @@ bool LauncherService::RegisterCallback(const sptr<IBundleStatusCallback> &callba
 {
     APP_LOGD("RegisterCallback called");
     if (bundleMonitor_ == nullptr) {
-        APP_LOGE("failed to register callback, bundleMonitor is null");
+        APP_LOGE("null bundleMonitor_");
         return false;
     }
 
     // check permission
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     if (!iBundleMgr->VerifySystemApi(Constants::INVALID_API_VERSION)) {
@@ -116,14 +116,14 @@ bool LauncherService::UnRegisterCallback()
 {
     APP_LOGD("UnRegisterCallback called");
     if (bundleMonitor_ == nullptr) {
-        APP_LOGE("failed to unregister callback, bundleMonitor is null");
+        APP_LOGE("null bundleMonitor_");
         return false;
     }
 
     // check permission
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     if (!iBundleMgr->VerifySystemApi(Constants::INVALID_API_VERSION)) {
@@ -143,7 +143,7 @@ bool LauncherService::GetAbilityList(
     APP_LOGD("GetAbilityList called");
     auto iBundleMgr = GetBundleMgr();
     if ((iBundleMgr == nullptr) || (bundleName.empty())) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     if (!iBundleMgr->VerifySystemApi(Constants::INVALID_API_VERSION)) {
@@ -192,7 +192,7 @@ bool LauncherService::GetAllLauncherAbilityInfos(int32_t userId, std::vector<Lau
     APP_LOGI("start");
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return false;
     }
     if (!iBundleMgr->VerifySystemApi(Constants::INVALID_API_VERSION)) {
@@ -248,12 +248,12 @@ ErrCode LauncherService::GetShortcutInfos(
 {
     APP_LOGD("GetShortcutInfos called");
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("iBundleMgr is empty");
+        APP_LOGE("null iBundleMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     if (!iBundleMgr->VerifySystemApi(Constants::INVALID_API_VERSION)) {
@@ -266,7 +266,7 @@ ErrCode LauncherService::GetShortcutInfos(
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     if (infos.empty()) {
-        APP_LOGE("infos size is empty");
+        APP_LOGE("infos empty");
         return ERR_BUNDLE_MANAGER_PROFILE_NOT_EXIST;
     }
 
@@ -316,7 +316,7 @@ ErrCode LauncherService::GetLauncherAbilityByBundleName(const std::string &bundl
     }
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
 
@@ -345,7 +345,7 @@ ErrCode LauncherService::GetAllLauncherAbility(const int32_t userId,
     APP_LOGD("GetAllLauncherAbility called");
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
 
@@ -373,7 +373,7 @@ ErrCode LauncherService::GetShortcutInfoV9(
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return ERR_APPEXECFWK_SERVICE_NOT_READY;
     }
     std::vector<ShortcutInfo> infos;

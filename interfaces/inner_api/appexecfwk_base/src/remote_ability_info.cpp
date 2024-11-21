@@ -25,7 +25,7 @@ bool RemoteAbilityInfo::ReadFromParcel(Parcel &parcel)
 {
     std::unique_ptr<ElementName> elementNamePtr(parcel.ReadParcelable<ElementName>());
     if (!elementNamePtr) {
-        APP_LOGE("ReadParcelable<ElementName> failed");
+        APP_LOGE("read elementName failed");
         return false;
     }
     elementName = *elementNamePtr;

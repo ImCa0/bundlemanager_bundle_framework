@@ -35,12 +35,12 @@ void BundleStatusCallbackDeathRecipient::OnRemoteDied(const wptr<IRemoteObject> 
     sptr<IBundleStatusCallback> callback = iface_cast<IBundleStatusCallback>(remote.promote());
     APP_LOGI("bundle status service died");
     if (callback == nullptr) {
-        APP_LOGE("callback is nullptr");
+        APP_LOGE("null callback");
         return;
     }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return;
     }
     dataMgr->ClearBundleStatusCallback(callback);

@@ -68,7 +68,7 @@ ErrCode DefaultAppProxy::GetDefaultApplication(int32_t userId, const std::string
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (type.empty()) {
-        LOG_E(BMS_TAG_DEFAULT, "type is empty");
+        LOG_E(BMS_TAG_DEFAULT, "type empty");
         return ERR_BUNDLE_MANAGER_INVALID_TYPE;
     }
 
@@ -126,7 +126,7 @@ ErrCode DefaultAppProxy::ResetDefaultApplication(int32_t userId, const std::stri
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (type.empty()) {
-        LOG_E(BMS_TAG_DEFAULT, "type is empty");
+        LOG_E(BMS_TAG_DEFAULT, "type empty");
         return ERR_BUNDLE_MANAGER_INVALID_TYPE;
     }
 
@@ -169,7 +169,7 @@ ErrCode DefaultAppProxy::GetParcelableInfo(DefaultAppInterfaceCode code, Message
 
     std::unique_ptr<T> info(reply.ReadParcelable<T>());
     if (info == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "ReadParcelable failed");
+        LOG_E(BMS_TAG_DEFAULT, "null info");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     parcelableInfo = *info;
@@ -182,7 +182,7 @@ bool DefaultAppProxy::SendRequest(DefaultAppInterfaceCode code, MessageParcel& d
     MessageOption option(MessageOption::TF_SYNC);
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "failed to send request %{public}hhu due to remote object null", code);
+        LOG_E(BMS_TAG_DEFAULT, "failed to send request %{public}hhu due to null remote", code);
         return false;
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);

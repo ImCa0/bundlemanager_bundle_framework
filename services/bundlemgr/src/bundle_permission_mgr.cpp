@@ -45,7 +45,7 @@ bool BundlePermissionMgr::Init()
     std::vector<std::string> rootDirList;
     BMSEventHandler::GetPreInstallRootDirList(rootDirList);
     if (rootDirList.empty()) {
-        LOG_E(BMS_TAG_DEFAULT, "rootDirList is empty");
+        LOG_E(BMS_TAG_DEFAULT, "rootDirList empty");
         return false;
     }
     for (const auto &item : rootDirList) {
@@ -233,13 +233,13 @@ bool BundlePermissionMgr::GetAllReqPermissionStateFull(AccessToken::AccessTokenI
     std::vector<AccessToken::PermissionStateFull> userGrantReqPermList;
     int32_t ret = AccessToken::AccessTokenKit::GetReqPermissions(tokenId, userGrantReqPermList, false);
     if (ret != AccessToken::AccessTokenKitRet::RET_SUCCESS) {
-        LOG_E(BMS_TAG_DEFAULT, "GetAllReqPermissionStateFull get user grant failed errcode: %{public}d", ret);
+        LOG_E(BMS_TAG_DEFAULT, "get user grant failed errcode: %{public}d", ret);
         return false;
     }
     std::vector<AccessToken::PermissionStateFull> systemGrantReqPermList;
     ret = AccessToken::AccessTokenKit::GetReqPermissions(tokenId, systemGrantReqPermList, true);
     if (ret != AccessToken::AccessTokenKitRet::RET_SUCCESS) {
-        LOG_E(BMS_TAG_DEFAULT, "GetAllReqPermissionStateFull get system grant failed errcode: %{public}d", ret);
+        LOG_E(BMS_TAG_DEFAULT, "get system grant failed errcode: %{public}d", ret);
         return false;
     }
     newPermissionState = userGrantReqPermList;
@@ -257,7 +257,7 @@ bool BundlePermissionMgr::GetRequestPermissionStates(
     }
     std::vector<Security::AccessToken::PermissionStateFull> allPermissionState;
     if (!GetAllReqPermissionStateFull(tokenId, allPermissionState)) {
-        LOG_W(BMS_TAG_DEFAULT, "BundlePermissionMgr::GetRequestPermissionStates failed");
+        LOG_W(BMS_TAG_DEFAULT, "GetAllReqPermissionStateFull failed");
     }
     for (auto &req : requestPermission) {
         auto iter = std::find_if(allPermissionState.begin(), allPermissionState.end(),
@@ -368,7 +368,7 @@ bool BundlePermissionMgr::MatchSignature(
     const DefaultPermission &permission, const std::vector<std::string> &signatures)
 {
     if (permission.appSignature.empty()) {
-        LOG_W(BMS_TAG_DEFAULT, "appSignature is empty");
+        LOG_W(BMS_TAG_DEFAULT, "appSignature empty");
         return false;
     }
     for (const auto &signature : permission.appSignature) {
@@ -384,7 +384,7 @@ bool BundlePermissionMgr::MatchSignature(
     const DefaultPermission &permission, const std::string &signature)
 {
     if (permission.appSignature.empty() || signature.empty()) {
-        LOG_W(BMS_TAG_DEFAULT, "appSignature or signature is empty");
+        LOG_W(BMS_TAG_DEFAULT, "appSignature or signature empty");
         return false;
     }
     return std::find(permission.appSignature.begin(), permission.appSignature.end(),
@@ -399,7 +399,7 @@ int32_t BundlePermissionMgr::GetHapApiVersion()
     auto userId = uid / Constants::BASE_USER_RANGE;
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return Constants::INVALID_API_VERSION;
     }
     auto ret = dataMgr->GetBundleNameForUid(uid, bundleName);
@@ -528,7 +528,7 @@ bool BundlePermissionMgr::VerifyPreload(const AAFwk::Want &want)
     auto uid = IPCSkeleton::GetCallingUid();
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return false;
     }
     auto ret = dataMgr->GetBundleNameForUid(uid, callingBundleName);
@@ -599,7 +599,7 @@ bool BundlePermissionMgr::IsBundleSelfCalling(const std::string &bundleName)
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return false;
     }
     int32_t callingUid = IPCSkeleton::GetCallingUid();
@@ -622,7 +622,7 @@ bool BundlePermissionMgr::VerifyCallingBundleSdkVersion(int32_t beginApiVersion)
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return false;
     }
     int32_t callingUid = IPCSkeleton::GetCallingUid();
