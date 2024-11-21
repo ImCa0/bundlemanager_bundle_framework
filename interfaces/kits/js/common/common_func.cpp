@@ -419,12 +419,12 @@ sptr<IBundleMgr> CommonFunc::GetBundleMgr()
     if (bundleMgr_ == nullptr) {
         auto systemAbilityManager = OHOS::SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
         if (systemAbilityManager == nullptr) {
-            APP_LOGE("systemAbilityManager is null");
+            APP_LOGE("null systemAbilityManager");
             return nullptr;
         }
         auto bundleMgrSa = systemAbilityManager->GetSystemAbility(OHOS::BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
         if (bundleMgrSa == nullptr) {
-            APP_LOGE("bundleMgrSa is null");
+            APP_LOGE("null bundleMgrSa");
             return nullptr;
         }
         bundleMgr_ = OHOS::iface_cast<IBundleMgr>(bundleMgrSa);
@@ -441,7 +441,7 @@ sptr<IBundleInstaller> CommonFunc::GetBundleInstaller()
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return nullptr;
     }
     return iBundleMgr->GetBundleInstaller();
@@ -451,7 +451,7 @@ sptr<IVerifyManager> CommonFunc::GetVerifyManager()
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return nullptr;
     }
     return iBundleMgr->GetVerifyManager();
@@ -461,7 +461,7 @@ sptr<IExtendResourceManager> CommonFunc::GetExtendResourceManager()
 {
     auto iBundleMgr = GetBundleMgr();
     if (iBundleMgr == nullptr) {
-        APP_LOGE("can not get iBundleMgr");
+        APP_LOGE("null iBundleMgr");
         return nullptr;
     }
     return iBundleMgr->GetExtendResourceManager();
@@ -2232,7 +2232,7 @@ std::string CommonFunc::ObtainCallingBundleName()
     std::string callingBundleName;
     auto bundleMgr = GetBundleMgr();
     if (bundleMgr == nullptr) {
-        APP_LOGE("CommonFunc::GetBundleMgr failed");
+        APP_LOGE("null bundleMgr");
         return callingBundleName;
     }
     if (!bundleMgr->ObtainCallingBundleName(callingBundleName)) {

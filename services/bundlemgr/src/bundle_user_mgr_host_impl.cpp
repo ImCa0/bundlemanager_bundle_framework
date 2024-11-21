@@ -60,7 +60,7 @@ public:
         auto preInstallExceptionMgr =
             DelayedSingleton<BundleMgrService>::GetInstance()->GetPreInstallExceptionMgr();
         if (preInstallExceptionMgr == nullptr) {
-            APP_LOGE("preInstallExceptionMgr is nullptr");
+            APP_LOGE("null preInstallExceptionMgr");
             return;
         }
 
@@ -121,13 +121,13 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, const std::vector<st
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return;
     }
 
     auto installer = GetBundleInstaller();
     if (installer == nullptr) {
-        APP_LOGE("installer is nullptr");
+        APP_LOGE("null installer");
         return;
     }
 
@@ -187,7 +187,7 @@ bool BundleUserMgrHostImpl::GetAllPreInstallBundleInfos(
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
 
@@ -219,7 +219,7 @@ void BundleUserMgrHostImpl::GetAllDriverBundleInfos(std::set<PreInstallBundleInf
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return;
     }
     // get all non pre-installed driver apps to install for new user
@@ -268,13 +268,13 @@ ErrCode BundleUserMgrHostImpl::ProcessRemoveUser(int32_t userId)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
     auto installer = GetBundleInstaller();
     if (installer == nullptr) {
-        APP_LOGE("installer is nullptr");
+        APP_LOGE("null installer");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
 
@@ -326,7 +326,7 @@ ErrCode BundleUserMgrHostImpl::CheckInitialUser()
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
@@ -354,10 +354,10 @@ void BundleUserMgrHostImpl::InnerUninstallBundle(
     int32_t userId,
     const std::vector<BundleInfo> &bundleInfos)
 {
-    APP_LOGI("InnerUninstallBundle for userId: %{public}d start", userId);
+    APP_LOGI("userId: %{public}d start", userId);
     auto installer = GetBundleInstaller();
     if (installer == nullptr) {
-        APP_LOGE("InnerUninstallBundle installer is nullptr");
+        APP_LOGE("null installer");
         return;
     }
     std::string identity = IPCSkeleton::ResetCallingIdentity();
@@ -382,7 +382,7 @@ void BundleUserMgrHostImpl::InnerUninstallBundle(
         bundlePromise->WaitForAllTasksExecute();
     }
     IPCSkeleton::SetCallingIdentity(identity);
-    APP_LOGI("InnerUninstallBundle for userId: %{public}d end", userId);
+    APP_LOGI("userId: %{public}d end", userId);
 }
 
 void BundleUserMgrHostImpl::ClearBundleEvents()
@@ -408,11 +408,11 @@ void BundleUserMgrHostImpl::HandleNotifyBundleEventsAsync()
 
 void BundleUserMgrHostImpl::HandleNotifyBundleEvents()
 {
-    APP_LOGI("HandleNotifyBundleEvents");
+    APP_LOGI("begin");
     std::lock_guard<std::mutex> lock(bundleEventMutex_);
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return;
     }
 
@@ -432,7 +432,7 @@ void BundleUserMgrHostImpl::HandleSceneBoard(int32_t userId) const
 #ifdef WINDOW_ENABLE
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("dataMgr is null");
+        APP_LOGE("null dataMgr");
         return;
     }
     bool sceneBoardEnable = Rosen::SceneBoardJudgement::IsSceneBoardEnabled();
@@ -455,7 +455,7 @@ void BundleUserMgrHostImpl::UninstallBackupUninstallList(int32_t userId)
     }
     auto installer = GetBundleInstaller();
     if (installer == nullptr) {
-        APP_LOGE("installer is nullptr");
+        APP_LOGE("null installer");
         return;
     }
 

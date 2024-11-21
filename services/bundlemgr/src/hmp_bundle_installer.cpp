@@ -179,11 +179,11 @@ bool HmpBundleInstaller::CheckAppIsUpdatedByUser(const std::string &bundleName)
     for (const auto &hapInfo : bundleInfo.hapModuleInfos) {
         if (hapInfo.hapPath.size() > HAP_PATH_DATA_AREA.size() &&
             hapInfo.hapPath.compare(0, HAP_PATH_DATA_AREA.size(), HAP_PATH_DATA_AREA) == 0) {
-            APP_LOGI("%{public}s has been updated by user", hapInfo.name.c_str());
+            APP_LOGI("%{public}s update by user", hapInfo.name.c_str());
             return true;
         }
     }
-    APP_LOGI("%{public}s has not been updated by user", bundleName.c_str());
+    APP_LOGE("%{public}s not update by user", bundleName.c_str());
     return false;
 }
 
@@ -284,7 +284,7 @@ void HmpBundleInstaller::UpdateInnerBundleInfo(const std::string &bundleName,
     InnerBundleInfo oldBundleInfo;
     bool hasInstalled = dataMgr_->FetchInnerBundleInfo(bundleName, oldBundleInfo);
     if (!hasInstalled) {
-        APP_LOGW("app(%{public}s) has been uninstalled", bundleName.c_str());
+        APP_LOGW("app(%{public}s) uninstalled", bundleName.c_str());
         return;
     }
     auto innerModuleInfos = oldBundleInfo.GetInnerModuleInfos();
@@ -437,7 +437,7 @@ bool HmpBundleInstaller::InitDataMgr()
     if (dataMgr_ == nullptr) {
         dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
         if (dataMgr_ == nullptr) {
-            APP_LOGE("Get dataMgr_ nullptr");
+            APP_LOGE("null dataMgr_");
             return false;
         }
     }

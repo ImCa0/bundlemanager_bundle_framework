@@ -76,7 +76,7 @@ bool SharedBundleInstaller::CheckDependency(const InnerBundleInfo &innerBundleIn
 
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
 
@@ -114,7 +114,7 @@ bool SharedBundleInstaller::CheckDependency(const InnerBundleInfo &innerBundleIn
 ErrCode SharedBundleInstaller::Install(const EventInfo &eventTemplate)
 {
     if (!NeedToInstall()) {
-        APP_LOGI("do not need to install");
+        APP_LOGI("not need install");
         return ERR_OK;
     }
 
@@ -152,7 +152,7 @@ bool SharedBundleInstaller::FindDependencyInInstalledBundles(const Dependency &d
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return false;
     }
 
@@ -191,7 +191,7 @@ void SharedBundleInstaller::GetCallingEventInfo(EventInfo &eventInfo)
     APP_LOGD("GetCallingEventInfo start, bundleName:%{public}s", eventInfo.callingBundleName.c_str());
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("null dataMgr");
         return;
     }
     if (!dataMgr->GetBundleNameForUid(eventInfo.callingUid, eventInfo.callingBundleName)) {

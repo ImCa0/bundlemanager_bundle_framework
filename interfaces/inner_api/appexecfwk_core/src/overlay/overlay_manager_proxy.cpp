@@ -55,7 +55,7 @@ ErrCode OverlayManagerProxy::GetAllOverlayModuleInfo(const std::string &bundleNa
     }
 
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to GetAllOverlayModuleInfo due to write userId fail");
+        APP_LOGE("write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -116,7 +116,7 @@ ErrCode OverlayManagerProxy::GetOverlayModuleInfo(const std::string &moduleName,
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to GetOverlayModuleInfo due to write userId fail");
+        APP_LOGE("write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -145,7 +145,7 @@ ErrCode OverlayManagerProxy::GetTargetOverlayModuleInfo(const std::string &targe
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to GetTargetOverlayModuleInfo due to write userId fail");
+        APP_LOGE("write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -178,7 +178,7 @@ ErrCode OverlayManagerProxy::GetOverlayModuleInfoByBundleName(const std::string 
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to GetOverlayModuleInfoByBundleName due to write userId fail");
+        APP_LOGE("write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -212,7 +212,7 @@ ErrCode OverlayManagerProxy::GetOverlayModuleInfoForTarget(const std::string &ta
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to GetOverlayModuleInfoForTarget due to write userId fail");
+        APP_LOGE("write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -241,11 +241,11 @@ ErrCode OverlayManagerProxy::SetOverlayEnabledForSelf(const std::string &moduleN
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteBool(isEnabled)) {
-        APP_LOGE("failed to SetOverlayEnabledForSelf due to write isEnabled fail");
+        APP_LOGE("write isEnabled fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to SetOverlayEnabledForSelf due to write userId fail");
+        APP_LOGE("write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -285,11 +285,11 @@ ErrCode OverlayManagerProxy::SetOverlayEnabled(const std::string &bundleName, co
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteBool(isEnabled)) {
-        APP_LOGE("failed to SetOverlayEnabled due to write isEnabled fail");
+        APP_LOGE("write isEnabled fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to SetOverlayEnabled due to write userId fail");
+        APP_LOGE("write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -312,7 +312,7 @@ ErrCode OverlayManagerProxy::GetOverlayBundleInfoForTarget(const std::string &ta
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (targetBundleName.empty()) {
-        APP_LOGE("GetOverlayBundleInfoForTarget failed due to params error");
+        APP_LOGE("targetBundleName empty");
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PARAM_ERROR;
     }
 
@@ -327,7 +327,7 @@ ErrCode OverlayManagerProxy::GetOverlayBundleInfoForTarget(const std::string &ta
     }
 
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to GetOverlayBundleInfoForTarget due to write userId fail");
+        APP_LOGE("write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -378,7 +378,7 @@ ErrCode OverlayManagerProxy::GetParcelableInfosWithErrCode(
         for (int32_t i = 0; i < infoSize; i++) {
             std::unique_ptr<T> info(reply.ReadParcelable<T>());
             if (info == nullptr) {
-                APP_LOGE("Read Parcelable infos failed");
+                APP_LOGE("read Parcelable infos failed");
                 return ERR_APPEXECFWK_PARCEL_ERROR;
             }
             parcelableInfos.emplace_back(*info);
@@ -395,7 +395,7 @@ bool OverlayManagerProxy::SendTransactCmd(OverlayManagerInterfaceCode code, Mess
 
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        APP_LOGE("fail send transact cmd %{public}hhu due to remote object", code);
+        APP_LOGE("fail send transact cmd %{public}hhu due to null remote", code);
         return false;
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);

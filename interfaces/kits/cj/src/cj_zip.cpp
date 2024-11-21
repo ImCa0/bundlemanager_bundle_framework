@@ -171,20 +171,20 @@ ErrCode ZipWithFilterCallback(const FilePath &srcDir, const FilePath &destFile,
 {
     FilePath destPath = destFile;
     if (!FilePath::DirectoryExists(destPath.DirName())) {
-        APP_LOGE("The destPath not exist.");
+        APP_LOGE("destPath not exist");
         return ERR_ZLIB_DEST_FILE_DISABLED;
     }
     if (!FilePath::PathIsWriteable(destPath.DirName())) {
-        APP_LOGE("The destPath not writeable.");
+        APP_LOGE("destPath not writeable");
         return ERR_ZLIB_DEST_FILE_DISABLED;
     }
 
     if (!FilePath::PathIsValid(srcDir)) {
-        APP_LOGI("%{public}s called fail, srcDir isn't Exist.", __func__);
+        APP_LOGI("srcDir isn't exist");
         return ERR_ZLIB_SRC_FILE_DISABLED;
     } else {
         if (!FilePath::PathIsReadable(srcDir)) {
-            APP_LOGI("%{public}s called fail, srcDir not readable.", __func__);
+            APP_LOGI("srcDir not readable");
             return ERR_ZLIB_SRC_FILE_DISABLED;
         }
     }

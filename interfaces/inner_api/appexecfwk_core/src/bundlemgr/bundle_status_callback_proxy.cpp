@@ -199,15 +199,15 @@ void BundleStatusCallbackProxy::OnBundleStateChanged(
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
     if (!data.WriteInterfaceToken(BundleStatusCallbackProxy::GetDescriptor())) {
-        APP_LOGE("fail to OnBundleStateChanged due to write MessageParcel fail");
+        APP_LOGE("write MessageParcel fail");
         return;
     }
     if (!data.WriteUint8(installType)) {
-        APP_LOGE("fail to call OnBundleStateChanged, for write installType failed");
+        APP_LOGE("write installType failed");
         return;
     }
     if (!data.WriteInt32(resultCode)) {
-        APP_LOGE("fail to call OnBundleStateChanged, for write resultCode failed");
+        APP_LOGE("write resultCode failed");
         return;
     }
     std::string msg = "";
@@ -215,17 +215,17 @@ void BundleStatusCallbackProxy::OnBundleStateChanged(
         msg = resultMap_.at(resultCode);
     }
     if (!data.WriteString16(Str8ToStr16(msg))) {
-        APP_LOGE("fail to call OnBundleStateChanged, for write resultMsg failed");
+        APP_LOGE("write resultMsg failed");
         return;
     }
     if (!data.WriteString16(Str8ToStr16(bundleName))) {
-        APP_LOGE("fail to call OnBundleStateChanged, for write bundleName failed");
+        APP_LOGE("write bundleName failed");
         return;
     }
 
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        APP_LOGE("fail to call OnBundleStateChanged, for Remote() is nullptr");
+        APP_LOGE("null remote");
         return;
     }
 

@@ -264,15 +264,15 @@ InnerBundleInfo::InnerBundleInfo()
 {
     baseApplicationInfo_ = std::make_shared<ApplicationInfo>();
     if (baseApplicationInfo_ == nullptr) {
-        APP_LOGE("baseApplicationInfo_ is nullptr, create failed");
+        APP_LOGE("null baseApplicationInfo_");
     }
     baseBundleInfo_ = std::make_shared<BundleInfo>();
     if (baseBundleInfo_ == nullptr) {
-        APP_LOGE("baseBundleInfo_ is nullptr, create failed");
+        APP_LOGE("null baseBundleInfo_");
     }
     bundlePackInfo_ = std::make_shared<BundlePackInfo>();
     if (bundlePackInfo_ == nullptr) {
-        APP_LOGE("bundlePackInfo_ is nullptr, create failed");
+        APP_LOGE("null bundlePackInfo_");
     }
     APP_LOGD("inner bundle info instance is created");
 }
@@ -1908,7 +1908,7 @@ bool InnerBundleInfo::GetMaxVerBaseSharedBundleInfo(const std::string &moduleNam
     }
     InnerModuleInfo innerModuleInfo = sharedModuleInfoVector.front();
     if (innerModuleInfo.bundleType != BundleType::SHARED) {
-        APP_LOGE("GetMaxVerBaseSharedBundleInfo failed, bundleType is invalid");
+        APP_LOGE("bundleType invalid");
         return false;
     }
     baseSharedBundleInfo.bundleName = baseBundleInfo_->name;
@@ -1936,7 +1936,7 @@ bool InnerBundleInfo::GetBaseSharedBundleInfo(const std::string &moduleName, uin
     }
     for (const auto &item : sharedModuleInfoVector) {
         if (item.bundleType != BundleType::SHARED) {
-            APP_LOGE("GetBaseSharedBundleInfo failed, bundleType is invalid");
+            APP_LOGE("bundleType invalid");
             return false;
         }
         if (item.versionCode == versionCode) {
@@ -1950,8 +1950,7 @@ bool InnerBundleInfo::GetBaseSharedBundleInfo(const std::string &moduleName, uin
             return true;
         }
     }
-    APP_LOGE("GetBaseSharedBundleInfo failed, the version(%{public}d) not exists for this module(%{public}s)",
-        versionCode, moduleName.c_str());
+    APP_LOGE("version(%{public}d) not exists for module(%{public}s)", versionCode, moduleName.c_str());
     return false;
 }
 
@@ -2039,7 +2038,7 @@ bool InnerBundleInfo::GetSharedDependencies(const std::string &moduleName,
         dependencies = innerModuleInfos_.at(moduleName).dependencies;
         return true;
     }
-    APP_LOGE("GetSharedDependencies not find module %{public}s", moduleName.c_str());
+    APP_LOGE("not find module %{public}s", moduleName.c_str());
     return false;
 }
 
@@ -2160,12 +2159,12 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
 {
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-        LOG_E(BMS_TAG_QUERY, "can not find userId %{public}d when get applicationInfo", userId);
+        LOG_E(BMS_TAG_QUERY, "not find userId %{public}d when get applicationInfo", userId);
         return;
     }
 
     if (baseApplicationInfo_ == nullptr) {
-        LOG_E(BMS_TAG_QUERY, "baseApplicationInfo_ is nullptr");
+        LOG_E(BMS_TAG_QUERY, "null baseApplicationInfo_");
         return;
     }
     appInfo = *baseApplicationInfo_;
@@ -2222,7 +2221,7 @@ ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, App
 {
     InnerBundleUserInfo innerBundleUserInfo;
     if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
-        LOG_E(BMS_TAG_QUERY, "can not find userId %{public}d when get applicationInfo", userId);
+        LOG_E(BMS_TAG_QUERY, "not find userId %{public}d when get applicationInfo", userId);
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
@@ -2888,13 +2887,13 @@ void InnerBundleInfo::SetAccessTokenIdExWithAppIndex(
 void InnerBundleInfo::SetkeyId(const int32_t userId, const std::string &keyId)
 {
     if (keyId.empty()) {
-        APP_LOGE("SetkeyId failed, keyId is empty");
+        APP_LOGE("keyId empty");
         return;
     }
     auto& key = NameAndUserIdToKey(GetBundleName(), userId);
     auto infoItem = innerBundleUserInfos_.find(key);
     if (infoItem == innerBundleUserInfos_.end()) {
-        APP_LOGE("SetkeyId failed, not find userInfo for userId %{public}d", userId);
+        APP_LOGE("not find userInfo for userId %{public}d", userId);
         return;
     }
     infoItem->second.keyId = keyId;
@@ -3104,7 +3103,7 @@ ErrCode InnerBundleInfo::SetAbilityEnabled(
             auto &key = NameAndUserIdToKey(GetBundleName(), userId);
             auto infoItem = innerBundleUserInfos_.find(key);
             if (infoItem == innerBundleUserInfos_.end()) {
-                APP_LOGE("SetAbilityEnabled find innerBundleUserInfo failed");
+                APP_LOGE("find innerBundleUserInfo failed");
                 return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
             }
 
@@ -3123,7 +3122,7 @@ ErrCode InnerBundleInfo::SetAbilityEnabled(
             return ERR_OK;
         }
     }
-    APP_LOGE("SetAbilityEnabled find abilityInfo failed");
+    APP_LOGE("find abilityInfo failed");
     return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
 }
 
@@ -3138,7 +3137,7 @@ ErrCode InnerBundleInfo::SetCloneAbilityEnabled(const std::string &moduleName, c
             auto &key = NameAndUserIdToKey(GetBundleName(), userId);
             auto infoItem = innerBundleUserInfos_.find(key);
             if (infoItem == innerBundleUserInfos_.end()) {
-                APP_LOGE("SetAbilityEnabled find innerBundleUserInfo failed");
+                APP_LOGE("find innerBundleUserInfo failed");
                 return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
             }
 
@@ -3160,7 +3159,7 @@ ErrCode InnerBundleInfo::SetCloneAbilityEnabled(const std::string &moduleName, c
             return ERR_OK;
         }
     }
-    APP_LOGW("SetCloneAbilityEnabled find abilityInfo failed");
+    APP_LOGW("find abilityInfo failed");
     return ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
 }
 
@@ -3174,7 +3173,7 @@ void InnerBundleInfo::RemoveDuplicateName(std::vector<std::string> &name) const
 void InnerBundleInfo::SetInnerModuleNeedDelete(const std::string &moduleName, const bool needDelete)
 {
     if (innerModuleInfos_.find(moduleName) == innerModuleInfos_.end()) {
-        APP_LOGE("innerBundleInfo does not contain the module module %{public}s", moduleName.c_str());
+        APP_LOGE("innerBundleInfo not contain module %{public}s", moduleName.c_str());
         return;
     }
     innerModuleInfos_.at(moduleName).needDelete = needDelete;
@@ -3183,7 +3182,7 @@ void InnerBundleInfo::SetInnerModuleNeedDelete(const std::string &moduleName, co
 bool InnerBundleInfo::GetInnerModuleNeedDelete(const std::string &moduleName)
 {
     if (innerModuleInfos_.find(moduleName) == innerModuleInfos_.end()) {
-        APP_LOGE("innerBundleInfo does not contain the module %{public}s", moduleName.c_str());
+        APP_LOGE("innerBundleInfo not contain module %{public}s", moduleName.c_str());
         return true;
     }
     return innerModuleInfos_.at(moduleName).needDelete;
@@ -3287,8 +3286,7 @@ ErrCode InnerBundleInfo::SetApplicationEnabled(bool enabled, const std::string &
     auto& key = NameAndUserIdToKey(GetBundleName(), userId);
     auto infoItem = innerBundleUserInfos_.find(key);
     if (infoItem == innerBundleUserInfos_.end()) {
-        APP_LOGE("SetApplicationEnabled not find:%{public}s bundleUserInfo in userId: %{public}d",
-            GetBundleName().c_str(), userId);
+        APP_LOGE("not find:%{public}s bundleUserInfo in userId: %{public}d", GetBundleName().c_str(), userId);
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
@@ -3587,7 +3585,7 @@ bool InnerBundleInfo::GetDependentModuleNames(const std::string &moduleName,
             return true;
         }
     }
-    APP_LOGE("GetDependentModuleNames not find module %{public}s", moduleName.c_str());
+    APP_LOGE("not find module %{public}s", moduleName.c_str());
     return false;
 }
 
@@ -3845,7 +3843,7 @@ ErrCode InnerBundleInfo::GetProxyDataInfos(
         return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
     }
     if (proxyDatas.empty()) {
-        APP_LOGW("proxyDatas is empty");
+        APP_LOGW("proxyDatas empty");
     }
     return ERR_OK;
 }
@@ -4394,7 +4392,7 @@ void InnerBundleInfo::UpdateExtensionDataGroupInfo(
 {
     auto it = baseExtensionInfos_.find(key);
     if (it == baseExtensionInfos_.end()) {
-        APP_LOGW("UpdateExtensionDataGroupInfo not find key: %{public}s", key.c_str());
+        APP_LOGW("not find key: %{public}s", key.c_str());
         return;
     }
     it->second.validDataGroupIds = dataGroupIds;
@@ -4406,15 +4404,14 @@ ErrCode InnerBundleInfo::AddCloneBundle(const InnerBundleCloneInfo &attr)
     int32_t appIndex = attr.appIndex;
     const std::string key = NameAndUserIdToKey(GetBundleName(), userId);
     if (innerBundleUserInfos_.find(key) == innerBundleUserInfos_.end()) {
-        APP_LOGE("Add Clone Bundle Fail, userId: %{public}d not found in bundleName: %{public}s",
-            userId, GetBundleName().c_str());
+        APP_LOGE("userId: %{public}d not found in bundleName: %{public}s", userId, GetBundleName().c_str());
         return ERR_APPEXECFWK_CLONE_INSTALL_USER_NOT_EXIST;
     }
     InnerBundleUserInfo &userInfo = innerBundleUserInfos_.find(key)->second;
     std::map<std::string, InnerBundleCloneInfo> &cloneInfos = userInfo.cloneInfos;
 
     if (appIndex < ServiceConstants::CLONE_APP_INDEX_MIN || appIndex > ServiceConstants::CLONE_APP_INDEX_MAX) {
-        APP_LOGE("Add Clone Bundle Fail, appIndex: %{public}d not in valid range", appIndex);
+        APP_LOGE("appIndex: %{public}d not in valid range", appIndex);
         return ERR_APPEXECFWK_CLONE_INSTALL_INVALID_APP_INDEX;
     }
     std::string appIndexKey = InnerBundleUserInfo::AppIndexToKey(appIndex);
@@ -4445,15 +4442,14 @@ ErrCode InnerBundleInfo::RemoveCloneBundle(const int32_t userId, const int32_t a
 {
     const std::string key = NameAndUserIdToKey(GetBundleName(), userId);
     if (innerBundleUserInfos_.find(key) == innerBundleUserInfos_.end()) {
-        APP_LOGE("Remove Clone Bundle Fail, userId: %{public}d not found in bundleName: %{public}s",
-            userId, GetBundleName().c_str());
+        APP_LOGE("userId: %{public}d not found in bundleName: %{public}s", userId, GetBundleName().c_str());
         return ERR_APPEXECFWK_CLONE_INSTALL_USER_NOT_EXIST;
     }
     InnerBundleUserInfo &userInfo = innerBundleUserInfos_.find(key)->second;
     std::map<std::string, InnerBundleCloneInfo> &cloneInfos = userInfo.cloneInfos;
 
     if (appIndex < ServiceConstants::CLONE_APP_INDEX_MIN || appIndex > ServiceConstants::CLONE_APP_INDEX_MAX) {
-        APP_LOGE("Remove Clone Bundle Fail, appIndex: %{public}d not in valid range", appIndex);
+        APP_LOGE("appIndex: %{public}d not in valid range", appIndex);
         return ERR_APPEXECFWK_CLONE_INSTALL_INVALID_APP_INDEX;
     }
     std::string appIndexKey = InnerBundleUserInfo::AppIndexToKey(appIndex);

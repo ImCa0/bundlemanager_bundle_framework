@@ -33,7 +33,7 @@ constexpr size_t MAX_IPC_ALLOWED_CAPACITY = 100 * 1024 * 1024; // max ipc size 1
 bool GetData(size_t size, const void *data, void *&buffer)
 {
     if (data == nullptr) {
-        APP_LOGE("failed due to null data");
+        APP_LOGE("null data");
         return false;
     }
     if ((size == 0) || size > MAX_PARCEL_CAPACITY) {
@@ -42,7 +42,7 @@ bool GetData(size_t size, const void *data, void *&buffer)
     }
     buffer = malloc(size);
     if (buffer == nullptr) {
-        APP_LOGE("failed due to malloc buffer failed");
+        APP_LOGE("malloc buffer failed");
         return false;
     }
     if (memcpy_s(buffer, size, data, size) != EOK) {
@@ -65,7 +65,7 @@ ErrCode BundleResourceProxy::GetBundleResourceInfo(const std::string &bundleName
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start, bundleName:%{public}s, flags:%{public}u", bundleName.c_str(), flags);
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
     MessageParcel data;
@@ -97,7 +97,7 @@ ErrCode BundleResourceProxy::GetLauncherAbilityResourceInfo(const std::string &b
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("start, bundleName:%{public}s, flags:%{public}u", bundleName.c_str(), flags);
     if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
     MessageParcel data;
@@ -316,7 +316,7 @@ ErrCode BundleResourceProxy::GetVectorParcelInfo(
 
     size_t dataSize = reply.ReadUint32();
     if (dataSize == 0) {
-        APP_LOGW("Parcel no data");
+        APP_LOGW("parcel no data");
         return ERR_OK;
     }
 
@@ -336,7 +336,7 @@ ErrCode BundleResourceProxy::GetVectorParcelInfo(
 
     MessageParcel tempParcel;
     if (!tempParcel.ParseFrom(reinterpret_cast<uintptr_t>(buffer), dataSize)) {
-        APP_LOGE("Fail to ParseFrom");
+        APP_LOGE("fail to ParseFrom");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -345,7 +345,7 @@ ErrCode BundleResourceProxy::GetVectorParcelInfo(
     for (int32_t i = 0; i < infoSize; i++) {
         std::unique_ptr<T> info(tempParcel.ReadParcelable<T>());
         if (info == nullptr) {
-            APP_LOGE("Read Parcelable infos failed");
+            APP_LOGE("null info");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
         parcelInfos.emplace_back(*info);
@@ -366,7 +366,7 @@ ErrCode BundleResourceProxy::GetParcelInfoFromAshMem(MessageParcel &reply, void 
 {
     sptr<Ashmem> ashMem = reply.ReadAshmem();
     if (ashMem == nullptr) {
-        APP_LOGE("Ashmem is nullptr");
+        APP_LOGE("null ashMem");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -379,7 +379,7 @@ ErrCode BundleResourceProxy::GetParcelInfoFromAshMem(MessageParcel &reply, void 
     int32_t offset = 0;
     const void* ashDataPtr = ashMem->ReadFromAshmem(ashMemSize, offset);
     if (ashDataPtr == nullptr) {
-        APP_LOGE("ashDataPtr is nullptr");
+        APP_LOGE("read Parcelable infos failed");
         ClearAshmem(ashMem);
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -390,7 +390,7 @@ ErrCode BundleResourceProxy::GetParcelInfoFromAshMem(MessageParcel &reply, void 
     }
     data = malloc(ashMemSize);
     if (data == nullptr) {
-        APP_LOGE("failed due to malloc data failed");
+        APP_LOGE("malloc data failed");
         ClearAshmem(ashMem);
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
@@ -411,7 +411,7 @@ bool BundleResourceProxy::SendRequest(BundleResourceInterfaceCode code,
 
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        APP_LOGE("fail send transact cmd %{public}hhu due to remote object", code);
+        APP_LOGE("fail send transact cmd %{public}hhu due to null remote", code);
         return false;
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);

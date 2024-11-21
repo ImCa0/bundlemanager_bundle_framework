@@ -69,14 +69,14 @@ ErrCode PreBundleProfile::TransformTo(
 
     auto arrays = jsonBuf.at(INSTALL_LIST);
     if (!arrays.is_array() || arrays.empty()) {
-        APP_LOGE("value is not array");
+        APP_LOGE("value not array");
         return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
     }
     int32_t result = ERR_OK;
     PreScanInfo preScanInfo;
     for (const auto &array : arrays) {
         if (!array.is_object()) {
-            APP_LOGE("array is not json object");
+            APP_LOGE("array not json object");
             return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
         }
 
@@ -238,7 +238,7 @@ ErrCode PreBundleProfile::TransformTo(
 
     auto arrays = jsonBuf.at(INSTALL_LIST);
     if (!arrays.is_array() || arrays.empty()) {
-        APP_LOGE("value is not array");
+        APP_LOGE("value not array");
         return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
     }
 
@@ -246,7 +246,7 @@ ErrCode PreBundleProfile::TransformTo(
     PreBundleConfigInfo preBundleConfigInfo;
     for (const auto &array : arrays) {
         if (!array.is_object()) {
-            APP_LOGE("array is not json object");
+            APP_LOGE("array not json object");
             return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
         }
 
@@ -444,13 +444,13 @@ ErrCode PreBundleProfile::TransformJsonToExtensionTypeList(
 
     auto arrays = jsonBuf.at(EXTENSION_TYPE);
     if (!arrays.is_array() || arrays.empty()) {
-        APP_LOGE("Value is not array");
+        APP_LOGE("value not array");
         return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
     }
 
     for (const auto &array : arrays) {
         if (!array.is_object()) {
-            APP_LOGE("Array is not json object");
+            APP_LOGE("array not json object");
             return ERR_APPEXECFWK_PARSE_PROFILE_PROP_TYPE_ERROR;
         }
 

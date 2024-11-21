@@ -73,14 +73,14 @@ DistributedAbilityInfo *DistributedAbilityInfo::Unmarshalling(Parcel &parcel)
 
 void DistributedAbilityInfo::Dump(const std::string &prefix, int fd)
 {
-    APP_LOGI("called dump DistributedAbilityInfo");
+    APP_LOGI("begin");
     if (fd < 0) {
-        APP_LOGE("dump DistributedAbilityInfo fd error");
+        APP_LOGE("dump fd error");
         return;
     }
     int flags = fcntl(fd, F_GETFL);
     if (flags < 0) {
-        APP_LOGE("dump DistributedAbilityInfo fcntl error %{public}d", errno);
+        APP_LOGE("dump fcntl error %{public}d", errno);
         return;
     }
     uint uflags = static_cast<uint>(flags);
@@ -92,7 +92,7 @@ void DistributedAbilityInfo::Dump(const std::string &prefix, int fd)
         result.append(jsonObject.dump(Constants::DUMP_INDENT));
         int ret = TEMP_FAILURE_RETRY(write(fd, result.c_str(), result.size()));
         if (ret < 0) {
-            APP_LOGE("dump DistributedAbilityInfo write error %{public}d", errno);
+            APP_LOGE("write error %{public}d", errno);
         }
     }
 }
@@ -140,7 +140,7 @@ void from_json(const nlohmann::json& jsonObject, DistributedAbilityInfo& distrib
         false,
         parseResult);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read distributedAbilityInfo jsonObject error : %{public}d", parseResult);
+        APP_LOGE("read jsonObject error : %{public}d", parseResult);
     }
 }
 }  // namespace AppExecFwk

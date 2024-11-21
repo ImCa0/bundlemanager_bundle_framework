@@ -49,24 +49,24 @@ ErrCode ExtendResourceManagerProxy::AddExtResource(
     APP_LOGD("begin to AddExtResource");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
-        APP_LOGE("fail to AddExtResource due to bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     if (filePaths.empty()) {
-        APP_LOGE("fail to AddExtResource due to filePaths is empty");
+        APP_LOGE("filePaths empty");
         return ERR_EXT_RESOURCE_MANAGER_COPY_FILE_FAILED;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to AddExtResource due to WriteInterfaceToken failed");
+        APP_LOGE("WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to AddExtResource due to write bundleName failed");
+        APP_LOGE("write bundleName failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteStringVector(filePaths)) {
-        APP_LOGE("fail to AddExtResource due to write filePaths failed");
+        APP_LOGE("write filePaths failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -85,24 +85,24 @@ ErrCode ExtendResourceManagerProxy::RemoveExtResource(
     APP_LOGD("begin to RemoveExtResource");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
-        APP_LOGE("fail to RemoveExtResource due to bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     if (moduleNames.empty()) {
-        APP_LOGE("fail to RemoveExtResource due to moduleNames is empty");
+        APP_LOGE("moduleNames empty");
         return ERR_EXT_RESOURCE_MANAGER_REMOVE_EXT_RESOURCE_FAILED;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to RemoveExtResource due to WriteInterfaceToken failed");
+        APP_LOGE("WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to RemoveExtResource due to write bundleName failed");
+        APP_LOGE("write bundleName failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteStringVector(moduleNames)) {
-        APP_LOGE("fail to RemoveExtResource due to write moduleNames failed");
+        APP_LOGE("write moduleNames failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -121,16 +121,16 @@ ErrCode ExtendResourceManagerProxy::GetExtResource(
     APP_LOGD("begin to GetExtResource");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
-        APP_LOGE("fail to GetExtResource due to bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetExtResource due to WriteInterfaceToken failed");
+        APP_LOGE("WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to GetExtResource due to write bundleName failed");
+        APP_LOGE("write bundleName failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -158,24 +158,24 @@ ErrCode ExtendResourceManagerProxy::EnableDynamicIcon(
     APP_LOGD("begin to EnableDynamicIcon");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
-        APP_LOGE("fail to EnableDynamicIcon due to bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     if (moduleName.empty()) {
-        APP_LOGE("fail to EnableDynamicIcon due to moduleName is empty");
+        APP_LOGE("moduleName empty");
         return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to EnableDynamicIcon due to WriteInterfaceToken failed");
+        APP_LOGE("WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to EnableDynamicIcon due to write bundleName failed");
+        APP_LOGE("write bundleName failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(moduleName)) {
-        APP_LOGE("fail to EnableDynamicIcon due to write moduleName failed");
+        APP_LOGE("write moduleName failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -193,16 +193,16 @@ ErrCode ExtendResourceManagerProxy::DisableDynamicIcon(const std::string &bundle
     APP_LOGD("begin to DisableDynamicIcon");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
-        APP_LOGE("fail to DisableDynamicIcon due to bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to DisableDynamicIcon due to WriteInterfaceToken failed");
+        APP_LOGE("WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to DisableDynamicIcon due to write bundleName fail");
+        APP_LOGE("write bundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -221,16 +221,16 @@ ErrCode ExtendResourceManagerProxy::GetDynamicIcon(
     APP_LOGD("begin to GetDynamicIcon");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty()) {
-        APP_LOGE("fail to GetDynamicIcon due to bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetDynamicIcon due to WriteInterfaceToken failed");
+        APP_LOGE("WriteInterfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to GetDynamicIcon due to write bundleName fail");
+        APP_LOGE("write bundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -255,7 +255,7 @@ ErrCode ExtendResourceManagerProxy::CreateFd(
 {
     APP_LOGD("begin to create fd");
     if (fileName.empty()) {
-        APP_LOGE("fileName is empty");
+        APP_LOGE("fileName empty");
         return ERR_EXT_RESOURCE_MANAGER_CREATE_FD_FAILED;
     }
     MessageParcel data;

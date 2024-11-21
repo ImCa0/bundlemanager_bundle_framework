@@ -41,7 +41,7 @@ int VerifyManagerHost::OnRemoteRequest(uint32_t code, MessageParcel& data,
     MessageParcel& reply, MessageOption& option)
 {
     BundleMemoryGuard memoryGuard;
-    APP_LOGI("VerifyManagerHost OnRemoteRequest, message code : %{public}u", code);
+    APP_LOGI("message code : %{public}u", code);
     std::u16string descriptor = VerifyManagerHost::GetDescriptor();
     std::u16string remoteDescriptor = data.ReadInterfaceToken();
     if (descriptor != remoteDescriptor) {
@@ -62,7 +62,7 @@ int VerifyManagerHost::OnRemoteRequest(uint32_t code, MessageParcel& data,
 
 ErrCode VerifyManagerHost::HandleVerify(MessageParcel& data, MessageParcel& reply)
 {
-    APP_LOGI("begin to HandleVerify");
+    APP_LOGI("begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<std::string> abcPaths;
     if (!data.ReadStringVector(&abcPaths)) {

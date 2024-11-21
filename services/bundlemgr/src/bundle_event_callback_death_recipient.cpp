@@ -34,12 +34,12 @@ void BundleEventCallbackDeathRecipient::OnRemoteDied(const wptr<IRemoteObject> &
     APP_LOGD("bundle event service died, remove the proxy object");
     sptr<IBundleEventCallback> callback = iface_cast<IBundleEventCallback>(remote.promote());
     if (callback == nullptr) {
-        APP_LOGE("callback is nullptr");
+        APP_LOGE("null callback");
         return;
     }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
+        APP_LOGE("null dataMgr");
         return;
     }
     dataMgr->UnregisterBundleEventCallback(callback);

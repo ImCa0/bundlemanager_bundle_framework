@@ -40,7 +40,7 @@ int AppControlHost::OnRemoteRequest(
     uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
 {
     BundleMemoryGuard memoryGuard;
-    LOG_I(BMS_TAG_DEFAULT, "AppControlHost OnRemoteRequest, message code : %{public}u", code);
+    LOG_I(BMS_TAG_DEFAULT, "message code : %{public}u", code);
     std::u16string descriptor = AppControlHost::GetDescriptor();
     std::u16string remoteDescriptor = data.ReadInterfaceToken();
     if (descriptor != remoteDescriptor) {
@@ -98,7 +98,7 @@ int AppControlHost::OnRemoteRequest(
         case static_cast<uint32_t>(AppControlManagerInterfaceCode::DELETE_DISPOSED_RULE_FOR_CLONE_APP):
             return HandleDeleteDisposedRuleForCloneApp(data, reply);
         default:
-            LOG_W(BMS_TAG_DEFAULT, "AppControlHost receive unknown code, code = %{public}d", code);
+            LOG_W(BMS_TAG_DEFAULT, "receive unknown code, code = %{public}d", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
 }
@@ -108,7 +108,7 @@ ErrCode AppControlHost::HandleAddAppInstallControlRule(MessageParcel& data, Mess
     std::vector<std::string> appIds;
     int32_t appIdSize = data.ReadInt32();
     if (appIdSize > AppControlConstants::LIST_MAX_SIZE) {
-        LOG_E(BMS_TAG_DEFAULT, "HandleAddAppInstallControlRule parameter is invalid");
+        LOG_E(BMS_TAG_DEFAULT, "param is invalid");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
     appIds.reserve(appIdSize);
@@ -130,7 +130,7 @@ ErrCode AppControlHost::HandleDeleteAppInstallControlRule(MessageParcel& data, M
     std::vector<std::string> appIds;
     int32_t appIdSize = data.ReadInt32();
     if (appIdSize > AppControlConstants::LIST_MAX_SIZE) {
-        LOG_E(BMS_TAG_DEFAULT, "HandleDeleteAppInstallControlRule parameter is invalid");
+        LOG_E(BMS_TAG_DEFAULT, "param is invalid");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
     appIds.reserve(appIdSize);
@@ -178,7 +178,7 @@ ErrCode AppControlHost::HandleAddAppRunningControlRule(MessageParcel& data, Mess
     std::vector<AppRunningControlRule> controlRules;
     auto ret = ReadParcelableVector(data, controlRules);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "AddAppRunningControlRule read controlRuleParam failed");
+        LOG_E(BMS_TAG_DEFAULT, "read controlRuleParam fail");
         return ret;
     }
     int32_t userId = data.ReadInt32();
@@ -190,7 +190,7 @@ ErrCode AppControlHost::HandleDeleteAppRunningControlRule(MessageParcel& data, M
     std::vector<AppRunningControlRule> controlRules;
     auto ret = ReadParcelableVector(data, controlRules);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "DeleteAppRunningControlRule read controlRuleParam failed");
+        LOG_E(BMS_TAG_DEFAULT, "read controlRuleParam fail");
         return ret;
     }
     int32_t userId = data.ReadInt32();
@@ -260,7 +260,7 @@ ErrCode AppControlHost::HandleAddAppJumpControlRule(MessageParcel& data, Message
     std::vector<AppJumpControlRule> controlRules;
     auto ret = ReadParcelableVector(data, controlRules);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "HandleAddAppJumpControlRule read controlRuleParam failed");
+        LOG_E(BMS_TAG_DEFAULT, "read controlRuleParam failed");
         return ret;
     }
     int32_t userId = data.ReadInt32();
@@ -272,7 +272,7 @@ ErrCode AppControlHost::HandleDeleteAppJumpControlRule(MessageParcel& data, Mess
     std::vector<AppJumpControlRule> controlRules;
     auto ret = ReadParcelableVector(data, controlRules);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "HandleDeleteAppJumpControlRule read controlRuleParam failed");
+        LOG_E(BMS_TAG_DEFAULT, "read controlRuleParam failed");
         return ret;
     }
     int32_t userId = data.ReadInt32();
@@ -328,7 +328,7 @@ ErrCode AppControlHost::HandleSetDisposedStatus(MessageParcel& data, MessageParc
     std::unique_ptr<Want> want(data.ReadParcelable<Want>());
     int32_t userId = data.ReadInt32();
     if (want == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "ReadParcelable<Want> failed");
+        LOG_E(BMS_TAG_DEFAULT, "null want");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     ErrCode ret = SetDisposedStatus(appId, *want, userId);
@@ -395,7 +395,7 @@ ErrCode AppControlHost::HandleSetDisposedRule(MessageParcel& data, MessageParcel
     std::unique_ptr<DisposedRule> disposedRule(data.ReadParcelable<DisposedRule>());
     int32_t userId = data.ReadInt32();
     if (disposedRule == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "ReadParcelable<disposedRule> failed");
+        LOG_E(BMS_TAG_DEFAULT, "null disposedRule");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     ErrCode ret = SetDisposedRule(appId, *disposedRule, userId);
@@ -453,7 +453,7 @@ ErrCode AppControlHost::HandleSetDisposedRuleForCloneApp(MessageParcel& data, Me
     int32_t userId = data.ReadInt32();
     int32_t appIndex = data.ReadInt32();
     if (disposedRule == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "ReadParcelable<disposedRule> failed");
+        LOG_E(BMS_TAG_DEFAULT, "null disposedRule");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     ErrCode ret = SetDisposedRuleForCloneApp(appId, *disposedRule, appIndex, userId);
@@ -480,7 +480,7 @@ ErrCode AppControlHost::HandleDeleteDisposedRuleForCloneApp(MessageParcel& data,
 bool AppControlHost::WriteStringVector(const std::vector<std::string> &stringVector, MessageParcel &reply)
 {
     if (!reply.WriteInt32(stringVector.size())) {
-        LOG_E(BMS_TAG_DEFAULT, "write ParcelableVector failed");
+        LOG_E(BMS_TAG_DEFAULT, "write stringVector failed");
         return false;
     }
 
@@ -515,13 +515,13 @@ ErrCode AppControlHost::ReadParcelableVector(MessageParcel &data, std::vector<T>
 {
     int32_t infoSize = data.ReadInt32();
     if (infoSize > AppControlConstants::LIST_MAX_SIZE) {
-        LOG_E(BMS_TAG_DEFAULT, "elements num exceeds the limit %{public}d", AppControlConstants::LIST_MAX_SIZE);
+        LOG_E(BMS_TAG_DEFAULT, "infoSize exceeds limit %{public}d", AppControlConstants::LIST_MAX_SIZE);
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
     for (int32_t i = 0; i < infoSize; i++) {
         std::unique_ptr<T> info(data.ReadParcelable<T>());
         if (info == nullptr) {
-            LOG_E(BMS_TAG_DEFAULT, "read parcelable infos failed");
+            LOG_E(BMS_TAG_DEFAULT, "null info");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
         parcelableInfos.emplace_back(*info);

@@ -47,7 +47,7 @@ QuickFixManagerProxy::~QuickFixManagerProxy()
 ErrCode QuickFixManagerProxy::DeployQuickFix(const std::vector<std::string> &bundleFilePaths,
     const sptr<IQuickFixStatusCallback> &statusCallback, bool isDebug, const std::string &inputTargetPath)
 {
-    LOG_I(BMS_TAG_DEFAULT, "begin to call DeployQuickFix");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (bundleFilePaths.empty() || (statusCallback == nullptr)) {
@@ -97,7 +97,7 @@ ErrCode QuickFixManagerProxy::DeployQuickFix(const std::vector<std::string> &bun
 ErrCode QuickFixManagerProxy::SwitchQuickFix(const std::string &bundleName, bool enable,
     const sptr<IQuickFixStatusCallback> &statusCallback)
 {
-    LOG_I(BMS_TAG_DEFAULT, "begin to call SwitchQuickFix");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (bundleName.empty() || (statusCallback == nullptr)) {
@@ -135,7 +135,7 @@ ErrCode QuickFixManagerProxy::SwitchQuickFix(const std::string &bundleName, bool
 ErrCode QuickFixManagerProxy::DeleteQuickFix(const std::string &bundleName,
     const sptr<IQuickFixStatusCallback> &statusCallback)
 {
-    LOG_I(BMS_TAG_DEFAULT, "begin to call DeleteQuickFix");
+    LOG_I(BMS_TAG_DEFAULT, "begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (bundleName.empty() || (statusCallback == nullptr)) {
@@ -170,7 +170,7 @@ ErrCode QuickFixManagerProxy::CreateFd(const std::string &fileName, int32_t &fd,
 {
     LOG_D(BMS_TAG_DEFAULT, "begin to create fd");
     if (fileName.empty()) {
-        LOG_E(BMS_TAG_DEFAULT, "fileName is empty");
+        LOG_E(BMS_TAG_DEFAULT, "fileName empty");
         return ERR_BUNDLEMANAGER_QUICK_FIX_PARAM_ERROR;
     }
     MessageParcel data;
@@ -265,7 +265,7 @@ bool QuickFixManagerProxy::SendRequest(QuickFixManagerInterfaceCode code, Messag
     MessageOption option(MessageOption::TF_SYNC);
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "failed to send request %{public}hhu due to remote object null", code);
+        LOG_E(BMS_TAG_DEFAULT, "failed to send request %{public}hhu due to null remote", code);
         return false;
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);

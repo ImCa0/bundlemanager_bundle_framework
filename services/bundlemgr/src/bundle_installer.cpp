@@ -207,7 +207,7 @@ std::set<int32_t> BundleInstaller::GetExistsCommonUserIds()
     std::set<int32_t> userIds;
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "Get dataMgr shared_ptr nullptr");
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr");
         return userIds;
     }
 

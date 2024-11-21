@@ -98,7 +98,7 @@ ErrCode BundleMultiUserInstaller::ProcessBundleInstall(const std::string &bundle
     InnerBundleInfo info;
     bool isExist = dataMgr_->GetInnerBundleInfoWithDisable(bundleName, info);
     if (!isExist) {
-        APP_LOGE("the bundle is not installed");
+        APP_LOGE("bundle not installed");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
@@ -191,7 +191,7 @@ ErrCode BundleMultiUserInstaller::CreateDataDir(InnerBundleInfo &info,
         APP_LOGE("fail to create data dir, error is %{public}d", result);
         return result;
     }
-    APP_LOGI("CreateDataDir successfully");
+    APP_LOGI("success");
     return result;
 }
 
@@ -210,7 +210,7 @@ ErrCode BundleMultiUserInstaller::GetDataMgr()
     if (dataMgr_ == nullptr) {
         dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
         if (dataMgr_ == nullptr) {
-            APP_LOGE("Get dataMgr shared_ptr nullptr");
+            APP_LOGE("null dataMgr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
     }

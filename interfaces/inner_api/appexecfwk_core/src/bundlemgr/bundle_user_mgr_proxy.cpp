@@ -42,11 +42,11 @@ ErrCode BundleUserMgrProxy::CreateNewUser(int32_t userId, const std::vector<std:
     APP_LOGD("CreateNewUser %{public}d", userId);
     MessageParcel data;
     if (!data.WriteInterfaceToken(BundleUserMgrProxy::GetDescriptor())) {
-        APP_LOGE("fail to CreateNewUser due to write MessageParcel fail");
+        APP_LOGE("write MessageParcel fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(static_cast<int32_t>(userId))) {
-        APP_LOGE("fail to CreateNewUser due to write uid fail");
+        APP_LOGE("write uid fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     size_t disallowListMatchSize =
@@ -81,11 +81,11 @@ ErrCode BundleUserMgrProxy::RemoveUser(int32_t userId)
     APP_LOGD("RemoveUser %{public}d", userId);
     MessageParcel data;
     if (!data.WriteInterfaceToken(BundleUserMgrProxy::GetDescriptor())) {
-        APP_LOGE("fail to RemoveUser due to write MessageParcel fail");
+        APP_LOGE("write MessageParcel fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(static_cast<int32_t>(userId))) {
-        APP_LOGE("fail to RemoveUser due to write uid fail");
+        APP_LOGE("write uid fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -109,7 +109,7 @@ bool BundleUserMgrProxy::SendTransactCmd(BundleUserMgrInterfaceCode code, Messag
 
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        APP_LOGE("fail send transact cmd %{public}hhd due to remote object", code);
+        APP_LOGE("fail send transact cmd %{public}hhd due to null remote", code);
         return false;
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);
