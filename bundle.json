@@ -19,6 +19,7 @@
             "SystemCapability.BundleManager.BundleFramework.DefaultApp",
             "SystemCapability.BundleManager.BundleFramework.Resource",
             "SystemCapability.BundleManager.BundleFramework.Overlay"
+            
         ],
         "features": [
             "bundle_framework_graphics",
