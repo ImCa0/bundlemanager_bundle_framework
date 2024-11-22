@@ -84,6 +84,7 @@ constexpr const char* USER_STATUS_FUNC_NAME = "GetUserPreferenceApp";
 constexpr const char* ARK_SO_NAME = "libark_jsruntime.so";
 constexpr const char* AOT_VERSION_FUNC_NAME = "GetAOTVersion";
 constexpr const char* BM_AOT_TEST = "bm.aot.test";
+constexpr const char* AOT_CODE_COMMENT = "ark.aot.code_comment.enable";
 const std::string AOT_VERSION = "aot_version";
 
 }
@@ -192,6 +193,7 @@ std::optional<AOTArgs> AOTHandler::BuildAOTArgs(const InnerBundleInfo &info, con
     aotArgs.isScreenOff = static_cast<uint32_t>(deviceIsScreenOff);
 
     aotArgs.isEnableBaselinePgo = static_cast<uint32_t>(isEnableBaselinePgo);
+    aotArgs.isAotCodeComment = system::GetBoolParameter(AOT_CODE_COMMENT, false);
     APP_LOGD("args : %{public}s", aotArgs.ToString().c_str());
     return aotArgs;
 }

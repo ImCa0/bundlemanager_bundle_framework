@@ -179,6 +179,7 @@ void AOTExecutor::MapArgs(const AOTArgs &aotArgs, std::unordered_map<std::string
     argsMap.emplace("BundleGid", std::to_string(aotArgs.bundleGid));
     argsMap.emplace("anFileName", aotArgs.anFileName);
     argsMap.emplace("appIdentifier", aotArgs.appIdentifier);
+    argsMap.emplace("compiler-enable-aot-code-comment", std::to_string(aotArgs.isAotCodeComment));
 
     for (const auto &arg : argsMap) {
         APP_LOGI("%{public}s: %{public}s", arg.first.c_str(), arg.second.c_str());

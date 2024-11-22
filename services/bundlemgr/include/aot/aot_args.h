@@ -53,6 +53,7 @@ struct AOTArgs : public Parcelable {
     std::string optBCRangeList;
     uint32_t isScreenOff = 0;
     uint32_t isEnableBaselinePgo = 0;
+    uint32_t isAotCodeComment = 0;
 
     std::string ToString() const;
     bool ReadFromParcel(Parcel &parcel);
