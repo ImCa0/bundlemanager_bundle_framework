@@ -34,7 +34,7 @@ bool DoSomethingInterestingWithMyAPI(const char* data, size_t size)
     RouterMapHelper::MergeRouter(info);
     RouterMapHelper::MergeRouter(routerArrayList, routerArray, moduleNameSet);
     std::string version1 = "1.0.0";
-    std::string version2 = "2.0.0";
+    std::string version2 = std::string(data, size);
     RouterMapHelper::Compare(version1, version2);
     SemVer semVer1(version1);
     SemVer semVer2(version2);

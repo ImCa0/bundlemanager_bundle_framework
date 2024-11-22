@@ -28,7 +28,7 @@ namespace OHOS {
     {
         BaseBundleInstaller basebundleinstall;
         InnerBundleInfo info;
-        bool isKeepData = true;
+        bool isKeepData = reinterpret_cast<uintptr_t>(data) % 2;
         auto ret1 = basebundleinstall.RemoveBundle(info, isKeepData);
         return true;
     }

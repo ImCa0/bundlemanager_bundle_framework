@@ -27,7 +27,7 @@ namespace OHOS {
     bool DoSomethingInterestingWithMyAPI(const char* data, size_t size)
     {
         VerifyManagerHostImpl impl;
-        std::vector<std::string> paths;
+        std::vector<std::string> paths = {std::string(data, size)};
         impl.RemoveTempFiles(paths);
         return true;
     }

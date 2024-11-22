@@ -33,7 +33,7 @@ bool DoSomethingInterestingWithMyAPI(const uint8_t* data, size_t size)
     sptr<IQuickFixStatusCallback> statusCallback;
     bool isDebug = false;
     std::string targetPath;
-    std::string bundleName;
+    std::string bundleName = std::string(reinterpret_cast<const char*>(data), size);
     bool enable = false;
     auto quickFixMgr = std::make_shared<QuickFixMgr>();
     quickFixMgr->DeployQuickFix(bundleFilePaths, statusCallback, isDebug, targetPath);

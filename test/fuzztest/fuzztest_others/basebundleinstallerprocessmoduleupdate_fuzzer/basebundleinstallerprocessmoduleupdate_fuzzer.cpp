@@ -29,7 +29,7 @@ namespace OHOS {
         BaseBundleInstaller basebundleinstall;
         InnerBundleInfo newInfo;
         InnerBundleInfo oldInfo;
-        bool isReplace = true;
+        bool isReplace = reinterpret_cast<uintptr_t>(data) % 2;
         auto ret1 = basebundleinstall.ProcessModuleUpdate(newInfo, oldInfo, isReplace);
         return true;
     }

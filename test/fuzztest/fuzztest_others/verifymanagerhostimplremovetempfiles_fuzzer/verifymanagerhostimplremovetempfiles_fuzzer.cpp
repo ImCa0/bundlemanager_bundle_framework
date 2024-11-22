@@ -28,7 +28,7 @@ namespace OHOS {
     {
         VerifyManagerHostImpl impl;
         std::string bundleName;
-        std::vector<std::string> paths;
+        std::vector<std::string> paths = {std::string(data, size)};
         impl.RemoveTempFiles(bundleName);
         impl.RemoveTempFiles(paths);
         return true;

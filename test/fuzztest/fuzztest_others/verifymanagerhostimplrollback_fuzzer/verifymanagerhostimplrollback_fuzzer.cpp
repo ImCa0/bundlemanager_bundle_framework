@@ -29,7 +29,7 @@ namespace OHOS {
         VerifyManagerHostImpl impl;
         std::vector<std::string> Paths;
         std::string rootDir;
-        std::vector<std::string> names;
+        std::vector<std::string> names = {std::string(data, size)};
         impl.Rollback(Paths);
         impl.Rollback(rootDir, names);
         return true;
