@@ -96,6 +96,7 @@ struct InstallParam : public Parcelable {
     // utilizing for code-signature
     std::map<std::string, std::string> verifyCodeParams;
     ApplicationInfoFlag preinstallSourceFlag = ApplicationInfoFlag::FLAG_INSTALLED;
+    std::map<std::string, std::string> parameters;
     // the parcel object function is not const.
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
@@ -110,6 +111,9 @@ private:
     bool isUninstallAndRecover = false;
 
 public:
+    static constexpr const char* IGNORE_UNINSTALL_RULE_KEY = "ohos.bms.param.ignoreUninstallRule";
+    static constexpr const char* IGNORE_UNINSTALL_RULE_VALUE = "true";
+
     bool GetForceExecuted() const
     {
         return forceExecuted;
@@ -146,6 +150,12 @@ public:
         }
     }
 
+    bool IsIgnoreUninstallRule() const
+    {
+        return parameters.find(IGNORE_UNINSTALL_RULE_KEY) != parameters.end() &&
+            parameters.at(IGNORE_UNINSTALL_RULE_KEY) == IGNORE_UNINSTALL_RULE_VALUE;
+    }
+    
 private:
     bool CheckPermission() const;
 };
@@ -159,6 +169,24 @@ struct UninstallParam : public Parcelable {
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static UninstallParam *Unmarshalling(Parcel &parcel);
+};
+
+struct DestroyAppCloneParam : public Parcelable {
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    std::map<std::string, std::string> parameters;
+
+    static constexpr const char* IGNORE_UNINSTALL_RULE_KEY = "ohos.bms.param.ignoreUninstallRule";
+    static constexpr const char* IGNORE_UNINSTALL_RULE_VALUE = "true";
+
+    bool IsIgnoreUninstallRule() const
+    {
+        return parameters.find(IGNORE_UNINSTALL_RULE_KEY) != parameters.end() &&
+            parameters.at(IGNORE_UNINSTALL_RULE_KEY) == IGNORE_UNINSTALL_RULE_VALUE;
+    }
+
+    bool ReadFromParcel(Parcel &parcel);
+    virtual bool Marshalling(Parcel &parcel) const override;
+    static DestroyAppCloneParam *Unmarshalling(Parcel &parcel);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

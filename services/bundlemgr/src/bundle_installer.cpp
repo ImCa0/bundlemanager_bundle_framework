@@ -19,6 +19,7 @@
 
 #include "app_log_tag_wrapper.h"
 #include "bundle_mgr_service.h"
+#include "ability_manager_client.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -118,6 +119,15 @@ void BundleInstaller::InstallByBundleName(const std::string &bundleName, const I
 void BundleInstaller::Uninstall(const std::string &bundleName, const InstallParam &installParam)
 {
     ErrCode resultCode = ERR_OK;
+    auto ret = CheckUninstallDisposedRule(bundleName, installParam.IsIgnoreUninstallRule(), installParam.userId);
+    if (ret) {
+        APP_LOGW("CheckUninstallDisposedRule return");
+        resultCode = ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED;
+        if (statusReceiver_ != nullptr) {
+            statusReceiver_->OnFinished(resultCode, "");
+        }
+        return;
+    }
     if (installParam.userId == Constants::ALL_USERID ||
         (!installParam.isRemoveUser && HasDriverExtensionAbility(bundleName))) {
         std::vector<ErrCode> errCode;
@@ -162,6 +172,15 @@ void BundleInstaller::Uninstall(
     const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam)
 {
     ErrCode resultCode = ERR_OK;
+    auto ret = CheckUninstallDisposedRule(bundleName, installParam.IsIgnoreUninstallRule(), installParam.userId);
+    if (ret) {
+        APP_LOGW("CheckUninstallDisposedRule return");
+        resultCode = ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED;
+        if (statusReceiver_ != nullptr) {
+            statusReceiver_->OnFinished(resultCode, "");
+        }
+        return;
+    }
     if (installParam.userId == Constants::ALL_USERID || HasDriverExtensionAbility(bundleName)) {
         std::vector<ErrCode> errCode;
         auto userInstallParam = installParam;
@@ -316,5 +335,50 @@ void BundleInstaller::UninstallAndRecover(const std::string &bundleName, const I
         statusReceiver_->OnFinished(resultCode, "");
     }
 }
+
+bool BundleInstaller::CheckUninstallDisposedRule(const std::string &bundleName, bool isIgnoreRule, int32_t userId)
+{
+    if (isIgnoreRule) {
+        return false;
+    }
+    std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("null dataMgr");
+        return false;
+    }
+
+    InnerBundleInfo bundleInfo;
+    bool isBundleExist = dataMgr->FetchInnerBundleInfo(bundleName, bundleInfo);
+    if (!isBundleExist) {
+        APP_LOGE("the bundle: %{public}s is not install", bundleName.c_str());
+        return false;
+    }
+    auto appId = bundleInfo.GetAppId();
+    auto appIndex = bundleInfo.GetAppIndex();
+
+    int32_t uid = OHOS::IPCSkeleton::GetCallingUid();
+    std::string callerName;
+    auto ret = dataMgr->GetNameForUid(uid, callerName);
+    if (ret != ERR_OK) {
+        APP_LOGW("caller not recognized");
+        callerName = std::to_string(uid);
+    }
+    UninstallDisposedRule rule;
+    ret = DelayedSingleton<AppControlManager>::GetInstance()->GetUninstallDisposedRule(callerName,
+                                                                                       appId, rule, appIndex, userId);
+    if (ret != ERR_OK) {
+        APP_LOGE("GetUninstallDisposedRule failed code:%{public}d", ret);
+        return false;
+    }
+    if (rule.want == nullptr) {
+        APP_LOGE("null rule.want");
+        return false;
+    }
+
+    ErrCode code = AAFwk::AbilityManagerClient::GetInstance()->StartAbility(*rule.want);
+    APP_LOGW("startAbility code:%{public}d", code);
+    return true;
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS

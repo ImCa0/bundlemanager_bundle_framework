@@ -812,7 +812,8 @@ void BundleInstallerHost::HandleInstallCloneApp(MessageParcel &data, MessageParc
     LOG_D(BMS_TAG_INSTALLER, "handle install clone app message finished");
 }
 
-ErrCode BundleInstallerHost::UninstallCloneApp(const std::string &bundleName, int32_t userId, int32_t appIndex)
+ErrCode BundleInstallerHost::UninstallCloneApp(const std::string &bundleName, int32_t userId, int32_t appIndex,
+                                               const DestroyAppCloneParam &destroyAppCloneParam)
 {
     LOG_D(BMS_TAG_INSTALLER, "params[bundleName: %{public}s, user_id: %{public}d, appIndex: %{public}d]",
         bundleName.c_str(), userId, appIndex);
@@ -829,7 +830,7 @@ ErrCode BundleInstallerHost::UninstallCloneApp(const std::string &bundleName, in
         return ERR_APPEXECFWK_PERMISSION_DENIED;
     }
     std::shared_ptr<BundleCloneInstaller> installer = std::make_shared<BundleCloneInstaller>();
-    return installer->UninstallCloneApp(bundleName, userId, appIndex);
+    return installer->UninstallCloneApp(bundleName, userId, appIndex, destroyAppCloneParam.IsIgnoreUninstallRule());
 }
 
 void BundleInstallerHost::HandleUninstallCloneApp(MessageParcel &data, MessageParcel &reply)
@@ -838,10 +839,15 @@ void BundleInstallerHost::HandleUninstallCloneApp(MessageParcel &data, MessagePa
     std::string bundleName = Str16ToStr8(data.ReadString16());
     int32_t userId = data.ReadInt32();
     int32_t appIndex = data.ReadInt32();
+    std::unique_ptr<DestroyAppCloneParam> destroyAppCloneParam(data.ReadParcelable<DestroyAppCloneParam>());
+    if (destroyAppCloneParam == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "ReadParcelable<DestroyAppCloneParam> failed");
+        return;
+    }
 
     LOG_I(BMS_TAG_INSTALLER, "receive Uninstall CLone App Request");
 
-    auto ret = UninstallCloneApp(bundleName, userId, appIndex);
+    auto ret = UninstallCloneApp(bundleName, userId, appIndex, *destroyAppCloneParam);
     if (!reply.WriteInt32(ret)) {
         LOG_E(BMS_TAG_INSTALLER, "write failed");
     }
