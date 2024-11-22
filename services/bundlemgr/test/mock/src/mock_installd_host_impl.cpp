@@ -223,7 +223,7 @@ ErrCode InstalldHostImpl::StopAOT()
     return ERR_OK;
 }
 
-ErrCode InstalldClient::DeleteUninstallTmpDirs(const std::vector<std::string> &dirs)
+ErrCode InstalldHostImpl::DeleteUninstallTmpDirs(const std::vector<std::string> &dirs)
 {
     return ERR_OK;
 }
