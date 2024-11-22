@@ -277,12 +277,12 @@ bool InstalldOperator::DeleteUninstallTmpDir(const std::string &path)
     std::filesystem::directory_iterator dirIter(path, std::filesystem::directory_options::skip_permission_denied, ec);
     std::filesystem::directory_iterator endIter;
     if (ec) {
-        LOG_W(BMS_TAG_INSTALLD, "create dir iterator failed, err:%{public}s", ec.message().c_str());
+        LOG_W(BMS_TAG_INSTALLD, "create iterator failed,%{public}s,err:%{public}s", path.c_str(), ec.message().c_str());
         return false;
     }
     for (; dirIter != endIter; dirIter.increment(ec)) {
         if (ec) {
-            LOG_W(BMS_TAG_INSTALLD, "dir iteration failed, err:%{public}s", ec.message().c_str());
+            LOG_W(BMS_TAG_INSTALLD, "iteration failed,%{public}s,err:%{public}s", path.c_str(), ec.message().c_str());
             return false;
         }
         const std::filesystem::directory_entry &entry = *dirIter;
