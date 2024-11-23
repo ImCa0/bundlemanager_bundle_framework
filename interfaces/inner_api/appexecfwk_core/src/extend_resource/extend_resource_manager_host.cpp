@@ -22,6 +22,7 @@
 #include "appexecfwk_errors.h"
 #include "bundle_framework_core_ipc_interface_code.h"
 #include "bundle_memory_guard.h"
+#include "fdsan.h"
 #include "hitrace_meter.h"
 #include "ipc_types.h"
 
@@ -174,24 +175,25 @@ ErrCode ExtendResourceManagerHost::HandleCreateFd(MessageParcel& data, MessagePa
     int32_t fd = -1;
     std::string path;
     auto ret = CreateFd(fileName, fd, path);
+    auto fdsan = new fdsan_fd(fd);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("write ret failed");
-        close(fd);
+        delete fdsan;
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret == ERR_OK) {
         if (!reply.WriteFileDescriptor(fd)) {
             APP_LOGE("write fd failed");
-            close(fd);
+            delete fdsan;
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
         if (!reply.WriteString(path)) {
             APP_LOGE("write path failed");
-            close(fd);
+            delete fdsan;
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }
-    close(fd);
+    delete fdsan;
     return ERR_OK;
 }
 } // AppExecFwk

@@ -307,7 +307,14 @@ ErrCode UnzipWithFilterCallback(
         return ERR_ZLIB_SRC_FILE_DISABLED;
     }
 
-    PlatformFile zipFd = open(src.Value().c_str(), S_IREAD, O_CREAT);
+    FILE *zipF = fopen(src.Value().c_str(), "a+");
+    if (zipF == nullptr) {
+        APP_LOGI("Failed to open");
+        return ERR_ZLIB_SRC_FILE_DISABLED;
+    } else {
+        chmod(src.Value().c_str(), S_IREAD);
+    }
+    PlatformFile zipFd = fileno(zipF);
     if (zipFd == kInvalidPlatformFile) {
         APP_LOGI("Failed to open");
         return ERR_ZLIB_SRC_FILE_DISABLED;
@@ -317,7 +324,7 @@ ErrCode UnzipWithFilterCallback(
         std::bind(&CreateFilePathWriterDelegate, std::placeholders::_1, std::placeholders::_2),
         std::bind(&CreateDirectory, std::placeholders::_1, std::placeholders::_2),
         unzipParam);
-    close(zipFd);
+    (void)fclose(zipF);
     return ret;
 }
 
@@ -531,13 +538,20 @@ ErrCode GetOriginalSize(const std::string &srcFile, int64_t &originalSize)
     if (!ZipFileIsValid(srcFile)) {
         return ERR_ZLIB_SRC_FILE_DISABLED;
     }
-    PlatformFile zipFd = open(srcFile.c_str(), S_IREAD, O_CREAT);
+    FILE *zipF = fopen(srcFile.c_str(), "a+");
+    if (zipF == nullptr) {
+        APP_LOGI("Failed to open");
+        return ERR_ZLIB_SRC_FILE_DISABLED;
+    } else {
+        chmod(srcFile.c_str(), S_IREAD);
+    }
+    PlatformFile zipFd = fileno(zipF);
     if (zipFd == kInvalidPlatformFile) {
         APP_LOGE("Failed to open file, errno: %{public}d, %{public}s", errno, strerror(errno));
         return ERR_ZLIB_SRC_FILE_DISABLED;
     }
     ErrCode ret = GetOriginalSize(zipFd, originalSize);
-    close(zipFd);
+    (void)fclose(zipF);
     return ret;
 }
 

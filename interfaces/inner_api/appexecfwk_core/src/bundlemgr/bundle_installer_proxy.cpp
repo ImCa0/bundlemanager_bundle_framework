@@ -30,6 +30,7 @@
 #include "ipc_types.h"
 #include "parcel.h"
 #include "string_ex.h"
+#include "fdsan.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -456,7 +457,12 @@ ErrCode BundleInstallerProxy::WriteFile(const std::string &path, int32_t outputF
         LOG_E(BMS_TAG_INSTALLER, "file is not real path, file path: %{private}s", path.c_str());
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
-    int32_t inputFd = open(realPath.c_str(), O_RDONLY);
+    FILE *f = fopen(realPath.c_str(), "r");
+    if (f == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "write file to stream failed due to open the hap file, errno:%{public}d", errno);
+        return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
+    }
+    int32_t inputFd = fileno(f);
     if (inputFd < 0) {
         LOG_E(BMS_TAG_INSTALLER, "write file to stream failed due to open the hap file, errno:%{public}d", errno);
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
@@ -465,12 +471,12 @@ ErrCode BundleInstallerProxy::WriteFile(const std::string &path, int32_t outputF
     struct stat sourceStat;
     if (fstat(inputFd, &sourceStat) == -1) {
         LOG_E(BMS_TAG_INSTALLER, "fstat failed, errno : %{public}d", errno);
-        close(inputFd);
+        (void)fclose(f);
         return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
     }
     if (sourceStat.st_size < 0) {
         LOG_E(BMS_TAG_INSTALLER, "invalid st_size");
-        close(inputFd);
+        (void)fclose(f);
         return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
     }
 
@@ -484,11 +490,11 @@ ErrCode BundleInstallerProxy::WriteFile(const std::string &path, int32_t outputF
     if (singleTransfer == -1 || transferCount != static_cast<size_t>(sourceStat.st_size)) {
         LOG_E(BMS_TAG_INSTALLER, "errno: %{public}d, send count: %{public}zu, file size: %{public}zu",
             errno, transferCount, static_cast<size_t>(sourceStat.st_size));
-        close(inputFd);
+        (void)fclose(f);
         return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
     }
 
-    close(inputFd);
+    (void)fclose(f);
     fsync(outputFd);
 
     LOG_D(BMS_TAG_INSTALLER, "write file stream to service terminal end");
@@ -512,13 +518,15 @@ ErrCode BundleInstallerProxy::WriteHapFileToStream(sptr<IBundleStreamInstaller> 
     LOG_D(BMS_TAG_INSTALLER, "write file stream of hap path %{public}s", path.c_str());
 
     int32_t outputFd = streamInstaller->CreateStream(fileName);
+    auto fdsan = new fdsan_fd(outputFd);
     if (outputFd < 0) {
         LOG_E(BMS_TAG_INSTALLER, "write file to stream failed due to invalid file descriptor");
+        delete fdsan;
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
 
     ret = WriteFile(path, outputFd);
-    close(outputFd);
+    delete fdsan;
 
     return ret;
 }
@@ -540,13 +548,15 @@ ErrCode BundleInstallerProxy::WriteSignatureFileToStream(sptr<IBundleStreamInsta
     LOG_D(BMS_TAG_INSTALLER, "write file stream of signature path %{public}s", path.c_str());
 
     int32_t outputFd = streamInstaller->CreateSignatureFileStream(moduleName, fileName);
+    auto fdsan = new fdsan_fd(outputFd);
     if (outputFd < 0) {
         LOG_E(BMS_TAG_INSTALLER, "write file to stream failed due to invalid file descriptor");
+        delete fdsan;
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
 
     ret = WriteFile(path, outputFd);
-    close(outputFd);
+    delete fdsan;
 
     return ret;
 }
@@ -569,13 +579,15 @@ ErrCode BundleInstallerProxy::WriteSharedFileToStream(sptr<IBundleStreamInstalle
 
     LOG_D(BMS_TAG_INSTALLER, "write file stream of shared path %{public}s", path.c_str());
     int32_t outputFd = streamInstaller->CreateSharedBundleStream(hspName, index);
+    auto fdsan = new fdsan_fd(outputFd);
     if (outputFd < 0) {
         LOG_E(BMS_TAG_INSTALLER, "write file to stream failed due to invalid file descriptor");
+        delete fdsan;
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
 
     ret = WriteFile(path, outputFd);
-    close(outputFd);
+    delete fdsan;
 
     return ret;
 }
@@ -598,13 +610,15 @@ ErrCode BundleInstallerProxy::WritePgoFileToStream(sptr<IBundleStreamInstaller> 
     LOG_D(BMS_TAG_INSTALLER, "write file stream of pgo path %{public}s", path.c_str());
     
     int32_t outputFd = streamInstaller->CreatePgoFileStream(moduleName, fileName);
+    auto fdsan = new fdsan_fd(outputFd);
     if (outputFd < 0) {
         LOG_E(BMS_TAG_INSTALLER, "write file to stream failed due to invalid file descriptor");
+        delete fdsan;
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
 
     ret = WriteFile(path, outputFd);
-    close(outputFd);
+    delete fdsan;
 
     return ret;
 }
