@@ -34,12 +34,12 @@ constexpr const char* DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
 InnerSharedBundleInstaller::InnerSharedBundleInstaller(const std::string &path)
     : sharedBundlePath_(path), bundleInstallChecker_(std::make_unique<BundleInstallChecker>())
 {
-    APP_LOGI("inner shared bundle installer instance is created");
+    APP_LOGI("inner shared bundle instance is created");
 }
 
 InnerSharedBundleInstaller::~InnerSharedBundleInstaller()
 {
-    APP_LOGI("inner shared bundle installer instance is destroyed");
+    APP_LOGI("inner shared bundle instance is destroyed");
     BundleUtil::DeleteTempDirs(toDeleteTempHspPath_);
 }
 
@@ -126,7 +126,7 @@ void InnerSharedBundleInstaller::sendStartSharedBundleInstallNotify(const Instal
     const std::unordered_map<std::string, InnerBundleInfo> &infos)
 {
     if (!installCheckParam.needSendEvent) {
-        APP_LOGW("sendStartSharedBundleInstallNotify needSendEvent is false");
+        APP_LOGW("InstallCheckParam needSendEvent is false");
         return;
     }
     for (auto item : infos) {
@@ -141,7 +141,7 @@ void InnerSharedBundleInstaller::sendStartSharedBundleInstallNotify(const Instal
             .appIdentifier = item.second.GetAppIdentifier()
         };
         if (NotifyBundleStatusOfShared(installRes) != ERR_OK) {
-            APP_LOGW("notify status failed for start install");
+            APP_LOGW("notify start install fail");
         }
     }
 }
@@ -150,7 +150,7 @@ ErrCode InnerSharedBundleInstaller::NotifyBundleStatusOfShared(const NotifyBundl
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("dataMgr is nullptr");
         return false;
     }
     std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
@@ -205,7 +205,7 @@ void InnerSharedBundleInstaller::RollBack()
 
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("get dataMgr failed");
+        APP_LOGE("dataMgr is nullptr");
         return;
     }
 
@@ -266,7 +266,7 @@ ErrCode InnerSharedBundleInstaller::CheckAppLabelInfo()
 
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        APP_LOGE("dataMgr is nullptr");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
 
@@ -434,7 +434,7 @@ ErrCode InnerSharedBundleInstaller::SavePreInstallInfo(const InstallParam &insta
 
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("get dataMgr failed");
+        APP_LOGE("dataMgr is nullptr");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
 
@@ -470,7 +470,7 @@ ErrCode InnerSharedBundleInstaller::SaveBundleInfoToStorage()
 
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("get dataMgr failed");
+        APP_LOGE("dataMgr is nullptr");
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
 
@@ -554,7 +554,7 @@ ErrCode InnerSharedBundleInstaller::ObtainHspFileAndSignatureFilePath(const std:
     std::vector<std::string> &bundlePaths, std::string &signatureFilePath)
 {
     if (inBundlePaths.empty() || inBundlePaths.size() > MAX_FILE_NUMBER) {
-        APP_LOGE("number of files in single shared lib path is illegal");
+        APP_LOGE("bundlePaths is illegal");
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
     if (inBundlePaths.size() == 1) {
@@ -570,7 +570,7 @@ ErrCode InnerSharedBundleInstaller::ObtainHspFileAndSignatureFilePath(const std:
     for (const auto &path : inBundlePaths) {
         if ((path.find(ServiceConstants::HSP_FILE_SUFFIX) == std::string::npos) &&
             (path.find(ServiceConstants::CODE_SIGNATURE_FILE_SUFFIX) == std::string::npos)) {
-            APP_LOGE("only hsp or sig file can be contained in shared bundle dir");
+            APP_LOGE("only hsp or sig file is not found");
             return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
         }
         if (BundleUtil::EndWith(path, ServiceConstants::HSP_FILE_SUFFIX)) {
@@ -582,7 +582,7 @@ ErrCode InnerSharedBundleInstaller::ObtainHspFileAndSignatureFilePath(const std:
             signatureFilePath = path;
         }
         if ((numberOfHsp >= MAX_FILE_NUMBER) || (numberOfSignatureFile >= MAX_FILE_NUMBER)) {
-            APP_LOGE("only one hsp and one signature file can be contained in a single shared bundle dir");
+            APP_LOGE("only one hsp and one signature file is illegal");
             return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
         }
     }

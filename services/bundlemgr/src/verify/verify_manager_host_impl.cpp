@@ -184,7 +184,7 @@ bool VerifyManagerHostImpl::GetCallingBundleName(std::string &bundleName)
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("verify failed, dataMgr is null");
+        APP_LOGE("dataMgr is nullptr");
         return false;
     }
 
@@ -293,7 +293,7 @@ ErrCode VerifyManagerHostImpl::InnerVerify(
 bool VerifyManagerHostImpl::CheckFileParam(const std::vector<std::string> &abcPaths)
 {
     if (abcPaths.empty()) {
-        APP_LOGE("CheckFile abcPath failed due to abcPaths is empty");
+        APP_LOGE("abcPaths is empty");
         return false;
     }
 
@@ -495,26 +495,26 @@ ErrCode VerifyManagerHostImpl::DeleteAbc(const std::string &path)
     }
 
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_RUN_DYN_CODE)) {
-        APP_LOGE("DeleteAbc failed due to permission denied");
+        APP_LOGE("DeleteAbc permission denied.");
         return ERR_BUNDLE_MANAGER_VERIFY_PERMISSION_DENIED;
     }
     if (!IsValidPath(path)) {
-        APP_LOGE("DeleteAbc failed due to invalid path");
+        APP_LOGE("DeleteAbc invalid path");
         return ERR_BUNDLE_MANAGER_DELETE_ABC_PARAM_ERROR;
     }
     if (!BundleUtil::CheckFileType(path, ABC_FILE_SUFFIX)) {
-        APP_LOGE("DeleteAbc failed due to not abc file");
+        APP_LOGE("DeleteAbc not abc file.");
         return ERR_BUNDLE_MANAGER_DELETE_ABC_PARAM_ERROR;
     }
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        APP_LOGE("DeleteAbc failed due to dataMgr is null");
+        APP_LOGE("DeleteAbc dataMgr is null");
         return ERR_BUNDLE_MANAGER_DELETE_ABC_FAILED;
     }
     int32_t callingUid = IPCSkeleton::GetCallingUid();
     InnerBundleInfo innerBundleInfo;
     if (dataMgr->GetInnerBundleInfoByUid(callingUid, innerBundleInfo) != ERR_OK) {
-        APP_LOGE("DeleteAbc failed due to get callingUid failed");
+        APP_LOGE("DeleteAbc get callingUid failed");
         return ERR_BUNDLE_MANAGER_DELETE_ABC_FAILED;
     }
 
@@ -527,17 +527,17 @@ ErrCode VerifyManagerHostImpl::DeleteAbc(const std::string &path)
     bool isExist = false;
     auto result = InstalldClient::GetInstance()->IsExistFile(realPath, isExist);
     if (result != ERR_OK) {
-        APP_LOGE("DeleteAbc %{public}s failed due to call IsExistFile failed %{public}d",
+        APP_LOGE("DeleteAbc %{public}s call IsExistFile failed %{public}d",
             realPath.c_str(), result);
         return ERR_BUNDLE_MANAGER_DELETE_ABC_FAILED;
     }
     if (!isExist) {
-        APP_LOGE("DeleteAbc failed due to path %{public}s is not exist", realPath.c_str());
+        APP_LOGE("DeleteAbc path %{public}s is not exist", realPath.c_str());
         return ERR_BUNDLE_MANAGER_DELETE_ABC_FAILED;
     }
     result = InstalldClient::GetInstance()->RemoveDir(realPath);
     if (result != ERR_OK) {
-        APP_LOGE("DeleteAbc failed due to remove path %{public}s failed %{public}d",
+        APP_LOGE("DeleteAbc remove path %{public}s failed %{public}d",
             realPath.c_str(), result);
         return ERR_BUNDLE_MANAGER_DELETE_ABC_FAILED;
     }

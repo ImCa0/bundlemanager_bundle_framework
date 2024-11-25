@@ -64,7 +64,7 @@ void BundleMgrCommonEventSubscriber::RemoveSandboxDataDir(int32_t userId,
         APP_LOGD("the dir %{public}s needs to be deleted", dir.c_str());
         auto result = InstalldClient::GetInstance()->RemoveDir(dir);
         if (result != ERR_OK) {
-            APP_LOGE("fail to remove data dir: %{public}s, error is %{public}d", dir.c_str(), result);
+            APP_LOGE("remove data dir fail: %{public}s, error is %{public}d", dir.c_str(), result);
         }
     }
 }
@@ -187,7 +187,7 @@ void BundleSandboxExceptionHandler::RemoveDataDir()
                 APP_LOGD("start to remove data dir %{public}s", dir.c_str());
                 auto result = InstalldClient::GetInstance()->RemoveDir(dir);
                 if (result != ERR_OK) {
-                    APP_LOGE("fail to remove data dir: %{public}s, error is %{public}d", dir.c_str(), result);
+                    APP_LOGE("remove data dir fail: %{public}s, error is %{public}d", dir.c_str(), result);
                     isDirDeleteSuccessfully = false;
                     break;
                 }
@@ -210,7 +210,7 @@ void BundleSandboxExceptionHandler::UpdateBundleInfoToStorage(const InnerBundleI
         APP_LOGD("update bundle info of %{public}s to the storage", info.GetBundleName().c_str());
         storage->SaveStorageBundleInfo(info);
     } else {
-        APP_LOGE(" fail to remove bundle info of %{public}s from the storage", info.GetBundleName().c_str());
+        APP_LOGE("remove bundle info fail %{public}s from the storage", info.GetBundleName().c_str());
     }
 }
 } // AppExecFwk

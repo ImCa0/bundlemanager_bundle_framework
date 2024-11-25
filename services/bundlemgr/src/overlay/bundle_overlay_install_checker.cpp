@@ -53,7 +53,7 @@ ErrCode BundleOverlayInstallChecker::CheckOverlayInstallation(
             result = CheckExternalBundle(info.second, userId);
         }
         if (result != ERR_OK) {
-            APP_LOGE("check overlay installation failed due to errcode %{public}d", result);
+            APP_LOGE("check overlay installation failed,errcode %{public}d", result);
             return result;
         }
     }
@@ -177,7 +177,7 @@ ErrCode BundleOverlayInstallChecker::CheckHapType(const InnerBundleInfo &info) c
     std::string currentPackageName = info.GetCurrentModulePackage();
     APP_LOGD("current package is %{public}s", currentPackageName.c_str());
     if (info.GetModuleTypeByPackage(currentPackageName) != SHARED_TYPE) {
-        APP_LOGE("overlay hap only support shared entry hap in internal overlay installation");
+        APP_LOGE("overlay hap only support shared entry hap");
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_ERROR_HAP_TYPE;
     }
     return ERR_OK;
@@ -220,7 +220,7 @@ ErrCode BundleOverlayInstallChecker::CheckVersionCode(
     auto isNonOverlayHapExisted = BundleOverlayManager::GetInstance()->IsExistedNonOverlayHap(bundleName);
     if (isExisted) {
         if (isNonOverlayHapExisted && (info.GetVersionCode() != oldInfo.GetVersionCode())) {
-            APP_LOGE("overlay hap needs has same version code with current bundle");
+            APP_LOGE("overlay hap needs has same version code");
             result = ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_INCONSISTENT_VERSION_CODE;
         }
     }
@@ -242,7 +242,7 @@ ErrCode BundleOverlayInstallChecker::CheckTargetBundle(const std::string &target
     }
     // 1. check target bundle is not external overlay bundle
     if (oldInfo.GetOverlayType() == OVERLAY_EXTERNAL_BUNDLE) {
-        APP_LOGE("target bundle is cannot be external overlay bundle");
+        APP_LOGE("target bundle cannot be external overlay bundle");
         return ERR_BUNDLEMANAGER_OVERLAY_INSTALLATION_FAILED_TARGET_BUNDLE_IS_OVERLAY_BUNDLE;
     }
     // 2. check target bundle is system application

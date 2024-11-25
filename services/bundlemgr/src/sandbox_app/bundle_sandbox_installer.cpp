@@ -72,7 +72,7 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
     userId_ = userId;
 
     if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("the user %{public}d does not exist when when install sandbox application", userId_);
+        APP_LOGE("the user %{public}d does not exist when install sandbox application.", userId_);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
     }
 
@@ -137,7 +137,7 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
     std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
     result = commonEventMgr->NotifySandboxAppStatus(info, userInfo.uid, userId_, SandboxInstallType::INSTALL);
     if (result != ERR_OK) {
-        APP_LOGE("NotifySandboxAppStatus failed due to error : %{public}d", result);
+        APP_LOGE("NotifySandboxAppStatus failed,error : %{public}d", result);
     }
 
     appIndex = newAppIndex;
@@ -178,14 +178,14 @@ ErrCode BundleSandboxInstaller::UninstallSandboxApp(
     }
     ErrCode result = ERR_OK;
     if ((result = sandboxDataMgr_->GetSandboxAppInfo(bundleName, appIndex, userId_, info)) != ERR_OK) {
-        APP_LOGE("UninstallSandboxApp no sandbox app info can be found");
+        APP_LOGE("no sandbox app info can be found");
         return result;
     }
 
     // 3. check whether sandbox app is installed at current user
     InnerBundleUserInfo userInfo;
     if (!info.GetInnerBundleUserInfo(userId_, userInfo)) {
-        APP_LOGE("the sandbox app is not installed at this user %{public}d", userId_);
+        APP_LOGE("sandbox app not install at user %{public}d", userId_);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID;
     }
 
@@ -210,7 +210,7 @@ ErrCode BundleSandboxInstaller::UninstallSandboxApp(
     std::string innerBundleName = std::to_string(appIndex) + Constants::FILE_UNDERLINE + bundleName;
     result = InstalldClient::GetInstance()->RemoveBundleDataDir(innerBundleName, userId_);
     if (result != ERR_OK) {
-        APP_LOGE("fail to remove data dir: %{public}s, error is %{public}d", innerBundleName.c_str(), result);
+        APP_LOGE("remove data dir fail: %{public}s, error is %{public}d", innerBundleName.c_str(), result);
         return result;
     }
     userInfo.bundleName = innerBundleName;
@@ -223,7 +223,7 @@ ErrCode BundleSandboxInstaller::UninstallSandboxApp(
     // 8. remove sandbox persistent info
     bool saveBundleInfoRes = sandboxDataMgr_->RemoveSandboxPersistentInfo(innerBundleName);
     if (!saveBundleInfoRes) {
-        APP_LOGE("UninstallSandboxApp RemoveSandboxPersistentInfo failed");
+        APP_LOGE("RemoveSandboxPersistentInfo failed");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_DATABASE_OPERATION_FAILED;
     }
 
@@ -231,7 +231,7 @@ ErrCode BundleSandboxInstaller::UninstallSandboxApp(
     std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
     result = commonEventMgr->NotifySandboxAppStatus(info, userInfo.uid, userId_, SandboxInstallType::UNINSTALL);
     if (result != ERR_OK) {
-        APP_LOGE("NotifySandboxAppStatus failed due to error : %{public}d", result);
+        APP_LOGE("NotifySandboxAppStatus failed,error : %{public}d", result);
     }
 
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
@@ -256,7 +256,7 @@ ErrCode BundleSandboxInstaller::CreateSandboxDataDir(
     createDirParam.isDlpSandbox = (appIndex > DLP_SANDBOX_APP_INDEX);
     auto result = InstalldClient::GetInstance()->CreateBundleDataDir(createDirParam);
     if (result != ERR_OK) {
-        APP_LOGE("fail to create sandbox data dir, error is %{public}d", result);
+        APP_LOGE("create sandbox data dir failed err %{public}d", result);
         return result;
     }
     std::string dataBaseDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
@@ -298,12 +298,12 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
 {
     // All sandbox will be uninstalled when the original application is updated or uninstalled
     if (bundleName.empty()) {
-        APP_LOGE("UninstallAllSandboxApps failed due to empty bundle name");
+        APP_LOGE("bundle name is empty");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
 
     if (GetDataMgr() != ERR_OK) {
-            APP_LOGE("UninstallAllSandboxApps get dataMgr shared_ptr nullptr");
+            APP_LOGE("get dataMgr shared_ptr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     if (GetSandboxDataMgr() != ERR_OK) {
@@ -318,7 +318,7 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
             std::string appIndexStr = info.first.substr(0, pos - 1);
             int32_t appIndex = Constants::INITIAL_SANDBOX_APP_INDEX;
             if (!StrToInt(appIndexStr, appIndex)) {
-                APP_LOGE("UninstallAllSandboxApps obtain appIndex failed");
+                APP_LOGE("StrToInt appIndex failed");
                 return;
             }
             auto userInfos = info.second.GetInnerBundleUserInfos();
@@ -358,7 +358,7 @@ ErrCode BundleSandboxInstaller::GetSandboxDataMgr()
 
         sandboxDataMgr_ = dataMgr_->GetSandboxAppHelper()->GetSandboxDataMgr();
         if (sandboxDataMgr_ == nullptr) {
-            APP_LOGE("Get sandbox dataMgr shared_ptr nullptr");
+            APP_LOGE("sandbox dataMgr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
     }
@@ -370,7 +370,7 @@ ErrCode BundleSandboxInstaller::GetDataMgr()
     if (dataMgr_ == nullptr) {
         dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
         if (dataMgr_ == nullptr) {
-            APP_LOGE("Get dataMgr shared_ptr nullptr");
+            APP_LOGE("dataMgr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
     }

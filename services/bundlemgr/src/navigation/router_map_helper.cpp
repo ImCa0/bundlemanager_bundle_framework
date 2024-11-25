@@ -27,7 +27,7 @@ const std::regex NUM_REGEX("^[0-9]+$");
 void RouterMapHelper::MergeRouter(BundleInfo &info)
 {
     if (info.hapModuleInfos.empty()) {
-        APP_LOGW("hapModuleInfos in bundleInfo is empty");
+        APP_LOGW("hapModuleInfos is empty");
         return;
     }
     std::vector<RouterItem> routerArrayList;
