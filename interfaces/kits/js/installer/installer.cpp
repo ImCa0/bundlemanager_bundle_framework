@@ -1758,6 +1758,7 @@ napi_value CreateAppClone(napi_env env, napi_callback_info info)
 
 static ErrCode InnerDestroyAppClone(std::string &bundleName, int32_t userId, int32_t appIndex)
 {
+    APP_LOGI("zyh installer.cpp InnerDestroyAppClone start");
     auto iBundleMgr = CommonFunc::GetBundleMgr();
     if (iBundleMgr == nullptr) {
         APP_LOGE("can not get iBundleMgr");
@@ -1775,6 +1776,7 @@ static ErrCode InnerDestroyAppClone(std::string &bundleName, int32_t userId, int
 
 void DestroyAppCloneExec(napi_env env, void *data)
 {
+    APP_LOGI("zyh installer.cpp DestroyAppCloneExec start");
     CreateAppCloneCallbackInfo *asyncCallbackInfo = reinterpret_cast<CreateAppCloneCallbackInfo *>(data);
     if (asyncCallbackInfo == nullptr) {
         APP_LOGE("asyncCallbackInfo is null");
@@ -1813,6 +1815,7 @@ void DestroyAppCloneComplete(napi_env env, napi_status status, void *data)
 napi_value DestroyAppClone(napi_env env, napi_callback_info info)
 {
     APP_LOGI("begin to destroyAppClone");
+    APP_LOGI("zyh napi_value DestroyAppClone start");
     NapiArg args(env, info);
     std::unique_ptr<CreateAppCloneCallbackInfo> asyncCallbackInfo = std::make_unique<CreateAppCloneCallbackInfo>(env);
     if (asyncCallbackInfo == nullptr) {

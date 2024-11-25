@@ -18,6 +18,7 @@
 
 #include <string>
 
+#include "bundle_app_spawn_client.h"
 #include "bundle_data_mgr.h"
 #include "inner_bundle_info.h"
 
@@ -62,6 +63,7 @@ private:
     ErrCode ProcessCloneBundleInstall(const std::string &bundleName, const int32_t userId, int32_t &appIndex);
     ErrCode ProcessCloneBundleUninstall(const std::string &bundleName, int32_t userId, int32_t appIndex);
     void ResetInstallProperties();
+    void UninstallDebugAppSandbox(const std::string &bundleName, int32_t userId, const int32_t uid, int32_t appIndex);
 
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;
     int32_t uid_ = 0;
