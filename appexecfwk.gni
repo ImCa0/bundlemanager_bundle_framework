@@ -26,6 +26,7 @@ if (vendor_config_exist) {
 }
 
 bundle_framework_path = "//foundation/bundlemanager/bundle_framework"
+bundle_arkui_path = "//foundation/arkui"
 ecological_rule_mgr_path = "//foundation/bundlemanager/ecological_rule_mgr/interfaces/innerkits/include"
 common_path = "${bundle_framework_path}/common"
 fuzz_test_path = "bundle_framework/bundle_framework"
