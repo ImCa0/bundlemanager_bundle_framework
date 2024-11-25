@@ -376,7 +376,7 @@ ErrCode AppControlProxy::GetAppJumpControlRule(const std::string &callerBundleNa
 ErrCode AppControlProxy::SetDisposedStatus(
     const std::string &appId, const Want &want, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "proxy begin to SetDisposedStatus");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         LOG_E(BMS_TAG_DEFAULT, "WriteInterfaceToken failed");
@@ -405,6 +405,7 @@ ErrCode AppControlProxy::SetDisposedStatus(
         LOG_E(BMS_TAG_DEFAULT, "host return error : %{public}d", ret);
         return ret;
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 

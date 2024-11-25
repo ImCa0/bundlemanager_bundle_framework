@@ -275,11 +275,11 @@ void IsDefaultApplicationComplete(napi_env env, napi_status status, void *data)
 
 napi_value IsDefaultApplication(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("begin of IsDefaultApplication");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     DefaultAppCallbackInfo *asyncCallbackInfo = new (std::nothrow) DefaultAppCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<DefaultAppCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -312,7 +312,7 @@ napi_value IsDefaultApplication(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<DefaultAppCallbackInfo>(
         env, asyncCallbackInfo, IS_DEFAULT_APPLICATION, IsDefaultApplicationExec, IsDefaultApplicationComplete);
     callbackPtr.release();
-    APP_LOGD("call IsDefaultApplication done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -344,12 +344,13 @@ ErrCode ParamsProcessIsDefaultApplicationSync(napi_env env, napi_callback_info i
 
 napi_value IsDefaultApplicationSync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("begin to IsDefaultApplicationSync");
+    APP_LOGD("begin");
     napi_value nRet;
     bool isDefaultApp = false;
     napi_get_boolean(env, isDefaultApp, &nRet);
     std::string type;
     if (ParamsProcessIsDefaultApplicationSync(env, info, type) != ERR_OK) {
+        APP_LOGE("ParamsProcessIsDefaultApplicationSync failed");
         return nRet;
     }
 
@@ -358,6 +359,7 @@ napi_value IsDefaultApplicationSync(napi_env env, napi_callback_info info)
         napi_value error = BusinessError::CreateCommonError(env, ERROR_BUNDLE_SERVICE_EXCEPTION,
             IS_DEFAULT_APPLICATION_SYNC);
         napi_throw(env, error);
+        APP_LOGE("null defaultAppProxy");
         return nRet;
     }
 
@@ -371,7 +373,7 @@ napi_value IsDefaultApplicationSync(napi_env env, napi_callback_info info)
         return nRet;
     }
     NAPI_CALL(env, napi_get_boolean(env, isDefaultApp, &nRet));
-    APP_LOGD("call ResetDefaultApplicationSync done");
+    APP_LOGD("end");
     return nRet;
 }
 

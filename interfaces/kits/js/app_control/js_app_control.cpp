@@ -130,11 +130,11 @@ void SetDisposedStatusComplete(napi_env env, napi_status status, void *data)
 
 napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("begin to SetDisposedStatus");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     DisposedStatus *asyncCallbackInfo = new (std::nothrow) DisposedStatus(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<DisposedStatus> callbackPtr {asyncCallbackInfo};
@@ -163,10 +163,10 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
             if (valueType == napi_function) {
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
             } else {
-                APP_LOGD("SetDisposedStatus extra arg ignored");
+                APP_LOGD("extra arg ignored");
             }
         } else {
-            APP_LOGE("SetDisposedStatus arg err");
+            APP_LOGE("arg err");
             BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
             return nullptr;
         }
@@ -174,13 +174,13 @@ napi_value SetDisposedStatus(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<DisposedStatus>(
         env, asyncCallbackInfo, "SetDisposedStatus", SetDisposedStatusExec, SetDisposedStatusComplete);
     callbackPtr.release();
-    APP_LOGD("call SetDisposedStatus done");
+    APP_LOGD("end");
     return promise;
 }
 
 napi_value SetDisposedStatusSync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("begin to SetDisposedStatusSync");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     napi_value nRet;
     napi_get_undefined(env, &nRet);
@@ -209,7 +209,7 @@ napi_value SetDisposedStatusSync(napi_env env, napi_callback_info info)
     }
     auto appControlProxy = GetAppControlProxy();
     if (appControlProxy == nullptr) {
-        APP_LOGE("AppControlProxy is null");
+        APP_LOGE("null AppControlProxy");
         napi_value error = BusinessError::CreateCommonError(env, ERROR_SYSTEM_ABILITY_NOT_FOUND,
             SET_DISPOSED_STATUS_SYNC);
         napi_throw(env, error);
@@ -223,7 +223,7 @@ napi_value SetDisposedStatusSync(napi_env env, napi_callback_info info)
             env, ret, SET_DISPOSED_STATUS_SYNC, PERMISSION_DISPOSED_STATUS);
         napi_throw(env, businessError);
     }
-    APP_LOGD("call SetDisposedStatusSync done");
+    APP_LOGD("end");
     return nRet;
 }
 

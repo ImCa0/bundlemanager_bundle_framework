@@ -176,7 +176,7 @@ bool BundleMgrClientImpl::GetResConfigFile(const AbilityInfo &abilityInfo, const
 bool BundleMgrClientImpl::GetProfileFromExtension(const ExtensionAbilityInfo &extensionInfo,
     const std::string &metadataName, std::vector<std::string> &profileInfos) const
 {
-    APP_LOGD("get extension config file from extension dir begin");
+    APP_LOGD("begin");
     bool isCompressed = !extensionInfo.hapPath.empty();
     std::string resPath = isCompressed ? extensionInfo.hapPath : extensionInfo.resourcePath;
     if (!ConvertResourcePath(extensionInfo.bundleName, resPath, isCompressed)) {
@@ -189,13 +189,14 @@ bool BundleMgrClientImpl::GetProfileFromExtension(const ExtensionAbilityInfo &ex
     } else {
         innerExtension.resourcePath = resPath;
     }
+    APP_LOGD("end");
     return GetResConfigFile(innerExtension, metadataName, profileInfos);
 }
 
 bool BundleMgrClientImpl::GetProfileFromAbility(const AbilityInfo &abilityInfo, const std::string &metadataName,
     std::vector<std::string> &profileInfos) const
 {
-    APP_LOGD("get ability config file from ability begin");
+    APP_LOGD("begin");
     bool isCompressed = !abilityInfo.hapPath.empty();
     std::string resPath = isCompressed ? abilityInfo.hapPath : abilityInfo.resourcePath;
     if (!ConvertResourcePath(abilityInfo.bundleName, resPath, isCompressed)) {
@@ -208,6 +209,7 @@ bool BundleMgrClientImpl::GetProfileFromAbility(const AbilityInfo &abilityInfo, 
     } else {
         innerAbilityInfo.resourcePath = resPath;
     }
+    APP_LOGD("end");
     return GetResConfigFile(innerAbilityInfo, metadataName, profileInfos);
 }
 

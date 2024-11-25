@@ -35,6 +35,7 @@ BundleInstaller::~BundleInstaller()
 
 void BundleInstaller::Install(const std::string &bundleFilePath, const InstallParam &installParam)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin, bundleFilePath: %{public}s", bundleFilePath.c_str());
     ErrCode resultCode = ERR_OK;
     if (installParam.userId == Constants::ALL_USERID) {
         auto userInstallParam = installParam;
@@ -58,6 +59,7 @@ void BundleInstaller::Install(const std::string &bundleFilePath, const InstallPa
     if (statusReceiver_ != nullptr) {
         statusReceiver_->OnFinished(resultCode, resultMsg);
     }
+    LOG_D(BMS_TAG_INSTALLER, "end");
 }
 
 void BundleInstaller::Recover(const std::string &bundleName, const InstallParam &installParam)
@@ -83,6 +85,7 @@ void BundleInstaller::Recover(const std::string &bundleName, const InstallParam 
 
 void BundleInstaller::Install(const std::vector<std::string> &bundleFilePaths, const InstallParam &installParam)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin");
     ErrCode resultCode = ERR_OK;
     if (installParam.userId == Constants::ALL_USERID) {
         auto userInstallParam = installParam;
@@ -105,6 +108,7 @@ void BundleInstaller::Install(const std::vector<std::string> &bundleFilePaths, c
     if (statusReceiver_ != nullptr) {
         statusReceiver_->OnFinished(resultCode, resultMsg);
     }
+    LOG_D(BMS_TAG_INSTALLER, "end");
 }
 
 void BundleInstaller::InstallByBundleName(const std::string &bundleName, const InstallParam &installParam)
@@ -117,6 +121,7 @@ void BundleInstaller::InstallByBundleName(const std::string &bundleName, const I
 
 void BundleInstaller::Uninstall(const std::string &bundleName, const InstallParam &installParam)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin, bundleName: %{public}s", bundleName.c_str());
     ErrCode resultCode = ERR_OK;
     if (installParam.userId == Constants::ALL_USERID ||
         (!installParam.isRemoveUser && HasDriverExtensionAbility(bundleName))) {
@@ -147,20 +152,25 @@ void BundleInstaller::Uninstall(const std::string &bundleName, const InstallPara
     if (statusReceiver_ != nullptr) {
         statusReceiver_->OnFinished(resultCode, "");
     }
+    LOG_D(BMS_TAG_INSTALLER, "end");
 }
 
 void BundleInstaller::Uninstall(const UninstallParam &uninstallParam)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin");
     ErrCode resultCode = ERR_OK;
     resultCode = UninstallBundleByUninstallParam(uninstallParam);
     if (statusReceiver_ != nullptr) {
         statusReceiver_->OnFinished(resultCode, "");
     }
+    LOG_D(BMS_TAG_INSTALLER, "end");
 }
 
 void BundleInstaller::Uninstall(
     const std::string &bundleName, const std::string &modulePackage, const InstallParam &installParam)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin, bundleName: %{public}s, modulePackage: %{public}s",
+          bundleName.c_str(), modulePackage.c_str());
     ErrCode resultCode = ERR_OK;
     if (installParam.userId == Constants::ALL_USERID || HasDriverExtensionAbility(bundleName)) {
         std::vector<ErrCode> errCode;
@@ -191,6 +201,7 @@ void BundleInstaller::Uninstall(
     if (statusReceiver_ != nullptr) {
         statusReceiver_->OnFinished(resultCode, "");
     }
+    LOG_D(BMS_TAG_INSTALLER, "end");
 }
 
 void BundleInstaller::UpdateInstallerState(const InstallerState state)
@@ -228,12 +239,13 @@ void BundleInstaller::InstallDriverForAllUsers(const std::string &bundleFilePath
 void BundleInstaller::InstallDriverForAllUsers(const std::vector<std::string> &bundleFilePaths,
     const InstallParam &installParam)
 {
+    APP_LOGD("begin");
     std::string bundleName = GetCurrentBundleName();
     if (!HasDriverExtensionAbility(bundleName)) {
         APP_LOGD("bundle %{public}s has no driver extension ability", bundleName.c_str());
         return;
     }
-    APP_LOGI("bundle %{public}s has driver extension ability, need to install for all users", bundleName.c_str());
+    APP_LOGI("bundle %{public}s need install all users", bundleName.c_str());
     ResetInstallProperties();
     auto userInstallParam = installParam;
     userInstallParam.allUser = true;
@@ -247,10 +259,11 @@ void BundleInstaller::InstallDriverForAllUsers(const std::vector<std::string> &b
             bundleFilePaths, userInstallParam, Constants::AppType::THIRD_PARTY_APP);
         ResetInstallProperties();
         if (resultCode != ERR_OK) {
-            APP_LOGE("install driver for user %{public}d failed, resultCode: %{public}d", userId, resultCode);
+            APP_LOGE("user %{public}d install driver failed resultCode %{public}d", userId, resultCode);
         }
     }
     NotifyAllBundleStatus();
+    APP_LOGD("end");
 }
 
 void BundleInstaller::RecoverDriverForAllUsers(const std::string &bundleName, const InstallParam &installParam)

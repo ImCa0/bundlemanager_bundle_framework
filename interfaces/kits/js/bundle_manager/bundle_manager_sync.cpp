@@ -809,11 +809,12 @@ ErrCode CheckAbilityFromBundleInfo(const BundleInfo& bundleInfo, const std::stri
 
 napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI GetProfileByAbilitySync called");
+    APP_LOGD("begin");
     std::string moduleName;
     std::string abilityName;
     std::string metadataName;
     if (ParamsProcessGetProfileByAbilitySync(env, info, moduleName, abilityName, metadataName) != ERR_OK) {
+        APP_LOGE("ParamsProcessGetProfileByAbilitySync failed");
         return nullptr;
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
@@ -821,6 +822,7 @@ napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
         napi_value error = BusinessError::CreateCommonError(env, ERROR_BUNDLE_SERVICE_EXCEPTION,
             GET_PROFILE_BY_ABILITY_SYNC);
         napi_throw(env, error);
+        APP_LOGE("null iBundleMgr");
         return nullptr;
     }
     auto baseFlag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) +
@@ -830,7 +832,7 @@ napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
     BundleInfo bundleInfo;
     ErrCode ret = CommonFunc::ConvertErrCode(iBundleMgr->GetBundleInfoForSelf(getAbilityFlag, bundleInfo));
     if (ret != ERR_OK) {
-        APP_LOGE("GetProfileByAbilitySync failed");
+        APP_LOGE("GetBundleInfoForSelf failed");
         napi_value businessError = BusinessError::CreateCommonError(env, ret, GET_PROFILE_BY_ABILITY_SYNC);
         napi_throw(env, businessError);
         return nullptr;
@@ -838,7 +840,7 @@ napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
     AbilityInfo targetAbilityInfo;
     ret = CheckAbilityFromBundleInfo(bundleInfo, abilityName, moduleName, targetAbilityInfo);
     if (ret != ERR_OK) {
-        APP_LOGE("GetProfileByAbilitySync failed by CheckAbilityFromBundleInfo");
+        APP_LOGE("CheckAbilityFromBundleInfo failed");
         napi_value businessError = BusinessError::CreateCommonError(env, ret, GET_PROFILE_BY_ABILITY_SYNC);
         napi_throw(env, businessError);
         return nullptr;
@@ -846,7 +848,7 @@ napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
     BundleMgrClient client;
     std::vector<std::string> profileVec;
     if (!client.GetProfileFromAbility(targetAbilityInfo, metadataName, profileVec)) {
-        APP_LOGE("GetProfileByAbilitySync failed by GetProfileFromAbility");
+        APP_LOGE("GetProfileFromAbility failed");
         napi_value businessError = BusinessError::CreateCommonError(
             env, ERROR_PROFILE_NOT_EXIST, GET_PROFILE_BY_ABILITY_SYNC);
         napi_throw(env, businessError);
@@ -855,6 +857,7 @@ napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
     napi_value nProfileInfos = nullptr;
     NAPI_CALL(env, napi_create_array(env, &nProfileInfos));
     CommonFunc::ConvertStringArrays(env, profileVec, nProfileInfos);
+    APP_LOGD("end");
     return nProfileInfos;
 }
 
@@ -878,11 +881,12 @@ ErrCode CheckExtensionFromBundleInfo(const BundleInfo& bundleInfo, const std::st
 
 napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI GetProfileByExAbilitySync called");
+    APP_LOGD("begin");
     std::string moduleName;
     std::string extensionAbilityName;
     std::string metadataName;
     if (ParamsProcessGetProfileByAbilitySync(env, info, moduleName, extensionAbilityName, metadataName) != ERR_OK) {
+        APP_LOGE("ParamsProcessGetProfileByAbilitySync failed");
         return nullptr;
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
@@ -890,6 +894,7 @@ napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info)
         napi_value error = BusinessError::CreateCommonError(env, ERROR_BUNDLE_SERVICE_EXCEPTION,
             GET_PROFILE_BY_EXTENSION_ABILITY_SYNC);
         napi_throw(env, error);
+        APP_LOGE("null iBundleMgr");
         return nullptr;
     }
     auto baseFlag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) +
@@ -900,7 +905,7 @@ napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info)
     BundleInfo bundleInfo;
     ErrCode ret = CommonFunc::ConvertErrCode(iBundleMgr->GetBundleInfoForSelf(getExtensionFlag, bundleInfo));
     if (ret != ERR_OK) {
-        APP_LOGE("GetProfileByExAbilitySync failed");
+        APP_LOGE("GetBundleInfoForSelf failed");
         napi_value businessError = BusinessError::CreateCommonError(env, ret, GET_PROFILE_BY_EXTENSION_ABILITY_SYNC);
         napi_throw(env, businessError);
         return nullptr;
@@ -908,7 +913,7 @@ napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info)
     ExtensionAbilityInfo targetExtensionInfo;
     ret = CheckExtensionFromBundleInfo(bundleInfo, extensionAbilityName, moduleName, targetExtensionInfo);
     if (ret != ERR_OK) {
-        APP_LOGE("GetProfileByExAbilitySync failed by CheckExtensionFromBundleInfo");
+        APP_LOGE("CheckExtensionFromBundleInfo failed");
         napi_value businessError = BusinessError::CreateCommonError(env, ret, GET_PROFILE_BY_EXTENSION_ABILITY_SYNC);
         napi_throw(env, businessError);
         return nullptr;
@@ -916,7 +921,7 @@ napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info)
     BundleMgrClient client;
     std::vector<std::string> profileVec;
     if (!client.GetProfileFromExtension(targetExtensionInfo, metadataName, profileVec)) {
-        APP_LOGE("GetProfileByExAbilitySync failed by GetProfileFromExtension");
+        APP_LOGE("GetProfileFromExtension failed");
         napi_value businessError = BusinessError::CreateCommonError(
             env, ERROR_PROFILE_NOT_EXIST, GET_PROFILE_BY_EXTENSION_ABILITY_SYNC);
         napi_throw(env, businessError);
@@ -925,6 +930,7 @@ napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info)
     napi_value nProfileInfos = nullptr;
     NAPI_CALL(env, napi_create_array(env, &nProfileInfos));
     CommonFunc::ConvertStringArrays(env, profileVec, nProfileInfos);
+    APP_LOGD("end");
     return nProfileInfos;
 }
 

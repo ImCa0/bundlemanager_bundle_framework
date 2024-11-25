@@ -47,6 +47,7 @@ BundleInstallerManager::~BundleInstallerManager()
 void BundleInstallerManager::CreateInstallTask(
     const std::string &bundleFilePath, const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin, bundleFilePath: %{public}s", bundleFilePath.c_str());
     auto installer = CreateInstaller(statusReceiver);
     if (installer == nullptr) {
         LOG_E(BMS_TAG_INSTALLER, "create installer failed");
@@ -59,6 +60,7 @@ void BundleInstallerManager::CreateInstallTask(
         XCollieHelper::CancelTimer(timerId);
     };
     AddTask(task, "InstallTask path:" + bundleFilePath);
+    LOG_D(BMS_TAG_INSTALLER, "end");
 }
 
 void BundleInstallerManager::CreateRecoverTask(
@@ -81,6 +83,7 @@ void BundleInstallerManager::CreateRecoverTask(
 void BundleInstallerManager::CreateInstallTask(const std::vector<std::string> &bundleFilePaths,
     const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin");
     auto installer = CreateInstaller(statusReceiver);
     if (installer == nullptr) {
         LOG_E(BMS_TAG_INSTALLER, "create installer failed");
@@ -97,6 +100,7 @@ void BundleInstallerManager::CreateInstallTask(const std::vector<std::string> &b
         paths.append(bundleFilePath).append(" ");
     }
     AddTask(task, "InstallTask path:" + paths);
+    LOG_D(BMS_TAG_INSTALLER, "end");
 }
 
 void BundleInstallerManager::CreateInstallByBundleNameTask(const std::string &bundleName,
@@ -120,9 +124,10 @@ void BundleInstallerManager::CreateInstallByBundleNameTask(const std::string &bu
 void BundleInstallerManager::CreateUninstallTask(
     const std::string &bundleName, const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin, bundleName: %{public}s", bundleName.c_str());
     auto installer = CreateInstaller(statusReceiver);
     if (installer == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "create installer failed");
+        LOG_E(BMS_TAG_INSTALLER, "null installer");
         return;
     }
     auto task = [installer, bundleName, installParam] {
@@ -132,14 +137,17 @@ void BundleInstallerManager::CreateUninstallTask(
         XCollieHelper::CancelTimer(timerId);
     };
     AddTask(task, "UninstallTask -n " + bundleName);
+    LOG_D(BMS_TAG_INSTALLER, "end");
 }
 
 void BundleInstallerManager::CreateUninstallTask(const std::string &bundleName, const std::string &modulePackage,
     const InstallParam &installParam, const sptr<IStatusReceiver> &statusReceiver)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin, bundleName: %{public}s, modulePackage: %{public}s",
+          bundleName.c_str(), modulePackage.c_str());
     auto installer = CreateInstaller(statusReceiver);
     if (installer == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "create installer failed");
+        LOG_E(BMS_TAG_INSTALLER, "null installer");
         return;
     }
     auto task = [installer, bundleName, modulePackage, installParam] {
@@ -149,14 +157,16 @@ void BundleInstallerManager::CreateUninstallTask(const std::string &bundleName, 
         XCollieHelper::CancelTimer(timerId);
     };
     AddTask(task, "UninstallTask -n " + bundleName);
+    LOG_D(BMS_TAG_INSTALLER, "end");
 }
 
 void BundleInstallerManager::CreateUninstallTask(const UninstallParam &uninstallParam,
     const sptr<IStatusReceiver> &statusReceive)
 {
+    LOG_D(BMS_TAG_INSTALLER, "begin");
     auto installer = CreateInstaller(statusReceive);
     if (installer == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "create installer failed");
+        LOG_E(BMS_TAG_INSTALLER, "null installer");
         return;
     }
     auto task = [installer, uninstallParam] {
@@ -166,6 +176,7 @@ void BundleInstallerManager::CreateUninstallTask(const UninstallParam &uninstall
         XCollieHelper::CancelTimer(timerId);
     };
     AddTask(task, "UninstallTask -n " + uninstallParam.bundleName);
+    LOG_D(BMS_TAG_INSTALLER, "end");
 }
 
 void BundleInstallerManager::CreateUninstallAndRecoverTask(const std::string &bundleName,

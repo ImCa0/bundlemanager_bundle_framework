@@ -39,7 +39,7 @@ int DefaultAppHost::OnRemoteRequest(
     uint32_t code, MessageParcel& data, MessageParcel& reply, MessageOption& option)
 {
     BundleMemoryGuard memoryGuard;
-    LOG_I(BMS_TAG_DEFAULT, "DefaultAppHost OnRemoteRequest, message code : %{public}u", code);
+    LOG_I(BMS_TAG_DEFAULT, "begin, message code: %{public}u", code);
     std::u16string descriptor = DefaultAppHost::GetDescriptor();
     std::u16string remoteDescriptor = data.ReadInterfaceToken();
     if (descriptor != remoteDescriptor) {
@@ -57,7 +57,7 @@ int DefaultAppHost::OnRemoteRequest(
         case static_cast<uint32_t>(DefaultAppInterfaceCode::RESET_DEFAULT_APPLICATION):
             return HandleResetDefaultApplication(data, reply);
         default:
-            LOG_W(BMS_TAG_DEFAULT, "DefaultAppHost receive unknown code, code =  %{public}d", code);
+            LOG_W(BMS_TAG_DEFAULT, "unknown code: %{public}d", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
 }

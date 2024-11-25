@@ -2661,6 +2661,7 @@ ErrCode BundleDataMgr::GetApplicationInfosV9(
 bool BundleDataMgr::GetBundleInfo(
     const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
 {
+    LOG_D(BMS_TAG_QUERY, "begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<InnerBundleUserInfo> innerBundleUserInfos;
     if (userId == Constants::ANY_USERID) {
@@ -2710,6 +2711,8 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
     const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo, int32_t userId, int32_t appIndex) const
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "begin, bundleName: %{public}s, userId: %{public}d, appIndex: %{public}d",
+          bundleName.c_str(), userId, appIndex);
 
     if (userId == Constants::ANY_USERID) {
         std::vector<InnerBundleUserInfo> innerBundleUserInfos;
@@ -2722,6 +2725,7 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
 
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
+        LOG_E(BMS_TAG_QUERY, "invalid userId");
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
 
@@ -2732,7 +2736,7 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
 
     auto ret = GetInnerBundleInfoWithBundleFlagsV9(bundleName, flags, innerBundleInfo, requestUserId);
     if (ret != ERR_OK) {
-        LOG_D(BMS_TAG_QUERY, "GetBundleInfoV9 failed, error code: %{public}d, bundleName:%{public}s",
+        LOG_E(BMS_TAG_QUERY, "GetBundleInfoV9 failed, error code: %{public}d, bundleName:%{public}s",
             ret, bundleName.c_str());
         return ret;
     }
@@ -3109,6 +3113,7 @@ bool BundleDataMgr::GetBundleInfosByMetaData(
 bool BundleDataMgr::GetBundleList(
     std::vector<std::string> &bundleNames, int32_t userId) const
 {
+    APP_LOGD("begin");
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
@@ -3426,19 +3431,21 @@ bool BundleDataMgr::GetBundleNameForUid(const int32_t uid, std::string &bundleNa
 ErrCode BundleDataMgr::GetBundleNameAndIndexForUid(const int32_t uid, std::string &bundleName,
     int32_t &appIndex) const
 {
+    APP_LOGD("begin, uid: %{public}d, bundleName: %{public}s, appIndex: %{public}d", uid, bundleName.c_str(), appIndex);
     InnerBundleInfo innerBundleInfo;
     if (GetInnerBundleInfoAndIndexByUid(uid, innerBundleInfo, appIndex) != ERR_OK) {
         if (sandboxAppHelper_ == nullptr) {
+            APP_LOGE("null sandboxAppHelper_");
             return ERR_BUNDLE_MANAGER_INVALID_UID;
         }
         if (sandboxAppHelper_->GetInnerBundleInfoByUid(uid, innerBundleInfo) != ERR_OK) {
+            APP_LOGE("GetInnerBundleInfoByUid failed");
             return ERR_BUNDLE_MANAGER_INVALID_UID;
         }
     }
 
     bundleName = innerBundleInfo.GetBundleName();
-    APP_LOGD("GetBundleNameForUid, uid %{public}d, bundleName %{public}s, appIndex %{public}d",
-        uid, bundleName.c_str(), appIndex);
+    APP_LOGD("end");
     return ERR_OK;
 }
 
@@ -4229,16 +4236,16 @@ ErrCode BundleDataMgr::IsApplicationEnabled(
 ErrCode BundleDataMgr::SetApplicationEnabled(const std::string &bundleName,
     int32_t appIndex, bool isEnable, const std::string &caller, int32_t userId)
 {
-    APP_LOGD("SetApplicationEnabled %{public}s", bundleName.c_str());
+    APP_LOGD("begin, bundleName: %{public}s", bundleName.c_str());
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
-        APP_LOGW("Request userId %{public}d is invalid, bundleName:%{public}s", userId, bundleName.c_str());
+        APP_LOGE("Request userId %{public}d is invalid, bundleName:%{public}s", userId, bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
-        APP_LOGW("can not find bundle %{public}s", bundleName.c_str());
+        APP_LOGE("can not find bundle %{public}s", bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
@@ -4246,24 +4253,25 @@ ErrCode BundleDataMgr::SetApplicationEnabled(const std::string &bundleName,
     if (appIndex != 0) {
         auto ret = newInfo.SetCloneApplicationEnabled(isEnable, appIndex, caller, requestUserId);
         if (ret != ERR_OK) {
-            APP_LOGW("SetCloneApplicationEnabled for innerBundleInfo fail, errCode is %{public}d", ret);
+            APP_LOGE("SetCloneApplicationEnabled for innerBundleInfo fail, errCode is %{public}d", ret);
             return ret;
         }
         if (!dataStorage_->SaveStorageBundleInfo(newInfo)) {
             APP_LOGE("SaveStorageBundleInfo failed for bundle %{public}s", newInfo.GetBundleName().c_str());
             return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
         }
+        APP_LOGD("end");
         return ERR_OK;
     }
     auto ret = newInfo.SetApplicationEnabled(isEnable, caller, requestUserId);
     if (ret != ERR_OK) {
-        APP_LOGW("SetApplicationEnabled failed, err %{public}d", ret);
+        APP_LOGE("SetApplicationEnabled failed, err %{public}d", ret);
         return ret;
     }
 
     InnerBundleUserInfo innerBundleUserInfo;
     if (!newInfo.GetInnerBundleUserInfo(requestUserId, innerBundleUserInfo)) {
-        APP_LOGW("can not find bundleUserInfo in userId: %{public}d", requestUserId);
+        APP_LOGE("can not find bundleUserInfo in userId: %{public}d", requestUserId);
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
@@ -4273,6 +4281,7 @@ ErrCode BundleDataMgr::SetApplicationEnabled(const std::string &bundleName,
         bundleStateStorage_->SaveBundleStateStorage(
             bundleName, requestUserId, innerBundleUserInfo.bundleUserInfo);
     }
+    APP_LOGD("end");
     return ERR_OK;
 }
 
@@ -4367,16 +4376,17 @@ ErrCode BundleDataMgr::IsAbilityEnabled(const AbilityInfo &abilityInfo, int32_t 
 ErrCode BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, int32_t appIndex,
     bool isEnabled, int32_t userId)
 {
+    APP_LOGD("begin");
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
-        APP_LOGW("Request userId is invalid, bundleName:%{public}s, abilityName:%{public}s",
+        APP_LOGE("Request userId is invalid, bundleName:%{public}s, abilityName:%{public}s",
             abilityInfo.bundleName.c_str(), abilityInfo.name.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     auto infoItem = bundleInfos_.find(abilityInfo.bundleName);
     if (infoItem == bundleInfos_.end()) {
-        APP_LOGW("can not find bundle %{public}s", abilityInfo.bundleName.c_str());
+        APP_LOGE("can not find bundle %{public}s", abilityInfo.bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     InnerBundleInfo& newInfo = infoItem->second;
@@ -4384,7 +4394,7 @@ ErrCode BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, int32_t
         auto ret = newInfo.SetCloneAbilityEnabled(
             abilityInfo.moduleName, abilityInfo.name, isEnabled, userId, appIndex);
         if (ret != ERR_OK) {
-            APP_LOGW("SetCloneAbilityEnabled failed result: %{public}d, bundleName:%{public}s, abilityName:%{public}s",
+            APP_LOGE("SetCloneAbilityEnabled failed result: %{public}d, bundleName:%{public}s, abilityName:%{public}s",
                 ret, abilityInfo.bundleName.c_str(), abilityInfo.name.c_str());
             return ret;
         }
@@ -4392,18 +4402,19 @@ ErrCode BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, int32_t
             APP_LOGE("SaveStorageBundleInfo bundle %{public}s failed", newInfo.GetBundleName().c_str());
             return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
         }
+        APP_LOGD("end");
         return ERR_OK;
     }
     ErrCode ret = newInfo.SetAbilityEnabled(
         abilityInfo.moduleName, abilityInfo.name, isEnabled, userId);
     if (ret != ERR_OK) {
-        APP_LOGW("SetAbilityEnabled failed result: %{public}d, bundleName:%{public}s, abilityName:%{public}s",
+        APP_LOGE("SetAbilityEnabled failed result: %{public}d, bundleName:%{public}s, abilityName:%{public}s",
             ret, abilityInfo.bundleName.c_str(), abilityInfo.name.c_str());
         return ret;
     }
     InnerBundleUserInfo innerBundleUserInfo;
     if (!newInfo.GetInnerBundleUserInfo(requestUserId, innerBundleUserInfo)) {
-        APP_LOGW("can not find bundleUserInfo in userId: %{public}d, bundleName:%{public}s, abilityName:%{public}s",
+        APP_LOGE("can not find bundleUserInfo in userId: %{public}d, bundleName:%{public}s, abilityName:%{public}s",
             requestUserId, abilityInfo.bundleName.c_str(), abilityInfo.name.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
@@ -4413,6 +4424,7 @@ ErrCode BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, int32_t
         bundleStateStorage_->SaveBundleStateStorage(
             abilityInfo.bundleName, requestUserId, innerBundleUserInfo.bundleUserInfo);
     }
+    APP_LOGD("end");
     return ERR_OK;
 }
 
@@ -4823,6 +4835,7 @@ bool BundleDataMgr::GetFormsInfoByApp(const std::string &bundleName, std::vector
 bool BundleDataMgr::GetShortcutInfos(
     const std::string &bundleName, int32_t userId, std::vector<ShortcutInfo> &shortcutInfos) const
 {
+    APP_LOGD("begin");
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         APP_LOGW("input invalid userid, bundleName:%{public}s, userId:%{public}d", bundleName.c_str(), userId);
@@ -4838,6 +4851,7 @@ bool BundleDataMgr::GetShortcutInfos(
         return false;
     }
     GetShortcutInfosByInnerBundleInfo(innerBundleInfo, shortcutInfos);
+    APP_LOGD("end");
     return true;
 }
 
@@ -5149,6 +5163,7 @@ bool BundleDataMgr::GetInnerBundleUserInfos(
         innerBundleUserInfos.emplace_back(userInfo.second);
     }
 
+    APP_LOGD("end");
     return !innerBundleUserInfos.empty();
 }
 
@@ -6599,10 +6614,11 @@ bool BundleDataMgr::UpdateInnerBundleInfo(const InnerBundleInfo &innerBundleInfo
 
 bool BundleDataMgr::QueryOverlayInnerBundleInfo(const std::string &bundleName, InnerBundleInfo &info)
 {
-    APP_LOGD("start to query overlay innerBundleInfo");
+    APP_LOGD("begin");
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     if (bundleInfos_.find(bundleName) != bundleInfos_.end()) {
         info = bundleInfos_.at(bundleName);
+        APP_LOGD("end");
         return true;
     }
 

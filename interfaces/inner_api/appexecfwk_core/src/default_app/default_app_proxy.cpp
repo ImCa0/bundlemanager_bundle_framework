@@ -37,7 +37,7 @@ DefaultAppProxy::~DefaultAppProxy()
 
 ErrCode DefaultAppProxy::IsDefaultApplication(const std::string& type, bool& isDefaultApp)
 {
-    LOG_D(BMS_TAG_DEFAULT, "begin to call IsDefaultApplication");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     MessageParcel data;
@@ -59,6 +59,7 @@ ErrCode DefaultAppProxy::IsDefaultApplication(const std::string& type, bool& isD
     if (ret == ERR_OK) {
         isDefaultApp = reply.ReadBool();
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ret;
 }
 
