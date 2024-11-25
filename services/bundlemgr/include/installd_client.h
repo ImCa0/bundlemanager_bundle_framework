@@ -63,7 +63,6 @@ public:
      * @return Returns ERR_OK if the bundle data directory created successfully; returns error code otherwise.
      */
     ErrCode CreateBundleDataDir(const CreateDirParam &createDirParam);
-
     ErrCode CreateBundleDataDirWithVector(const std::vector<CreateDirParam> &createDirParams);
 
     /**

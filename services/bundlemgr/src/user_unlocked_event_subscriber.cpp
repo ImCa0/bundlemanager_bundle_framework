@@ -35,6 +35,13 @@ constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL1_NEW = "/data/app/el1/%/base/";
 constexpr const char* BUNDLE_BACKUP_HOME_PATH_EL2_NEW = "/data/app/el2/%/base/";
 constexpr const char* BUNDLE_BACKUP_INNER_DIR = "/.backup";
 constexpr const char* PERMISSION_PROTECT_SCREEN_LOCK_DATA = "ohos.permission.PROTECT_SCREEN_LOCK_DATA";
+const std::vector<std::string> BUNDLE_DATA_DIR = {
+    "/cache",
+    "/files",
+    "/temp",
+    "/preferences",
+    "/haps"
+};
 static std::mutex TASK_MUTEX;
 static std::atomic<uint32_t> CURRENT_TASK_NUM = 0;
 
@@ -259,6 +266,7 @@ void UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(int32_t userId)
     ReturnIfNewTask(ProcessUpdateAppLogDir, tempTaskNum, bundleInfos, userId);
     ReturnIfNewTask(ProcessFileManagerDir, tempTaskNum, bundleInfos, userId);
     ReturnIfNewTask(ProcessNewBackupDir, tempTaskNum, bundleInfos, userId);
+    ReturnIfNewTask(CreateSharefilesSubDataDirs, tempTaskNum, bundleInfos, userId);
     APP_LOGI("UpdateAppDataDirSelinuxLabel userId:%{public}d end", userId);
 }
 
@@ -450,6 +458,59 @@ bool UpdateAppDataMgr::CreateBundleCloudDir(const BundleInfo &bundleInfo, int32_
         });
     }
     return true;
+}
+
+void UpdateAppDataMgr::CreateSharefilesSubDataDirs(const std::vector<BundleInfo> &bundleInfos, int32_t userId)
+{
+    APP_LOGI("CreateSharefilesSubDataDirs begin for userid: [%{public}d]", userId);
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("CreateSharefilesSubDataDirs failed: DataMgr is nullptr");
+        return;
+    }
+    std::string parentDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
+        ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::SHAREFILES;
+    for (const auto &bundleInfo : bundleInfos) {
+        std::string sharefilesDataDir = parentDir + bundleInfo.name;
+        bool isExist = false;
+        if (InstalldClient::GetInstance()->IsExistDir(sharefilesDataDir, isExist) != ERR_OK) {
+            APP_LOGW("CreateSharefilesSubDataDirs path: %{public}s IsExistDir failed",
+                sharefilesDataDir.c_str());
+            continue;
+        }
+
+        std::string shareFilesDataDir = ServiceConstants::SHAREFILES_DATA_PATH_EL2;
+        shareFilesDataDir.replace(shareFilesDataDir.find("%"), 1, std::to_string(userId));
+        // check /data/app/el2/userid/sharefiles exist or not
+        if (InstalldClient::GetInstance()->IsExistDir(shareFilesDataDir.c_str(), isExist) != ERR_OK) {
+            APP_LOGW("CreateSharefilesDataDirEl2 No %{public}s, bundleName:%{public}s",
+                shareFilesDataDir.c_str(), bundleInfo.name.c_str());
+            continue;
+        }
+        isExist = true;
+        std::string bundleShareFilesDataDir = shareFilesDataDir + bundleInfo.name;
+        if (!InstalldClient::GetInstance()->Mkdir(bundleShareFilesDataDir, S_IRWXU, bundleInfo.uid, bundleInfo.gid)) {
+            APP_LOGW("CreateSharefilesDataDirEl2 MkOwnerDir %{public}s failed: %{public}d",
+                bundleShareFilesDataDir.c_str(), errno);
+            continue;
+        }
+        for (const auto &dir : BUNDLE_DATA_DIR) {
+            std::string childBundleDataDir = bundleShareFilesDataDir + dir;
+            if (!InstalldClient::GetInstance()->Mkdir(childBundleDataDir, S_IRWXU, bundleInfo.uid, bundleInfo.gid)) {
+                APP_LOGW("CreateSharefilesDataDirEl2 MkOwnerDir [%{public}s] failed: %{public}d",
+                    childBundleDataDir.c_str(), errno);
+            }
+        }
+
+        if (InstalldClient::GetInstance()->SetDirApl(bundleShareFilesDataDir, bundleInfo.name,
+            bundleInfo.applicationInfo.appPrivilegeLevel, bundleInfo.isPreInstallApp,
+            bundleInfo.applicationInfo.appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG) != ERR_OK) {
+            APP_LOGW("CreateSharefilesDataDirEl2 SetDirApl failed: %{public}s", bundleShareFilesDataDir.c_str());
+            continue;
+        }
+        APP_LOGD("CreateSharefilesDataDirEl2 succeed for %{public}s", bundleInfo.name.c_str());
+    }
+    APP_LOGI("CreateSharefilesSubDataDirs end for userid: [%{public}d]", userId);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
