@@ -121,5 +121,29 @@ int32_t AbilityManagerHelper::IsRunning(const std::string &bundleName)
     return FAILED;
 #endif
 }
+
+bool AbilityManagerHelper::StartAbility(Want &want)
+{
+#ifdef ABILITY_RUNTIME_ENABLE
+    APP_LOGI("enter");
+    sptr<AAFwk::IAbilityManager> abilityMgrProxy =
+        iface_cast<AAFwk::IAbilityManager>(SystemAbilityHelper::GetSystemAbility(ABILITY_MGR_SERVICE_ID));
+    if (abilityMgrProxy == nullptr) {
+        APP_LOGE("fail to find the ability mgr service");
+        return false;
+    }
+    std::string identity = IPCSkeleton::ResetCallingIdentity();
+    auto ret = abilityMgrProxy->StartAbility(want);
+    IPCSkeleton::SetCallingIdentity(identity);
+    if (ret != 0) {
+        APP_LOGE("bms to StartAbility failed ret: %{public}d", ret);
+        return false;
+    }
+    return true;
+#else
+    APP_LOGI("ABILITY_RUNTIME_ENABLE is false");
+    return false;
+#endif
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
