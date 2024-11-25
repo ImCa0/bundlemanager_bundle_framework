@@ -242,6 +242,11 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
 ErrCode BundleCloneInstaller::ProcessCloneBundleUninstall(const std::string &bundleName,
     int32_t userId, int32_t appIndex)
 {
+    BundleInfo bundleInfo;
+    if (!dataMgr_->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, userId)){
+        APP_LOGE("Get bundleInfo failed");
+    }
+
     if (bundleName.empty()) {
         APP_LOGE("UninstallCloneApp failed due to empty bundle name");
         return ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_BUNDLE_NAME;
@@ -310,6 +315,22 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleUninstall(const std::string &bun
 #endif
     DeleteKeyOperation(bundleName, appIndex, userId, uid_);
     APP_LOGI("UninstallCloneApp %{public}s _ %{public}d succesfully", bundleName.c_str(), appIndex);
+
+    if (GetBundleAppSpawnClient()) {
+        if (bundleAppSpawnClient_->CheckDebugAppInDeveloperMode(bundleInfo.applicationInfo.debug)()) {
+            APP_LOGI("Debugging applications in developer mode.");
+            AppSpawnstopMsg stopMsg;
+            stopMsg.code = MSG_APP_SPAWN;
+            stopMsg.bundleName = bundleName;
+            stopMsg.procName = bundleName;
+            stopMsg.bundleIndex = bundleInfo.applicationInfo.appIndex;
+            int32_t res = bundleAppSpawnClient_->StopProcess(stopMsg);
+            if (res != 0) {
+                return res;
+            }
+        }
+    }
+
     return ERR_OK;
 }
 
@@ -422,6 +443,18 @@ ErrCode BundleCloneInstaller::GetDataMgr()
         dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
         if (dataMgr_ == nullptr) {
             APP_LOGE("Get dataMgr shared_ptr nullptr");
+            return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+        }
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleCloneInstaller::GetBundleAppSpawnClient()
+{
+    if (bundleAppSpawnClient_ == nullptr) {
+        bundleAppSpawnClient_ = std::make_shared<BundleAppSpawnClient>("appspawn");
+        if (bundleAppSpawnClient_ == nullptr) {
+            APP_LOGE("Get bundleAppSpawnClient shared_ptr nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
     }

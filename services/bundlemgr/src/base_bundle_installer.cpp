@@ -1498,6 +1498,11 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
 
+    BundleInfo bundleInfo;
+    if (!dataMgr_->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, userId_)){
+        LOG_E(BMS_TAG_INSTALLER, "Get bundleInfo failed");
+    }
+
     userId_ = GetUserId(installParam.userId);
     if (userId_ == Constants::INVALID_USERID) {
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
@@ -1677,7 +1682,34 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     RemoveProfileFromCodeSign(bundleName);
     ClearDomainVerifyStatus(oldInfo.GetAppIdentifier(), bundleName);
     SaveUninstallBundleInfo(bundleName, installParam.isKeepData, uninstallBundleInfo);
+
+    if (InitBundleAppSpawnClient()) {
+        if (bundleAppSpawnClient_->CheckDebugAppInDeveloperMode(bundleInfo.applicationInfo.debug)()) {
+            LOG_I(BMS_TAG_INSTALLER,"Debugging applications in developer mode.");
+            AppSpawnstopMsg stopMsg;
+            stopMsg.code = MSG_APP_SPAWN;
+            stopMsg.bundleName = bundleName;
+            stopMsg.procName = bundleName;
+            stopMsg.bundleIndex = bundleInfo.applicationInfo.appIndex;
+            int32_t res = bundleAppSpawnClient_->StopProcess(stopMsg);
+            if (res != 0) {
+                return res;
+            }
+        }
+    }
     return ERR_OK;
+}
+
+bool BaseBundleInstaller::InitBundleAppSpawnClient()
+{
+    if (bundleAppSpawnClient_ == nullptr) {
+        bundleAppSpawnClient_ = std::make_shared<BundleAppSpawnClient>("appspawn");
+        if (bundleAppSpawnClient_ == nullptr) {
+            LOG_E(BMS_TAG_INSTALLER, "Get bundleAppSpawnClient shared_ptr nullptr");
+            return false;
+        }
+    }
+    return true;
 }
 
 void BaseBundleInstaller::DeleteRouterInfo(const std::string &bundleName, const std::string &moduleName)
