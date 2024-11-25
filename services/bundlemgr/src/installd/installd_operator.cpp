@@ -2020,7 +2020,7 @@ ErrCode InstalldOperator::DecryptSoFile(const std::string &filePath, const std::
         return result;
     }
     auto fdsanDev = new fdsan_fd(dev_fd);
-    FILE *f = open(newfilePath.c_str(), "r");
+    FILE *f = fopen(newfilePath.c_str(), "r");
     if (f == nullptr) {
         LOG_E(BMS_TAG_INSTALLD, "open hap failed errno:%{public}d", errno);
         delete fdsanDev;
