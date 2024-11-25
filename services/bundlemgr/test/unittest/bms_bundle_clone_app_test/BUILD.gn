@@ -66,7 +66,6 @@ ohos_unittest("BmsBundleCloneAppBundleLogicTest") {
 
   external_deps = [
     "ability_base:want",
-    "ability_runtime:app_manager",
     "access_token:el5_filekey_manager_sdk",
     "access_token:libprivacy_sdk",
     "access_token:libtokenid_sdk",
@@ -184,7 +183,6 @@ ohos_unittest("BmsBundleCloneAppDataStructTest") {
     "${inner_api_path}/appexecfwk_base/src/application_info.cpp",
     "${inner_api_path}/appexecfwk_base/src/bundle_info.cpp",
     "${inner_api_path}/appexecfwk_base/src/bundle_user_info.cpp",
-    "${inner_api_path}/appexecfwk_base/src/mime_type_mgr.cpp",
     "${services_path}/bundlemgr/src/inner_bundle_clone_info.cpp",
     "${services_path}/bundlemgr/src/inner_bundle_info.cpp",
     "${services_path}/bundlemgr/src/inner_bundle_user_info.cpp",
