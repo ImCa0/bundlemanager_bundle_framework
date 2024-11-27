@@ -25,7 +25,7 @@ namespace OHOS {
     bool fuzzelGetExtResourceCaseOne(const uint8_t* data, size_t size)
     {
         ExtendResourceManagerHostImpl impl;
-        std::string emptyBundleName;
+        std::string emptyBundleName = std::string(reinterpret_cast<const char*>(data), size);
         std::vector<std::string> moduleNames;
         auto ret = impl.GetExtResource(emptyBundleName, moduleNames);
         if (ret == ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST) {
@@ -37,7 +37,7 @@ namespace OHOS {
     bool fuzzerlGetExtResourceCaseTwo(const uint8_t* data, size_t size)
     {
         ExtendResourceManagerHostImpl impl;
-        std::vector<std::string> moduleNames;
+        std::vector<std::string> moduleNames = {std::string(reinterpret_cast<const char*>(data), size)};
         auto ret = impl.GetExtResource(FUZZTEST_BUNDLE, moduleNames);
         if (ret == ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST) {
             return true;

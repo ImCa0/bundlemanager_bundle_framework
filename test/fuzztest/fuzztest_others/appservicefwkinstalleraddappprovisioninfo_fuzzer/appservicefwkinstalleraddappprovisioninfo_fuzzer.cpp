@@ -30,7 +30,8 @@ namespace OHOS {
     bool DoSomethingInterestingWithMyAPI(const char* data, size_t size)
     {
         InstallParam installParam;
-        installParam.isPreInstallApp = false;
+        bool isPreInstallApp = reinterpret_cast<uintptr_t>(data) % 2;
+        installParam.isPreInstallApp = isPreInstallApp;
         installParam.specifiedDistributionType = BUNDLE_NAME;
         installParam.additionalInfo = BUNDLE_NAME;
         AppServiceFwkInstaller appServiceFwk;

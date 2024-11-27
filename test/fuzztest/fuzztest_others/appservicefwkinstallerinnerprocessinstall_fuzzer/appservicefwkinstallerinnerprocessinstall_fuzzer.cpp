@@ -29,7 +29,7 @@ namespace OHOS {
     bool DoSomethingInterestingWithMyAPI(const char* data, size_t size)
     {
         InstallParam installParam;
-        installParam.isPreInstallApp = true;
+        installParam.isPreInstallApp = reinterpret_cast<uintptr_t>(data) % 2;
         installParam.removable = false;
         AppServiceFwkInstaller appServicefwk;
         std::unordered_map<std::string, InnerBundleInfo> newInfos;

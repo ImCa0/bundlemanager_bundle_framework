@@ -26,7 +26,7 @@ namespace OHOS {
     {
         ExtendResourceManagerHostImpl impl;
         std::string emptyBundleName;
-        std::vector<std::string> moduleNames;
+        std::vector<std::string> moduleNames = {std::string(reinterpret_cast<const char*>(data), size)};
         auto ret = impl.RemoveExtResource(emptyBundleName, moduleNames);
         if (ret == ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST) {
             return true;
@@ -37,7 +37,7 @@ namespace OHOS {
     bool fuzzelRemoveExtResourceCaseTwo(const uint8_t* data, size_t size)
     {
         ExtendResourceManagerHostImpl impl;
-        std::vector<std::string> moduleNames;
+        std::vector<std::string> moduleNames = {std::string(reinterpret_cast<const char*>(data), size)};
         auto ret = impl.RemoveExtResource(FUZZTEST_BUNDLE, moduleNames);
         if (ret == ERR_EXT_RESOURCE_MANAGER_REMOVE_EXT_RESOURCE_FAILED) {
             return true;
@@ -48,7 +48,7 @@ namespace OHOS {
     bool fuzzelRemoveExtResourceCaseThree(const uint8_t* data, size_t size)
     {
         ExtendResourceManagerHostImpl impl;
-        std::vector<std::string> moduleNames;
+        std::vector<std::string> moduleNames = {std::string(reinterpret_cast<const char*>(data), size)};
         moduleNames.push_back(FUZZTEST_MODULE);
         auto ret = impl.RemoveExtResource(FUZZTEST_BUNDLE, moduleNames);
         if (ret == ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST) {

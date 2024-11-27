@@ -30,7 +30,7 @@ bool DoSomethingInterestingWithMyAPI(const char* data, size_t size)
 {
     BundleResourceDrawable drawable;
     uint32_t iconId = 1;
-    int32_t density = 1;
+    int32_t density = static_cast<int32_t>(GetU32Data(data));
     ResourceInfo resourceInfo;
     drawable.GetIconResourceByTheme(iconId, density, nullptr, resourceInfo);
     std::shared_ptr<Global::Resource::ResourceManager> resourceManager(Global::Resource::CreateResourceManager());

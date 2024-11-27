@@ -29,7 +29,7 @@ bool DoSomethingInterestingWithMyAPI(const char* data, size_t size)
     std::shared_ptr<ShortcutDataStorageRdb> shortcutDataStorageRdb = std::make_shared<ShortcutDataStorageRdb>();
     ShortcutInfo shortcutInfo;
     shortcutInfo.id = "id_test1";
-    shortcutInfo.bundleName = "com.ohos.hello";
+    shortcutInfo.bundleName = std::string(data, size);
     shortcutInfo.hostAbility = "hostAbility";
     shortcutInfo.icon = "$media:16777224";
     shortcutInfo.label = "shortcutLabel";

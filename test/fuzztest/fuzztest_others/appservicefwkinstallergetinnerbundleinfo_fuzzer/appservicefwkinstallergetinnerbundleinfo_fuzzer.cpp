@@ -30,7 +30,7 @@ namespace OHOS {
     {
         AppServiceFwkInstaller appServiceFwk;
         InnerBundleInfo info;
-        bool isAppExist;
+        bool isAppExist = reinterpret_cast<uintptr_t>(data) % 2;
         appServiceFwk.GetInnerBundleInfoWithDisable(info, isAppExist);
         return true;
     }

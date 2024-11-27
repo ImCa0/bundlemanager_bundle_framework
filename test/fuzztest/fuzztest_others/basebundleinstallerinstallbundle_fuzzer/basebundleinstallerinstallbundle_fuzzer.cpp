@@ -27,7 +27,7 @@ namespace OHOS {
     bool DoSomethingInterestingWithMyAPI(const char *data, size_t size)
     {
         BaseBundleInstaller basebundleinstall;
-        std::string bundlePath = "/data/app/el1/bundle";
+        std::string bundlePath = std::string(data, size);
         InstallParam installParam;
         Constants::AppType appType = Constants::AppType::SYSTEM_APP;
         auto ret1 = basebundleinstall.InstallBundle(bundlePath, installParam, appType);

@@ -21,7 +21,6 @@ using namespace OHOS::AppExecFwk;
 namespace OHOS {
 namespace {
     const std::string DIR_PATH_ONE = "/data/service/el1";
-    const std::string DIR_PATH_TWO = "/data/test/test";
 }
     bool fuzzelMkDirIfNotExistCaseOne(const uint8_t* data, size_t size)
     {
@@ -30,7 +29,7 @@ namespace {
         if (ret != ERR_APPEXECFWK_INSTALLD_GET_PROXY_ERROR) {
             return false;
         }
-        ret = impl.MkdirIfNotExist(DIR_PATH_TWO);
+        ret = impl.MkdirIfNotExist(std::string(reinterpret_cast<const char*>(data), size));
         if (ret != ERR_APPEXECFWK_INSTALLD_GET_PROXY_ERROR) {
             return false;
         }

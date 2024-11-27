@@ -38,7 +38,7 @@ namespace OHOS {
         VerifyManagerHostImpl impl;
         std::string bundleName(data, size);
         int32_t userId = static_cast<int32_t>(GetU32Data(data));
-        std::vector<std::string> abcPaths = { std::string(data, size) };
+        std::vector<std::string> abcPaths = {std::string(data, size)};
         auto ret1 = impl.CopyFilesToTempDir(bundleName, userId, abcPaths);
         return true;
     }

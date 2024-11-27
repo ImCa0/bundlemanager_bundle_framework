@@ -31,7 +31,8 @@ namespace OHOS {
         AppServiceFwkInstaller appServiceFwk;
         std::unordered_map<std::string, InnerBundleInfo> infos;
         InstallParam installParam;
-        installParam.needSavePreInstallInfo = true;
+        bool needSavePreInstallInfo = reinterpret_cast<uintptr_t>(data) % 2;
+        installParam.needSavePreInstallInfo = needSavePreInstallInfo;
         appServiceFwk.SavePreInstallBundleInfo(ERR_APPEXECFWK_INSTALL_PARAM_ERROR, infos, installParam);
         return true;
     }

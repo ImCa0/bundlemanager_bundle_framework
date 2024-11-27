@@ -27,7 +27,7 @@ namespace OHOS {
     bool DoSomethingInterestingWithMyAPI(const char *data, size_t size)
     {
         BaseBundleInstaller basebundleinstall;
-        bool isBootScene = true;
+        bool isBootScene = reinterpret_cast<uintptr_t>(data) % 2;
         basebundleinstall.MarkPreBundleSyeEventBootTag(isBootScene);
         return true;
     }

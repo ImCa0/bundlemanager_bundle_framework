@@ -29,6 +29,8 @@ namespace OHOS {
     bool DoSomethingInterestingWithMyAPI(const char* data, size_t size)
     {
         AppServiceFwkInstaller appServicefwk;
+        std::string bundleName = std::string(data, size);
+        appServicefwk.bundleName_ = bundleName;
         appServicefwk.RollBack();
         return true;
     }

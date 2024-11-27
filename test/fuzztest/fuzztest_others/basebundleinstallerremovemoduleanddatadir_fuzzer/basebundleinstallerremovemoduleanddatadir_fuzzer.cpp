@@ -30,7 +30,7 @@ namespace OHOS {
         InnerBundleInfo info;
         std::string modulePackage;
         int32_t userId = 0;
-        bool isKeepData = true;
+        bool isKeepData = reinterpret_cast<uintptr_t>(data) % 2;
         auto ret1 = basebundleinstall.RemoveModuleAndDataDir(info, modulePackage, userId, isKeepData);
         return true;
     }
