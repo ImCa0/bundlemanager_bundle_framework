@@ -26,12 +26,12 @@ ohos_systemtest("ExtendResourceManagerHostTest") {
   deps = [
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
-    "//third_party/googletest:gtest_main",
   ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrTool\"" ]
 
   external_deps = [
+    "googletest:gtest_main",
     "hilog:libhilog",
     "ipc:ipc_core",
     "samgr:samgr_proxy",

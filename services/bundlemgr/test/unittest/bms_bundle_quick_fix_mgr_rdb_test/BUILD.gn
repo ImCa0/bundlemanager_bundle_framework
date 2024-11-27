@@ -24,10 +24,7 @@ ohos_unittest("BmsBundleQuickFixMgrRdbTest") {
   }
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [
-    "//third_party/jsoncpp/include",
-    "//third_party/json/include",
-  ]
+  include_dirs = []
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/bms_param.cpp" ]
@@ -66,8 +63,7 @@ ohos_unittest("BmsBundleQuickFixMgrRdbTest") {
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/bmsAccessTokentest3:bmsAccessTokentest3",
   ]
   if (bundle_framework_graphics) {
-    include_dirs += [ "../../../../../../../multimedia/image_framework/interfaces/innerkits/include" ]
-    deps += [ "../../../../../../../multimedia/image_framework/interfaces/innerkits:image_native" ]
+    include_dirs += []
   }
   deps += bundle_install_deps
 
@@ -90,7 +86,10 @@ ohos_unittest("BmsBundleQuickFixMgrRdbTest") {
     "eventhandler:libeventhandler",
     "hilog:libhilog",
     "hitrace:hitrace_meter",
+    "image_framework:image_native",
     "init:libbegetutil",
+    "json:nlohmann_json_static",
+    "jsoncpp:jsoncpp",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
