@@ -9742,6 +9742,39 @@ HWTEST_F(ActsBmsKitSystemTest, GetCompatibleDeviceType_0002, Function | MediumTe
 }
 
 /**
+ * @tc.number: GetCompatibleDeviceType_0003
+ * @tc.name: test GetCompatibleDeviceType interface
+ * @tc.desc: 1.under '/data/test/bms_bundle',there is a hap
+ *           2.install the app
+ *           3.call GetCompatibleDeviceType
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetCompatibleDeviceType_0003, Function | MediumTest | Level1)
+{
+    std::cout << "START GetCompatibleDeviceType_0003" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient2.hap";
+    std::string appName = "com.example.myapplication1";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::string deviceType;
+    auto queryResult = bundleMgrProxy->GetCompatibleDeviceType(appName, deviceType);
+
+    EXPECT_EQ(queryResult, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+    std::cout << "END GetCompatibleDeviceType_0001" << std::endl;
+}
+
+/**
  * @tc.number: GetBundleNameByAppId_0001
  * @tc.name: test GetBundleNameByAppId interface
  * @tc.desc: GetBundleNameByAppId failed for calling bundle name is invalid
@@ -9810,6 +9843,72 @@ HWTEST_F(ActsBmsKitSystemTest, GetAllBundleDirs_0001, Function | MediumTest | Le
         EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
     }
     std::cout << "END GetAllBundleDirs_0001" << std::endl;
+}
+
+
+/**
+ * @tc.number: GetAllBundleDirs_0002
+ * @tc.name: test GetAllBundleDirs interface
+ * @tc.desc: 1. call GetAllBundleDirs
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetAllBundleDirs_0002, Function | MediumTest | Level1)
+{
+    std::cout << "START GetAllBundleDirs_0002" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient2.hap";
+    std::string appName = "com.example.myapplication1";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::vector<BundleDir> bundleDirs;
+    ErrCode ret = bundleMgrProxy->GetAllBundleDirs(100, bundleDirs);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(bundleDirs[0].bundleName, appName);
+    EXPECT_EQ(bundleDirs[0].appIndex, 0);
+    EXPECT_EQ(bundleDirs[0].dir, appName);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+
+    std::cout << "END GetAllBundleDirs_0002" << std::endl;
+}
+
+/**
+ * @tc.number: GetAllBundleDirs_0003
+ * @tc.name: test GetAllBundleDirs interface
+ * @tc.desc: 1. call GetAllBundleDirs
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetAllBundleDirs_0003, Function | MediumTest | Level1)
+{
+    std::cout << "START GetAllBundleDirs_0003" << std::endl;
+    std::vector<std::string> resvec;
+    std::string bundleFilePath = THIRD_BUNDLE_PATH + "bundleClient3.hap";
+    std::string appName = "com.example.myapplication2";
+    Install(bundleFilePath, InstallFlag::REPLACE_EXISTING, resvec);
+    CommonTool commonTool;
+    std::string installResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(installResult, "Success") << "install fail!";
+
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+
+    std::vector<BundleDir> bundleDirs;
+    ErrCode ret = bundleMgrProxy->GetAllBundleDirs(100, bundleDirs);
+    EXPECT_EQ(ret, ERR_OK);
+
+    resvec.clear();
+    Uninstall(appName, resvec);
+    std::string uninstallResult = commonTool.VectorToStr(resvec);
+    EXPECT_EQ(uninstallResult, "Success") << "uninstall fail!";
+
+    std::cout << "END GetAllBundleDirs_0003" << std::endl;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
