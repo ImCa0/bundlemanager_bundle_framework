@@ -24,6 +24,7 @@
 #include "appexecfwk_errors.h"
 #include "bundle_file_util.h"
 #include "directory_ex.h"
+#include "fdsan.h"
 #include "hitrace_meter.h"
 #include "ipc_types.h"
 
@@ -228,9 +229,16 @@ ErrCode QuickFixManagerProxy::CopyFiles(
         }
         std::string fileName = sourcePath.substr(pos + 1);
         LOG_D(BMS_TAG_DEFAULT, "sourcePath:%{private}s fileName:%{private}s", sourcePath.c_str(), fileName.c_str());
-        int32_t sourceFd = open(sourcePath.c_str(), O_RDONLY);
+        FILE *f = fopen(sourcePath.c_str(), "r");
+        if (f == nullptr) {
+            LOG_E(BMS_TAG_DEFAULT, "open file failed, errno:%{public}d", errno);
+            return ERR_BUNDLEMANAGER_QUICK_FIX_OPEN_SOURCE_FILE_FAILED;
+        }
+        int32_t sourceFd = fileno(f);
         if (sourceFd < 0) {
             LOG_E(BMS_TAG_DEFAULT, "open file failed, errno:%{public}d", errno);
+            (void)fclose(f);
+            f = nullptr;
             return ERR_BUNDLEMANAGER_QUICK_FIX_OPEN_SOURCE_FILE_FAILED;
         }
         int32_t destFd = -1;
@@ -238,23 +246,34 @@ ErrCode QuickFixManagerProxy::CopyFiles(
         auto ret = CreateFd(fileName, destFd, destPath);
         if ((ret != ERR_OK) || (destFd < 0) || (destPath.empty())) {
             LOG_E(BMS_TAG_DEFAULT, "create fd failed");
-            close(sourceFd);
+            (void)fclose(f);
+            f = nullptr;
             return ret;
         }
         char buffer[DEFAULT_BUFFER_SIZE] = {0};
         int offset = -1;
+        fdsan_fd* fdsanDest = new (std::nothrow) fdsan_fd(destFd);
+        if (fdsanDest == nullptr) {
+            LOG_E(BMS_TAG_INSTALLER, "Failed to allocate memory for fdsan_fd");
+            close(destFd);
+            return ERR_BUNDLEMANAGER_QUICK_FIX_OPEN_SOURCE_FILE_FAILED;
+        }
         while ((offset = read(sourceFd, buffer, sizeof(buffer))) > 0) {
             if (write(destFd, buffer, offset) < 0) {
                 LOG_E(BMS_TAG_DEFAULT, "write file to the temp dir failed, errno %{public}d", errno);
-                close(sourceFd);
-                close(destFd);
+                (void)fclose(f);
+                f = nullptr;
+                delete fdsanDest;
+                fdsanDest = nullptr;
                 return ERR_BUNDLEMANAGER_QUICK_FIX_WRITE_FILE_FAILED;
             }
         }
         destFiles.emplace_back(destPath);
-        close(sourceFd);
+        (void)fclose(f);
+        f = nullptr;
         fsync(destFd);
-        close(destFd);
+        delete fdsanDest;
+        fdsanDest = nullptr;
     }
     LOG_D(BMS_TAG_DEFAULT, "copy files success");
     return ERR_OK;

@@ -14,6 +14,7 @@
  */
 
 #include "zip_writer.h"
+#include "fdsan.h"
 #include "file_path.h"
 #include "bundle_error.h"
 #include "cj_common_ffi.h"
@@ -288,12 +289,19 @@ ErrCode UnzipWithFilterCallback(
         APP_LOGI("Failed to open");
         return ERR_ZLIB_SRC_FILE_DISABLED;
     }
+    fdsan_fd* fdsanZip = new (std::nothrow) fdsan_fd(zipFd);
+    if (fdsanZip == nullptr) {
+        APP_LOGI("Failed to allocate memory for fdsan_fd");
+        close(zipFd);
+        return ERR_ZLIB_SRC_FILE_DISABLED;
+    }
     ErrCode ret = UnzipWithFilterAndWriters(zipFd,
         dest,
         std::bind(&CreateFilePathWriterDelegate, std::placeholders::_1, std::placeholders::_2),
         std::bind(&CreateDirectory, std::placeholders::_1, std::placeholders::_2),
         unzipParam);
-    close(zipFd);
+    delete fdsanZip;
+    fdsanZip = nullptr;
     return ret;
 }
 
