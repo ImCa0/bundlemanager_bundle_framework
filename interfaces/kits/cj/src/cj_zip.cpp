@@ -14,6 +14,7 @@
  */
 
 #include "zip_writer.h"
+#include "fdsan.h"
 #include "file_path.h"
 #include "bundle_error.h"
 #include "cj_common_ffi.h"
@@ -283,16 +284,15 @@ ErrCode UnzipWithFilterCallback(
         return ERR_ZLIB_SRC_FILE_DISABLED;
     }
 
-    FILE *zipF = fopen(src.Value().c_str(), "a+");
-    if (zipF == nullptr) {
-        APP_LOGI("Failed to open");
-        return ERR_ZLIB_SRC_FILE_DISABLED;
-    } else {
-        chmod(src.Value().c_str(), S_IREAD);
-    }
-    PlatformFile zipFd = fileno(zipF);
+    PlatformFile zipFd = open(src.Value().c_str(), S_IREAD, O_CREAT);
     if (zipFd == kInvalidPlatformFile) {
         APP_LOGI("Failed to open");
+        return ERR_ZLIB_SRC_FILE_DISABLED;
+    }
+    fdsan_fd* fdsanZip = new (std::nothrow) fdsan_fd(zipFd);
+    if (fdsanZip == nullptr) {
+        APP_LOGI("Failed to allocate memory for fdsan_fd");
+        close(zipFd);
         return ERR_ZLIB_SRC_FILE_DISABLED;
     }
     ErrCode ret = UnzipWithFilterAndWriters(zipFd,
@@ -300,7 +300,8 @@ ErrCode UnzipWithFilterCallback(
         std::bind(&CreateFilePathWriterDelegate, std::placeholders::_1, std::placeholders::_2),
         std::bind(&CreateDirectory, std::placeholders::_1, std::placeholders::_2),
         unzipParam);
-    (void)fclose(zipF);
+    delete fdsanZip;
+    fdsanZip = nullptr;
     return ret;
 }
 

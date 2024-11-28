@@ -322,6 +322,8 @@ ErrCode ExtendResourceManagerProxy::CopyFiles(
         int32_t sourceFd = fileno(f);
         if (sourceFd < 0) {
             APP_LOGE("open file failed, errno:%{public}d", errno);
+            (void)fclose(f);
+            f = nullptr;
             return ERR_EXT_RESOURCE_MANAGER_COPY_FILE_FAILED;
         }
         int32_t destFd = -1;
@@ -330,23 +332,33 @@ ErrCode ExtendResourceManagerProxy::CopyFiles(
         if ((ret != ERR_OK) || (destFd < 0) || (destPath.empty())) {
             APP_LOGE("create fd failed");
             (void)fclose(f);
+            f = nullptr;
             return ret;
         }
-        auto fdsanDest = new fdsan_fd(destFd);
+        fdsan_fd* fdsanDest = new (std::nothrow) fdsan_fd(destFd);
+        if (fdsanDest == nullptr) {
+            APP_LOGE("Failed to allocate memory for fdsan_fd");
+            close(destFd);
+            return ERR_EXT_RESOURCE_MANAGER_COPY_FILE_FAILED;
+        }
         char buffer[DEFAULT_BUFFER_SIZE] = {0};
         int offset = -1;
         while ((offset = read(sourceFd, buffer, sizeof(buffer))) > 0) {
             if (write(destFd, buffer, offset) < 0) {
                 APP_LOGE("write file to the temp dir failed, errno %{public}d", errno);
                 (void)fclose(f);
+                f = nullptr;
                 delete fdsanDest;
+                fdsanDest = nullptr;
                 return ERR_EXT_RESOURCE_MANAGER_COPY_FILE_FAILED;
             }
         }
         destFiles.emplace_back(destPath);
         (void)fclose(f);
+        f = nullptr;
         fsync(destFd);
         delete fdsanDest;
+        fdsanDest = nullptr;
     }
     APP_LOGD("copy files success");
     return ERR_OK;

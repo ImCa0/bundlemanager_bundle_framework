@@ -26,6 +26,7 @@
 #include "bundle_errors.h"
 #include "directory_ex.h"
 #include "event_handler.h"
+#include "fdsan.h"
 #include "file_path.h"
 #include "zip_internal.h"
 #include "zip_reader.h"
@@ -307,16 +308,15 @@ ErrCode UnzipWithFilterCallback(
         return ERR_ZLIB_SRC_FILE_DISABLED;
     }
 
-    FILE *zipF = fopen(src.Value().c_str(), "a+");
-    if (zipF == nullptr) {
-        APP_LOGI("Failed to open");
-        return ERR_ZLIB_SRC_FILE_DISABLED;
-    } else {
-        chmod(src.Value().c_str(), S_IREAD);
-    }
-    PlatformFile zipFd = fileno(zipF);
+    PlatformFile zipFd = open(src.Value().c_str(), S_IREAD, O_CREAT);
     if (zipFd == kInvalidPlatformFile) {
         APP_LOGI("Failed to open");
+        return ERR_ZLIB_SRC_FILE_DISABLED;
+    }
+    fdsan_fd* fdsanZip = new (std::nothrow) fdsan_fd(zipFd);
+    if (fdsanZip == nullptr) {
+        APP_LOGI("Failed to allocate memory for fdsan_fd");
+        close(zipFd);
         return ERR_ZLIB_SRC_FILE_DISABLED;
     }
     ErrCode ret = UnzipWithFilterAndWriters(zipFd,
@@ -324,7 +324,8 @@ ErrCode UnzipWithFilterCallback(
         std::bind(&CreateFilePathWriterDelegate, std::placeholders::_1, std::placeholders::_2),
         std::bind(&CreateDirectory, std::placeholders::_1, std::placeholders::_2),
         unzipParam);
-    (void)fclose(zipF);
+    delete fdsanZip;
+    fdsanZip = nullptr;
     return ret;
 }
 
@@ -538,20 +539,22 @@ ErrCode GetOriginalSize(const std::string &srcFile, int64_t &originalSize)
     if (!ZipFileIsValid(srcFile)) {
         return ERR_ZLIB_SRC_FILE_DISABLED;
     }
-    FILE *zipF = fopen(srcFile.c_str(), "a+");
-    if (zipF == nullptr) {
-        APP_LOGI("Failed to open");
+    PlatformFile zipFd = open(srcFile.c_str(), S_IREAD, O_CREAT);
+    fdsan_fd* fdsanZip = new (std::nothrow) fdsan_fd(zipFd);
+    if (fdsanZip == nullptr) {
+        APP_LOGE("Failed to allocate memory for fdsan_fd");
+        close(zipFd);
         return ERR_ZLIB_SRC_FILE_DISABLED;
-    } else {
-        chmod(srcFile.c_str(), S_IREAD);
     }
-    PlatformFile zipFd = fileno(zipF);
     if (zipFd == kInvalidPlatformFile) {
         APP_LOGE("Failed to open file, errno: %{public}d, %{public}s", errno, strerror(errno));
+        delete fdsanZip;
+        fdsanZip = nullptr;
         return ERR_ZLIB_SRC_FILE_DISABLED;
     }
     ErrCode ret = GetOriginalSize(zipFd, originalSize);
-    (void)fclose(zipF);
+    delete fdsanZip;
+    fdsanZip = nullptr;
     return ret;
 }
 

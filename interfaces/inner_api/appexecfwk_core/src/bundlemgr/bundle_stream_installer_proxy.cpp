@@ -60,16 +60,20 @@ int32_t BundleStreamInstallerProxy::CreateStream(const std::string &fileName)
     }
 
     int32_t sharedFd = reply.ReadFileDescriptor();
-    auto fdsan = new fdsan_fd(sharedFd);
     if (sharedFd < 0) {
         LOG_E(BMS_TAG_INSTALLER, "fail to CreateStream");
-        delete fdsan;
         return fd;
     }
 
+    fdsan_fd* fdsanShare = new (std::nothrow) fdsan_fd(sharedFd);
+    if (fdsanShare == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "Failed to allocate memory for fdsan_fd");
+        close(sharedFd);
+        return fd;
+    }
     fd = dup(sharedFd);
-    delete fdsan;
-
+    delete fdsanShare;
+    fdsanShare = nullptr;
     LOG_D(BMS_TAG_INSTALLER, "bundle stream installer proxy create stream end");
     return fd;
 }
@@ -103,16 +107,19 @@ int32_t BundleStreamInstallerProxy::CreateSignatureFileStream(const std::string 
     }
 
     int32_t sharedFd = reply.ReadFileDescriptor();
-    auto fdsan = new fdsan_fd(sharedFd);
     if (sharedFd < 0) {
         LOG_E(BMS_TAG_INSTALLER, "fail to CreateSignatureFileStream");
-        delete fdsan;
         return fd;
     }
-
+    fdsan_fd* fdsanShare = new (std::nothrow) fdsan_fd(sharedFd);
+    if (fdsanShare == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "Failed to allocate memory for fdsan_fd");
+        close(sharedFd);
+        return fd;
+    }
     fd = dup(sharedFd);
-    delete fdsan;
-
+    delete fdsanShare;
+    fdsanShare = nullptr;
     LOG_D(BMS_TAG_INSTALLER, "bundle stream installer proxy create stream end");
     return fd;
 }
@@ -146,16 +153,20 @@ int32_t BundleStreamInstallerProxy::CreateSharedBundleStream(const std::string &
     }
 
     int32_t sharedFd = reply.ReadFileDescriptor();
-    auto fdsan = new fdsan_fd(sharedFd);
     if (sharedFd < 0) {
         LOG_E(BMS_TAG_INSTALLER, "fail to CreateSharedBundleStream");
-        delete fdsan;
         return fd;
     }
 
+    fdsan_fd* fdsanShare = new (std::nothrow) fdsan_fd(sharedFd);
+    if (fdsanShare == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "Failed to allocate memory for fdsan_fd");
+        close(sharedFd);
+        return fd;
+    }
     fd = dup(sharedFd);
-    delete fdsan;
-
+    delete fdsanShare;
+    fdsanShare = nullptr;
     LOG_D(BMS_TAG_INSTALLER, "bundle stream installer proxy create shared bundle stream end");
     return fd;
 }
@@ -189,16 +200,20 @@ int32_t BundleStreamInstallerProxy::CreatePgoFileStream(const std::string &modul
     }
 
     int32_t sharedFd = reply.ReadFileDescriptor();
-    auto fdsan = new fdsan_fd(sharedFd);
     if (sharedFd < 0) {
         LOG_E(BMS_TAG_INSTALLER, "fail to CreatePgoFileStream");
-        delete fdsan;
         return fd;
     }
 
+    fdsan_fd* fdsanShare = new (std::nothrow) fdsan_fd(sharedFd);
+    if (fdsanShare == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "Failed to allocate memory for fdsan_fd");
+        close(sharedFd);
+        return fd;
+    }
     fd = dup(sharedFd);
-    delete fdsan;
-
+    delete fdsanShare;
+    fdsanShare = nullptr;
     LOG_D(BMS_TAG_INSTALLER, "create pgo file stream end");
     return fd;
 }

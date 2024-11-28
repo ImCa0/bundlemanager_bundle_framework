@@ -617,12 +617,14 @@ ErrCode InnerSharedBundleInstaller::SaveHspToRealInstallationDir(const std::stri
     FILE *f = fopen(tempHspPath.c_str(), "r");
     if (f == nullptr) {
         APP_LOGE("fsync %{public}s failed", tempHspPath.c_str());
+    } else {
+        int32_t hspFd = fileno(f);
+        if (fsync(hspFd) != 0) {
+            APP_LOGE("fsync %{public}s failed", tempHspPath.c_str());
+        }
+        fclose(f);
+        f = nullptr;
     }
-    int32_t hspFd = fileno(f);
-    if (fsync(hspFd) != 0) {
-        APP_LOGE("fsync %{public}s failed", tempHspPath.c_str());
-    }
-    (void)fclose(f);
 
     // 3. move hsp to real installation dir
     APP_LOGD("move file from temp path %{public}s to real path %{public}s", tempHspPath.c_str(), realHspPath.c_str());

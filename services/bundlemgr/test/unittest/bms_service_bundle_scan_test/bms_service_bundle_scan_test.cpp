@@ -131,7 +131,10 @@ void BmsServiceBundleScanTest::CreateFile(const std::string &path) const
         APP_LOGE("CreateFile-open:%{private}s error", path.c_str());
         return;
     }
-    chmod(path.c_str(), mode);
+    if (chmod(path.c_str(), mode) != 0) {
+        APP_LOGE("CreateFile-open:%{private}s error", path.c_str());
+        return;
+    }
     int fd = fileno(f);
     if (fd == -1) {
         APP_LOGE("CreateFile-open:%{private}s error", path.c_str());

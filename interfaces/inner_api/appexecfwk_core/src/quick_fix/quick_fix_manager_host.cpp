@@ -141,25 +141,36 @@ ErrCode QuickFixManagerHost::HandleCreateFd(MessageParcel& data, MessageParcel& 
     int32_t fd = -1;
     std::string path;
     auto ret = CreateFd(fileName, fd, path);
-    auto fdsan = new fdsan_fd(fd);
+    fdsan_fd* fdsan = new (std::nothrow) fdsan_fd(fd);
+    if (fdsan == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "Failed to allocate memory for fdsan_fd");
+        if (!(fd < 0)) {
+            close(fd);
+        }
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
     if (!reply.WriteInt32(ret)) {
         LOG_E(BMS_TAG_DEFAULT, "write ret failed");
         delete fdsan;
+        fdsan = nullptr;
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret == ERR_OK) {
         if (!reply.WriteFileDescriptor(fd)) {
             LOG_E(BMS_TAG_DEFAULT, "write fd failed");
             delete fdsan;
+            fdsan = nullptr;
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
         if (!reply.WriteString(path)) {
             LOG_E(BMS_TAG_DEFAULT, "write path failed");
             delete fdsan;
+            fdsan = nullptr;
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }
     delete fdsan;
+    fdsan = nullptr;
     return ERR_OK;
 }
 } // AppExecFwk

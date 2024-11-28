@@ -5720,12 +5720,14 @@ ErrCode BaseBundleInstaller::MoveFileToRealInstallationDir(
         FILE *f = fopen(realInstallationPath.c_str(), "r");
         if (f == nullptr) {
             LOG_E(BMS_TAG_INSTALLER, "fsync %{public}s failed", realInstallationPath.c_str());
+            continue;
         }
         int32_t hapFd = fileno(f);
         if (fsync(hapFd) != 0) {
             LOG_E(BMS_TAG_INSTALLER, "fsync %{public}s failed", realInstallationPath.c_str());
         }
         (void)fclose(f);
+        f = nullptr;
     }
     return ERR_OK;
 }

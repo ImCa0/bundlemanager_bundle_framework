@@ -28,6 +28,7 @@
 #include "config_policy_utils.h"
 #endif
 #include "directory_ex.h"
+#include "fdsan.h"
 #include "hitrace_meter.h"
 #include "installd_client.h"
 #include "ipc_skeleton.h"
@@ -364,7 +365,7 @@ void BundleUtil::MakeFsConfig(const std::string &bundleName, int32_t bundleId, c
 
     FILE *f = fopen(realBundleDir.c_str(), "w");
     if (f == nullptr) {
-        APP_LOGE("write bundleId error:%{public}d", errno);
+        return;
     }
     int32_t bundleIdFd = fileno(f);
     if (bundleIdFd > 0) {
@@ -374,6 +375,7 @@ void BundleUtil::MakeFsConfig(const std::string &bundleName, int32_t bundleId, c
         }
     }
     (void)fclose(f);
+    f = nullptr;
 }
 
 void BundleUtil::RemoveFsConfig(const std::string &bundleName, const std::string &configPath)
@@ -687,6 +689,8 @@ bool BundleUtil::CopyFileFast(const std::string &sourcePath, const std::string &
     int32_t sourceFd = fileno(sourceF);
     if (sourceFd == -1) {
         APP_LOGE("sourcePath open failed, errno : %{public}d", errno);
+        (void)fclose(sourceF);
+        sourceF = nullptr;
         return CopyFile(sourcePath, destPath);
     }
 
@@ -694,27 +698,33 @@ bool BundleUtil::CopyFileFast(const std::string &sourcePath, const std::string &
     if (fstat(sourceFd, &sourceStat) == -1) {
         APP_LOGE("fstat failed, errno : %{public}d", errno);
         (void)fclose(sourceF);
+        sourceF = nullptr;
         return CopyFile(sourcePath, destPath);
     }
     if (sourceStat.st_size < 0) {
         APP_LOGE("invalid st_size");
         (void)fclose(sourceF);
+        sourceF = nullptr;
         return CopyFile(sourcePath, destPath);
     }
 
-    FILE* destF = fopen(destPath.c_str(), "w");
-    if (destF != nullptr) {
-        chmod(destPath.c_str(), S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
-    } else {
-        APP_LOGE("destPath open failed, errno : %{public}d", errno);
+    int32_t destFd = open(
+        destPath.c_str(), O_WRONLY | O_CREAT | O_TRUNC, S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH);
+
+    fdsan_fd* fdsanDest = new (std::nothrow) fdsan_fd(destFd);
+    if (fdsanDest == nullptr) {
+        APP_LOGE("Failed to allocate memory for fdsan_fd");
+        if (!(destFd < 0)) {
+            close(destFd);
+        }
         (void)fclose(sourceF);
+        sourceF = nullptr;
         return CopyFile(sourcePath, destPath);
     }
-
-    int32_t destFd = fileno(destF);
     if (destFd == -1) {
         APP_LOGE("destPath open failed, errno : %{public}d", errno);
         (void)fclose(sourceF);
+        sourceF = nullptr;
         return CopyFile(sourcePath, destPath);
     }
 
@@ -729,12 +739,16 @@ bool BundleUtil::CopyFileFast(const std::string &sourcePath, const std::string &
         APP_LOGE("sendfile failed, errno : %{public}d, send count : %{public}zu , file size : %{public}zu",
             errno, transferCount, static_cast<size_t>(sourceStat.st_size));
         (void)fclose(sourceF);
-        (void)fclose(destF);
+        sourceF = nullptr;
+        delete fdsanDest;
+        fdsanDest = nullptr;
         return CopyFile(sourcePath, destPath);
     }
 
     (void)fclose(sourceF);
-    (void)fclose(destF);
+    sourceF = nullptr;
+    delete fdsanDest;
+    fdsanDest = nullptr;
     APP_LOGD("sendfile success");
     return true;
 }
