@@ -42,17 +42,16 @@ ohos_systemtest("BundleMgrCodeSignatureSystemTest") {
   }
 
   if (bundle_framework_graphics) {
-    public_deps = [
-      "//third_party/icu/icu4c:shared_icuuc",
-      "//third_party/jsoncpp:jsoncpp",
-    ]
+    public_deps = []
   }
 
   external_deps = [
     "ability_base:want",
     "common_event_service:cesfwk_innerkits",
     "hilog:libhilog",
+    "icu:shared_icuuc",
     "ipc:ipc_core",
+    "jsoncpp:jsoncpp",
     "samgr:samgr_proxy",
   ]
 

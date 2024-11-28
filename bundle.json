@@ -46,6 +46,7 @@
                 "app_domain_verify",
                 "appverify",
                 "battery_manager",
+                "benchmark",
                 "common_event_service",
                 "config_policy",
                 "c_utils",
@@ -56,14 +57,20 @@
                 "eventhandler",
                 "faultloggerd",
                 "ffrt",
+                "gmock_main",
+                "gtest_main",
                 "hicollie",
                 "hisysevent",
                 "hitrace",
                 "hilog",
+                "libpng",
+                "libz",
                 "i18n",
                 "init",
                 "ipc",
                 "image_framework",
+                "image_native",
+                "jsoncpp",
                 "napi",
                 "os_account",
                 "power_manager",
@@ -71,8 +78,10 @@
                 "resource_management",
                 "samgr",
                 "selinux_adapter",
+                "shared_icuuc",
                 "syscap_codec",
                 "storage_service",
+                "webview",
                 "window_manager",
                 "distributed_bundle_framework",
                 "relational_store",
@@ -85,12 +94,10 @@
                 "json",
                 "zlib",
                 "appspawn",
-                "bounds_checking_function",
-                "webview"
+                "bounds_checking_function"                
             ],
             "third_party": [
-                "libuv",
-                "jsoncpp"
+                "libuv"
             ]
         },
         "build": {

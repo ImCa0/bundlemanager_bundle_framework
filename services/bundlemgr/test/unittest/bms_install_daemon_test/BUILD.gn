@@ -20,7 +20,7 @@ module_output_path = "bundle_framework/bundlemgrservice"
 ohos_unittest("BmsInstallDaemonTest") {
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [ "//third_party/jsoncpp/include" ]
+  include_dirs = []
   sources = [
     "${services_path}/bundlemgr/src/system_ability_helper.cpp",
     "${services_path}/bundlemgr/test/mock/src/accesstoken_kit.cpp",
@@ -60,6 +60,7 @@ ohos_unittest("BmsInstallDaemonTest") {
     "hitrace:hitrace_meter",
     "init:libbegetutil",
     "ipc:ipc_core",
+    "jsoncpp:jsoncpp",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
