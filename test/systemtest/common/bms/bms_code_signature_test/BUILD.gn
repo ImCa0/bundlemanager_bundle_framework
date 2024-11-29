@@ -32,7 +32,6 @@ ohos_systemtest("BundleMgrCodeSignatureSystemTest") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${services_path}/test/moduletest/utils:tool_common",
-    "//third_party/googletest:gtest_main",
   ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrTool\"" ]
@@ -42,17 +41,17 @@ ohos_systemtest("BundleMgrCodeSignatureSystemTest") {
   }
 
   if (bundle_framework_graphics) {
-    public_deps = [
-      "//third_party/icu/icu4c:shared_icuuc",
-      "//third_party/jsoncpp:jsoncpp",
-    ]
+    public_deps = []
   }
 
   external_deps = [
     "ability_base:want",
     "common_event_service:cesfwk_innerkits",
+    "googletest:gtest_main",
     "hilog:libhilog",
+    "icu:shared_icuuc",
     "ipc:ipc_core",
+    "jsoncpp:jsoncpp",
     "samgr:samgr_proxy",
   ]
 

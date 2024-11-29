@@ -18,7 +18,7 @@ module_output_path = "bundle_framework/benchmark/bundle_framework"
 
 ohos_benchmarktest("BenchmarkTestBundleMgrProxy") {
   module_out_path = module_output_path
-  include_dirs = [ "//third_party/json/include" ]
+  include_dirs = []
 
   sources = [ "bundlemgr_proxy_test.cpp" ]
 
@@ -31,12 +31,13 @@ ohos_benchmarktest("BenchmarkTestBundleMgrProxy") {
     "${base_path}:appexecfwk_base",
     "${core_path}:appexecfwk_core",
     "${services_path}/test/moduletest/utils:tool_common",
-    "//third_party/benchmark:benchmark",
   ]
 
   external_deps = [
     "ability_base:want",
+    "benchmark:benchmark",
     "ipc:ipc_core",
+    "json:nlohmann_json_static",
     "samgr:samgr_proxy",
   ]
 

@@ -25,12 +25,12 @@ ohos_benchmarktest("BenchmarkTestForApplicationInfo") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
 
-  deps = [
-    "${base_path}:appexecfwk_base",
-    "//third_party/benchmark:benchmark",
-  ]
+  deps = [ "${base_path}:appexecfwk_base" ]
 
-  external_deps = [ "c_utils:utils" ]
+  external_deps = [
+    "benchmark:benchmark",
+    "c_utils:utils",
+  ]
 }
 
 group("benchmarktest") {

@@ -39,22 +39,17 @@ ohos_source_set("bms_install_sst_source") {
     "${inner_api_path}/appexecfwk_core/src/bundlemgr/status_receiver_proxy.cpp",
   ]
 
-  include_dirs = [ "//third_party/json/include" ]
+  include_dirs = []
 
   public_configs = [ ":bms_system_test_config" ]
 
-  public_deps = [
-    "${common_path}:libappexecfwk_common",
-    "//third_party/googletest:gtest_main",
-  ]
+  public_deps = [ "${common_path}:libappexecfwk_common" ]
   cflags = []
   if (target_cpu == "arm") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
     "${services_path}/test/moduletest/utils:tool_common",
-    "//third_party/googletest:gtest_main",
-
     # "${core_path}:appexecfwk_core",
   ]
 
@@ -62,8 +57,10 @@ ohos_source_set("bms_install_sst_source") {
     "ability_base:base",
     "ability_base:want",
     "c_utils:utils",
+    "googletest:gtest_main",
     "hilog:libhilog",
     "ipc:ipc_core",
+    "jsoncpp:jsoncpp",
   ]
 
   part_name = "bundle_framework"

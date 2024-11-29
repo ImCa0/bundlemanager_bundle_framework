@@ -26,7 +26,6 @@ ohos_unittest("BmsBundleRdbDataManagerTest") {
   }
   module_out_path = module_output_path
   include_dirs = [
-    "//third_party/jsoncpp/include",
     "${services_path}/bundlemgr/include/rdb/",
     "${services_path}/bundlemgr/include",
     "${services_path}/bundlemgr/test/mock/include",
@@ -49,12 +48,13 @@ ohos_unittest("BmsBundleRdbDataManagerTest") {
   deps = [
     "${core_path}:appexecfwk_core",
     "${services_path}/bundlemgr:bundle_parser",
-    "//third_party/googletest:gmock_main",
   ]
 
   external_deps = [
+    "googletest:gmock_main",
     "hitrace:hitrace_meter",
     "init:libbegetutil",
+    "jsoncpp:jsoncpp",
     "relational_store:native_rdb",
   ]
 }

@@ -22,7 +22,7 @@ ohos_fuzztest("BundleMutiuserInstallerFuzzTest") {
       "../../../fuzztest/fuzztest_others/bundlemutiuserinstaller_fuzzer"
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [ "//third_party/jsoncpp/include" ]
+  include_dirs = []
 
   sources = bundle_install_sources
   sources += bundle_mgr_source
@@ -52,6 +52,7 @@ ohos_fuzztest("BundleMutiuserInstallerFuzzTest") {
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "init:libbegetutil",
+    "jsoncpp:jsoncpp",
     "kv_store:distributeddata_inner",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
