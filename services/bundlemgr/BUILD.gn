@@ -201,6 +201,7 @@ ohos_source_set("bundle_parser") {
 
 group("bms_target") {
   deps = [
+    ":bms_test_head",
     ":installs",
     ":installs.cfg",
     ":libbms",
@@ -568,6 +569,38 @@ ohos_shared_library("installs") {
 ohos_prebuilt_etc("installs.cfg") {
   source = "installs.cfg"
   relative_install_dir = "init"
+  subsystem_name = "bundlemanager"
+  part_name = "bundle_framework"
+}
+
+config("bms_test_head_config") {
+  include_dirs = [
+    "include",
+    "include/shared",
+    "include/sandbox_app",
+    "include/rdb",
+    "include/installd",
+    "include/quick_fix",
+    "include/uninstall_data_mgr",
+    "include/navigation",
+  ]
+}
+
+ohos_shared_library("bms_test_head") {
+  branch_protector_ret = "pac_ret"
+
+  sanitize = {
+    boundary_sanitize = true
+    cfi = true
+    cfi_cross_dso = true
+    debug = false
+    integer_overflow = true
+    ubsan = true
+  }
+  public_configs = [ ":bms_test_head_config" ]
+
+  deps = ["${kits_path}/js/bundlemgr:bundle"]
+
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
 }
