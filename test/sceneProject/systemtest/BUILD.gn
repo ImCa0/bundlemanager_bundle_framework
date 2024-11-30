@@ -28,5 +28,6 @@ group("systemtest_hap") {
     "testHapNoSo:testHapNoSo",
     "testHapSo:testHapSo",
     "testOverlay:testOverlay",
+    "stMatchShareBundle:stMatchShareBundle",
   ]
 }

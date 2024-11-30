@@ -93,5 +93,6 @@ group("systemtest_bms") {
     "bms_verify_manager_host_test:systemtest",
     "extend_resource_manager_host_test:systemtest",
     "extend_resource_manager_proxy_test:systemtest",
+    "bms_match_share_test:systemtest",
   ]
 }
