@@ -406,6 +406,8 @@ ErrCode AppControlManagerRdb::SetDisposedStatus(const std::string &callingName,
     }
     int64_t timeStamp = BundleUtil::GetCurrentTime();
     NativeRdb::ValuesBucket valuesBucket;
+    LOG_D(BMS_TAG_DEFAULT, "valuesBucket callingName:%{public}s, appId:%{private}s",
+          callingName.c_str(), appId.c_str());
     valuesBucket.PutString(CALLING_NAME, callingName);
     valuesBucket.PutString(APP_CONTROL_LIST, RUNNING_CONTROL);
     valuesBucket.PutString(APP_ID, appId);
@@ -529,6 +531,8 @@ ErrCode AppControlManagerRdb::SetDisposedRule(const std::string &callingName,
     }
     int64_t timeStamp = BundleUtil::GetCurrentTime();
     NativeRdb::ValuesBucket valuesBucket;
+    LOG_D(BMS_TAG_DEFAULT, "valuesBucket callingName:%{public}s, appId:%{private}s",
+          callingName.c_str(), appId.c_str());
     valuesBucket.PutString(CALLING_NAME, callingName);
     valuesBucket.PutString(APP_CONTROL_LIST, DISPOSED_RULE);
     valuesBucket.PutString(APP_ID, appId);

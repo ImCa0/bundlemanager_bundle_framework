@@ -254,6 +254,8 @@ bool AppProvisionInfoManagerRdb::GetSpecifiedDistributionType(
         return false;
     }
     ret = absSharedResultSet->GetString(INDEX_SPECIFIED_DISTRIBUTED_TYPE, specifiedDistributionType);
+    APP_LOGD("bundleName:%{public}s, specifiedDistributionType:%{public}s",
+             bundleName.c_str(), specifiedDistributionType.c_str());
     if (ret != NativeRdb::E_OK) {
         APP_LOGE("bundleName %{public}s GetString failed", bundleName.c_str());
         return false;

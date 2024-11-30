@@ -25,6 +25,7 @@ namespace AppExecFwk {
 ErrCode DefaultAppHostImpl::IsDefaultApplication(const std::string& type, bool& isDefaultApp)
 {
     int32_t userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    LOG_D(BMS_TAG_DEFAULT, "callingUid:%{public}d", userId);
     return DefaultAppMgr::GetInstance().IsDefaultApplication(userId, type, isDefaultApp);
 }
 

@@ -211,6 +211,7 @@ bool InstalldOperator::IsExistDir(const std::string &path)
 
 bool InstalldOperator::IsDirEmpty(const std::string &dir)
 {
+    LOG_D(BMS_TAG_INSTALLD, "dir:%{public}s", dir.c_str());
     return OHOS::IsEmptyFolder(dir);
 }
 
@@ -222,12 +223,14 @@ bool InstalldOperator::MkRecursiveDir(const std::string &path, bool isReadByOthe
     }
     mode_t mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IXOTH;
     mode |= (isReadByOthers ? S_IROTH : 0);
+    LOG_D(BMS_TAG_INSTALLD, "path:%{public}s", path.c_str());
     return OHOS::ChangeModeDirectory(path, mode);
 }
 
 bool InstalldOperator::DeleteDir(const std::string &path)
 {
     if (IsExistFile(path)) {
+        LOG_D(BMS_TAG_COMMON, "path:%{public}s", path.c_str());
         return OHOS::RemoveFile(path);
     }
     if (IsExistDir(path)) {
@@ -570,6 +573,7 @@ void InstalldOperator::ExtractTargetHnpFile(const BundleExtractor &extractor, co
         ChangeFileAttr(path, buf.st_uid, buf.st_gid);
         mode = (buf.st_uid == buf.st_gid) ? (S_IRUSR | S_IWUSR) : (S_IRUSR | S_IWUSR | S_IRGRP);
     }
+    LOG_D(BMS_TAG_INSTALLD, "path:%{public}s", path.c_str());
     if (!OHOS::ChangeModeFile(path, mode)) {
         LOG_E(BMS_TAG_INSTALLD, "ChangeModeFile %{public}s failed, errno: %{public}d", path.c_str(), errno);
         return;
@@ -984,6 +988,7 @@ bool InstalldOperator::MkOwnerDir(const std::string &path, int mode, const int u
             LOG_W(BMS_TAG_INSTALLD, "fail to change %{public}s ownership, errno:%{public}d", path.c_str(), errno);
         }
     }
+    LOG_D(BMS_TAG_INSTALLD, "path:%{public}s", path.c_str());
     if (!OHOS::ForceCreateDirectory(path)) {
         LOG_E(BMS_TAG_INSTALLD, "mkdir failed, errno: %{public}d", errno);
         return false;

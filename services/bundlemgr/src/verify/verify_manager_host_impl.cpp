@@ -512,6 +512,7 @@ ErrCode VerifyManagerHostImpl::DeleteAbc(const std::string &path)
         return ERR_BUNDLE_MANAGER_DELETE_ABC_FAILED;
     }
     int32_t callingUid = IPCSkeleton::GetCallingUid();
+    APP_LOGD("callingUid:%{public}d", callingUid);
     InnerBundleInfo innerBundleInfo;
     if (dataMgr->GetInnerBundleInfoByUid(callingUid, innerBundleInfo) != ERR_OK) {
         APP_LOGE("DeleteAbc failed due to get callingUid failed");

@@ -636,6 +636,7 @@ sptr<IBundleStreamInstaller> BundleInstallerHost::CreateStreamInstaller(const In
         return nullptr;
     }
     auto uid = IPCSkeleton::GetCallingUid();
+    LOG_D(BMS_TAG_INSTALLER, "callingUid:%{public}d", uid);
     sptr<BundleStreamInstallerHostImpl> streamInstaller(new (std::nothrow) BundleStreamInstallerHostImpl(
         ++streamInstallerIds_, uid));
     if (streamInstaller == nullptr) {

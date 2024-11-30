@@ -55,6 +55,7 @@ bool BundleResourceConfiguration::InitResourceGlobalConfig(
         APP_LOGE("UpdateResConfig failed %{public}d", static_cast<int32_t>(ret));
         return false;
     }
+    APP_LOGD("hapPath:%{private}s", hapPath.c_str());
     if (!hapPath.empty() && !resourceManager->AddResource(hapPath.c_str(),
         Global::Resource::SELECT_STRING | Global::Resource::SELECT_MEDIA)) {
         APP_LOGE("AddResource failed, hapPath: %{private}s", hapPath.c_str());

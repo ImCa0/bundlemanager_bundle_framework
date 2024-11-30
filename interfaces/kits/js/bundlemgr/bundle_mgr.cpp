@@ -2741,6 +2741,7 @@ static bool InnerGetNameForUid(int32_t uid, std::string &bundleName)
 
 napi_value ClearBundleCache(napi_env env, napi_callback_info info)
 {
+    APP_LOGD("NAPI called");
     size_t requireArgc = ARGS_SIZE_ONE;
     size_t argc = ARGS_SIZE_TWO;
     napi_value argv[ARGS_SIZE_TWO] = { 0 };
@@ -4141,6 +4142,7 @@ void GetBundleInfoForSelfExec(napi_env env, napi_status status, void* data)
 
 napi_value GetBundleInfo(napi_env env, napi_callback_info info)
 {
+    APP_LOGD("NAPI called");
     size_t argc = ARGS_SIZE_FOUR;
     napi_value argv[ARGS_SIZE_FOUR] = {nullptr};
     napi_value thisArg = nullptr;
@@ -4236,6 +4238,7 @@ void GetBundleNameByUidComplete(napi_env env, napi_status status, void *data)
 
 napi_value GetNameForUid(napi_env env, napi_callback_info info)
 {
+    APP_LOGD("NAPI called");
     size_t requireArgc = ARGS_SIZE_ONE;
     size_t argc = ARGS_SIZE_TWO;
     napi_value argv[ARGS_SIZE_TWO] = { 0 };
@@ -4359,6 +4362,7 @@ static bool HasModuleName(napi_env env, size_t argc, napi_value *argv)
 
 napi_value GetAbilityInfo(napi_env env, napi_callback_info info)
 {
+    APP_LOGD("NAPI called");
     size_t requireArgc = ARGS_SIZE_TWO;
     size_t argc = ARGS_SIZE_FOUR;
     napi_value argv[ARGS_SIZE_FOUR] = { 0 };
@@ -4603,6 +4607,7 @@ napi_value GetAbilityLabelWrap(napi_env env, napi_callback_info info, AsyncAbili
 
 napi_value GetAbilityLabel(napi_env env, napi_callback_info info)
 {
+    APP_LOGD("NAPI called");
     AsyncAbilityLabelCallbackInfo *asyncCallbackInfo = CreateAbilityLabelCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
         APP_LOGD("asyncCallbackInfo == nullptr");
@@ -4672,6 +4677,7 @@ void SetApplicationEnabledComplete(napi_env env, napi_status status, void *data)
 
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info)
 {
+    APP_LOGD("NAPI called");
     {
         std::lock_guard<std::mutex> lock(abilityInfoCacheMutex_);
         abilityInfoCache.clear();
@@ -4781,6 +4787,7 @@ void SetAbilityEnabledComplete(napi_env env, napi_status status, void *data)
 
 napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
 {
+    APP_LOGD("NAPI called");
     {
         std::lock_guard<std::mutex> lock(abilityInfoCacheMutex_);
         abilityInfoCache.clear();
@@ -5355,6 +5362,7 @@ static void InnerRecover(napi_env env, const std::string &bundleName, InstallPar
 
 napi_value Recover(napi_env env, napi_callback_info info)
 {
+    APP_LOGD("NAPI called");
     size_t argc = ARGS_SIZE_THREE;
     napi_value argv[ARGS_SIZE_THREE] = {nullptr};
     NAPI_CALL(env, napi_get_cb_info(env, info, &argc, argv, NULL, NULL));

@@ -121,6 +121,7 @@ void BundleCommonEventMgr::NotifyBundleStatus(const NotifyBundleEvents &installR
     }
 
     std::string identity = IPCSkeleton::ResetCallingIdentity();
+    LOG_D(BMS_TAG_DEFAULT, "identity:%{public}s, publish userId:%{public}d", identity.c_str(), publishUserId);
     EventFwk::CommonEventManager::PublishCommonEventAsUser(commonData, publishUserId);
     IPCSkeleton::SetCallingIdentity(identity);
 }
@@ -177,6 +178,9 @@ ErrCode BundleCommonEventMgr::NotifySandboxAppStatus(const InnerBundleInfo &info
     std::vector<std::string> permissionVec { Constants::LISTEN_BUNDLE_CHANGE };
     publishInfo.SetSubscriberPermissions(permissionVec);
     std::string identity = IPCSkeleton::ResetCallingIdentity();
+    LOG_D(BMS_TAG_DEFAULT,
+        "bundleName:%{public}s, uid:%{private}d, userId:%{private}d, identity:%{public}s",
+        info.GetBundleName().c_str(), uid, userId, identity.c_str());
     EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
     IPCSkeleton::SetCallingIdentity(identity);
     return ERR_OK;
@@ -199,6 +203,9 @@ void BundleCommonEventMgr::NotifyOverlayModuleStateStatus(const std::string &bun
     std::vector<std::string> permissionVec { Constants::LISTEN_BUNDLE_CHANGE };
     publishInfo.SetSubscriberPermissions(permissionVec);
     std::string identity = IPCSkeleton::ResetCallingIdentity();
+    LOG_D(BMS_TAG_DEFAULT, "bundleName:%{public}s, moduleName:%{public}s, uid:%{private}d, "
+        "userId:%{private}d, identity:%{public}s",
+        bundleName.c_str(), moduleName.c_str(), uid, userId, identity.c_str());
     EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
     IPCSkeleton::SetCallingIdentity(identity);
 }
@@ -243,6 +250,8 @@ void BundleCommonEventMgr::NotifyDeleteDiposedRule(const std::string &appId, int
     std::vector<std::string> permissionVec { PERMISSION_GET_DISPOSED_STATUS };
     publishInfo.SetSubscriberPermissions(permissionVec);
     std::string identity = IPCSkeleton::ResetCallingIdentity();
+    LOG_D(BMS_TAG_DEFAULT, "appId:%{private}s, identity:%{public}s",
+        appId.c_str(), identity.c_str());
     EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
     IPCSkeleton::SetCallingIdentity(identity);
 }
@@ -261,6 +270,8 @@ void BundleCommonEventMgr::NotifyDynamicIconEvent(
     EventFwk::CommonEventData commonData { want };
     EventFwk::CommonEventPublishInfo publishInfo;
     std::string identity = IPCSkeleton::ResetCallingIdentity();
+    LOG_D(BMS_TAG_DEFAULT, "bundleName:%{public}s, identity:%{public}s",
+        bundleName.c_str(), identity.c_str());
     EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo);
     IPCSkeleton::SetCallingIdentity(identity);
 }

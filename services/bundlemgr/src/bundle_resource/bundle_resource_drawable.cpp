@@ -67,6 +67,7 @@ bool BundleResourceDrawable::GetIconResourceByTheme(
     std::string themeMask = resourceManager->GetThemeMask();
     std::pair<std::unique_ptr<uint8_t[]>, size_t> foregroundInfo;
     std::pair<std::unique_ptr<uint8_t[]>, size_t> backgroundInfo;
+    LOG_D(BMS_TAG_DEFAULT, "iconId:%{public}u, density:%{public}d", iconId, density);
     Global::Resource::RState state = resourceManager->GetThemeIcons(iconId, foregroundInfo, backgroundInfo, density,
         resourceInfo.abilityName_);
     if (state == Global::Resource::SUCCESS) {

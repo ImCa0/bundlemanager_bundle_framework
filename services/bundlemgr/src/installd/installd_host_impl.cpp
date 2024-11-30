@@ -1663,6 +1663,7 @@ ErrCode InstalldHostImpl::RemoveSignProfile(const std::string &bundleName)
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
+    LOG_D(BMS_TAG_INSTALLD, "bundleName:%{public}s", bundleName.c_str());
     ErrCode ret = Security::CodeSign::CodeSignUtils::RemoveKeyInProfile(bundleName);
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "remove code sign profile failed due to error %{public}d", ret);

@@ -140,6 +140,8 @@ ErrCode BmsExtensionDataMgr::QueryAbilityInfos(const Want &want, int32_t userId,
             LOG_W(BMS_TAG_QUERY, "bundleMgrExtPtr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
+        LOG_D(BMS_TAG_QUERY, "bundleName:%{public}s, userId:%{private}d",
+            want.GetElement().GetBundleName().c_str(), userId);
         return bundleMgrExtPtr->QueryAbilityInfos(want, userId, abilityInfos);
     }
     LOG_W(BMS_TAG_QUERY, "access bms-extension failed");
@@ -156,6 +158,7 @@ ErrCode BmsExtensionDataMgr::QueryAbilityInfosWithFlag(const Want &want, int32_t
             LOG_W(BMS_TAG_QUERY, "bundleMgrExtPtr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
+        LOG_D(BMS_TAG_QUERY, "flags:%{public}d, userId:%{private}d", flags, userId);
         return bundleMgrExtPtr->QueryAbilityInfosWithFlag(want, flags, userId, abilityInfos, isNewVersion);
     }
     LOG_W(BMS_TAG_QUERY, "access bms-extension failed");
@@ -188,6 +191,8 @@ ErrCode BmsExtensionDataMgr::GetBundleInfo(const std::string &bundleName, int32_
             LOG_W(BMS_TAG_QUERY, "bundleMgrExtPtr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
+        LOG_D(BMS_TAG_QUERY, "bundleName:%{public}s, flags:%{public}d, userId:%{private}d",
+            bundleName.c_str(), flags, userId);
         return bundleMgrExtPtr->GetBundleInfo(bundleName, flags, userId, bundleInfo, isNewVersion);
     }
     LOG_W(BMS_TAG_QUERY, "access bms-extension failed");
@@ -203,6 +208,7 @@ ErrCode BmsExtensionDataMgr::Uninstall(const std::string &bundleName)
             APP_LOGW("bundleMgrExtPtr is nullptr");
             return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
         }
+        LOG_D(BMS_TAG_INSTALLER, "bundleName:%{public}s", bundleName.c_str());
         return bundleMgrExtPtr->Uninstall(bundleName);
     }
     APP_LOGW("access bms-extension failed");
@@ -252,6 +258,7 @@ ErrCode BmsExtensionDataMgr::ClearCache(const std::string &bundleName, sptr<IRem
         APP_LOGW("GetBundleMgrExt failed");
         return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
     }
+    LOG_D(BMS_TAG_DEFAULT, "bundleName:%{public}s, userId:%{private}d", bundleName.c_str(), userId);
     return bundleMgrExtPtr->ClearCache(bundleName, callback, userId);
 }
 
@@ -282,6 +289,7 @@ ErrCode BmsExtensionDataMgr::GetBundleNameByUid(int32_t uid, std::string &bundle
         APP_LOGW("GetBundleMgrExt failed");
         return ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR;
     }
+    LOG_D(BMS_TAG_QUERY, "bundleName:%{public}s, uid:%{public}d", bundleName.c_str(), uid);
     return bundleMgrExtPtr->GetBundleNameByUid(uid, bundleName);
 }
 
@@ -342,6 +350,7 @@ bool BmsExtensionDataMgr::IsAppInBlocklist(const std::string &bundleName, const 
         APP_LOGW("GetBundleMgrExt failed");
         return false;
     }
+    LOG_D(BMS_TAG_DEFAULT, "bundleName:%{public}s, userId:%{private}d", bundleName.c_str(), userId);
     return bundleMgrExtPtr->IsAppInBlocklist(bundleName, userId);
 }
 
@@ -357,6 +366,7 @@ bool BmsExtensionDataMgr::CheckWhetherCanBeUninstalled(const std::string &bundle
         APP_LOGW("GetBundleMgrExt failed");
         return true;
     }
+    LOG_D(BMS_TAG_DEFAULT, "bundleName:%{public}s", bundleName.c_str());
     return bundleMgrExtPtr->CheckWhetherCanBeUninstalled(bundleName);
 }
 
@@ -547,6 +557,7 @@ void BmsExtensionDataMgr::CheckBundleNameAndStratAbility(const std::string &bund
         APP_LOGW("GetBundleMgrExt failed");
         return;
     }
+    LOG_D(BMS_TAG_DEFAULT, "bundleName:%{public}s", bundleName.c_str());
     bundleMgrExtPtr->CheckBundleNameAndStratAbility(bundleName, appIdentifier);
 }
 
