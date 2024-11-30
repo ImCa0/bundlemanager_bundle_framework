@@ -22,6 +22,7 @@ group("systemtest_hap") {
     "extensionDirTest:extensionDirTest",
     "jsBundle/jsThirdBundle:jsThirdBundle",
     "multiUser:multiUser",
+    "stMatchShareBundle:stMatchShareBundle",
     "stSystemBundle:stSystemBundle",
     "stThirdBundle:stThirdBundle",
     "stVendorBundle:stVendorBundle",
