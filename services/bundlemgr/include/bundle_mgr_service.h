@@ -193,8 +193,8 @@ private:
     mutable std::mutex bundleConnectMutex_;
     std::shared_ptr<BundleAgingMgr> agingMgr_;
     // key is userId
-    std::map<int32_t, std::shared_ptr<BundleConnectAbilityMgr>> connectAbilityMgr_;
     std::shared_ptr<BundleDistributedManager> bundleDistributedManager_;
+    std::map<int32_t, std::shared_ptr<BundleConnectAbilityMgr>> connectAbilityMgr_;
 #endif
     sptr<BundleMgrHostImpl> host_;
     sptr<BundleInstallerHost> installer_;

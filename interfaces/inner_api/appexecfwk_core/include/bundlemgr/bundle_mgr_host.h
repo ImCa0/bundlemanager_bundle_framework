@@ -884,8 +884,8 @@ private:
     template<typename T>
     ErrCode ReadParcelInfoIntelligent(MessageParcel &data, T &parcelInfo);
 
-    std::mutex bundleAshmemMutex_;
     int32_t ashmemNum_ = 0;
+    std::mutex bundleAshmemMutex_;
     DISALLOW_COPY_AND_MOVE(BundleMgrHost);
 };
 }  // namespace AppExecFwk
