@@ -29,11 +29,11 @@ enum CodeOperation {
 };
 
 struct CodeProtectBundleInfo : public Parcelable {
-    std::string bundleName;
     int32_t uid = -1;
     int32_t appIndex = 0;
     uint32_t versionCode = 0;
     uint32_t applicationReservedFlag = 0;
+    std::string bundleName;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
