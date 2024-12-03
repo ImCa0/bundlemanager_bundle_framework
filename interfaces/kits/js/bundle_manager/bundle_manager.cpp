@@ -3064,6 +3064,11 @@ void CreateExtensionAbilityFlagObject(napi_env env, napi_value value)
             &nGetExtensionAbilityInfoWithSkill));
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "GET_EXTENSION_ABILITY_INFO_WITH_SKILL",
         nGetExtensionAbilityInfoWithSkill));
+
+    napi_value nAssetAcceleration;
+    NAPI_CALL_RETURN_VOID(env,
+        napi_create_int32(env, static_cast<int32_t>(ExtensionAbilityType::ASSET_ACCELERATION), &nAssetAcceleration));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "ASSET_ACCELERATION", nAssetAcceleration));
 }
 
 void CreateExtensionAbilityTypeObject(napi_env env, napi_value value)
