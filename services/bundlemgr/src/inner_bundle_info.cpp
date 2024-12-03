@@ -146,6 +146,7 @@ constexpr const char* MODULE_APP_STARTUP = "appStartup";
 constexpr const char* MODULE_HWASAN_ENABLED = "hwasanEnabled";
 constexpr const char* MODULE_UBSAN_ENABLED = "ubsanEnabled";
 constexpr const char* MODULE_DEBUG = "debug";
+constexpr const char* MODULE_ASSET_ACCESS_GROUPS = "asset-access-groups";
 constexpr uint32_t PREINSTALL_SOURCE_CLEAN_MASK = ~0B1110;
 
 inline CompileMode ConvertCompileMode(const std::string& compileMode)
@@ -362,6 +363,15 @@ void to_json(nlohmann::json &jsonObject, const DefinePermission &definePermissio
     };
 }
 
+void to_json(nlohmann::json &jsonObject, const AssetAccessGroups &assetAccessGroups)
+{
+    jsonObject = nlohmann::json {
+        {Profile::ASSET_ACCESS_GROUPS_DEVELOPER_ID, assetAccessGroups.developerId},
+        {Profile::ASSET_ACCESS_GROUPS_ASSET_GROUP_ID, assetAccessGroups.assetGroupId}
+    };
+}
+
+
 void to_json(nlohmann::json &jsonObject, const Dependency &dependency)
 {
     jsonObject = nlohmann::json {
@@ -443,6 +453,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_TSAN_ENABLED, info.tsanEnabled},
         {MODULE_PACKAGE_NAME, info.packageName},
         {MODULE_APP_STARTUP, info.appStartup},
+        {MODULE_ASSET_ACCESS_GROUPS, info.assetAccessGroups},
         {MODULE_HWASAN_ENABLED, static_cast<bool>(info.innerModuleInfoFlag &
             InnerBundleInfo::GetSanitizerFlag(GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_HWASANENABLED))},
         {MODULE_UBSAN_ENABLED, static_cast<bool>(info.innerModuleInfoFlag &
@@ -494,6 +505,27 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[DEVELOPER_ID] = developerId_;
     jsonObject[ODID] = odid_;
     jsonObject[UNINSTALL_STATE] = uninstallState_;
+}
+
+void from_json(const nlohmann::json &jsonObject, AssetAccessGroups &assetAccessGroups)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        Profile::ASSET_ACCESS_GROUPS_DEVELOPER_ID,
+        assetAccessGroups.developerId,
+        false,
+        parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        Profile::ASSET_ACCESS_GROUPS_ASSET_GROUP_ID,
+        assetAccessGroups.assetGroupId,
+        false,
+        parseResult);
+    if (parseResult != ERR_OK) {
+        APP_LOGE("read database error : %{public}d", parseResult);
+    }
 }
 
 void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
@@ -943,6 +975,14 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         jsonObjectEnd,
         MODULE_APP_ENVIRONMENTS,
         info.appEnvironments,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::OBJECT);
+    GetValueIfFindKey<std::vector<AssetAccessGroups>>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ASSET_ACCESS_GROUPS, 
+        info.assetAccessGroups,
         JsonType::ARRAY,
         false,
         parseResult,
@@ -1731,7 +1771,7 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(const InnerBundleInfo &newInfo)
     baseApplicationInfo_->minCompatibleVersionCode = applicationInfo.minCompatibleVersionCode;
     baseApplicationInfo_->apiCompatibleVersion = applicationInfo.apiCompatibleVersion;
     baseApplicationInfo_->apiTargetVersion = applicationInfo.apiTargetVersion;
-
+    baseApplicationInfo_->assetAccessGroups = applicationInfo.assetAccessGroups;
     baseApplicationInfo_->iconPath = applicationInfo.iconPath;
     baseApplicationInfo_->iconId = applicationInfo.iconId;
     baseApplicationInfo_->label = applicationInfo.label;
@@ -2197,6 +2237,7 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
         }
         moduleInfo.preloads = info.second.preloads;
         appInfo.moduleInfos.emplace_back(moduleInfo);
+		appInfo.assetAccessGroups= info.second.assetAccessGroups;
         if (deCompress && info.second.isEntry) {
             appInfo.entryDir = info.second.modulePath;
         }

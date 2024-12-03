@@ -356,6 +356,7 @@ constexpr const char* APP_GWP_ASAN_ENABLED = "GWPAsanEnabled";
 constexpr const char* APP_TSAN_ENABLED = "tsanEnabled";
 constexpr const char* APP_UBSAN_ENABLED = "ubsanEnabled";
 constexpr const char* APP_CONFIGURATION = "configuration";
+constexpr const char* APP_ASSET_ACCESS_GROUPS = "asset-access-groups";
 // multiappmode
 constexpr const char* APP_MULTI_APP_MODE = "multiAppMode";
 constexpr const char* APP_HWASAN_ENABLED = "hwasanEnabled";
@@ -410,6 +411,9 @@ constexpr const char* META_DATA_RESOURCE = "resource";
 // hnppackge
 constexpr const char* HNP_PACKAGE = "package";
 constexpr const char* HNP_TYPE = "type";
+// assetAccessGroups
+constexpr const char* ASSET_ACCESS_GROUPS_DEVELOPER_ID = "developer-id";
+constexpr const char* ASSET_ACCESS_GROUPS_ASSET_GROUP_ID = "asset-group-id";
 // metadata reserved
 constexpr const char* META_DATA_FORM = "ohos.extension.form";
 constexpr const char* META_DATA_SHORTCUTS = "ohos.ability.shortcuts";
