@@ -844,8 +844,16 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
             oldInfo.AddInnerBundleUserInfo(newInnerBundleUserInfo);
             ScopeGuard userGuard([&] { RemoveBundleUserData(oldInfo, false); });
             Security::AccessToken::AccessTokenIDEx accessTokenIdEx;
-            if (BundlePermissionMgr::InitHapToken(oldInfo, userId_, 0, accessTokenIdEx) != ERR_OK) {
+            Security::AccessToken::TokenInfoResult tokenResult;
+            if (BundlePermissionMgr::InitHapToken(oldInfo, userId_, 0, accessTokenIdEx, tokenResult) != ERR_OK) {
                 LOG_E(BMS_TAG_INSTALLER, "bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
+                auto permissionName = tokenResult.permissionInitResult.permissionName;
+                auto reason = tokenResult.permissionInitResult.reason;
+                if(reason == Security::AccessToken::PERMISSION_DISOBEY_ACL) {
+                    SetCheckResultMsg("Permission: "+ permissionName +" Reason: PERMISSION_DISOBEY_ACL");
+                } else if(reason == Security::AccessToken::PERMISSION_DISOBEY_EDM) {
+                    SetCheckResultMsg("Permission: "+ permissionName +" Reason: PERMISSION_DISOBEY_EDM");
+                }
                 return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
             }
             accessTokenId_ = accessTokenIdEx.tokenIdExStruct.tokenID;
@@ -1986,8 +1994,16 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
             oldInfo.AddInnerBundleUserInfo(curInnerBundleUserInfo);
             ScopeGuard userGuard([&] { RemoveBundleUserData(oldInfo, false); });
             Security::AccessToken::AccessTokenIDEx accessTokenIdEx;
-            if (BundlePermissionMgr::InitHapToken(oldInfo, userId_, 0, accessTokenIdEx) != ERR_OK) {
+            Security::AccessToken::TokenInfoResult tokenResult;
+            if (BundlePermissionMgr::InitHapToken(oldInfo, userId_, 0, accessTokenIdEx, tokenResult) != ERR_OK) {
                 LOG_E(BMS_TAG_INSTALLER, "bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
+                auto permissionName = tokenResult.permissionInitResult.permissionName;
+                auto reason = tokenResult.permissionInitResult.reason;
+                if(reason == Security::AccessToken::PERMISSION_DISOBEY_ACL) {
+                    SetCheckResultMsg("Permission" + permissionName + " Reason: PERMISSION_DISOBEY_ACL");
+                } else if(reason == Security::AccessToken::PERMISSION_DISOBEY_EDM) {
+                    SetCheckResultMsg("Permission" + permissionName + " Reason: PERMISSION_DISOBEY_EDM");
+                }
                 return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
             }
             accessTokenId_ = accessTokenIdEx.tokenIdExStruct.tokenID;
@@ -2126,8 +2142,18 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
     }
 
     Security::AccessToken::AccessTokenIDEx accessTokenIdEx;
-    if (BundlePermissionMgr::InitHapToken(info, userId_, 0, accessTokenIdEx) != ERR_OK) {
+    Security::AccessToken::TokenInfoResult tokenResult;
+    if (BundlePermissionMgr::InitHapToken(info, userId_, 0, accessTokenIdEx, tokenResult) != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
+        auto permissionName = tokenResult.permissionInitResult.permissionName;
+        auto reason = tokenResult.permissionInitResult.reason;
+        if(reason == Security::AccessToken::PERMISSION_DISOBEY_ACL) {
+            SetCheckResultMsg("Permission: " + permissionName +" Reason: PERMISSION_DISOBEY_ACL");
+            LOG_E(BMS_TAG_INSTALLER,"Permission: %{public}s Reason: PERMISSION_DISOBEY_ACL",permissionName.c_str());
+        } else if(reason == Security::AccessToken::PERMISSION_DISOBEY_EDM) {
+            SetCheckResultMsg("Permission: " + permissionName +" Reason: PERMISSION_DISOBEY_EDM");
+            LOG_E(BMS_TAG_INSTALLER,"Permission: %{public}s Reason: PERMISSION_DISOBEY_EDM",permissionName.c_str());
+        }
         return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
     }
     accessTokenId_ = accessTokenIdEx.tokenIdExStruct.tokenID;
@@ -6168,8 +6194,16 @@ ErrCode BaseBundleInstaller::UpdateHapToken(bool needUpdate, InnerBundleInfo &ne
         }
         Security::AccessToken::AccessTokenIDEx accessTokenIdEx;
         accessTokenIdEx.tokenIDEx = uerInfo.second.accessTokenIdEx;
-        if (BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, newInfo) != ERR_OK) {
+        Security::AccessToken::TokenInfoResult tokenResult;
+        if (BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, newInfo, tokenResult) != ERR_OK) {
             LOG_NOFUNC_E(BMS_TAG_INSTALLER, "UpdateHapToken failed %{public}s", bundleName_.c_str());
+            auto permissionName = tokenResult.permissionInitResult.permissionName;
+            auto reason = tokenResult.permissionInitResult.reason;
+            if(reason == Security::AccessToken::PERMISSION_DISOBEY_ACL) {
+                SetCheckResultMsg("PersionName: " + permissionName +" Reason: PERMISSION_DISOBEY_ACL");
+            } else if(reason == Security::AccessToken::PERMISSION_DISOBEY_EDM) {
+                SetCheckResultMsg("PersionName: " + permissionName +" Reason: PERMISSION_DISOBEY_EDM");
+            }
             return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
         }
         if (needUpdate) {
@@ -6180,8 +6214,16 @@ ErrCode BaseBundleInstaller::UpdateHapToken(bool needUpdate, InnerBundleInfo &ne
         for (const auto &cloneInfoPair : cloneInfos) {
             Security::AccessToken::AccessTokenIDEx cloneAccessTokenIdEx;
             cloneAccessTokenIdEx.tokenIDEx = cloneInfoPair.second.accessTokenIdEx;
-            if (BundlePermissionMgr::UpdateHapToken(cloneAccessTokenIdEx, newInfo) != ERR_OK) {
+            Security::AccessToken::TokenInfoResult tokenResult;
+            if (BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, newInfo, tokenResult) != ERR_OK) {
                 LOG_NOFUNC_E(BMS_TAG_INSTALLER, "UpdateHapToken failed %{public}s", bundleName_.c_str());
+                auto permissionName = tokenResult.permissionInitResult.permissionName;
+                auto reason = tokenResult.permissionInitResult.reason;
+                if(reason == Security::AccessToken::PERMISSION_DISOBEY_ACL) {
+                    SetCheckResultMsg("PersionName: " + permissionName +" Reason: PERMISSION_DISOBEY_ACL");
+                } else if(reason == Security::AccessToken::PERMISSION_DISOBEY_EDM) {
+                    SetCheckResultMsg("PersionName: " + permissionName +" Reason: PERMISSION_DISOBEY_EDM");
+                }
                 return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
             }
             if (needUpdate) {
