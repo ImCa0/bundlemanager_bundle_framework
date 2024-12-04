@@ -959,12 +959,19 @@ bool BundleInstallerHost::CheckUninstallDisposedRule(const std::string &bundleNa
     rule.want->SetParam(BMS_PARA_USER_ID, userId);
     rule.want->SetParam(BMS_PARA_APP_INDEX, appIndex);
     rule.want->SetParam(BMS_PARA_IS_KEEP_DATA, isKeepData);
+    ErrCode err = ERR_OK;
     std::string identity = IPCSkeleton::ResetCallingIdentity();
-    ErrCode err = AAFwk::AbilityManagerClient::GetInstance()->StartExtensionAbility(
-        *rule.want, nullptr, userId, AppExecFwk::ExtensionAbilityType::SERVICE);
+    if (rule.componentType == ComponentType::EXTENSION) {
+        err = AAFwk::AbilityManagerClient::GetInstance()->StartExtensionAbility(
+            *rule.want, nullptr, userId, AppExecFwk::ExtensionAbilityType::SERVICE);
+    } else if (rule.componentType == ComponentType::UI_ABILITY || rule.componentType == ComponentType::UI_EXTENSION) {
+        err = AAFwk::AbilityManagerClient::GetInstance()->StartAbility(*rule.want, DEFAULT_INVAL_VALUE, userId);
+    } else {
+        LOG_E(BMS_TAG_INSTALLER, "componentType wrong type:%{public}d", rule.componentType);
+    }
     IPCSkeleton::SetCallingIdentity(identity);
     if (err != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLER, "StartExtensionAbility failed code:%{public}d", err);
+        LOG_E(BMS_TAG_INSTALLER, "start ability failed code:%{public}d type:%{public}d", err, rule.componentType);
     }
 
     return true;
