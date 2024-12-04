@@ -19,6 +19,7 @@
 #include <string>
 
 #include "bundle_data_mgr.h"
+#include "bundle_install_checker.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -38,13 +39,18 @@ public:
     ErrCode ProcessBundleInstall(const std::string &bundleName, const int32_t userId);
 
     void ResetInstallProperties();
+
+    std::unique_ptr<BundleInstallChecker> bundleInstallChecker_ = nullptr;
+    
+    std::string GetCheckResultMsg() const;
+    
+    void SetCheckResultMsg(const std::string checkResultMsg) const;
+
 private:
     ErrCode CreateDataDir(
         InnerBundleInfo &info, const int32_t userId, const int32_t &uid) const;
     ErrCode RemoveDataDir(const std::string bundleName, int32_t userId);
     ErrCode GetDataMgr();
-    bool RecoverHapToken(const std::string &bundleName, const int32_t userId,
-        Security::AccessToken::AccessTokenIDEx& accessTokenIdEx, const InnerBundleInfo &innerBundleInfo);
 
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;
     int32_t uid_ = 0;

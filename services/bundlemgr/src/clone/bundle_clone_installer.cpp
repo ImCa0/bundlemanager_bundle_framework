@@ -16,17 +16,21 @@
 #include "bundle_clone_installer.h"
 
 #include "ability_manager_helper.h"
+#include "account_helper.h"
 #include "bms_extension_data_mgr.h"
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_resource_helper.h"
+#include "bundle_service_constants.h"
 #include "code_protect_bundle_info.h"
 #include "datetime_ex.h"
 #include "hitrace_meter.h"
 #include "installd_client.h"
 #include "inner_bundle_clone_common.h"
+#include "parameters.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
+#include "ipc_skeleton.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -42,6 +46,16 @@ BundleCloneInstaller::BundleCloneInstaller()
 BundleCloneInstaller::~BundleCloneInstaller()
 {
     APP_LOGD("bundle clone installer instance is destroyed");
+}
+
+std::string BundleCloneInstaller::GetCheckResultMsg() const
+{
+    return bundleInstallChecker_->GetCheckResultMsg();
+}
+
+void BundleCloneInstaller::SetCheckResultMsg(const std::string checkResultMsg) const
+{
+    bundleInstallChecker_->SetCheckResultMsg(checkResultMsg);
 }
 
 ErrCode BundleCloneInstaller::InstallCloneApp(const std::string &bundleName,
@@ -64,6 +78,9 @@ ErrCode BundleCloneInstaller::InstallCloneApp(const std::string &bundleName,
     std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     commonEventMgr->NotifyBundleStatus(installRes, dataMgr);
+
+    SendBundleSystemEvent(bundleName, BundleEventType::INSTALL, userId, appIndex,
+        false, false, InstallScene::NORMAL, result);
 
     ResetInstallProperties();
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
@@ -91,7 +108,11 @@ ErrCode BundleCloneInstaller::UninstallCloneApp(
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     commonEventMgr->NotifyBundleStatus(installRes, dataMgr);
 
+    SendBundleSystemEvent(bundleName, BundleEventType::UNINSTALL, userId, appIndex,
+        false, false, InstallScene::NORMAL, result);
+
     ResetInstallProperties();
+
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
     return result;
 }
@@ -187,8 +208,17 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
     // 4. generate the accesstoken id and inherit original permissions
     info.SetAppIndex(appIndex);
     Security::AccessToken::AccessTokenIDEx newTokenIdEx;
-    if (BundlePermissionMgr::InitHapToken(info, userId, 0, newTokenIdEx) != ERR_OK) {
+    Security::AccessToken::TokenInfoResult tokenResult;
+    if (BundlePermissionMgr::InitHapToken(info, userId, 0, newTokenIdEx, tokenResult) != ERR_OK) {
         APP_LOGE("bundleName:%{public}s InitHapToken failed", bundleName.c_str());
+        auto permissionName = tokenResult.permissionInitResult.permissionName;
+        auto reason = tokenResult.permissionInitResult.reason;
+        std::map<Security::AccessToken::PermissionInitFailReasonEnum, std::string> reasonMap ={
+            { Security::AccessToken::PERMISSION_DISOBEY_ACL, "PERMISSION_DISOBEY_ACL" },
+            { Security::AccessToken::PERMISSION_DISOBEY_EDM, "PERMISSION_DISOBEY_EDM" }
+        };
+        SetCheckResultMsg("PermissionName: " + permissionName + " Reason: " + reasonMap[reason]);
+        APP_LOGE("PermissionName: %{public}s Reason: %{public}s", permissionName.c_str(), reasonMap[reason].c_str());
         return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
     }
     ScopeGuard applyAccessTokenGuard([&] {
@@ -205,6 +235,7 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
     };
     uid_ = uid;
     accessTokenId_ = newTokenIdEx.tokenIdExStruct.tokenID;
+    versionCode_ = info.GetVersionCode();
 
     ErrCode result = CreateCloneDataDir(info, userId, uid, appIndex);
     if (result != ERR_OK) {
@@ -277,6 +308,7 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleUninstall(const std::string &bun
     }
     uid_ = it->second.uid;
     accessTokenId_ = it->second.accessTokenId;
+    versionCode_ = info.GetVersionCode();
     if (!AbilityManagerHelper::UninstallApplicationProcesses(bundleName, uid_, false, appIndex)) {
         APP_LOGE("fail to kill running application");
     }
@@ -309,8 +341,32 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleUninstall(const std::string &bun
     }
 #endif
     DeleteKeyOperation(bundleName, appIndex, userId, uid_);
+    UninstallDebugAppSandbox(bundleName, uid_, appIndex, userId, info);
     APP_LOGI("UninstallCloneApp %{public}s _ %{public}d succesfully", bundleName.c_str(), appIndex);
     return ERR_OK;
+}
+
+void BundleCloneInstaller::UninstallDebugAppSandbox(const std::string &bundleName, const int32_t uid,
+    int32_t appIndex, int32_t userId, const InnerBundleInfo& innerBundleInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("call UninstallDebugAppSandbox start");
+    ApplicationInfo appInfo;
+    innerBundleInfo.GetApplicationInfo(ApplicationFlag::GET_BASIC_APPLICATION_INFO, userId, appInfo);
+    bool isDebugApp = appInfo.appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
+    bool isDeveloperMode = OHOS::system::GetBoolParameter(ServiceConstants::DEVELOPERMODE_STATE, false);
+    if (isDeveloperMode && isDebugApp) {
+        AppSpawnRemoveSandboxDirMsg removeSandboxDirMsg;
+        removeSandboxDirMsg.code = MSG_UNINSTALL_DEBUG_HAP;
+        removeSandboxDirMsg.bundleName = bundleName;
+        removeSandboxDirMsg.bundleIndex = appIndex;
+        removeSandboxDirMsg.uid = uid;
+        removeSandboxDirMsg.flags = APP_FLAGS_CLONE_ENABLE;
+        if (BundleAppSpawnClient::GetInstance().RemoveSandboxDir(removeSandboxDirMsg) != 0) {
+            APP_LOGE("RemoveSandboxDir failed");
+        }
+    }
+    APP_LOGD("call UninstallDebugAppSandbox end");
 }
 
 bool BundleCloneInstaller::AddKeyOperation(
@@ -399,8 +455,13 @@ ErrCode BundleCloneInstaller::CreateCloneDataDir(InnerBundleInfo &info,
     createDirParam.debug = info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
     auto result = InstalldClient::GetInstance()->CreateBundleDataDir(createDirParam);
     if (result != ERR_OK) {
-        APP_LOGE("fail to create sandbox data dir, error is %{public}d", result);
-        return result;
+        // if user is not activated, access el2-el4 may return ok but dir cannot be created
+        if (AccountHelper::IsOsAccountVerified(userId)) {
+            APP_LOGE("fail to create data dir, error is %{public}d", result);
+            return result;
+        } else {
+            APP_LOGW("user %{public}d is not activated", userId);
+        }
     }
     APP_LOGI("CreateCloneDataDir successfully");
     return result;
@@ -428,10 +489,50 @@ ErrCode BundleCloneInstaller::GetDataMgr()
     return ERR_OK;
 }
 
+void BundleCloneInstaller::SendBundleSystemEvent(const std::string &bundleName, BundleEventType bundleEventType,
+    int32_t userId, int32_t appIndex, bool isPreInstallApp, bool isFreeInstallMode,
+    InstallScene preBundleScene, ErrCode errCode)
+{
+    EventInfo sysEventInfo;
+    sysEventInfo.bundleName = bundleName;
+    sysEventInfo.isPreInstallApp = isPreInstallApp;
+    sysEventInfo.errCode = errCode;
+    sysEventInfo.isFreeInstallMode = isFreeInstallMode;
+    sysEventInfo.userId = userId;
+    sysEventInfo.appIndex = appIndex;
+    sysEventInfo.callingUid = IPCSkeleton::GetCallingUid();
+    sysEventInfo.versionCode = versionCode_;
+    sysEventInfo.preBundleScene = preBundleScene;
+    GetCallingEventInfo(sysEventInfo);
+    EventReport::SendBundleSystemEvent(bundleEventType, sysEventInfo);
+}
+
+void BundleCloneInstaller::GetCallingEventInfo(EventInfo &eventInfo)
+{
+    APP_LOGD("GetCallingEventInfo start, bundleName:%{public}s", eventInfo.callingBundleName.c_str());
+    if (dataMgr_ == nullptr) {
+        APP_LOGE("Get dataMgr shared_ptr nullptr");
+        return;
+    }
+    if (!dataMgr_->GetBundleNameForUid(eventInfo.callingUid, eventInfo.callingBundleName)) {
+        APP_LOGE("CallingUid %{public}d is not hap, no bundleName", eventInfo.callingUid);
+        eventInfo.callingBundleName = Constants::EMPTY_STRING;
+        return;
+    }
+    BundleInfo bundleInfo;
+    if (!dataMgr_->GetBundleInfo(eventInfo.callingBundleName, BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo,
+        eventInfo.callingUid / Constants::BASE_USER_RANGE)) {
+        APP_LOGE("GetBundleInfo failed, bundleName: %{public}s", eventInfo.callingBundleName.c_str());
+        return;
+    }
+    eventInfo.callingAppId = bundleInfo.appId;
+}
+
 void BundleCloneInstaller::ResetInstallProperties()
 {
     uid_ = 0;
     accessTokenId_ = 0;
+    versionCode_ = 0;
 }
 } // AppExecFwk
 } // OHOS
