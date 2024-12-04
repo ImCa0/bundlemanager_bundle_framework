@@ -48,6 +48,7 @@
 #include "directory_ex.h"
 #include "el5_filekey_manager_error.h"
 #include "el5_filekey_manager_kit.h"
+#include "fdsan.h"
 #include "ffrt.h"
 #include "parameters.h"
 #include "securec.h"
@@ -623,15 +624,23 @@ void InstalldOperator::ExtractTargetFile(const BundleExtractor &extractor, const
 
 void InstalldOperator::FsyncFile(const std::string &path)
 {
-    int32_t fileFd = open(path.c_str(), O_RDONLY);
+    FILE *f = fopen(path.c_str(), "r");
+    if (f == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "open %{public}s failed", path.c_str());
+        return;
+    }
+    int32_t fileFd = fileno(f);
     if (fileFd < 0) {
         LOG_E(BMS_TAG_INSTALLER, "open %{public}s failed %{public}d", path.c_str(), errno);
+        (void)fclose(f);
+        f = nullptr;
         return;
     }
     if (fsync(fileFd) != 0) {
         LOG_E(BMS_TAG_INSTALLER, "fsync %{public}s failed %{public}d", path.c_str(), errno);
     }
-    close(fileFd);
+    (void)fclose(f);
+    f = nullptr;
 }
 
 bool InstalldOperator::DeterminePrefix(const ExtractFileType &extractFileType, const std::string &cpuAbi,
@@ -1969,17 +1978,37 @@ ErrCode InstalldOperator::DecryptSoFile(const std::string &filePath, const std::
         LOG_E(BMS_TAG_INSTALLD, "file is not real path, file path: %{public}s", filePath.c_str());
         return result;
     }
-    auto fd = open(newfilePath.c_str(), O_RDONLY);
+    fdsan_fd* fdsanDev = new (std::nothrow) fdsan_fd(dev_fd);
+    if (fdsanDev == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "Failed to allocate memory for fdsan_fd");
+        if (!(dev_fd < 0)) {
+            close(dev_fd);
+        }
+        return result;
+    }
+    FILE *f = fopen(newfilePath.c_str(), "r");
+    if (f == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "open hap failed errno:%{public}d", errno);
+        delete fdsanDev;
+        fdsanDev = nullptr;
+        return result;
+    }
+    fd = fileno(f);
     if (fd < 0) {
         LOG_E(BMS_TAG_INSTALLD, "open hap failed errno:%{public}d", errno);
-        close(dev_fd);
+        delete fdsanDev;
+        fdsanDev = nullptr;
+        (void)fclose(f);
+        f = nullptr;
         return result;
     }
     struct stat st;
     if (fstat(fd, &st) == INVALID_RETURN_VALUE) {
         LOG_E(BMS_TAG_INSTALLD, "obtain hap file status faield errno:%{public}d", errno);
-        close(dev_fd);
-        close(fd);
+        delete fdsanDev;
+        fdsanDev = nullptr;
+        (void)fclose(f);
+        f = nullptr;
         return result;
     }
     off_t innerFileSize = fileSize;
@@ -1989,8 +2018,10 @@ ErrCode InstalldOperator::DecryptSoFile(const std::string &filePath, const std::
     void *addr = mmap(NULL, innerFileSize, PROT_READ, MAP_PRIVATE, fd, offset);
     if (addr == MAP_FAILED) {
         LOG_E(BMS_TAG_INSTALLD, "mmap hap file status faield errno:%{public}d", errno);
-        close(dev_fd);
-        close(fd);
+        delete fdsanDev;
+        fdsanDev = nullptr;
+        (void)fclose(f);
+        f = nullptr;
         return result;
     }
 
@@ -1998,18 +2029,34 @@ ErrCode InstalldOperator::DecryptSoFile(const std::string &filePath, const std::
     auto outPutFd = BundleUtil::CreateFileDescriptor(tmpPath, 0);
     if (outPutFd < 0) {
         LOG_E(BMS_TAG_INSTALLD, "create fd for tmp hap file failed");
-        close(dev_fd);
-        close(fd);
+        delete fdsanDev;
+        fdsanDev = nullptr;
+        (void)fclose(f);
+        f = nullptr;
         munmap(addr, innerFileSize);
         return result;
     }
+    fdsan_fd* fdsanOutPut = new (std::nothrow) fdsan_fd(outPutFd);
+    if (fdsanOutPut == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "Failed to allocate memory for fdsan_fd");
+        close(outPutFd);
+        delete fdsanDev;
+        fdsanDev = nullptr;
+        (void)fclose(f);
+        f = nullptr;
+        return result;
+    }
+
     if (write(outPutFd, addr, innerFileSize) != INVALID_RETURN_VALUE) {
         result = ERR_OK;
         LOG_D(BMS_TAG_INSTALLD, "write hap to temp path successfully");
     }
-    close(dev_fd);
-    close(fd);
-    close(outPutFd);
+    delete fdsanDev;
+    fdsanDev = nullptr;
+    (void)fclose(f);
+    f = nullptr;
+    delete fdsanOutPut;
+    fdsanOutPut = nullptr;
     munmap(addr, innerFileSize);
     return result;
 }
@@ -2029,11 +2076,20 @@ ErrCode InstalldOperator::RemoveEncryptedKey(int32_t uid, const std::vector<std:
     /* call CallIoctl */
     int32_t dev_fd = INVALID_FILE_DESCRIPTOR;
     auto ret = CallIoctl(CODE_DECRYPT_CMD_REMOVE_KEY, CODE_DECRYPT_CMD_REMOVE_KEY, uid, dev_fd);
+    fdsan_fd* fdsan = new (std::nothrow) fdsan_fd(dev_fd);
+    if (fdsan == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "Failed to allocate memory for fdsan_fd");
+        if (!(dev_fd < 0)) {
+            close(dev_fd);
+        }
+        return result;
+    }
     if (ret == 0) {
         LOG_D(BMS_TAG_INSTALLD, "ioctl successfully");
         result = ERR_OK;
     }
-    close(dev_fd);
+    delete fdsan;
+    fdsan = nullptr;
     return result;
 }
 
@@ -2049,9 +2105,16 @@ int32_t InstalldOperator::CallIoctl(int32_t flag, int32_t associatedFlag, int32_
         LOG_E(BMS_TAG_INSTALLD, "file is not real path, file path: %{public}s", CODE_DECRYPT.c_str());
         return INVALID_RETURN_VALUE;
     }
-    fd = open(newCodeDecrypt.c_str(), O_RDONLY);
+    FILE *f = fopen(newCodeDecrypt.c_str(), "r");
+    if (f == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "call open failed errno:%{public}d", errno);
+        return INVALID_RETURN_VALUE;
+    }
+    fd = fileno(f);
     if (fd < 0) {
         LOG_E(BMS_TAG_INSTALLD, "call open failed errno:%{public}d", errno);
+        (void)fclose(f);
+        f = nullptr;
         return INVALID_RETURN_VALUE;
     }
 
@@ -2062,7 +2125,8 @@ int32_t InstalldOperator::CallIoctl(int32_t flag, int32_t associatedFlag, int32_
     auto ret = ioctl(fd, flag, &firstArg);
     if (ret != 0) {
         LOG_E(BMS_TAG_INSTALLD, "call ioctl failed errno:%{public}d", errno);
-        close(fd);
+        (void)fclose(f);
+        f = nullptr;
     }
 
     struct code_decrypt_arg secondArg;
@@ -2075,7 +2139,8 @@ int32_t InstalldOperator::CallIoctl(int32_t flag, int32_t associatedFlag, int32_
     ret = ioctl(fd, associatedFlag, &secondArg);
     if (ret != 0) {
         LOG_E(BMS_TAG_INSTALLD, "call ioctl failed errno:%{public}d", errno);
-        close(fd);
+        (void)fclose(f);
+        f = nullptr;
     }
     return ret;
 }
@@ -2123,13 +2188,22 @@ bool InstalldOperator::GenerateKeyIdAndSetPolicy(int32_t uid, const std::string 
             return false;
         }
         // call ioctl to set e policy
-        auto result = ioctl(fd, HMFS_IOC_SET_ASDP_ENCRYPTION_POLICY, &policy);
-        if (result != 0) {
-            LOG_E(BMS_TAG_INSTALLD, "ioctl failed result:%{public}d %{public}d", result, errno);
+        fdsan_fd* fdsanDir = new (std::nothrow) fdsan_fd(fd);
+        if (fdsanDir == nullptr) {
+            LOG_E(BMS_TAG_INSTALLD, "Failed to allocate memory for fdsan_fd");
             close(fd);
             return false;
         }
-        close(fd);
+
+        auto result = ioctl(fd, HMFS_IOC_SET_ASDP_ENCRYPTION_POLICY, &policy);
+        if (result != 0) {
+            LOG_E(BMS_TAG_INSTALLD, "ioctl failed result:%{public}d %{public}d", result, errno);
+            delete fdsanDir;
+            fdsanDir = nullptr;
+            return false;
+        }
+        delete fdsanDir;
+        fdsanDir = nullptr;
     }
     LOG_I(BMS_TAG_INSTALLD, "GenerateKeyIdAndSetPolicy success for %{public}s", bundleName.c_str());
     return true;
@@ -2175,47 +2249,66 @@ bool InstalldOperator::GetAtomicServiceBundleDataDir(const std::string &bundleNa
 
 void InstalldOperator::AddDeleteDfx(const std::string &path)
 {
-    int32_t fd = open(path.c_str(), O_RDONLY);
+    FILE* f = fopen(path.c_str(), "r");
+    if (f == nullptr) {
+        LOG_D(BMS_TAG_INSTALLD, "open dfx path %{public}s failed", path.c_str());
+        return;
+    }
+    int32_t fd = fileno(f);
     if (fd < 0) {
         LOG_D(BMS_TAG_INSTALLD, "open dfx path %{public}s failed", path.c_str());
+        (void)fclose(f);
+        f = nullptr;
         return;
     }
     unsigned int flags = 0;
     int32_t ret = ioctl(fd, HMF_IOCTL_HW_GET_FLAGS, &flags);
     if (ret < 0) {
         LOG_D(BMS_TAG_INSTALLD, "check dfx flag path %{public}s failed errno:%{public}d", path.c_str(), errno);
-        close(fd);
+        (void)fclose(f);
+        f = nullptr;
         return;
     }
     if (flags & HMFS_MONITOR_FL) {
         LOG_D(BMS_TAG_INSTALLD, "Delete Control flag is already set");
-        close(fd);
+        (void)fclose(f);
+        f = nullptr;
         return;
     }
     flags |= HMFS_MONITOR_FL;
     ret = ioctl(fd, HMF_IOCTL_HW_SET_FLAGS, &flags);
     if (ret < 0) {
         LOG_W(BMS_TAG_INSTALLD, "Add dfx flag failed errno:%{public}d path %{public}s", errno, path.c_str());
-        close(fd);
+        (void)fclose(f);
+        f = nullptr;
         return;
     }
     LOG_I(BMS_TAG_INSTALLD, "Delete Control flag of %{public}s is set succeed", path.c_str());
-    close(fd);
+    (void)fclose(f);
+    f = nullptr;
     return;
 }
 
 void InstalldOperator::RmvDeleteDfx(const std::string &path)
 {
-    int32_t fd = open(path.c_str(), O_RDONLY);
+    FILE *f = fopen(path.c_str(), "r");
+    if (f == nullptr) {
+        LOG_D(BMS_TAG_INSTALLD, "open dfx path %{public}s failed", path.c_str());
+        return;
+    }
+    int32_t fd = fileno(f);
     if (fd < 0) {
         LOG_D(BMS_TAG_INSTALLD, "open dfx path %{public}s failed", path.c_str());
+        (void)fclose(f);
+        f = nullptr;
         return;
     }
     unsigned int flags = 0;
     int32_t ret = ioctl(fd, HMF_IOCTL_HW_GET_FLAGS, &flags);
     if (ret < 0) {
         LOG_D(BMS_TAG_INSTALLD, "check dfx flag path %{public}s failed errno:%{public}d", path.c_str(), errno);
-        close(fd);
+        (void)fclose(f);
+        f = nullptr;
         return;
     }
     if (flags & HMFS_MONITOR_FL) {
@@ -2224,12 +2317,14 @@ void InstalldOperator::RmvDeleteDfx(const std::string &path)
         ret = ioctl(fd, HMF_IOCTL_HW_SET_FLAGS, &flags);
         if (ret < 0) {
             LOG_W(BMS_TAG_INSTALLD, "Rmv dfx flag failed errno:%{public}d path %{public}s", errno, path.c_str());
-            close(fd);
+            (void)fclose(f);
+            f = nullptr;
             return;
         }
         LOG_I(BMS_TAG_INSTALLD, "Delete Control flag of %{public}s is Rmv succeed", path.c_str());
     }
-    close(fd);
+    (void)fclose(f);
+    f = nullptr;
     return;
 }
 

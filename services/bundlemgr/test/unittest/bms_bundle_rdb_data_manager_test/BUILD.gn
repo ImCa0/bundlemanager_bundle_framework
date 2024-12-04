@@ -27,6 +27,7 @@ ohos_unittest("BmsBundleRdbDataManagerTest") {
   module_out_path = module_output_path
   include_dirs = [
     "//third_party/jsoncpp/include",
+    "${common_path}/utils/include",
     "${services_path}/bundlemgr/include/rdb/",
     "${services_path}/bundlemgr/include",
     "${services_path}/bundlemgr/test/mock/include",
