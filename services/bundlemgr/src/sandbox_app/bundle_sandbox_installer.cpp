@@ -43,6 +43,16 @@ BundleSandboxInstaller::~BundleSandboxInstaller()
     APP_LOGD("bundle sandbox installer instance is destroyed");
 }
 
+std::string BundleSandboxInstaller::GetCheckResultMsg() const
+{
+    return bundleInstallChecker_->GetCheckResultMsg();
+}
+
+void BundleSandboxInstaller::SetCheckResultMsg(const std::string checkResultMsg) const
+{
+    bundleInstallChecker_->SetCheckResultMsg(checkResultMsg);
+}
+
 ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName, const int32_t &dlpType,
     const int32_t &userId, int32_t &appIndex)
 {
@@ -100,8 +110,17 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
     info.SetIsSandbox(true);
 
     Security::AccessToken::AccessTokenIDEx newTokenIdEx;
-    if (BundlePermissionMgr::InitHapToken(info, userId_, dlpType, newTokenIdEx) != ERR_OK) {
+    Security::AccessToken::TokenInfoResult tokenResult;
+    if (BundlePermissionMgr::InitHapToken(info, userId_, dlpType, newTokenIdEx, tokenResult) != ERR_OK) {
         APP_LOGE("bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
+        auto permissionName = tokenResult.permissionInitResult.permissionName;
+        auto reason = tokenResult.permissionInitResult.reason;
+        std::map<Security::AccessToken::PermissionInitFailReasonEnum, std::string> reasonMap ={
+            { Security::AccessToken::PERMISSION_DISOBEY_ACL, "PERMISSION_DISOBEY_ACL" },
+            { Security::AccessToken::PERMISSION_DISOBEY_EDM, "PERMISSION_DISOBEY_EDM" }
+        };
+        SetCheckResultMsg("PermissionName: " + permissionName + " Reason: " + reasonMap[reason]);
+        APP_LOGE("PermissionName: %{public}s Reason: %{public}s", permissionName.c_str(), reasonMap[reason].c_str());
         return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
     }
 

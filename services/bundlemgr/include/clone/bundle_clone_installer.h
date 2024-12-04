@@ -22,6 +22,7 @@
 #include "bundle_data_mgr.h"
 #include "inner_bundle_info.h"
 #include "event_report.h"
+#include "bundle_install_checker.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -52,6 +53,12 @@ public:
      * @return Returns ERR_OK if the clone apps uninstall successfully; returns error code otherwise.
      */
     ErrCode UninstallAllCloneApps(const std::string &bundleName, int32_t userId = Constants::INVALID_USERID);
+
+    std::unique_ptr<BundleInstallChecker> bundleInstallChecker_ = nullptr;
+    
+    std::string GetCheckResultMsg() const;
+    
+    void SetCheckResultMsg(const std::string checkResultMsg) const;
 
 private:
     ErrCode CreateCloneDataDir(

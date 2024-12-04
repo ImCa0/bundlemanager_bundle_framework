@@ -20,6 +20,7 @@
 
 #include "bundle_data_mgr.h"
 #include "inner_bundle_info.h"
+#include "bundle_install_checker.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -52,6 +53,12 @@ public:
      * @return Returns ERR_OK if the sandbox apps uninstall successfully; returns error code otherwise.
      */
     ErrCode UninstallAllSandboxApps(const std::string &bundleName, int32_t userId = Constants::INVALID_USERID);
+
+    std::unique_ptr<BundleInstallChecker> bundleInstallChecker_ = nullptr;
+    
+    std::string GetCheckResultMsg() const;
+    
+    void SetCheckResultMsg(const std::string checkResultMsg) const;
 
 private:
     ErrCode CreateSandboxDataDir(InnerBundleInfo &info, const int32_t &uid, const int32_t &appIndex) const;

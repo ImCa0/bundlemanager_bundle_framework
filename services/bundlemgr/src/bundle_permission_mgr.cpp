@@ -684,6 +684,24 @@ int32_t BundlePermissionMgr::InitHapToken(const InnerBundleInfo &innerBundleInfo
     return ERR_OK;
 }
 
+int32_t BundlePermissionMgr::InitHapToken(const InnerBundleInfo &innerBundleInfo, const int32_t userId,
+    const int32_t dlpType, Security::AccessToken::AccessTokenIDEx& tokenIdeEx,
+    Security::AccessToken::TokenInfoResult& result)
+{
+    LOG_I(BMS_TAG_DEFAULT, "start, init hap token bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
+    AccessToken::HapInfoParams hapInfo = CreateHapInfoParams(innerBundleInfo, userId, dlpType);
+    AccessToken::HapPolicyParams hapPolicy = CreateHapPolicyParam(innerBundleInfo);
+    auto ret = AccessToken::AccessTokenKit::InitHapToken(hapInfo, hapPolicy, tokenIdeEx, result);
+    if (ret != AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+        LOG_E(BMS_TAG_DEFAULT, "InitHapToken failed, bundleName:%{public}s errCode:%{public}d",
+            innerBundleInfo.GetBundleName().c_str(), ret);
+        return ret;
+    }
+    LOG_I(BMS_TAG_DEFAULT, "bundleName: %{public}s tokenId:%{public}u", innerBundleInfo.GetBundleName().c_str(),
+        tokenIdeEx.tokenIdExStruct.tokenID);
+    return ERR_OK;
+}
+
 int32_t BundlePermissionMgr::UpdateHapToken(
     Security::AccessToken::AccessTokenIDEx& tokenIdeEx, const InnerBundleInfo &innerBundleInfo)
 {
@@ -697,6 +715,29 @@ int32_t BundlePermissionMgr::UpdateHapToken(
     AccessToken::HapPolicyParams hapPolicy = CreateHapPolicyParam(innerBundleInfo);
 
     auto ret = AccessToken::AccessTokenKit::UpdateHapToken(tokenIdeEx, updateHapInfoParams, hapPolicy);
+    if (ret != AccessToken::AccessTokenKitRet::RET_SUCCESS) {
+        LOG_NOFUNC_E(BMS_TAG_DEFAULT, "UpdateHapToken failed, bundleName:%{public}s errCode:%{public}d",
+            innerBundleInfo.GetBundleName().c_str(), ret);
+        return ret;
+    }
+    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "end UpdateHapToken");
+    return ERR_OK;
+}
+
+int32_t BundlePermissionMgr::UpdateHapToken(
+    Security::AccessToken::AccessTokenIDEx& tokenIdeEx, const InnerBundleInfo &innerBundleInfo,
+    Security::AccessToken::TokenInfoResult& result)
+{
+    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "start UpdateHapToken -n %{public}s", innerBundleInfo.GetBundleName().c_str());
+    AccessToken::UpdateHapInfoParams updateHapInfoParams;
+    updateHapInfoParams.appIDDesc = innerBundleInfo.GetAppId();
+    updateHapInfoParams.apiVersion = innerBundleInfo.GetBaseApplicationInfo().apiTargetVersion;
+    updateHapInfoParams.isSystemApp = innerBundleInfo.IsSystemApp();
+    updateHapInfoParams.appDistributionType = innerBundleInfo.GetAppDistributionType();
+
+    AccessToken::HapPolicyParams hapPolicy = CreateHapPolicyParam(innerBundleInfo);
+
+    auto ret = AccessToken::AccessTokenKit::UpdateHapToken(tokenIdeEx, updateHapInfoParams, hapPolicy, result);
     if (ret != AccessToken::AccessTokenKitRet::RET_SUCCESS) {
         LOG_NOFUNC_E(BMS_TAG_DEFAULT, "UpdateHapToken failed, bundleName:%{public}s errCode:%{public}d",
             innerBundleInfo.GetBundleName().c_str(), ret);

@@ -23,6 +23,7 @@
 #include "nocopyable.h"
 
 #include "access_token.h"
+#include "hap_token_info.h"
 #include "bundle_app_spawn_client.h"
 #include "bundle_common_event_mgr.h"
 #include "bundle_data_mgr.h"
@@ -182,6 +183,8 @@ protected:
     std::string GetCheckResultMsg() const;
 
     void SetCheckResultMsg(const std::string checkResultMsg) const;
+
+    void PermissionResult(const Security::AccessToken::TokenInfoResult &tokenResult);
 
     ErrCode RollbackHmpUserInfo(const std::string &bundleName);
 

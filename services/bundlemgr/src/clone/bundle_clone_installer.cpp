@@ -48,6 +48,16 @@ BundleCloneInstaller::~BundleCloneInstaller()
     APP_LOGD("bundle clone installer instance is destroyed");
 }
 
+std::string BundleCloneInstaller::GetCheckResultMsg() const
+{
+    return bundleInstallChecker_->GetCheckResultMsg();
+}
+
+void BundleCloneInstaller::SetCheckResultMsg(const std::string checkResultMsg) const
+{
+    bundleInstallChecker_->SetCheckResultMsg(checkResultMsg);
+}
+
 ErrCode BundleCloneInstaller::InstallCloneApp(const std::string &bundleName,
     const int32_t userId, int32_t &appIndex)
 {
@@ -198,8 +208,17 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
     // 4. generate the accesstoken id and inherit original permissions
     info.SetAppIndex(appIndex);
     Security::AccessToken::AccessTokenIDEx newTokenIdEx;
-    if (BundlePermissionMgr::InitHapToken(info, userId, 0, newTokenIdEx) != ERR_OK) {
+    Security::AccessToken::TokenInfoResult tokenResult;
+    if (BundlePermissionMgr::InitHapToken(info, userId, 0, newTokenIdEx, tokenResult) != ERR_OK) {
         APP_LOGE("bundleName:%{public}s InitHapToken failed", bundleName.c_str());
+        auto permissionName = tokenResult.permissionInitResult.permissionName;
+        auto reason = tokenResult.permissionInitResult.reason;
+        std::map<Security::AccessToken::PermissionInitFailReasonEnum, std::string> reasonMap ={
+            { Security::AccessToken::PERMISSION_DISOBEY_ACL, "PERMISSION_DISOBEY_ACL" },
+            { Security::AccessToken::PERMISSION_DISOBEY_EDM, "PERMISSION_DISOBEY_EDM" }
+        };
+        SetCheckResultMsg("PermissionName: " + permissionName + " Reason: " + reasonMap[reason]);
+        APP_LOGE("PermissionName: %{public}s Reason: %{public}s", permissionName.c_str(), reasonMap[reason].c_str());
         return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
     }
     ScopeGuard applyAccessTokenGuard([&] {
