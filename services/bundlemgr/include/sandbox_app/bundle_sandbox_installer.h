@@ -20,6 +20,7 @@
 
 #include "bundle_data_mgr.h"
 #include "inner_bundle_info.h"
+#include "bundle_install_checker.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -27,6 +28,12 @@ class BundleSandboxInstaller final {
 public:
     BundleSandboxInstaller();
     ~BundleSandboxInstaller();
+
+    std::unique_ptr<BundleInstallChecker> bundleInstallChecker_ = nullptr;
+    
+    std::string GetCheckResultMsg() const;
+    
+    void SetCheckResultMsg(const std::string checkResultMsg) const;
 
     /**
      * @brief The main function for sandbox app installing.

@@ -18,8 +18,11 @@
 
 #include <string>
 
+#include "bundle_app_spawn_client.h"
 #include "bundle_data_mgr.h"
 #include "inner_bundle_info.h"
+#include "event_report.h"
+#include "bundle_install_checker.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -27,6 +30,12 @@ class BundleCloneInstaller final {
 public:
     BundleCloneInstaller();
     ~BundleCloneInstaller();
+
+    std::unique_ptr<BundleInstallChecker> bundleInstallChecker_ = nullptr;
+    
+    std::string GetCheckResultMsg() const;
+    
+    void SetCheckResultMsg(const std::string checkResultMsg) const;
 
     /**
      * @brief The main function for clone app installing.
@@ -58,14 +67,23 @@ private:
     bool AddKeyOperation(const std::string &bundleName, int32_t appIndex, int32_t userId, int32_t uid);
     void DeleteKeyOperation(const std::string &bundleName, int32_t appIndex, int32_t userId, int32_t uid);
     ErrCode GetDataMgr();
+    void UninstallDebugAppSandbox(const std::string &bundleName, const int32_t uid, int32_t appIndex,
+        int32_t userId, const InnerBundleInfo& innerBundleInfo);
 
     ErrCode ProcessCloneBundleInstall(const std::string &bundleName, const int32_t userId, int32_t &appIndex);
     ErrCode ProcessCloneBundleUninstall(const std::string &bundleName, int32_t userId, int32_t appIndex);
+
+    void SendBundleSystemEvent(const std::string &bundleName, BundleEventType bundleEventType,
+        int32_t userId, int32_t appIndex, bool isPreInstallApp, bool isFreeInstallMode,
+        InstallScene preBundleScene, ErrCode errCode);
+    void GetCallingEventInfo(EventInfo &eventInfo);
+
     void ResetInstallProperties();
 
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;
     int32_t uid_ = 0;
     uint32_t accessTokenId_ = 0;
+    uint32_t versionCode_ = 0;
 };
 } // AppExecFwk
 } // OHOS

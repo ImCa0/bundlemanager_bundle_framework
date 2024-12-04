@@ -16,6 +16,7 @@
 #include "bundle_sandbox_installer.h"
 
 #include "ability_manager_helper.h"
+#include "account_helper.h"
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
 #include "datetime_ex.h"
@@ -40,6 +41,16 @@ BundleSandboxInstaller::BundleSandboxInstaller()
 BundleSandboxInstaller::~BundleSandboxInstaller()
 {
     APP_LOGD("bundle sandbox installer instance is destroyed");
+}
+
+std::string BundleSandboxInstaller::GetCheckResultMsg() const
+{
+    return bundleInstallChecker_->GetCheckResultMsg();
+}
+
+void BundleSandboxInstaller::SetCheckResultMsg(const std::string checkResultMsg) const
+{
+    bundleInstallChecker_->SetCheckResultMsg(checkResultMsg);
 }
 
 ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName, const int32_t &dlpType,
@@ -72,7 +83,8 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
     userId_ = userId;
 
     if (!dataMgr_->HasUserId(userId_)) {
-        APP_LOGE("the user %{public}d does not exist when when install sandbox application", userId_);
+        APP_LOGE("the user %{public}d does not exist when when install sandbox application",
+            userId_);
         return ERR_APPEXECFWK_SANDBOX_INSTALL_USER_NOT_EXIST;
     }
 
@@ -98,8 +110,17 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
     info.SetIsSandbox(true);
 
     Security::AccessToken::AccessTokenIDEx newTokenIdEx;
-    if (BundlePermissionMgr::InitHapToken(info, userId_, dlpType, newTokenIdEx) != ERR_OK) {
+    Security::AccessToken::TokenInfoResult tokenResult;
+    if (BundlePermissionMgr::InitHapToken(info, userId_, dlpType, newTokenIdEx, tokenResult) != ERR_OK) {
         APP_LOGE("bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
+        auto permissionName = tokenResult.permissionInitResult.permissionName;
+        auto reason = tokenResult.permissionInitResult.reason;
+        std::map<Security::AccessToken::PermissionInitFailReasonEnum, std::string> reasonMap ={
+            { Security::AccessToken::PERMISSION_DISOBEY_ACL, "PERMISSION_DISOBEY_ACL" },
+            { Security::AccessToken::PERMISSION_DISOBEY_EDM, "PERMISSION_DISOBEY_EDM" }
+        };
+        SetCheckResultMsg("PermissionName: " + permissionName + " Reason: " + reasonMap[reason]);
+        APP_LOGE("PermissionName: %{public}s Reason: %{public}s", permissionName.c_str(), reasonMap[reason].c_str());
         return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
     }
 
@@ -256,8 +277,13 @@ ErrCode BundleSandboxInstaller::CreateSandboxDataDir(
     createDirParam.isDlpSandbox = (appIndex > DLP_SANDBOX_APP_INDEX);
     auto result = InstalldClient::GetInstance()->CreateBundleDataDir(createDirParam);
     if (result != ERR_OK) {
-        APP_LOGE("fail to create sandbox data dir, error is %{public}d", result);
-        return result;
+        // if user is not activated, access el2-el4 may return ok but dir cannot be created
+        if (AccountHelper::IsOsAccountVerified(userId_)) {
+            APP_LOGE("fail to create sandbox data dir, error is %{public}d", result);
+            return result;
+        } else {
+            APP_LOGW("user %{public}d is not activated", userId_);
+        }
     }
     std::string dataBaseDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + ServiceConstants::BUNDLE_EL[1] +
         ServiceConstants::DATABASE + innerDataDir;

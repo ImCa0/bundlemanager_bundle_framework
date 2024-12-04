@@ -16,6 +16,7 @@
 #include "bundle_multiuser_installer.h"
 
 #include "ability_manager_helper.h"
+#include "account_helper.h"
 #include "bms_extension_data_mgr.h"
 #include "bundle_constants.h"
 #include "bundle_mgr_service.h"
@@ -41,6 +42,16 @@ BundleMultiUserInstaller::BundleMultiUserInstaller()
 BundleMultiUserInstaller::~BundleMultiUserInstaller()
 {
     APP_LOGD("~");
+}
+
+std::string BundleMultiUserInstaller::GetCheckResultMsg() const
+{
+    return bundleInstallChecker_->GetCheckResultMsg();
+}
+
+void BundleMultiUserInstaller::SetCheckResultMsg(const std::string checkResultMsg) const
+{
+    bundleInstallChecker_->SetCheckResultMsg(checkResultMsg);
 }
 
 ErrCode BundleMultiUserInstaller::InstallExistedApp(const std::string &bundleName, const int32_t userId)
@@ -138,11 +149,18 @@ ErrCode BundleMultiUserInstaller::ProcessBundleInstall(const std::string &bundle
 
     // 4. generate the accesstoken id and inherit original permissions
     Security::AccessToken::AccessTokenIDEx newTokenIdEx;
-    if (!RecoverHapToken(bundleName, userId, newTokenIdEx, info)) {
-        if (BundlePermissionMgr::InitHapToken(info, userId, 0, newTokenIdEx) != ERR_OK) {
-            APP_LOGE("bundleName:%{public}s InitHapToken failed", bundleName.c_str());
-            return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
-        }
+    Security::AccessToken::TokenInfoResult tokenResult;
+    if (BundlePermissionMgr::InitHapToken(info, userId, 0, newTokenIdEx, tokenResult) != ERR_OK) {
+        APP_LOGE("bundleName:%{public}s InitHapToken failed", bundleName.c_str());
+        auto permissionName = tokenResult.permissionInitResult.permissionName;
+        auto reason = tokenResult.permissionInitResult.reason;
+        std::map<Security::AccessToken::PermissionInitFailReasonEnum, std::string> reasonMap ={
+            { Security::AccessToken::PERMISSION_DISOBEY_ACL, "PERMISSION_DISOBEY_ACL" },
+            { Security::AccessToken::PERMISSION_DISOBEY_EDM, "PERMISSION_DISOBEY_EDM" }
+        };
+        SetCheckResultMsg("PermissionName: " + permissionName + " Reason: " + reasonMap[reason]);
+        APP_LOGE("PermissionName: %{public}s Reason: %{public}s", permissionName.c_str(), reasonMap[reason].c_str());
+        return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
     }
     ScopeGuard applyAccessTokenGuard([&] {
         BundlePermissionMgr::DeleteAccessTokenId(newTokenIdEx.tokenIdExStruct.tokenID);
@@ -190,8 +208,13 @@ ErrCode BundleMultiUserInstaller::CreateDataDir(InnerBundleInfo &info,
     createDirParam.debug = info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
     auto result = InstalldClient::GetInstance()->CreateBundleDataDir(createDirParam);
     if (result != ERR_OK) {
-        APP_LOGE("fail to create data dir, error is %{public}d", result);
-        return result;
+        // if user is not activated, access el2-el4 may return ok but dir cannot be created
+        if (AccountHelper::IsOsAccountVerified(userId)) {
+            APP_LOGE("fail to create data dir, error is %{public}d", result);
+            return result;
+        } else {
+            APP_LOGW("user %{public}d is not activated", userId);
+        }
     }
     APP_LOGI("CreateDataDir successfully");
     return result;
@@ -223,31 +246,6 @@ void BundleMultiUserInstaller::ResetInstallProperties()
 {
     uid_ = 0;
     accessTokenId_ = 0;
-}
-
-bool BundleMultiUserInstaller::RecoverHapToken(const std::string &bundleName, const int32_t userId,
-    Security::AccessToken::AccessTokenIDEx& accessTokenIdEx, const InnerBundleInfo &innerBundleInfo)
-{
-    UninstallBundleInfo uninstallBundleInfo;
-    if (!dataMgr_->GetUninstallBundleInfo(bundleName, uninstallBundleInfo)) {
-        return false;
-    }
-    APP_LOGI("bundleName:%{public}s getUninstallBundleInfo success", bundleName.c_str());
-    if (uninstallBundleInfo.userInfos.empty()) {
-        APP_LOGW("bundleName:%{public}s empty userInfos", bundleName.c_str());
-        return false;
-    }
-    if (uninstallBundleInfo.userInfos.find(std::to_string(userId)) != uninstallBundleInfo.userInfos.end()) {
-        accessTokenIdEx.tokenIdExStruct.tokenID =
-            uninstallBundleInfo.userInfos.at(std::to_string(userId)).accessTokenId;
-        accessTokenIdEx.tokenIDEx = uninstallBundleInfo.userInfos.at(std::to_string(userId)).accessTokenIdEx;
-        if (BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, innerBundleInfo) == ERR_OK) {
-            return true;
-        } else {
-            APP_LOGW("bundleName:%{public}s UpdateHapToken failed", bundleName.c_str());
-        }
-    }
-    return false;
 }
 } // AppExecFwk
 } // OHOS
