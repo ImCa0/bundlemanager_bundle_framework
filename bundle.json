@@ -4,6 +4,7 @@
     "version": "4.0",
     "license": "Apache License 2.0",
     "segment": {
+        
         "destPath": "foundation/bundlemanager/bundle_framework"
     },
     "component": {
