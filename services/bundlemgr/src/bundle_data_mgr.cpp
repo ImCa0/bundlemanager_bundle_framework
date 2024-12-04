@@ -8704,6 +8704,30 @@ ErrCode BundleDataMgr::GetSignatureInfoByBundleName(const std::string &bundleNam
     return ERR_OK;
 }
 
+ErrCode BundleDataMgr::GetSignatureInfoByUid(const int32_t uid, SignatureInfo &signatureInfo) const
+{
+    APP_LOGE("GetSignatureInfoByUid failed for bundle %{public}d", uid);
+    APP_LOGE("lxl ...");
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    std::string bundleName;
+    GetNameForUid(uid, bundleName);
+    LOG_E(BMS_TAG_DEFAULT, "bundleName is %{public}s ", bundleName.c_str());
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGE("lxl ...");
+        APP_LOGE("GetSignatureInfoByUid not find bundleName %{public}s", bundleName.c_str());
+        LOG_E(BMS_TAG_DEFAULT, "%{public}s not exist", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    APP_LOGE("lxl ...");
+    APP_LOGE("GetSignatureInfoByUid  bundleName %{public}s", bundleName.c_str());
+    const InnerBundleInfo &innerBundleInfo = item->second;
+    signatureInfo.appId = innerBundleInfo.GetBaseBundleInfo().appId;
+    signatureInfo.fingerprint = innerBundleInfo.GetBaseApplicationInfo().fingerprint;
+    signatureInfo.appIdentifier = innerBundleInfo.GetAppIdentifier();
+    return ERR_OK;
+}
+
 ErrCode BundleDataMgr::UpdateAppEncryptedStatus(
     const std::string &bundleName, bool isExisted, int32_t appIndex, bool needSaveStorage)
 {

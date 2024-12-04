@@ -3762,6 +3762,18 @@ static ErrCode InnerGetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
     return CommonFunc::ConvertErrCode(ret);
 }
 
+static ErrCode InnerGetSignatureInfoByUid(int32_t uid, SignatureInfo &signatureInfo)
+{
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("iBundleMgr is null");
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
+    }
+    ErrCode ret = iBundleMgr->GetSignatureInfoByUid(uid, signatureInfo);
+    APP_LOGE("ErrCode::InnerGetSignatureInfoByUid %{public}s", signatureInfo.appId.c_str());
+    return CommonFunc::ConvertErrCode(ret);
+}
+
 static void ProcessBundleInfos(
     napi_env env, napi_value result, const std::vector<BundleInfo> &bundleInfos, int32_t flags)
 {
@@ -3842,6 +3854,29 @@ void GetBundleInfoComplete(napi_env env, napi_status status, void *data)
     CommonFunc::NapiReturnDeferred<BundleInfoCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
+void GetSignatureInfoByUidComplete(napi_env env, napi_status status, void *data)
+{
+    APP_LOGE("GetSignatureInfoByUidComplete Call");
+    SignatureInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<SignatureInfoCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    std::unique_ptr<SignatureInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[ARGS_SIZE_TWO] = {0};
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        APP_LOGE("napi_get_null Call");
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[ARGS_POS_ZERO]));
+        APP_LOGE("napi_create_object Call");
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &result[ARGS_POS_ONE]));
+        APP_LOGE("ConvertSignatureInfo Call");
+        CommonFunc::ConvertSignatureInfo(env,
+            asyncCallbackInfo->signatureInfo, result[ARGS_POS_ONE]);
+        APP_LOGE("GetSignatureInfoByUidComplete %{public}s", asyncCallbackInfo->signatureInfo.appId.c_str());
+    }
+    CommonFunc::NapiReturnDeferred<SignatureInfoCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+}
+
 void GetBundleInfoExec(napi_env env, void *data)
 {
     BundleInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<BundleInfoCallbackInfo *>(data);
@@ -3892,6 +3927,22 @@ void GetBundleInfoForSelfExec(napi_env env, void *data)
     }
     asyncCallbackInfo->err = InnerGetBundleInfoForSelf(
         asyncCallbackInfo->flags, asyncCallbackInfo->bundleInfo);
+}
+
+void GetSignatureInfoByUidExec(napi_env env, void *data)
+{
+    SignatureInfoCallbackInfo *asyncCallbackInfo = reinterpret_cast<SignatureInfoCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    auto uid = IPCSkeleton::GetCallingUid();
+    APP_LOGE("IPCSkeleton::GetCallingUid() %{public}d", uid);
+
+    asyncCallbackInfo->uid = uid;
+    asyncCallbackInfo->err = InnerGetSignatureInfoByUid(
+        asyncCallbackInfo->uid, asyncCallbackInfo->signatureInfo);
+    APP_LOGE("ErrCode::InnerGetSignatureInfoByUid %{public}s", asyncCallbackInfo->signatureInfo.appId.c_str());
 }
 
 napi_value GetBundleInfo(napi_env env, napi_callback_info info)
@@ -5404,6 +5455,57 @@ napi_value GetAllAppCloneBundleInfo(napi_env env, napi_callback_info info)
         GetAllAppCloneBundleInfoExec, GetAllAppCloneBundleInfoComplete);
     asyncCallbackInfo.release();
     APP_LOGD("call GetAllAppCloneBundleInfo done");
+    return promise;
+}
+
+napi_value GetSignatureInfoByUid(napi_env env, napi_callback_info info)
+{
+    APP_LOGD("GetSignatureInfoByUid called");
+    APP_LOGE("GetSignatureInfoByUid called");
+
+    auto uid = IPCSkeleton::GetCallingUid();
+    APP_LOGE("IPCSkeleton::GetCallingUid() %{public}d", uid);
+    auto userId = uid / Constants::BASE_USER_RANGE;
+    APP_LOGE("asyncCallbackInfo->userId %{public}d", userId);
+
+    NapiArg args(env, info);
+    SignatureInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) SignatureInfoCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return nullptr;
+    }
+    std::unique_ptr<SignatureInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_TWO)) {
+        APP_LOGE("param count invalid");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+
+    for (size_t i = 0; i < args.GetArgc(); ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if (i == ARGS_POS_ZERO && valueType == napi_number) {
+            if (!CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->uid)) {
+                APP_LOGE("uid invalid");
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_FLAGS, TYPE_NUMBER);
+                return nullptr;
+            }
+        } else if (i == ARGS_POS_ONE) {
+            if (valueType == napi_function) {
+                NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            }
+        } else {
+            APP_LOGE("param check error");
+            BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
+            return nullptr;
+        }
+    }
+
+    auto promise = CommonFunc::AsyncCallNativeMethod<SignatureInfoCallbackInfo>(
+        env, asyncCallbackInfo, "GetSignatureInfoByUid", GetSignatureInfoByUidExec, GetSignatureInfoByUidComplete);
+    callbackPtr.release();
+    APP_LOGD("call GetSignatureInfoByUid done");
+    APP_LOGE("call GetSignatureInfoByUid done");
     return promise;
 }
 
