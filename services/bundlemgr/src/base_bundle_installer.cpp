@@ -355,7 +355,8 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
             .uid = uid,
             .bundleType = static_cast<int32_t>(bundleType_),
             .bundleName = bundleName,
-            .appId = uninstallBundleAppId_
+            .appId = uninstallBundleAppId_,
+            .assetAccessGroups = installParam.assetAccessGroups
         };
 
         if (installParam.concentrateSendEvent) {
@@ -552,7 +553,8 @@ ErrCode BaseBundleInstaller::UninstallBundle(
             .bundleType = static_cast<int32_t>(bundleType_),
             .bundleName = bundleName,
             .modulePackage = modulePackage,
-            .appId = uninstallBundleAppId_
+            .appId = uninstallBundleAppId_,
+            .assetAccessGroups = installParam.assetAccessGroups
         };
         if (NotifyBundleStatus(installRes) != ERR_OK) {
             LOG_W(BMS_TAG_INSTALLER, "notify status failed for installation");

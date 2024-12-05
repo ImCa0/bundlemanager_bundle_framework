@@ -981,6 +981,9 @@ public:
 
     ErrCode GetSignatureInfoByBundleName(const std::string &bundleName, SignatureInfo &signatureInfo) const;
 
+    ErrCode GetAssetAccessGroupsByBundleName(const std::string &bundleName,
+        std::vector<AssetAccessGroups> &assetAccessGroups) const;
+
     ErrCode UpdateAppEncryptedStatus(const std::string &bundleName, bool isExisted,
         int32_t appIndex = 0, bool needSaveStorage = true);
 

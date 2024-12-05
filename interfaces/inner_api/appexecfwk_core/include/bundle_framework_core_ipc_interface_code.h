@@ -194,6 +194,7 @@ enum class BundleMgrInterfaceCode : uint32_t {
     GET_BUNDLE_NAME_BY_APP_ID_OR_APP_IDENTIFIER = 168,
     GET_DIR_BY_BUNDLENAME_AND_APPINDEX = 169,
     GET_ALL_BUNDLE_DIRS = 170,
+	GET_ASSET_ACCESS_GROUPS = 171
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */

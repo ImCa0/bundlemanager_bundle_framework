@@ -1002,6 +1002,9 @@ public:
 
     virtual ErrCode GetSignatureInfoByBundleName(const std::string &bundleName, SignatureInfo &signatureInfo) override;
 
+    virtual ErrCode GetAssetAccessGroupsByBundleName(const std::string &bundleName,
+        std::vector<AssetAccessGroups> &accessGroups) override;
+
     virtual ErrCode AddDesktopShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId) override;
 
     virtual ErrCode DeleteDesktopShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId) override;

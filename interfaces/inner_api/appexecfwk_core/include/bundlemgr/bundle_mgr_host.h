@@ -810,6 +810,8 @@ private:
     ErrCode HandleQueryCloneExtensionAbilityInfoWithAppIndex(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleGetSignatureInfoByBundleName(MessageParcel &data, MessageParcel &reply);
+    
+    ErrCode HandleGetAssetAccessGroupsByBundleName(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleAddDesktopShortcutInfo(MessageParcel &data, MessageParcel &reply);
 

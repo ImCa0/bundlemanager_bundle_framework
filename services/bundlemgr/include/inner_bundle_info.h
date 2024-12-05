@@ -130,6 +130,7 @@ struct InnerModuleInfo {
     std::vector<std::string> nativeLibraryFileNames;
     std::vector<std::string> querySchemes;
     std::vector<std::string> preloads;
+    std::vector<AssetAccessGroups> assetAccessGroups;
     std::vector<HnpPackage> hnpPackages;
     // new version fields
     std::vector<DefinePermission> definePermissions;
@@ -2064,6 +2065,16 @@ public:
     void SetAppEnvironments(std::vector<ApplicationEnvironment> appEnvironments)
     {
         baseApplicationInfo_->appEnvironments = appEnvironments;
+    }
+
+    std::vector<AssetAccessGroups> GetAssetAccessGroups() const
+    {
+        return baseApplicationInfo_->assetAccessGroups;
+    }
+
+    void SetAssetAccessGroups(std::vector<AssetAccessGroups> &assetAccessGroups)
+    {
+        baseApplicationInfo_->assetAccessGroups = assetAccessGroups;
     }
 
     int32_t GetMaxChildProcess() const
