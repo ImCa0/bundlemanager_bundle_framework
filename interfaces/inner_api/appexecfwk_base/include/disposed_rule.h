@@ -28,6 +28,7 @@ namespace AppExecFwk {
 enum class ComponentType {
     UI_ABILITY = 1,
     UI_EXTENSION = 2,
+    EXTENSION = 3,
 };
 
 enum class DisposedType {
