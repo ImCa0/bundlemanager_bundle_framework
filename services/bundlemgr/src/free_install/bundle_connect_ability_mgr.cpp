@@ -97,10 +97,16 @@ BundleConnectAbilityMgr::~BundleConnectAbilityMgr()
 bool BundleConnectAbilityMgr::ProcessPreloadCheck(const TargetAbilityInfo &targetAbilityInfo)
 {
     LOG_D(BMS_TAG_DEFAULT, "ProcessPreloadCheck");
-    auto preloadCheckFunc = [this, targetAbilityInfo]() {
+    std::weak_ptr<BundleConnectAbilityMgr> weakPtr = weak_from_this();
+    auto preloadCheckFunc = [weakPtr, targetAbilityInfo]() {
         BundleMemoryGuard memoryGuard;
         int32_t flag = ServiceCenterFunction::CONNECT_PRELOAD_INSTALL;
-        this->ProcessPreloadRequestToServiceCenter(flag, targetAbilityInfo);
+        auto sharedPtr = weakPtr.lock();
+        if (sharedPtr == nullptr) {
+            APP_LOGE("sharedPtr is null");
+            return;
+        }
+        sharedPtr->ProcessPreloadRequestToServiceCenter(flag, targetAbilityInfo);
     };
     ffrt::submit(preloadCheckFunc);
     return true;
@@ -334,10 +340,16 @@ bool BundleConnectAbilityMgr::SilentInstall(TargetAbilityInfo &targetAbilityInfo
         }
     }
 
-    auto silentInstallFunc = [this, targetAbilityInfo, want, userId, freeInstallParams]() {
+    std::weak_ptr<BundleConnectAbilityMgr> weakPtr = weak_from_this();
+    auto silentInstallFunc = [weakPtr, targetAbilityInfo, want, userId, freeInstallParams]() {
         BundleMemoryGuard memoryGuard;
         int32_t flag = ServiceCenterFunction::CONNECT_SILENT_INSTALL;
-        this->SendRequestToServiceCenter(flag, targetAbilityInfo, want, userId, freeInstallParams);
+        auto sharedPtr = weakPtr.lock();
+        if (sharedPtr == nullptr) {
+            APP_LOGE("sharedPtr is null");
+            return;
+        }
+        sharedPtr->SendRequestToServiceCenter(flag, targetAbilityInfo, want, userId, freeInstallParams);
     };
     ffrt::submit(silentInstallFunc, {}, {}, ffrt::task_attr().qos(ffrt::qos_deadline_request));
     return true;
@@ -347,10 +359,16 @@ bool BundleConnectAbilityMgr::UpgradeCheck(const TargetAbilityInfo &targetAbilit
     const FreeInstallParams &freeInstallParams, int32_t userId)
 {
     LOG_I(BMS_TAG_DEFAULT, "UpgradeCheck");
-    auto upgradeCheckFunc = [this, targetAbilityInfo, want, userId, freeInstallParams]() {
+    std::weak_ptr<BundleConnectAbilityMgr> weakPtr = weak_from_this();
+    auto upgradeCheckFunc = [weakPtr, targetAbilityInfo, want, userId, freeInstallParams]() {
         BundleMemoryGuard memoryGuard;
         int32_t flag = ServiceCenterFunction::CONNECT_UPGRADE_CHECK;
-        this->SendRequestToServiceCenter(flag, targetAbilityInfo, want, userId, freeInstallParams);
+        auto sharedPtr = weakPtr.lock();
+        if (sharedPtr == nullptr) {
+            APP_LOGE("sharedPtr is null");
+            return;
+        }
+        sharedPtr->SendRequestToServiceCenter(flag, targetAbilityInfo, want, userId, freeInstallParams);
     };
     ffrt::submit(upgradeCheckFunc);
     return true;
@@ -360,10 +378,16 @@ bool BundleConnectAbilityMgr::UpgradeInstall(const TargetAbilityInfo &targetAbil
     const FreeInstallParams &freeInstallParams, int32_t userId)
 {
     LOG_I(BMS_TAG_DEFAULT, "UpgradeInstall");
-    auto upgradeInstallFunc = [this, targetAbilityInfo, want, userId, freeInstallParams]() {
+    std::weak_ptr<BundleConnectAbilityMgr> weakPtr = weak_from_this();
+    auto upgradeInstallFunc = [weakPtr, targetAbilityInfo, want, userId, freeInstallParams]() {
         BundleMemoryGuard memoryGuard;
         int32_t flag = ServiceCenterFunction::CONNECT_UPGRADE_INSTALL;
-        this->SendRequestToServiceCenter(flag, targetAbilityInfo, want, userId, freeInstallParams);
+        auto sharedPtr = weakPtr.lock();
+        if (sharedPtr == nullptr) {
+            APP_LOGE("sharedPtr is null");
+            return;
+        }
+        sharedPtr->SendRequestToServiceCenter(flag, targetAbilityInfo, want, userId, freeInstallParams);
     };
     ffrt::submit(upgradeInstallFunc);
     return true;
@@ -721,10 +745,16 @@ void BundleConnectAbilityMgr::OutTimeMonitor(std::string transactId)
     }
     freeInstallParams = node->second;
     lock.unlock();
-    auto RegisterEventListenerFunc = [this, freeInstallParams, transactId]() {
+    std::weak_ptr<BundleConnectAbilityMgr> weakPtr = weak_from_this();
+    auto RegisterEventListenerFunc = [weakPtr, freeInstallParams, transactId]() {
         LOG_I(BMS_TAG_DEFAULT, "RegisterEventListenerFunc");
         BundleMemoryGuard memoryGuard;
-        this->SendCallBack(FreeInstallErrorCode::SERVICE_CENTER_TIMEOUT,
+        auto sharedPtr = weakPtr.lock();
+        if (sharedPtr == nullptr) {
+            APP_LOGE("sharedPtr is null");
+            return;
+        }
+        sharedPtr->SendCallBack(FreeInstallErrorCode::SERVICE_CENTER_TIMEOUT,
             freeInstallParams.want, freeInstallParams.userId, transactId);
     };
     serialQueue_->ScheduleDelayTask(transactId, OUT_TIME, RegisterEventListenerFunc);
