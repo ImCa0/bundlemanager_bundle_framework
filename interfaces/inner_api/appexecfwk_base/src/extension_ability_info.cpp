@@ -177,7 +177,7 @@ bool ReadMetadataFromParcel(Parcel &parcel, std::vector<Metadata> &metadata)
     for (auto i = 0; i < metadataSize; i++) {
         std::unique_ptr<Metadata> meta(parcel.ReadParcelable<Metadata>());
         if (!meta) {
-            APP_LOGE("ReadParcelable<Metadata> failed");
+            APP_LOGE("read metadata failed");
             return false;
         }
         metadata.emplace_back(*meta);
@@ -212,13 +212,13 @@ bool ExtensionAbilityInfo::ReadFromParcel(Parcel &parcel)
     extensionTypeName = Str16ToStr8(parcel.ReadString16());
     visible = parcel.ReadBool();
     if (!ReadMetadataFromParcel(parcel, metadata)) {
-        APP_LOGE("Read meta data failed");
+        APP_LOGE("read meta data failed");
         return false;
     }
 
     std::unique_ptr<ApplicationInfo> appInfo(parcel.ReadParcelable<ApplicationInfo>());
     if (!appInfo) {
-        APP_LOGE("ReadParcelable<ApplicationInfo> failed");
+        APP_LOGE("read appInfo failed");
         return false;
     }
     applicationInfo = *appInfo;
@@ -231,7 +231,7 @@ bool ExtensionAbilityInfo::ReadFromParcel(Parcel &parcel)
     uid = parcel.ReadInt32();
     appIndex = parcel.ReadInt32();
     if (!ReadSkillInfoFromParcel(parcel, skillUri)) {
-        APP_LOGE("Read skill info failed");
+        APP_LOGE("read skill info failed");
         return false;
     }
     extensionProcessMode = static_cast<ExtensionProcessMode>(parcel.ReadInt32());
@@ -241,7 +241,7 @@ bool ExtensionAbilityInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < skillsSize; i++) {
         std::unique_ptr<Skill> extensionSkillPtr(parcel.ReadParcelable<Skill>());
         if (!extensionSkillPtr) {
-            APP_LOGE("ReadParcelable<SkillForExtension> failed");
+            APP_LOGE("read extension skill failed");
             return false;
         }
         skills.emplace_back(*extensionSkillPtr);

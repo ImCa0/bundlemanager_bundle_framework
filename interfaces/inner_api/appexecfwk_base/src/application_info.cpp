@@ -296,7 +296,7 @@ bool ApplicationInfo::ReadMetaDataFromParcel(Parcel &parcel)
         for (int32_t j = 0; j < customizeDataSize; j++) {
             std::unique_ptr<CustomizeData> customizeData(parcel.ReadParcelable<CustomizeData>());
             if (!customizeData) {
-                APP_LOGE("ReadParcelable<CustomizeData> failed");
+                APP_LOGE("read customizeData failed");
                 return false;
             }
             metaData[moduleName].emplace_back(*customizeData);
@@ -374,7 +374,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     iconId = parcel.ReadUint32();
     std::unique_ptr<Resource> iconResourcePtr(parcel.ReadParcelable<Resource>());
     if (!iconResourcePtr) {
-        APP_LOGE("icon ReadParcelable<Resource> failed");
+        APP_LOGE("icon read resource failed");
         return false;
     }
     iconResource = *iconResourcePtr;
@@ -383,7 +383,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     labelId = parcel.ReadUint32();
     std::unique_ptr<Resource> labelResourcePtr(parcel.ReadParcelable<Resource>());
     if (!labelResourcePtr) {
-        APP_LOGE("label ReadParcelable<Resource> failed");
+        APP_LOGE("label read resource failed");
         return false;
     }
     labelResource = *labelResourcePtr;
@@ -392,7 +392,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     descriptionId = parcel.ReadUint32();
     std::unique_ptr<Resource> descriptionResourcePtr(parcel.ReadParcelable<Resource>());
     if (!descriptionResourcePtr) {
-        APP_LOGE("description ReadParcelable<Resource> failed");
+        APP_LOGE("description read resource failed");
         return false;
     }
     descriptionResource = *descriptionResourcePtr;
@@ -464,7 +464,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < moduleInfosSize; i++) {
         std::unique_ptr<ModuleInfo> moduleInfo(parcel.ReadParcelable<ModuleInfo>());
         if (!moduleInfo) {
-            APP_LOGE("ReadParcelable<ModuleInfo> failed");
+            APP_LOGE("read moduleInfo failed");
             return false;
         }
         moduleInfos.emplace_back(*moduleInfo);
@@ -480,7 +480,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
         for (int n = 0; n < hnpSize; ++n) {
             std::unique_ptr<HnpPackage> hnp(parcel.ReadParcelable<HnpPackage>());
             if (!hnp) {
-                APP_LOGE("ReadParcelable<HnpPackage> failed");
+                APP_LOGE("read hnpPackage failed");
                 return false;
             }
             hnpPackages[key].emplace_back(*hnp);
@@ -497,7 +497,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
         for (int n = 0; n < customizeDataSize; ++n) {
             std::unique_ptr<CustomizeData> customizeData(parcel.ReadParcelable<CustomizeData>());
             if (!customizeData) {
-                APP_LOGE("ReadParcelable<CustomizeData> failed");
+                APP_LOGE("read customizeData failed");
                 return false;
             }
             metaData[key].emplace_back(*customizeData);
@@ -514,7 +514,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
         for (int n = 0; n < metaSize; ++n) {
             std::unique_ptr<Metadata> meta(parcel.ReadParcelable<Metadata>());
             if (!meta) {
-                APP_LOGE("ReadParcelable<Metadata> failed");
+                APP_LOGE("read metadata failed");
                 return false;
             }
             metadata[key].emplace_back(*meta);
@@ -537,7 +537,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     multiProjects = parcel.ReadBool();
     std::unique_ptr<AppQuickFix> appQuickFixPtr(parcel.ReadParcelable<AppQuickFix>());
     if (appQuickFixPtr == nullptr) {
-        APP_LOGE("ReadParcelable<AppQuickFixPtr> failed");
+        APP_LOGE("null appQuickFixPtr");
         return false;
     }
     appQuickFix = *appQuickFixPtr;
@@ -568,7 +568,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     for (int32_t i = 0; i < applicationEnvironmentsSize; ++i) {
         std::unique_ptr<ApplicationEnvironment> applicationEnvironment(parcel.ReadParcelable<ApplicationEnvironment>());
         if (!applicationEnvironment) {
-            APP_LOGE("ReadParcelable<ApplicationEnvironment> failed");
+            APP_LOGE("read appEnvironment failed");
             return false;
         }
         appEnvironments.emplace_back(*applicationEnvironment);
@@ -577,7 +577,7 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
 
     std::unique_ptr<MultiAppModeData> multiAppModePtr(parcel.ReadParcelable<MultiAppModeData>());
     if (!multiAppModePtr) {
-        APP_LOGE("icon ReadParcelable<MultiAppMode> failed");
+        APP_LOGE("icon read multiAppMode failed");
         return false;
     }
     multiAppMode = *multiAppModePtr;
@@ -770,9 +770,9 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
 
 void ApplicationInfo::Dump(const std::string &prefix, int fd)
 {
-    APP_LOGI("called dump ApplicationInfo");
+    APP_LOGI("begin");
     if (fd < 0) {
-        APP_LOGE("dump ApplicationInfo fd error");
+        APP_LOGE("dump fd error");
         return;
     }
     int flags = fcntl(fd, F_GETFL);
@@ -858,7 +858,7 @@ void from_json(const nlohmann::json &jsonObject, Resource &resource)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read Resource error : %{public}d", parseResult);
+        APP_LOGE("read resource error : %{public}d", parseResult);
     }
 }
 
@@ -908,7 +908,7 @@ void from_json(const nlohmann::json &jsonObject, HnpPackage &hnpPackage)
         true,
         parseResult);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read Resource error %{public}d", parseResult);
+        APP_LOGE("read resource error %{public}d", parseResult);
     }
 }
 

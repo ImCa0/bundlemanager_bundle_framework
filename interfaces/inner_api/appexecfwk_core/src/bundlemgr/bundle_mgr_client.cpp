@@ -38,7 +38,7 @@ BundleMgrClient::~BundleMgrClient()
 ErrCode BundleMgrClient::GetNameForUid(const int uid, std::string &name)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     return impl_->GetNameForUid(uid, name);
@@ -58,7 +58,7 @@ ErrCode BundleMgrClient::GetBundlePackInfo(
     const std::string &bundleName, const BundlePackFlag flag, BundlePackInfo &bundlePackInfo, int32_t userId)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     return impl_->GetBundlePackInfo(bundleName, flag, bundlePackInfo, userId);
@@ -67,7 +67,7 @@ ErrCode BundleMgrClient::GetBundlePackInfo(
 ErrCode BundleMgrClient::CreateBundleDataDir(int32_t userId)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     return impl_->CreateBundleDataDir(userId);
@@ -77,7 +77,7 @@ bool BundleMgrClient::GetHapModuleInfo(const std::string &bundleName, const std:
     HapModuleInfo &hapModuleInfo)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return false;
     }
     return impl_->GetHapModuleInfo(bundleName, hapName, hapModuleInfo);
@@ -87,7 +87,7 @@ bool BundleMgrClient::GetResConfigFile(const HapModuleInfo &hapModuleInfo, const
     std::vector<std::string> &profileInfos) const
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return false;
     }
     return impl_->GetResConfigFile(hapModuleInfo, metadataName, profileInfos);
@@ -97,7 +97,7 @@ bool BundleMgrClient::GetResConfigFile(const ExtensionAbilityInfo &extensionInfo
     std::vector<std::string> &profileInfos) const
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return false;
     }
     return impl_->GetResConfigFile(extensionInfo, metadataName, profileInfos);
@@ -107,7 +107,7 @@ bool BundleMgrClient::GetResConfigFile(const AbilityInfo &abilityInfo, const std
     std::vector<std::string> &profileInfos) const
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return false;
     }
     return impl_->GetResConfigFile(abilityInfo, metadataName, profileInfos);
@@ -117,7 +117,7 @@ bool BundleMgrClient::GetProfileFromExtension(const ExtensionAbilityInfo &extens
     const std::string &metadataName, std::vector<std::string> &profileInfos) const
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return false;
     }
     return impl_->GetProfileFromExtension(extensionInfo, metadataName, profileInfos);
@@ -127,7 +127,7 @@ bool BundleMgrClient::GetProfileFromAbility(const AbilityInfo &abilityInfo, cons
     std::vector<std::string> &profileInfos) const
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return false;
     }
     return impl_->GetProfileFromAbility(abilityInfo, metadataName, profileInfos);
@@ -137,7 +137,7 @@ bool BundleMgrClient::GetProfileFromHap(const HapModuleInfo &hapModuleInfo, cons
     std::vector<std::string> &profileInfos) const
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return false;
     }
     return impl_->GetProfileFromHap(hapModuleInfo, metadataName, profileInfos);
@@ -147,7 +147,7 @@ ErrCode BundleMgrClient::InstallSandboxApp(const std::string &bundleName, int32_
     int32_t &appIndex)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
     }
     return impl_->InstallSandboxApp(bundleName, dlpType, userId, appIndex);
@@ -166,7 +166,7 @@ ErrCode BundleMgrClient::GetSandboxBundleInfo(
     const std::string &bundleName, int32_t appIndex, int32_t userId, BundleInfo &info)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR;
     }
     return impl_->GetSandboxBundleInfo(bundleName, appIndex, userId, info);
@@ -176,7 +176,7 @@ ErrCode BundleMgrClient::GetSandboxAbilityInfo(const Want &want, int32_t appInde
     AbilityInfo &abilityInfo)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR;
     }
     return impl_->GetSandboxAbilityInfo(want, appIndex, flags, userId, abilityInfo);
@@ -186,7 +186,7 @@ ErrCode BundleMgrClient::GetSandboxExtAbilityInfos(const Want &want, int32_t app
     std::vector<ExtensionAbilityInfo> &extensionInfos)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR;
     }
     return impl_->GetSandboxExtAbilityInfos(want, appIndex, flags, userId, extensionInfos);
@@ -196,7 +196,7 @@ ErrCode BundleMgrClient::GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo,
     HapModuleInfo &hapModuleInfo)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return ERR_APPEXECFWK_SANDBOX_QUERY_INTERNAL_ERROR;
     }
     return impl_->GetSandboxHapModuleInfo(abilityInfo, appIndex, userId, hapModuleInfo);
@@ -206,7 +206,7 @@ ErrCode BundleMgrClient::GetDirByBundleNameAndAppIndex(const std::string &bundle
     std::string &dataDir)
 {
     if (impl_ == nullptr) {
-        APP_LOGE("Bundle mgr client impl is nullptr");
+        APP_LOGE("null impl_");
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
     return impl_->GetDirByBundleNameAndAppIndex(bundleName, appIndex, dataDir);

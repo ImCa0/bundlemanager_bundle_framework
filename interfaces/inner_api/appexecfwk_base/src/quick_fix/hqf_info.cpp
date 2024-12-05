@@ -87,7 +87,7 @@ void from_json(const nlohmann::json &jsonObject, HqfInfo &hqfInfo)
         false,
         parseResult);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "read module hqfInfo from jsonObject error, error code : %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module hqfInfo error, error code : %{public}d", parseResult);
     }
 }
 

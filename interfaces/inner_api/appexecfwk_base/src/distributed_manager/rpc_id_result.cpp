@@ -218,7 +218,7 @@ bool RpcIdResult::ReadFromParcel(Parcel &parcel)
     resultMsg = Str16ToStr8(parcel.ReadString16());
     std::unique_ptr<SummaryAbilityInfo> summaryAbilityInfo(parcel.ReadParcelable<SummaryAbilityInfo>());
     if (!summaryAbilityInfo) {
-        APP_LOGE("ReadParcelable<SummaryAbilityInfo> failed");
+        APP_LOGE("read summaryAbilityInfo failed");
         return false;
     }
     abilityInfo = *summaryAbilityInfo;

@@ -85,7 +85,7 @@ void from_json(const nlohmann::json &jsonObject, CodeProtectBundleInfo &CodeProt
     GetValueIfFindKey<uint32_t>(jsonObject, jsonObjectEnd, APPLICATION_RESERVED_FLAG,
         CodeProtectBundleInfo.applicationReservedFlag, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read CodeProtectBundleInfo jsonObject error : %{public}d", parseResult);
+        APP_LOGE("read error : %{public}d", parseResult);
     }
 }
 }  // namespace AppExecFwk

@@ -40,7 +40,7 @@ bool SharedBundleInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < size; i++) {
         std::unique_ptr<SharedModuleInfo> info(parcel.ReadParcelable<SharedModuleInfo>());
         if (!info) {
-            APP_LOGE("ReadParcelable<SharedModuleInfo> failed");
+            APP_LOGE("read sharedModuleInfo failed");
             return false;
         }
         sharedModuleInfos.emplace_back(*info);
