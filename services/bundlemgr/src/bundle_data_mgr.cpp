@@ -4645,6 +4645,20 @@ void BundleDataMgr::RecycleUidAndGid(const InnerBundleInfo &info)
     BundleUtil::RemoveFsConfig(innerBundleUserInfo.bundleName, ServiceConstants::SHAREFS_CONFIG_PATH);
 }
 
+void BundleDataMgr::RecycleUidAndGid(const std::string &bundleName, int32_t uid, int32_t userId)
+{
+    int32_t bundleId = uid - userId * Constants::BASE_USER_RANGE;
+    std::unique_lock<std::shared_mutex> lock(bundleIdMapMutex_);
+    auto infoItem = bundleIdMap_.find(bundleId);
+    if (infoItem == bundleIdMap_.end()) {
+        return;
+    }
+
+    bundleIdMap_.erase(bundleId);
+    BundleUtil::RemoveFsConfig(bundleName, ServiceConstants::HMDFS_CONFIG_PATH);
+    BundleUtil::RemoveFsConfig(bundleName, ServiceConstants::SHAREFS_CONFIG_PATH);
+}
+
 bool BundleDataMgr::RestoreUidAndGid()
 {
     for (const auto &info : bundleInfos_) {

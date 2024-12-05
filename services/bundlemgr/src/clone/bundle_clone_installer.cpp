@@ -192,7 +192,18 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
     InnerBundleUserInfo tmpUserInfo;
     tmpUserInfo.bundleName = cloneBundleName;
     tmpUserInfo.bundleUserInfo.userId = userId;
-    dataMgr->GenerateUidAndGid(tmpUserInfo);
+
+    bool generateUidAndUidSuccess = false;
+    ScopeGuard generateUidAndGidGuard([&] {
+        if (generateUidAndUidSuccess) {
+            dataMgr->RecycleUidAndGid(cloneBundleName, tmpUserInfo.uid, tmpUserInfo.bundleUserInfo.userId);
+        }
+    });
+    generateUidAndUidSuccess = dataMgr->GenerateUidAndGid(tmpUserInfo);
+    if (!generateUidAndUidSuccess) {
+        APP_LOGE("installCloneApp fail for GenerateUidAndGid fail");
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
     int32_t uid = tmpUserInfo.uid;
 
     // 4. generate the accesstoken id and inherit original permissions
@@ -244,6 +255,7 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
     AddKeyOperation(bundleName, appIndex, userId, uid);
 
     // total to commit, avoid rollback
+    generateUidAndGidGuard.Dismiss();
     applyAccessTokenGuard.Dismiss();
     createCloneDataDirGuard.Dismiss();
     addCloneBundleGuard.Dismiss();
