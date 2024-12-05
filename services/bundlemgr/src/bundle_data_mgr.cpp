@@ -2715,6 +2715,7 @@ ErrCode BundleDataMgr::GetApplicationInfosV9(
 bool BundleDataMgr::GetBundleInfo(
     const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo, int32_t userId) const
 {
+    LOG_D(BMS_TAG_QUERY, "begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::vector<InnerBundleUserInfo> innerBundleUserInfos;
     if (userId == Constants::ANY_USERID) {
@@ -3225,6 +3226,7 @@ bool BundleDataMgr::GetBundleInfosByMetaData(
 bool BundleDataMgr::GetBundleList(
     std::vector<std::string> &bundleNames, int32_t userId) const
 {
+    APP_LOGD("begin");
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         return false;
@@ -5137,6 +5139,7 @@ bool BundleDataMgr::GetFormsInfoByApp(const std::string &bundleName, std::vector
 bool BundleDataMgr::GetShortcutInfos(
     const std::string &bundleName, int32_t userId, std::vector<ShortcutInfo> &shortcutInfos) const
 {
+    APP_LOGD("begin");
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
         APP_LOGW("input invalid userid, bundleName:%{public}s, userId:%{public}d", bundleName.c_str(), userId);
@@ -5152,6 +5155,7 @@ bool BundleDataMgr::GetShortcutInfos(
         return false;
     }
     GetShortcutInfosByInnerBundleInfo(innerBundleInfo, shortcutInfos);
+    APP_LOGD("end");
     return true;
 }
 
@@ -5485,6 +5489,7 @@ bool BundleDataMgr::GetInnerBundleUserInfos(
         innerBundleUserInfos.emplace_back(userInfo.second);
     }
 
+    APP_LOGD("end");
     return !innerBundleUserInfos.empty();
 }
 
