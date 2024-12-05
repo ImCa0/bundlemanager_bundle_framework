@@ -570,6 +570,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_SIGNATURE_INFO):
             errCode = this->HandleGetSignatureInfoByBundleName(data, reply);
             break;
+        case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_SIGNATURE_INFO_BY_UID):
+            errCode = this->HandleGetSignatureInfoByUid(data, reply);
+            break;
         case static_cast<uint32_t>(BundleMgrInterfaceCode::SET_CLONE_APPLICATION_ENABLED):
             errCode = this->HandleSetCloneApplicationEnabled(data, reply);
             break;
@@ -3986,6 +3989,26 @@ ErrCode BundleMgrHost::HandleGetSignatureInfoByBundleName(MessageParcel &data, M
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (ret == ERR_OK) {
+        return WriteParcelInfoIntelligent<SignatureInfo>(info, reply);
+    }
+    return ret;
+}
+
+ErrCode BundleMgrHost::HandleGetSignatureInfoByUid(MessageParcel &data, MessageParcel &reply)
+{
+    APP_LOGE("HandleGetSignatureInfoByUid");
+    APP_LOGE("lxl ...");
+    int32_t uid = data.ReadInt32();
+    SignatureInfo info;
+    ErrCode ret = GetSignatureInfoByUid(uid, info);
+    APP_LOGE("BundleMgrHost::HandleGetSignatureInfoByUid %{public}s", info.appId.c_str());
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("lxl ...");
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret == ERR_OK) {
+        APP_LOGE("lxl ...");
         return WriteParcelInfoIntelligent<SignatureInfo>(info, reply);
     }
     return ret;

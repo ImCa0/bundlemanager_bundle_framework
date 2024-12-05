@@ -7891,4 +7891,49 @@ HWTEST_F(BmsBundleDataMgrTest, CreateNewUser_0100, Function | SmallTest | Level0
     auto res = bundleUserMgrHostImpl_->CreateNewUser(TEST_UID, disallowList);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
 }
+
+/**
+ * @tc.number: GetSignatureInfoByUid_0001
+ * @tc.name: GetSignatureInfoByUid_0001
+ * ShortcutInfo
+ * @tc.desc: test GetSignatureInfoByUid_0001(MessageParcel &data, MessageParcel &reply)
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetSignatureInfoByUid_0001, Function | MediumTest | Level1)
+{
+    std::shared_ptr<BundleDataMgr> localBundleDataMgr = std::make_shared<BundleDataMgr>();
+    ASSERT_NE(localBundleDataMgr, nullptr);
+    SignatureInfo signatureInfo;
+    ErrCode ret = localBundleDataMgr->GetSignatureInfoByUid(100, signatureInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetSignatureInfoByUid_0002
+ * @tc.name: GetSignatureInfoByUid_0002
+ * ShortcutInfo
+ * @tc.desc: test GetSignatureInfoByUid_0002(MessageParcel &data, MessageParcel &reply)
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetSignatureInfoByUid_0002, Function | MediumTest | Level1)
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    std::shared_ptr<BundleMgrProxy> localBundleMgrProxy = std::make_shared<BundleMgrProxy>(remoteObject);
+    SignatureInfo signatureInfo;
+    ErrCode ret = localBundleMgrProxy->GetSignatureInfoByUid(100, signatureInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetSignatureInfoByUid_0003
+ * @tc.name: GetSignatureInfoByUid_0003
+ * ShortcutInfo
+ * @tc.desc: test GetSignatureInfoByUid_0003(MessageParcel &data, MessageParcel &reply)
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetSignatureInfoByUid_0003, Function | MediumTest | Level1)
+{
+    SignatureInfo signatureInfo;
+    ErrCode ret = bundleMgrHostImpl_->GetSignatureInfoByUid(100, signatureInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
 } // OHOS
