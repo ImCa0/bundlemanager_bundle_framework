@@ -506,7 +506,8 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, CheckNeedInstall_0500, Function | 
     InnerBundleInfo oldInfo;
     bool isDowngrade = false;
     bool result = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo, isDowngrade);
-    EXPECT_FALSE(result);
+    EXPECT_TRUE(result);
+    EXPECT_TRUE(appServiceFwkInstaller.moduleUpdate_);
 
     DeleteBundleInfo(BUNDLE_NAME);
 }
@@ -545,6 +546,47 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, CheckNeedInstall_0600, Function | 
     bool result = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo, isDowngrade);
 
     EXPECT_FALSE(result);
+    DeleteBundleInfo(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: CheckNeedInstall_0700
+ * @tc.name: test CheckNeedInstall
+ * @tc.desc: 1.Test the CheckNeedInstall
+*/
+HWTEST_F(BmsBundleAppServiceFwkInstallerTest, CheckNeedInstall_0700, Function | SmallTest | Level0)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    InitAppServiceFwkInstaller(appServiceFwkInstaller);
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.bundleName = BUNDLE_NAME;
+    innerBundleInfo.baseBundleInfo_->versionCode = VERSION;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    AddBundleInfo(BUNDLE_NAME, innerBundleInfo);
+    auto dataMgr = bundleMgrService_->GetDataMgr();
+    EXPECT_NE(dataMgr, nullptr);
+    if (dataMgr == nullptr) {
+        return;
+    }
+
+    InnerBundleInfo newInfo;
+    bool getRes = dataMgr->FetchInnerBundleInfo(BUNDLE_NAME, newInfo);
+    EXPECT_TRUE(getRes);
+
+    appServiceFwkInstaller.bundleName_ = BUNDLE_NAME;
+    appServiceFwkInstaller.versionCode_ = newInfo.GetVersionCode() + 1;
+    infos[VERSION_ONE_LIBRARY_ONE_PATH] = newInfo;
+
+    InnerBundleInfo oldInfo;
+    bool isDowngrade = false;
+    bool result = appServiceFwkInstaller.CheckNeedInstall(infos, oldInfo, isDowngrade);
+    EXPECT_TRUE(result);
+    EXPECT_FALSE(isDowngrade);
+    EXPECT_TRUE(appServiceFwkInstaller.versionUpgrade_);
+
     DeleteBundleInfo(BUNDLE_NAME);
 }
 

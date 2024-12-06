@@ -507,6 +507,71 @@ HWTEST_F(BmsEventHandlerTest, InnerProcessUninstallModule_0200, Function | Small
 }
 
 /**
+ * @tc.number: InnerIsSystemHspNeedUpdate_0010
+ * @tc.name: InnerIsSystemHspNeedUpdate
+ * @tc.desc: test InnerIsSystemHspNeedUpdate
+ */
+HWTEST_F(BmsEventHandlerTest, InnerIsSystemHspNeedUpdate_0010, Function | SmallTest | Level0)
+{
+    InnerBundleInfo oldBundleInfo;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    bool ret = handler->InnerIsSystemHspNeedUpdate(oldBundleInfo, infos);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InnerIsSystemHspNeedUpdate_0020
+ * @tc.name: InnerIsSystemHspNeedUpdate
+ * @tc.desc: test InnerIsSystemHspNeedUpdate
+ */
+HWTEST_F(BmsEventHandlerTest, InnerIsSystemHspNeedUpdate_0020, Function | SmallTest | Level0)
+{
+    InnerBundleInfo oldBundleInfo;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    infos[BUNDLE_NAME] = oldBundleInfo;
+    oldBundleInfo.baseBundleInfo_->versionCode = 10000;
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    bool ret = handler->InnerIsSystemHspNeedUpdate(oldBundleInfo, infos);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InnerIsSystemHspNeedUpdate_0030
+ * @tc.name: InnerIsSystemHspNeedUpdate
+ * @tc.desc: test InnerIsSystemHspNeedUpdate
+ */
+HWTEST_F(BmsEventHandlerTest, InnerIsSystemHspNeedUpdate_0030, Function | SmallTest | Level0)
+{
+    InnerBundleInfo oldBundleInfo;
+    oldBundleInfo.baseBundleInfo_->versionCode = 10000;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo newBundleInfo;
+    newBundleInfo.baseBundleInfo_->versionCode = 20000;
+    infos[BUNDLE_NAME] = newBundleInfo;
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    bool ret = handler->InnerIsSystemHspNeedUpdate(oldBundleInfo, infos);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: InnerIsSystemHspNeedUpdate_0040
+ * @tc.name: InnerIsSystemHspNeedUpdate
+ * @tc.desc: test InnerIsSystemHspNeedUpdate
+ */
+HWTEST_F(BmsEventHandlerTest, InnerIsSystemHspNeedUpdate_0040, Function | SmallTest | Level0)
+{
+    InnerBundleInfo oldBundleInfo;
+    oldBundleInfo.baseBundleInfo_->versionCode = 10000;
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo newBundleInfo;
+    infos[BUNDLE_NAME] = newBundleInfo;
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    bool ret = handler->InnerIsSystemHspNeedUpdate(oldBundleInfo, infos);
+    EXPECT_TRUE(ret);
+}
+
+/**
  * @tc.number: ProcessOTAInstallSystemSharedBundle_0100
  * @tc.name: ProcessOTAInstallSystemSharedBundle
  * @tc.desc: test ProcessOTAInstallSystemSharedBundle with empty filePath
