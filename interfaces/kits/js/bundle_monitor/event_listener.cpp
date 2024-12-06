@@ -132,14 +132,17 @@ void EventListener::EmitOnUV(const std::string &bundleName, int32_t userId, int3
     int ret = uv_queue_work(
         loop, work, [](uv_work_t* work) { APP_LOGI("EmitOnUV asyn work done"); },
         [](uv_work_t* work, int status) {
+            APP_LOGI("JsCallback");
             AsyncCallbackInfo* asyncCallbackInfo = reinterpret_cast<AsyncCallbackInfo*>(work->data);
             if (asyncCallbackInfo == nullptr) {
+                APP_LOGE("call back is null");
                 return;
             }
             std::unique_ptr<AsyncCallbackInfo> callbackPtr {asyncCallbackInfo};
             napi_handle_scope scope = nullptr;
             napi_open_handle_scope(asyncCallbackInfo->env, &scope);
             if (scope == nullptr) {
+                APP_LOGE("scope is null");
                 return;
             }
             napi_value callback = nullptr;
