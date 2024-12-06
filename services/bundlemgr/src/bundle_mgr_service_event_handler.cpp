@@ -2033,6 +2033,33 @@ void BMSEventHandler::InnerProcessRebootSharedBundleInstall(
     }
 }
 
+bool BMSEventHandler::InnerIsSystemHspNeedUpdate(
+    const InnerBundleInfo &oldBundleInfo,
+    const std::unordered_map<std::string, InnerBundleInfo> &infos)
+{
+    if (infos.empty()) {
+        LOG_E(BMS_TAG_DEFAULT, "-n %{public}s infos empty", oldBundleInfo.GetBundleName().c_str());
+        return false;
+    }
+    uint32_t newVersionCode = infos.begin()->second.GetVersionCode();
+    uint32_t oldVersionCode = oldBundleInfo.GetVersionCode();
+    if (oldVersionCode < newVersionCode) {
+        return true;
+    }
+
+    if (oldVersionCode > newVersionCode) {
+        LOG_W(BMS_TAG_DEFAULT, "-n %{public}s versionCode is lower than the installed",
+            oldBundleInfo.GetBundleName().c_str());
+        return false;
+    }
+    for (const auto &item : infos) {
+        if (IsNeedToUpdateSharedHspByHash(oldBundleInfo, item.second)) {
+            return true;
+        }
+    }
+    return !IsHspPathExist(oldBundleInfo);
+}
+
 void BMSEventHandler::InnerProcessRebootSystemHspInstall(const std::list<std::string> &scanPathList)
 {
     LOG_NOFUNC_I(BMS_TAG_DEFAULT, "InnerProcessRebootSystemHspInstall");
@@ -2068,17 +2095,10 @@ void BMSEventHandler::InnerProcessRebootSystemHspInstall(const std::list<std::st
             LOG_W(BMS_TAG_DEFAULT, "app(%{public}s) has been uninstalled and do not OTA install", bundleName.c_str());
             continue;
         }
-        if (oldBundleInfo.GetVersionCode() > versionCode) {
-            LOG_D(BMS_TAG_DEFAULT, "the installed version is up-to-date");
+        if (!InnerIsSystemHspNeedUpdate(oldBundleInfo, infos)) {
+            LOG_I(BMS_TAG_DEFAULT, "OTA system hsp %{public}s no need to update, version %{public}d",
+                bundleName.c_str(), versionCode);
             continue;
-        }
-        if (oldBundleInfo.GetVersionCode() == versionCode) {
-            for (const auto &item : infos) {
-                if (!IsNeedToUpdateSharedHspByHash(oldBundleInfo, item.second)) {
-                    LOG_D(BMS_TAG_DEFAULT, "the installed version is up-to-date");
-                    continue;
-                }
-            }
         }
         SavePreInstallExceptionAppService(scanPath);
         auto ret = OTAInstallSystemHsp({scanPath});
@@ -3757,7 +3777,6 @@ void BMSEventHandler::PatchSystemBundleInstall(const std::string &path, bool isO
 
 bool BMSEventHandler::IsHapPathExist(const BundleInfo &bundleInfo)
 {
-    LOG_I(BMS_TAG_DEFAULT, "-n %{public}s need to check hap path exist", bundleInfo.name.c_str());
     if (bundleInfo.hapModuleInfos.empty()) {
         LOG_E(BMS_TAG_DEFAULT, "-n %{public}s has no moduleInfo", bundleInfo.name.c_str());
         return false;
@@ -3765,7 +3784,8 @@ bool BMSEventHandler::IsHapPathExist(const BundleInfo &bundleInfo)
     for (const auto &moduleInfo : bundleInfo.hapModuleInfos) {
         if ((moduleInfo.hapPath.find(Constants::BUNDLE_CODE_DIR) == 0) &&
             !BundleUtil::IsExistFile(moduleInfo.hapPath)) {
-            LOG_E(BMS_TAG_DEFAULT, "-p %{public}s hap path not exist", moduleInfo.hapPath.c_str());
+            LOG_E(BMS_TAG_DEFAULT, "-n %{public}s -p %{public}s hap path not exist", bundleInfo.name.c_str(),
+                moduleInfo.hapPath.c_str());
             return false;
         }
     }
@@ -3774,7 +3794,6 @@ bool BMSEventHandler::IsHapPathExist(const BundleInfo &bundleInfo)
 
 bool BMSEventHandler::IsHspPathExist(const InnerBundleInfo &innerBundleInfo)
 {
-    LOG_I(BMS_TAG_DEFAULT, "-n %{public}s need to check hsp path exist", innerBundleInfo.GetBundleName().c_str());
     if (innerBundleInfo.GetInnerModuleInfos().empty()) {
         LOG_E(BMS_TAG_DEFAULT, "-n %{public}s has no moduleInfo", innerBundleInfo.GetBundleName().c_str());
         return false;
@@ -3782,7 +3801,8 @@ bool BMSEventHandler::IsHspPathExist(const InnerBundleInfo &innerBundleInfo)
     for (const auto &moduleInfoIter : innerBundleInfo.GetInnerModuleInfos()) {
         if ((moduleInfoIter.second.hapPath.find(Constants::BUNDLE_CODE_DIR) == 0) &&
             !BundleUtil::IsExistFile(moduleInfoIter.second.hapPath)) {
-            LOG_E(BMS_TAG_DEFAULT, "-p %{public}s hsp path not exist", moduleInfoIter.second.hapPath.c_str());
+            LOG_E(BMS_TAG_DEFAULT, "-n %{public}s -p %{public}s hsp path not exist",
+                innerBundleInfo.GetBundleName().c_str(), moduleInfoIter.second.hapPath.c_str());
             return false;
         }
     }

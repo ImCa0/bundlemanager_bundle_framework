@@ -1012,27 +1012,29 @@ bool AppServiceFwkInstaller::CheckNeedInstall(const std::unordered_map<std::stri
         APP_LOGD("bundleName %{public}s not existed local", bundleName_.c_str());
         return true;
     }
+    auto oldVersionCode = oldInfo.GetVersionCode();
     APP_LOGI_NOFUNC("%{public}s old version:%{public}d, new version:%{public}d",
-        bundleName_.c_str(), oldInfo.GetVersionCode(), versionCode_);
+        bundleName_.c_str(), oldVersionCode, versionCode_);
 
-    if ((oldInfo.GetVersionCode() == versionCode_) &&
+    if ((oldVersionCode == versionCode_) &&
         oldInfo.GetApplicationBundleType() != BundleType::APP_SERVICE_FWK) {
         APP_LOGW("bundle %{public}s type is not same, existing type is %{public}d",
             bundleName_.c_str(), oldInfo.GetApplicationBundleType());
         return false;
     }
-    if (oldInfo.GetVersionCode() > versionCode_) {
+    if (oldVersionCode > versionCode_) {
         isDowngrade = true;
         APP_LOGW("version code is lower than current app service");
         return false;
     }
-
-    for (const auto &item : infos) {
-        if (CheckNeedUpdate(item.second, oldInfo)) {
-            return true;
-        }
+    if (oldVersionCode == versionCode_) {
+        moduleUpdate_ = true;
     }
-    return false;
+    if (oldVersionCode < versionCode_) {
+        APP_LOGI_NOFUNC("fwk upgrade old version:%{public}d new version: %{public}d", oldVersionCode, versionCode_);
+        versionUpgrade_ = true;
+    }
+    return true;
 }
 
 bool AppServiceFwkInstaller::CheckNeedUpdate(const InnerBundleInfo &newInfo, const InnerBundleInfo &oldInfo)

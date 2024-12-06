@@ -541,6 +541,9 @@ private:
     bool InnerProcessUninstallAppServiceModule(const InnerBundleInfo &innerBundleInfo,
         const std::unordered_map<std::string, InnerBundleInfo> &infos, bool &isDownGrade);
 
+    bool InnerIsSystemHspNeedUpdate(const InnerBundleInfo &oldBundleInfo,
+        const std::unordered_map<std::string, InnerBundleInfo> &infos);
+
     bool IsSystemUpgrade();
     bool IsTestSystemUpgrade();
     bool IsSystemFingerprintChanged();
