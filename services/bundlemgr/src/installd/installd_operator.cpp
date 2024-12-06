@@ -623,15 +623,26 @@ void InstalldOperator::ExtractTargetFile(const BundleExtractor &extractor, const
 
 void InstalldOperator::FsyncFile(const std::string &path)
 {
-    int32_t fileFd = open(path.c_str(), O_RDONLY);
+    FILE *fileFp = fopen(path.c_str(), "r");
+    if (fileFp == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "open %{public}s failed", path.c_str());
+        return;
+    }
+    int32_t fileFd = fileno(fileFp);
     if (fileFd < 0) {
         LOG_E(BMS_TAG_INSTALLER, "open %{public}s failed %{public}d", path.c_str(), errno);
+        (void)fclose(fileFp);
+        fileFp = nullptr;
         return;
+    }
+    if (fflush(fileFp) != 0) {
+        LOG_E(BMS_TAG_INSTALLER, "fflush %{public}s failed %{public}d", path.c_str(), errno);
     }
     if (fsync(fileFd) != 0) {
         LOG_E(BMS_TAG_INSTALLER, "fsync %{public}s failed %{public}d", path.c_str(), errno);
     }
-    close(fileFd);
+    (void)fclose(fileFp);
+    fileFp = nullptr;
 }
 
 bool InstalldOperator::DeterminePrefix(const ExtractFileType &extractFileType, const std::string &cpuAbi,
@@ -1969,17 +1980,23 @@ ErrCode InstalldOperator::DecryptSoFile(const std::string &filePath, const std::
         LOG_E(BMS_TAG_INSTALLD, "file is not real path, file path: %{public}s", filePath.c_str());
         return result;
     }
-    auto fd = open(newfilePath.c_str(), O_RDONLY);
+    FILE *fileFp = fopen(newfilePath.c_str(), "r");
+    if (fileFp == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "call fopen failed errno:%{public}d", errno);
+        return INVALID_RETURN_VALUE;
+    }
+    fd = fileno(fileFp);
     if (fd < 0) {
         LOG_E(BMS_TAG_INSTALLD, "open hap failed errno:%{public}d", errno);
-        close(dev_fd);
+        (void)fclose(fileFp);
+        fileFp = nullptr;
         return result;
     }
     struct stat st;
     if (fstat(fd, &st) == INVALID_RETURN_VALUE) {
         LOG_E(BMS_TAG_INSTALLD, "obtain hap file status faield errno:%{public}d", errno);
-        close(dev_fd);
-        close(fd);
+        (void)fclose(fileFp);
+        fileFp = nullptr;
         return result;
     }
     off_t innerFileSize = fileSize;
@@ -1989,8 +2006,8 @@ ErrCode InstalldOperator::DecryptSoFile(const std::string &filePath, const std::
     void *addr = mmap(NULL, innerFileSize, PROT_READ, MAP_PRIVATE, fd, offset);
     if (addr == MAP_FAILED) {
         LOG_E(BMS_TAG_INSTALLD, "mmap hap file status faield errno:%{public}d", errno);
-        close(dev_fd);
-        close(fd);
+        (void)fclose(fileFp);
+        fileFp = nullptr;
         return result;
     }
 
@@ -1998,8 +2015,8 @@ ErrCode InstalldOperator::DecryptSoFile(const std::string &filePath, const std::
     auto outPutFd = BundleUtil::CreateFileDescriptor(tmpPath, 0);
     if (outPutFd < 0) {
         LOG_E(BMS_TAG_INSTALLD, "create fd for tmp hap file failed");
-        close(dev_fd);
-        close(fd);
+        (void)fclose(fileFp);
+        fileFp = nullptr;
         munmap(addr, innerFileSize);
         return result;
     }
@@ -2007,8 +2024,8 @@ ErrCode InstalldOperator::DecryptSoFile(const std::string &filePath, const std::
         result = ERR_OK;
         LOG_D(BMS_TAG_INSTALLD, "write hap to temp path successfully");
     }
-    close(dev_fd);
-    close(fd);
+    (void)fclose(fileFp);
+    fileFp = nullptr;
     close(outPutFd);
     munmap(addr, innerFileSize);
     return result;
