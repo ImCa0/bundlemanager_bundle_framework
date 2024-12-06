@@ -19,6 +19,7 @@
 
 #include "app_log_tag_wrapper.h"
 #include "app_log_wrapper.h"
+#include "fdsan.h"
 #include "string_ex.h"
 
 namespace OHOS {
@@ -64,9 +65,15 @@ int32_t BundleStreamInstallerProxy::CreateStream(const std::string &fileName)
         return fd;
     }
 
+    fdsan_fd* fdsanShare = new (std::nothrow) fdsan_fd(sharedFd);
+    if (fdsanShare == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "Failed to allocate memory for fdsan_fd");
+        close(sharedFd);
+        return fd;
+    }
     fd = dup(sharedFd);
-    close(sharedFd);
-
+    delete fdsanShare;
+    fdsanShare = nullptr;
     LOG_D(BMS_TAG_INSTALLER, "bundle stream installer proxy create stream end");
     return fd;
 }
@@ -104,10 +111,15 @@ int32_t BundleStreamInstallerProxy::CreateSignatureFileStream(const std::string 
         LOG_E(BMS_TAG_INSTALLER, "fail to CreateSignatureFileStream");
         return fd;
     }
-
+    fdsan_fd* fdsanShare = new (std::nothrow) fdsan_fd(sharedFd);
+    if (fdsanShare == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "Failed to allocate memory for fdsan_fd");
+        close(sharedFd);
+        return fd;
+    }
     fd = dup(sharedFd);
-    close(sharedFd);
-
+    delete fdsanShare;
+    fdsanShare = nullptr;
     LOG_D(BMS_TAG_INSTALLER, "bundle stream installer proxy create stream end");
     return fd;
 }
@@ -146,9 +158,15 @@ int32_t BundleStreamInstallerProxy::CreateSharedBundleStream(const std::string &
         return fd;
     }
 
+    fdsan_fd* fdsanShare = new (std::nothrow) fdsan_fd(sharedFd);
+    if (fdsanShare == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "Failed to allocate memory for fdsan_fd");
+        close(sharedFd);
+        return fd;
+    }
     fd = dup(sharedFd);
-    close(sharedFd);
-
+    delete fdsanShare;
+    fdsanShare = nullptr;
     LOG_D(BMS_TAG_INSTALLER, "bundle stream installer proxy create shared bundle stream end");
     return fd;
 }
@@ -187,9 +205,15 @@ int32_t BundleStreamInstallerProxy::CreatePgoFileStream(const std::string &modul
         return fd;
     }
 
+    fdsan_fd* fdsanShare = new (std::nothrow) fdsan_fd(sharedFd);
+    if (fdsanShare == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "Failed to allocate memory for fdsan_fd");
+        close(sharedFd);
+        return fd;
+    }
     fd = dup(sharedFd);
-    close(sharedFd);
-
+    delete fdsanShare;
+    fdsanShare = nullptr;
     LOG_D(BMS_TAG_INSTALLER, "create pgo file stream end");
     return fd;
 }
