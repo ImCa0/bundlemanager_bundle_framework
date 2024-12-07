@@ -7411,6 +7411,8 @@ void BundleDataMgr::ProcessAllUserDataGroupInfosWhenBundleUpdate(
         if (userId == currentUserId) {
             continue;
         }
+        std::string parentDir = std::string(ServiceConstants::REAL_DATA_PATH) + ServiceConstants::PATH_SEPARATOR
+            + std::to_string(userId);
         bool isParentDirExist = BundleUtil::IsExistDirNoLog(parentDir);
         if (!isParentDirExist) {
             APP_LOGW("group paraent dir %{public}s not exist", parentDir.c_str());
