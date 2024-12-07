@@ -1176,6 +1176,7 @@ void BMSEventHandler::ProcessRebootBundle()
     ProcessRebootQuickFixBundleInstall(QUICK_FIX_APP_PATH, true);
     ProcessRebootQuickFixUnInstallAndRecover(QUICK_FIX_APP_RECOVER_FILE);
     ProcessBundleResourceInfo();
+    ProcessDataGroupInfo();
 #ifdef CHECK_ELDIR_ENABLED
     ProcessCheckAppDataDir();
 #endif
@@ -3793,6 +3794,17 @@ void BMSEventHandler::CheckALLResourceInfo()
     LOG_I(BMS_TAG_DEFAULT, "start");
     std::thread ProcessBundleResourceThread(ProcessBundleResourceInfo);
     ProcessBundleResourceThread.detach();
+}
+
+void BMSEventHandler::ProcessDataGroupInfo()
+{
+    LOG_I(BMS_TAG_DEFAULT, "start");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "dataMgr is nullptr");
+        return;
+    }
+    dataMgr->ScanGroupInfo();
 }
 
 void BMSEventHandler::ProcessBundleResourceInfo()

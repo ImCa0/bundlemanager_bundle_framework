@@ -906,12 +906,34 @@ public:
     bool QueryDataGroupInfos(const std::string &bundleName, int32_t userId, std::vector<DataGroupInfo> &infos) const;
     bool GetGroupDir(const std::string &dataGroupId, std::string &dir,
         int32_t userId = Constants::UNSPECIFIED_USERID) const;
+    void ScanGroupInfo();
     void GenerateDataGroupUuidAndUid(DataGroupInfo &dataGroupInfo, int32_t userId,
-        std::map<std::string, std::pair<int32_t, std::string>> &dataGroupIndexMap) const;
-    void GenerateDataGroupInfos(InnerBundleInfo &innerBundleInfo,
-        const std::vector<std::string> &dataGroupIdList, int32_t userId) const;
-    void GetDataGroupIndexMap(std::map<std::string, std::pair<int32_t, std::string>> &dataGroupIndexMap) const;
+        std::unordered_set<int32_t> &uniqueIdSet) const;
+    void GenerateDataGroupInfos(const std::string &bundleName,
+        const std::unordered_set<std::string> &dataGroupIdList, int32_t userId);
+    void GetDataGroupIndexMap(std::map<std::string, std::pair<int32_t, std::string>> &dataGroupIndexMap,
+        std::unordered_set<int32_t> &uniqueIdSet) const;
     bool IsShareDataGroupId(const std::string &dataGroupId, int32_t userId) const;
+    void GenerateNewUserDataGroupInfos(const std::string &bundleName, int32_t userId);
+    void DeleteUserDataGroupInfos(const std::string &bundleName, int32_t userId);
+    bool IsDataGroupIdExist(const std::string &dataGroupId, int32_t userId) const;
+    void ScanUserDataGroupInfos(const std::string &bundleName);
+    uint32_t GetDataGroupIndex(int32_t uid, int32_t userId) const;
+    uint32_t GetDataGroupUid(uint32_t index, int32_t userId) const;
+    void HandleErrorDataGroupInfos(
+        const std::map<std::string, std::set<std::string>> &errorBundleNames,
+        std::map<uint32_t, std::string> &groupIndexMap,
+        std::map<std::string, uint32_t> &groupIdMap);
+    void HandleErrorDataGroupInfos(
+        const std::map<std::string, std::vector<std::string>> &errorBundleGroupIds,
+        const std::map<std::string, uint32_t> &groupIdMap);
+    void HandleErrorDataGroupInfo(
+        const std::string &bundleName, const std::string &dataGroupId, uint32_t index);
+    void RemoveOldGroupDirs(const InnerBundleInfo &oldInfo) const;
+    void DeleteGroupDirsForException(const InnerBundleInfo &oldInfo, int32_t userId) const;
+    bool IsShareDataGroupIdWithNoLock(const std::string &dataGroupId, int32_t userId) const;
+    bool IsDataGroupIdExistWithNoLock(const std::string &dataGroupId, int32_t userId) const;
+    void CreateGroupDirIfNotExist(const DataGroupInfo &dataGroupInfo);
     ErrCode GetJsonProfile(ProfileType profileType, const std::string &bundleName, const std::string &moduleName,
         std::string &profile, int32_t userId) const;
     ErrCode GetJsonProfileByExtractor(const std::string &hapPath, const std::string &profilePath,
