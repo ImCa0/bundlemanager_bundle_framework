@@ -7400,13 +7400,21 @@ void BundleDataMgr::CreateNewDataGroupInfo(const std::string &groupId, const int
     newDataGroupInfo.gid = uid;
 }
 
-void BundleDataMgr::ProcessAllUserDataGroupInfosWhenBundleUpdate(InnerBundleInfo &innerBundleInfo)
+void BundleDataMgr::ProcessAllUserDataGroupInfosWhenBundleUpdate(
+    const int32_t currentUserId, InnerBundleInfo &innerBundleInfo)
 {
     auto dataGroupInfos = innerBundleInfo.GetDataGroupInfos();
     if (dataGroupInfos.empty()) {
         return;
     }
     for (int32_t userId : innerBundleInfo.GetUsers()) {
+        if (userId == currentUserId) {
+            continue;
+        }
+        bool isParentDirExist = BundleUtil::IsExistDirNoLog(parentDir);
+        if (!isParentDirExist) {
+            APP_LOGW("group paraent dir %{public}s not exist", parentDir.c_str());
+        }
         for (const auto &dataItem : dataGroupInfos) {
             std::string groupId = dataItem.first;
             if (dataItem.second.empty()) {
@@ -7417,6 +7425,9 @@ void BundleDataMgr::ProcessAllUserDataGroupInfosWhenBundleUpdate(InnerBundleInfo
             DataGroupInfo dataGroupInfo;
             CreateNewDataGroupInfo(groupId, userId, dataItem.second[0], dataGroupInfo);
             innerBundleInfo.AddDataGroupInfo(groupId, dataGroupInfo);
+            if (isParentDirExist) {
+                CreateGroupDirIfNotExist(dataGroupInfo);
+            }
         }
     }
 }
@@ -7549,6 +7560,12 @@ void BundleDataMgr::GenerateDataGroupInfos(const std::string &bundleName,
     std::map<std::string, std::pair<int32_t, std::string>> dataGroupIndexMap;
     std::unordered_set<int32_t> uniqueIdSet;
     GetDataGroupIndexMap(dataGroupIndexMap, uniqueIdSet);
+    std::string parentDir = std::string(ServiceConstants::REAL_DATA_PATH) + ServiceConstants::PATH_SEPARATOR
+        + std::to_string(dataGroupInfo.userId);
+    bool isParentDirExist = BundleUtil::IsExistDirNoLog(parentDir);
+    if (!isParentDirExist) {
+        APP_LOGW("group paraent dir %{public}s not exist", parentDir.c_str());
+    }
     for (const std::string &groupId : dataGroupIdList) {
         DataGroupInfo dataGroupInfo;
         dataGroupInfo.dataGroupId = groupId;
@@ -7564,22 +7581,18 @@ void BundleDataMgr::GenerateDataGroupInfos(const std::string &bundleName,
             GenerateDataGroupUuidAndUid(dataGroupInfo, userId, uniqueIdSet);
         }
         bundleInfoItem->second.AddDataGroupInfo(groupId, dataGroupInfo);
-        CreateGroupDirIfNotExist(dataGroupInfo);
+        if (isParentDirExist) {
+            CreateGroupDirIfNotExist(dataGroupInfo);
+        }
     }
-    ProcessAllUserDataGroupInfosWhenBundleUpdate(bundleInfoItem->second);
+    ProcessAllUserDataGroupInfosWhenBundleUpdate(userId, bundleInfoItem->second);
 }
 
 void BundleDataMgr::CreateGroupDirIfNotExist(const DataGroupInfo &dataGroupInfo)
 {
-    std::string parentDir = std::string(ServiceConstants::REAL_DATA_PATH) + ServiceConstants::PATH_SEPARATOR
-        + std::to_string(dataGroupInfo.userId);
-    if (!BundleUtil::IsExistDir(parentDir)) {
-        APP_LOGE("group parent dir %{public}s not exist", parentDir.c_str());
-        return;
-    }
-    std::string dir = parentDir + ServiceConstants::DATA_GROUP_PATH + dataGroupInfo.uuid;
-    bool isDirExisted = false;
-    if ((InstalldClient::GetInstance()->IsExistDir(dir, isDirExisted) == ERR_OK) && isDirExisted) {
+    std::string dir = std::string(ServiceConstants::REAL_DATA_PATH) + ServiceConstants::PATH_SEPARATOR
+        + std::to_string(dataGroupInfo.userId) + ServiceConstants::DATA_GROUP_PATH + dataGroupInfo.uuid;
+    if (BundleUtil::IsExistDirNoLog(dir)) {
         APP_LOGI("group dir exist, no need to create");
         return;
     }

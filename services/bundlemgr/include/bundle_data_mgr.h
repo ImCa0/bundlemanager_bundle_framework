@@ -916,7 +916,8 @@ public:
     void GenerateDataGroupInfoForNewUser(const std::string &bundleName, int32_t userId);
     void DeleteUserDataGroupInfos(const std::string &bundleName, int32_t userId, bool keepData);
     bool IsDataGroupIdExistNoLock(const std::string &dataGroupId, int32_t userId) const;
-    void ProcessAllUserDataGroupInfosWhenBundleUpdate(InnerBundleInfo &innerBundleInfo);
+    void ProcessAllUserDataGroupInfosWhenBundleUpdate(const int32_t currentUserId,
+        InnerBundleInfo &innerBundleInfo);
     void RemoveOldGroupDirs(const InnerBundleInfo &oldInfo) const;
     void DeleteGroupDirsForException(const InnerBundleInfo &oldInfo, int32_t userId) const;
     void CreateGroupDirIfNotExist(const DataGroupInfo &dataGroupInfo);
