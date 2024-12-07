@@ -7400,17 +7400,13 @@ void BundleDataMgr::CreateNewDataGroupInfo(const std::string &groupId, const int
     newDataGroupInfo.gid = uid;
 }
 
-void BundleDataMgr::ProcessAllUserDataGroupInfosWhenBundleUpdate(
-    const int32_t currentUserId, InnerBundleInfo &innerBundleInfo)
+void BundleDataMgr::ProcessAllUserDataGroupInfosWhenBundleUpdate(InnerBundleInfo &innerBundleInfo)
 {
     auto dataGroupInfos = innerBundleInfo.GetDataGroupInfos();
     if (dataGroupInfos.empty()) {
         return;
     }
     for (int32_t userId : innerBundleInfo.GetUsers()) {
-        if (userId == currentUserId) {
-            continue;
-        }
         for (const auto &dataItem : dataGroupInfos) {
             std::string groupId = dataItem.first;
             if (dataItem.second.empty()) {
@@ -7570,7 +7566,7 @@ void BundleDataMgr::GenerateDataGroupInfos(const std::string &bundleName,
         bundleInfoItem->second.AddDataGroupInfo(groupId, dataGroupInfo);
         CreateGroupDirIfNotExist(dataGroupInfo);
     }
-    ProcessAllUserDataGroupInfosWhenBundleUpdate(userId, bundleInfoItem->second);
+    ProcessAllUserDataGroupInfosWhenBundleUpdate(bundleInfoItem->second);
 }
 
 void BundleDataMgr::CreateGroupDirIfNotExist(const DataGroupInfo &dataGroupInfo)
