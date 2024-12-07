@@ -3588,6 +3588,22 @@ bool BundleDataMgr::GetBundleStats(const std::string &bundleName,
     return true;
 }
 
+void BundleDataMgr::GetBundleModuleNames(const std::string &bundleName,
+    const int32_t userId, const int32_t appIndex, std::vector<std::string> &moduleNameList) const
+{
+    int32_t responseUserId = -1;
+    int32_t uid = -1;
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    const auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGW("No modules of: %{public}s", bundleName.c_str());
+        return;
+    }
+    responseUserId = infoItem->second.GetResponseUserId(userId);
+    uid = infoItem->second.GetUid(responseUserId, appIndex);
+    infoItem->second.GetModuleNames(moduleNameList);
+}
+
 bool BundleDataMgr::GetAllBundleStats(const int32_t userId, std::vector<int64_t> &bundleStats) const
 {
     std::vector<std::string> bundleNames;
