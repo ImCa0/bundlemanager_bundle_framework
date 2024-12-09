@@ -620,6 +620,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_ALL_BUNDLE_DIRS):
             errCode = HandleGetAllBundleDirs(data, reply);
             break;
+        case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_ASSET_ACCESS_GROUPS):
+            errCode = HandleGetAssetAccessGroupsByBundleName(data, reply);
+            break;
         default :
             APP_LOGW("bundleMgr host receives unknown code %{public}u", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -3986,6 +3989,21 @@ ErrCode BundleMgrHost::HandleGetSignatureInfoByBundleName(MessageParcel &data, M
     }
     if (ret == ERR_OK) {
         return WriteParcelInfoIntelligent<SignatureInfo>(info, reply);
+    }
+    return ret;
+}
+
+ErrCode BundleMgrHost::HandleGetAssetAccessGroupsByBundleName(MessageParcel &data, MessageParcel &reply)
+{
+    std::string name = data.ReadString();
+    std::vector<AssetAccessGroups> info;
+    ErrCode ret = GetAssetAccessGroupsByBundleName(name, info);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret == ERR_OK) {
+        return WriteVectorToParcelIntelligent<AssetAccessGroups>(info, reply);
     }
     return ret;
 }

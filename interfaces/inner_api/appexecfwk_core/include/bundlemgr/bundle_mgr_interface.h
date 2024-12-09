@@ -1545,6 +1545,12 @@ public:
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 
+    virtual ErrCode GetAssetAccessGroupsByBundleName(const std::string &bundleName,
+        std::vector<AssetAccessGroups> &assetAccessGroups)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
     virtual ErrCode UpdateAppEncryptedStatus(const std::string &bundleName, bool isExisted, int32_t appIndex = 0)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;

@@ -54,6 +54,15 @@ bool InstallParam::ReadFromParcel(Parcel &parcel)
         std::string sharedBundleDirPath = Str16ToStr8(parcel.ReadString16());
         sharedBundleDirPaths.emplace_back(sharedBundleDirPath);
     }
+
+    int32_t assetAccessGroupsSize = 0;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, assetAccessGroupsSize);
+    CONTAINER_SECURITY_VERIFY(parcel, assetAccessGroupsSize, &assetAccessGroups);
+    for (int32_t i = 0; i < assetAccessGroupsSize; ++i) {
+        std::string assetAccessGroup = Str16ToStr8(parcel.ReadString16());
+        assetAccessGroups.emplace_back(assetAccessGroup);
+    }
+    
     specifiedDistributionType = Str16ToStr8(parcel.ReadString16());
     additionalInfo = Str16ToStr8(parcel.ReadString16());
     isDataPreloadHap = parcel.ReadBool();
@@ -117,6 +126,11 @@ bool InstallParam::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(sharedBundleDirPaths.size()));
     for (const auto& sharedBundleDirPath : sharedBundleDirPaths) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(sharedBundleDirPath));
+    }
+
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(assetAccessGroups.size()));
+    for (const auto& assetAccessGroup : assetAccessGroups) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(assetAccessGroup));
     }
 
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(specifiedDistributionType));

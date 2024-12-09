@@ -47,6 +47,7 @@ constexpr const char* NAME = "name";
 constexpr const char* IS_VISIBLE = "isVisible";
 constexpr const char* EXPORTED = "exported";
 constexpr const char* PERMISSIONS = "permissions";
+constexpr const char* ASSET_ACCESS_GROUPS = "asset-access-groups";
 constexpr const char* META_DATA = "metadata";
 constexpr const char* ENABLED = "enabled";
 constexpr const char* EXCLUDE_FROM_DOCK = "excludeFromDock";
@@ -870,6 +871,19 @@ void CommonFunc::ConvertMetadata(napi_env env, const Metadata &metadata, napi_va
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "resource", nResource));
 }
 
+void CommonFunc::ConvertAssetAccessGroups(napi_env env, const AssetAccessGroups &assetAccessGroup, napi_value value)
+{
+    napi_value ndeveloperId;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, assetAccessGroup.developerId.c_str(),
+        NAPI_AUTO_LENGTH, &ndeveloperId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "developer-id", ndeveloperId));
+
+    napi_value nassetGroupId;
+    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, assetAccessGroup.assetGroupId.c_str(),
+        NAPI_AUTO_LENGTH, &nassetGroupId));
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, value, "asset-group-id", nassetGroupId));
+}
+
 void CommonFunc::ConvertAbilityInfos(napi_env env, const std::vector<AbilityInfo> &abilityInfos, napi_value value)
 {
     for (size_t index = 0; index < abilityInfos.size(); ++index) {
@@ -1417,6 +1431,16 @@ void CommonFunc::ConvertApplicationInfo(napi_env env, napi_value objAppInfo, con
         NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nPermissions, idx, nPermission));
     }
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, PERMISSIONS, nPermissions));
+
+    napi_value nAssetAccessGroups;
+    NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &nAssetAccessGroups));
+    for (size_t idx = 0; idx < appInfo.assetAccessGroups.size(); idx++) {
+        napi_value nAssetAccessGroup;
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nAssetAccessGroup));
+        ConvertAssetAccessGroups(env, appInfo.assetAccessGroups[idx], nAssetAccessGroup);
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, nAssetAccessGroups, idx, nAssetAccessGroup));
+    }
+    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objAppInfo, ASSET_ACCESS_GROUPS, nAssetAccessGroups));
 
     napi_value nEntryDir;
     NAPI_CALL_RETURN_VOID(

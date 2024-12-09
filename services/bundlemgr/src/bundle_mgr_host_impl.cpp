@@ -4414,6 +4414,18 @@ ErrCode BundleMgrHostImpl::GetSignatureInfoByBundleName(const std::string &bundl
     return dataMgr->GetSignatureInfoByBundleName(bundleName, signatureInfo);
 }
 
+ErrCode BundleMgrHostImpl::GetAssetAccessGroupsByBundleName(const std::string &bundleName,
+    std::vector<AssetAccessGroups> &assetAccessGroups)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return dataMgr->GetAssetAccessGroupsByBundleName(bundleName, assetAccessGroups);
+}
+
 bool BundleMgrHostImpl::CheckCanSetEnable(const std::string &bundleName)
 {
     std::vector<std::string> noDisablingList;

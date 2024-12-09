@@ -65,6 +65,7 @@ struct NotifyBundleEvents {
     std::string appId;
     std::string appIdentifier;
     std::string appDistributionType;
+    std::vector<std::string> assetAccessGroups = {};
 };
 
 class BundleCommonEventMgr {
