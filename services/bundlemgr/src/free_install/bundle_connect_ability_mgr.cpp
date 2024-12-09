@@ -168,6 +168,7 @@ void BundleConnectAbilityMgr::PreloadRequest(int32_t flag, const TargetAbilityIn
         LOG_E(BMS_TAG_DEFAULT, "failed to WriteRemoteObject callbcak");
         return;
     }
+    std::unique_lock<std::mutex> remoteObejctMutexLock(remoteObejctMutex_);
     serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
     if (serviceCenterRemoteObject_ == nullptr) {
         LOG_E(BMS_TAG_DEFAULT, "failed to get remote object");
@@ -493,6 +494,7 @@ bool BundleConnectAbilityMgr::ConnectAbility(const Want &want, const sptr<IRemot
             if (connectState_ != ServiceCenterConnectState::CONNECTED) {
                 WaitFromConnected(lock);
             }
+            std::unique_lock<std::mutex> remoteObejctMutexLock(remoteObejctMutex_);
             serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
         } else {
             LOG_E(BMS_TAG_DEFAULT, "ConnectAbility fail result = %{public}d", result);
@@ -616,6 +618,7 @@ void BundleConnectAbilityMgr::DeathRecipientSendCallback()
     lock.unlock();
 
     connectState_ = ServiceCenterConnectState::DISCONNECTED;
+    std::unique_lock<std::mutex> remoteObejctMutexLock(remoteObejctMutex_);
     serviceCenterRemoteObject_ = nullptr;
     cv_.notify_all();
 
@@ -762,6 +765,7 @@ void BundleConnectAbilityMgr::SendRequest(int32_t flag, const TargetAbilityInfo 
         SendSysEvent(FreeInstallErrorCode::UNDEFINED_ERROR, want, userId);
         return;
     }
+    std::unique_lock<std::mutex> remoteObejctMutexLock(remoteObejctMutex_);
     serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
     if (serviceCenterRemoteObject_ == nullptr) {
         LOG_E(BMS_TAG_DEFAULT, "failed to get remote object");
@@ -792,6 +796,7 @@ void BundleConnectAbilityMgr::SendRequest(int32_t flag, const TargetAbilityInfo 
 bool BundleConnectAbilityMgr::SendRequest(int32_t code, MessageParcel &data, MessageParcel &reply)
 {
     LOG_I(BMS_TAG_DEFAULT, "BundleConnectAbilityMgr::SendRequest to service center");
+    std::unique_lock<std::mutex> remoteObejctMutexLock(remoteObejctMutex_);
     serviceCenterRemoteObject_ = serviceCenterConnection_->GetRemoteObject();
     if (serviceCenterRemoteObject_ == nullptr) {
         LOG_E(BMS_TAG_DEFAULT, "failed to get remote object");
