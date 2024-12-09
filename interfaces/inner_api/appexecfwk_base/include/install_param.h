@@ -158,8 +158,11 @@ public:
 
     bool IsVerifyUninstallRule() const
     {
-        return parameters.find(Constants::VERIFY_UNINSTALL_RULE_KEY) != parameters.end() &&
-               parameters.at(Constants::VERIFY_UNINSTALL_RULE_KEY) == Constants::VERIFY_UNINSTALL_RULE_VALUE;
+        if (parameters.find(Constants::IGNORE_UNINSTALL_RULE_KEY) != parameters.end() &&
+            parameters.at(Constants::IGNORE_UNINSTALL_RULE_KEY) == Constants::IGNORE_UNINSTALL_RULE_VALUE) {
+            return false;
+        }
+        return true;
     }
 
 private:
