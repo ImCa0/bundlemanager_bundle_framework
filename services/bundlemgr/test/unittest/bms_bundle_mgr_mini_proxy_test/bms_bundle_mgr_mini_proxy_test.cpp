@@ -22,6 +22,8 @@ using namespace testing::ext;
 
 namespace OHOS {
 namespace AppExecFwk {
+const int32_t USERID = 0;
+const int32_t APPINDEX = 0;
 class MockBundleMgrMiniProxy : public BundleMgrMiniProxy {
 public:
     explicit MockBundleMgrMiniProxy(const sptr<IRemoteObject>& impl) : BundleMgrMiniProxy(impl) {};
@@ -131,6 +133,57 @@ HWTEST_F(BundleMgrMiniProxyTest, BundleMgrMiniProxy_0004, Function | SmallTest |
     std::string bundleName = "bundleNameTest";
     int32_t ret = bundleleMgrMiniProxyTest.GetUidByBundleName(bundleName, userId, appIndex);
     EXPECT_EQ(ret, 1);
+}
+
+/**
+ * @tc.number: BundleMgrMiniProxy_0005
+ * @tc.name: GetUidByBundleName
+ * @tc.desc: GetUidByBundleName
+ */
+HWTEST_F(BundleMgrMiniProxyTest, BundleMgrMiniProxy_0005, Function | SmallTest | Level0)
+{
+    BundleMgrMiniProxy bundleleMgrMiniProxyTest(nullptr);
+    std::string bundleName = "";
+    int32_t ret = bundleleMgrMiniProxyTest.GetUidByBundleName(bundleName, USERID, APPINDEX);
+    EXPECT_EQ(ret, Constants::INVALID_UID);
+}
+
+/**
+ * @tc.number: BundleMgrMiniProxy_0006
+ * @tc.name: GetNameForUid
+ * @tc.desc: GetNameForUid
+ */
+HWTEST_F(BundleMgrMiniProxyTest, BundleMgrMiniProxy_0006, Function | SmallTest | Level0)
+{
+    BundleMgrMiniProxy bundleleMgrMiniProxyTest(nullptr);
+    std::string name;
+    EXPECT_EQ(bundleleMgrMiniProxyTest.GetNameForUid(USERID, name), ERR_APPEXECFWK_PARCEL_ERROR);
+}
+
+/**
+ * @tc.number: BundleMgrMiniProxy_0007
+ * @tc.name: GetAppIdByBundleName
+ * @tc.desc: GetAppIdByBundleName
+ */
+HWTEST_F(BundleMgrMiniProxyTest, BundleMgrMiniProxy_0007, Function | SmallTest | Level0)
+{
+    BundleMgrMiniProxy bundleleMgrMiniProxyTest(nullptr);
+    std::string bundleName;
+    std::string name = bundleleMgrMiniProxyTest.GetAppIdByBundleName(bundleName, USERID);
+    EXPECT_EQ(name, Constants::EMPTY_STRING);
+}
+
+/**
+ * @tc.number: BundleMgrMiniProxy_0008
+ * @tc.name: GetUidByBundleName
+ * @tc.desc: GetUidByBundleName
+ */
+HWTEST_F(BundleMgrMiniProxyTest, BundleMgrMiniProxy_0008, Function | SmallTest | Level0)
+{
+    BundleMgrMiniProxy bundleleMgrMiniProxyTest(nullptr);
+    std::string bundleName = "";
+    int32_t ret = bundleleMgrMiniProxyTest.GetUidByBundleName(bundleName, USERID);
+    EXPECT_EQ(ret, Constants::INVALID_UID);
 }
 } // namespace AppExecFwk
 } // namespace OHOS
