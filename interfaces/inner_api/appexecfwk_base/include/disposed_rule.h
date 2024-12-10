@@ -62,7 +62,6 @@ public:
 struct UninstallDisposedRule : public Parcelable {
 public:
     std::shared_ptr<AAFwk::Want> want = nullptr;
-    ComponentType componentType = ComponentType::UI_ABILITY;
     int32_t priority = 0;
 
     bool ReadFromParcel(Parcel &parcel);
