@@ -217,11 +217,11 @@ void GetBundleArchiveInfoComplete(napi_env env, napi_status status, void *data)
 
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("begin to GetBundleArchiveInfo");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     GetBundleArchiveInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) GetBundleArchiveInfoCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<GetBundleArchiveInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -256,7 +256,7 @@ napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<GetBundleArchiveInfoCallbackInfo>(
         env, asyncCallbackInfo, GET_BUNDLE_ARCHIVE_INFO, GetBundleArchiveInfoExec, GetBundleArchiveInfoComplete);
     callbackPtr.release();
-    APP_LOGD("call GetBundleArchiveInfo done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -514,11 +514,11 @@ void GetApplicationInfosExec(napi_env env, void *data)
 
 napi_value GetBundleNameByUid(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("begin to GetBundleNameByUid");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     GetBundleNameByUidCallbackInfo *asyncCallbackInfo = new (std::nothrow) GetBundleNameByUidCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<GetBundleNameByUidCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -547,7 +547,7 @@ napi_value GetBundleNameByUid(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<GetBundleNameByUidCallbackInfo>(
         env, asyncCallbackInfo, GET_BUNDLE_NAME_BY_UID, GetBundleNameByUidExec, GetBundleNameByUidComplete);
     callbackPtr.release();
-    APP_LOGD("call GetBundleNameByUid done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -609,11 +609,11 @@ napi_value GetLaunchWant(napi_env env, napi_callback_info info)
 
 napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI_GetApplicationInfo called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     ApplicationInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) ApplicationInfoCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<ApplicationInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -625,6 +625,7 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
     asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     if (args.GetMaxArgc() < ARGS_SIZE_TWO) {
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        APP_LOGE("max argc < ARGS_SIZE_TWO");
         return nullptr;
     }
     for (size_t i = 0; i < args.GetMaxArgc(); i++) {
@@ -664,17 +665,17 @@ napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<ApplicationInfoCallbackInfo>(
         env, asyncCallbackInfo, GET_APPLICATION_INFO, GetApplicationInfoExec, GetApplicationInfoComplete);
     callbackPtr.release();
-    APP_LOGD("call NAPI_GetApplicationInfo done");
+    APP_LOGD("end");
     return promise;
 }
 
 napi_value GetApplicationInfos(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI_GetApplicationInfos called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     ApplicationInfosCallbackInfo *asyncCallbackInfo = new (std::nothrow) ApplicationInfosCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<ApplicationInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -686,6 +687,7 @@ napi_value GetApplicationInfos(napi_env env, napi_callback_info info)
     asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     if (args.GetMaxArgc() < ARGS_SIZE_ONE) {
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        APP_LOGE("max argc < ARGS_SIZE_ONE");
         return nullptr;
     }
     for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
@@ -719,7 +721,7 @@ napi_value GetApplicationInfos(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<ApplicationInfosCallbackInfo>(
         env, asyncCallbackInfo, GET_APPLICATION_INFOS, GetApplicationInfosExec, GetApplicationInfosComplete);
     callbackPtr.release();
-    APP_LOGD("call NAPI_GetApplicationInfos done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -1010,7 +1012,7 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
     }
     AbilityCallbackInfo *asyncCallbackInfo = new (std::nothrow) AbilityCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
@@ -1221,7 +1223,7 @@ ErrCode ParamsProcessQueryAbilityInfosSync(napi_env env, napi_callback_info info
 
 napi_value QueryAbilityInfosSync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI QueryAbilityInfosSync call");
+    APP_LOGD("begin");
     OHOS::AAFwk::Want want;
     int32_t abilityFlags = 0;
     int32_t userId = Constants::UNSPECIFIED_USERID;
@@ -1263,7 +1265,7 @@ napi_value QueryAbilityInfosSync(napi_env env, napi_callback_info info)
     Query query(want.ToString(),
                 QUERY_ABILITY_INFOS_SYNC, abilityFlags, userId, env);
     CheckAbilityInfoCache(env, query, want, abilityInfos, nAbilityInfos);
-    APP_LOGD("call QueryAbilityInfosSync done");
+    APP_LOGD("end");
     return nAbilityInfos;
 }
 
@@ -1375,11 +1377,11 @@ void QueryExtensionInfosComplete(napi_env env, napi_status status, void *data)
 
 napi_value QueryExtensionInfos(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("begin to QueryExtensionInfos");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     ExtensionCallbackInfo *asyncCallbackInfo = new (std::nothrow) ExtensionCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
@@ -1426,7 +1428,7 @@ napi_value QueryExtensionInfos(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<ExtensionCallbackInfo>(
         env, asyncCallbackInfo, QUERY_EXTENSION_INFOS, QueryExtensionInfosExec, QueryExtensionInfosComplete);
     callbackPtr.release();
-    APP_LOGD("call QueryExtensionInfos done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -1754,21 +1756,22 @@ bool HandleSetApplicationEnabledArg(
 
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("begin to SetApplicationEnabled");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     ApplicationEnableCallbackInfo *asyncCallbackInfo = new (std::nothrow) ApplicationEnableCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<ApplicationEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_THREE)) {
-        APP_LOGE("Napi func init failed");
+        APP_LOGE("init failed");
         return nullptr;
     }
     bool callCloneFunc = false;
     for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
         if (!HandleSetApplicationEnabledArg(env, args[i], i, asyncCallbackInfo, callCloneFunc)) {
+            APP_LOGE("set application enabled arg failed");
             return nullptr;
         }
         if (i == ARGS_POS_TWO) {
@@ -1788,7 +1791,7 @@ napi_value SetApplicationEnabled(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<ApplicationEnableCallbackInfo>(
         env, asyncCallbackInfo, "SetApplicationEnabled", SetApplicationEnabledExec, SetApplicationEnabledComplete);
     callbackPtr.release();
-    APP_LOGD("call SetApplicationEnabled done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -1865,22 +1868,23 @@ bool HandleSetAbilityEnabledArg(napi_env env, napi_value arg, size_t index,
 
 napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("begin to SetAbilityEnabled");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     AbilityEnableCallbackInfo *asyncCallbackInfo = new (std::nothrow) AbilityEnableCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<AbilityEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_THREE)) {
-        APP_LOGE("Napi func init failed");
+        APP_LOGE("init failed");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
     bool callCloneFunc = false;
     for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
         if (!HandleSetAbilityEnabledArg(env, args[i], i, asyncCallbackInfo, callCloneFunc)) {
+            APP_LOGE("set ability enabled arg failed");
             return nullptr;
         }
         if (i == ARGS_POS_TWO) {
@@ -1899,7 +1903,7 @@ napi_value SetAbilityEnabled(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<AbilityEnableCallbackInfo>(
         env, asyncCallbackInfo, "SetAbilityEnabled", SetAbilityEnabledExec, SetAbilityEnabledComplete);
     callbackPtr.release();
-    APP_LOGD("call SetAbilityEnabled done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -1955,21 +1959,22 @@ bool HandleIsApplicationEnabledArg(napi_env env, napi_value arg, size_t index,
 
 napi_value IsApplicationEnabled(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("begin to IsApplicationEnabled");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     ApplicationEnableCallbackInfo *asyncCallbackInfo = new (std::nothrow) ApplicationEnableCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<ApplicationEnableCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_TWO)) {
-        APP_LOGE("Napi func init failed");
+        APP_LOGE("init failed");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
     for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
         if (!HandleIsApplicationEnabledArg(env, args[i], i, asyncCallbackInfo)) {
+            APP_LOGE("is application enabled arg failed");
             return nullptr;
         }
         if (i == ARGS_POS_ONE) {
@@ -1984,7 +1989,7 @@ napi_value IsApplicationEnabled(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<ApplicationEnableCallbackInfo>(
         env, asyncCallbackInfo, "IsSetApplicationEnabled", IsApplicationEnabledExec, IsApplicationEnabledComplete);
     callbackPtr.release();
-    APP_LOGD("call IsSetApplicationEnabled done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -2141,23 +2146,23 @@ void CleanBundleCacheFilesComplete(napi_env env, napi_status status, void *data)
 
 napi_value CleanBundleCacheFiles(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("napi begin to CleanBundleCacheFiles");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     CleanBundleCacheCallbackInfo *asyncCallbackInfo = new (std::nothrow) CleanBundleCacheCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("CleanBundleCacheFiles asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<CleanBundleCacheCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_TWO)) {
-        APP_LOGE("CleanBundleCacheFiles napi func init failed");
+        APP_LOGE("init failed");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
     size_t maxArgc = args.GetMaxArgc();
     if (maxArgc >= ARGS_SIZE_ONE) {
         if (!CommonFunc::ParseString(env, args[ARGS_POS_ZERO], asyncCallbackInfo->bundleName)) {
-            APP_LOGE("CleanBundleCacheFiles bundleName is not a string");
+            APP_LOGE("bundleName is not a string");
             BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETER_BUNDLE_NAME, TYPE_STRING);
             return nullptr;
         }
@@ -2177,7 +2182,7 @@ napi_value CleanBundleCacheFiles(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<CleanBundleCacheCallbackInfo>(
         env, asyncCallbackInfo, "CleanBundleCacheFiles", CleanBundleCacheFilesExec, CleanBundleCacheFilesComplete);
     callbackPtr.release();
-    APP_LOGD("napi call CleanBundleCacheFiles done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -2230,17 +2235,17 @@ void VerifyComplete(napi_env env, napi_status status, void *data)
 
 napi_value VerifyAbc(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("napi call VerifyAbc called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     VerifyCallbackInfo *asyncCallbackInfo = new (std::nothrow) VerifyCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("VerifyCallbackInfo asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
 
     std::unique_ptr<VerifyCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_THREE)) {
-        APP_LOGE("VerifyCallbackInfo napi func init failed");
+        APP_LOGE("init failed");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
@@ -2269,7 +2274,7 @@ napi_value VerifyAbc(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<VerifyCallbackInfo>(
         env, asyncCallbackInfo, "VerifyAbc", VerifyExec, VerifyComplete);
     callbackPtr.release();
-    APP_LOGD("napi call VerifyAbc done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -2666,17 +2671,17 @@ void DeleteAbcComplete(napi_env env, napi_status status, void *data)
 
 napi_value DeleteAbc(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("napi call DeleteAbc called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     VerifyCallbackInfo *asyncCallbackInfo = new (std::nothrow) VerifyCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("VerifyCallbackInfo asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
 
     std::unique_ptr<VerifyCallbackInfo> callbackPtr {asyncCallbackInfo};
     if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_ONE)) {
-        APP_LOGE("VerifyCallbackInfo napi func init failed");
+        APP_LOGE("init failed");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
         return nullptr;
     }
@@ -2690,7 +2695,7 @@ napi_value DeleteAbc(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<VerifyCallbackInfo>(
         env, asyncCallbackInfo, "DeleteAbc", DeleteAbcExec, DeleteAbcComplete);
     callbackPtr.release();
-    APP_LOGD("napi call DeleteAbc done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -3021,13 +3026,13 @@ napi_value GetProfile(napi_env env, napi_callback_info info, const AbilityProfil
 
 napi_value GetProfileByAbility(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("napi begin to GetProfileByAbility");
+    APP_LOGD("begin");
     return GetProfile(env, info, AbilityProfileType::ABILITY_PROFILE);
 }
 
 napi_value GetProfileByExAbility(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("napi begin to GetProfileByExAbility");
+    APP_LOGD("begin");
     return GetProfile(env, info, AbilityProfileType::EXTENSION_PROFILE);
 }
 
@@ -3906,7 +3911,7 @@ napi_value GetBundleInfo(napi_env env, napi_callback_info info)
     NapiArg args(env, info);
     BundleInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) BundleInfoCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<BundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3919,6 +3924,7 @@ napi_value GetBundleInfo(napi_env env, napi_callback_info info)
     asyncCallbackInfo->userId = asyncCallbackInfo->uid / Constants::BASE_USER_RANGE;
     if (args.GetMaxArgc() < ARGS_SIZE_TWO) {
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        APP_LOGE("max argc < ARGS_SIZE_TWO");
         return nullptr;
     }
     for (size_t i = 0; i < args.GetMaxArgc(); i++) {
@@ -3975,11 +3981,11 @@ void GetBundleInfosExec(napi_env env, void *data)
 
 napi_value GetBundleInfos(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI_GetBundleInfos called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     BundleInfosCallbackInfo *asyncCallbackInfo = new (std::nothrow) BundleInfosCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<BundleInfosCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -3991,6 +3997,7 @@ napi_value GetBundleInfos(napi_env env, napi_callback_info info)
     asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     if (args.GetMaxArgc() < ARGS_SIZE_ONE) {
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        APP_LOGE("max argc < ARGS_SIZE_ONE");
         return nullptr;
     }
     for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
@@ -4024,17 +4031,17 @@ napi_value GetBundleInfos(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<BundleInfosCallbackInfo>(
         env, asyncCallbackInfo, GET_BUNDLE_INFOS, GetBundleInfosExec, GetBundleInfosComplete);
     callbackPtr.release();
-    APP_LOGD("call NAPI_GetBundleInfos done");
+    APP_LOGD("end");
     return promise;
 }
 
 napi_value GetBundleInfoForSelf(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("GetBundleInfoForSelf called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     BundleInfoCallbackInfo *asyncCallbackInfo = new (std::nothrow) BundleInfoCallbackInfo(env);
     if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("asyncCallbackInfo is null");
+        APP_LOGE("null asyncCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<BundleInfoCallbackInfo> callbackPtr {asyncCallbackInfo};
@@ -4065,7 +4072,7 @@ napi_value GetBundleInfoForSelf(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<BundleInfoCallbackInfo>(
         env, asyncCallbackInfo, "GetBundleInfoForSelf", GetBundleInfoForSelfExec, GetBundleInfoComplete);
     callbackPtr.release();
-    APP_LOGD("call GetBundleInfoForSelf done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -4633,7 +4640,7 @@ napi_value GetAdditionalInfo(napi_env env, napi_callback_info info)
 
 napi_value GetBundleInfoForSelfSync(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("GetBundleInfoForSelfSync called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_ONE)) {
         APP_LOGE("param count invalid");
@@ -4680,6 +4687,7 @@ napi_value GetBundleInfoForSelfSync(napi_env env, napi_callback_info info)
         Query query(bundleName, GET_BUNDLE_INFO, flags, userId, env);
         CheckToCache(env, bundleInfo.uid, IPCSkeleton::GetCallingUid(), query, nBundleInfo);
     }
+    APP_LOGD("end");
     return nBundleInfo;
 }
 

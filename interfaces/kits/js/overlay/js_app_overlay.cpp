@@ -161,11 +161,11 @@ napi_value SetOverlayEnabled(napi_env env, napi_callback_info info)
 
 napi_value SetOverlayEnabledByBundleName(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI SetOverlayEnabledByBundleName called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     OverlayCallbackInfo *overlayCallbackInfo = new (std::nothrow) OverlayCallbackInfo(env);
     if (overlayCallbackInfo == nullptr) {
-        APP_LOGE("overlayCallbackInfo is null");
+        APP_LOGE("null overlayCallbackInfo");
         return nullptr;
     }
     std::unique_ptr<OverlayCallbackInfo> callbackPtr {overlayCallbackInfo};
@@ -201,10 +201,10 @@ napi_value SetOverlayEnabledByBundleName(napi_env env, napi_callback_info info)
             if (valueType == napi_function) {
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &overlayCallbackInfo->callback));
             } else {
-                APP_LOGD("SetOverlayEnabledByBundleName extra arg ignored");
+                APP_LOGD("extra arg ignored");
             }
         } else {
-            APP_LOGE("SetOverlayEnabledByBundleName arg err");
+            APP_LOGE("arg err");
             BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
             return nullptr;
         }
@@ -215,7 +215,7 @@ napi_value SetOverlayEnabledByBundleName(napi_env env, napi_callback_info info)
         env, overlayCallbackInfo, SET_OVERLAY_ENABLED_BY_BUNDLE_NAME, SetOverlayEnabledExec,
             SetOverlayEnabledComplete);
     callbackPtr.release();
-    APP_LOGD("call SetOverlayEnabledByBundleName done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -293,11 +293,11 @@ void GetOverlayModuleInfoComplete(napi_env env, napi_status status, void *data)
 
 napi_value GetOverlayModuleInfo(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI GetOverlayModuleInfo called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     OverlayCallbackInfo *overlayCallbackInfo = new (std::nothrow) OverlayCallbackInfo(env);
     if (overlayCallbackInfo == nullptr) {
-        APP_LOGE("overlayCallbackInfo is null");
+        APP_LOGE("null overlayCallbackInfo");
         return nullptr;
     }
     overlayCallbackInfo->option = OverlayOption::OPTION_GET_OVERLAY_MODULE_INFO;
@@ -321,10 +321,10 @@ napi_value GetOverlayModuleInfo(napi_env env, napi_callback_info info)
             if (valueType == napi_function) {
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &overlayCallbackInfo->callback));
             } else {
-                APP_LOGD("GetOverlayModuleInfo extra arg ignored");
+                APP_LOGD("extra arg ignored");
             }
         } else {
-            APP_LOGE("GetOverlayModuleInfo arg err");
+            APP_LOGE("arg err");
             BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
             return nullptr;
         }
@@ -332,7 +332,7 @@ napi_value GetOverlayModuleInfo(napi_env env, napi_callback_info info)
     auto promise = CommonFunc::AsyncCallNativeMethod<OverlayCallbackInfo>(
         env, overlayCallbackInfo, GET_OVERLAY_MODULE_INFO, GetOverlayModuleInfoExec, GetOverlayModuleInfoComplete);
     callbackPtr.release();
-    APP_LOGD("call GetOverlayModuleInfo done");
+    APP_LOGD("end");
     return promise;
 }
 
@@ -358,11 +358,11 @@ void GetTargetOverlayModuleInfosComplete(napi_env env, napi_status status, void 
 
 napi_value GetTargetOverlayModuleInfos(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("NAPI GetTargetOverlayModuleInfos called");
+    APP_LOGD("begin");
     NapiArg args(env, info);
     OverlayCallbackInfo *overlayCallbackInfo = new (std::nothrow) OverlayCallbackInfo(env);
     if (overlayCallbackInfo == nullptr) {
-        APP_LOGE("overlayCallbackInfo is null");
+        APP_LOGE("null overlayCallbackInfo");
         return nullptr;
     }
     overlayCallbackInfo->option = OverlayOption::OPTION_GET_OVERLAY_TARGET_MODULE_INFO;
@@ -386,10 +386,10 @@ napi_value GetTargetOverlayModuleInfos(napi_env env, napi_callback_info info)
             if (valueType == napi_function) {
                 NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &overlayCallbackInfo->callback));
             } else {
-                APP_LOGD("GetTargetOverlayModuleInfos extra arg ignored");
+                APP_LOGD("extra arg ignored");
             }
         } else {
-            APP_LOGE("GetTargetOverlayModuleInfos arg err");
+            APP_LOGE("arg err");
             BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
             return nullptr;
         }
@@ -398,7 +398,7 @@ napi_value GetTargetOverlayModuleInfos(napi_env env, napi_callback_info info)
         env, overlayCallbackInfo, GET_TARGET_OVERLAY_MODULE_INFOS, GetOverlayModuleInfoExec,
         GetTargetOverlayModuleInfosComplete);
     callbackPtr.release();
-    APP_LOGD("call GetTargetOverlayModuleInfos done");
+    APP_LOGD("end");
     return promise;
 }
 

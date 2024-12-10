@@ -398,7 +398,7 @@ ErrCode AppControlManagerRdb::GetAppRunningControlRule(const std::string &appId,
 ErrCode AppControlManagerRdb::SetDisposedStatus(const std::string &callingName,
     const std::string &appId, const Want &want, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "rdb begin to SetDisposedStatus");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     ErrCode code = DeleteDisposedStatus(callingName, appId, userId);
     if (code != ERR_OK) {
         LOG_E(BMS_TAG_DEFAULT, "DeleteDisposedStatus failed");
@@ -427,13 +427,14 @@ ErrCode AppControlManagerRdb::SetDisposedStatus(const std::string &callingName,
     info.operationType = static_cast<int32_t>(OPERATION_TYPE_ENUM::OPERATION_TYPE_ADD_RULE);
     info.actionType = static_cast<int32_t>(ACTION_TYPE_ENUM::ACTION_TYPE_DISPOSE_STATUS);
     EventReport::SendAppControlRuleEvent(info);
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 
 ErrCode AppControlManagerRdb::DeleteDisposedStatus(const std::string &callingName,
     const std::string &appId, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "rdb begin to DeleteDisposedStatus");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(CALLING_NAME, callingName);
     absRdbPredicates.EqualTo(APP_CONTROL_LIST, RUNNING_CONTROL);
@@ -441,7 +442,7 @@ ErrCode AppControlManagerRdb::DeleteDisposedStatus(const std::string &callingNam
     absRdbPredicates.EqualTo(USER_ID, std::to_string(userId));
     bool ret = rdbDataManager_->DeleteData(absRdbPredicates);
     if (!ret) {
-        LOG_E(BMS_TAG_DEFAULT, "DeleteDisposedStatus callingName:%{public}s appId:%{private}s failed",
+        LOG_E(BMS_TAG_DEFAULT, "delete data failed,callingName:%{public}s,appId:%{private}s",
             callingName.c_str(), appId.c_str());
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
@@ -452,13 +453,14 @@ ErrCode AppControlManagerRdb::DeleteDisposedStatus(const std::string &callingNam
     info.operationType = static_cast<int32_t>(OPERATION_TYPE_ENUM::OPERATION_TYPE_REMOVE_RULE);
     info.actionType = static_cast<int32_t>(ACTION_TYPE_ENUM::ACTION_TYPE_DISPOSE_STATUS);
     EventReport::SendAppControlRuleEvent(info);
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 
 ErrCode AppControlManagerRdb::GetDisposedStatus(const std::string &callingName,
     const std::string &appId, Want &want, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "rdb begin to GetDisposedStatus");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(CALLING_NAME, callingName);
     absRdbPredicates.EqualTo(APP_CONTROL_LIST, RUNNING_CONTROL);
@@ -492,6 +494,7 @@ ErrCode AppControlManagerRdb::GetDisposedStatus(const std::string &callingName,
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     want = *Want::FromString(wantString);
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 
@@ -522,9 +525,10 @@ ErrCode AppControlManagerRdb::DeleteOldControlRule(const std::string &callingNam
 ErrCode AppControlManagerRdb::SetDisposedRule(const std::string &callingName,
     const std::string &appId, const DisposedRule &rule, int32_t appIndex, int32_t userId)
 {
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     ErrCode code = DeleteDisposedRule(callingName, appId, appIndex, userId);
     if (code != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "DeleteDisposedStatus failed.");
+        LOG_E(BMS_TAG_DEFAULT, "DeleteDisposedStatus failed");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     int64_t timeStamp = BundleUtil::GetCurrentTime();
@@ -539,7 +543,7 @@ ErrCode AppControlManagerRdb::SetDisposedRule(const std::string &callingName,
     valuesBucket.PutString(APP_INDEX, std::to_string(appIndex));
     bool ret = rdbDataManager_->InsertData(valuesBucket);
     if (!ret) {
-        LOG_E(BMS_TAG_DEFAULT, "SetDisposedStatus callingName:%{public}s appId:%{private}s failed.",
+        LOG_E(BMS_TAG_DEFAULT, "insert data failed,callingName:%{public}s,appId:%{private}s",
             callingName.c_str(), appId.c_str());
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
@@ -552,12 +556,14 @@ ErrCode AppControlManagerRdb::SetDisposedRule(const std::string &callingName,
     info.actionType = static_cast<int32_t>(ACTION_TYPE_ENUM::ACTION_TYPE_DISPOSE_RULE);
     info.appIndex = appIndex;
     EventReport::SendAppControlRuleEvent(info);
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 
 ErrCode AppControlManagerRdb::DeleteDisposedRule(const std::string &callingName,
     const std::string &appId, int32_t appIndex, int32_t userId)
 {
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(CALLING_NAME, callingName);
     absRdbPredicates.EqualTo(APP_CONTROL_LIST, DISPOSED_RULE);
@@ -566,7 +572,7 @@ ErrCode AppControlManagerRdb::DeleteDisposedRule(const std::string &callingName,
     absRdbPredicates.EqualTo(APP_INDEX, std::to_string(appIndex));
     bool ret = rdbDataManager_->DeleteData(absRdbPredicates);
     if (!ret) {
-        LOG_E(BMS_TAG_DEFAULT, "DeleteDisposedStatus callingName:%{public}s appId:%{private}s failed",
+        LOG_E(BMS_TAG_DEFAULT, "delete data failed,callingName:%{public}s,appId:%{private}s",
             callingName.c_str(), appId.c_str());
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
@@ -578,6 +584,7 @@ ErrCode AppControlManagerRdb::DeleteDisposedRule(const std::string &callingName,
     info.actionType = static_cast<int32_t>(ACTION_TYPE_ENUM::ACTION_TYPE_DISPOSE_RULE);
     info.appIndex = appIndex;
     EventReport::SendAppControlRuleEvent(info);
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 
@@ -617,7 +624,7 @@ ErrCode AppControlManagerRdb::OptimizeDisposedPredicates(const std::string &call
 ErrCode AppControlManagerRdb::GetDisposedRule(const std::string &callingName,
     const std::string &appId, DisposedRule &rule, int32_t appIndex, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "rdb begin to GetDisposedRule");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     NativeRdb::AbsRdbPredicates absRdbPredicates(APP_CONTROL_RDB_TABLE_NAME);
     absRdbPredicates.EqualTo(CALLING_NAME, callingName);
     absRdbPredicates.EqualTo(APP_CONTROL_LIST, DISPOSED_RULE);
@@ -627,7 +634,7 @@ ErrCode AppControlManagerRdb::GetDisposedRule(const std::string &callingName,
     OptimizeDisposedPredicates(callingName, appId, userId, appIndex, absRdbPredicates);
     auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
     if (absSharedResultSet == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "GetAppInstallControlRule failed");
+        LOG_E(BMS_TAG_DEFAULT, "query data failed");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     ScopeGuard stateGuard([&] { absSharedResultSet->Close(); });
@@ -653,6 +660,7 @@ ErrCode AppControlManagerRdb::GetDisposedRule(const std::string &callingName,
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     DisposedRule::FromString(ruleString, rule);
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ERR_OK;
 }
 

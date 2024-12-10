@@ -953,34 +953,35 @@ int64_t InstalldHostImpl::GetDiskUsage(const std::string &dir, bool isRealPath)
 
 ErrCode InstalldHostImpl::CleanBundleDataDir(const std::string &dataDir)
 {
-    LOG_D(BMS_TAG_INSTALLD, "InstalldHostImpl::CleanBundleDataDir start");
+    LOG_D(BMS_TAG_INSTALLD, "begin");
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
     if (dataDir.empty()) {
-        LOG_E(BMS_TAG_INSTALLD, "Calling the function CleanBundleDataDir with invalid param");
+        LOG_E(BMS_TAG_INSTALLD, "invalid param");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
     if (!InstalldOperator::DeleteFiles(dataDir)) {
-        LOG_E(BMS_TAG_INSTALLD, "CleanBundleDataDir delete files failed errno:%{public}d", errno);
+        LOG_E(BMS_TAG_INSTALLD, "delete files failed,errno:%{public}d", errno);
         return ERR_APPEXECFWK_INSTALLD_CLEAN_DIR_FAILED;
     }
+    LOG_D(BMS_TAG_INSTALLD, "end");
     return ERR_OK;
 }
 
 ErrCode InstalldHostImpl::CleanBundleDataDirByName(const std::string &bundleName, const int userid, const int appIndex)
 {
     LOG_D(BMS_TAG_INSTALLD,
-        "InstalldHostImpl::CleanBundleDataDirByName bundleName:%{public}s,userid:%{public}d,appIndex:%{public}d",
+        "begin,bundleName:%{public}s,userid:%{public}d,appIndex:%{public}d",
         bundleName.c_str(), userid, appIndex);
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
     if (bundleName.empty() || userid < 0 || appIndex < 0 || appIndex > Constants::INITIAL_SANDBOX_APP_INDEX) {
-        LOG_E(BMS_TAG_INSTALLD, "Calling the function CleanBundleDataDirByName with invalid param");
+        LOG_E(BMS_TAG_INSTALLD, "invalid param");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     std::string suffixName = bundleName;
@@ -1010,6 +1011,7 @@ ErrCode InstalldHostImpl::CleanBundleDataDirByName(const std::string &bundleName
     CleanNewBackupExtHomeDir(bundleName, userid, DirType::DIR_EL2);
     CleanNewBackupExtHomeDir(bundleName, userid, DirType::DIR_EL1);
     CleanDistributedDir(bundleName, userid);
+    LOG_D(BMS_TAG_INSTALLD, "end");
     return ERR_OK;
 }
 

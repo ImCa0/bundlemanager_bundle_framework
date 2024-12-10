@@ -149,9 +149,9 @@ bool BundleStateStorage::LoadAllBundleStateDataFromJson(
 bool BundleStateStorage::SaveBundleStateStorage(
     const std::string bundleName, int32_t userId, const BundleUserInfo &bundleUserInfo)
 {
-    APP_LOGD("Save bundle state to json db");
+    APP_LOGD("begin");
     if (bundleName.empty() || userId < 0) {
-        APP_LOGE("Save bundle state failed due to param invalid");
+        APP_LOGE("invalid param");
         return false;
     }
 
@@ -177,6 +177,7 @@ bool BundleStateStorage::SaveBundleStateStorage(
         o << std::setw(Constants::DUMP_INDENT) << rootJson;
     }
     o.close();
+    APP_LOGD("end");
     return true;
 }
 
@@ -209,9 +210,9 @@ bool BundleStateStorage::GetBundleStateStorage(
 bool BundleStateStorage::DeleteBundleState(
     const std::string bundleName, int32_t userId)
 {
-    APP_LOGD("Delete bundle state data");
+    APP_LOGD("begin");
     if (bundleName.empty() || userId < 0) {
-        APP_LOGE("Delete bundle state data failed due to param invalid");
+        APP_LOGE("param invalid");
         return false;
     }
     std::lock_guard<std::mutex> lock(bundleStateMutex_);
@@ -238,6 +239,7 @@ bool BundleStateStorage::DeleteBundleState(
         o << std::setw(Constants::DUMP_INDENT) << jParse;
     }
     o.close();
+    APP_LOGD("end");
     return true;
 }
 
