@@ -21,6 +21,7 @@
 #include "bundle_mgr_service.h"
 #include "ffrt_inner.h"
 #include "hitrace_meter.h"
+#include "ipc_skeleton.h"
 #include "service_center_connection.h"
 #include "service_center_status_callback.h"
 #include "system_ability_load_callback_stub.h"
@@ -79,6 +80,7 @@ void SendSysEvent(int32_t resultCode, const AAFwk::Want &want, int32_t userId)
     sysEventInfo.isFreeInstallMode = true;
     sysEventInfo.userId = userId;
     sysEventInfo.errCode = resultCode;
+    sysEventInfo.callingUid = IPCSkeleton::GetCallingUid();
     EventReport::SendSystemEvent(BMSEventType::BUNDLE_INSTALL_EXCEPTION, sysEventInfo);
 }
 }

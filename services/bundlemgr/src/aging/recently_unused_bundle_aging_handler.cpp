@@ -124,11 +124,13 @@ bool RecentlyUnuseBundleAgingHandler::AgingClean(
 
 bool RecentlyUnuseBundleAgingHandler::CleanCache(const AgingBundleInfo &agingBundle) const
 {
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
     std::vector<std::string> caches;
     if (!GetCachePath(agingBundle, caches)) {
-        APP_LOGW("Get cache path failed: %{public}s", agingBundle.GetBundleName().c_str());
+        APP_LOGW("Get cache path failed: %{public}s, callingUid: %{public}d",
+            agingBundle.GetBundleName().c_str(), callingUid);
         EventReport::SendCleanCacheSysEvent(
-            agingBundle.GetBundleName(), Constants::ALL_USERID, true, true);
+            agingBundle.GetBundleName(), Constants::ALL_USERID, true, true, callingUid);
         return false;
     }
 
@@ -145,7 +147,7 @@ bool RecentlyUnuseBundleAgingHandler::CleanCache(const AgingBundleInfo &agingBun
     }
 
     EventReport::SendCleanCacheSysEvent(
-        agingBundle.GetBundleName(), Constants::ALL_USERID, true, !hasCleanCache);
+        agingBundle.GetBundleName(), Constants::ALL_USERID, true, !hasCleanCache, callingUid);
     return hasCleanCache;
 }
 

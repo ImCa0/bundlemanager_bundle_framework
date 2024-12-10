@@ -304,6 +304,7 @@ void InnerEventReport::InnerSendBundleInstallExceptionEvent(const EventInfo& eve
         EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
+        EVENT_PARAM_CALLING_UID, eventInfo.callingUid,
         EVENT_PARAM_VERSION, eventInfo.versionCode,
         EVENT_PARAM_INSTALL_TYPE, GetInstallType(eventInfo),
         EVENT_PARAM_SCENE, GetInstallScene(eventInfo),
@@ -324,6 +325,7 @@ void InnerEventReport::InnerSendBundleUninstallExceptionEvent(const EventInfo& e
         EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
+        EVENT_PARAM_CALLING_UID, eventInfo.callingUid,
         EVENT_PARAM_VERSION, eventInfo.versionCode,
         EVENT_PARAM_INSTALL_TYPE, GetInstallType(eventInfo),
         EVENT_PARAM_ERROR_CODE, eventInfo.errCode);
@@ -338,6 +340,7 @@ void InnerEventReport::InnerSendBundleUpdateExceptionEvent(const EventInfo& even
         EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
+        EVENT_PARAM_CALLING_UID, eventInfo.callingUid,
         EVENT_PARAM_VERSION, eventInfo.versionCode,
         EVENT_PARAM_INSTALL_TYPE, GetInstallType(eventInfo),
         EVENT_PARAM_ERROR_CODE, eventInfo.errCode);
@@ -352,6 +355,7 @@ void InnerEventReport::InnerSendPreBundleRecoverExceptionEvent(const EventInfo& 
         EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
+        EVENT_PARAM_CALLING_UID, eventInfo.callingUid,
         EVENT_PARAM_VERSION, eventInfo.versionCode,
         EVENT_PARAM_INSTALL_TYPE, PRE_BUNDLE_INSTALL_TYPE,
         EVENT_PARAM_ERROR_CODE, eventInfo.errCode);
@@ -367,6 +371,7 @@ void InnerEventReport::InnerSendBundleStateChangeExceptionEvent(const EventInfo&
         EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
+        EVENT_PARAM_CALLING_UID, eventInfo.callingUid,
         EVENT_PARAM_ABILITY_NAME, eventInfo.abilityName,
         TYPE, type,
         EVENT_PARAM_CALLING_BUNDLE_NAME, eventInfo.callingBundleName,
@@ -383,6 +388,7 @@ void InnerEventReport::InnerSendBundleCleanCacheExceptionEvent(const EventInfo& 
         EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
         EVENT_PARAM_USERID, eventInfo.userId,
         EVENT_PARAM_BUNDLE_NAME, eventInfo.bundleName,
+        EVENT_PARAM_CALLING_UID, eventInfo.callingUid,
         EVENT_PARAM_CLEAN_TYPE, cleanType);
 }
 
@@ -393,6 +399,7 @@ void InnerEventReport::InnerSendBootScanStartEvent(const EventInfo& eventInfo)
         HiSysEventType::BEHAVIOR,
         EVENT_PARAM_PNAMEID, eventInfo.packageName,
         EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
+        EVENT_PARAM_CALLING_UID, eventInfo.callingUid,
         EVENT_PARAM_TIME, eventInfo.timeStamp);
 }
 
@@ -403,6 +410,7 @@ void InnerEventReport::InnerSendBootScanEndEvent(const EventInfo& eventInfo)
         HiSysEventType::BEHAVIOR,
         EVENT_PARAM_PNAMEID, eventInfo.packageName,
         EVENT_PARAM_PVERSIONID, eventInfo.applicationVersion,
+        EVENT_PARAM_CALLING_UID, eventInfo.callingUid,
         EVENT_PARAM_TIME, eventInfo.timeStamp);
 }
 

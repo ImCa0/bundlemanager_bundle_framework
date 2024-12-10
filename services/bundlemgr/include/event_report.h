@@ -223,8 +223,9 @@ public:
     /**
      * @brief Send scan system events.
      * @param bMSEventType Indicates the bMSEventType.
+     * @param callingUid Indicates the callingUid.
      */
-    static void SendScanSysEvent(BMSEventType bMSEventType);
+    static void SendScanSysEvent(BMSEventType bMSEventType, int32_t callingUid);
     /**
      * @brief Send component diable or enable system events.
      * @param bundleName Indicates the bundleName.
@@ -232,9 +233,10 @@ public:
      * @param userId Indicates the userId.
      * @param isEnable Indicates the isEnable.
      * @param appIndex Indicates the app index for clone app.
+     * @param callingUid Indicates the callingUid.
      */
     static void SendComponentStateSysEventForException(const std::string &bundleName, const std::string &abilityName,
-        int32_t userId, bool isEnable, int32_t appIndex, const std::string &callingName);
+        int32_t userId, bool isEnable, int32_t appIndex, const std::string &callingName, int32_t callingUid);
     /**
      * @brief Send component diable or enable system events.
      * @param bundleName Indicates the bundleName.
@@ -251,9 +253,10 @@ public:
      * @param userId Indicates the userId.
      * @param isCleanCache Indicates the isCleanCache.
      * @param exception Indicates the exception.
+     * @param callingUid Indicates the callingUid.
      */
     static void SendCleanCacheSysEvent(
-        const std::string &bundleName, int32_t userId, bool isCleanCache, bool exception);
+        const std::string &bundleName, int32_t userId, bool isCleanCache, bool exception, int32_t callingUid);
     /**
      * @brief Send clean cache system events.
      * @param bundleName Indicates the bundleName.
@@ -261,9 +264,11 @@ public:
      * @param appIndex Indicates the appIndex.
      * @param isCleanCache Indicates the isCleanCache.
      * @param exception Indicates the exception.
+     * @param callingUid Indicates the callingUid.
      */
     static void SendCleanCacheSysEventWithIndex(
-        const std::string &bundleName, int32_t userId, int32_t appIndex, bool isCleanCache, bool exception);
+        const std::string &bundleName, int32_t userId, int32_t appIndex, bool isCleanCache,
+        bool exception, int32_t callingUid);
     /**
      * @brief Send system events.
      * @param eventType Indicates the bms eventInfo.
