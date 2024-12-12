@@ -122,6 +122,15 @@ struct HnpPackage : public Parcelable {
     static HnpPackage *Unmarshalling(Parcel &parcel);
 };
 
+struct AssetAccessGroups : public Parcelable {
+    std::string developerId;
+    std::string assetGroupId;
+
+    bool ReadFromParcel(Parcel &parcel);
+    virtual bool Marshalling(Parcel &parcel) const override;
+    static AssetAccessGroups *Unmarshalling(Parcel &parcel);
+};
+
 struct CustomizeData : public Parcelable {
     std::string name;
     std::string value;
@@ -275,6 +284,8 @@ struct ApplicationInfo : public Parcelable {
     std::vector<std::string> permissions;
     std::vector<std::string> moduleSourceDirs;
     std::vector<ModuleInfo> moduleInfos;
+    std::vector<AssetAccessGroups> assetAccessGroups;
+    
     std::map<std::string, std::vector<HnpPackage>> hnpPackages;
     std::map<std::string, std::vector<CustomizeData>> metaData;
     std::map<std::string, std::vector<Metadata>> metadata;

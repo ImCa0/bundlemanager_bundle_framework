@@ -68,6 +68,8 @@ struct InstallParam : public Parcelable {
     std::map<std::string, std::string> hashParams;
     // shared bundle directory paths
     std::vector<std::string> sharedBundleDirPaths;
+    // info of asset-access-groups
+    std::vector<std::string> assetAccessGroups;
     // status of install bundle permission
     PermissionStatus installBundlePermissionStatus = PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS;
     // status of install enterprise bundle permission

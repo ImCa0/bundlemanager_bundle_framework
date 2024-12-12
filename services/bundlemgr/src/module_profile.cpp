@@ -270,6 +270,7 @@ struct App {
     std::vector<ApplicationEnvironment> appEnvironments;
     MultiAppMode multiAppMode;
     std::string configuration;
+    std::vector<AssetAccessGroups> assetAccessGroups;
 };
 
 struct Module {
@@ -360,6 +361,24 @@ void from_json(const nlohmann::json &jsonObject, HnpPackage &hnpPackage)
         jsonObjectEnd,
         HNP_TYPE,
         hnpPackage.type,
+        false,
+        g_parseResult);
+}
+
+void from_json(const nlohmann::json &jsonObject, AssetAccessGroups &assetAccessGroups)
+{
+    APP_LOGD("read AssetAccessGroups tag from app.json");
+    const auto &jsonObjectEnd = jsonObject.end();
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        ASSET_ACCESS_GROUPS_DEVELOPER_ID,
+        assetAccessGroups.developerId,
+        false,
+        g_parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        ASSET_ACCESS_GROUPS_ASSET_GROUP_ID,
+        assetAccessGroups.assetGroupId,
         false,
         g_parseResult);
 }
@@ -1262,6 +1281,14 @@ void from_json(const nlohmann::json &jsonObject, App &app)
         app.ubsanEnabled,
         false,
         g_parseResult);
+    GetValueIfFindKey<std::vector<AssetAccessGroups>>(jsonObject,
+        jsonObjectEnd,
+        APP_ASSET_ACCESS_GROUPS, 
+        app.assetAccessGroups,
+        JsonType::ARRAY,
+        false,
+        g_parseResult,
+        ArrayType::OBJECT);
 }
 
 void from_json(const nlohmann::json &jsonObject, Module &module)
@@ -1987,6 +2014,7 @@ bool ToApplicationInfo(
     applicationInfo.hwasanEnabled = app.hwasanEnabled;
     applicationInfo.ubsanEnabled = app.ubsanEnabled;
     applicationInfo.appEnvironments = app.appEnvironments;
+    applicationInfo.assetAccessGroups = app.assetAccessGroups;
     // bundleType is app && moduleType is entry or feature
     if (applicationInfo.bundleType == BundleType::APP &&
         (moduleJson.module.type == Profile::MODULE_TYPE_ENTRY ||
@@ -2394,6 +2422,7 @@ bool ToInnerBundleInfo(
     innerModuleInfo.asanEnabled = applicationInfo.asanEnabled;
     innerModuleInfo.gwpAsanEnabled = applicationInfo.gwpAsanEnabled;
     innerModuleInfo.tsanEnabled = applicationInfo.tsanEnabled;
+    innerModuleInfo.assetAccessGroups = applicationInfo.assetAccessGroups;
     innerModuleInfo.innerModuleInfoFlag = applicationInfo.hwasanEnabled ? innerModuleInfo.innerModuleInfoFlag |
         innerBundleInfo.GetSanitizerFlag(GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_HWASANENABLED) :
         innerModuleInfo.innerModuleInfoFlag &

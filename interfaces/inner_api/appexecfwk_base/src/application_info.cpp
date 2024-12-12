@@ -138,6 +138,9 @@ const char* APPLICATION_HWASAN_ENABLED = "hwasanEnabled";
 const char* APPLICATION_CLOUD_FILE_SYNC_ENABLED = "cloudFileSyncEnabled";
 const char* APPLICATION_APPLICATION_FLAGS = "applicationFlags";
 const char* APPLICATION_UBSAN_ENABLED = "ubsanEnabled";
+const char* APPLICATION_ASSET_ACCESS_GROUPS = "asset-access-groups";
+const char* ASSET_ACCESS_GROUPS_DEVELOPER_ID = "developer-id";
+const char* ASSET_ACCESS_GROUPS_ASSET_GROUP_ID = "asset-group-id";
 }
 
 bool MultiAppModeData::ReadFromParcel(Parcel &parcel)
@@ -224,6 +227,30 @@ HnpPackage *HnpPackage::Unmarshalling(Parcel &parcel)
     return hnpPackage;
 }
 
+bool AssetAccessGroups::ReadFromParcel(Parcel &parcel)
+{
+    developerId = Str16ToStr8(parcel.ReadString16());
+    assetGroupId = Str16ToStr8(parcel.ReadString16());
+    return true;
+}
+
+bool AssetAccessGroups::Marshalling(Parcel &parcel) const
+{
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(developerId));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(assetGroupId));
+    return true;
+}
+
+AssetAccessGroups *AssetAccessGroups::Unmarshalling(Parcel &parcel)
+{
+    AssetAccessGroups *assetAccessGroups = new (std::nothrow) AssetAccessGroups;
+    if (assetAccessGroups && !assetAccessGroups->ReadFromParcel(parcel)) {
+        APP_LOGE("read from parcel failed");
+        delete assetAccessGroups;
+        assetAccessGroups = nullptr;
+    }
+    return assetAccessGroups;
+}
 CustomizeData::CustomizeData(std::string paramName, std::string paramValue, std::string paramExtra)
     :name(paramName), value(paramValue), extra(paramExtra)
 {
@@ -449,6 +476,18 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     CONTAINER_SECURITY_VERIFY(parcel, permissionsSize, &permissions);
     for (auto i = 0; i < permissionsSize; i++) {
         permissions.emplace_back(Str16ToStr8(parcel.ReadString16()));
+    }
+
+    int32_t assetAccessGroupsSize;
+    READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, assetAccessGroupsSize);
+    CONTAINER_SECURITY_VERIFY(parcel, assetAccessGroupsSize, &assetAccessGroups);
+    for (int32_t i = 0; i < assetAccessGroupsSize; ++i) {
+        std::unique_ptr<AssetAccessGroups> assetAccessGroup(parcel.ReadParcelable<AssetAccessGroups>());
+        if (!assetAccessGroup) {
+            APP_LOGE("ReadParcelable<AssetAccessGroups> failed");
+            return false;
+        }
+        assetAccessGroups.emplace_back(*assetAccessGroup);
     }
 
     int32_t moduleSourceDirsSize;
@@ -682,6 +721,11 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(permission));
     }
 
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, assetAccessGroups.size());
+    for (auto &assetAccessGroup : assetAccessGroups) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Parcelable, parcel, &assetAccessGroup);
+    }
+
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, moduleSourceDirs.size());
     for (auto &moduleSourceDir : moduleSourceDirs) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(moduleSourceDir));
@@ -862,6 +906,35 @@ void from_json(const nlohmann::json &jsonObject, Resource &resource)
     }
 }
 
+void to_json(nlohmann::json &jsonObject, const AssetAccessGroups &assetAccessGroups)
+{
+    jsonObject = nlohmann::json {
+        {ASSET_ACCESS_GROUPS_DEVELOPER_ID, assetAccessGroups.developerId},
+        {ASSET_ACCESS_GROUPS_ASSET_GROUP_ID, assetAccessGroups.assetGroupId}
+    };
+}
+
+void from_json(const nlohmann::json &jsonObject, AssetAccessGroups &assetAccessGroups)
+{
+    const auto &jsonObjectEnd = jsonObject.end();
+    int32_t parseResult = ERR_OK;
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        ASSET_ACCESS_GROUPS_DEVELOPER_ID,
+        assetAccessGroups.developerId,
+        false,
+        parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        ASSET_ACCESS_GROUPS_ASSET_GROUP_ID,
+        assetAccessGroups.assetGroupId,
+        false,
+        parseResult);
+    if (parseResult != ERR_OK) {
+        APP_LOGE("read database error : %{public}d", parseResult);
+    }
+}
+
 void to_json(nlohmann::json &jsonObject, const MultiAppModeData &multiAppMode)
 {
     jsonObject = nlohmann::json {
@@ -1010,7 +1083,8 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_CONFIGURATION, applicationInfo.configuration},
         {APPLICATION_CLOUD_FILE_SYNC_ENABLED, applicationInfo.cloudFileSyncEnabled},
         {APPLICATION_APPLICATION_FLAGS, applicationInfo.applicationFlags},
-        {APPLICATION_UBSAN_ENABLED, applicationInfo.ubsanEnabled}
+        {APPLICATION_UBSAN_ENABLED, applicationInfo.ubsanEnabled},
+        {APPLICATION_ASSET_ACCESS_GROUPS, applicationInfo.assetAccessGroups}
     };
 }
 
@@ -1214,6 +1288,8 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         applicationInfo.applicationFlags, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
     BMSJsonUtil::GetBoolValueIfFindKey(jsonObject, jsonObjectEnd, APPLICATION_UBSAN_ENABLED,
         applicationInfo.ubsanEnabled, false, parseResult);
+    GetValueIfFindKey<std::vector<AssetAccessGroups>>(jsonObject, jsonObjectEnd, APPLICATION_ASSET_ACCESS_GROUPS,
+        applicationInfo.assetAccessGroups, JsonType::ARRAY, false, parseResult, ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
         APP_LOGE("from_json error : %{public}d", parseResult);
     }

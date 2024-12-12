@@ -9092,6 +9092,19 @@ ErrCode BundleDataMgr::GetSignatureInfoByBundleName(const std::string &bundleNam
     return ERR_OK;
 }
 
+ErrCode BundleDataMgr::GetAssetAccessGroupsByBundleName(const std::string &bundleName, std::vector<AssetAccessGroups> &assetAccessGroups) const
+{
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        LOG_E(BMS_TAG_DEFAULT, "%{public}s not exist", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    const InnerBundleInfo &innerBundleInfo = item->second;
+    assetAccessGroups = innerBundleInfo.GetAssetAccessGroups();
+    return ERR_OK;
+}
+
 ErrCode BundleDataMgr::UpdateAppEncryptedStatus(
     const std::string &bundleName, bool isExisted, int32_t appIndex, bool needSaveStorage)
 {
