@@ -172,6 +172,8 @@ static napi_value BundleManagerExport(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("getAppCloneIdentity", GetAppCloneIdentity),
         DECLARE_NAPI_FUNCTION("getLaunchWant", GetLaunchWant),
         DECLARE_NAPI_PROPERTY("ApplicationInfoFlag", nApplicationInfoFlag),
+        DECLARE_NAPI_FUNCTION("getSignatureInfoByUid", GetSignatureInfoByUid),
+        DECLARE_NAPI_FUNCTION("getSignatureInfo", GetSignatureInfoByUidSync),
     };
 
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc));

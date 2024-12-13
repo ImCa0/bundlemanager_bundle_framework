@@ -235,6 +235,14 @@ struct BundleInfoCallbackInfo : public BaseCallbackInfo {
     BundleInfo bundleInfo;
 };
 
+struct SignatureInfoCallbackInfo : public BaseCallbackInfo {
+    explicit SignatureInfoCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+    int32_t uid = 0;
+    int32_t flags = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    SignatureInfo signatureInfo;
+};
+
 struct BatchBundleInfoCallbackInfo : public BaseCallbackInfo {
     explicit BatchBundleInfoCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
     std::vector<std::string> bundleNames;
@@ -339,6 +347,7 @@ napi_value GetAppCloneBundleInfo(napi_env env, napi_callback_info info);
 napi_value GetAllAppCloneBundleInfo(napi_env env, napi_callback_info info);
 napi_value GetAppCloneIdentity(napi_env env, napi_callback_info info);
 napi_value GetLaunchWant(napi_env env, napi_callback_info info);
+napi_value GetSignatureInfoByUid(napi_env env, napi_callback_info info);
 void CreateApplicationFlagObject(napi_env env, napi_value value);
 void CreateAbilityFlagObject(napi_env env, napi_value value);
 void CreateExtensionAbilityFlagObject(napi_env env, napi_value value);
