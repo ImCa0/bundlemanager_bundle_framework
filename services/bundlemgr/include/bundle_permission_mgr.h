@@ -60,11 +60,16 @@ public:
     static bool RequestPermissionFromUser(
         const std::string &bundleName, const std::string &permissionName, const int32_t userId);
 
-    static int32_t InitHapToken(const InnerBundleInfo &innerBundleInfo, const int32_t userId,
-        const int32_t dlpType, Security::AccessToken::AccessTokenIDEx& tokenIdeEx);
+    static int32_t InitHapToken(const InnerBundleInfo &innerBundleInfo, const int32_t userId, const int32_t dlpType,
+        Security::AccessToken::AccessTokenIDEx &tokenIdeEx, Security::AccessToken::HapInfoCheckResult &checkResult);
 
-    static int32_t UpdateHapToken(
-        Security::AccessToken::AccessTokenIDEx& tokenIdeEx, const InnerBundleInfo &innerBundleInfo);
+    static int32_t UpdateHapToken(Security::AccessToken::AccessTokenIDEx &tokenIdeEx,
+        const InnerBundleInfo &innerBundleInfo, Security::AccessToken::HapInfoCheckResult &checkResult);
+
+    static std::string GetFailPermissionReason(
+        const Security::AccessToken::PermissionRulesEnum &permissionFailReasonEnum);
+    
+    static std::string GetCheckResultMsg(const Security::AccessToken::HapInfoCheckResult &checkResult);
 
     static int32_t DeleteAccessTokenId(const Security::AccessToken::AccessTokenID tokenId);
 
@@ -140,6 +145,8 @@ private:
         const std::string &permissionName, bool &userCancellable);
 
     static std::map<std::string, DefaultPermission> defaultPermissions_;
+    
+    static std::map<Security::AccessToken::PermissionRulesEnum, std::string> reasonMap_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
