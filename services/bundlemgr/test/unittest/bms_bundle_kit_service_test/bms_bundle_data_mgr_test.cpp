@@ -7891,4 +7891,29 @@ HWTEST_F(BmsBundleDataMgrTest, CreateNewUser_0100, Function | SmallTest | Level0
     auto res = bundleUserMgrHostImpl_->CreateNewUser(TEST_UID, disallowList);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
 }
+
+/**
+ * @tc.number: BundleMgrExt_0100
+ * @tc.name: test IsRdDevice
+ * @tc.desc: test IsRdDevice
+ */
+HWTEST_F(BmsBundleDataMgrTest, BundleMgrExt_0100, Function | SmallTest | Level0)
+{
+    MockBundleMgrExt bundleMgrExt;
+    auto res = bundleMgrExt.IsRdDevice();
+    EXPECT_FALSE(res);
+}
+
+/**
+ * @tc.number: BundleMgrExt_0200
+ * @tc.name: test GetCompatibleDeviceType
+ * @tc.desc: test GetCompatibleDeviceType
+ */
+HWTEST_F(BmsBundleDataMgrTest, BundleMgrExt_0200, Function | SmallTest | Level0)
+{
+    MockBundleMgrExt bundleMgrExt;
+    std::string bundleName;
+    auto res = bundleMgrExt.GetCompatibleDeviceType(bundleName);
+    EXPECT_EQ(res, "");
+}
 } // OHOS
