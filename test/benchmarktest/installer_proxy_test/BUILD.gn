@@ -32,11 +32,11 @@ ohos_benchmarktest("BenchmarkTestInstallerProxy") {
     "${bundle_framework_path}/test/sceneProject/benchmark/ohos_test:copy_ohos_test",
     "${core_path}:appexecfwk_core",
     "${services_path}/test/moduletest/utils:tool_common",
-    "//third_party/benchmark:benchmark",
   ]
 
   external_deps = [
     "ability_base:want",
+    "benchmark:benchmark",
     "c_utils:utils",
     "ipc:ipc_core",
     "samgr:samgr_proxy",

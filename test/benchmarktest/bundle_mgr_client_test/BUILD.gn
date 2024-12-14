@@ -28,11 +28,11 @@ ohos_benchmarktest("BenchmarkTestForBundleMgrClient") {
   deps = [
     "${base_path}:appexecfwk_base",
     "${core_path}:appexecfwk_core",
-    "//third_party/benchmark:benchmark",
   ]
 
   external_deps = [
     "ability_base:want",
+    "benchmark:benchmark",
     "c_utils:utils",
     "ipc:ipc_core",
   ]

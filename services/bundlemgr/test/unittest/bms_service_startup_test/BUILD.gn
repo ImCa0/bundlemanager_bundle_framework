@@ -25,7 +25,7 @@ ohos_unittest("BmsServiceStartupTest") {
   }
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [ "//third_party/jsoncpp/include" ]
+  include_dirs = []
 
   sources = [
     "${services_path}/bundlemgr/src/installd/installd_permission_mgr.cpp",
@@ -63,6 +63,7 @@ ohos_unittest("BmsServiceStartupTest") {
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "init:libbegetutil",
+    "jsoncpp:jsoncpp",
     "kv_store:distributeddata_inner",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
