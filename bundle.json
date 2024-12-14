@@ -64,6 +64,8 @@
                 "init",
                 "ipc",
                 "image_framework",
+                "kv_store",
+                "libpng",
                 "napi",
                 "os_account",
                 "power_manager",
