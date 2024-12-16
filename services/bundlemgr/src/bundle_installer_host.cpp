@@ -463,8 +463,7 @@ bool BundleInstallerHost::Uninstall(
         statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED, "");
         return false;
     }
-    if (installParam.IsVerifyUninstallRule() &&
-        CheckUninstallDisposedRule(bundleName, installParam.userId, Constants::MAIN_APP_INDEX,
+    if (CheckUninstallDisposedRule(bundleName, installParam.userId, Constants::MAIN_APP_INDEX,
                                    installParam.isKeepData)) {
         LOG_W(BMS_TAG_INSTALLER, "CheckUninstallDisposedRule failed");
         statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_DISPOSED_RULE_FAILED, "");
@@ -492,8 +491,7 @@ bool BundleInstallerHost::Uninstall(const std::string &bundleName, const std::st
         statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_PERMISSION_DENIED, "");
         return false;
     }
-    if (installParam.IsVerifyUninstallRule() &&
-        CheckUninstallDisposedRule(bundleName, installParam.userId, Constants::MAIN_APP_INDEX,
+    if (CheckUninstallDisposedRule(bundleName, installParam.userId, Constants::MAIN_APP_INDEX,
                                    installParam.isKeepData)) {
         LOG_W(BMS_TAG_INSTALLER, "CheckUninstallDisposedRule failed");
         statusReceiver->OnFinished(ERR_APPEXECFWK_UNINSTALL_DISPOSED_RULE_FAILED, "");
@@ -861,8 +859,7 @@ ErrCode BundleInstallerHost::UninstallCloneApp(const std::string &bundleName, in
         LOG_E(BMS_TAG_INSTALLER, "UninstallCloneApp permission denied");
         return ERR_APPEXECFWK_PERMISSION_DENIED;
     }
-    if (destroyAppCloneParam.IsVerifyUninstallRule() &&
-        CheckUninstallDisposedRule(bundleName, userId, appIndex, IS_KEEP_DATA)) {
+    if (CheckUninstallDisposedRule(bundleName, userId, appIndex, IS_KEEP_DATA)) {
         LOG_W(BMS_TAG_INSTALLER, "CheckUninstallDisposedRule failed");
         return ERR_APPEXECFWK_UNINSTALL_DISPOSED_RULE_FAILED;
     }
