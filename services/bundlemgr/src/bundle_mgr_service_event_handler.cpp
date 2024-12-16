@@ -90,15 +90,18 @@ constexpr const char* HSP_VERSION_PREFIX = "v";
 constexpr const char* OTA_FLAG = "otaFlag";
 // pre bundle profile
 constexpr const char* DEFAULT_PRE_BUNDLE_ROOT_DIR = "/system";
+constexpr const char* DEFAULT_DIFF_GROUP_PRE_BUNDLE_ROOT_DIR = "/data";
 constexpr const char* DEFAULT_DATA_PRE_BUNDLE_DIR = "/app_list.json";
 constexpr const char* PRODUCT_SUFFIX = "/etc/app";
 constexpr const char* MODULE_UPDATE_PRODUCT_SUFFIX = "/etc/app/module_update";
+constexpr const char* PRELOAD_OTA_PRODUCT_SUFFIX = "/preloadota";
 constexpr const char* INSTALL_LIST_CONFIG = "/install_list.json";
 constexpr const char* APP_SERVICE_FWK_INSTALL_LIST_CONFIG = "/app_service_fwk_install_list.json";
 constexpr const char* UNINSTALL_LIST_CONFIG = "/uninstall_list.json";
 constexpr const char* INSTALL_LIST_CAPABILITY_CONFIG = "/install_list_capability.json";
 constexpr const char* EXTENSION_TYPE_LIST_CONFIG = "/extension_type_config.json";
 constexpr const char* SHARED_BUNDLES_INSTALL_LIST_CONFIG = "/shared_bundles_install_list.json";
+constexpr const char* UNINSTALL_PRELOAD_CONFIG = "/UninstallPreload.json";
 constexpr const char* SYSTEM_RESOURCES_APP_PATH = "/system/app/ohos.global.systemres";
 constexpr const char* QUICK_FIX_APP_PATH = "/data/update/quickfix/app/temp/cold";
 constexpr const char* SYSTEM_BUNDLE_PATH = "/internal";
@@ -121,6 +124,7 @@ std::set<PreScanInfo> systemHspList_;
 std::set<std::string> uninstallList_;
 std::set<PreBundleConfigInfo> installListCapabilities_;
 std::set<std::string> extensiontype_;
+std::set<std::string> uninstallPreload_;
 bool hasLoadPreInstallProFile_ = false;
 std::vector<std::string> bundleNameList_;
 
@@ -634,6 +638,30 @@ void BMSEventHandler::GetPreInstallRootDirList(std::vector<std::string> &rootDir
     }
 }
 
+void BMSEventHandler::GetDiffGroupPreInstallRootDirList(std::vector<std::string> &rootDirList)
+{
+// #ifdef CONFIG_POLOCY_ENABLE
+//     auto cfgDirList = GetCfgDirList();
+//     if (cfgDirList != nullptr) {
+//         for (const auto &cfgDir : cfgDirList->paths) {
+//             if (cfgDir == nullptr) {
+//                 continue;
+//             }
+
+//             LOG_NOFUNC_I(BMS_TAG_DEFAULT, "GetPreInstallRootDirList cfgDir: %{public}s", cfgDir);
+//             rootDirList.emplace_back(cfgDir);
+//         }
+
+//         FreeCfgDirList(cfgDirList);
+//     }
+// #endif
+    bool ret = std::find(
+        rootDirList.begin(), rootDirList.end(), DEFAULT_DIFF_GROUP_PRE_BUNDLE_ROOT_DIR) != rootDirList.end();
+    if (!ret) {
+        rootDirList.emplace_back(DEFAULT_DIFF_GROUP_PRE_BUNDLE_ROOT_DIR);
+    }
+}
+
 void BMSEventHandler::ClearPreInstallCache()
 {
     if (!hasLoadPreInstallProFile_) {
@@ -664,6 +692,17 @@ bool BMSEventHandler::LoadPreInstallProFile()
     for (const auto &rootDir : rootDirList) {
         ParsePreBundleProFile(rootDir + PRODUCT_SUFFIX);
         ParsePreBundleProFile(rootDir + MODULE_UPDATE_PRODUCT_SUFFIX);
+    }
+
+    std::vector<std::string> diffGroupRootDirList;
+    GetDiffGroupPreInstallRootDirList(diffGroupRootDirList);
+    if (diffGroupRootDirList.empty()) {
+        LOG_E(BMS_TAG_DEFAULT, "diffGroupDirList is empty");
+        // return false;
+    }
+
+    for (const auto &rootDir : diffGroupRootDirList) {
+        ParseDiffGroupPreBundleProFile(rootDir + PRELOAD_OTA_PRODUCT_SUFFIX);
     }
 
     hasLoadPreInstallProFile_ = true;
@@ -702,6 +741,17 @@ void BMSEventHandler::ParsePreBundleProFile(const std::string &dir)
     } else {
         LOG_W(BMS_TAG_DEFAULT, "data preload app is not support OTA");
     }
+}
+
+void BMSEventHandler::ParseDiffGroupPreBundleProFile(const std::string &dir)
+{
+    if (!BundleUtil::IsExistDirNoLog(dir)) {
+        LOG_W(BMS_TAG_DEFAULT, "parse dir %{public}s not exist", dir.c_str());
+        return;
+    }
+    BundleParser bundleParser;
+    bundleParser.ParsePreUnInstallPreloadConfig(
+        dir + UNINSTALL_PRELOAD_CONFIG, uninstallList_);
 }
 
 void BMSEventHandler::GetPreInstallDir(std::vector<std::string> &bundleDirs)

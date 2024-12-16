@@ -85,6 +85,13 @@ public:
      */
     static void GetPreInstallRootDirList(std::vector<std::string> &rootDirList);
     /**
+     * @brief Get different group preInstall root dir list,
+     *        which the catalog of production has higher priority.
+     * @param rootDirList Indicates the root dir list.
+     * @return
+     */
+    static void GetDiffGroupPreInstallRootDirList(std::vector<std::string> &rootDirList);
+    /**
      * @brief Load all preInstall infos from proFile.
      * @return Returns true if get the preInstall list successfully; returns false otherwise.
      */
@@ -393,6 +400,12 @@ private:
      * @return
      */
     static void ParsePreBundleProFile(const std::string &dir);
+    /**
+     * @brief Process parse diff group pre bundle profile.
+     * @param dir Indicates the dir.
+     * @return
+     */
+    static void ParseDiffGroupPreBundleProFile(const std::string &dir);
     /**
      * @brief Set the flag indicates that all system and vendor applications installed.
      * @return

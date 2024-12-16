@@ -263,6 +263,20 @@ ErrCode BundleParser::ParsePreUnInstallConfig(
     return preBundleProfile.TransformTo(jsonBuf, uninstallList);
 }
 
+ErrCode BundleParser::ParsePreUnInstallPreloadConfig(
+    const std::string &configFile, std::set<std::string> &uninstallPreload) const
+{
+    APP_LOGD("Parse PreUnInstallPreloadConfig from %{public}s", configFile.c_str());
+    nlohmann::json jsonBuf;
+    if (!ReadFileIntoJson(configFile, jsonBuf)) {
+        APP_LOGE_NOFUNC("Parse file %{public}s failed", configFile.c_str());
+        return ERR_APPEXECFWK_PARSE_FILE_FAILED;
+    }
+
+    PreBundleProfile preBundleProfile;
+    return preBundleProfile.TransformToUninstallPreload(jsonBuf, uninstallPreload);
+}
+
 ErrCode BundleParser::ParsePreInstallAbilityConfig(
     const std::string &configFile, std::set<PreBundleConfigInfo> &preBundleConfigInfos) const
 {

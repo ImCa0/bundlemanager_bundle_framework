@@ -25,6 +25,7 @@ constexpr const char* APP_LIST = "app_list";
 constexpr const char* UNINSTALL_LIST = "uninstall_list";
 constexpr const char* EXTENSION_TYPE = "extensionType";
 constexpr const char* RECOVER_LIST = "recover_list";
+constexpr const char* UNINSTALL_PRELOAD = "UninstallPreload";
 constexpr const char* APP_DIR = "app_dir";
 constexpr const char* REMOVABLE = "removable";
 constexpr const char* APPIDENTIFIER = "appIdentifier";
@@ -220,6 +221,34 @@ ErrCode PreBundleProfile::TransformTo(
 
     return parseResult;
 }
+
+ErrCode PreBundleProfile::TransformToUninstallPreload(
+    const nlohmann::json &jsonBuf, std::set<std::string> &uninstallPreload) const
+{
+    APP_LOGD("transform jsonBuf to bundleNames");
+    if (jsonBuf.is_discarded()) {
+        APP_LOGE("profile format error");
+        return ERR_APPEXECFWK_PARSE_BAD_PROFILE;
+    }
+
+    const auto &jsonObjectEnd = jsonBuf.end();
+    int32_t parseResult = ERR_OK;
+    std::vector<std::string> names;
+    GetValueIfFindKey<std::vector<std::string>>(jsonBuf,
+        jsonObjectEnd,
+        UNINSTALL_PRELOAD,
+        names,
+        JsonType::ARRAY,
+        false,
+        parseResult,
+        ArrayType::STRING);
+    for (const auto &name : names) {
+        APP_LOGD("uninstallPreload bundleName %{public}s", name.c_str());
+        uninstallPreload.insert(name);
+    }
+
+    return parseResult;
+}    
 
 ErrCode PreBundleProfile::TransformTo(
     const nlohmann::json &jsonBuf,
