@@ -48,8 +48,10 @@ ohos_shared_library("libappexecfwk_common") {
     }
   }
 
-  public_configs = [ ":appexecfwk_common_config" ]
-
+  public_configs = [
+    ":appexecfwk_common_config",
+    ":bundle_all_dependent_config",
+  ]
   all_dependent_configs = [ ":bundle_all_dependent_config" ]
 
   external_deps = [

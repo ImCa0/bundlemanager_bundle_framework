@@ -610,7 +610,10 @@ ohos_shared_library("bundle_tool_libs") {
 
   sources = [ "${kits_path}/js/bundlemgr/bundle_death_recipient.cpp" ]
 
-  deps = [ "${core_path}:appexecfwk_core" ]
+  deps = [
+    "${common_path}:libappexecfwk_common",
+    "${core_path}:appexecfwk_core",
+  ]
 
   external_deps = [
     "c_utils:utils",
