@@ -22,6 +22,7 @@ BUNDLE_INSTALL_EXCEPTION:
   PVERSIONID: {type: STRING, desc: application version}
   USERID: {type: INT32, desc: userId of the bundle}
   BUNDLE_NAME: {type: STRING, desc: bundleName}
+  CALLING_UID: {type: INT32, desc: calling uid}
   VERSION: {type: UINT32, desc: versionCode}
   INSTALL_TYPE: {type: STRING, desc: normal prebundle or freeInstall}
   SCENE: {type: STRING, desc: boot reboot or createUser}
@@ -33,6 +34,7 @@ BUNDLE_UNINSTALL_EXCEPTION:
   PVERSIONID: {type: STRING, desc: application version}
   USERID: {type: INT32, desc: userId of the bundle}
   BUNDLE_NAME: {type: STRING, desc: bundleName}
+  CALLING_UID: {type: INT32, desc: calling uid}
   VERSION: {type: UINT32, desc: versionCode}
   INSTALL_TYPE: {type: STRING, desc: normal prebundle or freeInstall}
   ERROR_CODE: {type: INT32, desc: error code}
@@ -43,6 +45,7 @@ BUNDLE_UPDATE_EXCEPTION:
   PVERSIONID: {type: STRING, desc: application version}
   USERID: {type: INT32, desc: userId of the bundle}
   BUNDLE_NAME: {type: STRING, desc: bundleName}
+  CALLING_UID: {type: INT32, desc: calling uid}
   VERSION: {type: UINT32, desc: versionCode}
   INSTALL_TYPE: {type: STRING, desc: normal prebundle or freeInstall}
   ERROR_CODE: {type: INT32, desc: error code}
@@ -53,6 +56,7 @@ PRE_BUNDLE_RECOVER_EXCEPTION:
   PVERSIONID: {type: STRING, desc: application version}
   USERID: {type: INT32, desc: userId of the bundle}
   BUNDLE_NAME: {type: STRING, desc: bundleName}
+  CALLING_UID: {type: INT32, desc: calling uid}
   VERSION: {type: UINT32, desc: versionCode}
   INSTALL_TYPE: {type: STRING, desc: only prebundle}
   ERROR_CODE: {type: INT32, desc: error code}
@@ -63,6 +67,7 @@ BUNDLE_STATE_CHANGE_EXCEPTION:
   PVERSIONID: {type: STRING, desc: application version}
   USERID: {type: INT32, desc: userId of the bundle}
   BUNDLE_NAME: {type: STRING, desc: bundleName}
+  CALLING_UID: {type: INT32, desc: calling uid}
   ABILITY_NAME: {type: STRING, desc: abilityName}
   TYPE: {type: STRING, desc: application or ability}
 
@@ -72,6 +77,7 @@ BUNDLE_CLEAN_CACHE_EXCEPTION:
   PVERSIONID: {type: STRING, desc: application version}
   USERID: {type: INT32, desc: userId of the bundle}
   BUNDLE_NAME: {type: STRING, desc: bundleName}
+  CALLING_UID: {type: INT32, desc: calling uid}
   CLEAN_TYPE: {type: STRING, desc: clean cache or clean data}
 
 ################################################################################
@@ -81,12 +87,14 @@ BOOT_SCAN_START:
   __BASE: {type: BEHAVIOR, level: MINOR, desc: boot scan start}
   PNAMEID: {type: STRING, desc: package name}
   PVERSIONID: {type: STRING, desc: application version}
+  CALLING_UID: {type: INT32, desc: calling uid}
   TIME: {type: INT64, desc: time stamp}
 
 BOOT_SCAN_END:
   __BASE: {type: BEHAVIOR, level: MINOR, desc: boot scan end}
   PNAMEID: {type: STRING, desc: package name}
   PVERSIONID: {type: STRING, desc: application version}
+  CALLING_UID: {type: INT32, desc: calling uid}
   TIME: {type: INT64, desc: time stamp}
 
 BUNDLE_INSTALL:

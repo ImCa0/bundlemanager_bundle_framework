@@ -71,10 +71,11 @@ void EventReport::SendBundleSystemEvent(BundleEventType bundleEventType, const E
     SendSystemEvent(bmsEventType, eventInfo);
 }
 
-void EventReport::SendScanSysEvent(BMSEventType bMSEventType)
+void EventReport::SendScanSysEvent(BMSEventType bMSEventType, int32_t callingUid)
 {
     EventInfo eventInfo;
     eventInfo.timeStamp = BundleUtil::GetCurrentTimeMs();
+    eventInfo.callingUid = callingUid;
     EventReport::SendSystemEvent(bMSEventType, eventInfo);
 }
 
@@ -88,7 +89,7 @@ void EventReport::SendUserSysEvent(UserEventType userEventType, int32_t userId)
 }
 
 void EventReport::SendComponentStateSysEventForException(const std::string &bundleName, const std::string &abilityName,
-    int32_t userId, bool isEnable, int32_t appIndex, const std::string &caller)
+    int32_t userId, bool isEnable, int32_t appIndex, const std::string &caller, int32_t callingUid)
 {
     EventInfo eventInfo;
     eventInfo.bundleName = bundleName;
@@ -97,6 +98,7 @@ void EventReport::SendComponentStateSysEventForException(const std::string &bund
     eventInfo.isEnable = isEnable;
     eventInfo.appIndex = appIndex;
     eventInfo.callingBundleName = caller;
+    eventInfo.callingUid = callingUid;
     BMSEventType bmsEventType = BMSEventType::BUNDLE_STATE_CHANGE_EXCEPTION;
 
     EventReport::SendSystemEvent(bmsEventType, eventInfo);
@@ -118,12 +120,13 @@ void EventReport::SendComponentStateSysEvent(const std::string &bundleName, cons
 }
 
 void EventReport::SendCleanCacheSysEvent(
-    const std::string &bundleName, int32_t userId, bool isCleanCache, bool exception)
+    const std::string &bundleName, int32_t userId, bool isCleanCache, bool exception, int32_t callingUid)
 {
     EventInfo eventInfo;
     eventInfo.bundleName = bundleName;
     eventInfo.userId = userId;
     eventInfo.isCleanCache = isCleanCache;
+    eventInfo.callingUid = callingUid;
     BMSEventType bmsEventType;
     if (exception) {
         bmsEventType = BMSEventType::BUNDLE_CLEAN_CACHE_EXCEPTION;
@@ -135,13 +138,15 @@ void EventReport::SendCleanCacheSysEvent(
 }
 
 void EventReport::SendCleanCacheSysEventWithIndex(
-    const std::string &bundleName, int32_t userId, int32_t appIndex, bool isCleanCache, bool exception)
+    const std::string &bundleName, int32_t userId, int32_t appIndex, bool isCleanCache,
+    bool exception, int32_t callingUid)
 {
     EventInfo eventInfo;
     eventInfo.bundleName = bundleName;
     eventInfo.userId = userId;
     eventInfo.appIndex = appIndex;
     eventInfo.isCleanCache = isCleanCache;
+    eventInfo.callingUid = callingUid;
     BMSEventType bmsEventType;
     if (exception) {
         bmsEventType = BMSEventType::BUNDLE_CLEAN_CACHE_EXCEPTION;

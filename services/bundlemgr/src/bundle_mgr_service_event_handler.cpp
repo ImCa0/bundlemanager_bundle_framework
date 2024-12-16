@@ -38,6 +38,7 @@
 #endif
 #include "hmp_bundle_installer.h"
 #include "installd_client.h"
+#include "ipc_skeleton.h"
 #include "parameter.h"
 #include "parameters.h"
 #include "perf_profile.h"
@@ -213,8 +214,8 @@ void BMSEventHandler::BeforeBmsStart()
     if (!BundlePermissionMgr::Init()) {
         LOG_W(BMS_TAG_DEFAULT, "BundlePermissionMgr::Init failed");
     }
-
-    EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_START);
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_START, callingUid);
     if (SetParameter(BUNDLE_SCAN_PARAM, BUNDLE_SCAN_START) != 0) {
         LOG_E(BMS_TAG_DEFAULT, "set bms.scanning_apps.status 0 failed");
     }
@@ -294,7 +295,8 @@ void BMSEventHandler::AfterBmsStart()
     HandleSceneBoard();
     CleanTempDir();
     DelayedSingleton<BundleMgrService>::GetInstance()->RegisterService();
-    EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_END);
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_END, callingUid);
     if (SetParameter(BUNDLE_SCAN_PARAM, BUNDLE_SCAN_FINISH) != 0) {
         LOG_E(BMS_TAG_DEFAULT, "set bms.scanning_apps.status 1 failed");
     }
@@ -3905,6 +3907,7 @@ void BMSEventHandler::SendBundleUpdateFailedEvent(const BundleInfo &bundleInfo)
     eventInfo.versionCode = bundleInfo.versionCode;
     eventInfo.errCode = ERR_APPEXECFWK_INSTALL_VERSION_DOWNGRADE;
     eventInfo.isPreInstallApp = bundleInfo.isPreInstallApp;
+    eventInfo.callingUid = IPCSkeleton::GetCallingUid();
     EventReport::SendBundleSystemEvent(BundleEventType::UPDATE, eventInfo);
 }
 
