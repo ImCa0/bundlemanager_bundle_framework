@@ -46,6 +46,7 @@
                 "app_domain_verify",
                 "appverify",
                 "battery_manager",
+                "benchmark",
                 "common_event_service",
                 "config_policy",
                 "c_utils",
@@ -60,10 +61,13 @@
                 "hisysevent",
                 "hitrace",
                 "hilog",
+                "libz",
                 "i18n",
                 "init",
                 "ipc",
                 "image_framework",
+                "image_native",
+                "jsoncpp",
                 "kv_store",
                 "libpng",
                 "napi",
@@ -73,6 +77,7 @@
                 "resource_management",
                 "samgr",
                 "selinux_adapter",
+                "shared_icuuc",
                 "syscap_codec",
                 "storage_service",
                 "window_manager",
@@ -91,8 +96,7 @@
                 "webview"
             ],
             "third_party": [
-                "libuv",
-                "jsoncpp"
+                "libuv"
             ]
         },
         "build": {

@@ -29,10 +29,7 @@ ohos_unittest("BmsAOTMgrTest") {
   }
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [
-    "//third_party/jsoncpp/include",
-    "${services_path}/bundlemgr/test/mock/include/parameter",
-  ]
+  include_dirs = [ "${services_path}/bundlemgr/test/mock/include/parameter" ]
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/bms_param.cpp" ]
@@ -82,6 +79,7 @@ ohos_unittest("BmsAOTMgrTest") {
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "init:libbegetutil",
+    "jsoncpp:jsoncpp",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",

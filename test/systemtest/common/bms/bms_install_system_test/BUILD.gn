@@ -81,7 +81,6 @@ ohos_systemtest("BmsInstallHapSoTest") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${services_path}/test/moduletest/utils:tool_common",
-    "//third_party/googletest:gtest_main",
   ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrTool\"" ]
@@ -90,6 +89,7 @@ ohos_systemtest("BmsInstallHapSoTest") {
     "ability_base:want",
     "c_utils:utils",
     "common_event_service:cesfwk_innerkits",
+    "googletest:gtest_main",
     "hilog:libhilog",
     "init:libbegetutil",
     "ipc:ipc_core",
@@ -141,7 +141,6 @@ ohos_systemtest("BmsInstallSystemTest") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${services_path}/test/moduletest/utils:tool_common",
-    "//third_party/googletest:gtest_main",
   ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrTool\"" ]
@@ -149,6 +148,7 @@ ohos_systemtest("BmsInstallSystemTest") {
   external_deps = [
     "ability_base:want",
     "common_event_service:cesfwk_innerkits",
+    "googletest:gtest_main",
     "hilog:libhilog",
     "ipc:ipc_core",
     "samgr:samgr_proxy",
@@ -178,7 +178,6 @@ ohos_systemtest("BmsInstallExternalHspSoTest") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${services_path}/test/moduletest/utils:tool_common",
-    "//third_party/googletest:gtest_main",
   ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrTool\"" ]
@@ -186,6 +185,7 @@ ohos_systemtest("BmsInstallExternalHspSoTest") {
   external_deps = [
     "ability_base:want",
     "common_event_service:cesfwk_innerkits",
+    "googletest:gtest_main",
     "hilog:libhilog",
     "init:libbegetutil",
     "ipc:ipc_core",
@@ -215,7 +215,6 @@ ohos_systemtest("BmsInstallMultiUserTest") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${services_path}/test/moduletest/utils:tool_common",
-    "//third_party/googletest:gtest_main",
   ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrTool\"" ]
@@ -223,6 +222,7 @@ ohos_systemtest("BmsInstallMultiUserTest") {
   external_deps = [
     "ability_base:want",
     "common_event_service:cesfwk_innerkits",
+    "googletest:gtest_main",
     "hilog:libhilog",
     "ipc:ipc_core",
     "os_account:os_account_innerkits",
@@ -259,7 +259,6 @@ ohos_systemtest("BmsInstallExtensionSystemTest") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${services_path}/test/moduletest/utils:tool_common",
-    "//third_party/googletest:gtest_main",
   ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrTool\"" ]
@@ -267,6 +266,7 @@ ohos_systemtest("BmsInstallExtensionSystemTest") {
   external_deps = [
     "ability_base:want",
     "common_event_service:cesfwk_innerkits",
+    "googletest:gtest_main",
     "hilog:libhilog",
     "ipc:ipc_core",
     "samgr:samgr_proxy",
