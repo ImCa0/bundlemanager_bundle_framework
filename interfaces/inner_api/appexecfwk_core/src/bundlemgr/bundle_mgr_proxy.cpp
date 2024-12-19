@@ -5445,5 +5445,33 @@ ErrCode BundleMgrProxy::GetAllBundleDirs(int32_t userId, std::vector<BundleDir> 
     return GetVectorFromParcelIntelligentWithErrCode<BundleDir>(
         BundleMgrInterfaceCode::GET_ALL_BUNDLE_DIRS, data, bundleDirs);
 }
+
+bool BundleMgrProxy::GetAllBundleCacheStat(int64_t &cacheStat)
+{
+    APP_LOGI("GetAllBundleCacheStat start");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("failed to GetAllBundleCacheStat due to write MessageParcel fail");
+        return false;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::GET_ALL_BUNDLE_CACHE, data, reply)) {
+        APP_LOGE("fail to GetAllBundleCacheStat from server");
+        return false;
+    }
+    if (!reply.ReadBool()) {
+        APP_LOGE("reply result false");
+        return false;
+    }
+    if (!reply.ReadInt64(cacheStat)) {
+        APP_LOGE("fail to GetAllBundleCacheStat from reply");
+        return false;
+    }
+    APP_LOGI("GetAllBundleCacheStat end");
+    return true;
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
