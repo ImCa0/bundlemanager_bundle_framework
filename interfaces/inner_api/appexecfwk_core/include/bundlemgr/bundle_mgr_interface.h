@@ -1239,6 +1239,11 @@ public:
         return false;
     }
 
+    virtual ErrCode GetAllBundleCacheStat(uint64_t &cacheStat)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
     virtual sptr<IExtendResourceManager> GetExtendResourceManager()
     {
         return nullptr;

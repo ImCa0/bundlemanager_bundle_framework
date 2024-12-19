@@ -9912,5 +9912,28 @@ HWTEST_F(ActsBmsKitSystemTest, GetAllBundleDirs_0002, Function | MediumTest | Le
 
     std::cout << "END GetAllBundleDirs_0002" << std::endl;
 }
+
+/**
+ * @tc.number: GetAllBundleCacheStat_0001
+ * @tc.name: test GetAllBundleCacheStat interface
+ * @tc.desc: 1. call GetAllBundleCacheStat
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetAllBundleCacheStat_0001, Function | MediumTest | Level1)
+{
+    std::cout << "START GetAllBundleCacheStat_0001" << std::endl;
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    EXPECT_NE(bundleMgrProxy, nullptr);
+    if (bundleMgrProxy != nullptr) {
+        uint64_t cacheStat;
+        setuid(Constants::STORAGE_MANAGER_UID);
+        ErrCode ret = bundleMgrProxy->GetAllBundleCacheStat(cacheStat);
+        EXPECT_EQ(ret, ERR_OK);
+        setuid(Constants::FOUNDATION_UID);
+        ret = bundleMgrProxy->GetAllBundleCacheStat(cacheStat);
+        EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+    }
+    std::cout << "END GetAllBundleCacheStat_0001" << std::endl;
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
