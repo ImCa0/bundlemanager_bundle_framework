@@ -16,17 +16,32 @@
 #include "verify_util.h"
 
 #include "app_log_wrapper.h"
-#ifdef VERIFY_ABC_ENABLED
-#include "verify.h"
-#endif
 
 namespace OHOS {
 namespace AppExecFwk {
+using VerifyAbcFunc = bool (*)(const std::string&);
+
 bool VerifyUtil::VerifyAbc(const std::string &abcPath)
 {
 #ifdef VERIFY_ABC_ENABLED
     APP_LOGD("Verify %{private}s", abcPath.c_str());
-    return Verify(abcPath);
+    void* handle = dlopen("system/lib64/libarkverifier.so", RTLD_NOW | RTLD_GLOBAL);
+    if (!handle) {
+        handle = dlopen("system/lib/libarkverifier.so", RTLD_NOW | RTLD_GLOBAL);
+    }
+    if (!handle) {
+        APP_LOGE("get verifyAbc dlopen failed : %{public}s", dlerror());
+        return false;
+    }
+    VerifyAbcFunc verifyAbcFunc = reinterpret_cast<VerifyAbcFunc>(dlsym(handle, "Verify"));
+    if (!verifyAbcFunc) {
+        APP_LOGE("get verifyAbc dlsym failed : %{public}s", dlerror());
+        dlclose(handle);
+        return false;
+    }
+    auto ret = verifyAbcFunc(abcPath);
+    dlclose(handle);
+    return ret;
 #else
     APP_LOGI("VERIFY_ABC_ENABLED is false");
     return false;
