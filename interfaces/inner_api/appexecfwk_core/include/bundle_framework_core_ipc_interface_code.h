@@ -187,7 +187,8 @@ enum class BundleMgrInterfaceCode : uint32_t {
     GET_BUNDLE_INFOS_FOR_CONTINUATION,
     GET_CONTINUE_BUNDLE_NAMES,
     GET_LAUNCH_WANT,
-    IS_BUNDLE_INSTALLED
+    IS_BUNDLE_INSTALLED,
+    GET_BUNDLE_NAME_BY_APP_ID_OR_APP_IDENTIFIER
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */
