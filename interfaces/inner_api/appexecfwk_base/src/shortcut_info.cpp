@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -31,7 +31,9 @@ namespace {
 constexpr const char* JSON_KEY_BUNDLE_ID = "id";
 constexpr const char* JSON_KEY_BUNDLE_HOST_ABILITY = "hostAbility";
 constexpr const char* JSON_KEY_BUNDLE_ICON = "icon";
+#define ICON JSON_KEY_BUNDLE_ICON
 constexpr const char* JSON_KEY_BUNDLE_LABEL = "label";
+#define LABEL JSON_KEY_BUNDLE_LABEL
 constexpr const char* JSON_KEY_BUNDLE_DISABLE_MESSAGE = "disableMessage";
 constexpr const char* JSON_KEY_BUNDLE_IS_STATIC = "isStatic";
 constexpr const char* JSON_KEY_BUNDLE_IS_HOME_SHORTCUT = "isHomeShortcut";
@@ -42,16 +44,14 @@ constexpr const char* JSON_KEY_BUNDLE_TARGET_MODULE = "targetModule";
 constexpr const char* JSON_KEY_BUNDLE_TARGET_CLASS = "targetClass";
 constexpr const char* JSON_KEY_BUNDLE_PARAMETERS = "parameters";
 constexpr const char* JSON_KEY_ICON_ID = "iconId";
+#define ICON_ID JSON_KEY_ICON_ID
 constexpr const char* JSON_KEY_LABEL_ID = "labelId";
+#define LABEL_ID JSON_KEY_LABEL_ID
 constexpr const char* JSON_KEY_APP_INDEX = "appIndex";
 constexpr const char* JSON_KEY_SOURCE_TYPE = "sourceType";
 constexpr const char* SHORTCUTS = "shortcuts";
 constexpr const char* SHORTCUT_ID = "shortcutId";
 constexpr const char* SHORTCUT_WANTS = "wants";
-constexpr const char* ICON = "icon";
-constexpr const char* ICON_ID = "iconId";
-constexpr const char* LABEL = "label";
-constexpr const char* LABEL_ID = "labelId";
 }  // namespace
 
 bool ShortcutInfo::ReadFromParcel(Parcel &parcel)

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -26,23 +26,23 @@ namespace {
 // version
 const char* PACK_SUMMARY_APP_VERSION_CODE = "code";
 const char* PACK_SUMMARY_APP_VERSION_NAME = "name";
+// module ablities
+#define PACK_SUMMARY_MODULE_ABILITY_NAME PACK_SUMMARY_APP_VERSION_NAME
+// module extensionAbilities
+#define PACK_SUMMARY_MODULE_EXTENSION_ABILITIES_NAME PACK_SUMMARY_APP_VERSION_NAME
+// module ablities forms
+#define PACK_SUMMARY_MODULE_ABILITY_FORMS_NAME PACK_SUMMARY_APP_VERSION_NAME
+#define PACK_PACKAGES_NAME PACK_SUMMARY_APP_VERSION_NAME
 const char* PACK_SUMMARY_APP_VERSION_MIN_COMPATIBLE_VERSION_CODE = "minCompatibleVersionCode";
 
 // app
 const char* PACK_SUMMARY_APP_BUNDLE_VERSION = "version";
 
-// module ablities
-const char* PACK_SUMMARY_MODULE_ABILITY_NAME = "name";
 const char* PACK_SUMMARY_MODULE_ABILITY_LABEL = "label";
 const char* PACK_SUMMARY_MODULE_ABILITY_VISIBLE = "visible";
 const char* PACK_SUMMARY_MODULE_ABILITY_FORMS = "forms";
+#define PACK_SUMMARY_MODULE_EXTENSION_ABILITIES_FORMS PACK_SUMMARY_MODULE_ABILITY_FORMS
 
-// module extensionAbilities
-const char* PACK_SUMMARY_MODULE_EXTENSION_ABILITIES_NAME = "name";
-const char* PACK_SUMMARY_MODULE_EXTENSION_ABILITIES_FORMS = "forms";
-
-// module ablities forms
-const char* PACK_SUMMARY_MODULE_ABILITY_FORMS_NAME = "name";
 const char* PACK_SUMMARY_MODULE_ABILITY_FORMS_TYPE = "type";
 const char* PACK_SUMMARY_MODULE_ABILITY_FORMS_UPDATE_ENABLED = "updateEnabled";
 const char* PACK_SUMMARY_MODULE_ABILITY_FORMS_SCHEDULE_DUPDATETIME = "scheduledUpdateTime";
@@ -53,8 +53,10 @@ const char* PACK_SUMMARY_MODULE_ABILITY_FORMS_DEFAULT_DIMENSION = "defaultDimens
 
 // module distro
 const char* PACK_SUMMARY_MODULE_DISTRO_MODULE_TYPE = "moduleType";
+#define PACK_PACKAGES_MODULE_TYPE PACK_SUMMARY_MODULE_DISTRO_MODULE_TYPE
 const char* PACK_SUMMARY_MODULE_DISTRO_INSTALLATION_FREE = "installationFree";
 const char* PACK_SUMMARY_MODULE_DISTRO_DELIVERY_WITH_INSTALL = "deliveryWithInstall";
+#define PACK_PACKAGES_DELIVERY_WITH_INSTALL PACK_SUMMARY_MODULE_DISTRO_DELIVERY_WITH_INSTALL
 
 // module apiversion
 const char* PACK_SUMMARY_MODULE_API_VERSION_COMPATIBLE = "compatible";
@@ -64,6 +66,8 @@ const char* PACK_SUMMARY_MODULE_API_VERSION_TARGET = "target";
 // package module
 const char* PACK_SUMMARY_MODULE_MAIN_ABILITY = "mainAbility";
 const char* PACK_SUMMARY_MODULE_DEVICE_TYPE = "deviceType";
+// packages
+#define PACK_PACKAGES_DEVICE_TYPE PACK_SUMMARY_MODULE_DEVICE_TYPE
 const char* PACK_SUMMARY_MODULE_ABILITIES = "abilities";
 const char* PACK_SUMMARY_MODULE_DISTRO = "distro";
 const char* PACK_SUMMARY_MODULE_API_VERSION = "apiVersion";
@@ -72,12 +76,6 @@ const char* PACK_SUMMARY_MODULE_EXTENSION_ABILITIES = "extensionAbilities";
 // summary
 const char* PACK_SUMMARY_APP = "app";
 const char* PACK_SUMMARY_MODULE = "modules";
-
-// packages
-const char* PACK_PACKAGES_DEVICE_TYPE = "deviceType";
-const char* PACK_PACKAGES_MODULE_TYPE = "moduleType";
-const char* PACK_PACKAGES_DELIVERY_WITH_INSTALL = "deliveryWithInstall";
-const char* PACK_PACKAGES_NAME = "name";
 
 // bundle pack info
 const char* BUNDLE_PACK_INFO_SUMMARY = "summary";
