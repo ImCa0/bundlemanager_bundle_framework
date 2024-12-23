@@ -66,6 +66,9 @@
 #include "shortcut_data_storage_rdb.h"
 #include "ohos_account_kits.h"
 #include "xcollie_helper.h"
+#include "ability_manager_client.h"
+#include "app_mgr_interface.h"
+#include "running_process_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -3645,6 +3648,37 @@ void BundleDataMgr::GetBundleModuleNames(const std::string &bundleName,
         return;
     }
     infoItem->second.GetModuleNames(moduleNameList);
+}
+
+int32_t BundleDataMgr::IsRunning(const std::string &bundleName) const
+{
+    APP_LOGI("IsRunning check %{public}s", bundleName.c_str());
+    sptr<IAppMgr> appMgrProxy =
+        iface_cast<IAppMgr>(SystemAbilityHelper::GetSystemAbility(APP_MGR_SERVICE_ID));
+    if (appMgrProxy == nullptr) {
+        APP_LOGE("fail to find the app mgr service to check app is running");
+        return FAILED;
+    }
+
+    std::vector<RunningProcessInfo> runningList;
+    int result = appMgrProxy->GetAllRunningProcesses(runningList);
+    if (result != ERR_OK) {
+        APP_LOGE("GetAllRunningProcesses failed");
+        return FAILED;
+    }
+    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "size %{public}zu", runningList.size());
+
+    for (const auto &info : runningList) {
+        auto res = std::any_of(info.bundleNames.begin(), info.bundleNames.end(),
+            [bundleName](const auto &bundleNameInRunningProcessInfo) {
+                return bundleNameInRunningProcessInfo == bundleName;
+            });
+        if (res) {
+            return RUNNING;
+        }
+    }
+
+    return NOT_RUNNING;
 }
 
 bool BundleDataMgr::GetAllBundleStats(const int32_t userId, std::vector<int64_t> &bundleStats) const
