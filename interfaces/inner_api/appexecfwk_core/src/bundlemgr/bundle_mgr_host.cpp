@@ -621,6 +621,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_ALL_BUNDLE_DIRS):
             errCode = HandleGetAllBundleDirs(data, reply);
             break;
+        case static_cast<uint32_t>(BundleMgrInterfaceCode::DEL_ALL_BUNDLE_CACHE):
+            errCode = this->HandleDelAllBundleCache(data, reply);
+            break;
         default :
             APP_LOGW("bundleMgr host receives unknown code %{public}u", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -2994,6 +2997,17 @@ ErrCode BundleMgrHost::HandleGetBundleStats(MessageParcel &data, MessageParcel &
     if (ret && !reply.WriteInt64Vector(bundleStats)) {
         APP_LOGE("write bundleStats failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleDelAllBundleCache(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    auto res = DelAllBundleCache();
+    if (!reply.WriteInt32(res)) {
+        APP_LOGE("WriteInt32 failed");
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_WRITE_PARCEL_ERROR;
     }
     return ERR_OK;
 }

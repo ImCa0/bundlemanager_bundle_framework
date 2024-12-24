@@ -407,6 +407,7 @@ public:
     void RemoveBundleinfo(const std::string &bundleName);
     ShortcutInfo InitShortcutInfo();
     bool CheckBmsExtensionProfile();
+    ErrCode MockDelAllBundleCache(int32_t userId);
 
 public:
     static std::shared_ptr<InstalldService> installdService_;
@@ -904,6 +905,51 @@ void BmsBundleDataMgrTest::MockInnerBundleInfo(const std::string &bundleName, co
     std::string keyName = bundleName + "." + moduleName + "." + abilityName;
     innerBundleInfo.InsertAbilitiesInfo(keyName, abilityInfo);
     innerBundleInfo.SetBaseApplicationInfo(appInfo);
+}
+
+ErrCode BmsBundleDataMgrTest::MockDelAllBundleCache(int32_t userId)
+{
+    APP_LOGI("start");
+    auto bundleDataMgr = GetBundleDataMgr();
+    if (bundleDataMgr == nullptr) {
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    bool succeed = true;
+    int32_t requestUserId = bundleDataMgr.GetUserId(userId);
+    int32_t responseUserId = userId;
+    if (requestUserId <= Constants::DEFAULT_USERID) {
+        APP_LOGE("invalid userid :%{public}d", userId);
+        return ERR_BUNDLE_MANAGER_DEL_ALL_BUNDLE_CACHE_FAILED_INVALID_USERID;
+    }
+
+    std::string bundleName;
+    std::vector<std::tuple<std::string, std::vector<std::string>, std::vector<std::int32_t>>> validBundles;
+    {
+        std::shared_lock<std::shared_mutex> lock(bundleDataMgr.bundleInfoMutex_);
+        for (const auto &item : bundleDataMgr.bundleInfos_) {
+            const InnerBundleInfo &info = item.second;
+            bundleName = info.GetBundleName();
+            responseUserId = info.GetResponseUserId(requestUserId);
+            if (responseUserId == Constants::INVALID_USERID) {
+                APP_LOGW("bundle %{public}s is not installed in user %{public}d", bundleName.c_str(), userId);
+                continue;
+            }
+
+            // add module
+            std::vector<std::string> moduleNameList;
+            info.GetModuleNames(moduleNameList);
+            // add clone
+            std::vector<int32_t> allAppIndexes = {0};
+            std::vector<int32_t> cloneAppIndexes = bundleDataMgr.GetCloneAppIndexesByInnerBundleInfo(info,
+                responseUserId);
+            allAppIndexes.insert(allAppIndexes.end(), cloneAppIndexes.begin(), cloneAppIndexes.end());
+            validBundles.emplace_back(std::make_tuple(bundleName, moduleNameList, allAppIndexes));
+        }
+    }
+
+    auto result = bundleDataMgr.DelBundleCache(validBundles, userId);
+    APP_LOGI("end, userId:%{public}d", userId);
+    return result;
 }
 
 class IBundleEventCallbackTest : public IBundleEventCallback {
@@ -7746,6 +7792,70 @@ HWTEST_F(BmsBundleDataMgrTest, GetAllBundleDirs_0002, Function | SmallTest | Lev
         EXPECT_EQ(ret, ERR_OK);
         EXPECT_EQ(bundleDirs.size(), 0);
     }
+}
+
+/**
+ * @tc.number: DelAllBundleCache_0001
+ * @tc.name: DelAllBundleCache
+ * @tc.desc: test DelAllBundleCache
+ */
+
+HWTEST_F(BmsBundleDataMgrTest, DelAllBundleCache_0001, Function | SmallTest | Level1)
+{
+    ResetDataMgr();
+    auto bundleDataMgr = GetBundleDataMgr();
+    EXPECT_NE(bundleDataMgr, nullptr);
+    if (bundleDataMgr != nullptr) {
+        setuid(Constants::STORAGE_MANAGER_UID);
+        auto ret = bundleDataMgr->DelAllBundleCache();
+        EXPECT_EQ(ret, ERR_OK);
+    }
+}
+
+/**
+ * @tc.number: DelAllBundleCache_0002
+ * @tc.name: DelAllBundleCache
+ * @tc.desc: test DelAllBundleCache
+ */
+
+HWTEST_F(BmsBundleDataMgrTest, DelAllBundleCache_0002, Function | SmallTest | Level1)
+{
+    ResetDataMgr();
+    auto bundleDataMgr = GetBundleDataMgr();
+    EXPECT_NE(bundleDataMgr, nullptr);
+    if (bundleDataMgr != nullptr) {
+        setuid(Constants::FOUNDATION_UID);
+        auto ret = bundleDataMgr->DelAllBundleCache();
+        EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_GET_ALL_BUNDLE_CACHE_FAILED_INVALID_UID);
+    }
+}
+
+/**
+ * @tc.number: DelAllBundleCache_0003
+ * @tc.name: DelAllBundleCache
+ * @tc.desc: test DelAllBundleCache
+ */
+
+HWTEST_F(BmsBundleDataMgrTest, DelAllBundleCache_0003, Function | SmallTest | Level1)
+{
+    ResetDataMgr();
+    setuid(Constants::STORAGE_MANAGER_UID);
+    auto ret = MockDelAllBundleCache(Constants::DEFAULT_USERID);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_GET_ALL_BUNDLE_CACHE_FAILED_INVALID_USERID);
+}
+
+/**
+ * @tc.number: DelAllBundleCache_0004
+ * @tc.name: DelAllBundleCache
+ * @tc.desc: test DelAllBundleCache
+ */
+
+HWTEST_F(BmsBundleDataMgrTest, DelAllBundleCache_0004, Function | SmallTest | Level1)
+{
+    ResetDataMgr();
+    setuid(Constants::STORAGE_MANAGER_UID);
+    auto ret = MockDelAllBundleCache(Constants::INVALID_USERID);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_GET_ALL_BUNDLE_CACHE_FAILED_INVALID_USERID);
 }
 
 /**
