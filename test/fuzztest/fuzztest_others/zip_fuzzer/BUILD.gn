@@ -54,6 +54,7 @@ ohos_fuzztest("ZipFuzzTest") {
     "hilog:libhilog",
     "ipc:ipc_core",
     "napi:ace_napi",
+    "zlib:libz",
   ]
   public_external_deps = [ "zlib:libz" ]
 }

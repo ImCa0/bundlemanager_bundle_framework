@@ -27,7 +27,7 @@ ohos_hap("driver_feature10_hap") {
   if (ohos_indep_compiler_enable) {
     external_deps = [ "libpng:libpng" ]
   } else {
-    shared_libraries = [ "//third_party/libpng:libpng" ]
+    shared_libraries = []
   }
   certificate_profile = "${bundle_framework_path}/test/sceneProject/signature/com.example.driverTest.p7b"
 }

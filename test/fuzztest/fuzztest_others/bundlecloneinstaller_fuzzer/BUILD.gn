@@ -22,7 +22,7 @@ module_output_path = fuzz_test_path
 ##############################fuzztest##########################################
 ohos_fuzztest("BundlecloneinstallerFuzzTest") {
   module_out_path = module_output_path
-  include_dirs = [ "//third_party/jsoncpp/include" ]
+  include_dirs = []
   fuzz_config_file =
       "../../../fuzztest/fuzztest_others/bundlecloneinstaller_fuzzer"
 
@@ -59,6 +59,7 @@ ohos_fuzztest("BundlecloneinstallerFuzzTest") {
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "init:libbegetutil",
+    "jsoncpp:jsoncpp",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
