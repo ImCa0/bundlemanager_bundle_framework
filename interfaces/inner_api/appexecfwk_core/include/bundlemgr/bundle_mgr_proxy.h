@@ -886,6 +886,8 @@ public:
 
     virtual bool GetAllBundleStats(int32_t userId, std::vector<int64_t> &bundleStats) override;
 
+    virtual bool GetAllBundleCacheStat(int64_t &cacheStat) override;
+
     virtual sptr<IExtendResourceManager> GetExtendResourceManager() override;
 
     virtual bool CheckAbilityEnableInstall(

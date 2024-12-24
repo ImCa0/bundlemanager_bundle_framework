@@ -1240,6 +1240,11 @@ public:
         return false;
     }
 
+    virtual bool GetAllBundleCacheStat(int64_t &cacheStat)
+    {
+        return false;
+    }
+
     virtual sptr<IExtendResourceManager> GetExtendResourceManager()
     {
         return nullptr;
