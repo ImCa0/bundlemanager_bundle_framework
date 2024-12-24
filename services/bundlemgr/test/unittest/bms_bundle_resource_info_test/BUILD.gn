@@ -33,7 +33,6 @@ ohos_unittest("BmsBundleResourceInfoTest") {
   deps = [
     "${bundle_framework_path}/interfaces/inner_api/appexecfwk_base:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
-    "//third_party/googletest:gtest_main",
   ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrTool\"" ]
@@ -41,6 +40,7 @@ ohos_unittest("BmsBundleResourceInfoTest") {
   external_deps = [
     "ability_runtime:app_manager",
     "c_utils:utils",
+    "googletest:gtest_main",
     "hilog:libhilog",
     "i18n:intl_util",
     "init:libbegetutil",
