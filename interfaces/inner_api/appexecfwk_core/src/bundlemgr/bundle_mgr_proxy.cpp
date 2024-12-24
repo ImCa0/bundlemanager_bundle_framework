@@ -3154,6 +3154,30 @@ bool BundleMgrProxy::GetBundleStats(const std::string &bundleName, int32_t userI
     return true;
 }
 
+ErrCode BundleMgrProxy::DelAllBundleCache()
+{
+    APP_LOGI("DelAllBundleCache start");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("failed to DelAllBundleCache due to write MessageParcel fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::DEL_ALL_BUNDLE_CACHE, data, reply)) {
+        APP_LOGE("fail to DelAllBundleCache from server");
+        return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
+    }
+    ErrCode res = reply.ReadInt32();
+    if (res != ERR_OK) {
+        APP_LOGE("fail to DelAllBundleCache from reply");
+        return res;
+    }
+    APP_LOGI("DelAllBundleCache end");
+    return ERR_OK;
+}
+
 bool BundleMgrProxy::GetAllBundleStats(int32_t userId, std::vector<int64_t> &bundleStats)
 {
     APP_LOGI("GetAllBundleStats start");

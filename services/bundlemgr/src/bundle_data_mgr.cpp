@@ -15,25 +15,28 @@
 
 #include "bundle_data_mgr.h"
 
-#include <sys/stat.h>
 
-#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-#ifdef ACCOUNT_ENABLE
-#include "os_account_info.h"
-#endif
-#endif
+#include "ability_manager_client.h"
 #include "account_helper.h"
+#ifdef APP_DOMAIN_VERIFY_ENABLED
+#include "app_domain_verify_mgr_client.h"
+#endif
 #include "app_log_tag_wrapper.h"
+#include "app_mgr_interface.h"
 #include "app_provision_info_manager.h"
 #include "bms_extension_client.h"
 #include "bundle_data_storage_rdb.h"
-#include "preinstall_data_storage_rdb.h"
+
+#include "bundle_extractor.h"
 #include "bundle_event_callback_death_recipient.h"
 #include "bundle_mgr_service.h"
 #include "bundle_mgr_client.h"
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_status_callback_death_recipient.h"
+#ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
+#include "bundle_overlay_data_manager.h"
+#endif
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
 #include "default_app_mgr.h"
 #endif
@@ -46,29 +49,31 @@
 #include "locale_info.h"
 #endif
 #include "mime_type_mgr.h"
-#include "parameters.h"
-#include "router_map_helper.h"
-#ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
-#include "bundle_overlay_data_manager.h"
+#include "ohos_account_kits.h"
+
+#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
+#ifdef ACCOUNT_ENABLE
+#include "os_account_info.h"
 #endif
-#include "bundle_extractor.h"
+#endif
+
+#include "parameters.h"
+#include "preinstall_data_storage_rdb.h"
+#include "router_data_storage_rdb.h"
+#include "router_map_helper.h"
+#include "running_process_info.h"
 #include "scope_guard.h"
+#include "shortcut_data_storage_rdb.h"
+#include "system_ability_definition.h"
+#include "system_ability_helper.h"
+#include <sys/stat.h>
+
 #ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
 #include "type_descriptor.h"
 #include "utd_client.h"
 #endif
-
-#ifdef APP_DOMAIN_VERIFY_ENABLED
-#include "app_domain_verify_mgr_client.h"
-#endif
-
-#include "router_data_storage_rdb.h"
-#include "shortcut_data_storage_rdb.h"
-#include "ohos_account_kits.h"
 #include "xcollie_helper.h"
-#include "ability_manager_client.h"
-#include "app_mgr_interface.h"
-#include "running_process_info.h"
+
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -3650,35 +3655,146 @@ void BundleDataMgr::GetBundleModuleNames(const std::string &bundleName,
     infoItem->second.GetModuleNames(moduleNameList);
 }
 
-int32_t BundleDataMgr::IsRunning(const std::string &bundleName) const
+std::vector<std::string> BundleDataMgr::GetBundleCachePath(const std::string &bundleName,
+    const int32_t userId, const int32_t appIndex, const std::vector<std::string> &moduleNameList) const
 {
-    APP_LOGI("IsRunning check %{public}s", bundleName.c_str());
+    std::string bundleNameDir = bundleName;
+    if (appIndex > 0) {
+        bundleNameDir = BundleCloneCommonHelper::GetCloneDataDir(bundleName, appIndex);
+    }
+    std::vector<std::string> cachePaths;
+    std::vector<std::string> elPath(ServiceConstants::FULL_BUNDLE_EL);
+    std::string elBase;
+    for (const auto &el : elPath) {
+        elBase = std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el + ServiceConstants::PATH_SEPARATOR +
+            std::to_string(userId) + ServiceConstants::BASE + bundleNameDir + ServiceConstants::PATH_SEPARATOR;
+        std::string baseCachePath = elBase + Constants::CACHE_DIR;
+        cachePaths.emplace_back(baseCachePath);
+
+        if (ServiceConstants::BUNDLE_EL[1] == el) {
+            baseCachePath = std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el +
+                ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::SHAREFILES +
+                bundleNameDir + ServiceConstants::PATH_SEPARATOR + Constants::CACHE_DIR;
+            cachePaths.emplace_back(baseCachePath);
+        }
+        for (const auto &moduleName : moduleNameList) {
+            std::string moduleCachePath = elBase + ServiceConstants::HAPS + moduleName +
+                ServiceConstants::PATH_SEPARATOR + Constants::CACHE_DIR;
+            cachePaths.emplace_back(moduleCachePath);
+            if (ServiceConstants::BUNDLE_EL[1] == el) {
+                moduleCachePath = std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el +
+                    ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::SHAREFILES +
+                    bundleNameDir + ServiceConstants::HAPS + moduleName + ServiceConstants::PATH_SEPARATOR +
+                    Constants::CACHE_DIR;
+                cachePaths.emplace_back(moduleCachePath);
+            }
+        }
+    }
+    return cachePaths;
+}
+
+int32_t BundleDataMgr::DelNoRunningCloneCache(const std::string &bundleName, int32_t userId,
+    int32_t appCloneIndex, const std::vector<std::string> &moduleNames) const
+{
+    APP_LOGD("DelBundleCache check app is running, app name is %{public}s", bundleName.c_str());
     sptr<IAppMgr> appMgrProxy =
         iface_cast<IAppMgr>(SystemAbilityHelper::GetSystemAbility(APP_MGR_SERVICE_ID));
     if (appMgrProxy == nullptr) {
-        APP_LOGE("fail to find the app mgr service to check app is running");
-        return FAILED;
+        APP_LOGE("DelBundleCache fail to find the app mgr service to check app is running");
+        return ERR_BUNDLE_MANAGER_GET_SYSTEM_ABILITY_FAILED;
     }
 
-    std::vector<RunningProcessInfo> runningList;
-    int result = appMgrProxy->GetAllRunningProcesses(runningList);
+    bool running = false;
+    auto result = appMgrProxy->IsAppRunning(bundleName, appCloneIndex, running);
     if (result != ERR_OK) {
-        APP_LOGE("GetAllRunningProcesses failed");
-        return FAILED;
+        APP_LOGE("DelBundleCache IsAppRunning failed");
+        return ERR_BUNDLE_MANAGER_GET_IS_APP_RUNNING__FAILED;
     }
-    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "size %{public}zu", runningList.size());
+    if (!running) {
+        std::vector<std::string> cachePaths = GetBundleCachePath(bundleName, userId, appCloneIndex, moduleNames);
+        for (const auto& cache : cachePaths) {
+            result = InstalldClient::GetInstance()->CleanBundleDataDir(cache);
+            if (result != ERR_OK) {
+                APP_LOGE("CleanBundleDataDir failed, path: %{private}s", cache.c_str());
+                return result;
+            }
+        }
+    } else {
+        APP_LOGW("No del cache for %{public}s[%{public}d]: is running", bundleName.c_str(), appCloneIndex);
+    }
+    return ERR_OK;
+}
 
-    for (const auto &info : runningList) {
-        auto res = std::any_of(info.bundleNames.begin(), info.bundleNames.end(),
-            [bundleName](const auto &bundleNameInRunningProcessInfo) {
-                return bundleNameInRunningProcessInfo == bundleName;
-            });
-        if (res) {
-            return RUNNING;
+ErrCode BundleDataMgr::DelBundleCache(const std::vector<std::tuple<std::string,
+    std::vector<std::string>, std::vector<std::int32_t>>> &validBundles, int32_t userId) const
+{
+    for (const auto &item : validBundles) {
+        // get cache path for every bundle(contains clone and module)
+        std::string bundleName = std::get<0>(item);
+        int32_t tempUserId = userId;
+        ApplicationInfo applicationInfo;
+        auto ret = GetApplicationInfoWithResponseId(bundleName,
+            static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE), tempUserId, applicationInfo);
+        if (ret != ERR_OK) {
+            APP_LOGE("can not get application info of %{public}s", bundleName.c_str());
+            return ret;
+        }
+        if (!applicationInfo.userDataClearable) {
+            APP_LOGE("No del cache for %{public}s: userDataClearable is false", bundleName.c_str());
+            continue;
+        }
+        std::vector<std::string> moduleNames = std::get<1>(item);
+        std::vector<std::int32_t> allCloneAppIndex = std::get<2>(item);
+        for (const auto &appIndex : allCloneAppIndex) {
+            ret = DelNoRunningCloneCache(bundleName, userId, appIndex, moduleNames);
+            if (ERR_OK != ret) {
+                APP_LOGD("DelNoRunningCloneCache %{public}s failed, userId: %{public}d, appIndex: %{public}d",
+                    bundleName.c_str(), userId, appIndex);
+                    return ret;
+            }
+        }
+    }
+    return ERR_OK;
+}
+ 
+ErrCode BundleDataMgr::DelAllBundleCache() const
+{
+    APP_LOGD("start");
+    auto userId = AccountHelper::GetCurrentActiveUserId();
+    int32_t requestUserId = GetUserId(userId);
+    int32_t responseUserId = userId;
+    if (requestUserId <= Constants::DEFAULT_USERID) {
+        APP_LOGE("invalid userid :%{public}d", userId);
+        return ERR_BUNDLE_MANAGER_DEL_ALL_BUNDLE_CACHE_FAILED_INVALID_USERID;
+    }
+
+    std::string bundleName;
+    std::vector<std::tuple<std::string, std::vector<std::string>, std::vector<std::int32_t>>> validBundles;
+    {
+        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+        for (const auto &item : bundleInfos_) {
+            const InnerBundleInfo &info = item.second;
+            bundleName = info.GetBundleName();
+            responseUserId = info.GetResponseUserId(requestUserId);
+            if (responseUserId == Constants::INVALID_USERID) {
+                APP_LOGD("bundle %{public}s is not installed in user %{public}d", bundleName.c_str(), userId);
+                continue;
+            }
+
+            // add module
+            std::vector<std::string> moduleNameList;
+            info.GetModuleNames(moduleNameList);
+            // add clone
+            std::vector<int32_t> allAppIndexes = {0};
+            std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexesByInnerBundleInfo(info, responseUserId);
+            allAppIndexes.insert(allAppIndexes.end(), cloneAppIndexes.begin(), cloneAppIndexes.end());
+            validBundles.emplace_back(std::make_tuple(bundleName, moduleNameList, allAppIndexes));
         }
     }
 
-    return NOT_RUNNING;
+    auto result = DelBundleCache(validBundles, userId);
+    APP_LOGD("end, userId:%{public}d", userId);
+    return result;
 }
 
 bool BundleDataMgr::GetAllBundleStats(const int32_t userId, std::vector<int64_t> &bundleStats) const

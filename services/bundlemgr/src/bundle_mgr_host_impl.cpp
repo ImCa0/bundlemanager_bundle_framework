@@ -3193,6 +3193,22 @@ bool BundleMgrHostImpl::GetBundleStats(const std::string &bundleName, int32_t us
     return dataMgr->GetBundleStats(bundleName, userId, bundleStats, appIndex, statFlag);
 }
 
+ErrCode BundleMgrHostImpl::DelAllBundleCache()
+{
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    if (Constants::STORAGE_MANAGER_UID == callingUid) {
+        APP_LOGE("invalid callinguid: %{public}d", callingUid);
+        return ERR_BUNDLE_MANAGER_GET_ALL_BUNDLE_CACHE_FAILED_INVALID_UID;
+    }
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return dataMgr->DelAllBundleCache();
+}
+
 bool BundleMgrHostImpl::GetAllBundleStats(int32_t userId, std::vector<int64_t> &bundleStats)
 {
     if (!BundlePermissionMgr::VerifyCallingPermissionsForAll({Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED,
