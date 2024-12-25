@@ -18,20 +18,32 @@
 
 #include "napi/native_common.h"
 
+namespace OHOS {
+namespace AppExecFwk {
 namespace {
-constexpr int8_t OPERATION_SUCCESS = 0;
-constexpr int8_t OPERATION_FAILED = 1;
+constexpr int32_t TIMEOUT = 60;
 }
 
-CleanCacheCallback::CleanCacheCallback(int32_t err) : err_(err)
-{
-    uv_sem_init(&uvSem_, 0);
-}
+CleanCacheCallback::CleanCacheCallback() {}
 
 CleanCacheCallback::~CleanCacheCallback() {}
 
 void CleanCacheCallback::OnCleanCacheFinished(bool err)
 {
-    err_ = err ? OPERATION_SUCCESS : OPERATION_FAILED;
-    uv_sem_post(&uvSem_);
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!complete_) {
+        complete_ = true;
+        err_ = err;
+        promise_.set_value();
+    }
 }
+
+bool CleanCacheCallback::WaitForCompletion()
+{
+    if (future_.wait_for(std::chrono::seconds(TIMEOUT)) == std::future_status::ready) {
+        return true;
+    }
+    return false;
+}
+} // AppExecFwk
+} // OHOS
