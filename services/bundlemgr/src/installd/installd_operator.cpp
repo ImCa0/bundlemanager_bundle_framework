@@ -2342,8 +2342,10 @@ bool InstalldOperator::EnforceEncryption(std::unordered_map<std::string, std::st
     ErrCode ret = enforceMetadataProcessForApp_(entryMap, hapInfo, isEncryption);
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "CheckEncryption failed due to %{public}d", ret);
+        dlclose(encryptionHandle_);
         return false;
     }
+    dlclose(encryptionHandle_);
     return true;
 }
 #endif
