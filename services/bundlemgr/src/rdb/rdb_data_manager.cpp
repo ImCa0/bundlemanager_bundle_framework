@@ -150,10 +150,10 @@ void RdbDataManager::BackupRdb()
 
 bool RdbDataManager::InsertData(const std::string &key, const std::string &value)
 {
-    APP_LOGD("InsertData start");
+    APP_LOGD("begin");
     auto rdbStore = GetRdbStore();
     if (rdbStore == nullptr) {
-        APP_LOGE("RdbStore is null");
+        APP_LOGE("null rdbStore");
         return false;
     }
 
@@ -162,6 +162,7 @@ bool RdbDataManager::InsertData(const std::string &key, const std::string &value
     valuesBucket.PutString(BMS_KEY, key);
     valuesBucket.PutString(BMS_VALUE, value);
     auto ret = InsertWithRetry(rdbStore, rowId, valuesBucket);
+    APP_LOGD("end,ret:%{public}d", ret);
     return ret == NativeRdb::E_OK;
 }
 
