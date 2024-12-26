@@ -9183,6 +9183,27 @@ ErrCode BundleDataMgr::GetSignatureInfoByBundleName(const std::string &bundleNam
     return ERR_OK;
 }
 
+ErrCode BundleDataMgr::GetSignatureInfo(const int32_t uid, SignatureInfo &signatureInfo) const
+{
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    std::string bundleName;
+    ErrCode errCode = GetNameForUid(uid, bundleName);
+    if (errCode != ERR_OK) {
+        APP_LOGE("Get bundle name failed, uid:%{public}d", uid);
+        return ERR_BUNDLE_MANAGER_INVALID_UID;
+    }
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGE("%{public}s not exist", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    const InnerBundleInfo &innerBundleInfo = item->second;
+    signatureInfo.appId = innerBundleInfo.GetBaseBundleInfo().appId;
+    signatureInfo.fingerprint = innerBundleInfo.GetBaseApplicationInfo().fingerprint;
+    signatureInfo.appIdentifier = innerBundleInfo.GetAppIdentifier();
+    return ERR_OK;
+}
+
 ErrCode BundleDataMgr::UpdateAppEncryptedStatus(
     const std::string &bundleName, bool isExisted, int32_t appIndex, bool needSaveStorage)
 {
