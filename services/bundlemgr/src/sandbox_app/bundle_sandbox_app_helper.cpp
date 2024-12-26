@@ -159,6 +159,22 @@ ErrCode BundleSandboxAppHelper::GetInnerBundleInfoByUid(const int32_t &uid, Inne
 #endif
 }
 
+ErrCode BundleSandboxAppHelper::GetBundleNameAndAppIndexByUid(
+    const int32_t &uid, std::string &bundleName, int32_t &appIndex) const
+{
+#ifdef BUNDLE_FRAMEWORK_SANDBOX_APP
+    APP_LOGD("enter GetInnerBundleInfoByUid");
+    if (sandboxDataMgr_ == nullptr) {
+        APP_LOGE("sandboxDataMgr_ is nullptr");
+        return ERR_APPEXECFWK_SANDBOX_INSTALL_INTERNAL_ERROR;
+    }
+    return sandboxDataMgr_->GetBundleNameAndAppIndexByUid(uid, bundleName, appIndex);
+#else
+    APP_LOGD("sandbox app not supported");
+    return ERR_APPEXECFWK_SANDBOX_APP_NOT_SUPPORTED;
+#endif
+}
+
 ErrCode BundleSandboxAppHelper::InstallSandboxApp(const std::string &bundleName, const int32_t &dlpType,
     const int32_t &userId, int32_t &appIndex)
 {

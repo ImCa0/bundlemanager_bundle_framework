@@ -3507,17 +3507,47 @@ bool BundleDataMgr::GetBundleNameForUid(const int32_t uid, std::string &bundleNa
 ErrCode BundleDataMgr::GetBundleNameAndIndexForUid(const int32_t uid, std::string &bundleName,
     int32_t &appIndex) const
 {
-    InnerBundleInfo innerBundleInfo;
-    if (GetInnerBundleInfoAndIndexByUid(uid, innerBundleInfo, appIndex) != ERR_OK) {
-        if (sandboxAppHelper_ == nullptr) {
+    if (uid < Constants::BASE_APP_UID) {
+        APP_LOGD("the uid(%{public}d) is not an application", uid);
+        return ERR_BUNDLE_MANAGER_INVALID_UID;
+    }
+    int32_t userId = GetUserIdByUid(uid);
+    int32_t bundleId = uid - userId * Constants::BASE_USER_RANGE;
+
+    std::string keyName;
+    {
+        std::shared_lock<std::shared_mutex> bundleIdLock(bundleIdMapMutex_);
+        auto bundleIdIter = bundleIdMap_.find(bundleId);
+        if (bundleIdIter == bundleIdMap_.end()) {
+            APP_LOGW_NOFUNC("uid %{public}d is not existed", uid);
             return ERR_BUNDLE_MANAGER_INVALID_UID;
         }
-        if (sandboxAppHelper_->GetInnerBundleInfoByUid(uid, innerBundleInfo) != ERR_OK) {
+        keyName = bundleIdIter->second;
+    }
+    GetBundleNameAndIndexByName(keyName, bundleName, appIndex);
+
+    {
+        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+        auto bundleInfoIter = bundleInfos_.find(bundleName);
+        if (bundleInfoIter == bundleInfos_.end()) {
+            APP_LOGE("bundleName %{public}s is not existed in bundleInfos_", bundleName.c_str());
             return ERR_BUNDLE_MANAGER_INVALID_UID;
         }
+        int32_t oriUid = bundleInfoIter->second.GetUid(userId, appIndex);
+        if (oriUid == uid) {
+            bundleName = bundleInfoIter->second.GetBundleName();
+            APP_LOGD("GetBundleNameForUid, uid %{public}d, bundleName %{public}s, appIndex %{public}d",
+                uid, bundleName.c_str(), appIndex);
+            return ERR_OK;
+        } 
     }
 
-    bundleName = innerBundleInfo.GetBundleName();
+    if (sandboxAppHelper_ == nullptr) {
+        return ERR_BUNDLE_MANAGER_INVALID_UID;
+    }
+    if (sandboxAppHelper_->GetBundleNameAndAppIndexByUid(uid, bundleName, appIndex) != ERR_OK) {
+        return ERR_BUNDLE_MANAGER_INVALID_UID;
+    }
     APP_LOGD("GetBundleNameForUid, uid %{public}d, bundleName %{public}s, appIndex %{public}d",
         uid, bundleName.c_str(), appIndex);
     return ERR_OK;
@@ -3788,21 +3818,8 @@ bool BundleDataMgr::GetBundlesForUid(const int uid, std::vector<std::string> &bu
 
 ErrCode BundleDataMgr::GetNameForUid(const int uid, std::string &name) const
 {
-    InnerBundleInfo innerBundleInfo;
-    ErrCode ret = GetInnerBundleInfoByUid(uid, innerBundleInfo);
-    if (ret != ERR_OK) {
-        APP_LOGD("get innerBundleInfo from bundleInfo_ by uid failed");
-        if (sandboxAppHelper_ == nullptr) {
-            APP_LOGW("sandboxAppHelper_ is nullptr");
-            return ERR_BUNDLE_MANAGER_INVALID_UID;
-        }
-        if (sandboxAppHelper_->GetInnerBundleInfoByUid(uid, innerBundleInfo) != ERR_OK) {
-            return ERR_BUNDLE_MANAGER_INVALID_UID;
-        }
-    }
-
-    name = innerBundleInfo.GetBundleName();
-    return ERR_OK;
+    int32_t appIndex = 0;
+    return GetBundleNameAndIndexForUid(uid, name, appIndex);
 }
 
 bool BundleDataMgr::GetBundleGids(const std::string &bundleName, std::vector<int> &gids) const

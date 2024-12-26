@@ -45,6 +45,7 @@ public:
     ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
         HapModuleInfo &hapModuleInfo) const;
     ErrCode GetInnerBundleInfoByUid(const int32_t &uid, InnerBundleInfo &innerBundleInfo) const;
+    ErrCode GetBundleNameAndAppIndexByUid(const int32_t &uid, std::string &bundleName, int32_t &appIndex) const;
     bool SaveSandboxPersistentInfo(const std::string &bundleName, const InnerBundleInfo &innerBundleInfo);
     bool RemoveSandboxPersistentInfo(const std::string &bundleName);
     bool RestoreSandboxPersistentInnerBundleInfo();

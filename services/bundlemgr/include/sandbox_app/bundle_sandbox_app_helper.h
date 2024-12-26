@@ -46,6 +46,7 @@ public:
     ErrCode GetSandboxHapModuleInfo(const AbilityInfo &abilityInfo, int32_t appIndex, int32_t userId,
         HapModuleInfo &hapModuleInfo) const;
     ErrCode GetInnerBundleInfoByUid(const int32_t &uid, InnerBundleInfo &innerBundleInfo) const;
+    ErrCode GetBundleNameAndAppIndexByUid(const int32_t &uid, std::string &bundleName, int32_t &appIndex) const;
 
     // BundleSandboxInstaller interface
     ErrCode InstallSandboxApp(const std::string &bundleName, const int32_t &dlpType, const int32_t &userId,
