@@ -683,7 +683,7 @@ private:
     ErrCode CheckBundleInBmsExtension(const std::string &bundleName, int32_t userId);
     ErrCode CheckMDMUpdateBundleForSelf(const InstallParam &installParam, InnerBundleInfo &oldInfo,
         const std::unordered_map<std::string, InnerBundleInfo> &newInfos, bool isAppExist);
-    void ExtractResourceFiles(const InnerBundleInfo &info, const std::string &targetPath) const;
+    void ExtractResourceFiles(const std::string &targetPath) const;
     void RemoveTempSoDir(const std::string &tempSoDir);
     bool CheckAppIdentifier(const std::string &oldAppIdentifier, const std::string &newAppIdentifier,
         const std::string &oldAppId, const std::string &newAppId);
