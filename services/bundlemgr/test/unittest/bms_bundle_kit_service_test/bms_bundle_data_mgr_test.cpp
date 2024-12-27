@@ -7749,6 +7749,26 @@ HWTEST_F(BmsBundleDataMgrTest, GetAllBundleDirs_0002, Function | SmallTest | Lev
 }
 
 /**
+ * @tc.number: GetAllBundleCacheStat_0001
+ * @tc.name: GetAllBundleCacheStat
+ * @tc.desc: test GetAllBundleCacheStat
+ */
+
+HWTEST_F(BmsBundleDataMgrTest, GetAllBundleCacheStat_0001, Function | SmallTest | Level1)
+{
+    ResetDataMgr();
+    auto bundleDataMgr = GetBundleDataMgr();
+    EXPECT_NE(bundleDataMgr, nullptr);
+    if (bundleDataMgr != nullptr) {
+        uint64_t cacheStat = 0;
+        setuid(Constants::FOUNDATION_UID);
+        auto ret = bundleDataMgr->GetAllBundleCacheStat(cacheStat);
+        EXPECT_EQ(ret, ERR_OK);
+        EXPECT_GE(cacheStat, 0);
+    }
+}
+
+/**
  * @tc.number: IBundleStatusCallback_0001
  * @tc.name: SetUserId
  * @tc.desc: test SetUserId

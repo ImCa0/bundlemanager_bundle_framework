@@ -3695,6 +3695,127 @@ bool BundleDataMgr::GetAllBundleStats(const int32_t userId, std::vector<int64_t>
     return true;
 }
 
+std::vector<std::string> BundleDataMgr::GetBundleCachePath(const std::string &bundleName,
+    const int32_t userId, const int32_t appIndex, const std::vector<std::string> &moduleNameList) const
+{
+    std::string bundleNameDir = bundleName;
+    if (appIndex > 0) {
+        bundleNameDir = BundleCloneCommonHelper::GetCloneDataDir(bundleName, appIndex);
+    }
+    std::vector<std::string> cachePaths;
+    std::vector<std::string> elPath(ServiceConstants::FULL_BUNDLE_EL);
+    std::string elBase;
+    for (const auto &el : elPath) {
+        elBase = std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el + ServiceConstants::PATH_SEPARATOR +
+            std::to_string(userId) + ServiceConstants::BASE + bundleNameDir + ServiceConstants::PATH_SEPARATOR;
+        std::string baseCachePath = elBase + Constants::CACHE_DIR;
+        cachePaths.emplace_back(baseCachePath);
+
+        if (ServiceConstants::BUNDLE_EL[1] == el) {
+            baseCachePath = std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el +
+                ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::SHAREFILES +
+                bundleNameDir + ServiceConstants::PATH_SEPARATOR + Constants::CACHE_DIR;
+            cachePaths.emplace_back(baseCachePath);
+        }
+        for (const auto &moduleName : moduleNameList) {
+            std::string moduleCachePath = elBase + ServiceConstants::HAPS + moduleName +
+                ServiceConstants::PATH_SEPARATOR + Constants::CACHE_DIR;
+            cachePaths.emplace_back(moduleCachePath);
+            if (ServiceConstants::BUNDLE_EL[1] == el) {
+                moduleCachePath = std::string(ServiceConstants::BUNDLE_APP_DATA_BASE_DIR) + el +
+                    ServiceConstants::PATH_SEPARATOR + std::to_string(userId) + ServiceConstants::SHAREFILES +
+                    bundleNameDir + ServiceConstants::HAPS + moduleName + ServiceConstants::PATH_SEPARATOR +
+                    Constants::CACHE_DIR;
+                cachePaths.emplace_back(moduleCachePath);
+            }
+        }
+    }
+    return cachePaths;
+}
+
+void BundleDataMgr::GetBundleCacheSize(const std::vector<std::tuple<std::string,
+    std::vector<std::string>, std::vector<std::int32_t>>> &validBundles, const int32_t userId,
+    uint64_t &cacheStat) const
+{
+    for (const auto &item : validBundles) {
+        // get cache path for every bundle(contains clone and module)
+        std::string bundleName = std::get<0>(item);
+        ApplicationInfo applicationInfo;
+        auto ret = GetApplicationInfoWithResponseId(bundleName,
+            static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_WITH_DISABLE), userId, applicationInfo);
+        if (ret != ERR_OK) {
+            APP_LOGE("can not get application info of %{public}s", bundleName.c_str());
+            return ret;
+        }
+        if (!applicationInfo.userDataClearable) {
+            APP_LOGE("can not clean cacheFiles of %{public}s", bundleName.c_str());
+            return ERR_BUNDLE_MANAGER_CAN_NOT_CLEAR_USER_DATA;
+        }
+        std::vector<std::string> moduleNames = std::get<1>(item);
+        std::vector<std::int32_t> allCloneAppIndex = std::get<2>(item);
+        for (const auto &appIndex : allCloneAppIndex) {
+            std::vector<std::string> cachePaths = GetBundleCachePath(bundleName, userId, appIndex, moduleNames);
+            for (const auto& cache : cachePaths) {
+                uint64_t cacheSize = InstalldClient::GetInstance()->GetDiskUsage(cache, true);
+                if (cacheSize > 0) {
+                    APP_LOGD("cache path: %{public}s, cacheSize: %{public}" PRIu64, cache.c_str(), cacheSize);
+                }
+                cacheStat += cacheSize;
+            }
+        }
+    }
+    return;
+}
+
+ErrCode BundleDataMgr::GetAllBundleCacheStat(uint64_t &cacheStat) const
+{
+    APP_LOGI("start");
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    auto userId = AccountHelper::GetCurrentActiveUserId();
+    if (Constants::DEFAULT_USERID == userId) {
+        APP_LOGE("Do not query for userid: %{public}d", userId);
+        return ERR_BUNDLE_MANAGER_GET_ALL_BUNDLE_CACHE_FAILED_INVALID_USERID;
+    }
+    int32_t requestUserId = GetUserId(userId);
+    int32_t responseUserId = userId;
+    if (requestUserId == Constants::INVALID_USERID) {
+        APP_LOGE("invalid userid: %{public}d", userId);
+        return ERR_BUNDLE_MANAGER_GET_ALL_BUNDLE_CACHE_FAILED_INVALID_USERID;
+    }
+
+    APP_LOGI("callingUid: %{public}d, userid: %{public}d", callingUid, userId);
+    std::string bundleName;
+    std::vector<std::string> bundleNames;
+    std::vector<std::tuple<std::string, std::vector<std::string>, std::vector<std::int32_t>>> validBundles;
+    std::vector<std::string> bundleCachePaths;
+    {
+        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+        for (const auto &item : bundleInfos_) {
+            const InnerBundleInfo &info = item.second;
+            bundleName = info.GetBundleName();
+            responseUserId = info.GetResponseUserId(requestUserId);
+            if (responseUserId == Constants::INVALID_USERID) {
+                APP_LOGW("bundle %{public}s is not installed in %{public}d", bundleName.c_str(), userId);
+                continue;
+            }
+            // add app base and module
+            bundleNames.emplace_back(bundleName);
+            // add module
+            std::vector<std::string> moduleNameList;
+            info.GetModuleNames(moduleNameList);
+            // add clone
+            std::vector<int32_t> allAppIndexes = {0};
+            std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexesByInnerBundleInfo(info, responseUserId);
+            allAppIndexes.insert(allAppIndexes.end(), cloneAppIndexes.begin(), cloneAppIndexes.end());
+            validBundles.emplace_back(std::make_tuple(bundleName, moduleNameList, allAppIndexes));
+        }
+    }
+
+    GetBundleCacheSize(validBundles, userId, cacheStat);
+    APP_LOGI("cacheStat: %{public}" PRIu64, cacheStat);
+    return ERR_OK;
+}
+
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 int64_t BundleDataMgr::GetBundleSpaceSize(const std::string &bundleName) const
 {
