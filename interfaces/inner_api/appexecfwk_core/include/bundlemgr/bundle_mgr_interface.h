@@ -1240,6 +1240,11 @@ public:
         return false;
     }
 
+    virtual ErrCode GetAllBundleCacheStat(uint64_t &cacheStat)
+    {
+        return ERR_BUNDLE_MANAGER_GET_ALL_BUNDLE_CACHE_FAILED_INVALID_UID;
+    }
+
     virtual sptr<IExtendResourceManager> GetExtendResourceManager()
     {
         return nullptr;
