@@ -20,6 +20,7 @@
 #include <sstream>
 
 #include "account_helper.h"
+#include "inner_bundle_info.h"
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
 #include "aging/bundle_aging_mgr.h"
 #endif
@@ -2425,23 +2426,7 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
     LOG_D(BMS_TAG_INSTALLER, "ProcessModuleUpdate killProcess = %{public}d", killProcess);
     // reboot scan case will not kill the bundle
     if (killProcess) {
-        // kill the bundle process during updating
-        if (!AbilityManagerHelper::UninstallApplicationProcesses(
-            oldInfo.GetApplicationName(), oldInfo.GetUid(userId_), true)) {
-            LOG_E(BMS_TAG_INSTALLER, "fail to kill running application");
-            return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-        }
-        InnerBundleUserInfo userInfo;
-        if (!oldInfo.GetInnerBundleUserInfo(userId_, userInfo)) {
-            LOG_E(BMS_TAG_INSTALLER, "the origin application is not installed at current user");
-            return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-        }
-        for (auto &cloneInfo : userInfo.cloneInfos) {
-            if (!AbilityManagerHelper::UninstallApplicationProcesses(
-                oldInfo.GetApplicationName(), cloneInfo.second.uid, true, std::stoi(cloneInfo.first))) {
-                LOG_E(BMS_TAG_INSTALLER, "fail to kill clone application");
-            }
-        }
+        UpdateKillApplicationProcess(oldInfo);
     }
 
     oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::UPDATING_EXISTED_START);
@@ -6718,6 +6703,32 @@ void BaseBundleInstaller::GetModuleNames(const std::string &bundleName, std::vec
         return;
     }
     dataMgr_->GetBundleModuleNames(bundleName, moduleNames);
+}
+
+void BaseBundleInstaller::UpdateKillApplicationProcess(const InnerBundleInfo &oldInfo)
+{   
+    LOG_I(BMS_TAG_INSTALLER, "begain UpdateKillApplicationProcess bundleName:%{public}s", bundleName_.c_str());
+    auto currentBundleUserIds = dataMgr_->GetUserIds(bundleName_);
+    //kill the bundle process in all user during updating
+    for (auto userId : currentBundleUserIds) {
+        LOG_I(BMS_TAG_INSTALLER, "UpdateKillApplicationProcess userId:%{public}d", userId);
+        // kill the bundle process during updating
+        if (!AbilityManagerHelper::UninstallApplicationProcesses(
+            oldInfo.GetApplicationName(), oldInfo.GetUid(userId), true)) {
+            LOG_W(BMS_TAG_INSTALLER, "fail to kill running application");
+        }
+        InnerBundleUserInfo userInfo;
+        if (!oldInfo.GetInnerBundleUserInfo(userId, userInfo)) {
+            LOG_W(BMS_TAG_INSTALLER, "the origin application is not installed at current user");
+            continue;
+        }
+        for (auto &cloneInfo : userInfo.cloneInfos) {
+            if (!AbilityManagerHelper::UninstallApplicationProcesses(
+                oldInfo.GetApplicationName(), cloneInfo.second.uid, true, std::stoi(cloneInfo.first))) {
+                LOG_W(BMS_TAG_INSTALLER, "fail to kill clone application");
+            }
+        }
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

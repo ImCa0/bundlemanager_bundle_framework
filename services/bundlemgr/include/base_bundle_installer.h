@@ -20,6 +20,7 @@
 #include <unordered_map>
 #include <string>
 
+#include "inner_bundle_info.h"
 #include "nocopyable.h"
 
 #include "access_token.h"
@@ -789,6 +790,7 @@ private:
     std::string GetAssetAccessGroups(const std::string &bundleName);
     std::string GetDeveloperId(const std::string &bundleName);
     void GetModuleNames(const std::string &bundleName, std::vector<std::string> &moduleNames);
+    void UpdateKillApplicationProcess(const InnerBundleInfo &innerBundleInfo) const;
 
     bool isAppExist_ = false;
     bool isContainEntry_ = false;
