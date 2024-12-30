@@ -296,6 +296,7 @@ bool BundlePermissionMgr::VerifyCallingPermissionForAll(const std::string &permi
 
 bool BundlePermissionMgr::VerifyCallingPermissionsForAll(const std::vector<std::string> &permissionNames)
 {
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     AccessToken::AccessTokenID callerToken = IPCSkeleton::GetCallingTokenID();
     for (auto permissionName : permissionNames) {
         if (AccessToken::AccessTokenKit::VerifyAccessToken(callerToken, permissionName) ==
@@ -308,7 +309,7 @@ bool BundlePermissionMgr::VerifyCallingPermissionsForAll(const std::vector<std::
     for (auto deniedPermission : permissionNames) {
         errorMessage += deniedPermission + " ";
     }
-    LOG_NOFUNC_E(BMS_TAG_DEFAULT, "%{public}s denied callerToken:%{public}u", errorMessage.c_str(), callerToken);
+    LOG_E(BMS_TAG_DEFAULT, "%{public}s denied callerToken:%{public}u", errorMessage.c_str(), callerToken);
     return false;
 }
 
@@ -599,7 +600,7 @@ bool BundlePermissionMgr::IsBundleSelfCalling(const std::string &bundleName)
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null dataMgr");
         return false;
     }
     int32_t callingUid = IPCSkeleton::GetCallingUid();

@@ -40,7 +40,7 @@ int AppControlHost::OnRemoteRequest(
     uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
 {
     BundleMemoryGuard memoryGuard;
-    LOG_I(BMS_TAG_DEFAULT, "AppControlHost OnRemoteRequest, message code : %{public}u", code);
+    LOG_I(BMS_TAG_DEFAULT, "message code : %{public}u", code);
     std::u16string descriptor = AppControlHost::GetDescriptor();
     std::u16string remoteDescriptor = data.ReadInterfaceToken();
     if (descriptor != remoteDescriptor) {
@@ -104,7 +104,7 @@ int AppControlHost::OnRemoteRequest(
         case static_cast<uint32_t>(AppControlManagerInterfaceCode::DELETE_UNINSTALL_DISPOSED_RULE):
             return HandleDeleteUninstallDisposedRule(data, reply);
         default:
-            LOG_W(BMS_TAG_DEFAULT, "AppControlHost receive unknown code, code = %{public}d", code);
+            LOG_W(BMS_TAG_DEFAULT, "unknown code:%{public}d", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
 }
