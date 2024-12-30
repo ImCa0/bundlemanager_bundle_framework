@@ -37,11 +37,11 @@ ErrCode BundleMgrMiniProxy::GetNameForUid(const int uid, std::string &name)
     APP_LOGD("begin to GetNameForUid of %{public}d", uid);
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetNameForUid due to write InterfaceToken fail");
+        APP_LOGE("write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(uid)) {
-        APP_LOGE("fail to GetNameForUid due to write uid fail");
+        APP_LOGE("write uid fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -61,7 +61,7 @@ ErrCode BundleMgrMiniProxy::GetNameForUid(const int uid, std::string &name)
 std::string BundleMgrMiniProxy::GetAppIdByBundleName(const std::string &bundleName, const int userId)
 {
     if (bundleName.empty()) {
-        APP_LOGE("failed to GetAppIdByBundleName due to bundleName empty");
+        APP_LOGE("bundleName empty");
         return Constants::EMPTY_STRING;
     }
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -69,15 +69,15 @@ std::string BundleMgrMiniProxy::GetAppIdByBundleName(const std::string &bundleNa
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("failed to GetAppIdByBundleName due to write InterfaceToken fail");
+        APP_LOGE("write InterfaceToken fail");
         return Constants::EMPTY_STRING;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("failed to GetAppIdByBundleName due to write bundleName fail");
+        APP_LOGE("write bundleName fail");
         return Constants::EMPTY_STRING;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to GetAppIdByBundleName due to write uid fail");
+        APP_LOGE("write uid fail");
         return Constants::EMPTY_STRING;
     }
 
@@ -99,7 +99,7 @@ int BundleMgrMiniProxy::GetUidByBundleName(const std::string &bundleName, const 
 int32_t BundleMgrMiniProxy::GetUidByBundleName(const std::string &bundleName, const int32_t userId, int32_t appIndex)
 {
     if (bundleName.empty()) {
-        APP_LOGE("failed to GetUidByBundleName due to bundleName empty");
+        APP_LOGE("bundleName empty");
         return Constants::INVALID_UID;
     }
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -108,19 +108,19 @@ int32_t BundleMgrMiniProxy::GetUidByBundleName(const std::string &bundleName, co
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("failed to GetUidByBundleName due to write InterfaceToken fail");
+        APP_LOGE("write InterfaceToken fail");
         return Constants::INVALID_UID;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("failed to GetUidByBundleName due to write bundleName fail");
+        APP_LOGE("write bundleName fail");
         return Constants::INVALID_UID;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to GetUidByBundleName due to write uid fail");
+        APP_LOGE("write userId fail");
         return Constants::INVALID_UID;
     }
     if (!data.WriteInt32(appIndex)) {
-        APP_LOGE("failed to GetUidByBundleName due to write uid fail");
+        APP_LOGE("write appIndex fail");
         return Constants::INVALID_UID;
     }
 
@@ -140,7 +140,7 @@ bool BundleMgrMiniProxy::SendTransactCmd(BundleMgrInterfaceCode code, MessagePar
 
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        APP_LOGE("fail send transact cmd %{public}d due remote object", code);
+        APP_LOGE("fail send transact cmd %{public}d due null remote", code);
         return false;
     }
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);
@@ -157,7 +157,7 @@ bool BundleMgrMiniProxy::SendTransactCmdWithLog(BundleMgrInterfaceCode code, Mes
 
     sptr<IRemoteObject> remote = Remote();
     if (remote == nullptr) {
-        APP_LOGE("fail send transact cmd %{public}d due remote object", code);
+        APP_LOGE("fail send transact cmd %{public}d due null remote", code);
         return false;
     }
     int32_t sptrRefCount = remote->GetSptrRefCount();
