@@ -44,6 +44,23 @@ void BmsBundleMgrHostTest::SetUp()
 void BmsBundleMgrHostTest::TearDown()
 {}
 
+class MockBundleMgrHostImpl : public BundleMgrHost {
+public:
+    bool DumpInfos(const DumpFlag flag, const std::string &bundleName, int32_t userId, std::string &result)
+    {
+        return true;
+    }
+    ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs)
+    {
+        return ERR_OK;
+    }
+    bool GetBundleInfo(
+        const std::string &bundleName, const BundleFlag flag, BundleInfo &bundleInfo, int32_t userId)
+    {
+        return true;
+    }
+};
+
 /**
  * @tc.number: HandleGetApplicationInfo_0100
  * @tc.name: test the HandleGetApplicationInfo
@@ -2080,6 +2097,51 @@ HWTEST_F(BmsBundleMgrHostTest, HandleGetContinueBundleNames_0001, Function | Med
     MessageParcel data;
     MessageParcel reply;
     auto ret = bundleMgrHost.HandleGetContinueBundleNames(data, reply);
+    EXPECT_EQ(ERR_OK, ret);
+}
+
+/**
+ * @tc.number: HandleDumpInfos_0001
+ * @tc.name: test the HandleDumpInfos
+ * @tc.desc: 1. system running normally
+ *           2. test HandleDumpInfos
+ */
+HWTEST_F(BmsBundleMgrHostTest, HandleDumpInfos_0001, Function | MediumTest | Level0)
+{
+    MockBundleMgrHostImpl mockBundleMgrHostImpl;
+    MessageParcel data;
+    MessageParcel reply;
+    auto ret = mockBundleMgrHostImpl.HandleDumpInfos(data, reply);
+    EXPECT_EQ(ERR_OK, ret);
+}
+
+/**
+ * @tc.number: HandleGetBundleInfo_0001
+ * @tc.name: test the HandleGetBundleInfo
+ * @tc.desc: 1. system running normally
+ *           2. test HandleGetBundleInfo
+ */
+HWTEST_F(BmsBundleMgrHostTest, HandleGetBundleInfo_0001, Function | MediumTest | Level0)
+{
+    MockBundleMgrHostImpl mockBundleMgrHostImpl;
+    MessageParcel data;
+    MessageParcel reply;
+    auto ret = mockBundleMgrHostImpl.HandleGetBundleInfo(data, reply);
+    EXPECT_EQ(ERR_OK, ret);
+}
+
+/**
+ * @tc.number: HandleGetAllBundleDirs_0001
+ * @tc.name: test the HandleGetAllBundleDirs
+ * @tc.desc: 1. system running normally
+ *           2. test HandleDumpInfos
+ */
+HWTEST_F(BmsBundleMgrHostTest, HandleGetAllBundleDirs_0001, Function | MediumTest | Level0)
+{
+    MockBundleMgrHostImpl mockBundleMgrHostImpl;
+    MessageParcel data;
+    MessageParcel reply;
+    auto ret = mockBundleMgrHostImpl.HandleGetAllBundleDirs(data, reply);
     EXPECT_EQ(ERR_OK, ret);
 }
 } // AppExecFwk

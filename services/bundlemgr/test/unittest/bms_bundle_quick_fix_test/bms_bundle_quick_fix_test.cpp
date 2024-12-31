@@ -5363,4 +5363,42 @@ HWTEST_F(BmsBundleQuickFixTest, QuickFixManagerProxy_0400, Function | SmallTest 
     EXPECT_EQ(ret, ERR_CODE);
     DeleteFiles(sourceFiles);
 }
+
+/**
+ * @tc.number: OnRemoteRequest_0100
+ * Function: OnRemoteRequest
+ * @tc.name: test OnRemoteRequest by QuickFixStatusCallbackHost
+ * @tc.desc: OnRemoteRequest.
+ */
+HWTEST_F(BmsBundleQuickFixTest, OnRemoteRequest_0100, Function | SmallTest | Level0)
+{
+    MockQuickFixCallback quickFixStatusCallbackHost;
+    uint32_t code = static_cast<uint32_t>(QuickFixStatusCallbackInterfaceCode::ON_PATCH_DEPLOYED);
+    MessageParcel data;
+    std::u16string descriptor = QuickFixStatusCallbackHost::GetDescriptor();
+    data.WriteInterfaceToken(descriptor);
+    MessageParcel reply;
+    MessageOption option;
+    auto res = quickFixStatusCallbackHost.OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: OnRemoteRequest_0200
+ * Function: OnRemoteRequest
+ * @tc.name: test OnRemoteRequest by QuickFixStatusCallbackHost
+ * @tc.desc: OnRemoteRequest.
+ */
+HWTEST_F(BmsBundleQuickFixTest, OnRemoteRequest_0200, Function | SmallTest | Level0)
+{
+    MockQuickFixCallback quickFixStatusCallbackHost;
+    uint32_t code = static_cast<uint32_t>(QuickFixStatusCallbackInterfaceCode::ON_PATCH_SWITCHED);
+    MessageParcel data;
+    std::u16string descriptor = QuickFixStatusCallbackHost::GetDescriptor();
+    data.WriteInterfaceToken(descriptor);
+    MessageParcel reply;
+    MessageOption option;
+    auto res = quickFixStatusCallbackHost.OnRemoteRequest(code, data, reply, option);
+    EXPECT_EQ(res, ERR_OK);
+}
 } // OHOS

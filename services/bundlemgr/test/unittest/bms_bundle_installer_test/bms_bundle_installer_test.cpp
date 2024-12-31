@@ -7972,4 +7972,23 @@ HWTEST_F(BmsBundleInstallerTest, GetDeveloperId_0100, Function | SmallTest | Lev
     EXPECT_EQ(installer.GetDeveloperId(bundleName), "testDeveloperId");
     EXPECT_EQ(installer.GetDeveloperId(bundleName1), "");
 }
+
+/**
+ * @tc.number: UnInstall_0200
+ * @tc.name: test UnInstall_0200
+ * @tc.desc: 1.Test the UnInstall_0200
+ */
+HWTEST_F(BmsBundleInstallerTest, UnInstall_0200, Function | SmallTest | Level0)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    auto dataMgr = GetBundleDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    InnerBundleInfo innerBundleInfo;
+    appServiceFwkInstaller.dataMgr_ = dataMgr;
+    appServiceFwkInstaller.dataMgr_->bundleInfos_[BUNDLE_NAME] = innerBundleInfo;
+    appServiceFwkInstaller.dataMgr_->installStates_[BUNDLE_NAME] = InstallState::INSTALL_SUCCESS;
+    InnerBundleInfo info;
+    auto ret = appServiceFwkInstaller.UnInstall(BUNDLE_NAME, MODULE_NAME_TEST, info);
+    EXPECT_EQ(ret, ERR_OK);
+}
 } // OHOS

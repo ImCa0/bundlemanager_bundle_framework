@@ -33,6 +33,7 @@
 #include "installd/installd_service.h"
 #include "installd_client.h"
 #include "iservice_registry.h"
+#include "mock_app_control_manager.h"
 #include "mock_status_receiver.h"
 #include "permission_define.h"
 #include "system_ability_definition.h"
@@ -2395,5 +2396,561 @@ HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_1300, Function | SmallTe
     UninstallDisposedRule uninstallDisposedRule;
     auto res = rdb->DeleteUninstallDisposedRule(CALLER_BUNDLE_NAME, APPID, APP_INDEX, USERID);
     EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_1400
+ * @tc.name: Test AddAppRunningControlRule by AppControlManager
+ * @tc.desc: 1.AddAppRunningControlRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_1400, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    auto appControlManager = impl->appControlManager_;
+    ASSERT_NE(appControlManager, nullptr);
+    std::vector<AppRunningControlRule> controlRules;
+    AppRunningControlRule controlRule;
+    controlRule.appId = APPID;
+    controlRule.controlMessage = "test control message";
+    controlRules.emplace_back(controlRule);
+    AppRunningControlRuleResult appRunningControlRuleResult;
+    std::string key = APPID + std::string("_") + std::to_string(USERID);
+    appControlManager->appRunningControlRuleResult_.emplace(key, appRunningControlRuleResult);
+    auto ret = appControlManager->AddAppRunningControlRule(AppControlConstants::EDM_CALLING, controlRules, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_1500
+ * @tc.name: Test DeleteAppRunningControlRule by AppControlManager
+ * @tc.desc: 1.DeleteAppRunningControlRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_1500, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    auto appControlManager = impl->appControlManager_;
+    ASSERT_NE(appControlManager, nullptr);
+    std::vector<AppRunningControlRule> controlRules;
+    AppRunningControlRule controlRule;
+    controlRule.appId = APPID;
+    controlRule.controlMessage = "test control message";
+    controlRules.emplace_back(controlRule);
+    AppRunningControlRuleResult appRunningControlRuleResult;
+    std::string key = APPID + std::string("_") + std::to_string(USERID);
+    appControlManager->appRunningControlRuleResult_.emplace(key, appRunningControlRuleResult);
+    auto ret = appControlManager->DeleteAppRunningControlRule(AppControlConstants::EDM_CALLING, controlRules, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_1600
+ * @tc.name: Test DeleteAppRunningControlRule by AppControlManager
+ * @tc.desc: 1.DeleteAppRunningControlRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_1600, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManager>();
+    ASSERT_NE(impl, nullptr);
+    std::string callingName;
+    int32_t userId = 0;
+    std::shared_ptr<MockAppControlManager> mockAppControlManager = std::make_shared<MockAppControlManager>();
+    ASSERT_NE(mockAppControlManager, nullptr);
+    impl->appControlManagerDb_ = mockAppControlManager;
+    auto ret = impl->DeleteAppRunningControlRule(callingName, userId);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_EXISTED_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_1700
+ * @tc.name: Test DeleteAppRunningControlRule by AppControlManager
+ * @tc.desc: 1.DeleteAppRunningControlRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_1700, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    auto appControlManager = impl->appControlManager_;
+    ASSERT_NE(appControlManager, nullptr);
+    AppRunningControlRuleResult appRunningControlRuleResult;
+    std::string key = APPID + std::string("_") + std::to_string(USERID);
+    appControlManager->appRunningControlRuleResult_.emplace(key, appRunningControlRuleResult);
+    auto ret = appControlManager->DeleteAppRunningControlRule(AppControlConstants::EDM_CALLING, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_1800
+ * @tc.name: Test DeleteAppRunningControlRule by AppControlManager
+ * @tc.desc: 1.DeleteAppRunningControlRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_1800, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManager>();
+    ASSERT_NE(impl, nullptr);
+    std::shared_ptr<MockJumpInterceptorlManager> mockJumpInterceptorl = std::make_shared<MockJumpInterceptorlManager>();
+    ASSERT_NE(mockJumpInterceptorl, nullptr);
+    impl->appJumpInterceptorManagerDb_ = mockJumpInterceptorl;
+    auto ret = impl->DeleteRuleByTargetBundleName(TARGET_BUNDLE_NAME, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_1900
+ * @tc.name: Test GetAbilityRunningControlRule by AppControlManager
+ * @tc.desc: 1.GetAbilityRunningControlRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_1900, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    auto appControlManager = impl->appControlManager_;
+    ASSERT_NE(appControlManager, nullptr);
+    std::vector<DisposedRule> disposedRules;
+    DisposedRule disposedRule;
+    std::string key = std::string("_") + std::to_string(USERID) + std::string("_") + std::to_string(APP_INDEX);
+    std::string appId = "appId";
+    appControlManager->abilityRunningControlRuleCache_.emplace(key, disposedRules);
+    appControlManager->abilityRunningControlRuleCacheForBms_.emplace(appId, disposedRule);
+    auto res = appControlManager->GetAbilityRunningControlRule(BUNDLE_NAME, APP_INDEX, USERID, disposedRules);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_2000
+ * @tc.name: Test CheckCanDispose by AppControlManager
+ * @tc.desc: 1.CheckCanDispose test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_2000, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    auto appControlManager = impl->appControlManager_;
+    ASSERT_NE(appControlManager, nullptr);
+    BundleInfo bundleInfo;
+    bundleInfo.appId = "com.third.hiworld.example1_BNtg4JBClbl92Rgc3jm/"
+    "RfcAdrHXaM8F0QOiwVEhnV5ebE5jNIYnAx+weFRT3QTyUjRNdhmc2aAzWyi+5t5CoBM=";
+    auto ret = appControlManager->CheckCanDispose(APPID, USERID);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_2100
+ * @tc.name: Test SetDisposedRuleOnlyForBms by AppControlManager
+ * @tc.desc: 1.SetDisposedRuleOnlyForBms test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_2100, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    auto appControlManager = impl->appControlManager_;
+    ASSERT_NE(appControlManager, nullptr);
+    std::vector<DisposedRule> disposedRules;
+    std::string appId = "com.third.hiworld.example1_BNtg4JBClbl92Rgc3jm/"
+    "RfcAdrHXaM8F0QOiwVEhnV5ebE5jNIYnAx+weFRT3QTyUjRNdhmc2aAzWyi+5t5CoBM=";
+    appControlManager->abilityRunningControlRuleCache_.emplace(appId, disposedRules);
+    appControlManager->SetDisposedRuleOnlyForBms(appId);
+    EXPECT_TRUE(appControlManager->abilityRunningControlRuleCache_.find(appId) == 
+        appControlManager->abilityRunningControlRuleCache_.end());
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_2200
+ * @tc.name: Test DeleteDisposedRuleOnlyForBms by AppControlManager
+ * @tc.desc: 1.DeleteDisposedRuleOnlyForBms test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_2200, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    auto appControlManager = impl->appControlManager_;
+    ASSERT_NE(appControlManager, nullptr);
+    std::vector<DisposedRule> disposedRules;
+    std::string appId = "com.third.hiworld.example1_BNtg4JBClbl92Rgc3jm/"
+    "RfcAdrHXaM8F0QOiwVEhnV5ebE5jNIYnAx+weFRT3QTyUjRNdhmc2aAzWyi+5t5CoBM=";
+    appControlManager->abilityRunningControlRuleCache_.emplace(appId, disposedRules);
+    appControlManager->DeleteDisposedRuleOnlyForBms(appId);
+    EXPECT_TRUE(appControlManager->abilityRunningControlRuleCache_.find(appId) == 
+        appControlManager->abilityRunningControlRuleCache_.end());
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_2300
+ * @tc.name: Test DeleteAbilityRunningRuleBmsCache by AppControlManager
+ * @tc.desc: 1.DeleteAbilityRunningRuleBmsCache test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_2300, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    auto appControlManager = impl->appControlManager_;
+    ASSERT_NE(appControlManager, nullptr);
+    DisposedRule disposedRule;
+    std::string appId = "com.third.hiworld.example1_BNtg4JBClbl92Rgc3jm/"
+    "RfcAdrHXaM8F0QOiwVEhnV5ebE5jNIYnAx+weFRT3QTyUjRNdhmc2aAzWyi+5t5CoBM=";
+    appControlManager->abilityRunningControlRuleCacheForBms_.emplace(appId, disposedRule);
+    appControlManager->DeleteAbilityRunningRuleBmsCache(appId);
+    EXPECT_TRUE(appControlManager->abilityRunningControlRuleCacheForBms_.find(appId) == 
+        appControlManager->abilityRunningControlRuleCacheForBms_.end());
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_2400
+ * @tc.name: Test SetUninstallDisposedRule by AppControlManager
+ * @tc.desc: 1.SetUninstallDisposedRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_2400, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    auto appControlManager = impl->appControlManager_;
+    ASSERT_NE(appControlManager, nullptr);
+    impl->appControlManager_->appControlManagerDb_ = std::make_shared<AppControlManagerRdb>();
+    ASSERT_NE(impl->appControlManager_->appControlManagerDb_, nullptr);
+    std::string appIdentifier = "appIdentifier";
+    UninstallDisposedRule rule;
+    auto result = impl->appControlManager_->SetUninstallDisposedRule(AppControlConstants::EDM_CALLING, appIdentifier,
+        rule, APP_INDEX, USERID);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_2500
+ * @tc.name: Test GetUninstallDisposedRule by AppControlManager
+ * @tc.desc: 1.GetUninstallDisposedRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_2500, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    auto appControlManager = impl->appControlManager_;
+    ASSERT_NE(appControlManager, nullptr);
+    impl->appControlManager_->appControlManagerDb_ = std::make_shared<AppControlManagerRdb>();
+    ASSERT_NE(impl->appControlManager_->appControlManagerDb_, nullptr);
+    std::string appIdentifier = "appIdentifier";
+    UninstallDisposedRule rule;
+    auto result = impl->appControlManager_->GetUninstallDisposedRule(appIdentifier, APP_INDEX, USERID, rule);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: UninstallDisposedRule_2600
+ * @tc.name: Test DeleteUninstallDisposedRule by AppControlManager
+ * @tc.desc: 1.DeleteUninstallDisposedRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_2600, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    auto appControlManager = impl->appControlManager_;
+    ASSERT_NE(appControlManager, nullptr);
+    impl->appControlManager_->appControlManagerDb_ = std::make_shared<AppControlManagerRdb>();
+    ASSERT_NE(impl->appControlManager_->appControlManagerDb_, nullptr);
+    std::string appIdentifier = "appIdentifier";
+    auto result = impl->appControlManager_->DeleteUninstallDisposedRule(AppControlConstants::EDM_CALLING,
+        appIdentifier, APP_INDEX, USERID);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_8000
+ * @tc.name: Test AddAppInstallControlRule by AppControlManagerHostImpl
+ * @tc.desc: 1.AddAppInstallControlRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_8000, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    std::vector<std::string> appIds;
+    impl->callingNameMap_.insert(std::make_pair(0, "callingName"));
+    impl->ruleTypeMap_.insert(std::make_pair(AppInstallControlRuleType::DISALLOWED_UNINSTALL, "AppDisallowedUninstall"));
+    auto ret = impl->AddAppInstallControlRule(appIds, AppInstallControlRuleType::DISALLOWED_UNINSTALL, 50);
+    EXPECT_EQ(ERR_OK, ret);
+
+    impl->appControlManager_ = nullptr;
+    ret = impl->AddAppInstallControlRule(appIds, AppInstallControlRuleType::DISALLOWED_UNINSTALL, 50);
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR, ret);
+    ret = impl->GetAppInstallControlRule(AppInstallControlRuleType::DISALLOWED_UNINSTALL, 50, appIds);
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR, ret);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_8100
+ * @tc.name: Test DeleteAppInstallControlRule by AppControlManagerHostImpl
+ * @tc.desc: 1.DeleteAppInstallControlRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_8100, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    std::vector<std::string> appIds;
+    impl->callingNameMap_.insert(std::make_pair(0, "callingName"));
+    impl->ruleTypeMap_.insert(std::make_pair(AppInstallControlRuleType::DISALLOWED_UNINSTALL, "AppDisallowedUninstall"));
+    auto ret = impl->DeleteAppInstallControlRule(AppInstallControlRuleType::DISALLOWED_UNINSTALL, appIds, 50);
+    EXPECT_EQ(ERR_OK, ret);
+    ret = impl->DeleteAppInstallControlRule(AppInstallControlRuleType::DISALLOWED_UNINSTALL, 50);
+    EXPECT_EQ(ERR_OK, ret);
+
+    impl->appControlManager_ = nullptr;
+    ret = impl->DeleteAppInstallControlRule(AppInstallControlRuleType::DISALLOWED_UNINSTALL, appIds, 50);
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR, ret);
+    ret = impl->DeleteAppInstallControlRule(AppInstallControlRuleType::DISALLOWED_UNINSTALL, 50);
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR, ret);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_8200
+ * @tc.name: Test AppRunningControlRule by AppControlManagerHostImpl
+ * @tc.desc: 1.AppRunningControlRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_8200, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    std::vector<AppRunningControlRule> controlRules;
+    impl->callingNameMap_.insert(std::make_pair(0, "callingName"));
+    impl->appControlManager_ = nullptr;
+    auto ret = impl->AddAppRunningControlRule(controlRules, 50);
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR, ret);
+    ret = impl->DeleteAppRunningControlRule(50);
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR, ret);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_8300
+ * @tc.name: Test AppRunningControlRule by AppControlManagerHostImpl
+ * @tc.desc: 1.AppRunningControlRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_8300, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    std::vector<AppRunningControlRule> controlRules;
+    impl->callingNameMap_.insert(std::make_pair(0, "callingName"));
+    impl->appControlManager_ = nullptr;
+    auto ret = impl->AddAppRunningControlRule(controlRules, 50);
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR, ret);
+    ret = impl->DeleteAppRunningControlRule(50);
+    EXPECT_EQ(ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR, ret);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_8400
+ * @tc.name: Test DisposedStatus by AppControlManagerHostImpl
+ * @tc.desc: 1.DisposedStatus test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_8400, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    Want want;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    impl->appControlManager_ = nullptr;
+    ErrCode res = impl->SetDisposedStatus(APPID, want, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+    res = impl->DeleteDisposedStatus(APPID, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+    res = impl->GetDisposedStatus(APPID, want, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_8500
+ * @tc.name: Test UpdateAppControlledInfo by AppControlManagerHostImpl
+ * @tc.desc: 1.UpdateAppControlledInfo test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_8500, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    Want want;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    impl->appControlManager_ = nullptr;
+    ErrCode res = impl->SetDisposedStatus(APPID, want, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+    res = impl->DeleteDisposedStatus(APPID, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+    res = impl->GetDisposedStatus(APPID, want, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_8600
+ * @tc.name: Test UpdateAppControlledInfo by AppControlManagerHostImpl
+ * @tc.desc: 1.UpdateAppControlledInfo test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_8600, Function | SmallTest | Level1)
+{
+    InnerBundleInfo innerBundleInfo;
+    innerBundleInfo.baseBundleInfo_->appId = "test";
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.entryAbilityKey = "entryAbility";
+    innerModuleInfo.isEntry = true;
+    innerBundleInfo.innerModuleInfos_.insert(std::make_pair("test", innerModuleInfo));
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    impl->dataMgr_->bundleInfos_.clear();
+    impl->dataMgr_->bundleInfos_.emplace(BUNDLE_NAME, innerBundleInfo);
+    std::vector<std::string> modifyAppIds;
+    modifyAppIds.push_back("test");
+
+    impl->UpdateAppControlledInfo(NOT_EXIST_USERID, modifyAppIds);
+    EXPECT_FALSE(impl->dataMgr_->bundleInfos_[BUNDLE_NAME].innerBundleUserInfos_.empty());
+    impl->appControlManager_ = nullptr;
+    impl->UpdateAppControlledInfo(NOT_EXIST_USERID, modifyAppIds);
+    EXPECT_FALSE(impl->dataMgr_->bundleInfos_[BUNDLE_NAME].innerBundleUserInfos_.empty());
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_8700
+ * @tc.name: Test GetDisposedRule by AppControlManagerHostImpl
+ * @tc.desc: 1.GetDisposedRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_8700, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    std::string appId;
+    DisposedRule rule;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    
+    ErrCode res = impl->GetDisposedRule(APPID, rule, userId);
+    EXPECT_EQ(res, ERR_OK);
+    impl->appControlManager_ = nullptr;
+    res = impl->GetDisposedRule(APPID, rule, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+    res = impl->SetDisposedRule(APPID, rule, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_8800
+ * @tc.name: test GetDisposedRuleForCloneApp by AppControlManagerHostImpl
+ * @tc.desc: 1.GetDisposedRuleForCloneApp test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_8800, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    std::string appId;
+    DisposedRule rule;
+    int32_t appIndex = 0;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    impl->appControlManager_ = nullptr;
+    ErrCode res = impl->GetDisposedRuleForCloneApp(appId, rule, appIndex, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_8900
+ * @tc.name: test SetDisposedRuleForCloneApp by AppControlManagerHostImpl
+ * @tc.desc: 1.SetDisposedRuleForCloneApp test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_8900, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    std::string appId;
+    DisposedRule rule;
+    int32_t appIndex = 0;
+    int32_t userId = Constants::ALL_USERID;
+    impl->appControlManager_ = nullptr;
+    ErrCode res = impl->SetDisposedRuleForCloneApp(appId, rule, appIndex, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+    res = impl->DeleteDisposedRuleForCloneApp(appId, appIndex, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_9000
+ * @tc.name: test GetUninstallDisposedRule by AppControlManagerHostImpl
+ * @tc.desc: 1.GetUninstallDisposedRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_9000, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    std::string appIdentifier;
+    int32_t appIndex = -1;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    UninstallDisposedRule rule;
+
+    ErrCode res = impl->GetUninstallDisposedRule(appIdentifier, appIndex, userId, rule);
+    EXPECT_EQ(res, ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE);
+    appIndex = 50;
+    res = impl->GetUninstallDisposedRule(appIdentifier, appIndex, userId, rule);
+    EXPECT_EQ(res, ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE);
+
+    appIndex = 0;
+    res = impl->GetUninstallDisposedRule(appIdentifier, appIndex, userId, rule);
+    EXPECT_EQ(res, ERR_OK);
+    userId = Constants::ALL_USERID;
+    impl->appControlManager_ = nullptr;
+    res = impl->GetUninstallDisposedRule(appIdentifier, appIndex, userId, rule);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_9100
+ * @tc.name: test SetUninstallDisposedRule by AppControlManagerHostImpl
+ * @tc.desc: 1.SetUninstallDisposedRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_9100, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    std::string appIdentifier;
+    int32_t appIndex = -1;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+    UninstallDisposedRule rule;
+
+    ErrCode res = impl->SetUninstallDisposedRule(appIdentifier, rule, appIndex, userId);
+    EXPECT_EQ(res, ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE);
+    appIndex = 50;
+    res = impl->SetUninstallDisposedRule(appIdentifier, rule, appIndex, userId);
+    EXPECT_EQ(res, ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE);
+
+    appIndex = 0;
+    res = impl->SetUninstallDisposedRule(appIdentifier, rule, appIndex, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INVALID_UNINSTALL_RULE);
+    
+    auto want = std::make_shared<Want>();
+    rule.want = want;
+    res = impl->SetUninstallDisposedRule(appIdentifier, rule, appIndex, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INVALID_UNINSTALL_RULE);
+    std::string bundleName = "0";
+    rule.want->SetBundle(bundleName);
+    res = impl->SetUninstallDisposedRule(appIdentifier, rule, appIndex, userId);
+    EXPECT_EQ(res, ERR_OK);
+    userId = Constants::ALL_USERID;
+    impl->appControlManager_ = nullptr;
+    res = impl->SetUninstallDisposedRule(appIdentifier, rule, appIndex, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: AppControlManagerHostImpl_9200
+ * @tc.name: test DeleteUninstallDisposedRule by AppControlManagerHostImpl
+ * @tc.desc: 1.DeleteUninstallDisposedRule test
+ */
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_9200, Function | SmallTest | Level1)
+{
+    auto impl = std::make_shared<AppControlManagerHostImpl>();
+    ASSERT_NE(impl, nullptr);
+    std::string appIdentifier;
+    int32_t appIndex = -1;
+    int32_t userId = Constants::UNSPECIFIED_USERID;
+
+    ErrCode res = impl->DeleteUninstallDisposedRule(appIdentifier, appIndex, userId);
+    EXPECT_EQ(res, ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE);
+    appIndex = 50;
+    res = impl->DeleteUninstallDisposedRule(appIdentifier, appIndex, userId);
+    EXPECT_EQ(res, ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE);
+
+    appIndex = 0;
+    res = impl->DeleteUninstallDisposedRule(appIdentifier, appIndex, userId);
+    EXPECT_EQ(res, ERR_OK);
+    userId = Constants::ALL_USERID;
+    impl->appControlManager_ = nullptr;
+    res = impl->DeleteUninstallDisposedRule(appIdentifier, appIndex, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR);
 }
 } // OHOS
