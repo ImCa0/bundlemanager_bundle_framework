@@ -677,6 +677,8 @@ private:
 
     ErrCode HandleGetBundleStats(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleDelAllBundleCache(MessageParcel &data, MessageParcel &reply);
+
     ErrCode HandleGetAllBundleStats(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleGetExtendResourceManager(MessageParcel &data, MessageParcel &reply);

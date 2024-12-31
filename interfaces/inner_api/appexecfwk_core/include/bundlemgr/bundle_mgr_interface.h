@@ -1235,6 +1235,11 @@ public:
         return false;
     }
 
+    virtual ErrCode DelAllBundleCache()
+    {
+        return ERR_BUNDLE_MANAGER_DEL_ALL_BUNDLE_CACHE_FAILED_INVALID_UID;
+    }
+
     virtual bool GetAllBundleStats(int32_t userId, std::vector<int64_t> &bundleStats)
     {
         return false;
