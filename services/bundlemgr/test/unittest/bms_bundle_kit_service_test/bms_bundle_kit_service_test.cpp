@@ -55,6 +55,8 @@
 #include "shortcut_info.h"
 #include "system_ability_helper.h"
 #include "want.h"
+#include "bundle_status_callback_death_recipient.h"
+#include "bundle_event_callback_death_recipient.h"
 
 using namespace testing::ext;
 using namespace OHOS;
@@ -13744,5 +13746,49 @@ HWTEST_F(BmsBundleKitServiceTest, IsBundleInstalled_0001, Function | SmallTest |
     auto testRet = hostImpl->IsBundleInstalled(BUNDLE_NAME_TEST, DEFAULT_USERID, 0, isInstalled);
     EXPECT_EQ(testRet, ERR_OK);
     EXPECT_FALSE(isInstalled);
+}
+
+/**
+ * @tc.number: OnRemoteDied_0100
+ * @tc.name: OnRemoteDied
+ * @tc.desc: test GetAllBundleDirs
+ */
+HWTEST_F(BmsBundleKitServiceTest, OnRemoteDied_0100, Function | SmallTest | Level0)
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    ASSERT_NE(systemAbilityManager, nullptr);
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    ASSERT_NE(remoteObject, nullptr);
+    wptr<IRemoteObject> remote = remoteObject;
+    sptr<IBundleStatusCallback> callback = iface_cast<IBundleStatusCallback>(remote.promote());
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    dataMgr->callbackList_.emplace_back(callback);
+    BundleStatusCallbackDeathRecipient bundleStatusCallbackDeathRecipient;
+    bundleStatusCallbackDeathRecipient.OnRemoteDied(remoteObject);
+    EXPECT_TRUE(dataMgr->callbackList_.empty());
+}
+
+/**
+ * @tc.number: OnRemoteDied_0100
+ * @tc.name: OnRemoteDied
+ * @tc.desc: test GetAllBundleDirs
+ */
+HWTEST_F(BmsBundleKitServiceTest, OnRemoteDied_0200, Function | SmallTest | Level0)
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    ASSERT_NE(systemAbilityManager, nullptr);
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    ASSERT_NE(remoteObject, nullptr);
+    wptr<IRemoteObject> remote = remoteObject;
+    sptr<IBundleEventCallback> callback = iface_cast<IBundleEventCallback>(remote.promote());
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    dataMgr->eventCallbackList_.emplace_back(callback);
+    BundleEventCallbackDeathRecipient bundleEventCallbackDeathRecipient;
+    bundleEventCallbackDeathRecipient.OnRemoteDied(remoteObject);
+    EXPECT_TRUE(dataMgr->eventCallbackList_.empty());
 }
 }

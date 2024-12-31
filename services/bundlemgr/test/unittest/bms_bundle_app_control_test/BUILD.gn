@@ -28,6 +28,7 @@ ohos_unittest("BmsBundleAppControlTest") {
     "//third_party/jsoncpp/include",
     "//third_party/json/include",
     "${services_path}/bundlemgr/include/app_control",
+    "${services_path}/bundlemgr/test/mock/include",
   ]
   sources = bundle_mgr_source
   sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
@@ -53,6 +54,7 @@ ohos_unittest("BmsBundleAppControlTest") {
     "${services_path}/bundlemgr/test/mock/src/mock_clean_cache.cpp",
     "${services_path}/bundlemgr/test/mock/src/mock_status_receiver.cpp",
     "${services_path}/bundlemgr/test/mock/src/system_ability_helper.cpp",
+    "${services_path}/bundlemgr/test/mock/src/mock_app_control_manager.cpp",
   ]
 
   sources += bundle_install_sources

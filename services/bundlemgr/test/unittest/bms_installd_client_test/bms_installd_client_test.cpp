@@ -19,6 +19,7 @@
 #define protected public
 #include "installd_client.h"
 #include "installd_death_recipient.h"
+#include "installd/installd_load_callback.h"
 #undef private
 #undef protected
 
@@ -51,6 +52,7 @@ const std::string DESTINATION_DIR = "destinationDir";
 const int32_t USERID = 100;
 const int32_t UID = 1000;
 const int32_t GID = 1000;
+const int32_t INSTALLD_SERVICE_ID = 511;
 const std::string EMPTY_STRING = "";
 }  // namespace
 
@@ -1698,6 +1700,20 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldDeathRecipientTest_CleanBundleDataDir
     std::string bundleName;
     auto result = installClient_->CleanBundleDataDirByName(bundleName, USERID, GID);
     EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: BmsInstalldLoadCallback_OnLoadSystemAbilityFail_0100
+ * @tc.name: CleanBundleDataDirByName
+ * @tc.desc: call CleanBundleDataDirByName.
+ */
+HWTEST_F(BmsInstalldClientTest, BmsInstalldLoadCallback_OnLoadSystemAbilityFail_0100, TestSize.Level0)
+{
+    ASSERT_NE(installClient_, nullptr);
+    InstalldClient::GetInstance()->loadSaFinished_ = false;
+    InstalldLoadCallback InstalldLoadCallback;
+    InstalldLoadCallback.OnLoadSystemAbilityFail(INSTALLD_SERVICE_ID);
+    EXPECT_TRUE(InstalldClient::GetInstance()->loadSaFinished_);
 }
 } // namespace AppExecFwk
 } // namespace OHOS

@@ -27,6 +27,7 @@
 #include "common_event_subscriber.h"
 #include "want.h"
 #include "user_unlocked_event_subscriber.h"
+#include "parameters.h"
 #undef private
 
 using namespace testing::ext;
@@ -52,6 +53,7 @@ namespace {
     const std::string BUNDLE_TEST_NAME = "bundleTestName";
     const std::string BUNDLE_TEST_PATH = "/data/app/el1/bundle/public/test/";
     const std::string MODULE_UPDATE_PATH = "/module_update/test/";
+    const std::string MODULE_UPDATE_INSTALL_RESULT = "persist.moduleupdate.bms.install.";
     constexpr const char* SYSTEM_RESOURCES_CAMERA_PATH = "/system/app/Camera";
     constexpr const char* SYSTEM_RESOURCES_APP_PATH = "/system/app/ohos.global.systemres";
 }
@@ -1788,5 +1790,56 @@ HWTEST_F(BmsEventHandlerTest, HandlePreInstallBundleNamesException_0100, Functio
     handler->HandlePreInstallBundleNamesException(preInstallExceptionMgr, exceptionBundleNames);
     EXPECT_TRUE(preInstallExceptionMgr->exceptionBundleNames_.find(MODULE_UPDATE_PATH) ==
                 preInstallExceptionMgr->exceptionBundleNames_.end());
+}
+
+/**
+ * @tc.number: HandleInstallHmpResult_0001
+ * @tc.name: HandleInstallHmpResult
+ * @tc.desc: test HandleInstallHmpResult
+ */
+HWTEST_F(BmsEventHandlerTest, HandleInstallHmpResult_0100, Function | SmallTest | Level0)
+{
+    BMSEventHandler handler;
+    handler.moduleUpdateStatus_ = ModuleUpdateStatus::UPDATE;
+    handler.moduleUpdateInstallResults_.emplace(BUNDLE_NAME, false);
+    handler.HandleInstallHmpResult();
+    std::string parameter = MODULE_UPDATE_INSTALL_RESULT + BUNDLE_NAME;
+    auto ret = system::GetParameter(parameter, "");
+    EXPECT_NE(ret, "");
+}
+
+/**
+ * @tc.number: ProcessSystemHspInstall_0200
+ * @tc.name: ProcessSystemHspInstall
+ * @tc.desc: test ProcessSystemHspInstall
+ */
+HWTEST_F(BmsEventHandlerTest, ProcessSystemHspInstall_0200, Function | SmallTest | Level0)
+{
+    BMSEventHandler handler;
+    auto preInstallExceptionMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetPreInstallExceptionMgr();
+    ASSERT_NE(preInstallExceptionMgr, nullptr);
+    preInstallExceptionMgr->exceptionAppServicePaths_.insert(BUNDLE_PATH);
+    preInstallExceptionMgr->exceptionAppServicePaths_.clear();
+    PreScanInfo preScanInfo;
+    preScanInfo.bundleDir = BUNDLE_PATH;
+    handler.ProcessSystemHspInstall(preScanInfo);
+    EXPECT_FALSE(preInstallExceptionMgr->exceptionAppServicePaths_.empty());
+}
+
+/**
+ * @tc.number: ProcessRevertAppPath_0100
+ * @tc.name: ProcessSystemHspInstall
+ * @tc.desc: test ProcessSystemHspInstall
+ */
+HWTEST_F(BmsEventHandlerTest, ProcessRevertAppPath_0100, Function | SmallTest | Level0)
+{
+    BMSEventHandler handler;
+    handler.moduleUpdateStatus_ = ModuleUpdateStatus::REVERT;
+    std::map<std::string, std::vector<std::string>> moduleUpdateAppServiceMap;
+    std::vector<std::string> value;
+    moduleUpdateAppServiceMap.emplace(BUNDLE_TEST_PATH, value);
+    std::map<std::string, std::vector<std::string>> moduleUpdateNotAppServiceMap;
+    handler.ProcessRevertAppPath(moduleUpdateAppServiceMap, moduleUpdateNotAppServiceMap);
+    EXPECT_TRUE(moduleUpdateAppServiceMap.empty());
 }
 } // OHOS
