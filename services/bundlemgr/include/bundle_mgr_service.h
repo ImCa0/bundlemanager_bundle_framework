@@ -161,7 +161,6 @@ protected:
 
 private:
     bool Init();
-    void SelfClean();
 
     void InitBmsParam();
     void InitPreInstallExceptionMgr();
@@ -182,20 +181,13 @@ private:
     bool InitBundleResourceMgr();
 
 private:
-    bool ready_ = false;
-    bool registerToService_ = false;
-    bool notifyBundleScanStatus = false;
+    std::atomic<bool> ready_ = false;
+    std::atomic<bool> registerToService_ = false;
+    std::atomic<bool> notifyBundleScanStatus = false;
     std::atomic<bool> isBrokerServiceStarted_ = false;
     std::shared_ptr<BMSEventHandler> handler_;
     std::shared_ptr<BundleDataMgr> dataMgr_;
     std::shared_ptr<HidumpHelper> hidumpHelper_;
-#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-    mutable std::mutex bundleConnectMutex_;
-    std::shared_ptr<BundleAgingMgr> agingMgr_;
-    std::shared_ptr<BundleDistributedManager> bundleDistributedManager_;
-    // key is userId
-    std::map<int32_t, std::shared_ptr<BundleConnectAbilityMgr>> connectAbilityMgr_;
-#endif
     sptr<BundleMgrHostImpl> host_;
     sptr<BundleInstallerHost> installer_;
     sptr<BundleUserMgrHostImpl> userMgrHost_;
@@ -203,6 +195,14 @@ private:
     sptr<IExtendResourceManager> extendResourceManager_;
     std::shared_ptr<BmsParam> bmsParam_;
     std::shared_ptr<PreInstallExceptionMgr> preInstallExceptionMgr_;
+
+#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
+    mutable std::mutex bundleConnectMutex_;
+    std::shared_ptr<BundleAgingMgr> agingMgr_;
+    std::shared_ptr<BundleDistributedManager> bundleDistributedManager_;
+    // key is userId
+    std::map<int32_t, std::shared_ptr<BundleConnectAbilityMgr>> connectAbilityMgr_;
+#endif
 
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
     sptr<DefaultAppHostImpl> defaultAppHostImpl_;
