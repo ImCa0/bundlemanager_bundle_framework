@@ -20,8 +20,10 @@
 #endif
 
 #include "app_log_wrapper.h"
+#include "app_mgr_interface.h"
 #include "ipc_skeleton.h"
 #include "iservice_registry.h"
+#include "running_process_info.h"
 #include "system_ability_definition.h"
 
 namespace OHOS {
@@ -105,6 +107,22 @@ bool SystemAbilityHelper::UnloadSystemAbility(const int32_t systemAbilityId)
     }
     APP_LOGE("fail unload %{public}d from system ability manager", systemAbilityId);
     return false;
+}
+
+bool SystemAbilityHelper::IsAppRunning(const std::string &bundleName, int32_t appCloneIndex)
+{
+    bool running = true;
+    sptr<IAppMgr> appMgrProxy =
+        iface_cast<IAppMgr>(GetSystemAbility(APP_MGR_SERVICE_ID));
+    if (appMgrProxy == nullptr) {
+        APP_LOGW("DelBundleCache fail to find the app mgr service to check app is running");
+        return running;
+    }
+    int32_t result = appMgrProxy->IsAppRunning(bundleName, appCloneIndex, running);
+    if (result != 0) {
+        APP_LOGW("DelBundleCache IsAppRunning failed");
+    }
+    return running;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

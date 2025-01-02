@@ -56,6 +56,8 @@ public:
     static int UpgradeApp(const std::string &bundleName, int32_t uid, int32_t appIndex);
 
     static bool UnloadSystemAbility(const int32_t systemAbilityId);
+
+    static bool IsAppRunning(const std::string &bundleName, int32_t appCloneIndex);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
