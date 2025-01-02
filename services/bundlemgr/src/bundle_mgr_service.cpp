@@ -58,25 +58,6 @@ BundleMgrService::BundleMgrService() : SystemAbility(BUNDLE_MGR_SERVICE_SYS_ABIL
 
 BundleMgrService::~BundleMgrService()
 {
-    host_ = nullptr;
-    installer_ = nullptr;
-    if (handler_) {
-        handler_.reset();
-    }
-    if (dataMgr_) {
-        dataMgr_.reset();
-    }
-#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-    {
-        std::lock_guard<std::mutex> connectLock(bundleConnectMutex_);
-        if (!connectAbilityMgr_.empty()) {
-            connectAbilityMgr_.clear();
-        }
-    }
-#endif
-    if (hidumpHelper_) {
-        hidumpHelper_.reset();
-    }
     APP_LOGI("BundleMgrService instance is destroyed");
 }
 
@@ -96,8 +77,49 @@ void BundleMgrService::OnStart()
 
 void BundleMgrService::OnStop()
 {
-    APP_LOGI("OnStop is called");
-    SelfClean();
+    APP_LOGI("BundleMgrService OnStop");
+    ready_ = false;
+    registerToService_ = false;
+
+#ifdef BUNDLE_FRAMEWORK_BUNDLE_RESOURCE
+    bundleResourceHostImpl_ = nullptr;
+#endif
+
+#ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
+    overlayManagerHostImpl_ = nullptr;
+#endif
+
+#ifdef BUNDLE_FRAMEWORK_QUICK_FIX
+    quickFixManagerHostImpl_ = nullptr;
+#endif
+
+#ifdef BUNDLE_FRAMEWORK_APP_CONTROL
+    appControlManagerHostImpl_ = nullptr;
+#endif
+
+#ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
+    defaultAppHostImpl_ = nullptr;
+#endif
+
+#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
+    {
+        std::lock_guard<std::mutex> connectLock(bundleConnectMutex_);
+        connectAbilityMgr_.clear();
+    }
+    bundleDistributedManager_ = nullptr;
+    agingMgr_ = nullptr;
+#endif
+
+    hidumpHelper_ = nullptr;
+    handler_ = nullptr;
+    extendResourceManager_ = nullptr;
+    verifyManager_ = nullptr;
+    userMgrHost_ = nullptr;
+    installer_ = nullptr;
+    host_ = nullptr;
+    preInstallExceptionMgr_ = nullptr;
+    bmsParam_ = nullptr;
+    dataMgr_ = nullptr;
 }
 
 void BundleMgrService::OnDeviceLevelChanged(int32_t type, int32_t level, std::string& action)
@@ -385,24 +407,6 @@ const std::shared_ptr<BundleDistributedManager> BundleMgrService::GetBundleDistr
     return bundleDistributedManager_;
 }
 #endif
-
-void BundleMgrService::SelfClean()
-{
-    if (ready_) {
-        ready_ = false;
-        if (registerToService_) {
-            registerToService_ = false;
-        }
-    }
-#ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
-    agingMgr_.reset();
-    {
-        std::lock_guard<std::mutex> connectLock(bundleConnectMutex_);
-        connectAbilityMgr_.clear();
-    }
-    bundleDistributedManager_.reset();
-#endif
-}
 
 sptr<BundleUserMgrHostImpl> BundleMgrService::GetBundleUserMgr() const
 {
