@@ -64,6 +64,7 @@ private:
     ErrCode InnerRemoveUser(int32_t userId, bool needLock);
 
     ErrCode ProcessRemoveUser(int32_t userId);
+    void SavePreInstallException(const std::string &bundleName);
 
     std::mutex bundleUserMgrMutex_;
 
