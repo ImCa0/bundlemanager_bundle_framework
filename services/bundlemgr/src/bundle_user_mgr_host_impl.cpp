@@ -38,6 +38,7 @@ constexpr uint8_t FACTOR = 8;
 constexpr uint8_t INTERVAL = 6;
 constexpr const char* QUICK_FIX_APP_PATH = "/data/update/quickfix/app/temp/cold";
 constexpr const char* ACCESSTOKEN_PROCESS_NAME = "accesstoken_service";
+constexpr const char* PRELOAD_APP = "/preload/app/";
 
 class UserReceiverImpl : public StatusReceiverHost {
 public:
@@ -194,7 +195,9 @@ bool BundleUserMgrHostImpl::GetAllPreInstallBundleInfos(
         APP_LOGE("DataMgr is nullptr");
         return false;
     }
-
+    BmsExtensionDataMgr bmsExtensionDataMgr;
+    bool needToSkipPreBundleInstall = bmsExtensionDataMgr.IsNeedToSkipPreBundleInstall();
+    APP_LOGI("create user %{public}d, skip flag: %{public}d", userId, needToSkipPreBundleInstall);
     bool isStartUser = userId == Constants::START_USERID;
     std::vector<PreInstallBundleInfo> allPreInstallBundleInfos = dataMgr->GetAllPreInstallBundleInfos();
     // Scan preset applications and parse package information.
@@ -208,6 +211,11 @@ bool BundleUserMgrHostImpl::GetAllPreInstallBundleInfos(
         if (std::find(disallowList.begin(), disallowList.end(),
             preInfo.GetBundleName()) != disallowList.end()) {
             APP_LOGI("BundleName is same as black list %{public}s", preInfo.GetBundleName().c_str());
+            continue;
+        }
+        if (needToSkipPreBundleInstall && !preInfo.GetBundlePaths().empty() &&
+            (preInfo.GetBundlePaths().front().find(PRELOAD_APP) == 0)) {
+            APP_LOGI("-n %{public}s -u %{public}d skip install", preInfo.GetBundleName().c_str(), userId);
             continue;
         }
         if (!isStartUser && !preInfo.GetBundlePaths().empty() &&
