@@ -97,7 +97,7 @@ int64_t InstalldHostImpl::GetDiskUsage(const std::string &dir, bool isRealPath)
     return 0;
 }
 
-int64_t InstalldHostImpl::GetDiskUsageFromPath(const std::vector<std::string> &path)
+ErrCode InstalldHostImpl::GetDiskUsageFromPath(const std::vector<std::string> &path, int64_t &usage)
 {
     return 0;
 }

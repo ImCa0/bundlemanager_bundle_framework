@@ -1218,7 +1218,8 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetDiskUsageFromPath_0100,
 {
     std::vector<std::string> path;
     ASSERT_NE(installClient_, nullptr);
-    ErrCode result = installClient_->GetDiskUsageFromPath(path);
+    int64_t cacheSize = 0;
+    ErrCode result = installClient_->GetDiskUsageFromPath(path, cacheSize);
     EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
 }
 
@@ -1232,7 +1233,8 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetDiskUsageFromPath_0200,
     std::vector<std::string> path;
     path.emplace_back("disk.path");
     ASSERT_NE(installClient_, nullptr);
-    ErrCode result = installClient_->GetDiskUsageFromPath(path);
+    int64_t cacheSize = 0;
+    ErrCode result = installClient_->GetDiskUsageFromPath(path, cacheSize);
     EXPECT_EQ(result, ERR_APPEXECFWK_INSTALLD_GET_PROXY_ERROR);
 }
 
