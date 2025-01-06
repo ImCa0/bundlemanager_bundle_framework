@@ -468,6 +468,44 @@ void BundleUserMgrHostImpl::HandleSceneBoard(int32_t userId) const
 #endif
 }
 
+bool BundleUserMgrHostImpl::InnerProcessSkipPreInstallBundles(
+    const std::set<std::string> &uninstallList)
+{
+    if (uninstallList.empty()) {
+        return true;
+    }
+    BmsExtensionDataMgr bmsExtensionDataMgr;
+    bool needToSkipPreBundleInstall = bmsExtensionDataMgr.IsNeedToSkipPreBundleInstall();
+    if (!needToSkipPreBundleInstall) {
+        APP_LOGI("no need to skip pre install flag: %{public}d", needToSkipPreBundleInstall);
+        return true;
+    }
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    bool ret = true;
+    for (const auto &name : uninstallList)
+    {
+        PreInstallBundleInfo preInfo;
+        preInfo.SetBundleName(name);
+        if (!dataMgr->GetPreInstallBundleInfo(name, preInfo)) {
+            APP_LOGI("no pre bundleInfo %{public}s in db", name.c_str());
+            continue;
+        }
+        if (!preInfo.GetBundlePaths().empty() && (preInfo.GetBundlePaths().front().find(PRELOAD_APP) == 0)) {
+            preInfo.SetIsUninstalled(true);
+            if (!dataMgr->SavePreInstallBundleInfo(name, preInfo)) {
+                APP_LOGE("save pre bundle %{public}s failed", name.c_str());
+                ret = false;
+            }
+        }
+    }
+    return ret;
+}
+
 void BundleUserMgrHostImpl::UninstallBackupUninstallList(int32_t userId)
 {
     BmsExtensionDataMgr bmsExtensionDataMgr;
@@ -508,6 +546,7 @@ void BundleUserMgrHostImpl::UninstallBackupUninstallList(int32_t userId)
     }
     IPCSkeleton::SetCallingIdentity(identity);
     bmsExtensionDataMgr.ClearBackupUninstallFile(userId);
+    (void)InnerProcessSkipPreInstallBundles(uninstallList);
 }
 
 void BundleUserMgrHostImpl::SavePreInstallException(const std::string &bundleName)

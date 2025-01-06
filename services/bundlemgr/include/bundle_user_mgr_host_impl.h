@@ -63,6 +63,8 @@ private:
     void UninstallBackupUninstallList(int32_t userId);
     void GetAllDriverBundleInfos(std::set<PreInstallBundleInfo> &preInstallBundleInfos);
 
+    bool InnerProcessSkipPreInstallBundles(const std::set<std::string> &uninstallList);
+
     ErrCode InnerRemoveUser(int32_t userId, bool needLock);
 
     ErrCode ProcessRemoveUser(int32_t userId);
