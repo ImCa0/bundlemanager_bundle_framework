@@ -1378,7 +1378,46 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     result = MarkInstallFinish();
     CHECK_RESULT_WITH_ROLLBACK(result, "mark install finish failed %{public}d", newInfos, oldInfo);
     UtdHandler::InstallUtdAsync(bundleName_, userId_);
+    SetStartWindowResourceInfo(newInfos, installParam.userId);
     return result;
+}
+
+bool BaseBundleInstaller::SetStartWindowResourceInfo(std::unordered_map<std::string, InnerBundleInfo> &infos, const int32_t userId)
+{
+    if (!InitDataMgr()) {
+        return false;
+    }
+    for (auto &info : infos) {
+        std::string bundleName = info.second.GetBundleName();
+        std::string moduleName = info.second.GetCurrentModulePackage();
+        int userId1 = GetUserId(info.second.GetUserId());
+        std::vector<AbilityInfo> abilityInfos;
+        LOG_E(BMS_TAG_INSTALLER, "lq-bundleName = %{public}s, moduleName = %{public}s userId = %{public}d", bundleName.c_str(), moduleName.c_str(), userId);
+        LOG_E(BMS_TAG_INSTALLER, "lq- userId1 = %{public}d", userId1);
+        auto ret = info.second.FindAbilityInfosByModuleName(moduleName, abilityInfos);
+        if (!ret || abilityInfos.empty()) {
+            LOG_E(BMS_TAG_INSTALLER, "lq-ability infos not found");
+            return false;
+        }
+
+        for (auto &ability : abilityInfos) {
+            if (ability.startWindow == Constants::EMPTY_STRING) {
+                continue;
+            }
+
+            auto ret = dataMgr_->GetAbilityStartWindowJsonId(bundleName, moduleName,
+                ability.startWindowId, userId, ability.startWindowResource);
+            if ( ret != ERR_OK) {
+                LOG_E(BMS_TAG_INSTALLER, "lq-get ability info failed");
+                return false;
+            }
+            std::string key;
+            key.append(bundleName).append(".").append(moduleName).append(".").append(ability.name);
+            LOG_E(BMS_TAG_INSTALLER, "lq-key = %{public}s", key.c_str());
+            info.second.UpdateAbilityInfo(key, ability);
+        }
+    }
+    return true;
 }
 
 void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
@@ -3770,7 +3809,6 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
     UpdateExtensionSandboxInfo(infos, hapVerifyRes);
     return ret;
 }
-
 void BaseBundleInstaller::UpdateExtensionSandboxInfo(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
 {

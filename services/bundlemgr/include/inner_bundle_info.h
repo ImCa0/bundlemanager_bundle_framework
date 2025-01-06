@@ -2263,6 +2263,9 @@ public:
         return baseApplicationInfo_->applicationFlags;
     }
 
+    bool FindAbilityInfosByModuleName(std::string moduleName, std::vector<AbilityInfo> &abilityInfos) const;
+    bool UpdateAbilityInfo(std::string key, const AbilityInfo &abilityInfo);
+
 private:
     bool IsExistLauncherAbility() const;
     void GetBundleWithAbilities(

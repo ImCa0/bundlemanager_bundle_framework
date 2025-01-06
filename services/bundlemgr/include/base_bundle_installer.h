@@ -790,6 +790,7 @@ private:
     void UpdateKillApplicationProcess(const InnerBundleInfo &innerBundleInfo);
     ErrCode CheckPreAppAllowHdcInstall(const InstallParam &installParam,
         const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
+    bool SetStartWindowResourceInfo(std::unordered_map<std::string, InnerBundleInfo> &infos, const int32_t userId);
 
     bool isAppExist_ = false;
     bool isContainEntry_ = false;
