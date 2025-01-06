@@ -433,6 +433,14 @@ public:
         return innerBundleUserInfo.updateTime;
     }
     /**
+     * @brief Set bundle first install time.
+     * @param time Indicates the first install time to set.
+     * @param userId Indicates the user ID.
+     * @return
+     */
+    void SetBundleFirstInstallTime(
+        const int64_t time, int32_t userId = Constants::UNSPECIFIED_USERID);
+    /**
      * @brief Get bundle name.
      * @return Return bundle name
      */

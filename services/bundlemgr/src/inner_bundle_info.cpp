@@ -1443,6 +1443,7 @@ void InnerBundleInfo::BuildDefaultUserInfo()
     defaultInnerBundleUserInfo.uid = Constants::INVALID_UID;
     defaultInnerBundleUserInfo.gids.emplace_back(ServiceConstants::INVALID_GID);
     defaultInnerBundleUserInfo.installTime = baseBundleInfo_->installTime;
+    defaultInnerBundleUserInfo.firstInstallTime = baseBundleInfo_->firstInstallTime;
     defaultInnerBundleUserInfo.updateTime = baseBundleInfo_->updateTime;
     defaultInnerBundleUserInfo.bundleName = baseApplicationInfo_->bundleName;
     defaultInnerBundleUserInfo.bundleUserInfo.enabled = baseApplicationInfo_->enabled;
@@ -2839,6 +2840,17 @@ void InnerBundleInfo::SetBundleInstallTime(const int64_t time, int32_t userId)
 
     infoItem->second.installTime = time;
     infoItem->second.updateTime = time;
+}
+
+void InnerBundleInfo::SetBundleFirstInstallTime(const int64_t time, int32_t userId)
+{
+    auto& key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        return;
+    }
+
+    infoItem->second.firstInstallTime = IsPreInstallApp() ? Constants::PREINSTALL_FIRST_INSTALL_TIME : time;
 }
 
 void InnerBundleInfo::SetAccessTokenId(uint32_t accessToken, const int32_t userId)
@@ -4684,6 +4696,7 @@ bool InnerBundleInfo::GetBundleInfoAdaptBundleClone(
             bundleInfo.gid = innerBundleUserInfo.gids[0];
         }
         bundleInfo.installTime = innerBundleUserInfo.installTime;
+        bundleInfo.firstInstallTime = innerBundleUserInfo.firstInstallTime;
         bundleInfo.updateTime = innerBundleUserInfo.updateTime;
         bundleInfo.appIndex = appIndex_;
         return true;
@@ -4697,6 +4710,7 @@ bool InnerBundleInfo::GetBundleInfoAdaptBundleClone(
     bundleInfo.uid = iter->second.uid;
     bundleInfo.gid = iter->second.uid; // no gids, need add
     bundleInfo.installTime = iter->second.installTime;
+    bundleInfo.firstInstallTime = innerBundleUserInfo.firstInstallTime;
     bundleInfo.updateTime = innerBundleUserInfo.updateTime;
     bundleInfo.appIndex = appIndex;
     return true;

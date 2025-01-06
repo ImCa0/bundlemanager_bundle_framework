@@ -582,6 +582,7 @@ const nlohmann::json INNER_BUNDLE_INFO_JSON_3_2 = R"(
         "entryInstallationFree":false,
         "entryModuleName":"entry",
         "extensionAbilityInfo":[],
+        "firstInstallTime":0,
         "gid":-1,
         "hapModuleInfos":[
 
@@ -689,6 +690,7 @@ const nlohmann::json INNER_BUNDLE_INFO_JSON_3_2 = R"(
                 "enabled":true,
                 "userId":100
             },
+            "firstInstallTime":1678677771,
             "gids":[
                 20010065
             ],
@@ -1226,6 +1228,7 @@ protected:
                 "entryModuleName": "phone",
                 "extensionAbilityInfo": [
                 ],
+                "firstInstallTime": 0,
                 "gid": -1,
                 "hapModuleInfos": [
                 ],
@@ -1310,6 +1313,7 @@ protected:
                         "enabled": true,
                         "userId": 100
                     },
+                    "firstInstallTime": 1503988035,
                     "gids": [
                         20010012
                     ],
@@ -1929,6 +1933,7 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, SaveData_0300, Function | SmallTest |
     userInfo.gids.push_back(0);
     userInfo.installTime = 0;
     userInfo.updateTime = 0;
+    userInfo.firstInstallTime = 0;
     userInfo.bundleUserInfo.userId = 100;
     to_json(jsonObject, userInfo);
     EXPECT_EQ(jsonObject[TEST_BUNDLE_NAME], TEST_BUNDLE_NAME);
