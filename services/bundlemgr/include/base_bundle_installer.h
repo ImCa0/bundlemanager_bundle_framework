@@ -737,6 +737,7 @@ private:
     ErrCode VerifyArkWebInstall(const std::string &bundleName);
 #endif
     void ProcessAddResourceInfo(const InstallParam &installParam, const std::string &bundleName, int32_t userId);
+    void UpdateKillApplicationProcess(const InnerBundleInfo &innerBundleInfo);
 
     InstallerState state_ = InstallerState::INSTALL_START;
     std::shared_ptr<BundleDataMgr> dataMgr_ = nullptr;  // this pointer will get when public functions called
