@@ -821,14 +821,14 @@ ErrCode InstalldProxy::RemoveSignProfile(const std::string &bundleName)
     return ERR_OK;
 }
 
-ErrCode InstalldProxy::SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
-    const int32_t userId, std::string &keyId)
+ErrCode InstalldProxy::SetEncryptionPolicy(const EncryptionParam &encryptionParam, std::string &keyId)
 {
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
-    INSTALLD_PARCEL_WRITE(data, Int32, uid);
-    INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
-    INSTALLD_PARCEL_WRITE(data, Int32, userId);
+    if (!data.WriteParcelable(&encryptionParam)) {
+        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable encryptionParam failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
 
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
@@ -841,12 +841,14 @@ ErrCode InstalldProxy::SetEncryptionPolicy(int32_t uid, const std::string &bundl
     return ERR_OK;
 }
 
-ErrCode InstalldProxy::DeleteEncryptionKeyId(const std::string &bundleName, const int32_t userId)
+ErrCode InstalldProxy::DeleteEncryptionKeyId(const EncryptionParam &encryptionParam)
 {
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
-    INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(bundleName));
-    INSTALLD_PARCEL_WRITE(data, Int32, userId);
+    if (!data.WriteParcelable(&encryptionParam)) {
+        LOG_E(BMS_TAG_INSTALLD, "WriteParcelable encryptionParam failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
 
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
@@ -969,6 +971,42 @@ ErrCode InstalldProxy::MoveHapToCodeDir(const std::string &originPath, const std
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC);
     return TransactInstalldCmd(InstalldInterfaceCode::MOVE_HAP_TO_CODE_DIR, data, reply, option);
+}
+
+ErrCode InstalldProxy::CreateDataGroupDirs(const std::vector<DataGroupInfo> &dataGroupInfos)
+{
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    if (dataGroupInfos.empty()) {
+        LOG_E(BMS_TAG_INSTALLD, "dataGroupInfos size is empty");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+    INSTALLD_PARCEL_WRITE(data, Uint32, dataGroupInfos.size());
+    for (const auto &dataGroupInfo : dataGroupInfos) {
+        if (!data.WriteParcelable(&dataGroupInfo)) {
+            LOG_E(BMS_TAG_INSTALLD, "WriteParcelable dataGroupInfo failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+
+    MessageParcel reply;
+    MessageOption option;
+    return TransactInstalldCmd(InstalldInterfaceCode::CREATE_DATA_GROUP_DIRS, data, reply, option);
+}
+
+ErrCode InstalldProxy::DeleteDataGroupDirs(const std::vector<std::string> &uuidList, int32_t userId)
+{
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    INSTALLD_PARCEL_WRITE(data, Uint32, uuidList.size());
+    for (const std::string &dir : uuidList) {
+        INSTALLD_PARCEL_WRITE(data, String, dir);
+    }
+    INSTALLD_PARCEL_WRITE(data, Int32, userId);
+
+    MessageParcel reply;
+    MessageOption option;
+    return TransactInstalldCmd(InstalldInterfaceCode::DELETE_DATA_GROUP_DIRS, data, reply, option);
 }
 
 ErrCode InstalldProxy::TransactInstalldCmd(InstalldInterfaceCode code, MessageParcel &data, MessageParcel &reply,

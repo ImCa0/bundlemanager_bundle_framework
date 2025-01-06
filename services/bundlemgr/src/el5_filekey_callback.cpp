@@ -59,8 +59,8 @@ void El5FilekeyCallback::OnRegenerateAppKey(std::vector<Security::AccessToken::A
         }
         CheckEl5Dir(info, bundleInfo, bundleName);
         std::string keyId = "";
-        auto result = InstalldClient::GetInstance()->SetEncryptionPolicy(
-            info.uid, info.bundleName, info.userId, keyId);
+        EncryptionParam encryptionParam(info.bundleName, "", info.uid, info.userId, EncryptionDirType::APP);
+        auto result = InstalldClient::GetInstance()->SetEncryptionPolicy(encryptionParam, keyId);
         if (result != ERR_OK) {
             APP_LOGE("SetEncryptionPolicy failed for %{public}s", info.bundleName.c_str());
             continue;

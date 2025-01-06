@@ -220,6 +220,12 @@ int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePar
         case static_cast<uint32_t>(InstalldInterfaceCode::GET_DISK_USAGE_FROM_PATH):
             result = HandleGetDiskUsageFromPath(data, reply);
             break;
+        case static_cast<uint32_t>(InstalldInterfaceCode::CREATE_DATA_GROUP_DIRS):
+            result = this->HandleCreateDataGroupDirs(data, reply);
+            break;
+        case static_cast<uint32_t>(InstalldInterfaceCode::DELETE_DATA_GROUP_DIRS):
+            result = this->HandleDeleteDataGroupDirs(data, reply);
+            break;
         default :
             LOG_W(BMS_TAG_INSTALLD, "installd host receives unknown code, code = %{public}u", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -854,12 +860,14 @@ bool InstalldHost::HandRemoveSignProfile(MessageParcel &data, MessageParcel &rep
 
 bool InstalldHost::HandleSetEncryptionDir(MessageParcel &data, MessageParcel &reply)
 {
-    int32_t uid = data.ReadInt32();
-    std::string bundleName = Str16ToStr8(data.ReadString16());
-    int32_t userId = data.ReadInt32();
+    std::unique_ptr<EncryptionParam> info(data.ReadParcelable<EncryptionParam>());
+    if (info == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
+        return false;
+    }
     std::string keyId = "";
 
-    ErrCode result = SetEncryptionPolicy(uid, bundleName, userId, keyId);
+    ErrCode result = SetEncryptionPolicy(*info, keyId);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (!reply.WriteString(keyId)) {
         APP_LOGE("write keyId failed");
@@ -870,10 +878,13 @@ bool InstalldHost::HandleSetEncryptionDir(MessageParcel &data, MessageParcel &re
 
 bool InstalldHost::HandleDeleteEncryptionKeyId(MessageParcel &data, MessageParcel &reply)
 {
-    std::string bundleName = Str16ToStr8(data.ReadString16());
-    int32_t userId = data.ReadInt32();
+    std::unique_ptr<EncryptionParam> info(data.ReadParcelable<EncryptionParam>());
+    if (info == nullptr) {
+        LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
+        return false;
+    }
 
-    ErrCode result = DeleteEncryptionKeyId(bundleName, userId);
+    ErrCode result = DeleteEncryptionKeyId(*info);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }
@@ -958,6 +969,50 @@ bool InstalldHost::HandleMoveHapToCodeDir(MessageParcel &data, MessageParcel &re
     std::string targetPath = Str16ToStr8(data.ReadString16());
 
     ErrCode result = MoveHapToCodeDir(originPath, targetPath);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandleCreateDataGroupDirs(MessageParcel &data, MessageParcel &reply)
+{
+    auto dataGroupSize = data.ReadInt32();
+    if (dataGroupSize == 0 || dataGroupSize > Constants::MAX_PARCEL_CAPACITY) {
+        WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, ERR_APPEXECFWK_PARCEL_ERROR);
+        return false;
+    }
+    std::vector<DataGroupInfo> dataGroupInfos;
+    for (int32_t index = 0; index < dataGroupSize; ++index) {
+        std::unique_ptr<DataGroupInfo> info(data.ReadParcelable<DataGroupInfo>());
+        if (info == nullptr) {
+            LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
+            return false;
+        }
+        dataGroupInfos.emplace_back(*info);
+    }
+
+    ErrCode result = CreateDataGroupDirs(dataGroupInfos);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    return true;
+}
+
+bool InstalldHost::HandleDeleteDataGroupDirs(MessageParcel &data, MessageParcel &reply)
+{
+    int32_t uuidSize = data.ReadInt32();
+    if (uuidSize <= 0 || uuidSize > MAX_BATCH_QUERY_BUNDLE_SIZE) {
+        APP_LOGE("uuidSize count is error");
+        return false;
+    }
+    std::vector<std::string> uuidList;
+    for (int32_t i = 0; i < uuidSize; i++) {
+        std::string uuid = data.ReadString();
+        if (uuid.empty()) {
+            APP_LOGE("uuid %{public}d is empty", i);
+            return false;
+        }
+        uuidList.push_back(uuid);
+    }
+    int32_t userId = data.ReadInt32();
+    ErrCode result = DeleteDataGroupDirs(uuidList, userId);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }

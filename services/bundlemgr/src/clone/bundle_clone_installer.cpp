@@ -453,7 +453,8 @@ void BundleCloneInstaller::RemoveEl5Dir(InnerBundleUserInfo &userInfo, const int
     if (it->second.keyId.empty()) {
         return;
     }
-    if (InstalldClient::GetInstance()->DeleteEncryptionKeyId(key, userId) != ERR_OK) {
+    EncryptionParam encryptionParam(key, "", 0, userId, EncryptionDirType::APP);
+    if (InstalldClient::GetInstance()->DeleteEncryptionKeyId(encryptionParam) != ERR_OK) {
         APP_LOGW("delete encryption key id failed");
     }
 }

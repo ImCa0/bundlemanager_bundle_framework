@@ -286,13 +286,12 @@ ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
     return ERR_OK;
 }
 
-ErrCode InstalldClient::SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
-    const int32_t userId, std::string &keyId)
+ErrCode InstalldClient::SetEncryptionPolicy(const EncryptionParam &encryptionParam, std::string &keyId)
 {
     return ERR_OK;
 }
 
-ErrCode InstalldClient::DeleteEncryptionKeyId(const std::string &bundleName, const int32_t userId)
+ErrCode InstalldClient::DeleteEncryptionKeyId(const EncryptionParam &encryptionParam)
 {
     return ERR_OK;
 }
@@ -323,6 +322,16 @@ ErrCode InstalldClient::AddUserDirDeleteDfx(int32_t userId)
 }
 
 ErrCode InstalldClient::MoveHapToCodeDir(const std::string &originPath, const std::string &targetPath)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::CreateDataGroupDirs(const std::vector<DataGroupInfo> &dataGroupInfos)
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::DeleteDataGroupDirs(const std::vector<std::string> &uuidList, int32_t userId)
 {
     return ERR_OK;
 }

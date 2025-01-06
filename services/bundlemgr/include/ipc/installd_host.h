@@ -148,7 +148,7 @@ private:
     bool HandleGetBundleStats(MessageParcel &data, MessageParcel &reply);
 
     bool HandleGetAllBundleStats(MessageParcel &data, MessageParcel &reply);
-    
+
     /**
      * @brief Handles the set dir apl function called from a IInstalld proxy object.
      * @param data Indicates the data to be read.
@@ -224,6 +224,10 @@ private:
     bool HandleAddUserDirDeleteDfx(MessageParcel &data, MessageParcel &reply);
 
     bool HandleMoveHapToCodeDir(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleCreateDataGroupDirs(MessageParcel &data, MessageParcel &reply);
+
+    bool HandleDeleteDataGroupDirs(MessageParcel &data, MessageParcel &reply);
 
     void AddCloseInstalldTask();
 

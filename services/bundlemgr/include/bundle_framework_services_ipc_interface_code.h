@@ -80,6 +80,8 @@ enum class InstalldInterfaceCode : uint32_t {
     MOVE_HAP_TO_CODE_DIR = 52,
     DELETE_UNINSTALL_TMP_DIRS = 53,
     GET_DISK_USAGE_FROM_PATH = 54,
+    CREATE_DATA_GROUP_DIRS = 55,
+    DELETE_DATA_GROUP_DIRS = 56
 };
 
 } // namespace AppExecFwk

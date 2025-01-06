@@ -418,14 +418,13 @@ ErrCode InstalldClient::RemoveSignProfile(const std::string &bundleName)
     return CallService(&IInstalld::RemoveSignProfile, bundleName);
 }
 
-ErrCode InstalldClient::SetEncryptionPolicy(int32_t uid, const std::string &bundleName,
-    const int32_t userId, std::string &keyId)
+ErrCode InstalldClient::SetEncryptionPolicy(const EncryptionParam &encryptionParam, std::string &keyId)
 {
-    if (bundleName.empty()) {
+    if (encryptionParam.bundleName.empty() && encryptionParam.groupId.empty()) {
         APP_LOGE("bundleName is empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    return CallService(&IInstalld::SetEncryptionPolicy, uid, bundleName, userId, keyId);
+    return CallService(&IInstalld::SetEncryptionPolicy, encryptionParam, keyId);
 }
 
 ErrCode InstalldClient::RemoveExtensionDir(int32_t userId, const std::vector<std::string> &extensionBundleDirs)
@@ -457,13 +456,13 @@ ErrCode InstalldClient::CreateExtensionDataDir(const CreateDirParam &createDirPa
     return CallService(&IInstalld::CreateExtensionDataDir, createDirParam);
 }
 
-ErrCode InstalldClient::DeleteEncryptionKeyId(const std::string &bundleName, const int32_t userId)
+ErrCode InstalldClient::DeleteEncryptionKeyId(const EncryptionParam &encryptionParam)
 {
-    if (bundleName.empty()) {
-        APP_LOGE("bundleName is empty");
+    if (encryptionParam.bundleName.empty() && encryptionParam.groupId.empty()) {
+        APP_LOGE("param error");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    return CallService(&IInstalld::DeleteEncryptionKeyId, bundleName, userId);
+    return CallService(&IInstalld::DeleteEncryptionKeyId, encryptionParam);
 }
 
 bool InstalldClient::StartInstalldService()
@@ -499,6 +498,24 @@ ErrCode InstalldClient::MoveHapToCodeDir(const std::string &originPath, const st
     }
 
     return CallService(&IInstalld::MoveHapToCodeDir, originPath, targetPath);
+}
+
+ErrCode InstalldClient::CreateDataGroupDirs(const std::vector<DataGroupInfo> &dataGroupInfos)
+{
+    if (dataGroupInfos.empty()) {
+        APP_LOGE("params are invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::CreateDataGroupDirs, dataGroupInfos);
+}
+
+ErrCode InstalldClient::DeleteDataGroupDirs(const std::vector<std::string> &uuidList, int32_t userId)
+{
+    if (uuidList.empty() || userId < 0) {
+        APP_LOGE("params are invalid");
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
+    }
+    return CallService(&IInstalld::DeleteDataGroupDirs, uuidList, userId);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
