@@ -278,7 +278,7 @@ int64_t InstalldProxy::GetDiskUsage(const std::string &dir, bool isRealPath)
     return TransactInstalldCmd(InstalldInterfaceCode::GET_DISK_USAGE, data, reply, option);
 }
 
-int64_t InstalldProxy::GetDiskUsageFromPath(const std::vector<std::string> &path)
+ErrCode InstalldProxy::GetDiskUsageFromPath(const std::vector<std::string> &path, int64_t &usage)
 {
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
@@ -300,7 +300,11 @@ int64_t InstalldProxy::GetDiskUsageFromPath(const std::vector<std::string> &path
 
     MessageParcel reply;
     MessageOption option(MessageOption::TF_SYNC, WAIT_TIME);
-    return TransactInstalldCmd(InstalldInterfaceCode::GET_DISK_USAGE_FROM_PATH, data, reply, option);
+    ErrCode code = TransactInstalldCmd(InstalldInterfaceCode::GET_DISK_USAGE_FROM_PATH, data, reply, option);
+    if (code == ERR_OK) {
+        usage = reply.ReadInt64();
+    }
+    return code;
 }
 
 ErrCode InstalldProxy::CleanBundleDataDir(const std::string &bundleDir)
