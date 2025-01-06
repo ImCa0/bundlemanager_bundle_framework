@@ -2256,6 +2256,9 @@ public:
     {
         baseApplicationInfo_->multiAppMode = multiAppMode;
     }
+    bool FindAbilityInfosByModuleName(std::string moduleName, std::vector<AbilityInfo> &abilityInfos) const;
+	
+	bool UpdateAbilityInfo(std::string key, const AbilityInfo &abilityInfo);
 
     void SetDFXParamStatus();
     int32_t GetApplicationFlags() const

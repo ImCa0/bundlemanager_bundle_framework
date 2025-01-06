@@ -2198,6 +2198,10 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
         LOG_E(BMS_TAG_INSTALLER, "Install Native failed");
         return result;
     }
+    auto ret = AddStartWindowResourceInfo(info, modulePackage_);
+    if (!ret) {
+        LOG_E(BMS_TAG_INSTALLER, "add start window resource info failed");
+    }
 
     uid = info.GetUid(userId_);
     info.SetBundleInstallTime(BundleUtil::GetCurrentTimeMs(), userId_);
@@ -2212,6 +2216,32 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
 
     LOG_D(BMS_TAG_INSTALLER, "finish to call processBundleInstallStatus");
     return ERR_OK;
+}
+
+bool BaseBundleInstaller::AddStartWindowResourceInfo(InnerBundleInfo &info, const std::string &moduleName)
+{
+    std::vector<AbilityInfo> abilityInfos;
+    auto ret = info.FindAbilityInfosByModuleName(moduleName, abilityInfos);
+    if (!ret || abilityInfos.empty()) {
+        LOG_E(BMS_TAG_INSTALLER, "ability infos not found");
+        return false;
+    }
+
+    for  (auto &ability : abilityInfos) {
+        if (ability.startWindow == Constants::EMPTY_STRING) {
+            continue;
+        }
+        auto ret = dataMgr_->GetAbilityStartWindowJsonId(bundleName_, moduleName,
+            ability.startWindowId, userId_, ability.startWindowResource);
+        if ( ret != ERR_OK) {
+            LOG_E(BMS_TAG_INSTALLER, "get ability info failed");
+            return false;
+        }
+        std::string key;
+        key.append(bundleName_).append(".").append(modulePackage_).append(".").append(ability.name);
+        info.UpdateAbilityInfo(key, ability);
+    }
+    return true;
 }
 
 bool BaseBundleInstaller::AllowSingletonChange(const std::string &bundleName)

@@ -4812,5 +4812,29 @@ void InnerBundleInfo::SetDFXParamStatus()
     SetHwasanEnabled(IsHwasanEnabled());
     SetUbsanEnabled(IsUbsanEnabled());
 }
+
+bool InnerBundleInfo::FindAbilityInfosByModuleName(std::string moduleName, std::vector<AbilityInfo> &abilityInfos) const
+{
+    for (const auto &ability : baseAbilityInfos_) {
+        auto abilityInfo = ability.second;
+        if ((abilityInfo.moduleName == moduleName)) {
+            abilityInfos.emplace_back(abilityInfo);
+        }
+    }
+    if (abilityInfos.empty()) {
+        return false;
+    }
+    return true;
+}
+
+bool InnerBundleInfo::UpdateAbilityInfo(std::string key, const AbilityInfo &abilityInfo)
+{
+    auto abilityItem = baseAbilityInfos_.find(key);
+    if (abilityItem == baseAbilityInfos_.end()) {
+        return false;
+    }
+    baseAbilityInfos_[key] = abilityInfo;
+    return true;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
