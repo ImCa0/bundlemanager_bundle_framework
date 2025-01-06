@@ -15,14 +15,15 @@
 
 #include "aot/aot_handler.h"
 
-#include <filesystem>
 #include <dlfcn.h>
+#include <filesystem>
 #include <sys/stat.h>
 
 #include "account_helper.h"
 #ifdef CODE_SIGNATURE_ENABLE
 #include "aot/aot_sign_data_cache_mgr.h"
 #endif
+#include "bundle_mgr_service_event_handler.h"
 #include "scope_guard.h"
 #include "installd_client.h"
 #include "parameter.h"
@@ -102,13 +103,20 @@ AOTHandler& AOTHandler::GetInstance()
     return handler;
 }
 
-std::string AOTHandler::GetArkProfilePath(
-    const int32_t userId, const std::string &bundleName = "", const std::string &moduleName = "")
+std::string AOTHandler::BuildArkProfilePath(
+    const int32_t userId, const std::string &bundleName, const std::string &moduleName)
 {
     std::filesystem::path path("/data/app/el1");
     path /= std::to_string(userId);
     path /= "aot_compiler/ark-profile";
+
+    if (bundleName.empty()) {
+        return path.string();
+    }
     path /= bundleName;
+    if (moduleName.empty()) {
+        return path.string();
+    }
     path /= moduleName;
     return path.string();
 }
@@ -126,9 +134,9 @@ bool AOTHandler::IsSupportARM64() const
     return std::find(abiList.begin(), abiList.end(), ServiceConstants::ARM64_V8A) != abiList.end();
 }
 
-std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const std::string &moduleName) const
+std::string AOTHandler::FindArkProfilePath(const std::string &bundleName, const std::string &moduleName) const
 {
-    APP_LOGD("GetArkProfilePath begin");
+    APP_LOGD("FindArkProfilePath begin");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
         APP_LOGE("dataMgr is null");
@@ -138,14 +146,14 @@ std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const s
     if (userId <= 0) {
         userId = Constants::START_USERID;
     }
-    std::string path = GetArkProfilePath(userId, bundleName, moduleName + ServiceConstants::AP_SUFFIX);
+    std::string path = BuildArkProfilePath(userId, bundleName, moduleName + ServiceConstants::AP_SUFFIX);
     APP_LOGD("path : %{public}s", path.c_str());
     bool isExistFile = false;
     (void)InstalldClient::GetInstance()->IsExistApFile(path, isExistFile);
     if (isExistFile) {
         return path;
     }
-    APP_LOGD("GetArkProfilePath failed");
+    APP_LOGD("FindArkProfilePath failed");
     return Constants::EMPTY_STRING;
 }
 
@@ -156,7 +164,7 @@ std::optional<AOTArgs> AOTHandler::BuildAOTArgs(const InnerBundleInfo &info, con
     aotArgs.bundleName = info.GetBundleName();
     aotArgs.moduleName = moduleName;
     if (compileMode == ServiceConstants::COMPILE_PARTIAL) {
-        aotArgs.arkProfilePath = GetArkProfilePath(aotArgs.bundleName, aotArgs.moduleName);
+        aotArgs.arkProfilePath = FindArkProfilePath(aotArgs.bundleName, aotArgs.moduleName);
         if (aotArgs.arkProfilePath.empty()) {
             APP_LOGD("compile mode is partial, but ap not exist, no need to AOT");
             return std::nullopt;
@@ -327,7 +335,7 @@ void AOTHandler::ClearArkAp(const std::string &oldAOTVersion, const std::string 
 
 void AOTHandler::DeleteArkAp(const BundleInfo &bundleInfo, const int32_t userId) const
 {
-    std::string arkProfilePath = GetArkProfilePath(userId, bundleInfo.name) + ServiceConstants::PATH_SEPARATOR;
+    std::string arkProfilePath = BuildArkProfilePath(userId, bundleInfo.name) + ServiceConstants::PATH_SEPARATOR;
     for (const auto &moduleName : bundleInfo.moduleNames) {
         std::string runtimeAp = arkProfilePath;
         std::string mergedAp = arkProfilePath;
@@ -452,7 +460,7 @@ std::string AOTHandler::GetSouceAp(const std::string &mergedAp, const std::strin
 void AOTHandler::CopyApWithBundle(const std::string &bundleName, const BundleInfo &bundleInfo,
     const int32_t userId, std::vector<std::string> &results) const
 {
-    std::string arkProfilePath = GetArkProfilePath(userId, bundleName) + ServiceConstants::PATH_SEPARATOR;
+    std::string arkProfilePath = BuildArkProfilePath(userId, bundleName) + ServiceConstants::PATH_SEPARATOR;
     ErrCode errCode;
     for (const auto &moduleName : bundleInfo.moduleNames) {
         std::string mergedAp = arkProfilePath + PGO_MERGED_AP_PREFIX + moduleName + ServiceConstants::AP_SUFFIX;
@@ -490,16 +498,28 @@ void AOTHandler::ResetAOTFlags() const
     dataMgr->ResetAOTFlags();
 }
 
+void AOTHandler::HandleArkPathChange() const
+{
+    bool isHandled = false;
+    (void)BMSEventHandler::CheckOtaFlag(OTAFlag::DELETE_DEPRECATED_ARK_DIRS, isHandled);
+    if (isHandled) {
+        return;
+    }
+    APP_LOGI("HandleArkPathChange begin");
+    DelDeprecatedArkDirs();
+    CreateArkProfileDir();
+    APP_LOGI("HandleArkPathChange end");
+    BMSEventHandler::UpdateOtaFlag(OTAFlag::DELETE_DEPRECATED_ARK_DIRS);
+}
+
 void AOTHandler::DelDeprecatedArkDirs() const
 {
-    // to do, delete once
     (void)InstalldClient::GetInstance()->RemoveDir(DEPRECATED_ARK_CACHE_PATH);
     (void)InstalldClient::GetInstance()->RemoveDir(DEPRECATED_ARK_PROFILE_PATH);
 }
 
 void AOTHandler::CreateArkProfileDir() const
 {
-    // to do, create once
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
         APP_LOGE("dataMgr null");
@@ -509,7 +529,8 @@ void AOTHandler::CreateArkProfileDir() const
     for (const auto &userId : userIds) {
         std::vector<std::string> bundleNames = dataMgr->GetAllBundleName(userId);
         for (const auto &bundleName : bundleNames) {
-            std::string arkProfilePath = GetArkProfilePath(userId, bundleName);
+            std::string arkProfilePath = BuildArkProfilePath(userId, bundleName);
+            // to do, batch create dir
             (void)InstalldClient::GetInstance()->Mkdir(arkProfilePath, S_IRWXU, uid, gid);
         }
     }
@@ -519,7 +540,7 @@ void AOTHandler::HandleOTA()
 {
     APP_LOGI("HandleOTA begin");
     ResetAOTFlags();
-    DelDeprecatedArkDirs();
+    HandleArkPathChange();
     ClearArkCacheDir();
     std::string curAOTVersion = GetCurAOTVersion();
     std::string oldAOTVersion;

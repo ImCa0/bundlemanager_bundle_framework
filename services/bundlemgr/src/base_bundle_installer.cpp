@@ -3254,7 +3254,7 @@ ErrCode BaseBundleInstaller::CreateArkProfile(
         return result;
     }
 
-    std::string arkProfilePath = AOTHandler::GetArkProfilePath(userId, bundleName);
+    std::string arkProfilePath = AOTHandler::BuildArkProfilePath(userId, bundleName);
     LOG_D(BMS_TAG_INSTALLER, "CreateArkProfile %{public}s", arkProfilePath.c_str());
     int32_t mode = (uid == gid) ? S_IRWXU : (S_IRWXU | S_IRGRP | S_IXGRP);
     return InstalldClient::GetInstance()->Mkdir(arkProfilePath, mode, uid, gid);
@@ -3262,7 +3262,7 @@ ErrCode BaseBundleInstaller::CreateArkProfile(
 
 ErrCode BaseBundleInstaller::DeleteArkProfile(const std::string &bundleName, int32_t userId) const
 {
-    std::string arkProfilePath = AOTHandler::GetArkProfilePath(userId, bundleName);
+    std::string arkProfilePath = AOTHandler::BuildArkProfilePath(userId, bundleName);
     LOG_D(BMS_TAG_INSTALLER, "DeleteArkProfile %{public}s", arkProfilePath.c_str());
     return InstalldClient::GetInstance()->RemoveDir(arkProfilePath);
 }
@@ -3504,7 +3504,7 @@ ErrCode BaseBundleInstaller::CopyPgoFile(
     int32_t userId) const
 {
     std::string targetPath =
-        AOTHandler::GetArkProfilePath(userId, bundleName, moduleName + ServiceConstants::AP_SUFFIX);
+        AOTHandler::BuildArkProfilePath(userId, bundleName, moduleName + ServiceConstants::AP_SUFFIX);
     if (InstalldClient::GetInstance()->CopyFile(pgoPath, targetPath) != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "copy file from %{public}s to %{public}s failed", pgoPath.c_str(), targetPath.c_str());
         return ERR_APPEXECFWK_INSTALL_COPY_HAP_FAILED;
@@ -3517,7 +3517,7 @@ ErrCode BaseBundleInstaller::ExtractArkProfileFile(
     const std::string &bundleName,
     int32_t userId) const
 {
-    std::string targetPath = AOTHandler::GetArkProfilePath(userId, bundleName);
+    std::string targetPath = AOTHandler::BuildArkProfilePath(userId, bundleName);
     LOG_D(BMS_TAG_INSTALLER, "Begin to extract ap file, modulePath : %{public}s, targetPath : %{public}s",
         modulePath.c_str(), targetPath.c_str());
     ExtractParam extractParam;

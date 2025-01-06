@@ -52,6 +52,7 @@ enum OTAFlag : uint32_t {
     CHECK_CLOUD_SHADER_DIR = 0x00000800,
     CHECK_BACK_UP_DIR = 0x00001000,
     CHECK_RECOVERABLE_APPLICATION_INFO = 0x00002000,
+    DELETE_DEPRECATED_ARK_DIRS = 0x00004000,
 };
 
 enum class ScanResultCode : uint8_t {
@@ -127,7 +128,8 @@ public:
         const PreScanInfo &preScanInfo,
         Constants::AppType appType,
         int32_t userId = Constants::UNSPECIFIED_USERID);
-
+    static bool CheckOtaFlag(OTAFlag flag, bool &result);
+    static bool UpdateOtaFlag(OTAFlag flag);
 private:
     /**
      * @brief Before Bms start.
@@ -511,8 +513,6 @@ private:
         const std::unordered_map<std::string, std::pair<std::string, bool>> &needInstallMap,
         Constants::AppType appType);
 
-    bool CheckOtaFlag(OTAFlag flag, bool &result);
-    bool UpdateOtaFlag(OTAFlag flag);
     void ProcessCheckAppDataDir();
     void InnerProcessCheckAppDataDir();
 

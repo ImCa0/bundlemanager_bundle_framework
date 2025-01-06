@@ -33,7 +33,7 @@ namespace AppExecFwk {
 class AOTHandler final {
 public:
     static AOTHandler& GetInstance();
-    static std::string GetArkProfilePath(
+    static std::string BuildArkProfilePath(
         const int32_t userId, const std::string &bundleName = "", const std::string &moduleName = "");
     void HandleInstall(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
     void HandleOTA();
@@ -52,7 +52,7 @@ private:
         const int32_t userId, std::vector<std::string> &results) const;
     std::string GetSouceAp(const std::string &mergedAp, const std::string &rtAp) const;
     bool IsSupportARM64() const;
-    std::string GetArkProfilePath(const std::string &bundleName, const std::string &moduleName) const;
+    std::string FindArkProfilePath(const std::string &bundleName, const std::string &moduleName) const;
     std::optional<AOTArgs> BuildAOTArgs(const InnerBundleInfo &info, const std::string &moduleName,
         const std::string &compileMode, bool isEnableBaselinePgo = false) const;
     void HandleInstallWithSingleHap(const InnerBundleInfo &info, const std::string &compileMode) const;
@@ -85,6 +85,7 @@ private:
     std::string GetCurAOTVersion() const;
     bool GetOldAOTVersion(std::string &oldAOTVersion) const;
     void SaveAOTVersion(const std::string &curAOTVersion) const;
+    void HandleArkPathChange() const;
     void DelDeprecatedArkDirs() const;
     void CreateArkProfileDir() const;
 private:

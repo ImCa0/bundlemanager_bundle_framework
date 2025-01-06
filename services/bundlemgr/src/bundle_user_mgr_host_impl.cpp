@@ -311,7 +311,7 @@ ErrCode BundleUserMgrHostImpl::ProcessRemoveUser(int32_t userId)
 
 void BundleUserMgrHostImpl::RemoveArkProfile(int32_t userId)
 {
-    std::string arkProfilePath = AOTHandler::GetArkProfilePath(userId);
+    std::string arkProfilePath = AOTHandler::BuildArkProfilePath(userId);
     APP_LOGI("DeleteArkProfile %{public}s when remove user", arkProfilePath.c_str());
     InstalldClient::GetInstance()->RemoveDir(arkProfilePath);
 }
