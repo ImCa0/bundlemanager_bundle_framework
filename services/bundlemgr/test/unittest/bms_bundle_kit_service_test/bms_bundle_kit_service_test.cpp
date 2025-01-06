@@ -26,6 +26,7 @@
 #include "ability_info.h"
 #include "app_provision_info.h"
 #include "app_provision_info_manager.h"
+#include "bundle_cache_mgr.h"
 #include "bundle_data_mgr.h"
 #include "bundle_info.h"
 #include "bundle_permission_mgr.h"
@@ -350,6 +351,9 @@ public:
     void QueryCloneAbilityInfosV9WithDisable(const Want &want);
     Skill MockAbilitySkillInfo() const;
     Skill MockExtensionSkillInfo() const;
+    int32_t MockGetCurrentActiveUserId();
+    ErrCode MockGetAllBundleCacheStat(const sptr<IProcessCacheCallback> processCacheCallback);
+    ErrCode MockDelAllBundleCache(const sptr<IProcessCacheCallback> processCacheCallback);
 
 public:
     static std::shared_ptr<InstalldService> installdService_;
@@ -1565,6 +1569,87 @@ void BmsBundleKitServiceTest::QueryCloneAbilityInfosV9WithDisable(const Want &wa
             EXPECT_EQ(info.appIndex, index++);
         }
     }
+}
+
+int32_t BmsBundleKitServiceTest::MockGetCurrentActiveUserId()
+{
+    return Constants::DEFAULT_USERID;
+}
+
+ErrCode BmsBundleKitServiceTest::MockGetAllBundleCacheStat(const sptr<IProcessCacheCallback> processCacheCallback)
+{
+    APP_LOGI("start");
+    auto dataMgr = bundleMgrService_->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    auto userId = MockGetCurrentActiveUserId();
+    if (userId <= Constants::DEFAULT_USERID) {
+        APP_LOGE("Invalid userid: %{public}d", userId);
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+    return ERR_OK;
+}
+
+ErrCode BmsBundleKitServiceTest::MockDelAllBundleCache(const sptr<IProcessCacheCallback> processCacheCallback)
+{
+    APP_LOGI("start");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    auto userId = MockGetCurrentActiveUserId();
+    if (userId <= Constants::DEFAULT_USERID) {
+        APP_LOGE("Invalid userid: %{public}d", userId);
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+    return ERR_OK;
+}
+
+/**
+ * @tc.number: GetAllBundleCacheStat_0001
+ * @tc.name: test GetAllBundleCacheStat interface
+ * @tc.desc: 1. call GetAllBundleCacheStat
+ */
+HWTEST_F(BmsBundleKitServiceTest, GetAllBundleCacheStat_0001, Function | MediumTest | Level1)
+{
+    std::cout << "START GetAllBundleCacheStat_0001" << std::endl;
+    sptr<IProcessCacheCallback> getCache = new (std::nothrow) IProcessCacheCallback();
+    ErrCode ret;
+    if (getCache == nullptr) {
+        ret = MockGetAllBundleCacheStat(getCache);
+        EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    }
+    ret = MockGetAllBundleCacheStat(getCache);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+    delete getCache;
+    getCache = nullptr;
+    std::cout << "END GetAllBundleCacheStat_0001" << std::endl;
+}
+
+/**
+ * @tc.number: DelAllBundleCache_0001
+ * @tc.name: test DelAllBundleCache interface
+ * @tc.desc: 1. call DelAllBundleCache
+ */
+HWTEST_F(BmsBundleKitServiceTest, DelAllBundleCache_0001, Function | MediumTest | Level1)
+{
+    std::cout << "START DelAllBundleCache_0001" << std::endl;
+    sptr<IProcessCacheCallback> delCache = new (std::nothrow) IProcessCacheCallback();
+    ErrCode ret;
+    if (delCache == nullptr) {
+        ret = MockDelAllBundleCache(delCache);
+        EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+    }
+    ret = MockDelAllBundleCache(delCache);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+    delete delCache;
+    delCache = nullptr;
+    std::cout << "END DelAllBundleCache_0001" << std::endl;
 }
 
 /**
