@@ -40,6 +40,7 @@
 #include "bundle_status_callback_interface.h"
 #include "common_event_data.h"
 #include "ffrt.h"
+#include "first_install_data_mgr_storage_rdb.h"
 #include "inner_bundle_clone_info.h"
 #include "inner_bundle_info.h"
 #include "inner_bundle_user_info.h"
@@ -847,6 +848,11 @@ public:
     bool DeleteUninstallBundleInfo(const std::string &bundleName, int32_t userId);
     bool GetAllUninstallBundleInfo(std::map<std::string, UninstallBundleInfo> &uninstallBundleInfos);
 
+    bool UpdateFirstInstallBundleInfo(const std::string &bundleName, const InnerBundleUserInfo &innerBundleUserInfo,
+        const int32_t userId);
+    bool GetFirstInstallBundleInfo(const std::string &bundleName, FirstInstallBundleInfo &firstInstallBundleInfo);
+    bool DeleteAllFirstInstallBundleInfo(int32_t userId);
+
     bool UpdateQuickFixInnerBundleInfo(const std::string &bundleName, const InnerBundleInfo &innerBundleInfo);
 
     void NotifyBundleEventCallback(const EventFwk::CommonEventData &eventData) const;
@@ -1230,6 +1236,7 @@ private:
         int32_t flags, int32_t userId, std::vector<AbilityInfo> &infos,
         std::optional<size_t> matchSkillIndex, std::optional<size_t> matchUriIndex, int32_t appIndex = 0) const;
     void AddAppHspBundleName(const BundleType type, const std::string &bundleName);
+    void CheckAllBundleFirstInstallTime(const InnerBundleInfo &innerBundleInfo);
     void ConvertServiceHspToSharedBundleInfo(const InnerBundleInfo &innerBundleInfo,
         std::vector<BaseSharedBundleInfo> &baseSharedBundleInfos) const;
     void ProcessBundleRouterMap(BundleInfo& bundleInfo, int32_t flag) const;
@@ -1263,6 +1270,7 @@ private:
     mutable std::shared_mutex bundleIdMapMutex_;
     mutable std::shared_mutex callbackMutex_;
     mutable std::shared_mutex bundleMutex_;
+    mutable std::shared_mutex firstInstallBundleInfoMutex_;
     std::shared_ptr<IBundleDataStorage> dataStorage_;
     std::shared_ptr<IPreInstallDataStorage> preInstallDataStorage_;
     std::shared_ptr<BundleStateStorage> bundleStateStorage_;
@@ -1271,6 +1279,7 @@ private:
     std::shared_ptr<IShortcutDataStorage> shortcutStorage_;
     std::shared_ptr<IRouterDataStorage> routerStorage_;
     std::shared_ptr<UninstallDataMgrStorageRdb> uninstallDataMgr_;
+    std::shared_ptr<FirstInstallDataMgrStorageRdb> firstInstallDataMgr_;
     // use vector because these functions using for IPC, the bundleName may duplicate
     std::vector<sptr<IBundleStatusCallback>> callbackList_;
     // common event callback
