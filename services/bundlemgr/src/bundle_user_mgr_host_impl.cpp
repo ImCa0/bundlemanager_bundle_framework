@@ -97,18 +97,22 @@ ErrCode BundleUserMgrHostImpl::CreateNewUser(int32_t userId, const std::vector<s
     HITRACE_METER(HITRACE_TAG_APP);
     EventReport::SendUserSysEvent(UserEventType::CREATE_START, userId);
     EventReport::SendCpuSceneEvent(ACCESSTOKEN_PROCESS_NAME, 1 << 1); // second scene
-    APP_LOGI("CreateNewUser user(%{public}d) start", userId);
+    BmsExtensionDataMgr bmsExtensionDataMgr;
+    bool needToSkipPreBundleInstall = bmsExtensionDataMgr.IsNeedToSkipPreBundleInstall();
+    APP_LOGI("CreateNewUser user(%{public}d) start, skip pre bundle install flag %{public}d", userId,
+        needToSkipPreBundleInstall);
     std::lock_guard<std::mutex> lock(bundleUserMgrMutex_);
     if (CheckInitialUser() != ERR_OK) {
         APP_LOGE("CheckInitialUser failed");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     BeforeCreateNewUser(userId);
-    OnCreateNewUser(userId, disallowList);
-    UninstallBackupUninstallList(userId);
+    OnCreateNewUser(userId, needToSkipPreBundleInstall, disallowList);
+    UninstallBackupUninstallList(userId, needToSkipPreBundleInstall);
     AfterCreateNewUser(userId);
     EventReport::SendUserSysEvent(UserEventType::CREATE_END, userId);
-    APP_LOGI("CreateNewUser end userId: (%{public}d)", userId);
+    APP_LOGI("CreateNewUser end userId: (%{public}d), skip pre bundle install flag %{public}d", userId,
+        needToSkipPreBundleInstall);
     return ERR_OK;
 }
 
@@ -118,7 +122,8 @@ void BundleUserMgrHostImpl::BeforeCreateNewUser(int32_t userId)
     InstalldClient::GetInstance()->AddUserDirDeleteDfx(userId);
 }
 
-void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, const std::vector<std::string> &disallowList)
+void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, bool needToSkipPreBundleInstall,
+    const std::vector<std::string> &disallowList)
 {
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
@@ -143,7 +148,7 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, const std::vector<st
     dataMgr->AddUserId(userId);
     dataMgr->CreateAppInstallDir(userId);
     std::set<PreInstallBundleInfo> preInstallBundleInfos;
-    if (!GetAllPreInstallBundleInfos(disallowList, userId, preInstallBundleInfos)) {
+    if (!GetAllPreInstallBundleInfos(disallowList, userId, needToSkipPreBundleInstall, preInstallBundleInfos)) {
         APP_LOGE("GetAllPreInstallBundleInfos failed %{public}d", userId);
         return;
     }
@@ -188,6 +193,7 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, const std::vector<st
 bool BundleUserMgrHostImpl::GetAllPreInstallBundleInfos(
     const std::vector<std::string> &disallowList,
     int32_t userId,
+    bool needToSkipPreBundleInstall,
     std::set<PreInstallBundleInfo> &preInstallBundleInfos)
 {
     auto dataMgr = GetDataMgrFromService();
@@ -195,9 +201,7 @@ bool BundleUserMgrHostImpl::GetAllPreInstallBundleInfos(
         APP_LOGE("DataMgr is nullptr");
         return false;
     }
-    BmsExtensionDataMgr bmsExtensionDataMgr;
-    bool needToSkipPreBundleInstall = bmsExtensionDataMgr.IsNeedToSkipPreBundleInstall();
-    APP_LOGI("create user %{public}d, skip flag: %{public}d", userId, needToSkipPreBundleInstall);
+
     bool isStartUser = userId == Constants::START_USERID;
     std::vector<PreInstallBundleInfo> allPreInstallBundleInfos = dataMgr->GetAllPreInstallBundleInfos();
     // Scan preset applications and parse package information.
@@ -469,26 +473,19 @@ void BundleUserMgrHostImpl::HandleSceneBoard(int32_t userId) const
 }
 
 bool BundleUserMgrHostImpl::InnerProcessSkipPreInstallBundles(
-    const std::set<std::string> &uninstallList)
+    const std::set<std::string> &uninstallList, bool needToSkipPreBundleInstall)
 {
-    if (uninstallList.empty()) {
+    if (uninstallList.empty() || !needToSkipPreBundleInstall) {
         return true;
     }
-    BmsExtensionDataMgr bmsExtensionDataMgr;
-    bool needToSkipPreBundleInstall = bmsExtensionDataMgr.IsNeedToSkipPreBundleInstall();
-    if (!needToSkipPreBundleInstall) {
-        APP_LOGI("no need to skip pre install flag: %{public}d", needToSkipPreBundleInstall);
-        return true;
-    }
-
+    APP_LOGI("process skip pre bundle install start");
     auto dataMgr = GetDataMgrFromService();
     if (dataMgr == nullptr) {
         APP_LOGE("DataMgr is nullptr");
         return false;
     }
     bool ret = true;
-    for (const auto &name : uninstallList)
-    {
+    for (const auto &name : uninstallList) {
         PreInstallBundleInfo preInfo;
         preInfo.SetBundleName(name);
         if (!dataMgr->GetPreInstallBundleInfo(name, preInfo)) {
@@ -503,10 +500,11 @@ bool BundleUserMgrHostImpl::InnerProcessSkipPreInstallBundles(
             }
         }
     }
+    APP_LOGI("process skip pre bundle install end");
     return ret;
 }
 
-void BundleUserMgrHostImpl::UninstallBackupUninstallList(int32_t userId)
+void BundleUserMgrHostImpl::UninstallBackupUninstallList(int32_t userId, bool needToSkipPreBundleInstall)
 {
     BmsExtensionDataMgr bmsExtensionDataMgr;
     std::set<std::string> uninstallList;
@@ -546,7 +544,7 @@ void BundleUserMgrHostImpl::UninstallBackupUninstallList(int32_t userId)
     }
     IPCSkeleton::SetCallingIdentity(identity);
     bmsExtensionDataMgr.ClearBackupUninstallFile(userId);
-    (void)InnerProcessSkipPreInstallBundles(uninstallList);
+    (void)InnerProcessSkipPreInstallBundles(uninstallList, needToSkipPreBundleInstall);
 }
 
 void BundleUserMgrHostImpl::SavePreInstallException(const std::string &bundleName)
