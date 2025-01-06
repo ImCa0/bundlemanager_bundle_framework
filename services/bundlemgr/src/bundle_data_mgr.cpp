@@ -9621,5 +9621,93 @@ ErrCode BundleDataMgr::GetDeveloperId(const std::string &bundleName, std::string
     developerId = item->second.GetDeveloperId();
     return ERR_OK;
 }
+
+std::string BundleDataMgr::ExtractNumberFromString(const std::string& str) const
+{
+	std::string numberStr;
+	for (char c : str) {
+		if (isdigit(c)) {
+			numberStr += c;
+		}
+	}
+	return numberStr;
+}
+
+ErrCode BundleDataMgr::GetAbilityStartWindowJsonId(const std::string &bundleName, const std::string &moduleName,
+    uint32_t resId, int32_t userId, StartWindowResource &startWindowResource) const
+{
+#ifdef GLOBAL_RESMGR_ENABLE
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager =
+        GetResourceManager(bundleName, moduleName, userId);
+    if (resourceManager == nullptr) {
+        APP_LOGE("InitResourceManager failed");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    size_t len = 0;
+    std::unique_ptr<uint8_t[]> fileContentPtr = nullptr;
+    OHOS::Global::Resource::RState errValue = resourceManager->GetProfileDataById(resId, len, fileContentPtr);
+    if (errValue != OHOS::Global::Resource::RState::SUCCESS) {
+        APP_LOGE("GetAbilityStartWindowJsonId failed, bundleName:%{public}s, id:%{public}d", bundleName.c_str(), resId);
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    if (fileContentPtr == nullptr || len == 0) {
+        APP_LOGE("invalid data");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+
+    std::string rawData(fileContentPtr.get(), fileContentPtr.get() + len);
+    nlohmann::json profileJson = nlohmann::json::parse(rawData, nullptr, false);
+    if (profileJson.is_discarded()) {
+        APP_LOGE("bad profile file");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+    std::string startWindowAppIconId = ExtractNumberFromString(profileJson["startWindowAppIconId"]);
+    if (startWindowAppIconId == Constants::EMPTY_STRING) {
+        APP_LOGE("get startWindowAppIconId failed");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    startWindowResource.startWindowAppIconId = std::stoi(startWindowAppIconId);
+
+    std::string startWindowIllustrationId = ExtractNumberFromString(profileJson["startWindowIllustrationId"]);
+    if (startWindowIllustrationId == Constants::EMPTY_STRING) {
+        APP_LOGE("get startWindowIllustrationId failed");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    startWindowResource.startWindowIllustrationId = std::stoi(startWindowIllustrationId);
+
+    std::string startWindowBrandingImageId = ExtractNumberFromString(profileJson["startWindowBrandingImageId"]);
+    if (startWindowBrandingImageId == Constants::EMPTY_STRING) {
+        APP_LOGE("get startWindowBrandingImageId failed");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    startWindowResource.startWindowBrandingImageId = std::stoi(startWindowBrandingImageId);
+
+    std::string startWindowBackgroundColorId = ExtractNumberFromString(profileJson["startWindowBackgroundColorId"]);
+    if (startWindowBackgroundColorId == Constants::EMPTY_STRING) {
+        APP_LOGE("get startWindowBackgroundColorId failed");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    startWindowResource.startWindowBackgroundColorId = std::stoi(startWindowBackgroundColorId);
+
+    std::string startWindowBackgroundImageId = ExtractNumberFromString(profileJson["startWindowBackgroundImageId"]);
+    if (startWindowBackgroundImageId == Constants::EMPTY_STRING) {
+        APP_LOGE("get startWindowBackgroundImageId failed");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    startWindowResource.startWindowBackgroundImageId = std::stoi(startWindowBackgroundImageId);
+
+    std::string startWindowBackgroundImageFitId = ExtractNumberFromString(profileJson["startWindowBackgroundImageFitId"]);
+    if (startWindowBackgroundImageFitId == Constants::EMPTY_STRING) {
+        APP_LOGE("get startWindowBackgroundImageFitId failed");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    startWindowResource.startWindowBackgroundImageFitId = std::stoi(startWindowBackgroundImageFitId);
+#else
+    APP_LOGE("GLOBAL_RESMGR_ENABLE is false");
+    return ERR_BUNDLE_MANAGER_GLOBAL_RES_MGR_ENABLE_DISABLED;
+#endif
+    return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
