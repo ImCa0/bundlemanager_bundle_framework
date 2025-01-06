@@ -245,7 +245,7 @@ public:
 
     virtual ErrCode MoveHapToCodeDir(const std::string &originPath, const std::string &targetPath) override;
 
-    virtual ErrCode CreateDataGroupDirs(const std::vector<DataGroupInfo> &dataGroupInfos) override;
+    virtual ErrCode CreateDataGroupDirs(const std::vector<CreateDirParam> &params) override;
 
     virtual ErrCode DeleteDataGroupDirs(const std::vector<std::string> &uuidList, int32_t userId) override;
 
@@ -276,7 +276,7 @@ private:
         const std::vector<std::string> &extensionDirs, bool setAccess, bool setDefault);
     int64_t GetAppCacheSize(const std::string &bundleName, const int32_t userId,
         const int32_t appIndex, const std::vector<std::string> &moduleNames = {});
-    ErrCode CreateDataGroupDir(const DataGroupInfo &dataGroupInfo);
+    ErrCode CreateDataGroupDir(const CreateDirParam &param);
     ErrCode DeleteEl5DataGroupDirs(const std::vector<std::string> &uuidList, int32_t userId);
 };
 }  // namespace AppExecFwk

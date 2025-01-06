@@ -247,7 +247,7 @@ public:
 
     ErrCode MoveHapToCodeDir(const std::string &originPath, const std::string &targetPath);
 
-    ErrCode CreateDataGroupDirs(const std::vector<DataGroupInfo> &dataGroupInfos);
+    ErrCode CreateDataGroupDirs(const std::vector<CreateDirParam> &params);
 
     ErrCode DeleteDataGroupDirs(const std::vector<std::string> &uuidList, int32_t userId);
 

@@ -2095,16 +2095,16 @@ ErrCode InstalldHostImpl::MoveHapToCodeDir(const std::string &originPath, const 
     return ERR_OK;
 }
 
-ErrCode InstalldHostImpl::CreateDataGroupDirs(const std::vector<DataGroupInfo> &dataGroupInfos)
+ErrCode InstalldHostImpl::CreateDataGroupDirs(const std::vector<CreateDirParam> &params)
 {
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
-        LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
+        LOG_E(BMS_TAG_INSTALLD, "permission denied");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
     ErrCode result = ERR_OK;
-    for (const DataGroupInfo &info : dataGroupInfos) {
-        if (CreateDataGroupDir(info) != ERR_OK) {
-            LOG_E(BMS_TAG_INSTALLD, "create group dir for id %{public}s failed", info.dataGroupId.c_str());
+    for (const CreateDirParam &param : params) {
+        if (CreateDataGroupDir(param) != ERR_OK) {
+            LOG_E(BMS_TAG_INSTALLD, "create group dir %{public}s failed", param.uuid.c_str());
             result = ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
             continue;
         }
@@ -2112,38 +2112,30 @@ ErrCode InstalldHostImpl::CreateDataGroupDirs(const std::vector<DataGroupInfo> &
     return result;
 }
 
-ErrCode InstalldHostImpl::CreateDataGroupDir(const DataGroupInfo &dataGroupInfo)
+ErrCode InstalldHostImpl::CreateDataGroupDir(const CreateDirParam &param)
 {
-    if (dataGroupInfo.uuid.empty() || dataGroupInfo.userId < 0 ||
-        dataGroupInfo.uid < 0 || dataGroupInfo.gid < 0) {
+    if (param.uuid.empty() || param.userId < 0 ||
+        param.uid < 0 || param.gid < 0) {
         LOG_E(BMS_TAG_INSTALLD, "invalid param, uuid %{private}s "
-            "-u %{public}d uid %{public}d gid %{public}d", dataGroupInfo.uuid.c_str(),
-            dataGroupInfo.userId, dataGroupInfo.uid, dataGroupInfo.gid);
+            "-u %{public}d uid %{public}d gid %{public}d", param.uuid.c_str(),
+            param.userId, param.uid, param.gid);
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
     // create el2~el4 group dirs
     ErrCode result = ERR_OK;
-    for (const auto &el : ServiceConstants::BUNDLE_EL) {
-        if (el == ServiceConstants::BUNDLE_EL[0]) {
-            continue;
-        }
+    const std::vector<std::string> elList { "el2", "el3", "el4" };
+    for (const auto &el : elList) {
         std::string userDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR +
-            el + ServiceConstants::PATH_SEPARATOR + std::to_string(dataGroupInfo.userId);
+            el + ServiceConstants::PATH_SEPARATOR + std::to_string(param.userId);
         if (access(userDir.c_str(), F_OK) != 0) {
             LOG_W(BMS_TAG_INSTALLD, "user directory %{public}s does not existed", userDir.c_str());
             result = ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
             continue;
         }
-        std::string groupDir = userDir + ServiceConstants::DATA_GROUP_PATH + dataGroupInfo.uuid;
-        struct stat buf = {};
-        if ((stat(groupDir.c_str(), &buf) == 0) && S_ISDIR(buf.st_mode)) {
-            LOG_I(BMS_TAG_INSTALLD, "group dir exist, no need to create");
-            continue;
-        }
+        std::string groupDir = userDir + ServiceConstants::DATA_GROUP_PATH + param.uuid;
         if (!InstalldOperator::MkOwnerDir(
-            groupDir, ServiceConstants::DATA_GROUP_DIR_MODE, dataGroupInfo.uid, dataGroupInfo.gid)) {
-            LOG_E(BMS_TAG_INSTALLD, "create group dir for id %{public}s failed error %{public}s",
-                dataGroupInfo.dataGroupId.c_str(), strerror(errno));
+            groupDir, ServiceConstants::DATA_GROUP_DIR_MODE, param.uid, param.gid)) {
+            LOG_E(BMS_TAG_INSTALLD, "create group dir failed error %{public}s", strerror(errno));
             result = ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
             continue;
         }
@@ -2154,7 +2146,7 @@ ErrCode InstalldHostImpl::CreateDataGroupDir(const DataGroupInfo &dataGroupInfo)
 ErrCode InstalldHostImpl::DeleteDataGroupDirs(const std::vector<std::string> &uuidList, int32_t userId)
 {
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
-        LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
+        LOG_E(BMS_TAG_INSTALLD, "permission denied");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
     if (uuidList.empty() || userId < 0) {
@@ -2171,11 +2163,6 @@ ErrCode InstalldHostImpl::DeleteDataGroupDirs(const std::vector<std::string> &uu
         for (const std::string &uuid : uuidList) {
             std::string groupDir = ServiceConstants::BUNDLE_APP_DATA_BASE_DIR + el + ServiceConstants::PATH_SEPARATOR +
                 std::to_string(userId) + ServiceConstants::DATA_GROUP_PATH + uuid;
-            if (access(groupDir.c_str(), F_OK) != 0) {
-                LOG_W(BMS_TAG_INSTALLD, "group directory %{private}s does not existed", groupDir.c_str());
-                result = ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
-                continue;
-            }
             if (!InstalldOperator::DeleteDir(groupDir)) {
                 LOG_E(BMS_TAG_INSTALLD, "remove dir %{private}s failed, errno is %{public}d", groupDir.c_str(), errno);
                 result = ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
@@ -2207,7 +2194,7 @@ ErrCode InstalldHostImpl::DeleteEl5DataGroupDirs(const std::vector<std::string> 
             result = ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
             continue;
         }
-        // delete kei id
+        // delete key id
         EncryptionParam encryptionParam("", uuid, 0, userId, EncryptionDirType::GROUP);
         if (!InstalldOperator::DeleteKeyId(encryptionParam)) {
             LOG_E(BMS_TAG_INSTALLD, "EncryptionPaths fail");

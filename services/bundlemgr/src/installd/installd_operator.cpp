@@ -2155,7 +2155,7 @@ bool InstalldOperator::GenerateKeyId(const EncryptionParam &encryptionParam, std
             static_cast<uint32_t>(encryptionParam.uid), encryptionParam.bundleName, keyId);
     } else if (encryptionParam.encryptionDirType == EncryptionDirType::GROUP) {
         ret = Security::AccessToken::El5FilekeyManagerKit::GenerateGroupIDKey(
-            static_cast<uint32_t>(encryptionParam.userId), encryptionParam.groupId, keyId);
+            encryptionParam.userId, encryptionParam.groupId, keyId);
     }
 
     if (ret == Security::AccessToken::EFM_ERR_KEYID_EXISTED) {
@@ -2216,12 +2216,6 @@ bool InstalldOperator::SetKeyIdPolicy(const EncryptionParam &encryptionParam, co
 
 bool InstalldOperator::GenerateKeyIdAndSetPolicy(const EncryptionParam &encryptionParam, std::string &keyId)
 {
-    const int32_t userId = encryptionParam.userId;
-    std::string key = encryptionParam.encryptionDirType == EncryptionDirType::APP ?
-        encryptionParam.bundleName : encryptionParam.groupId;
-    int32_t uid = encryptionParam.uid;
-    LOG_D(BMS_TAG_INSTALLD, "GenerateKeyId uid is %{public}d, key is %{public}s, userId is %{public}d",
-        uid, key.c_str(), userId);
     if (!GenerateKeyId(encryptionParam, keyId)) {
         LOG_E(BMS_TAG_INSTALLD, "generate keyId error");
         return false;
@@ -2230,6 +2224,8 @@ bool InstalldOperator::GenerateKeyIdAndSetPolicy(const EncryptionParam &encrypti
         LOG_E(BMS_TAG_INSTALLD, "set keyId policy error");
         return false;
     }
+    std::string key = encryptionParam.encryptionDirType == EncryptionDirType::APP ?
+        encryptionParam.bundleName : encryptionParam.groupId;
     LOG_I(BMS_TAG_INSTALLD, "success for %{public}s", key.c_str());
     return true;
 }

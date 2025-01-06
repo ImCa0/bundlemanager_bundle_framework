@@ -23,7 +23,6 @@
 
 #include "aot/aot_args.h"
 #include "appexecfwk_errors.h"
-#include "data_group_info.h"
 #include "ipc/check_encryption_param.h"
 #include "ipc/code_signature_param.h"
 #include "ipc/create_dir_param.h"
@@ -443,7 +442,7 @@ public:
         return ERR_OK;
     }
 
-    virtual ErrCode CreateDataGroupDirs(const std::vector<DataGroupInfo> &dataGroupInfos)
+    virtual ErrCode CreateDataGroupDirs(const std::vector<CreateDirParam> &params)
     {
         return ERR_OK;
     }

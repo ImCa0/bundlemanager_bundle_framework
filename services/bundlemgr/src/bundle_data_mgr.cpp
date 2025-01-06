@@ -7179,19 +7179,28 @@ ErrCode BundleDataMgr::CreateGroupDirs(const std::vector<DataGroupInfo> &dataGro
     if (dataGroupInfos.empty()) {
         return ERR_OK;
     }
+    std::vector<CreateDirParam> params;
+    for (const DataGroupInfo &dataGroupInfo : dataGroupInfos) {
+        CreateDirParam param;
+        param.uuid = dataGroupInfo.uuid;
+        param.uid = dataGroupInfo.uid;
+        param.gid = dataGroupInfo.gid;
+        param.userId = dataGroupInfo.userId;
+        params.emplace_back(param);
+    }
     ErrCode res = ERR_OK;
-    auto result = InstalldClient::GetInstance()->CreateDataGroupDirs(dataGroupInfos);
-    if (result != ERR_OK) {
-        APP_LOGE("mkdir group dir failed");
-        res = ERR_OK;
+    auto nonEl5Res = InstalldClient::GetInstance()->CreateDataGroupDirs(params);
+    if (nonEl5Res != ERR_OK) {
+        APP_LOGE("mkdir group dir failed %{public}d", nonEl5Res);
+        res = nonEl5Res;
     }
     if (!needCreateEl5Dir) {
-        return result;
+        return res;
     }
-    auto el5Result = CreateEl5GroupDirs(dataGroupInfos, userId);
-    if (el5Result != ERR_OK) {
-        APP_LOGE("el5Result %{public}d", el5Result);
-        res = el5Result;
+    auto el5Res= CreateEl5GroupDirs(dataGroupInfos, userId);
+    if (el5Res != ERR_OK) {
+        APP_LOGE("el5Res %{public}d", el5Res);
+        res = el5Res;
     }
     return res;
 }
@@ -7209,6 +7218,7 @@ ErrCode BundleDataMgr::CreateEl5GroupDirs(const std::vector<DataGroupInfo> &data
     }
     ErrCode res = ERR_OK;
     for (const DataGroupInfo &dataGroupInfo : dataGroupInfos) {
+        // create el5 group dirs
         std::string dir = parentDir + ServiceConstants::DATA_GROUP_PATH + dataGroupInfo.uuid;
         auto result = InstalldClient::GetInstance()->Mkdir(dir,
             ServiceConstants::DATA_GROUP_DIR_MODE, dataGroupInfo.uid, dataGroupInfo.gid);
@@ -7218,7 +7228,7 @@ ErrCode BundleDataMgr::CreateEl5GroupDirs(const std::vector<DataGroupInfo> &data
             res = result;
             continue;
         }
-        //set el5 encryption policy
+        // set el5 group dirs encryption policy
         EncryptionParam encryptionParam("", dataGroupInfo.uuid, dataGroupInfo.uid, userId, EncryptionDirType::GROUP);
         std::string keyId = "";
         auto setPolicyRes = InstalldClient::GetInstance()->SetEncryptionPolicy(encryptionParam, keyId);

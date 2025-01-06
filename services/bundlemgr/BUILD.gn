@@ -536,7 +536,6 @@ ohos_shared_library("installs") {
   }
   deps = [
     ":parser_common",
-    "${base_path}:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
   ]
 

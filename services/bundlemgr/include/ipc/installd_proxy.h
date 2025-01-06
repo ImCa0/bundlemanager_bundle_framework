@@ -240,7 +240,7 @@ public:
 
     virtual ErrCode MoveHapToCodeDir(const std::string &originPath, const std::string &targetPath) override;
 
-    virtual ErrCode CreateDataGroupDirs(const std::vector<DataGroupInfo> &dataGroupInfos) override;
+    virtual ErrCode CreateDataGroupDirs(const std::vector<CreateDirParam> &params) override;
 
     virtual ErrCode DeleteDataGroupDirs(const std::vector<std::string> &uuidList, int32_t userId) override;
 private:

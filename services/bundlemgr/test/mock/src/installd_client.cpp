@@ -500,13 +500,13 @@ ErrCode InstalldClient::MoveHapToCodeDir(const std::string &originPath, const st
     return CallService(&IInstalld::MoveHapToCodeDir, originPath, targetPath);
 }
 
-ErrCode InstalldClient::CreateDataGroupDirs(const std::vector<DataGroupInfo> &dataGroupInfos)
+ErrCode InstalldClient::CreateDataGroupDirs(const std::vector<CreateDirParam> &params)
 {
-    if (dataGroupInfos.empty()) {
+    if (params.empty()) {
         APP_LOGE("params are invalid");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    return CallService(&IInstalld::CreateDataGroupDirs, dataGroupInfos);
+    return CallService(&IInstalld::CreateDataGroupDirs, params);
 }
 
 ErrCode InstalldClient::DeleteDataGroupDirs(const std::vector<std::string> &uuidList, int32_t userId)

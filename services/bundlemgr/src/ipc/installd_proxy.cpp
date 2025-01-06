@@ -973,18 +973,18 @@ ErrCode InstalldProxy::MoveHapToCodeDir(const std::string &originPath, const std
     return TransactInstalldCmd(InstalldInterfaceCode::MOVE_HAP_TO_CODE_DIR, data, reply, option);
 }
 
-ErrCode InstalldProxy::CreateDataGroupDirs(const std::vector<DataGroupInfo> &dataGroupInfos)
+ErrCode InstalldProxy::CreateDataGroupDirs(const std::vector<CreateDirParam> &params)
 {
     MessageParcel data;
     INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
-    if (dataGroupInfos.empty()) {
-        LOG_E(BMS_TAG_INSTALLD, "dataGroupInfos size is empty");
+    if (params.empty()) {
+        LOG_E(BMS_TAG_INSTALLD, "params is empty");
         return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
     }
-    INSTALLD_PARCEL_WRITE(data, Uint32, dataGroupInfos.size());
-    for (const auto &dataGroupInfo : dataGroupInfos) {
-        if (!data.WriteParcelable(&dataGroupInfo)) {
-            LOG_E(BMS_TAG_INSTALLD, "WriteParcelable dataGroupInfo failed");
+    INSTALLD_PARCEL_WRITE(data, Uint32, params.size());
+    for (const auto &param : params) {
+        if (!data.WriteParcelable(&param)) {
+            LOG_E(BMS_TAG_INSTALLD, "WriteParcelable param failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
     }

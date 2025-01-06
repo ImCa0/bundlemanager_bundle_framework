@@ -327,7 +327,7 @@ ErrCode InstalldHostImpl::MoveHapToCodeDir(const std::string &originPath, const 
     return ERR_OK;
 }
 
-ErrCode InstalldHostImpl::CreateDataGroupDirs(const std::vector<DataGroupInfo> &dataGroupInfos)
+ErrCode InstalldHostImpl::CreateDataGroupDirs(const std::vector<CreateDirParam> &params)
 {
     return ERR_OK;
 }

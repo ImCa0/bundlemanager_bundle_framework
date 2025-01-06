@@ -980,17 +980,17 @@ bool InstalldHost::HandleCreateDataGroupDirs(MessageParcel &data, MessageParcel 
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, ERR_APPEXECFWK_PARCEL_ERROR);
         return false;
     }
-    std::vector<DataGroupInfo> dataGroupInfos;
+    std::vector<CreateDirParam> params;
     for (int32_t index = 0; index < dataGroupSize; ++index) {
-        std::unique_ptr<DataGroupInfo> info(data.ReadParcelable<DataGroupInfo>());
+        std::unique_ptr<CreateDirParam> info(data.ReadParcelable<CreateDirParam>());
         if (info == nullptr) {
             LOG_E(BMS_TAG_INSTALLD, "readParcelableInfo failed");
             return false;
         }
-        dataGroupInfos.emplace_back(*info);
+        params.emplace_back(*info);
     }
 
-    ErrCode result = CreateDataGroupDirs(dataGroupInfos);
+    ErrCode result = CreateDataGroupDirs(params);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     return true;
 }
