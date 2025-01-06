@@ -1400,10 +1400,7 @@ HWTEST_F(BmsAOTMgrTest, AOTHandler_3200, Function | SmallTest | Level0)
 HWTEST_F(BmsAOTMgrTest, AOTHandler_3300, Function | SmallTest | Level0)
 {
     std::string bundleName = "bundleName";
-    std::string arkProfilePath;
-    int32_t userId = 100;
-    arkProfilePath.append(ServiceConstants::ARK_PROFILE_PATH).append(std::to_string(userId))
-        .append(ServiceConstants::PATH_SEPARATOR).append(bundleName).append(ServiceConstants::PATH_SEPARATOR);
+    std::string arkProfilePath = GetArkProfilePath(100, bundleName) + ServiceConstants::PATH_SEPARATOR;
     std::string mergedAp = arkProfilePath + "merged_" + bundleName + ServiceConstants::AP_SUFFIX;
     std::string rtAp = arkProfilePath + "rt_" + bundleName + ServiceConstants::AP_SUFFIX;
     std::string result = AOTHandler::GetInstance().GetSouceAp(mergedAp, rtAp);

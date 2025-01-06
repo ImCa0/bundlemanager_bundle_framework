@@ -15,6 +15,7 @@
 
 #include "aot/aot_handler.h"
 
+#include <filesystem>
 #include <dlfcn.h>
 #include <sys/stat.h>
 
@@ -86,6 +87,8 @@ constexpr const char* AOT_VERSION_FUNC_NAME = "GetAOTVersion";
 constexpr const char* BM_AOT_TEST = "bm.aot.test";
 const std::string AOT_VERSION = "aot_version";
 
+constexpr const char* DEPRECATED_ARK_CACHE_PATH = "/data/local/ark-cache";
+constexpr const char* DEPRECATED_ARK_PROFILE_PATH = "/data/local/ark-profile";
 }
 
 AOTHandler::AOTHandler()
@@ -97,6 +100,17 @@ AOTHandler& AOTHandler::GetInstance()
 {
     static AOTHandler handler;
     return handler;
+}
+
+std::string AOTHandler::GetArkProfilePath(
+    const int32_t userId, const std::string &bundleName = "", const std::string &moduleName = "")
+{
+    std::filesystem::path path("/data/app/el1");
+    path /= std::to_string(userId);
+    path /= "aot_compiler/ark-profile";
+    path /= bundleName;
+    path /= moduleName;
+    return path.string();
 }
 
 bool AOTHandler::IsSupportARM64() const
@@ -124,10 +138,7 @@ std::string AOTHandler::GetArkProfilePath(const std::string &bundleName, const s
     if (userId <= 0) {
         userId = Constants::START_USERID;
     }
-    std::string path;
-    path.append(ServiceConstants::ARK_PROFILE_PATH).append(std::to_string(userId))
-        .append(ServiceConstants::PATH_SEPARATOR).append(bundleName)
-        .append(ServiceConstants::PATH_SEPARATOR).append(moduleName).append(ServiceConstants::AP_SUFFIX);
+    std::string path = GetArkProfilePath(userId, bundleName, moduleName + ServiceConstants::AP_SUFFIX);
     APP_LOGD("path : %{public}s", path.c_str());
     bool isExistFile = false;
     (void)InstalldClient::GetInstance()->IsExistApFile(path, isExistFile);
@@ -316,9 +327,7 @@ void AOTHandler::ClearArkAp(const std::string &oldAOTVersion, const std::string 
 
 void AOTHandler::DeleteArkAp(const BundleInfo &bundleInfo, const int32_t userId) const
 {
-    std::string arkProfilePath;
-    arkProfilePath.append(ServiceConstants::ARK_PROFILE_PATH).append(std::to_string(userId))
-        .append(ServiceConstants::PATH_SEPARATOR).append(bundleInfo.name).append(ServiceConstants::PATH_SEPARATOR);
+    std::string arkProfilePath = GetArkProfilePath(userId, bundleInfo.name) + ServiceConstants::PATH_SEPARATOR;
     for (const auto &moduleName : bundleInfo.moduleNames) {
         std::string runtimeAp = arkProfilePath;
         std::string mergedAp = arkProfilePath;
@@ -443,9 +452,7 @@ std::string AOTHandler::GetSouceAp(const std::string &mergedAp, const std::strin
 void AOTHandler::CopyApWithBundle(const std::string &bundleName, const BundleInfo &bundleInfo,
     const int32_t userId, std::vector<std::string> &results) const
 {
-    std::string arkProfilePath;
-    arkProfilePath.append(ServiceConstants::ARK_PROFILE_PATH).append(std::to_string(userId))
-        .append(ServiceConstants::PATH_SEPARATOR).append(bundleName).append(ServiceConstants::PATH_SEPARATOR);
+    std::string arkProfilePath = GetArkProfilePath(userId, bundleName) + ServiceConstants::PATH_SEPARATOR;
     ErrCode errCode;
     for (const auto &moduleName : bundleInfo.moduleNames) {
         std::string mergedAp = arkProfilePath + PGO_MERGED_AP_PREFIX + moduleName + ServiceConstants::AP_SUFFIX;
@@ -483,16 +490,42 @@ void AOTHandler::ResetAOTFlags() const
     dataMgr->ResetAOTFlags();
 }
 
+void AOTHandler::DelDeprecatedArkDirs() const
+{
+    // to do, delete once
+    (void)InstalldClient::GetInstance()->RemoveDir(DEPRECATED_ARK_CACHE_PATH);
+    (void)InstalldClient::GetInstance()->RemoveDir(DEPRECATED_ARK_PROFILE_PATH);
+}
+
+void AOTHandler::CreateArkProfileDir() const
+{
+    // to do, create once
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        APP_LOGE("dataMgr null");
+        return;
+    }
+    std::set<int32_t> userIds = dataMgr->GetAllUser();
+    for (const auto &userId : userIds) {
+        std::vector<std::string> bundleNames = dataMgr->GetAllBundleName(userId);
+        for (const auto &bundleName : bundleNames) {
+            std::string arkProfilePath = GetArkProfilePath(userId, bundleName);
+            (void)InstalldClient::GetInstance()->Mkdir(arkProfilePath, S_IRWXU, uid, gid);
+        }
+    }
+}
+
 void AOTHandler::HandleOTA()
 {
     APP_LOGI("HandleOTA begin");
+    ResetAOTFlags();
+    DelDeprecatedArkDirs();
     ClearArkCacheDir();
     std::string curAOTVersion = GetCurAOTVersion();
     std::string oldAOTVersion;
     (void)GetOldAOTVersion(oldAOTVersion);
     ClearArkAp(oldAOTVersion, curAOTVersion);
     SaveAOTVersion(curAOTVersion);
-    ResetAOTFlags();
     HandleOTACompile();
 }
 

@@ -7085,6 +7085,24 @@ std::vector<std::string> BundleDataMgr::GetAllBundleName() const
     return bundleNames;
 }
 
+std::vector<std::pair<std::string, int32_t>> BundleDataMgr::GetAllBundleName(const int32_t userId) const
+{
+    std::set<int32_t> userIds = GetAllUser();
+    if (userIds.find(userId) == userIds.end()) {
+        APP_LOGW("invalid userId");
+        return {};
+    }
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    std::vector<std::string> bundleNames;
+    for (const auto &item : bundleInfos_) {
+        if (item.second.GetUsers().find(userId) == users.end()) {
+            continue;
+        }
+        bundleNames.emplace_back(item.first, userId);
+    }
+    return bundleNames;
+}
+
 std::vector<std::string> BundleDataMgr::GetAllDriverBundleName() const
 {
     APP_LOGD("GetAllDriverBundleName begin");
