@@ -33,6 +33,8 @@ namespace AppExecFwk {
 class AOTHandler final {
 public:
     static AOTHandler& GetInstance();
+    static std::string GetArkProfilePath(
+        const int32_t userId, const std::string &bundleName = "", const std::string &moduleName = "");
     void HandleInstall(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
     void HandleOTA();
     void HandleIdle() const;
@@ -78,12 +80,13 @@ private:
     bool GetUserBehaviourAppList(std::vector<std::string> &bundleNames, int32_t size) const;
     bool IsOTACompileSwitchOn() const;
     void ReportSysEvent(const std::map<std::string, EventInfo> &sysEventMap) const;
-    
     void DeleteArkAp(const BundleInfo &bundleInfo, const int32_t userId) const;
     void ClearArkAp(const std::string &oldAOTVersion, const std::string &curAOTVersion) const;
     std::string GetCurAOTVersion() const;
     bool GetOldAOTVersion(std::string &oldAOTVersion) const;
     void SaveAOTVersion(const std::string &curAOTVersion) const;
+    void DelDeprecatedArkDirs() const;
+    void CreateArkProfileDir() const;
 private:
     std::atomic<bool> OTACompileDeadline_ { false };
     mutable std::mutex executeMutex_;
