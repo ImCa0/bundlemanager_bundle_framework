@@ -110,7 +110,11 @@ ErrCode BundleUserMgrHostImpl::CreateNewUser(int32_t userId, const std::vector<s
     OnCreateNewUser(userId, needToSkipPreBundleInstall, disallowList);
     UninstallBackupUninstallList(userId, needToSkipPreBundleInstall);
     AfterCreateNewUser(userId);
-    EventReport::SendUserSysEvent(UserEventType::CREATE_END, userId);
+    if (needToSkipPreBundleInstall) {
+        EventReport::SendUserSysEvent(UserEventType::CREATE_WITH_SKIP_PRE_INSTALL_END, userId);
+    } else {
+        EventReport::SendUserSysEvent(UserEventType::CREATE_END, userId);
+    }
     APP_LOGI("CreateNewUser end userId: (%{public}d), skip pre bundle install flag %{public}d", userId,
         needToSkipPreBundleInstall);
     return ERR_OK;
