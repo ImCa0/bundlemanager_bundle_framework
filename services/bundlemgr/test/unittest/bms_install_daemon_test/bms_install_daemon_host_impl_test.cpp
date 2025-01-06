@@ -1296,7 +1296,8 @@ HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_7500, Function | Sma
     ASSERT_NE(installdProxy, nullptr);
 
     std::vector<std::string> path;
-    int64_t res = installdProxy->GetDiskUsageFromPath(path);
+    int64_t cacheSize = 0;
+    int64_t res = installdProxy->GetDiskUsageFromPath(path, cacheSize);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR);
 }
 
@@ -1313,7 +1314,8 @@ HWTEST_F(BmsInstallDaemonHostImplTest, InstalldHostImplTest_7600, Function | Sma
 
     std::vector<std::string> path;
     path.emplace_back("com.acts.example");
-    int64_t res = installdProxy->GetDiskUsageFromPath(path);
+    int64_t cacheSize = 0;
+    int64_t res = installdProxy->GetDiskUsageFromPath(path, cacheSize);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_INSTALLD_SERVICE_ERROR);
 }
 } // OHOS
