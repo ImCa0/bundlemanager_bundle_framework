@@ -134,6 +134,7 @@ BundleDataMgr::BundleDataMgr()
     shortcutStorage_ = std::make_shared<ShortcutDataStorageRdb>();
     routerStorage_ = std::make_shared<RouterDataStorageRdb>();
     uninstallDataMgr_ = std::make_shared<UninstallDataMgrStorageRdb>();
+    firstInstallDataMgr_ = std::make_shared<FirstInstallDataMgrStorageRdb>();
     baseAppUid_ = system::GetIntParameter<int32_t>("const.product.baseappid", Constants::BASE_APP_UID);
     if (baseAppUid_ < Constants::BASE_APP_UID || baseAppUid_ >= MAX_APP_UID) {
         baseAppUid_ = Constants::BASE_APP_UID;
@@ -169,6 +170,7 @@ bool BundleDataMgr::LoadDataFromPersistentStorage()
         std::lock_guard<std::mutex> stateLock(stateMutex_);
         installStates_.emplace(item.first, InstallState::INSTALL_SUCCESS);
         AddAppHspBundleName(item.second.GetApplicationBundleType(), item.first);
+        CheckAllBundleFirstInstallTime(item.second);
     }
 
     RestoreUidAndGid();
@@ -538,6 +540,52 @@ bool BundleDataMgr::DeleteUninstallBundleInfo(const std::string &bundleName, int
         return uninstallDataMgr_->DeleteUninstallBundleInfo(bundleName);
     }
     return uninstallDataMgr_->UpdateUninstallBundleInfo(bundleName, uninstallBundleInfo);
+}
+
+bool BundleDataMgr::AddFirstInstallBundleInfo(const std::string &bundleName,
+    const InnerBundleUserInfo &innerBundleUserInfo)
+{
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty");
+        return false;
+    }
+    if (firstInstallDataMgr_ == nullptr) {
+        APP_LOGE("firstInstallDataMgr_ is null");
+        return false;
+    }
+    FirstInstallBundleInfo firstInstallBundleInfo;
+    firstInstallBundleInfo.firstInstallTime = innerBundleUserInfo.firstInstallTime;
+    FirstInstallBundleInfo oldFirstInstallBundleInfo;
+    int32_t userId = innerBundleUserInfo.bundleUserInfo.userId;
+    if (!firstInstallDataMgr_->CheckFirstInstallBundleInfoExist(bundleName, userId)) {
+        APP_LOGW("bundleName %{public}s, user %{public}d has been saved", bundleName.c_str(), userId);
+        return false;
+    }
+    return firstInstallDataMgr_->AddFirstInstallBundleInfo(bundleName, firstInstallBundleInfo, userId);
+}
+
+bool BundleDataMgr::GetFirstInstallBundleInfo(const std::string &bundleName,
+    FirstInstallBundleInfo &firstInstallBundleInfo, const int32_t userId)
+{
+    if (bundleName.empty()) {
+        APP_LOGE("bundleName is empty");
+        return false;
+    }
+    if (firstInstallDataMgr_ == nullptr) {
+        APP_LOGE("firstInstallDataMgr_ is null");
+        return false;
+    }
+    return firstInstallDataMgr_->GetFirstInstallBundleInfo(bundleName, firstInstallBundleInfo, userId);
+}
+
+bool BundleDataMgr::DeleteFirstInstallBundleInfo(int32_t userId)
+{
+    if (firstInstallDataMgr_ == nullptr) {
+        APP_LOGE("firstInstallDataMgr_ is null");
+        return false;
+    }
+    firstInstallDataMgr_->DeleteFirstInstallBundleInfo(userId);
+    return true;
 }
 
 bool BundleDataMgr::RemoveHspModuleByVersionCode(int32_t versionCode, InnerBundleInfo &info)
@@ -8221,6 +8269,43 @@ void BundleDataMgr::AddAppHspBundleName(const BundleType type, const std::string
         APP_LOGD("add app hsp bundleName:%{public}s", bundleName.c_str());
         std::lock_guard<std::mutex> hspLock(hspBundleNameMutex_);
         appServiceHspBundleName_.insert(bundleName);
+    }
+}
+
+void BundleDataMgr::ProcessCheckFirstInstallTime()
+{
+    std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
+
+    for (const auto &item : bundleInfos_) {
+        CheckAllBundleFirstInstallTime(item.second);
+    }
+}
+
+void BundleDataMgr::CheckAllBundleFirstInstallTime(const InnerBundleInfo &innerBundleInfo)
+{
+    auto infoItem = bundleInfos_.find(innerBundleInfo.GetBundleName());
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGW("bundleName: %{public}s bundle info not exist", innerBundleInfo.GetBundleName().c_str());
+        return;
+    }
+    auto bundleUserInfos = innerBundleInfo.GetInnerBundleUserInfos();
+    auto newInnerBundleInfo = innerBundleInfo;
+    bool needUpdate = false;
+    for (auto &item : bundleUserInfos) {
+        auto bundleUserInfo = item.second;
+        if (bundleUserInfo.firstInstallTime != ServiceConstants::DEFAULT_FIRST_INSTALL_TIME) {
+            continue;
+        }
+        APP_LOGD("Compatible with old db, add firstInstallTime.");
+        bundleUserInfo.firstInstallTime = innerBundleInfo.IsPreInstallApp() ?
+            ServiceConstants::PREINSTALL_FIRST_INSTALL_TIME : bundleUserInfo.installTime;
+        newInnerBundleInfo.AddInnerBundleUserInfo(bundleUserInfo);
+        AddFirstInstallBundleInfo(innerBundleInfo.GetBundleName(), bundleUserInfo);
+        needUpdate = true;
+    }
+    if (needUpdate) {
+        dataStorage_->SaveStorageBundleInfo(newInnerBundleInfo);
+        bundleInfos_.at(innerBundleInfo.GetBundleName()) = newInnerBundleInfo;
     }
 }
 

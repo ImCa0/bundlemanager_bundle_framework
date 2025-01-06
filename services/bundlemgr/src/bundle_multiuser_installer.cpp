@@ -157,6 +157,12 @@ ErrCode BundleMultiUserInstaller::ProcessBundleInstall(const std::string &bundle
     int64_t now = BundleUtil::GetCurrentTime();
     newUserInfo.installTime = now;
     newUserInfo.updateTime = now;
+    FirstInstallBundleInfo firstInstallBundleInfo;
+    if (dataMgr_->GetFirstInstallBundleInfo(bundleName, firstInstallBundleInfo, userId)) {
+        newUserInfo.firstInstallTime = firstInstallBundleInfo.firstInstallTime;
+    } else {
+        newUserInfo.firstInstallTime = info.IsPreInstallApp() ? ServiceConstants::PREINSTALL_FIRST_INSTALL_TIME : now;
+    }
 
     ScopeGuard createUserDataDirGuard([&] { RemoveDataDir(bundleName, userId); });
     ErrCode result = CreateDataDir(info, userId, uid);
@@ -169,6 +175,7 @@ ErrCode BundleMultiUserInstaller::ProcessBundleInstall(const std::string &bundle
     if (!dataMgr_->AddInnerBundleUserInfo(bundleName, newUserInfo)) {
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
+    dataMgr_->AddFirstInstallBundleInfo(bundleName, newUserInfo);
 
     CreateEl5Dir(info, userId, uid);
     CreateDataGroupDir(bundleName, userId);

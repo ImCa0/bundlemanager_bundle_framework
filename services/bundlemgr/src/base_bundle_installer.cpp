@@ -2200,12 +2200,18 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
     }
 
     uid = info.GetUid(userId_);
-    info.SetBundleInstallTime(BundleUtil::GetCurrentTimeMs(), userId_);
+    int64_t currentTime = BundleUtil::GetCurrentTimeMs();
+    info.SetBundleInstallTime(currentTime, userId_);
+    SetBundleFirstInstallTime(bundleName_, currentTime, info);
     if (!dataMgr_->AddInnerBundleInfo(bundleName_, info)) {
         LOG_E(BMS_TAG_INSTALLER, "add bundle %{public}s info failed", bundleName_.c_str());
         dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UNINSTALL_START);
         dataMgr_->UpdateBundleInstallState(bundleName_, InstallState::UNINSTALL_SUCCESS);
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
+    }
+    InnerBundleUserInfo curInnerBundleUserInfo;
+    if (info.GetInnerBundleUserInfo(userId_, curInnerBundleUserInfo)) {
+        dataMgr_->AddFirstInstallBundleInfo(bundleName_, curInnerBundleUserInfo);
     }
     stateGuard.Dismiss();
     bundleGuard.Dismiss();
@@ -3162,6 +3168,21 @@ void BaseBundleInstaller::DeleteUninstallBundleInfo(const std::string &bundleNam
     if (!dataMgr_->DeleteUninstallBundleInfo(bundleName, userId_)) {
         LOG_E(BMS_TAG_INSTALLER, "delete failed");
     }
+}
+
+void BaseBundleInstaller::SetBundleFirstInstallTime(const std::string &bundleName, const int64_t &time,
+    InnerBundleInfo &info)
+{
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "init data manager failed");
+        return;
+    }
+    FirstInstallBundleInfo firstInstallBundleInfo;
+    if (!dataMgr_->GetFirstInstallBundleInfo(bundleName, firstInstallBundleInfo, userId_)) {
+        info.SetBundleFirstInstallTime(time, userId_);
+        return;
+    }
+    info.SetBundleFirstInstallTime(firstInstallBundleInfo.firstInstallTime, userId_);
 }
 
 bool BaseBundleInstaller::CheckInstallOnKeepData(const std::string &bundleName, bool isOTA,
@@ -4406,7 +4427,9 @@ ErrCode BaseBundleInstaller::CreateBundleUserData(InnerBundleInfo &innerBundleIn
         return result;
     }
 
-    innerBundleInfo.SetBundleInstallTime(BundleUtil::GetCurrentTimeMs(), userId_);
+    int64_t currentTime = BundleUtil::GetCurrentTimeMs();
+    innerBundleInfo.SetBundleInstallTime(currentTime, userId_);
+    SetBundleFirstInstallTime(innerBundleInfo.GetBundleName(), currentTime, innerBundleInfo);
     InnerBundleUserInfo innerBundleUserInfo;
     if (!innerBundleInfo.GetInnerBundleUserInfo(userId_, innerBundleUserInfo)) {
         LOG_E(BMS_TAG_INSTALLER, "oldInfo do not have user");
@@ -4422,6 +4445,7 @@ ErrCode BaseBundleInstaller::CreateBundleUserData(InnerBundleInfo &innerBundleIn
             innerBundleInfo.GetBundleName().c_str());
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
+    dataMgr_->AddFirstInstallBundleInfo(innerBundleInfo.GetBundleName(), innerBundleUserInfo);
 
     return ERR_OK;
 }
