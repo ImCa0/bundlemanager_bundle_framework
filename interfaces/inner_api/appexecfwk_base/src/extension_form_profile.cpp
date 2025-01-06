@@ -129,6 +129,7 @@ struct ExtensionFormProfileInfo {
     std::vector<std::string> supportDimensions {};
     std::vector<Metadata> metadata {};
     std::vector<std::string> previewImages {};
+    bool enableBlurBackground = false;
 };
 
 struct ExtensionFormProfileInfoStruct {
@@ -325,6 +326,12 @@ void from_json(const nlohmann::json &jsonObject, ExtensionFormProfileInfo &exten
         false,
         g_parseResult,
         ArrayType::STRING);
+    BMSJsonUtil::GetBoolValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        ExtensionFormProfileReader::ENABLE_USE_EFFECT,
+        extensionFormProfileInfo.enableBlurBackground,
+        false,
+        g_parseResult);
 }
 
 void from_json(const nlohmann::json &jsonObject, ExtensionFormProfileInfoStruct &profileInfo)
@@ -505,6 +512,11 @@ bool TransformToExtensionFormInfo(const ExtensionFormProfileInfo &form, Extensio
     }
     if (!GetPreviewImages(form, info)) {
         return false;
+    }
+    info.enableBlurBackground = form.enableBlurBackground;
+    APP_LOGI("form name: %{public}s enableBlurBackground: %{public}d", info.name.c_str(), info.enableBlurBackground);
+    if (info.enableBlurBackground) {
+        info.transparencyEnabled = true;
     }
     return true;
 }

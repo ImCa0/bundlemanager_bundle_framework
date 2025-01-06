@@ -64,6 +64,7 @@ struct FormInfo : public Parcelable {
     std::vector<FormCustomizeData> customizeDatas;
     std::vector<int32_t> supportShapes;
     std::vector<uint32_t> formPreviewImages;
+    bool enableBlurBackground = false;
 
     FormInfo() = default;
     explicit FormInfo(const ExtensionAbilityInfo &abilityInfo, const ExtensionFormInfo &formInfo);

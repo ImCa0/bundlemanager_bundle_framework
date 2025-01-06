@@ -49,6 +49,7 @@ struct ExtensionFormInfo {
     std::vector<FormCustomizeData> metadata {};
     std::vector<int32_t> supportShapes {};
     std::vector<uint32_t> previewImages {};
+    bool enableBlurBackground = false;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
