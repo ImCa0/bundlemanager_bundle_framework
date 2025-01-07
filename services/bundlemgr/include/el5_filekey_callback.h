@@ -31,6 +31,7 @@ public:
 
     void CheckEl5Dir(Security::AccessToken::AppKeyInfo &info, const InnerBundleInfo &bundleInfo,
         const std::string &bundleName);
+    bool GetBundleNameByExtensionDir(const std::string &extensionDir, std::string &bundleName);
 };
 } // AppExecFwk
 } // OHOS

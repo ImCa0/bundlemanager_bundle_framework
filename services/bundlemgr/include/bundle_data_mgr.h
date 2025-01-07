@@ -1059,6 +1059,7 @@ public:
     ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) const;
     ErrCode GetAssetAccessGroups(const std::string &bundleName, std::vector<std::string> &assetAccessGroups) const;
     ErrCode GetDeveloperId(const std::string &bundleName, std::string &developerId) const;
+    void SetEl5ExtensionDirPolicy(const CreateDirParam &el5Param, InnerBundleInfo &info);
 
 private:
     /**
