@@ -76,5 +76,10 @@ bool SystemAbilityHelper::UnloadSystemAbility(const int32_t systemAbilityId)
     // mock helper always return true.
     return true;
 }
-}  // namespace AppExecFwk
-}  // namespace OHOS
+
+bool SystemAbilityHelper::IsAppRunning(const std::string &bundleName, int32_t appCloneIndex)
+{
+    return false;
+}
+} // namespace AppExecFwk
+} // namespace OHOS
