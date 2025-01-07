@@ -8427,6 +8427,18 @@ void BundleDataMgr::InnerCreateEl5Dir(const CreateDirParam &el5Param)
     }
     dirs.emplace_back(parentDir + ServiceConstants::BASE + bundleNameDir);
     dirs.emplace_back(parentDir + ServiceConstants::DATABASE + bundleNameDir);
+    InnerBundleInfo info;
+    if (!FetchInnerBundleInfo(el5Param.bundleName, info)) {
+        LOG_E(BMS_TAG_INSTALLER, "get bundle %{public}s failed", el5Param.bundleName.c_str());
+        return;
+    }
+    std::vector<std::string> extensionDirs = info.GetAllExtensionDirs();
+    if (!extensionDirs.empty()) {
+        for (const std::string &extensionDir : extensionDirs) {
+            dirs.emplace_back(parentDir + ServiceConstants::BASE + extensionDir);
+            dirs.emplace_back(parentDir + ServiceConstants::DATABASE + extensionDir);
+        }
+    }
     for (const std::string &dir : dirs) {
         uint32_t mode = S_IRWXU;
         int32_t gid = el5Param.uid;

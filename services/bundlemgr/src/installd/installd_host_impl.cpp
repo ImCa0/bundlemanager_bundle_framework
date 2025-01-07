@@ -1765,7 +1765,9 @@ ErrCode InstalldHostImpl::RemoveExtensionDir(int32_t userId, const std::vector<s
 ErrCode InstalldHostImpl::RemoveExtensionDir(int32_t userId, const std::string &extensionBundleDir)
 {
     LOG_I(BMS_TAG_INSTALLD, "begin RemoveExtensionDir dir %{public}s", extensionBundleDir.c_str());
-    for (const auto &el : ServiceConstants::BUNDLE_EL) {
+    std::vector<std::string> bundleEls = ServiceConstants::BUNDLE_EL;
+    bundleEls.push_back(ServiceConstants::DIR_EL5);
+    for (const auto &el : bundleEls) {
         const std::string bundleDataDir = GetBundleDataDir(el, userId);
         std::string baseDir = bundleDataDir + ServiceConstants::BASE + extensionBundleDir;
         if (!InstalldOperator::DeleteDir(baseDir)) {
