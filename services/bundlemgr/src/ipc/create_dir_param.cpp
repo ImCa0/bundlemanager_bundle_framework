@@ -39,6 +39,7 @@ bool CreateDirParam::ReadFromParcel(Parcel &parcel)
     debug = parcel.ReadBool();
     isDlpSandbox = parcel.ReadBool();
     createDirFlag = static_cast<CreateDirFlag>(parcel.ReadInt32());
+    uuid = Str16ToStr8(parcel.ReadString16());
     return true;
 }
 
@@ -58,6 +59,7 @@ bool CreateDirParam::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, debug);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, isDlpSandbox);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(createDirFlag));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(uuid));
     return true;
 }
 

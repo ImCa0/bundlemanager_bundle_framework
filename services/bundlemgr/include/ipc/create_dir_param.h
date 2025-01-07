@@ -41,6 +41,7 @@ struct CreateDirParam : public Parcelable {
     std::string bundleName;
     std::string apl;
     std::vector<std::string> extensionDirs;
+    std::string uuid;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
