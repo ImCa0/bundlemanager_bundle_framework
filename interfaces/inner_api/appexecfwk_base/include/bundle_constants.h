@@ -54,6 +54,10 @@ constexpr int32_t BASE_USER_RANGE = 200000;
 constexpr int32_t MAX_APP_UID = 65535;
 constexpr int32_t STORAGE_MANAGER_UID = 1090;
 
+// first isntall time
+constexpr int8_t DEFAULT_FIRST_INSTALL_TIME = 0;
+constexpr int64_t PREINSTALL_FIRST_INSTALL_TIME = 1533657660000;
+
 // for render process
 constexpr int32_t START_UID_FOR_RENDER_PROCESS = 1000000;
 constexpr int32_t END_UID_FOR_RENDER_PROCESS = 1099999;
