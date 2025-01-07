@@ -1241,6 +1241,8 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
         LOG_D(BMS_TAG_INSTALLER, "begin to copy hap to install path");
         result = SaveHapToInstallPath(newInfos);
         CHECK_RESULT_WITH_ROLLBACK(result, "copy hap to install path failed %{public}d", newInfos, oldInfo);
+    } else {
+        ClearEncryptionStatus();
     }
     // delete old native library path
     if (NeedDeleteOldNativeLib(newInfos, oldInfo)) {
@@ -5422,6 +5424,21 @@ ErrCode BaseBundleInstaller::CheckHapEncryption(const std::unordered_map<std::st
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
     return ERR_OK;
+}
+
+void BaseBundleInstaller::ClearEncryptionStatus()
+{
+    InnerBundleInfo newInfo;
+    if (dataMgr_ == nullptr || !dataMgr_->FetchInnerBundleInfo(bundleName_, newInfo)) {
+        LOG_E(BMS_TAG_INSTALLER, "Get innerBundleInfo failed, bundleName: %{public}s", bundleName_.c_str());
+        return;
+    }
+    newInfo.ClearApplicationReservedFlag(static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION));
+    if (!dataMgr_->UpdateInnerBundleInfo(newInfo, false)) {
+        LOG_E(BMS_TAG_INSTALLER, "UpdateInnerBundleInfo failed");
+        return;
+    }
+    LOG_I(BMS_TAG_INSTALLER, "encryption status is cleared for: %{public}s", bundleName_.c_str());
 }
 
 ErrCode BaseBundleInstaller::MoveFileToRealInstallationDir(
