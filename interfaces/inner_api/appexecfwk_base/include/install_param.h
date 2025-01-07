@@ -88,6 +88,7 @@ struct InstallParam : public Parcelable {
     // utilizing for code-signature
     std::map<std::string, std::string> verifyCodeParams;
     ApplicationInfoFlag preinstallSourceFlag = ApplicationInfoFlag::FLAG_INSTALLED;
+    std::map<std::string, std::string> parameters;
     // for MDM self update
     bool isSelfUpdate = false;
     // the profile-guided optimization(PGO) file path
@@ -106,6 +107,9 @@ private:
     bool isUninstallAndRecover = false;
 
 public:
+    static constexpr const char* RENAME_INSTALL_KEY = "ohos.bms.param.renameInstall";
+    static constexpr const char* RENAME_INSTALL_ENABLE_VALUE = "true";
+
     bool GetForceExecuted() const
     {
         return forceExecuted;
@@ -140,6 +144,12 @@ public:
         if (CheckPermission()) {
             isUninstallAndRecover = value;
         }
+    }
+
+    bool IsRenameInstall() const
+    {
+        return parameters.find(RENAME_INSTALL_KEY) != parameters.end() &&
+            parameters.at(RENAME_INSTALL_KEY) == RENAME_INSTALL_ENABLE_VALUE;
     }
 
 private:
