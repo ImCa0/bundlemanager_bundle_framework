@@ -27,6 +27,7 @@
 #include "element_name.h"
 #include "iremote_proxy.h"
 #include "preinstalled_application_info.h"
+#include "process_cache_callback_interface.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -886,6 +887,10 @@ public:
 
     virtual bool GetAllBundleStats(int32_t userId, std::vector<int64_t> &bundleStats) override;
 
+    virtual ErrCode GetAllBundleCacheStat(const sptr<IProcessCacheCallback> processCacheCallback) override;
+
+    virtual ErrCode CleanAllBundleCache(const sptr<IProcessCacheCallback> processCacheCallback) override;
+
     virtual sptr<IExtendResourceManager> GetExtendResourceManager() override;
 
     virtual bool CheckAbilityEnableInstall(
@@ -1199,6 +1204,8 @@ private:
 
     template<typename T>
     ErrCode WriteParcelInfoIntelligent(const T &parcelInfo, MessageParcel &reply) const;
+
+    ErrCode GetParcelInfoFromAshMem(MessageParcel &reply, void *&data);
 };
 
 }  // namespace AppExecFwk

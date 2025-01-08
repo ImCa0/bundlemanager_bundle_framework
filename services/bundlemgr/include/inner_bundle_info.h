@@ -2075,6 +2075,16 @@ public:
         baseApplicationInfo_->appEnvironments = appEnvironments;
     }
 
+    std::vector<std::string> GetAssetAccessGroups() const
+    {
+        return baseApplicationInfo_->assetAccessGroups;
+    }
+
+    std::string GetDeveloperId() const
+    {
+        return developerId_;
+    }
+
     int32_t GetMaxChildProcess() const
     {
         return baseApplicationInfo_->maxChildProcess;
@@ -2235,7 +2245,8 @@ public:
     std::set<int32_t> GetCloneBundleAppIndexes() const;
     static uint8_t GetSanitizerFlag(GetInnerModuleInfoFlag flag);
     void InnerProcessShortcut(const Shortcut &oldShortcut, ShortcutInfo &shortcutInfo) const;
-    void HandleOTACodeEncryption(bool &needResetFlag) const;
+    void HandleOTACodeEncryption(std::vector<std::string> &withoutKeyBundles,
+        std::vector<std::string> &withKeyBundles) const;
     void CheckHapEncryption(const CheckEncryptionParam &checkEncryptionParam,
         const InnerModuleInfo &moduleInfo) const;
     void CheckSoEncryption(const CheckEncryptionParam &checkEncryptionParam, const std::string &requestPackage,
@@ -2247,6 +2258,10 @@ public:
     }
 
     void SetDFXParamStatus();
+    int32_t GetApplicationFlags() const
+    {
+        return baseApplicationInfo_->applicationFlags;
+    }
 
 private:
     bool IsExistLauncherAbility() const;

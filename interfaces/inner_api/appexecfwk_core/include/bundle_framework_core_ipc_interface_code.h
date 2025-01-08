@@ -180,10 +180,10 @@ enum class BundleMgrInterfaceCode : uint32_t {
     IS_CLONE_APPLICATION_ENABLED = 154,
     SET_CLONE_ABILITY_ENABLED = 155,
     IS_CLONE_ABILITY_ENABLED = 156,
-    ADD_DESKTOP_SHORTCUT_INFO = 157,
-    DELETE_DESKTOP_SHORTCUT_INFO = 158,
-    GET_ALL_DESKTOP_SHORTCUT_INFO = 159,
-    GET_ODID_BY_BUNDLENAME = 160,
+    GET_ODID_BY_BUNDLENAME = 157,
+    ADD_DESKTOP_SHORTCUT_INFO = 158,
+    DELETE_DESKTOP_SHORTCUT_INFO = 159,
+    GET_ALL_DESKTOP_SHORTCUT_INFO = 160,
     GET_BUNDLE_INFOS_FOR_CONTINUATION = 161,
     GET_CONTINUE_BUNDLE_NAMES = 162,
     GET_LAUNCH_WANT = 163,
@@ -194,6 +194,8 @@ enum class BundleMgrInterfaceCode : uint32_t {
     GET_BUNDLE_NAME_BY_APP_ID_OR_APP_IDENTIFIER = 168,
     GET_DIR_BY_BUNDLENAME_AND_APPINDEX = 169,
     GET_ALL_BUNDLE_DIRS = 170,
+    GET_ALL_BUNDLE_CACHE = 171,
+    CLEAN_ALL_BUNDLE_CACHE = 172,
     GET_SIGNATURE_INFO_BY_UID = 173,
 };
 
@@ -268,6 +270,12 @@ enum class BundleStreamInstallerInterfaceCode : uint8_t {
 /* SAID: 401-26 Interface No.26 subservice also provides the following interfaces */
 enum class CleanCacheCallbackInterfaceCode : uint8_t {
     ON_CLEAN_CACHE_CALLBACK = 0,
+};
+
+/* SAID: 401-27 Interface No.26 subservice also provides the following interfaces */
+enum class ProcessCacheCallbackInterfaceCode : uint8_t {
+    GET_ALL_BUNDLE_CACHE = 0,
+    CLEAN_ALL_BUNDLE_CACHE = 1,
 };
 
 /* SAID: 401-43 Interface No.43 subservice also provides the following interfaces */

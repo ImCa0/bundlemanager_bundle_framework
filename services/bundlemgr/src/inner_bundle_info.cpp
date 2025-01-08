@@ -1780,8 +1780,10 @@ void InnerBundleInfo::UpdateBaseApplicationInfo(const InnerBundleInfo &newInfo)
     baseApplicationInfo_->multiProjects = applicationInfo.multiProjects;
     baseApplicationInfo_->appEnvironments = applicationInfo.appEnvironments;
     baseApplicationInfo_->maxChildProcess = applicationInfo.maxChildProcess;
-    baseApplicationInfo_->installSource = applicationInfo.installSource;
     baseApplicationInfo_->configuration = applicationInfo.configuration;
+    if (newInfo.HasEntry()) {
+        baseApplicationInfo_->assetAccessGroups = applicationInfo.assetAccessGroups;
+    }
 }
 
 ErrCode InnerBundleInfo::GetApplicationEnabledV9(int32_t userId, bool &isEnabled, int32_t appIndex) const
@@ -1866,6 +1868,7 @@ void InnerBundleInfo::UpdateArkNativeAttrs(const ApplicationInfo &applicationInf
 
 void InnerBundleInfo::UpdatePrivilegeCapability(const ApplicationInfo &applicationInfo)
 {
+    // only json can be configured with the following privileges
     SetKeepAlive(applicationInfo.keepAlive);
     baseApplicationInfo_->runningResourcesApply = applicationInfo.runningResourcesApply;
     baseApplicationInfo_->associatedWakeUp = applicationInfo.associatedWakeUp;
@@ -1873,11 +1876,20 @@ void InnerBundleInfo::UpdatePrivilegeCapability(const ApplicationInfo &applicati
     SetAllowAppRunWhenDeviceFirstLocked(applicationInfo.allowAppRunWhenDeviceFirstLocked);
     baseApplicationInfo_->resourcesApply = applicationInfo.resourcesApply;
     baseApplicationInfo_->allowEnableNotification = applicationInfo.allowEnableNotification;
+
+    // both json and signature can be configured with the following privileges
+    // this function is also used to update json privileges during reboot.
     if (applicationInfo.allowMultiProcess) {
         baseApplicationInfo_->allowMultiProcess = true;
     }
     if (applicationInfo.hideDesktopIcon) {
         SetHideDesktopIcon(true);
+    }
+    if (!applicationInfo.userDataClearable) {
+        baseApplicationInfo_->userDataClearable = false; // not allow to clear data
+    }
+    if (applicationInfo.formVisibleNotify) {
+        baseApplicationInfo_->formVisibleNotify = true;
     }
 }
 
@@ -4034,7 +4046,8 @@ ErrCode InnerBundleInfo::GetAppServiceHspInfo(BundleInfo &bundleInfo) const
     return ERR_OK;
 }
 
-void InnerBundleInfo::HandleOTACodeEncryption(bool &needResetFlag) const
+void InnerBundleInfo::HandleOTACodeEncryption(std::vector<std::string> &withoutKeyBundles,
+    std::vector<std::string> &withKeyBundles) const
 {
     BundleType bundleType = GetApplicationBundleType();
     if (bundleType != BundleType::APP && bundleType != BundleType::ATOMIC_SERVICE) {
@@ -4062,7 +4075,9 @@ void InnerBundleInfo::HandleOTACodeEncryption(bool &needResetFlag) const
         if (res != CPM_KEY_NOT_EXIST) {
             return;
         }
-        needResetFlag = true;
+        withoutKeyBundles.emplace_back(GetBundleName());
+    } else {
+        withKeyBundles.emplace_back(GetBundleName());
     }
     CheckEncryptionParam checkEncryptionParam;
     checkEncryptionParam.bundleId = innerBundleUserInfos_.begin()->second.uid -

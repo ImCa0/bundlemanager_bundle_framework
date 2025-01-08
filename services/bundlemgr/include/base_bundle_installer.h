@@ -748,9 +748,7 @@ private:
     ErrCode InnerProcessUpdateHapToken(const bool isOldSystemApp);
     bool InitDataMgr();
     std::string GetInstallSource(const InstallParam &installParam) const;
-    void SetInstallSourceToAppInfo(std::unordered_map<std::string, InnerBundleInfo> &infos,
-        const InstallParam &installParam) const;
-    void SetApplicationFlagsForPreinstallSource(std::unordered_map<std::string, InnerBundleInfo> &infos,
+    void SetApplicationFlagsAndInstallSource(std::unordered_map<std::string, InnerBundleInfo> &infos,
         const InstallParam &installParam) const;
     bool IsAppInBlocklist(const std::string &bundleName, const int32_t userId) const;
     bool CheckWhetherCanBeUninstalled(const std::string &bundleName) const;
@@ -775,12 +773,23 @@ private:
         const InnerBundleInfo &oldBundleInfo, bool isPreInstallApp);
 
     bool DeleteDisposedRuleWhenBundleUpdateEnd(const InnerBundleInfo &oldBundleInfo);
+
+    bool SetDisposedRuleWhenBundleUninstallStart(const std::string &bundleName,
+        const std::string &appId, bool isMultiUser);
+    bool DeleteDisposedRuleWhenBundleUninstallEnd(const std::string &bundleName,
+        const std::string &appId, bool isMultiUser);
     void ProcessAddResourceInfo(const InstallParam &installParam, const std::string &bundleName, int32_t userId);
     bool FetchInnerBundleInfo(InnerBundleInfo &info);
     ErrCode CheckShellCanInstallPreApp(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
 
     bool RecoverHapToken(const std::string &bundleName, const int32_t userId,
         Security::AccessToken::AccessTokenIDEx& accessTokenIdEx, const InnerBundleInfo &innerBundleInfo);
+    std::string GetAssetAccessGroups(const std::string &bundleName);
+    std::string GetDeveloperId(const std::string &bundleName);
+    void GetModuleNames(const std::string &bundleName, std::vector<std::string> &moduleNames);
+    void UpdateKillApplicationProcess(const InnerBundleInfo &innerBundleInfo);
+    ErrCode CheckPreAppAllowHdcInstall(const InstallParam &installParam,
+        const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
 
     bool isAppExist_ = false;
     bool isContainEntry_ = false;

@@ -15,6 +15,7 @@
 
 #include "base_bundle_installer.h"
 
+#include <algorithm>
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sstream>
@@ -85,6 +86,7 @@ const int64_t FIVE_MB = 1024 * 1024 * 5; // 5MB
 constexpr const char* DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
 constexpr const char* SKILL_URI_SCHEME_HTTPS = "https";
 constexpr const char* LIBS_TMP = "libs_tmp";
+constexpr const char* PRIVILEGE_ALLOW_HDC_INSTALL = "AllowHdcInstall";
 
 #ifdef STORAGE_SERVICE_ENABLE
 #ifdef QUOTA_PARAM_SET_ENABLE
@@ -105,7 +107,6 @@ constexpr const char* BMS_TRUE = "true";
 constexpr const char* BMS_FALSE = "false";
 constexpr int8_t BMS_ACTIVATION_LOCK_VAL_LEN = 20;
 constexpr const char* DATA_EXTENSION_PATH = "/extension/";
-const char* INSTALL_SOURCE_PREINSTALL = "pre-installed";
 const char* INSTALL_SOURCE_UNKNOWN = "unknown";
 const char* ARK_WEB_BUNDLE_NAME_PARAM = "persist.arkwebcore.package_name";
 const char* OLD_ARK_WEB_BUNDLE_NAME = "com.ohos.nweb";
@@ -328,6 +329,9 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
     LOG_I(BMS_TAG_INSTALLER, "begin to process %{public}s bundle uninstall", bundleName.c_str());
     PerfProfile::GetInstance().SetBundleUninstallStartTime(GetTickCount());
 
+    std::string developerId = GetDeveloperId(bundleName);
+    std::string assetAccessGroups = GetAssetAccessGroups(bundleName);
+
     // uninstall all sandbox app before
     UninstallAllSandboxApps(bundleName, installParam.userId);
 
@@ -360,7 +364,9 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
             .uid = uid,
             .bundleType = static_cast<int32_t>(bundleType_),
             .bundleName = bundleName,
-            .appId = uninstallBundleAppId_
+            .appId = uninstallBundleAppId_,
+            .developerId = developerId,
+            .assetAccessGroups = assetAccessGroups
         };
 
         if (installParam.concentrateSendEvent) {
@@ -370,12 +376,7 @@ ErrCode BaseBundleInstaller::UninstallBundle(const std::string &bundleName, cons
         }
     }
 
-    SendBundleSystemEvent(
-        bundleName,
-        BundleEventType::UNINSTALL,
-        installParam,
-        sysEventInfo_.preBundleScene,
-        result);
+    SendBundleSystemEvent(bundleName, BundleEventType::UNINSTALL, installParam, sysEventInfo_.preBundleScene, result);
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
     LOG_D(BMS_TAG_INSTALLER, "finish to process %{public}s bundle uninstall", bundleName.c_str());
     return result;
@@ -535,6 +536,14 @@ ErrCode BaseBundleInstaller::UninstallBundle(
         modulePackage.c_str(), bundleName.c_str());
     PerfProfile::GetInstance().SetBundleUninstallStartTime(GetTickCount());
 
+    std::string developerId;
+    std::string assetAccessGroups;
+    std::vector<std::string> moduleNames;
+    GetModuleNames(bundleName, moduleNames);
+    if (moduleNames.size() == 1) {
+        developerId = GetDeveloperId(bundleName);
+        assetAccessGroups = GetAssetAccessGroups(bundleName);
+    }
     // uninstall all sandbox app before
     UninstallAllSandboxApps(bundleName, installParam.userId);
 
@@ -557,19 +566,16 @@ ErrCode BaseBundleInstaller::UninstallBundle(
             .bundleType = static_cast<int32_t>(bundleType_),
             .bundleName = bundleName,
             .modulePackage = modulePackage,
-            .appId = uninstallBundleAppId_
+            .appId = uninstallBundleAppId_,
+            .developerId = developerId,
+            .assetAccessGroups = assetAccessGroups
         };
         if (NotifyBundleStatus(installRes) != ERR_OK) {
             LOG_W(BMS_TAG_INSTALLER, "notify status failed for installation");
         }
     }
 
-    SendBundleSystemEvent(
-        bundleName,
-        BundleEventType::UNINSTALL,
-        installParam,
-        sysEventInfo_.preBundleScene,
-        result);
+    SendBundleSystemEvent(bundleName, BundleEventType::UNINSTALL, installParam, sysEventInfo_.preBundleScene, result);
     PerfProfile::GetInstance().SetBundleUninstallEndTime(GetTickCount());
     LOG_D(BMS_TAG_INSTALLER, "finish uninstall %{public}s in %{public}s", modulePackage.c_str(), bundleName.c_str());
     return result;
@@ -883,7 +889,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         newInnerBundleUserInfo.bundleName = bundleName_;
         newInfo.AddInnerBundleUserInfo(newInnerBundleUserInfo);
         newInfo.SetIsFreeInstallApp(InstallFlag::FREE_INSTALL == installParam.installFlag);
-        SetApplicationFlagsForPreinstallSource(newInfos, installParam);
+        SetApplicationFlagsAndInstallSource(newInfos, installParam);
         result = ProcessBundleInstallStatus(newInfo, uid);
         CHECK_RESULT(result, "ProcessBundleInstallStatus failed %{public}d");
 
@@ -1157,6 +1163,9 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     result = CheckShellInstall(hapVerifyResults);
     CHECK_RESULT(result, "check shell install failed %{public}d");
 
+    result = CheckPreAppAllowHdcInstall(installParam, hapVerifyResults);
+    CHECK_RESULT(result, "not allowed install os_integration bundle, %{public}d");
+
     result = CheckShellInstallInOobe();
     CHECK_RESULT(result, "check shell install in oobe failed %{public}d");
 
@@ -1193,11 +1202,8 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     // hapVerifyResults at here will not be empty
     verifyRes_ = hapVerifyResults[0];
 
-    Security::Verify::ProvisionInfo provisionInfo = verifyRes_.GetProvisionInfo();
-    if (provisionInfo.distributionType == Security::Verify::AppDistType::INTERNALTESTING) {
-        result = DeliveryProfileToCodeSign();
-        CHECK_RESULT(result, "delivery profile failed %{public}d");
-    }
+    result = DeliveryProfileToCodeSign();
+    CHECK_RESULT(result, "delivery profile failed %{public}d");
 
     UpdateInstallerState(InstallerState::INSTALL_PARSED);                          // ---- 20%
 
@@ -1265,9 +1271,9 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
     // when bundle update start, bms need set disposed rule to forbidden app running.
-    SetDisposedRuleWhenBundleUpdateStart(newInfos, oldInfo, installParam.isPreInstallApp);
+    (void)SetDisposedRuleWhenBundleUpdateStart(newInfos, oldInfo, installParam.isPreInstallApp);
     // when bundle update end, bms need delete disposed rule.
-    ScopeGuard deleteDisposedRuleGuard([&] { DeleteDisposedRuleWhenBundleUpdateEnd(oldInfo); });
+    ScopeGuard deleteDisposedRuleGuard([&] { (void)DeleteDisposedRuleWhenBundleUpdateEnd(oldInfo); });
     result = InnerProcessBundleInstall(newInfos, oldInfo, installParam, uid);
     CHECK_RESULT_WITH_ROLLBACK(result, "internal processing failed with result %{public}d", newInfos, oldInfo);
     UpdateInstallerState(InstallerState::INSTALL_INFO_SAVED);                      // ---- 80%
@@ -1567,6 +1573,13 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     if (!CheckWhetherCanBeUninstalled(bundleName)) {
         return ERR_APPEXECFWK_UNINSTALL_CONTROLLED;
     }
+    bool isMultiUser = oldInfo.GetInnerBundleUserInfos().size() > 1;
+    // when bundle uninstall start, bms need set disposed rule to forbidden app running.
+    (void)SetDisposedRuleWhenBundleUninstallStart(bundleName, uninstallBundleAppId_, isMultiUser);
+    // when bundle uninstall end, bms need delete disposed rule.
+    ScopeGuard deleteDisposedRuleGuard([bundleName, isMultiUser, this] {
+        (void)DeleteDisposedRuleWhenBundleUninstallEnd(bundleName, uninstallBundleAppId_, isMultiUser);
+    });
 
     // reboot scan case will not kill the bundle
     if (installParam.GetKillProcess()) {
@@ -1587,7 +1600,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     DeleteEncryptionKeyId(curInnerBundleUserInfo, installParam.isKeepData);
 
-    if (oldInfo.GetInnerBundleUserInfos().size() > 1) {
+    if (isMultiUser) {
         LOG_D(BMS_TAG_INSTALLER, "only delete userinfo %{public}d", userId_);
         auto res = RemoveBundleUserData(oldInfo, installParam.isKeepData, !installParam.isRemoveUser);
         if (res != ERR_OK) {
@@ -1699,7 +1712,11 @@ void BaseBundleInstaller::UninstallDebugAppSandbox(const std::string &bundleName
         removeSandboxDirMsg.bundleName = bundleName;
         removeSandboxDirMsg.bundleIndex = innerBundleInfo.GetAppIndex();
         removeSandboxDirMsg.uid = uid;
-        removeSandboxDirMsg.flags = static_cast<AppFlagsIndex>(flagIndex);
+        if (innerBundleInfo.GetApplicationBundleType() == BundleType::ATOMIC_SERVICE) {
+            removeSandboxDirMsg.flags = APP_FLAGS_ATOMIC_SERVICE;
+        } else {
+            removeSandboxDirMsg.flags = static_cast<AppFlagsIndex>(flagIndex);
+        }
         if (BundleAppSpawnClient::GetInstance().RemoveSandboxDir(removeSandboxDirMsg) != 0) {
             LOG_E(BMS_TAG_INSTALLER, "removeSandboxDir failed");
         }
@@ -1867,6 +1884,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
             }
             DeleteRouterInfo(bundleName);
             SaveUninstallBundleInfo(bundleName, installParam.isKeepData, uninstallBundleInfo);
+            UninstallDebugAppSandbox(bundleName, uid, oldInfo);
             return ERR_OK;
         }
         auto removeRes = RemoveBundleUserData(oldInfo, installParam.isKeepData);
@@ -1874,6 +1892,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
             return removeRes;
         }
         SaveUninstallBundleInfo(bundleName, installParam.isKeepData, uninstallBundleInfo);
+        UninstallDebugAppSandbox(bundleName, uid, oldInfo);
         return ERR_OK;
     }
 
@@ -2166,10 +2185,6 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
         return result;
     }
 
-    // delivery sign profile to code signature
-    result = DeliveryProfileToCodeSign();
-    CHECK_RESULT(result, "delivery profile failed %{public}d");
-
     ScopeGuard bundleGuard([&] { RemoveBundleAndDataDir(info, false); });
     std::string modulePath = info.GetAppCodePath() + ServiceConstants::PATH_SEPARATOR + modulePackage_;
     result = ExtractModule(info, modulePath);
@@ -2407,23 +2422,7 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
     LOG_D(BMS_TAG_INSTALLER, "ProcessModuleUpdate killProcess = %{public}d", killProcess);
     // reboot scan case will not kill the bundle
     if (killProcess) {
-        // kill the bundle process during updating
-        if (!AbilityManagerHelper::UninstallApplicationProcesses(
-            oldInfo.GetApplicationName(), oldInfo.GetUid(userId_), true)) {
-            LOG_E(BMS_TAG_INSTALLER, "fail to kill running application");
-            return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-        }
-        InnerBundleUserInfo userInfo;
-        if (!oldInfo.GetInnerBundleUserInfo(userId_, userInfo)) {
-            LOG_E(BMS_TAG_INSTALLER, "the origin application is not installed at current user");
-            return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
-        }
-        for (auto &cloneInfo : userInfo.cloneInfos) {
-            if (!AbilityManagerHelper::UninstallApplicationProcesses(
-                oldInfo.GetApplicationName(), cloneInfo.second.uid, true, std::stoi(cloneInfo.first))) {
-                LOG_E(BMS_TAG_INSTALLER, "fail to kill clone application");
-            }
-        }
+        UpdateKillApplicationProcess(oldInfo);
     }
 
     oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::UPDATING_EXISTED_START);
@@ -3769,7 +3768,6 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
         DEBUG_APP_IDENTIFIER : hapVerifyRes[0].GetProvisionInfo().bundleInfo.appIdentifier;
     SetAppDistributionType(infos);
     UpdateExtensionSandboxInfo(infos, hapVerifyRes);
-    SetInstallSourceToAppInfo(infos, installParam);
     return ret;
 }
 
@@ -3952,7 +3950,16 @@ void BaseBundleInstaller::RemoveOldExtensionDirs() const
 std::string BaseBundleInstaller::GetInstallSource(const InstallParam &installParam) const
 {
     if (installParam.isPreInstallApp) {
-        return INSTALL_SOURCE_PREINSTALL;
+        switch (installParam.preinstallSourceFlag) {
+            case ApplicationInfoFlag::FLAG_BOOT_INSTALLED:
+                return ServiceConstants::INSTALL_SOURCE_PREINSTALL;
+            case ApplicationInfoFlag::FLAG_OTA_INSTALLED:
+                return ServiceConstants::INSTALL_SOURCE_OTA;
+            case ApplicationInfoFlag::FLAG_RECOVER_INSTALLED:
+                return ServiceConstants::INSTALL_SOURCE_RECOVERY;
+            default:
+                return ServiceConstants::INSTALL_SOURCE_PREINSTALL;
+        }
     }
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
@@ -3968,21 +3975,13 @@ std::string BaseBundleInstaller::GetInstallSource(const InstallParam &installPar
     return callingBundleName;
 }
 
-void BaseBundleInstaller::SetInstallSourceToAppInfo(std::unordered_map<std::string, InnerBundleInfo> &infos,
-    const InstallParam &installParam) const
-{
-    std::string installSource = GetInstallSource(installParam);
-    for (auto &info : infos) {
-        info.second.SetInstallSource(installSource);
-    }
-}
-
-void BaseBundleInstaller::SetApplicationFlagsForPreinstallSource(
+void BaseBundleInstaller::SetApplicationFlagsAndInstallSource(
     std::unordered_map<std::string, InnerBundleInfo> &infos, const InstallParam &installParam) const
 {
     std::string installSource = GetInstallSource(installParam);
     for (auto &info : infos) {
         info.second.SetApplicationFlags(installParam.preinstallSourceFlag);
+        info.second.SetInstallSource(installSource);
     }
 }
 
@@ -4310,7 +4309,7 @@ ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std:
         }
         for (auto &cloneInfo : userInfo.cloneInfos) {
             if (!AbilityManagerHelper::UninstallApplicationProcesses(
-                info.GetApplicationName(), cloneInfo.second.uid, true, std::stoi(cloneInfo.first))) {
+                info.GetApplicationName(), cloneInfo.second.uid, true, atoi(cloneInfo.first.c_str()))) {
                 LOG_W(BMS_TAG_INSTALLER, "fail to kill clone application");
             }
         }
@@ -6505,6 +6504,9 @@ bool BaseBundleInstaller::SetDisposedRuleWhenBundleUpdateStart(
         appControlMgr->SetDisposedRuleOnlyForBms(oldBundleInfo.GetAppId());
     }
     return needSetDisposeRule_;
+#else
+    LOG_W(BMS_TAG_INSTALLER, "app control is disable");
+    return false;
 #endif
 }
 
@@ -6523,6 +6525,53 @@ bool BaseBundleInstaller::DeleteDisposedRuleWhenBundleUpdateEnd(const InnerBundl
 
     appControlMgr->DeleteDisposedRuleOnlyForBms(oldBundleInfo.GetAppId());
     return true;
+#else
+    LOG_W(BMS_TAG_INSTALLER, "app control is disable");
+    return false;
+#endif
+}
+
+bool BaseBundleInstaller::SetDisposedRuleWhenBundleUninstallStart(
+    const std::string &bundleName, const std::string &appId, bool isMultiUser)
+{
+#ifdef BUNDLE_FRAMEWORK_APP_CONTROL
+    if (isMultiUser) {
+        return false;
+    }
+    LOG_I(BMS_TAG_INSTALLER, "set bms disposed rule when -n :%{public}s uninstall start",
+        bundleName.c_str());
+    std::shared_ptr<AppControlManager> appControlMgr = DelayedSingleton<AppControlManager>::GetInstance();
+    if (appControlMgr == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "appControlMgr is nullptr, when -n :%{public}s uninstall start",
+            bundleName.c_str());
+        return false;
+    }
+    appControlMgr->SetDisposedRuleOnlyForBms(appId);
+    return true;
+#else
+    LOG_W(BMS_TAG_INSTALLER, "app control is disable");
+    return false;
+#endif
+}
+
+bool BaseBundleInstaller::DeleteDisposedRuleWhenBundleUninstallEnd(
+    const std::string &bundleName, const std::string &appId, bool isMultiUser)
+{
+#ifdef BUNDLE_FRAMEWORK_APP_CONTROL
+    if (isMultiUser) {
+        return false;
+    }
+    LOG_I(BMS_TAG_INSTALLER, "delete bms disposed rule when -n :%{public}s uninstall end", bundleName.c_str());
+    std::shared_ptr<AppControlManager> appControlMgr = DelayedSingleton<AppControlManager>::GetInstance();
+    if (appControlMgr == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "appControlMgr is nullptr, when -n :%{public}s uninstall end", bundleName.c_str());
+        return false;
+    }
+    appControlMgr->DeleteDisposedRuleOnlyForBms(appId);
+    return true;
+#else
+    LOG_W(BMS_TAG_INSTALLER, "app control is disable");
+    return false;
 #endif
 }
 
@@ -6602,6 +6651,114 @@ bool BaseBundleInstaller::RecoverHapToken(const std::string &bundleName, const i
         }
     }
     return false;
+}
+
+std::string BaseBundleInstaller::GetAssetAccessGroups(const std::string &bundleName)
+{
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "DataMgr null");
+        return Constants::EMPTY_STRING;
+    }
+    std::vector<std::string> assetAccessGroups;
+    ErrCode ret = dataMgr_->GetAssetAccessGroups(bundleName, assetAccessGroups);
+    if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "GetAssetAccessGroups failed, ret=%{public}d", ret);
+        return Constants::EMPTY_STRING;
+    }
+    std::string assetAccessGroupsStr;
+    if (!assetAccessGroups.empty()) {
+        std::stringstream assetAccessGroupsStream;
+        std::copy(assetAccessGroups.begin(), assetAccessGroups.end(),
+            std::ostream_iterator<std::string>(assetAccessGroupsStream, ","));
+        assetAccessGroupsStr = assetAccessGroupsStream.str();
+        if (!assetAccessGroupsStr.empty()) {
+            assetAccessGroupsStr.pop_back();
+        }
+    }
+    return assetAccessGroupsStr;
+}
+
+std::string BaseBundleInstaller::GetDeveloperId(const std::string &bundleName)
+{
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "DataMgr null");
+        return Constants::EMPTY_STRING;
+    }
+    std::string developerId;
+    ErrCode ret = dataMgr_->GetDeveloperId(bundleName, developerId);
+    if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "GetDeveloperId failed, ret=%{public}d", ret);
+    }
+    return developerId;
+}
+
+void BaseBundleInstaller::GetModuleNames(const std::string &bundleName, std::vector<std::string> &moduleNames)
+{
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "DataMgr null");
+        return;
+    }
+    dataMgr_->GetBundleModuleNames(bundleName, moduleNames);
+}
+
+void BaseBundleInstaller::UpdateKillApplicationProcess(const InnerBundleInfo &oldInfo)
+{
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "DataMgr null");
+        return;
+    }
+    auto currentBundleUserIds = dataMgr_->GetUserIds(bundleName_);
+    //kill the bundle process in all user during updating
+    for (auto userId : currentBundleUserIds) {
+        // kill the bundle process during updating
+        if (!AbilityManagerHelper::UninstallApplicationProcesses(
+            oldInfo.GetApplicationName(), oldInfo.GetUid(userId), true)) {
+            LOG_W(BMS_TAG_INSTALLER, "fail to kill running application");
+        }
+        InnerBundleUserInfo userInfo;
+        if (!oldInfo.GetInnerBundleUserInfo(userId, userInfo)) {
+            LOG_W(BMS_TAG_INSTALLER, "the origin application is not installed at current user");
+            continue;
+        }
+        for (auto &cloneInfo : userInfo.cloneInfos) {
+            if (!AbilityManagerHelper::UninstallApplicationProcesses(
+                oldInfo.GetApplicationName(), cloneInfo.second.uid, true, atoi(cloneInfo.first.c_str()))) {
+                LOG_W(BMS_TAG_INSTALLER, "fail to kill clone application");
+            }
+        }
+    }
+}
+
+ErrCode BaseBundleInstaller::CheckPreAppAllowHdcInstall(const InstallParam &installParam,
+    const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
+{
+    if (!installParam.isCallByShell || sysEventInfo_.callingUid == Constants::ROOT_UID) {
+        return ERR_OK;
+    }
+
+    if (hapVerifyRes.empty()) {
+        LOG_W(BMS_TAG_INSTALLER, "hapVerifyRes empty");
+        return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
+    }
+    
+    Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes.begin()->GetProvisionInfo();
+    if (provisionInfo.distributionType != Security::Verify::AppDistType::OS_INTEGRATION) {
+        return ERR_OK;
+    }
+
+    if (provisionInfo.type != Security::Verify::ProvisionType::RELEASE) {
+        return ERR_OK;
+    }
+
+    auto privileges = provisionInfo.appPrivilegeCapabilities;
+    if (find(privileges.begin(), privileges.end(), PRIVILEGE_ALLOW_HDC_INSTALL) != privileges.end()) {
+        return ERR_OK;
+    }
+
+    if (IsRdDevice()) {
+        return ERR_OK;
+    }
+    return ERR_APPEXECFWK_INSTALL_OS_INTEGRATION_BUNDLE_NOT_ALLOWED_FOR_SHELL;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

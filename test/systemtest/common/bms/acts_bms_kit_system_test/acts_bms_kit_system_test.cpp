@@ -39,6 +39,7 @@
 #include "launcher_ability_resource_info.h"
 #include "nativetoken_kit.h"
 #include "nlohmann/json.hpp"
+#include "process_cache_callback_host.h"
 #include "status_receiver_host.h"
 #include "system_ability_definition.h"
 #include "testConfigParser.h"
@@ -102,6 +103,7 @@ const size_t ODID_LENGTH = 36;
 const int32_t TEST_INSTALLER_UID = 100;
 const int32_t TEST_APP_INDEX1 = 1;
 const int32_t TEST_APP_INDEX2 = 2;
+const int32_t MAX_WAITING_TIME = 600;
 }  // namespace
 
 namespace OHOS {
@@ -168,6 +170,62 @@ void BundleStatusCallbackImpl::OnBundleStateChanged(
         resultMsg.c_str(),
         bundleName.c_str());
 }
+
+class ProcessCacheCallbackImpl : public ProcessCacheCallbackHost {
+public:
+    ProcessCacheCallbackImpl() : cacheStat_(std::make_shared<std::promise<uint64_t>>()),
+        succeed_(std::make_shared<std::promise<bool>>()) {}
+    ~ProcessCacheCallbackImpl() override
+    {}
+    void OnGetAllBundleCacheFinished(uint64_t cacheStat) override;
+    void OnCleanAllBundleCacheFinished(bool succeed) override;
+    uint64_t GetCacheStat();
+    bool GetDelRet();
+private:
+    std::shared_ptr<std::promise<uint64_t>> cacheStat_;
+    std::shared_ptr<std::promise<bool>> succeed_;
+    DISALLOW_COPY_AND_MOVE(ProcessCacheCallbackImpl);
+};
+ 
+void ProcessCacheCallbackImpl::OnGetAllBundleCacheFinished(uint64_t cacheStat)
+{
+    if (cacheStat_ != nullptr) {
+        cacheStat_->set_value(cacheStat);
+    }
+}
+
+void ProcessCacheCallbackImpl::OnCleanAllBundleCacheFinished(bool succeed)
+{
+    if (succeed_ != nullptr) {
+        succeed_->set_value(succeed);
+    }
+}
+ 
+uint64_t ProcessCacheCallbackImpl::GetCacheStat()
+{
+    if (cacheStat_ != nullptr) {
+        auto future = cacheStat_->get_future();
+        std::chrono::milliseconds span(MAX_WAITING_TIME);
+        if (future.wait_for(span) == std::future_status::timeout) {
+            return 0;
+        }
+        return future.get();
+    }
+    return 0;
+};
+
+bool ProcessCacheCallbackImpl::GetDelRet()
+{
+    if (succeed_ != nullptr) {
+        auto future = succeed_->get_future();
+        std::chrono::milliseconds span(MAX_WAITING_TIME);
+        if (future.wait_for(span) == std::future_status::timeout) {
+            return false;
+        }
+        return future.get();
+    }
+    return false;
+};
 
 class CleanCacheCallBackImpl : public CleanCacheCallbackHost {
 public:
@@ -9912,5 +9970,64 @@ HWTEST_F(ActsBmsKitSystemTest, GetAllBundleDirs_0002, Function | MediumTest | Le
 
     std::cout << "END GetAllBundleDirs_0002" << std::endl;
 }
+
+/**
+ * @tc.number: GetAllBundleCacheStat_0001
+ * @tc.name: test GetAllBundleCacheStat interface
+ * @tc.desc: 1. call GetAllBundleCacheStat
+ */
+HWTEST_F(ActsBmsKitSystemTest, GetAllBundleCacheStat_0001, Function | MediumTest | Level1)
+{
+    std::cout << "START GetAllBundleCacheStat_0001" << std::endl;
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    EXPECT_NE(bundleMgrProxy, nullptr);
+    if (bundleMgrProxy != nullptr) {
+        setuid(Constants::STORAGE_MANAGER_UID);
+        sptr<ProcessCacheCallbackImpl> getCache = new (std::nothrow) ProcessCacheCallbackImpl();
+        ErrCode ret;
+        if (getCache == nullptr) {
+            ret = bundleMgrProxy->GetAllBundleCacheStat(getCache);
+            EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+        }
+        ret = bundleMgrProxy->GetAllBundleCacheStat(getCache);
+        EXPECT_EQ(ret, ERR_OK);
+        setuid(Constants::FOUNDATION_UID);
+        ret = bundleMgrProxy->GetAllBundleCacheStat(getCache);
+        EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+        delete getCache;
+        getCache = nullptr;
+    }
+    std::cout << "END GetAllBundleCacheStat_0001" << std::endl;
+}
+
+/**
+ * @tc.number: CleanAllBundleCache_0001
+ * @tc.name: test CleanAllBundleCache interface
+ * @tc.desc: 1. call CleanAllBundleCache
+ */
+HWTEST_F(ActsBmsKitSystemTest, CleanAllBundleCache_0001, Function | MediumTest | Level1)
+{
+    std::cout << "START CleanAllBundleCache_0001" << std::endl;
+    sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
+    EXPECT_NE(bundleMgrProxy, nullptr);
+    if (bundleMgrProxy != nullptr) {
+        setuid(Constants::STORAGE_MANAGER_UID);
+        sptr<ProcessCacheCallbackImpl> delCache = new (std::nothrow) ProcessCacheCallbackImpl();
+        ErrCode ret;
+        if (delCache == nullptr) {
+            ret = bundleMgrProxy->CleanAllBundleCache(delCache);
+            EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+        }
+        ret = bundleMgrProxy->CleanAllBundleCache(delCache);
+        EXPECT_EQ(ret, ERR_OK);
+        setuid(Constants::FOUNDATION_UID);
+        ret = bundleMgrProxy->CleanAllBundleCache(delCache);
+        EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+        delete delCache;
+        delCache = nullptr;
+    }
+    std::cout << "END CleanAllBundleCache_0001" << std::endl;
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS

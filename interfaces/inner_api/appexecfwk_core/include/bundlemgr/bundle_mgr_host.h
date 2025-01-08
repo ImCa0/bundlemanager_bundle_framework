@@ -679,6 +679,10 @@ private:
 
     ErrCode HandleGetAllBundleStats(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleGetAllBundleCacheStat(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleCleanAllBundleCache(MessageParcel &data, MessageParcel &reply);
+
     ErrCode HandleGetExtendResourceManager(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleCheckAbilityEnableInstall(MessageParcel &data, MessageParcel &reply);
@@ -885,6 +889,8 @@ private:
 
     template<typename T>
     ErrCode ReadParcelInfoIntelligent(MessageParcel &data, T &parcelInfo);
+
+    ErrCode WriteParcelableIntoAshmem(MessageParcel &tempParcel, MessageParcel &reply);
 
     std::mutex bundleAshmemMutex_;
     int32_t ashmemNum_ = 0;

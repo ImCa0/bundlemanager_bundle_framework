@@ -40,6 +40,7 @@ constexpr const char* DIR_EL3 = "el3";
 constexpr const char* DIR_EL4 = "el4";
 constexpr const char* DIR_EL5 = "el5";
 const std::vector<std::string> BUNDLE_EL = {DIR_EL1, DIR_EL2, DIR_EL3, DIR_EL4};
+const std::vector<std::string> FULL_BUNDLE_EL = {DIR_EL1, DIR_EL2, DIR_EL3, DIR_EL4, DIR_EL5};
 constexpr const char* ARM_EABI = "armeabi";
 constexpr const char* ARM_EABI_V7A = "armeabi-v7a";
 constexpr const char* ARM64_V8A = "arm64-v8a";
@@ -198,6 +199,10 @@ const std::set<std::string> SINGLETON_WHITE_LIST = {
 };
 // group
 constexpr int16_t DATA_GROUP_DIR_MODE = 02770;
+//install source
+constexpr const char* INSTALL_SOURCE_PREINSTALL = "pre-installed";
+constexpr const char* INSTALL_SOURCE_OTA = "ota";
+constexpr const char* INSTALL_SOURCE_RECOVERY = "recovery";
 }  // namespace ServiceConstants
 }  // namespace AppExecFwk
 }  // namespace OHOS

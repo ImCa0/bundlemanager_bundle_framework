@@ -64,6 +64,7 @@
 
 #include "router_data_storage_rdb.h"
 #include "shortcut_data_storage_rdb.h"
+#include "system_ability_helper.h"
 #include "ohos_account_kits.h"
 #include "xcollie_helper.h"
 
@@ -3611,6 +3612,74 @@ bool BundleDataMgr::HasUserInstallInBundle(
     }
 
     return infoItem->second.HasInnerBundleUserInfo(userId);
+}
+
+#ifdef ABILITY_RUNTIME_ENABLE
+std::vector<int32_t> BundleDataMgr::GetNoRunningBundleCloneIndexes(const sptr<IAppMgr> appMgrProxy,
+    const std::string &bundleName, const std::vector<int32_t> &cloneAppIndexes) const
+{
+    std::vector<int32_t> noRunningCloneAppIndexes;
+    if (appMgrProxy == nullptr) {
+        APP_LOGW("CleanBundleCache fail to find the app mgr service to check app is running");
+        return noRunningCloneAppIndexes;
+    }
+
+    for (const auto &appIndex : cloneAppIndexes) {
+        bool running = SystemAbilityHelper::IsAppRunning(appMgrProxy, bundleName, appIndex);
+        if (running) {
+            APP_LOGW("No del cache for %{public}s[%{public}d]: is running", bundleName.c_str(), appIndex);
+            continue;
+        }
+        noRunningCloneAppIndexes.emplace_back(appIndex);
+    }
+    return noRunningCloneAppIndexes;
+}
+#endif
+
+void BundleDataMgr::GetCleanBundleCacheInfos(const int32_t userId, std::vector<std::tuple<std::string,
+    std::vector<std::string>, std::vector<int32_t>>> &validBundles) const
+{
+#ifdef ABILITY_RUNTIME_ENABLE
+    sptr<IAppMgr> appMgrProxy = iface_cast<IAppMgr>(SystemAbilityHelper::GetSystemAbility(APP_MGR_SERVICE_ID));
+    if (appMgrProxy == nullptr) {
+        APP_LOGE("CleanBundleCache fail to find the app mgr service to check app is running");
+        return;
+    }
+#endif
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    for (const auto &item : bundleInfos_) {
+        const InnerBundleInfo &info = item.second;
+        std::string bundleName = info.GetBundleName();
+        std::string bundleNameDir = bundleName;
+        ApplicationInfo applicationInfo;
+        ErrCode ret = info.GetApplicationInfoV9(static_cast<int32_t>(GetApplicationFlag::GET_APPLICATION_INFO_DEFAULT),
+            userId, applicationInfo);
+        if (ret != ERR_OK || !applicationInfo.userDataClearable) {
+            APP_LOGW("GetApplicationInfoV9 failed or is not clearable, bundleName:%{public}s, userid:%{public}d",
+                bundleName.c_str(), userId);
+            continue;
+        }
+        std::vector<std::string> moduleNameList;
+        info.GetModuleNames(moduleNameList);
+        std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexesByInnerBundleInfo(info, userId);
+        cloneAppIndexes.emplace_back(0);
+        std::vector<int32_t> allAppIndexes;
+        // add atomic service
+        if (info.GetApplicationBundleType() == BundleType::ATOMIC_SERVICE) {
+            std::string atomicServiceName;
+            AccountSA::OhosAccountInfo accountInfo;
+            auto ret = GetDirForAtomicServiceByUserId(bundleName, userId, accountInfo, atomicServiceName);
+            if (ret == ERR_OK && !atomicServiceName.empty()) {
+                bundleNameDir = atomicServiceName;
+                APP_LOGD("atomicServiceName: %{public}s", atomicServiceName.c_str());
+            }
+        }
+#ifdef ABILITY_RUNTIME_ENABLE
+        allAppIndexes = GetNoRunningBundleCloneIndexes(appMgrProxy, bundleName, cloneAppIndexes);
+#endif
+        validBundles.emplace_back(std::make_tuple(bundleNameDir, moduleNameList, allAppIndexes));
+    }
+    return;
 }
 
 bool BundleDataMgr::GetBundleStats(const std::string &bundleName,
@@ -8513,18 +8582,18 @@ void BundleDataMgr::HandleOTACodeEncryption()
         XCollieHelper::SetRecoveryTimer(FUNCATION_HANDLE_OTA_CODE_ENCRYPTION, OTA_CODE_ENCRYPTION_TIMEOUT);
     ScopeGuard cancelTimerIdGuard([timerId] { XCollieHelper::CancelTimer(timerId); });
     APP_LOGI("begin");
-    std::vector<std::string> noEncrytedKeyBundles;
+    std::vector<std::string> withoutKeyBundles;
+    std::vector<std::string> withKeyBundles;
     {
         std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
         for (const auto &item : bundleInfos_) {
-            bool needResetFlag = false;
-            item.second.HandleOTACodeEncryption(needResetFlag);
-            if (needResetFlag) {
-                noEncrytedKeyBundles.emplace_back(item.first);
-            }
+            item.second.HandleOTACodeEncryption(withoutKeyBundles, withKeyBundles);
         }
     }
-    for (const std::string &bundleName : noEncrytedKeyBundles) {
+    for (const std::string &bundleName : withKeyBundles) {
+        UpdateAppEncryptedStatus(bundleName, true, 0, true);
+    }
+    for (const std::string &bundleName : withoutKeyBundles) {
         UpdateAppEncryptedStatus(bundleName, false, 0, true);
     }
     APP_LOGI("end");
@@ -9584,6 +9653,7 @@ ErrCode BundleDataMgr::GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &
     }
     return ERR_OK;
 }
+
 void BundleDataMgr::RestoreUidAndGidFromUninstallInfo()
 {
     std::unique_lock<std::shared_mutex> lock(bundleIdMapMutex_);
@@ -9615,6 +9685,31 @@ void BundleDataMgr::RestoreUidAndGidFromUninstallInfo()
     for (const auto &item : uninstallBundleIdMap) {
         bundleIdMap_.emplace(item.first, item.second);
     }
+}
+
+ErrCode BundleDataMgr::GetAssetAccessGroups(const std::string &bundleName,
+    std::vector<std::string> &assetAccessGroups) const
+{
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGE("%{public}s not exist", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    assetAccessGroups = item->second.GetAssetAccessGroups();
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::GetDeveloperId(const std::string &bundleName, std::string &developerId) const
+{
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGE("%{public}s not exist", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    developerId = item->second.GetDeveloperId();
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

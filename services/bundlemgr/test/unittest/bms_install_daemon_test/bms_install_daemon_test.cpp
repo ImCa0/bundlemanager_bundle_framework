@@ -1446,7 +1446,7 @@ HWTEST_F(BmsInstallDaemonTest, Marshalling_0100, Function | SmallTest | Level0)
     EXPECT_EQ("[ srcPath :" +  HAP_FILE_PATH
             + ", targetPath = " + TEST_PATH
             + ", cpuAbi = " + TEST_CPU_ABI
-            + ", extractFileType = An]", value);
+            + ", extractFileType = An, needRemoveOld = false]", value);
     extractParam.Unmarshalling(parcel);
 }
 
@@ -1577,6 +1577,20 @@ HWTEST_F(BmsInstallDaemonTest, GetDiskUsage_0100, Function | SmallTest | Level0)
     std::string dir = "dir/path/";
     bool isRealPath = true;
     int64_t ret = hostImpl.GetDiskUsage(dir, isRealPath);
+    EXPECT_EQ(ret, 0);
+}
+
+/**
+ * @tc.number: GetDiskUsageFromPath_0100
+ * @tc.name: test function of InstallHostImpl
+ * @tc.desc: 1. test GetDiskUsageFromPath
+*/
+HWTEST_F(BmsInstallDaemonTest, GetDiskUsageFromPath_0100, Function | SmallTest | Level0)
+{
+    InstalldHostImpl hostImpl;
+    std::vector<std::string> path;
+    path.emplace_back("dir/path/");
+    int64_t ret = hostImpl.GetDiskUsageFromPath(path);
     EXPECT_EQ(ret, 0);
 }
 
