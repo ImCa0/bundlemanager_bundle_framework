@@ -7530,7 +7530,7 @@ HWTEST_F(BmsBundleDataMgrTest, BundleDataMgr_0400, Function | SmallTest | Level1
     InnerBundleInfo innerBundleInfo;
     innerBundleInfo.bundleStatus_ = AppExecFwk::InnerBundleInfo::BundleStatus::DISABLED;
     ErrCode ret = bundleDataMgr->CheckInnerBundleInfoWithFlagsV9(innerBundleInfo, 0, 100, 1);
-    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_APPLICATION_DISABLED);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 }
 
 /**
@@ -7959,5 +7959,50 @@ HWTEST_F(BmsBundleDataMgrTest, RestoreUidAndGidFromUninstallInfo_0100, Function 
     EXPECT_EQ(restoreBundleName, BUNDLE_NAME_TEST);
     bundleDataMgr->DeleteUninstallBundleInfo(BUNDLE_NAME_TEST, USERID);
     bundleDataMgr->bundleIdMap_.erase(bundleId);
+}
+
+/**
+ * @tc.number: GetSignatureInfo_0001
+ * @tc.name: GetSignatureInfo_0001
+ * ShortcutInfo
+ * @tc.desc: test GetSignatureInfo_0001(MessageParcel &data, MessageParcel &reply)
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetSignatureInfo_0001, Function | MediumTest | Level1)
+{
+    std::shared_ptr<BundleDataMgr> localBundleDataMgr = std::make_shared<BundleDataMgr>();
+    EXPECT_NE(localBundleDataMgr, nullptr);
+    SignatureInfo signatureInfo;
+    ErrCode ret = localBundleDataMgr->GetSignatureInfo(100, signatureInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetSignatureInfo_0002
+ * @tc.name: GetSignatureInfo_0002
+ * ShortcutInfo
+ * @tc.desc: test GetSignatureInfo_0002(MessageParcel &data, MessageParcel &reply)
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetSignatureInfo_0002, Function | MediumTest | Level1)
+{
+    sptr<ISystemAbilityManager> systemAbilityManager =
+        SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
+    sptr<IRemoteObject> remoteObject = systemAbilityManager->GetSystemAbility(BUNDLE_MGR_SERVICE_SYS_ABILITY_ID);
+    std::shared_ptr<BundleMgrProxy> localBundleMgrProxy = std::make_shared<BundleMgrProxy>(remoteObject);
+    SignatureInfo signatureInfo;
+    ErrCode ret = localBundleMgrProxy->GetSignatureInfo(100, signatureInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: GetSignatureInfo_0003
+ * @tc.name: GetSignatureInfo_0003
+ * ShortcutInfo
+ * @tc.desc: test GetSignatureInfo_0003(MessageParcel &data, MessageParcel &reply)
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetSignatureInfo_0003, Function | MediumTest | Level1)
+{
+    SignatureInfo signatureInfo;
+    ErrCode ret = bundleMgrHostImpl_->GetSignatureInfo(100, signatureInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 }
 } // OHOS
