@@ -327,7 +327,7 @@ ErrCode BundleMgrHostImpl::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundl
         LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleNameForUid failed uid:%{public}d", uid);
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
-    return dataMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId, appIndex);
+    return dataMgr->GetBundleInfoForSelf(bundleName, flags, bundleInfo, userId, appIndex);
 }
 
 ErrCode BundleMgrHostImpl::GetDependentBundleInfo(const std::string &sharedBundleName,
