@@ -490,6 +490,7 @@ bool BMSEventHandler::AnalyzeUserData(
     innerBundleUserInfo.gids.emplace_back(fileStat.gid);
     innerBundleUserInfo.installTime = fileStat.lastModifyTime;
     innerBundleUserInfo.updateTime = innerBundleUserInfo.installTime;
+    innerBundleUserInfo.firstInstallTime = innerBundleUserInfo.installTime;
     auto accessTokenIdEx = OHOS::Security::AccessToken::AccessTokenKit::GetHapTokenIDEx(
         innerBundleUserInfo.bundleUserInfo.userId, userDataBundleName, 0);
     if (accessTokenIdEx.tokenIdExStruct.tokenID == 0) {

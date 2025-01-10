@@ -157,6 +157,13 @@ ErrCode BundleMultiUserInstaller::ProcessBundleInstall(const std::string &bundle
     int64_t now = BundleUtil::GetCurrentTime();
     newUserInfo.installTime = now;
     newUserInfo.updateTime = now;
+    FirstInstallBundleInfo firstInstallBundleInfo;
+    dataMgr_->GetFirstInstallBundleInfo(bundleName, firstInstallBundleInfo);
+    if (firstInstallBundleInfo.userInfos.find(std::to_string(userId)) != firstInstallBundleInfo.userInfos.end()) {
+        newUserInfo.firstInstallTime = firstInstallBundleInfo.userInfos[std::to_string(userId)].firstInstallTime;
+    } else {
+        newUserInfo.firstInstallTime = info.IsPreInstallApp() ? ServiceConstants::PREINSTALL_FIRST_INSTALL_TIME : now;
+    }
 
     ScopeGuard createUserDataDirGuard([&] { RemoveDataDir(bundleName, userId); });
     ErrCode result = CreateDataDir(info, userId, uid);
