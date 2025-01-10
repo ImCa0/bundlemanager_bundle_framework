@@ -1371,6 +1371,9 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     // check mark install finish
     result = MarkInstallFinish();
     CHECK_RESULT_WITH_ROLLBACK(result, "mark install finish failed %{public}d", newInfos, oldInfo);
+    if (!SaveFirstInstallBundleInfo(bundleName_, userId_)) {
+        LOG_W(BMS_TAG_INSTALLER, "save first install bundle info failed, -n:%{public}s", bundleName_.c_str());
+    }
     // create data group dir
     ScopeGuard groupDirGuard([&] { DeleteGroupDirsForException(oldInfo); });
     CreateDataGroupDirs(hapVerifyResults, oldInfo);
@@ -2052,6 +2055,9 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
                     return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
                 }
             }
+            if (!SaveFirstInstallBundleInfo(bundleName, userId_)) {
+                LOG_W(BMS_TAG_INSTALLER, "save first install bundle info failed, -n:%{public}s", bundleName_.c_str());
+            }
             UtdHandler::InstallUtdAsync(bundleName, userId_);
             GenerateNewUserDataGroupInfos(oldInfo);
             return ERR_OK;
@@ -2204,7 +2210,9 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
     }
 
     uid = info.GetUid(userId_);
-    info.SetBundleInstallTime(BundleUtil::GetCurrentTimeMs(), userId_);
+    int64_t currentTime = BundleUtil::GetCurrentTimeMs();
+    info.SetBundleInstallTime(currentTime, userId_);
+    SetFirstInstallTime(bundleName_, currentTime, info);
     tempInfo_.SetTempBundleInfo(info);
     stateGuard.Dismiss();
     bundleGuard.Dismiss();
@@ -3149,6 +3157,34 @@ void BaseBundleInstaller::DeleteUninstallBundleInfo(const std::string &bundleNam
     if (!dataMgr_->DeleteUninstallBundleInfo(bundleName, userId_)) {
         LOG_E(BMS_TAG_INSTALLER, "delete failed");
     }
+}
+
+void BaseBundleInstaller::SetFirstInstallTime(const std::string &bundleName, const int64_t &time,
+    InnerBundleInfo &info)
+{
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "init data manager failed");
+        return;
+    }
+    if (!dataMgr_->GetFirstInstallBundleInfo(bundleName, userId_, firstInstallBundleInfo_)) {
+        firstInstallBundle_ = true;
+        firstInstallBundleInfo_.firstInstallTime = info.IsPreInstallApp() ?
+            ServiceConstants::PREINSTALL_FIRST_INSTALL_TIME : time;
+    }
+    info.SetFirstInstallTime(firstInstallBundleInfo_.firstInstallTime, userId_);
+}
+
+bool BaseBundleInstaller::SaveFirstInstallBundleInfo(const std::string &bundleName, int32_t userId)
+{
+    if (!firstInstallBundle_) {
+        LOG_D(BMS_TAG_INSTALLER, "the application is not installed for the first time");
+        return false;
+    }
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "init data manager failed");
+        return false;
+    }
+    return dataMgr_->AddFirstInstallBundleInfo(bundleName, userId, firstInstallBundleInfo_);
 }
 
 bool BaseBundleInstaller::CheckInstallOnKeepData(const std::string &bundleName, bool isOTA,
@@ -4406,7 +4442,9 @@ ErrCode BaseBundleInstaller::CreateBundleUserData(InnerBundleInfo &innerBundleIn
         return result;
     }
 
-    innerBundleInfo.SetBundleInstallTime(BundleUtil::GetCurrentTimeMs(), userId_);
+    int64_t currentTime = BundleUtil::GetCurrentTimeMs();
+    innerBundleInfo.SetBundleInstallTime(currentTime, userId_);
+    SetFirstInstallTime(innerBundleInfo.GetBundleName(), currentTime, innerBundleInfo);
     InnerBundleUserInfo innerBundleUserInfo;
     if (!innerBundleInfo.GetInnerBundleUserInfo(userId_, innerBundleUserInfo)) {
         LOG_E(BMS_TAG_INSTALLER, "oldInfo do not have user");

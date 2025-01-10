@@ -344,6 +344,7 @@ void BMSEventHandler::BundleBootStartEvent()
     UpdateOtaFlag(OTAFlag::CHECK_BACK_UP_DIR);
     UpdateOtaFlag(OTAFlag::CHECK_RECOVERABLE_APPLICATION_INFO);
     UpdateOtaFlag(OTAFlag::CHECK_INSTALL_SOURCE);
+    UpdateOtaFlag(OTAFlag::CHECK_FIRST_INSTALL_TIME);
     PerfProfile::GetInstance().Dump();
 }
 
@@ -490,6 +491,7 @@ bool BMSEventHandler::AnalyzeUserData(
     innerBundleUserInfo.gids.emplace_back(fileStat.gid);
     innerBundleUserInfo.installTime = fileStat.lastModifyTime;
     innerBundleUserInfo.updateTime = innerBundleUserInfo.installTime;
+    innerBundleUserInfo.firstInstallTime = innerBundleUserInfo.installTime;
     auto accessTokenIdEx = OHOS::Security::AccessToken::AccessTokenKit::GetHapTokenIDEx(
         innerBundleUserInfo.bundleUserInfo.userId, userDataBundleName, 0);
     if (accessTokenIdEx.tokenIdExStruct.tokenID == 0) {
@@ -1214,6 +1216,7 @@ void BMSEventHandler::ProcessRebootBundle()
     RefreshQuotaForAllUid();
     ProcessCheckRecoverableApplicationInfo();
     ProcessCheckInstallSource();
+    ProcessCheckFirstInstallTime();
     // Driver update may cause shader cache invalidity and need to be cleared
     CleanAllBundleShaderCache();
 }
@@ -1624,6 +1627,30 @@ void BMSEventHandler::ProcessCheckInstallSource()
     LOG_D(BMS_TAG_DEFAULT, "Need to check install source");
     InnerProcessCheckInstallSource();
     UpdateOtaFlag(OTAFlag::CHECK_INSTALL_SOURCE);
+}
+
+void BMSEventHandler::ProcessCheckFirstInstallTime()
+{
+    bool hasCheck = false;
+    CheckOtaFlag(OTAFlag::CHECK_FIRST_INSTALL_TIME, hasCheck);
+    if (hasCheck) {
+        LOG_D(BMS_TAG_DEFAULT, "install first time has checked");
+        return;
+    }
+    LOG_D(BMS_TAG_DEFAULT, "Need to check install first install time");
+    InnerProcessCheckFirstInstallTime();
+    UpdateOtaFlag(OTAFlag::CHECK_FIRST_INSTALL_TIME);
+}
+
+void BMSEventHandler::InnerProcessCheckFirstInstallTime()
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return;
+    }
+
+    dataMgr->ProcessCheckFirstInstallTime();
 }
 
 void BMSEventHandler::InnerProcessCheckInstallSource()

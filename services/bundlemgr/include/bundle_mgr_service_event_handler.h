@@ -53,6 +53,7 @@ enum OTAFlag : uint32_t {
     CHECK_BACK_UP_DIR = 0x00001000,
     CHECK_RECOVERABLE_APPLICATION_INFO = 0x00002000,
     CHECK_INSTALL_SOURCE = 0x00004000,
+    CHECK_FIRST_INSTALL_TIME = 0x00008000,
 };
 
 enum class ScanResultCode : uint8_t {
@@ -533,6 +534,8 @@ private:
     void InnerProcessCheckRecoverableApplicationInfo();
     void ProcessCheckInstallSource();
     void InnerProcessCheckInstallSource();
+    void ProcessCheckFirstInstallTime();
+    void InnerProcessCheckFirstInstallTime();
     std::string ConvertApplicationFlagToInstallSource(int32_t flag);
 
     bool InnerProcessUninstallForExistPreBundle(const BundleInfo &installedInfo);
