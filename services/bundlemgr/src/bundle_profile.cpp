@@ -256,6 +256,7 @@ struct Ability {
     uint32_t iconId = 0;
     uint32_t labelId = 0;
     int32_t priority = 0;
+    uint32_t startWindowId = 0;
     uint32_t startWindowIconId = 0;
     uint32_t startWindowBackgroundId = 0;
     std::string name;
@@ -286,6 +287,7 @@ struct Ability {
     std::vector<Forms> formses;
     std::string startWindowIcon;
     std::string startWindowBackground;
+    std::string startWindow;
 };
 
 struct Js {
@@ -1360,6 +1362,20 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         ability.removeMissionAfterTerminate,
         false,
         g_parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_START_WINDOW,
+        ability.startWindow,
+        false,
+        g_parseResult);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_START_WINDOW_ID,
+        ability.startWindowId,
+        JsonType::NUMBER,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, Js &js)
@@ -2259,10 +2275,15 @@ bool ToAbilityInfo(
     abilityInfo.formEnabled = ability.formsEnabled;
     abilityInfo.backgroundModes = GetBackgroundModes(ability.backgroundModes);
     abilityInfo.isModuleJson = false;
-    abilityInfo.startWindowIcon = ability.startWindowIcon;
-    abilityInfo.startWindowIconId = ability.startWindowIconId;
-    abilityInfo.startWindowBackground = ability.startWindowBackground;
-    abilityInfo.startWindowBackgroundId = ability.startWindowBackgroundId;
+    if (ability.startWindow == Constants::EMPTY_STRING) {
+        abilityInfo.startWindowIcon = ability.startWindowIcon;
+        abilityInfo.startWindowIconId = ability.startWindowIconId;
+        abilityInfo.startWindowBackground = ability.startWindowBackground;
+        abilityInfo.startWindowBackgroundId = ability.startWindowBackgroundId;
+    } else {
+        abilityInfo.startWindow = ability.startWindow;
+        abilityInfo.startWindowId = ability.startWindowId;
+    }
     abilityInfo.removeMissionAfterTerminate = ability.removeMissionAfterTerminate;
     return true;
 }

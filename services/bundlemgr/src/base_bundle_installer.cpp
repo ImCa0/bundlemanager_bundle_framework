@@ -6481,6 +6481,11 @@ ErrCode BaseBundleInstaller::MarkInstallFinish()
         LOG_W(BMS_TAG_INSTALLER, "save mark failed, -n:%{public}s", bundleName_.c_str());
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
+    if (!dataMgr_->SetStartWindowResourceInfo(bundleName_, moduleName_, userId_)) {
+        LOG_E(BMS_TAG_INSTALLER, "set startWindow resource info failed, -n:%{public}s, -m:%{public}s",
+            bundleName_.c_str(), moduleName_.c_str());
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
     return ERR_OK;
 }
 
