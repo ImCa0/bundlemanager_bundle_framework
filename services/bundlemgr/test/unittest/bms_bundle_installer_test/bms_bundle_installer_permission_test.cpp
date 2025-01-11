@@ -562,7 +562,8 @@ HWTEST_F(BmsBundleInstallerPermissionTest, GetDiskUsageFromPath_0100, Function |
 {
     InstalldHostImpl installdHostImpl;
     std::vector<std::string> path;
-    auto ret = installdHostImpl.GetDiskUsageFromPath(path);
+    int64_t cacheSize = 0;
+    auto ret = installdHostImpl.GetDiskUsageFromPath(path, cacheSize);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
 }
 

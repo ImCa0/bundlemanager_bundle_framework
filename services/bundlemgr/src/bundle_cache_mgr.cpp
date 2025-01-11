@@ -73,7 +73,13 @@ void BundleCacheMgr::GetBundleCacheSize(const std::vector<std::tuple<std::string
         std::vector<int32_t> allCloneAppIndex = std::get<INDEX_CLONE_APP_INDEX>(item);
         for (const auto &appIndex : allCloneAppIndex) {
             std::vector<std::string> cachePaths = GetBundleCachePath(bundleName, userId, appIndex, moduleNames);
-            int64_t cacheSize = InstalldClient::GetInstance()->GetDiskUsageFromPath(cachePaths);
+            int64_t cacheSize = 0;
+            ErrCode code = InstalldClient::GetInstance()->GetDiskUsageFromPath(cachePaths, cacheSize);
+            if (code != ERR_OK) {
+                APP_LOGW("getDiskUsageFromPath failed bundleName: %{public}s appIndex: %{public}d code: %{public}d",
+                    bundleName.c_str(), appIndex, code);
+                continue;
+            }
             cacheStat += static_cast<uint64_t>(cacheSize);
         }
     }

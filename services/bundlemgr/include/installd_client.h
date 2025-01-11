@@ -97,9 +97,10 @@ public:
     /**
      * @brief Get disk usage for dir.
      * @param path Indicates the directory vector.
+     * @param usage Return disk usage.
      * @return Returns true if successfully; returns false otherwise.
      */
-    int64_t GetDiskUsageFromPath(const std::vector<std::string> &path);
+    ErrCode GetDiskUsageFromPath(const std::vector<std::string> &path, int64_t &usage);
     /**
      * @brief Clean all files in a bundle data directory.
      * @param bundleDir Indicates the data directory path that to be cleaned.

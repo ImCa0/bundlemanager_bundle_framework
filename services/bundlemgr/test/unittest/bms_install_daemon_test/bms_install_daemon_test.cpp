@@ -1590,7 +1590,8 @@ HWTEST_F(BmsInstallDaemonTest, GetDiskUsageFromPath_0100, Function | SmallTest |
     InstalldHostImpl hostImpl;
     std::vector<std::string> path;
     path.emplace_back("dir/path/");
-    int64_t ret = hostImpl.GetDiskUsageFromPath(path);
+    int64_t cacheSize = 0;
+    int64_t ret = hostImpl.GetDiskUsageFromPath(path, cacheSize);
     EXPECT_EQ(ret, 0);
 }
 

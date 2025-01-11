@@ -476,8 +476,10 @@ bool InstalldHost::HandleGetDiskUsageFromPath(MessageParcel &data, MessageParcel
         READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(String, data, path);
         cachePaths.emplace_back(path);
     }
-    ErrCode result = GetDiskUsageFromPath(cachePaths);
+    int64_t usage = 0;
+    ErrCode result = GetDiskUsageFromPath(cachePaths, usage);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int64, reply, usage);
     return true;
 }
 
