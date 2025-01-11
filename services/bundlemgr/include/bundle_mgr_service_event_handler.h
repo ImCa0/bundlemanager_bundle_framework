@@ -566,7 +566,8 @@ private:
     void ProcessSystemHspInstall(const PreScanInfo &preScanInfo);
     bool ProcessSystemHspInstall(const std::string &systemHspDir);
 
-    void AddStockAppProvisionInfoByOTA(const std::string &bundleName, const std::string &filePath);
+    void AddStockAppProvisionInfoByOTA(const std::string &bundleName, const std::string &filePath,
+        bool readFile = false);
     void UpdateAppDataSelinuxLabel(const std::string &bundleName, const std::string &apl,
         bool isPreInstall, bool debug);
     static bool IsQuickfixFlagExsit(const BundleInfo &bundleInfo);
@@ -627,7 +628,7 @@ private:
     void ListeningUserUnlocked() const;
     void RemoveUnreservedSandbox() const;
     void HandleSceneBoard() const;
-    void InnerProcessStockBundleProvisionInfo();
+    void static InnerProcessStockBundleProvisionInfo();
     void ProcessBundleProvisionInfo(const std::unordered_set<std::string> &allBundleNames);
     void ProcessSharedBundleProvisionInfo(const std::unordered_set<std::string> &allBundleNames);
     bool UpdateModuleByHash(const BundleInfo &oldBundleInfo, const InnerBundleInfo &newInfo) const;
@@ -651,6 +652,7 @@ private:
     void CleanAllBundleShaderCache() const;
     void CleanTempDir() const;
     bool CheckIsBundleUpdatedByHapPath(const BundleInfo &bundleInfo);
+    void CheckBundleProvisionInfo();
     // Used to mark Whether trigger OTA check
     bool needRebootOta_ = false;
     // Used to notify bundle scan status

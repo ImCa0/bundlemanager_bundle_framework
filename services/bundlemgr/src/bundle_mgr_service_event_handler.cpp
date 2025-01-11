@@ -365,6 +365,7 @@ void BMSEventHandler::BundleRebootStartEvent()
         HandlePreInstallException();
         ProcessRebootQuickFixBundleInstall(QUICK_FIX_APP_PATH, false);
         ProcessRebootQuickFixUnInstallAndRecover(QUICK_FIX_APP_RECOVER_FILE);
+        CheckBundleProvisionInfo();
         CheckALLResourceInfo();
     }
     // need process main bundle status
@@ -3599,12 +3600,13 @@ void BMSEventHandler::RemoveUnreservedSandbox() const
     LOG_I(BMS_TAG_DEFAULT, "RemoveUnreservedSandbox finish");
 }
 
-void BMSEventHandler::AddStockAppProvisionInfoByOTA(const std::string &bundleName, const std::string &filePath)
+void BMSEventHandler::AddStockAppProvisionInfoByOTA(const std::string &bundleName, const std::string &filePath,
+    bool readFile)
 {
     LOG_D(BMS_TAG_DEFAULT, "AddStockAppProvisionInfoByOTA bundleName: %{public}s", bundleName.c_str());
     // parse profile info
     Security::Verify::HapVerifyResult hapVerifyResult;
-    auto ret = BundleVerifyMgr::ParseHapProfile(filePath, hapVerifyResult);
+    auto ret = BundleVerifyMgr::ParseHapProfile(filePath, hapVerifyResult, readFile);
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_DEFAULT, "BundleVerifyMgr::HapVerify failed, bundleName: %{public}s, errCode: %{public}d",
             bundleName.c_str(), ret);
@@ -3693,15 +3695,35 @@ void BMSEventHandler::HandleSceneBoard() const
 void BMSEventHandler::InnerProcessStockBundleProvisionInfo()
 {
     LOG_D(BMS_TAG_DEFAULT, "InnerProcessStockBundleProvisionInfo start");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return;
+    }
     std::unordered_set<std::string> allBundleNames;
     if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAllAppProvisionInfoBundleName(allBundleNames)) {
         LOG_E(BMS_TAG_DEFAULT, "GetAllAppProvisionInfoBundleName failed");
         return;
     }
-    // process normal bundle
-    ProcessBundleProvisionInfo(allBundleNames);
-    // process shared bundle
-    ProcessSharedBundleProvisionInfo(allBundleNames);
+    // get all installed bundleName
+    std::vector<std::string> installedBundleNames = dataMgr->GetAllBundleName();
+    //check diss missed
+    for (const auto &bundleName : installedBundleNames) {
+        if (allBundleNames.find(bundleName) == allBundleNames.end()) {
+            BundleInfo bundleInfo;
+            if (!dataMgr->GetBundleInfoV9(bundleName,
+                static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) +
+                static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE), bundleInfo,
+                Constants::ALL_USERID)) {
+                LOG_W(BMS_TAG_DEFAULT, "getBundleInfo failed -n %{public}s", bundleName.c_str());
+                continue;
+            }
+            if (!bundleInfo.hapModuleInfos.empty()) {
+                DelayedSingleton<BMSEventHandler>::GetInstance()->AddStockAppProvisionInfoByOTA(bundleName,
+                    bundleInfo.hapModuleInfos[0].hapPath, true);
+            }
+        }
+    }
     LOG_D(BMS_TAG_DEFAULT, "InnerProcessStockBundleProvisionInfo end");
 }
 
@@ -4337,6 +4359,13 @@ void BMSEventHandler::CleanTempDir() const
     }
 
     UpdateAppDataMgr::DeleteUninstallTmpDirs(Constants::DEFAULT_USERID);
+}
+
+void BMSEventHandler::CheckBundleProvisionInfo()
+{
+    LOG_I(BMS_TAG_DEFAULT, "start");
+    std::thread ProcessBundleProvisionInfoThread(InnerProcessStockBundleProvisionInfo);
+    ProcessBundleProvisionInfoThread.detach();
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
