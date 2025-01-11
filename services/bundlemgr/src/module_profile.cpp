@@ -174,6 +174,7 @@ struct Ability {
     uint32_t iconId = 0;
     uint32_t labelId = 0;
     int32_t priority = 0;
+    uint32_t startWindowId = 0;
     uint32_t startWindowIconId = 0;
     uint32_t startWindowBackgroundId = 0;
     uint32_t maxWindowWidth = 0;
@@ -193,6 +194,7 @@ struct Ability {
     std::vector<Metadata> metadata;
     std::vector<Skill> skills;
     std::vector<std::string> backgroundModes;
+    std::string startWindow;
     std::string startWindowIcon;
     std::string startWindowBackground;
     std::string orientation = "unspecified";
@@ -660,6 +662,20 @@ void from_json(const nlohmann::json &jsonObject, Ability &ability)
         ability.process,
         false,
         g_parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        ABILITY_START_WINDOW,
+        ability.startWindow,
+        false,
+        g_parseResult);
+    GetValueIfFindKey<uint32_t>(jsonObject,
+        jsonObjectEnd,
+        ABILITY_START_WINDOW_ID,
+        ability.startWindowId,
+        JsonType::NUMBER,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
 }
 
 void from_json(const nlohmann::json &jsonObject, Extension &extension)
@@ -2138,10 +2154,15 @@ bool ToAbilityInfo(
     for (const std::string &deviceType : moduleJson.module.deviceTypes) {
         abilityInfo.deviceTypes.emplace_back(deviceType);
     }
-    abilityInfo.startWindowIcon = ability.startWindowIcon;
-    abilityInfo.startWindowIconId = ability.startWindowIconId;
-    abilityInfo.startWindowBackground = ability.startWindowBackground;
-    abilityInfo.startWindowBackgroundId = ability.startWindowBackgroundId;
+    if (ability.startWindow == Constants::EMPTY_STRING) {
+        abilityInfo.startWindowIcon = ability.startWindowIcon;
+        abilityInfo.startWindowIconId = ability.startWindowIconId;
+        abilityInfo.startWindowBackground = ability.startWindowBackground;
+        abilityInfo.startWindowBackgroundId = ability.startWindowBackgroundId;
+    } else {
+        abilityInfo.startWindow = ability.startWindow;
+        abilityInfo.startWindowId = ability.startWindowId;
+    }
     abilityInfo.removeMissionAfterTerminate = ability.removeMissionAfterTerminate;
     abilityInfo.compileMode = ConvertCompileMode(moduleJson.module.compileMode);
     size_t len = sizeof(Profile::DISPLAY_ORIENTATION_MAP_KEY) /

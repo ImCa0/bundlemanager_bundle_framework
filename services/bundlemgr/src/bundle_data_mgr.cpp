@@ -9750,5 +9750,60 @@ ErrCode BundleDataMgr::GetDeveloperId(const std::string &bundleName, std::string
     developerId = item->second.GetDeveloperId();
     return ERR_OK;
 }
+
+
+std::string BundleDataMgr::ExtractNumberFromString(const std::string& str) const
+{
+	std::string numberStr;
+	for (char c : str) {
+		if (isdigit(c)) {
+			numberStr += c;
+		}
+	}
+	return numberStr;
+}
+
+ErrCode BundleDataMgr::GetAbilityStartWindowJsonId(const std::string &bundleName, const std::string &moduleName,
+    uint32_t resId, int32_t userId, StartWindowResource &startWindowResource) const
+{
+#ifdef GLOBAL_RESMGR_ENABLE
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager =
+        GetResourceManager(bundleName, moduleName, userId);
+    if (resourceManager == nullptr) {
+        APP_LOGE("lq-InitResourceManager failed");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    size_t len = 0;
+    std::unique_ptr<uint8_t[]> fileContentPtr = nullptr;
+    OHOS::Global::Resource::RState errValue = resourceManager->GetProfileDataById(resId, len, fileContentPtr);
+    // std::string str;
+    // OHOS::Global::Resource::RState errValue = resourceManager->GetProfileById(resId, str);
+    // std::string label;
+    // OHOS::Global::Resource::RState errValue = resourceManager->GetStringById(resId, label);
+    if (errValue != OHOS::Global::Resource::RState::SUCCESS) {
+        APP_LOGE("lq-GetAbilityStartWindowJsonId failed, bundleName:%{public}s, id:%{public}d", bundleName.c_str(), resId);
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    //APP_LOGE("lq-str:%{public}s, id:%{public}d", str.c_str(), resId);
+    // if (fileContentPtr == nullptr || len == 0) {
+    //     APP_LOGE("lq-invalid data");
+    //     return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    // }
+
+    // std::string rawData(fileContentPtr.get(), fileContentPtr.get() + len);
+    // nlohmann::json profileJson = nlohmann::json::parse(rawData, nullptr, false);
+    // if (profileJson.is_discarded()) {
+    //     APP_LOGE("lq-bad profile file");
+    //     return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    // }
+
+
+#else
+    APP_LOGE("GLOBAL_RESMGR_ENABLE is false");
+    return ERR_BUNDLE_MANAGER_GLOBAL_RES_MGR_ENABLE_DISABLED;
+#endif
+    return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
