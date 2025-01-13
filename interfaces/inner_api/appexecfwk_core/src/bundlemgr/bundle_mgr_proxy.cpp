@@ -47,7 +47,7 @@ constexpr size_t MAX_IPC_REWDATA_SIZE = 120 * 1024 * 1024; // max ipc size 120MB
 bool GetData(void *&buffer, size_t size, const void *data)
 {
     if (data == nullptr) {
-        APP_LOGE("GetData failed due to null data");
+        APP_LOGE("null data");
         return false;
     }
     if (size == 0 || size > MAX_PARCEL_CAPACITY) {
@@ -56,12 +56,12 @@ bool GetData(void *&buffer, size_t size, const void *data)
     }
     buffer = malloc(size);
     if (buffer == nullptr) {
-        APP_LOGE("GetData failed due to malloc buffer failed");
+        APP_LOGE("null buffer");
         return false;
     }
     if (memcpy_s(buffer, size, data, size) != EOK) {
         free(buffer);
-        APP_LOGE("GetData failed due to memcpy_s failed");
+        APP_LOGE("memcpy_s failed");
         return false;
     }
     return true;
@@ -84,25 +84,25 @@ bool BundleMgrProxy::GetApplicationInfo(
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     LOG_D(BMS_TAG_QUERY, "begin to GetApplicationInfo of %{public}s", appName.c_str());
     if (appName.empty()) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to params empty");
+        LOG_E(BMS_TAG_QUERY, "appName empty");
         return false;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to write descriptor fail");
+        LOG_E(BMS_TAG_QUERY, "write descriptor fail");
         return false;
     }
     if (!data.WriteString(appName)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to write appName fail");
+        LOG_E(BMS_TAG_QUERY, "write appName fail");
         return false;
     }
     if (!data.WriteInt32(static_cast<int>(flag))) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return false;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to write userId fail");
+        LOG_E(BMS_TAG_QUERY, "write userId fail");
         return false;
     }
 
@@ -119,25 +119,25 @@ bool BundleMgrProxy::GetApplicationInfo(
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     LOG_D(BMS_TAG_QUERY, "begin to GetApplicationInfo of %{public}s", appName.c_str());
     if (appName.empty()) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to params empty");
+        LOG_E(BMS_TAG_QUERY, "appName empty");
         return false;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to write MessageParcel fail");
+        LOG_E(BMS_TAG_QUERY, "write MessageParcel fail");
         return false;
     }
     if (!data.WriteString(appName)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to write appName fail");
+        LOG_E(BMS_TAG_QUERY, "write appName fail");
         return false;
     }
     if (!data.WriteInt32(flags)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return false;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to write userId fail");
+        LOG_E(BMS_TAG_QUERY, "write userId fail");
         return false;
     }
 
@@ -155,25 +155,25 @@ ErrCode BundleMgrProxy::GetApplicationInfoV9(
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     LOG_D(BMS_TAG_QUERY, "begin to GetApplicationInfoV9 of %{public}s", appName.c_str());
     if (appName.empty()) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfoV9 due to params empty");
+        LOG_E(BMS_TAG_QUERY, "appName empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfoV9 due to write MessageParcel fail");
+        LOG_E(BMS_TAG_QUERY, "write MessageParcel fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(appName)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfoV9 due to write appName fail");
+        LOG_E(BMS_TAG_QUERY, "write appName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(flags)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfoV9 due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfoV9 due to write userId fail");
+        LOG_E(BMS_TAG_QUERY, "write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -193,15 +193,15 @@ bool BundleMgrProxy::GetApplicationInfos(
     LOG_D(BMS_TAG_QUERY, "begin to get GetApplicationInfos of specific userId id %{private}d", userId);
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to write descriptor fail");
+        LOG_E(BMS_TAG_QUERY, "write descriptor fail");
         return false;
     }
     if (!data.WriteInt32(static_cast<int>(flag))) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return false;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfos due to write userId error");
+        LOG_E(BMS_TAG_QUERY, "write userId error");
         return false;
     }
 
@@ -220,15 +220,15 @@ bool BundleMgrProxy::GetApplicationInfos(
     LOG_D(BMS_TAG_QUERY, "begin to get GetApplicationInfos of specific userId id %{private}d", userId);
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to write MessageParcel fail");
+        LOG_E(BMS_TAG_QUERY, "write MessageParcel fail");
         return false;
     }
     if (!data.WriteInt32(flags)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfo due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return false;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfos due to write userId error");
+        LOG_E(BMS_TAG_QUERY, "write userId error");
         return false;
     }
     if (!GetVectorFromParcelIntelligent<ApplicationInfo>(
@@ -246,15 +246,15 @@ ErrCode BundleMgrProxy::GetApplicationInfosV9(
     LOG_D(BMS_TAG_QUERY, "begin to get GetApplicationInfosV9 of specific userId id %{private}d", userId);
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfosV9 due to write MessageParcel fail");
+        LOG_E(BMS_TAG_QUERY, "write MessageParcel fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(flags)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfosV9 due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfosV9 due to write userId error");
+        LOG_E(BMS_TAG_QUERY, "write userId error");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return GetVectorFromParcelIntelligentWithErrCode<ApplicationInfo>(
@@ -267,25 +267,25 @@ bool BundleMgrProxy::GetBundleInfo(
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     LOG_D(BMS_TAG_QUERY, "begin to get bundle info of %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo due to params empty");
+        LOG_E(BMS_TAG_QUERY, "bundleName empty");
         return false;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo due to write InterfaceToken fail");
+        LOG_E(BMS_TAG_QUERY, "write InterfaceToken fail");
         return false;
     }
     if (!data.WriteString(bundleName)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo due to write bundleName fail");
+        LOG_E(BMS_TAG_QUERY, "write bundleName fail");
         return false;
     }
     if (!data.WriteInt32(static_cast<int>(flag))) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return false;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo due to write userId fail");
+        LOG_E(BMS_TAG_QUERY, "write userId fail");
         return false;
     }
 
@@ -299,25 +299,25 @@ bool BundleMgrProxy::GetBundleInfo(
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     LOG_D(BMS_TAG_QUERY, "begin to get bundle info of %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo due to params empty");
+        LOG_E(BMS_TAG_QUERY, "bundleName empty");
         return false;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo due to write InterfaceToken fail");
+        LOG_E(BMS_TAG_QUERY, "write InterfaceToken fail");
         return false;
     }
     if (!data.WriteString(bundleName)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo due to write bundleName fail");
+        LOG_E(BMS_TAG_QUERY, "write bundleName fail");
         return false;
     }
     if (!data.WriteInt32(flags)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return false;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo due to write userId fail");
+        LOG_E(BMS_TAG_QUERY, "write userId fail");
         return false;
     }
     if (GetParcelInfoIntelligent<BundleInfo>(
@@ -334,32 +334,32 @@ ErrCode BundleMgrProxy::GetBundleInfoV9(
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     LOG_D(BMS_TAG_QUERY, "begin to get bundle info of %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
-        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfoV9 fail params empty");
+        LOG_E(BMS_TAG_QUERY, "bundleName empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfoV9 write InterfaceToken fail");
+        LOG_E(BMS_TAG_QUERY, "write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfoV9 write bundleName fail");
+        LOG_E(BMS_TAG_QUERY, "write bundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(flags)) {
-        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfoV9 write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfoV9 write userId fail");
+        LOG_E(BMS_TAG_QUERY, "write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
     auto res = GetParcelInfoIntelligent<BundleInfo>(
         BundleMgrInterfaceCode::GET_BUNDLE_INFO_WITH_INT_FLAGS_V9, data, bundleInfo);
     if (res != ERR_OK) {
-        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfoV9 fail error: %{public}d", res);
+        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfoV9 from server, error code: %{public}d", res);
         return res;
     }
     return ERR_OK;
@@ -382,13 +382,13 @@ ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::vector<std::string> &bundl
     APP_LOGD("begin to batch get bundle info, bundle name count=%{public}u",
         static_cast<unsigned int>(bundleNames.size()));
     if (bundleNames.empty()) {
-        APP_LOGE("fail to BatchGetBundleInfo due to params empty");
+        APP_LOGE("bundleNames empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     for (size_t i = 0; i < bundleNames.size(); i++) {
         APP_LOGD("begin to get bundle info of %{public}s", bundleNames[i].c_str());
         if (bundleNames[i].empty()) {
-            APP_LOGE("fail to BatchGetBundleInfo due to bundleName %{public}zu empty", i);
+            APP_LOGE("bundleName %{public}zu empty", i);
             return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
         }
     }
@@ -396,11 +396,11 @@ ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::vector<std::string> &bundl
     std::vector<std::string> newBundleNames(bundleNameSet.begin(), bundleNameSet.end());
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to BatchGetBundleInfo due to write InterfaceToken fail");
+        APP_LOGE("write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(newBundleNames.size())) {
-        APP_LOGE("fail to BatchGetBundleInfo due to write bundle name count fail");
+        APP_LOGE("write bundle name count fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     for (size_t i = 0; i < newBundleNames.size(); i++) {
@@ -410,11 +410,11 @@ ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::vector<std::string> &bundl
         }
     }
     if (!data.WriteInt32(flags)) {
-        APP_LOGE("fail to BatchGetBundleInfo due to write flag fail");
+        APP_LOGE("write flags fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to BatchGetBundleInfo due to write userId fail");
+        APP_LOGE("write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return GetVectorFromParcelIntelligentWithErrCode<BundleInfo>(
@@ -428,11 +428,11 @@ ErrCode BundleMgrProxy::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleIn
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfoForSelf due to write InterfaceToken fail");
+        LOG_E(BMS_TAG_QUERY, "write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(flags)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfoForSelf due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -452,15 +452,15 @@ ErrCode BundleMgrProxy::GetDependentBundleInfo(const std::string &bundleName, Bu
     APP_LOGD("begin to get dependent bundle info");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetDependentBundleInfo due to write InterfaceToken fail");
+        APP_LOGE("write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to GetDependentBundleInfo due to write bundleName fail");
+        APP_LOGE("write bundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteUint32(static_cast<uint32_t>(flag))) {
-        APP_LOGE("fail to GetDependentBundleInfo due to write flag fail");
+        APP_LOGE("write flag fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     auto res = GetParcelableInfoWithErrCode<BundleInfo>(
@@ -478,25 +478,25 @@ ErrCode BundleMgrProxy::GetBundlePackInfo(
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to get bundle info of %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
-        APP_LOGE("fail to GetBundlePackInfo due to params empty");
+        APP_LOGE("bundleName empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetBundlePackInfo due to write InterfaceToken fail");
+        APP_LOGE("write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to GetBundlePackInfo due to write bundleName fail");
+        APP_LOGE("write bundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(static_cast<int>(flag))) {
-        APP_LOGE("fail to GetBundlePackInfo due to write flag fail");
+        APP_LOGE("write flag fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to GetBundlePackInfo due to write userId fail");
+        APP_LOGE("write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -510,25 +510,25 @@ ErrCode BundleMgrProxy::GetBundlePackInfo(
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to get bundle info of %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
-        APP_LOGE("fail to GetBundlePackInfo due to params empty");
+        APP_LOGE("bundleName empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetBundlePackInfo due to write InterfaceToken fail");
+        APP_LOGE("write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to GetBundlePackInfo due to write bundleName fail");
+        APP_LOGE("write bundleName fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(flags)) {
-        APP_LOGE("fail to GetBundlePackInfo due to write flag fail");
+        APP_LOGE("write flag fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to GetBundlePackInfo due to write userId fail");
+        APP_LOGE("write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -543,15 +543,15 @@ bool BundleMgrProxy::GetBundleInfos(
     LOG_D(BMS_TAG_QUERY, "begin to get bundle infos");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfos due to write InterfaceToken fail");
+        LOG_E(BMS_TAG_QUERY, "write InterfaceToken fail");
         return false;
     }
     if (!data.WriteInt32(static_cast<int>(flag))) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfos due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return false;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo due to write userId fail");
+        LOG_E(BMS_TAG_QUERY, "write userId fail");
         return false;
     }
     if (!GetVectorFromParcelIntelligent<BundleInfo>(
@@ -569,15 +569,15 @@ bool BundleMgrProxy::GetBundleInfos(
     LOG_D(BMS_TAG_QUERY, "begin to get bundle infos");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfos due to write InterfaceToken fail");
+        LOG_E(BMS_TAG_QUERY, "write InterfaceToken fail");
         return false;
     }
     if (!data.WriteInt32(flags)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfos due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return false;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo due to write userId fail");
+        LOG_E(BMS_TAG_QUERY, "write userId fail");
         return false;
     }
     if (!GetVectorFromParcelIntelligent<BundleInfo>(
@@ -594,15 +594,15 @@ ErrCode BundleMgrProxy::GetBundleInfosV9(int32_t flags, std::vector<BundleInfo> 
     LOG_NOFUNC_I(BMS_TAG_QUERY, "begin to get bundleinfos");
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfosV9 due to write InterfaceToken fail");
+        LOG_E(BMS_TAG_QUERY, "write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(flags)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfosV9 due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfosV9 due to write userId fail");
+        LOG_E(BMS_TAG_QUERY, "write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     LOG_NOFUNC_I(BMS_TAG_QUERY, "get bundleinfos end");
@@ -618,7 +618,7 @@ int BundleMgrProxy::GetUidByBundleName(const std::string &bundleName, const int 
 int32_t BundleMgrProxy::GetUidByBundleName(const std::string &bundleName, const int32_t userId, int32_t appIndex)
 {
     if (bundleName.empty()) {
-        APP_LOGE("failed to GetUidByBundleName due to bundleName empty");
+        APP_LOGE("bundleName empty");
         return Constants::INVALID_UID;
     }
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -627,19 +627,19 @@ int32_t BundleMgrProxy::GetUidByBundleName(const std::string &bundleName, const 
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("failed to GetUidByBundleName due to write InterfaceToken fail");
+        APP_LOGE("write InterfaceToken fail");
         return Constants::INVALID_UID;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("failed to GetUidByBundleName due to write bundleName fail");
+        APP_LOGE("write bundleName fail");
         return Constants::INVALID_UID;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to GetUidByBundleName due to write uid fail");
+        APP_LOGE("write uid fail");
         return Constants::INVALID_UID;
     }
     if (!data.WriteInt32(appIndex)) {
-        APP_LOGE("failed to GetUidByBundleName due to write uid fail");
+        APP_LOGE("write appIndex fail");
         return Constants::INVALID_UID;
     }
 

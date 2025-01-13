@@ -234,7 +234,7 @@ bool BundleMgrClientImpl::ConvertResourcePath(
     const std::string &bundleName, std::string &resPath, bool isCompressed) const
 {
     if (resPath.empty()) {
-        APP_LOGE("res path is empty");
+        APP_LOGE("resPath empty");
         return false;
     }
     if (isCompressed && (resPath.find(DATA_APP_PATH) != 0)) {
@@ -256,16 +256,16 @@ bool BundleMgrClientImpl::GetResProfileByMetadata(const std::vector<Metadata> &m
 {
 #ifdef GLOBAL_RESMGR_ENABLE
     if (metadata.empty()) {
-        APP_LOGE("GetResProfileByMetadata failed due to empty metadata");
+        APP_LOGE("metadata empty");
         return false;
     }
     if (resourcePath.empty()) {
-        APP_LOGE("GetResProfileByMetadata failed due to empty resourcePath");
+        APP_LOGE("resourcePath empty");
         return false;
     }
     std::shared_ptr<ResourceManager> resMgr = InitResMgr(resourcePath);
     if (resMgr == nullptr) {
-        APP_LOGE("GetResProfileByMetadata init resMgr failed");
+        APP_LOGE("init resMgr failed");
         return false;
     }
 
@@ -298,25 +298,25 @@ std::shared_ptr<ResourceManager> BundleMgrClientImpl::InitResMgr(const std::stri
 {
     APP_LOGD("InitResMgr begin");
     if (resourcePath.empty()) {
-        APP_LOGE("InitResMgr failed due to invalid param");
+        APP_LOGE("invalid param");
         return nullptr;
     }
     std::shared_ptr<ResourceManager> resMgr(CreateResourceManager());
     if (!resMgr) {
-        APP_LOGE("InitResMgr resMgr is nullptr");
+        APP_LOGE("null resMgr");
         return nullptr;
     }
 
     std::unique_ptr<ResConfig> resConfig(CreateResConfig());
     if (!resConfig) {
-        APP_LOGE("InitResMgr resConfig is nullptr");
+        APP_LOGE("null resConfig");
         return nullptr;
     }
     resMgr->UpdateResConfig(*resConfig);
 
     APP_LOGD("resourcePath is %{private}s", resourcePath.c_str());
     if (!resourcePath.empty() && !resMgr->AddResource(resourcePath.c_str())) {
-        APP_LOGE("InitResMgr AddResource failed");
+        APP_LOGE("AddResource failed");
         return nullptr;
     }
     return resMgr;
@@ -327,13 +327,13 @@ bool BundleMgrClientImpl::GetResFromResMgr(const std::string &resName, const std
 {
     APP_LOGD("GetResFromResMgr begin");
     if (resName.empty()) {
-        APP_LOGE("GetResFromResMgr res name is empty");
+        APP_LOGE("resName empty");
         return false;
     }
 
     size_t pos = resName.rfind(PROFILE_FILE_PREFIX);
     if ((pos == std::string::npos) || (pos == resName.length() - strlen(PROFILE_FILE_PREFIX))) {
-        APP_LOGE("GetResFromResMgr res name %{public}s invalid", resName.c_str());
+        APP_LOGE("resName %{public}s invalid", resName.c_str());
         return false;
     }
     std::string profileName = resName.substr(pos + strlen(PROFILE_FILE_PREFIX));
@@ -362,7 +362,7 @@ bool BundleMgrClientImpl::GetResFromResMgr(const std::string &resName, const std
     // hap is decompressed status, get file path then read file.
     std::string resPath;
     if (resMgr->GetProfileByName(profileName.c_str(), resPath) != SUCCESS) {
-        APP_LOGE("GetResFromResMgr profileName cannot be found");
+        APP_LOGE("profileName cannot be found");
         return false;
     }
     APP_LOGD("GetResFromResMgr resPath is %{private}s", resPath.c_str());
@@ -378,7 +378,7 @@ bool BundleMgrClientImpl::GetResFromResMgr(const std::string &resName, const std
 bool BundleMgrClientImpl::IsFileExisted(const std::string &filePath) const
 {
     if (filePath.empty()) {
-        APP_LOGE("the file is not existed due to empty file path");
+        APP_LOGE("filePath empty");
         return false;
     }
 
@@ -428,7 +428,7 @@ ErrCode BundleMgrClientImpl::InstallSandboxApp(const std::string &bundleName, in
 {
     APP_LOGD("InstallSandboxApp begin");
     if (bundleName.empty()) {
-        APP_LOGE("InstallSandboxApp bundleName is empty");
+        APP_LOGE("bundleName empty");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     ErrCode result = Connect();
@@ -445,7 +445,7 @@ ErrCode BundleMgrClientImpl::UninstallSandboxApp(const std::string &bundleName, 
 {
     APP_LOGD("UninstallSandboxApp begin");
     if (bundleName.empty() || appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX) {
-        APP_LOGE("UninstallSandboxApp params are invalid");
+        APP_LOGE("params are invalid");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     ErrCode result = Connect();
@@ -463,7 +463,7 @@ ErrCode BundleMgrClientImpl::GetSandboxBundleInfo(
 {
     APP_LOGD("GetSandboxBundleInfo begin");
     if (bundleName.empty() || appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX) {
-        APP_LOGE("UninstallSandboxApp params are invalid");
+        APP_LOGE("params are invalid");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
 
@@ -481,7 +481,7 @@ ErrCode BundleMgrClientImpl::GetSandboxAbilityInfo(const Want &want, int32_t app
 {
     APP_LOGD("GetSandboxAbilityInfo begin");
     if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
-        APP_LOGE("GetSandboxAbilityInfo params are invalid");
+        APP_LOGE("params are invalid");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     ErrCode result = Connect();
@@ -499,7 +499,7 @@ ErrCode BundleMgrClientImpl::GetSandboxExtAbilityInfos(const Want &want, int32_t
 {
     APP_LOGD("GetSandboxExtensionAbilityInfos begin");
     if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
-        APP_LOGE("GetSandboxExtensionAbilityInfos params are invalid");
+        APP_LOGE("params are invalid");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     ErrCode result = Connect();
@@ -517,7 +517,7 @@ ErrCode BundleMgrClientImpl::GetSandboxHapModuleInfo(const AbilityInfo &abilityI
 {
     APP_LOGD("GetSandboxHapModuleInfo begin");
     if (appIndex <= Constants::INITIAL_SANDBOX_APP_INDEX || appIndex > Constants::MAX_SANDBOX_APP_INDEX) {
-        APP_LOGE("GetSandboxHapModuleInfo params are invalid");
+        APP_LOGE("params are invalid");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_PARAM_ERROR;
     }
     ErrCode result = Connect();
