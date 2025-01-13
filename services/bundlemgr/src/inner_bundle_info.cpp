@@ -1444,6 +1444,7 @@ void InnerBundleInfo::BuildDefaultUserInfo()
     defaultInnerBundleUserInfo.gids.emplace_back(ServiceConstants::INVALID_GID);
     defaultInnerBundleUserInfo.installTime = baseBundleInfo_->installTime;
     defaultInnerBundleUserInfo.updateTime = baseBundleInfo_->updateTime;
+    defaultInnerBundleUserInfo.firstInstallTime = baseBundleInfo_->firstInstallTime;
     defaultInnerBundleUserInfo.bundleName = baseApplicationInfo_->bundleName;
     defaultInnerBundleUserInfo.bundleUserInfo.enabled = baseApplicationInfo_->enabled;
     AddInnerBundleUserInfo(defaultInnerBundleUserInfo);
@@ -2839,6 +2840,17 @@ void InnerBundleInfo::SetBundleInstallTime(const int64_t time, int32_t userId)
 
     infoItem->second.installTime = time;
     infoItem->second.updateTime = time;
+}
+
+void InnerBundleInfo::SetFirstInstallTime(const int64_t time, int32_t userId)
+{
+    auto& key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        return;
+    }
+
+    infoItem->second.firstInstallTime = time;
 }
 
 void InnerBundleInfo::SetAccessTokenId(uint32_t accessToken, const int32_t userId)
@@ -4694,6 +4706,7 @@ bool InnerBundleInfo::GetBundleInfoAdaptBundleClone(
         }
         bundleInfo.installTime = innerBundleUserInfo.installTime;
         bundleInfo.updateTime = innerBundleUserInfo.updateTime;
+        bundleInfo.firstInstallTime = innerBundleUserInfo.firstInstallTime;
         bundleInfo.appIndex = appIndex_;
         return true;
     }
@@ -4707,6 +4720,7 @@ bool InnerBundleInfo::GetBundleInfoAdaptBundleClone(
     bundleInfo.gid = iter->second.uid; // no gids, need add
     bundleInfo.installTime = iter->second.installTime;
     bundleInfo.updateTime = innerBundleUserInfo.updateTime;
+    bundleInfo.firstInstallTime = innerBundleUserInfo.firstInstallTime;
     bundleInfo.appIndex = appIndex;
     return true;
 }

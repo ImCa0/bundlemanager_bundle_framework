@@ -763,6 +763,8 @@ private:
     void SaveUninstallBundleInfo(const std::string bundleName, bool isKeepData,
         const UninstallBundleInfo &uninstallBundleInfo);
     void DeleteUninstallBundleInfo(const std::string &bundleName);
+    void SetFirstInstallTime(const std::string &bundleName, const int64_t &time, InnerBundleInfo &info);
+    bool SaveFirstInstallBundleInfo(const std::string &bundleName, int32_t userId);
     ErrCode MarkInstallFinish();
     bool IsArkWeb(const std::string &bundleName) const;
     void UninstallDebugAppSandbox(const std::string &bundleName, const int32_t uid,
@@ -811,6 +813,7 @@ private:
     bool existBeforeKeepDataApp_ = false;
     bool copyHapToInstallPath_ = false;
     bool needSetDisposeRule_ = false;
+    bool firstInstallBundle_ = false;
     InstallerState state_ = InstallerState::INSTALL_START;
     uint32_t versionCode_ = 0;
     uint32_t accessTokenId_ = 0;
@@ -860,6 +863,7 @@ private:
     EventInfo sysEventInfo_;
     Security::Verify::HapVerifyResult verifyRes_;
     InstallerBundleTempInfo tempInfo_;
+    FirstInstallBundleInfo firstInstallBundleInfo_;
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
 
