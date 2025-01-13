@@ -64,6 +64,8 @@ const char* NO_DISABLING_CONFIG_PATH_DEFAULT =
     "/system/etc/ability_runtime/resident_process_in_extreme_memory.json";
 const std::string EMPTY_STRING = "";
 constexpr int64_t DISK_REMAINING_SIZE_LIMIT = 1024 * 1024 * 10; // 10M
+constexpr uint32_t ID_INVALID = 0;
+constexpr const char* COLON = ":";
 }
 
 std::mutex BundleUtil::g_mutex;
@@ -1028,6 +1030,29 @@ std::string BundleUtil::GetNoDisablingConfigPath()
 #else
     return NO_DISABLING_CONFIG_PATH_DEFAULT;
 #endif
+}
+
+uint32_t BundleUtil::ExtractNumberFromString(nlohmann::json &jsonObject, const std::string &key)
+{
+    std::string str;
+    if (jsonObject.find(key) != jsonObject.end()) {
+        if (!jsonObject.at(key).is_string()) {
+            return ID_INVALID;
+        }
+        str = jsonObject.at(key).get<std::string>();
+        if (jsonObject.at(key).get<std::string>().length() > Constants::MAX_JSON_STRING_LENGTH) {
+            return ID_INVALID;
+        }
+    }
+    size_t index = str.find(COLON);
+    if ((index == std::string::npos) || (index == str.length() - 1)) {
+        return ID_INVALID;
+    }
+    std::string numberStr = str.substr(index + 1);
+    if (numberStr.empty()) {
+        return ID_INVALID;
+    }
+	return std::stoi(numberStr);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

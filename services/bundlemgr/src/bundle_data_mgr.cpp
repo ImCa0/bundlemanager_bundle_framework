@@ -101,6 +101,13 @@ constexpr const char* META_DATA_SHORTCUTS_NAME = "ohos.ability.shortcuts";
 constexpr const char* BMS_EVENT_ADDITIONAL_INFO_CHANGED = "bms.event.ADDITIONAL_INFO_CHANGED";
 constexpr const char* ENTRY = "entry";
 constexpr const char* CLONE_BUNDLE_PREFIX = "clone_";
+//ability start window
+constexpr const char* START_WINDOW_APP_ICON = "startWindowAppIcon";
+constexpr const char* START_WINDOW_ILLUSTRATION = "startWindowIllustration";
+constexpr const char* START_WINDOW_BRANDING_IMAGE = "startWindowBrandingImage";
+constexpr const char* START_WINDOW_BACKGROUND_COLOR = "startWindowBackgroundColor";
+constexpr const char* START_WINDOW_BACKGROUND_IMAGE = "startWindowBackgroundImage";
+constexpr const char* START_WINDOW_BACKGROUND_IMAGE_FIT = "startWindowBackgroundImageFit";
 
 const std::map<ProfileType, const char*> PROFILE_TYPE_MAP = {
     { ProfileType::INTENT_PROFILE, INTENT_PROFILE_PATH },
@@ -6375,7 +6382,7 @@ std::shared_ptr<Global::Resource::ResourceManager> BundleDataMgr::GetResourceMan
         if (!moduleResPath.empty()) {
             APP_LOGD("DistributedBms::InitResourceManager, moduleResPath: %{public}s", moduleResPath.c_str());
             if (!resourceManager->AddResource(moduleResPath.c_str(), Global::Resource::SELECT_STRING
-            | Global::Resource::SELECT_MEDIA)) {
+            | Global::Resource::SELECT_MEDIA | Global::Resource::SELECT_PROF)) {
                 APP_LOGW("DistributedBms::InitResourceManager AddResource failed");
             }
         }
@@ -9749,6 +9756,86 @@ ErrCode BundleDataMgr::GetDeveloperId(const std::string &bundleName, std::string
     }
     developerId = item->second.GetDeveloperId();
     return ERR_OK;
+}
+
+ErrCode BundleDataMgr::GetAbilityStartWindowJsonId(const std::string &bundleName, const std::string &moduleName,
+    uint32_t resId, int32_t userId, StartWindowResource &startWindowResource) const
+{
+#ifdef GLOBAL_RESMGR_ENABLE
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    std::shared_ptr<OHOS::Global::Resource::ResourceManager> resourceManager =
+        GetResourceManager(bundleName, moduleName, userId);
+    if (resourceManager == nullptr) {
+        APP_LOGE("InitResourceManager failed");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    size_t len = 0;
+    std::unique_ptr<uint8_t[]> fileContentPtr = nullptr;
+    OHOS::Global::Resource::RState errValue = resourceManager->GetProfileDataById(resId, len, fileContentPtr);
+    if (errValue != OHOS::Global::Resource::RState::SUCCESS) {
+        APP_LOGE("GetAbilityStartWindowJsonId failed, bundleName:%{public}s, id:%{public}d", bundleName.c_str(), resId);
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    if (fileContentPtr == nullptr || len == 0) {
+        APP_LOGE("invalid data");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+
+    std::string rawData(fileContentPtr.get(), fileContentPtr.get() + len);
+    nlohmann::json profileJson = nlohmann::json::parse(rawData, nullptr, false);
+    if (profileJson.is_discarded()) {
+        APP_LOGE("bad profile file");
+        return ERR_BUNDLE_MANAGER_INVALID_PARAMETER;
+    }
+    startWindowResource.startWindowAppIconId = BundleUtil::ExtractNumberFromString(
+        profileJson, START_WINDOW_APP_ICON);
+    startWindowResource.startWindowIllustrationId = BundleUtil::ExtractNumberFromString(
+        profileJson, START_WINDOW_ILLUSTRATION);
+    startWindowResource.startWindowBrandingImageId = BundleUtil::ExtractNumberFromString(
+        profileJson, START_WINDOW_BRANDING_IMAGE);
+    startWindowResource.startWindowBackgroundColorId = BundleUtil::ExtractNumberFromString(
+        profileJson, START_WINDOW_BACKGROUND_COLOR);
+    startWindowResource.startWindowBackgroundImageId = BundleUtil::ExtractNumberFromString(
+        profileJson, START_WINDOW_BACKGROUND_IMAGE);
+    startWindowResource.startWindowBackgroundImageFitId = BundleUtil::ExtractNumberFromString(
+        profileJson, START_WINDOW_BACKGROUND_IMAGE_FIT);
+#else
+    APP_LOGE("GLOBAL_RESMGR_ENABLE is false");
+    return ERR_BUNDLE_MANAGER_GLOBAL_RES_MGR_ENABLE_DISABLED;
+#endif
+    return ERR_OK;
+}
+
+bool BundleDataMgr::SetStartWindowResourceInfo(const std::string bundleName, const std::string moduleName,
+    const int32_t userId)
+{
+    auto infoItem = bundleInfos_.find(bundleName);
+    if (infoItem == bundleInfos_.end()) {
+        APP_LOGE("no bundleName %{public}s found", bundleName.c_str());
+        return false;
+    }
+    InnerBundleInfo &bundleInfo = infoItem->second;
+    std::vector<AbilityInfo> abilityInfos;
+    auto ret = bundleInfo.FindAbilityInfosByModuleName(moduleName, abilityInfos);
+    if (!ret) {
+        APP_LOGD("ability infos not found, moduleName is %{public}s", moduleName.c_str());
+    } else {
+        for (auto &ability : abilityInfos) {
+            if (ability.startWindow == Constants::EMPTY_STRING) {
+                continue;
+            }
+            auto result = GetAbilityStartWindowJsonId(bundleName, moduleName, ability.startWindowId,
+                userId, ability.startWindowResource);
+            if (result != ERR_OK) {
+                APP_LOGE("get start window resource failed");
+                return false;
+            }
+            std::string key;
+            key.append(bundleName).append(".").append(moduleName).append(".").append(ability.name);
+            bundleInfo.UpdateAbilityInfo(key, ability);
+        }
+    }
+    return true;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

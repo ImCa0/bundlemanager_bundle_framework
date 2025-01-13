@@ -1061,6 +1061,9 @@ public:
     ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) const;
     ErrCode GetAssetAccessGroups(const std::string &bundleName, std::vector<std::string> &assetAccessGroups) const;
     ErrCode GetDeveloperId(const std::string &bundleName, std::string &developerId) const;
+    ErrCode GetAbilityStartWindowJsonId(const std::string &bundleName, const std::string &moduleName,
+        uint32_t resId, int32_t userId, StartWindowResource &startWindowResource) const;
+    bool SetStartWindowResourceInfo(const std::string bundleName, const std::string moduleName, const int32_t userId);
 
 private:
     /**
