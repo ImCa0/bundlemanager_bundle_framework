@@ -1291,7 +1291,8 @@ void BMSEventHandler::InnerProcessCheckAppDataDir()
     std::set<int32_t> userIds = dataMgr->GetAllUser();
     for (const auto &userId : userIds) {
         std::vector<BundleInfo> bundleInfos;
-        if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId)) {
+        if (!dataMgr->GetBundleInfos(static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+            bundleInfos, userId)) {
             LOG_W(BMS_TAG_DEFAULT, "UpdateAppDataDir GetAllBundleInfos failed");
             continue;
         }
@@ -1327,7 +1328,8 @@ void BMSEventHandler::InnerProcessCheckPreinstallData()
     for (auto &preInstallBundleInfo : preInstallBundleInfos) {
         BundleInfo bundleInfo;
         if (dataMgr->GetBundleInfo(preInstallBundleInfo.GetBundleName(),
-            BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, Constants::ALL_USERID)) {
+            static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+            bundleInfo, Constants::ALL_USERID)) {
             preInstallBundleInfo.SetIconId(bundleInfo.applicationInfo.iconResource.id);
             preInstallBundleInfo.SetLabelId(bundleInfo.applicationInfo.labelResource.id);
             preInstallBundleInfo.SetModuleName(bundleInfo.applicationInfo.labelResource.moduleName);
@@ -1375,7 +1377,8 @@ void BMSEventHandler::InnerProcessCheckAppLogDir()
         return;
     }
     std::vector<BundleInfo> bundleInfos;
-    if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, Constants::DEFAULT_USERID)) {
+    if (!dataMgr->GetBundleInfos(static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+        bundleInfos, Constants::DEFAULT_USERID)) {
         LOG_E(BMS_TAG_DEFAULT, "GetAllBundleInfos failed");
         return;
     }
@@ -1403,7 +1406,8 @@ void BMSEventHandler::InnerProcessCheckAppFileManagerDir()
         return;
     }
     std::vector<BundleInfo> bundleInfos;
-    if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, Constants::DEFAULT_USERID)) {
+    if (!dataMgr->GetBundleInfos(static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+        bundleInfos, Constants::DEFAULT_USERID)) {
         LOG_E(BMS_TAG_DEFAULT, "GetAllBundleInfos failed");
         return;
     }
@@ -1483,7 +1487,8 @@ void BMSEventHandler::ProcessNewBackupDir()
             continue;
         }
         std::vector<BundleInfo> bundleInfos;
-        if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId)) {
+        if (!dataMgr->GetBundleInfos(static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+            bundleInfos, userId)) {
             LOG_W(BMS_TAG_DEFAULT, "ProcessNewBackupDir GetAllBundleInfos failed");
             continue;
         }
@@ -1523,7 +1528,8 @@ void BMSEventHandler::InnerProcessCheckCloudShaderDir()
 
     BundleInfo info;
     auto hasBundleInstalled = dataMgr->GetBundleInfo(
-        bundleName, BundleFlag::GET_BUNDLE_DEFAULT, info, Constants::ANY_USERID);
+        bundleName, static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+        info, Constants::ANY_USERID);
     if (!hasBundleInstalled) {
         LOG_D(BMS_TAG_DEFAULT, "Obtain bundleInfo failed, bundleName: %{public}s not exist", bundleName.c_str());
         return;
@@ -1578,7 +1584,8 @@ void BMSEventHandler::InnerProcessCheckRecoverableApplicationInfo()
     for (auto &preInstallBundleInfo : preInstallBundleInfos) {
         BundleInfo bundleInfo;
         if (dataMgr->GetBundleInfo(preInstallBundleInfo.GetBundleName(),
-            BundleFlag::GET_BUNDLE_DEFAULT, bundleInfo, Constants::ALL_USERID)) {
+            static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+            bundleInfo, Constants::ALL_USERID)) {
             preInstallBundleInfo.SetSystemApp(bundleInfo.applicationInfo.isSystemApp);
             if (bundleInfo.isNewVersion) {
                 preInstallBundleInfo.SetBundleType(bundleInfo.applicationInfo.bundleType);
@@ -1868,7 +1875,8 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
             bundleName.c_str(), scanPathIter.c_str());
         BundleInfo hasInstalledInfo;
         auto hasBundleInstalled = dataMgr->GetBundleInfo(
-            bundleName, BundleFlag::GET_BUNDLE_DEFAULT, hasInstalledInfo, Constants::ANY_USERID);
+            bundleName, static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+            hasInstalledInfo, Constants::ANY_USERID);
         if (!hasBundleInstalled && mapIter->second.IsUninstalled()) {
             LOG_W(BMS_TAG_DEFAULT, "app(%{public}s) has been uninstalled and do not OTA install",
                 bundleName.c_str());
@@ -2862,7 +2870,8 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
         std::string bundleName = loadIter.first;
         BundleInfo hasInstalledInfo;
         auto hasBundleInstalled = dataMgr->GetBundleInfo(
-            bundleName, BundleFlag::GET_BUNDLE_DEFAULT, hasInstalledInfo, Constants::ANY_USERID);
+            bundleName, static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+            hasInstalledInfo, Constants::ANY_USERID);
         auto listIter = hapParseInfoMap_.find(bundleName);
         if (listIter == hapParseInfoMap_.end()) {
             LOG_I(BMS_TAG_DEFAULT, "ProcessRebootBundleUninstall OTA uninstall app(%{public}s)", bundleName.c_str());
@@ -3713,8 +3722,9 @@ void BMSEventHandler::ProcessBundleProvisionInfo(const std::unordered_set<std::s
         return;
     }
     std::vector<BundleInfo> bundleInfos;
-    if (dataMgr->GetBundleInfosV9(static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE),
-        bundleInfos, Constants::ALL_USERID) != ERR_OK) {
+    auto baseFlag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) +
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE);
+    if (dataMgr->GetBundleInfosV9(baseFlag, bundleInfos, Constants::ALL_USERID) != ERR_OK) {
         LOG_E(BMS_TAG_DEFAULT, "GetBundleInfos failed");
         return;
     }
@@ -3764,8 +3774,9 @@ void BMSEventHandler::InnerProcessStockBundleRouterInfo()
     std::set<std::string> bundleNames;
     dataMgr->GetAllBundleNames(bundleNames);
     std::vector<BundleInfo> bundleInfos;
-    if (dataMgr->GetBundleInfosV9(static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE),
-        bundleInfos, Constants::ALL_USERID) != ERR_OK) {
+    auto baseFlag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_HAP_MODULE) +
+        static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE);
+    if (dataMgr->GetBundleInfosV9(baseFlag, bundleInfos, Constants::ALL_USERID) != ERR_OK) {
         LOG_E(BMS_TAG_DEFAULT, "GetBundleInfos failed");
         return;
     }
@@ -3866,7 +3877,8 @@ void BMSEventHandler::PatchSystemBundleInstall(const std::string &path, bool isO
         auto hapVersionCode = infos.begin()->second.GetVersionCode();
         BundleInfo hasInstalledInfo;
         auto hasBundleInstalled = dataMgr->GetBundleInfo(
-            bundleName, BundleFlag::GET_BUNDLE_DEFAULT, hasInstalledInfo, Constants::ANY_USERID);
+            bundleName, static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+            hasInstalledInfo, Constants::ANY_USERID);
         if (!hasBundleInstalled) {
             LOG_W(BMS_TAG_DEFAULT, "obtain bundleInfo failed, bundleName :%{public}s not exist", bundleName.c_str());
             continue;
@@ -4112,8 +4124,9 @@ void BMSEventHandler::ProcessRebootQuickFixUnInstallAndRecover(const std::string
     }
     for (const std::string &bundleName : bundleNameList_) {
         BundleInfo hasInstalledInfo;
-        auto hasBundleInstalled =
-            dataMgr->GetBundleInfo(bundleName, BundleFlag::GET_BUNDLE_DEFAULT, hasInstalledInfo, Constants::ANY_USERID);
+        auto hasBundleInstalled = dataMgr->GetBundleInfo(bundleName,
+            static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+            hasInstalledInfo, Constants::ANY_USERID);
         if (!hasBundleInstalled) {
             LOG_W(BMS_TAG_DEFAULT, "obtain bundleInfo failed, bundleName :%{public}s not exist", bundleName.c_str());
             continue;
@@ -4212,7 +4225,8 @@ void BMSEventHandler::ProcessCheckAppEl1DirTask()
     std::set<int32_t> userIds = dataMgr->GetAllUser();
     for (const auto &userId : userIds) {
         std::vector<BundleInfo> bundleInfos;
-        if (!dataMgr->GetBundleInfos(BundleFlag::GET_BUNDLE_DEFAULT, bundleInfos, userId)) {
+        if (!dataMgr->GetBundleInfos(static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+            bundleInfos, userId)) {
             LOG_W(BMS_TAG_DEFAULT, "GetBundleInfos failed");
             continue;
         }
