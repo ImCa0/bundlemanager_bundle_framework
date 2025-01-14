@@ -19,5 +19,6 @@ group("unittest") {
   deps = [
     "bundle_resource_host_test:BundleResourceHostTest",
     "bundle_resource_proxy_test:BundleResourceProxyTest",
+    "bundle_mgr_ext_test:BundleMgrExtTest"
   ]
 }
