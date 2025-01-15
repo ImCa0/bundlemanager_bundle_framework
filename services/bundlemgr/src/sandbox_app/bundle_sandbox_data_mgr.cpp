@@ -263,6 +263,34 @@ ErrCode BundleSandboxDataMgr::GetInnerBundleInfoByUid(const int32_t &uid, InnerB
     return ERR_APPEXECFWK_SANDBOX_QUERY_NO_SANDBOX_APP;
 }
 
+ErrCode BundleSandboxDataMgr::GetBundleNameAndAppIndexByUid(const int32_t &uid, std::string &bundleName, int32_t &appIndex) const
+{
+    APP_LOGD("GetBundleNameAndAppIndexByUid with uid is %{public}d", uid);
+    if (uid < Constants::BASE_APP_UID) {
+        APP_LOGD("the uid(%{public}d) is not an application", uid);
+        return ERR_APPEXECFWK_SANDBOX_QUERY_NO_SANDBOX_APP;
+    }
+    int32_t userId = BundleUtil::GetUserIdByUid(uid);
+    APP_LOGD("GetBundleNameAndAppIndexByUid with userId is %{public}d", userId);
+
+    {
+        std::shared_lock<std::shared_mutex> lock(sandboxAppMutex_);
+        if (!sandboxAppInfos_.empty()) {
+            for (const auto &item : sandboxAppInfos_) {
+                const InnerBundleInfo &info = item.second;
+                auto innerUid = info.GetUid(userId);
+                APP_LOGD("GetBundleNameAndAppIndexByUid with innerUid is %{public}d", innerUid);
+                if (innerUid == uid) {
+                    bundleName = info.GetBundleName();
+                    appIndex = info.GetAppIndex();
+                    return ERR_OK;
+                }
+            }
+        }
+    }
+    return ERR_APPEXECFWK_SANDBOX_QUERY_NO_SANDBOX_APP;
+}
+
 bool BundleSandboxDataMgr::SaveSandboxPersistentInfo(const std::string &bundleName,
     const InnerBundleInfo &innerBundleInfo)
 {
