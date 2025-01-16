@@ -114,6 +114,7 @@ private:
     uint32_t versionCode_ = 0;
     InnerBundleInfo newInnerBundleInfo_;
     bool isEnterpriseBundle_ = false;
+    bool isCompressNativeLibs_ = true;
     std::string appIdentifier_;
     std::string compileSdkType_;
     std::string cpuAbi_;
