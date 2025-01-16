@@ -3063,10 +3063,26 @@ std::vector<std::string> BaseBundleInstaller::GenerateScreenLockProtectionDir(co
         LOG_E(BMS_TAG_INSTALLER, "bundleName is empty");
         return dirs;
     }
-    dirs.emplace_back(std::string(ServiceConstants::SCREEN_LOCK_FILE_DATA_PATH) + ServiceConstants::PATH_SEPARATOR +
-        std::to_string(userId_) + ServiceConstants::BASE + bundleName);
-    dirs.emplace_back(std::string(ServiceConstants::SCREEN_LOCK_FILE_DATA_PATH) + ServiceConstants::PATH_SEPARATOR +
-        std::to_string(userId_) + ServiceConstants::DATABASE + bundleName);
+    std::string parentDir = std::string(ServiceConstants::SCREEN_LOCK_FILE_DATA_PATH) +
+        ServiceConstants::PATH_SEPARATOR + std::to_string(userId_);
+    dirs.emplace_back(parentDir + ServiceConstants::BASE + bundleName);
+    dirs.emplace_back(parentDir + ServiceConstants::DATABASE + bundleName);
+    if (dataMgr_ == nullptr) {
+        LOG_W(BMS_TAG_INSTALLER, "dataMgr_ null");
+        return dirs;
+    }
+    InnerBundleInfo info;
+    if (!dataMgr_->FetchInnerBundleInfo(bundleName, info)) {
+        LOG_E(BMS_TAG_INSTALLER, "get bundle %{public}s failed", bundleName.c_str());
+        return dirs;
+    }
+    std::vector<std::string> extensionDirs = info.GetAllExtensionDirs();
+    if (!extensionDirs.empty()) {
+        for (const std::string &extensionDir : extensionDirs) {
+            dirs.emplace_back(parentDir + ServiceConstants::BASE + extensionDir);
+            dirs.emplace_back(parentDir + ServiceConstants::DATABASE + extensionDir);
+        }
+    }
     return dirs;
 }
 

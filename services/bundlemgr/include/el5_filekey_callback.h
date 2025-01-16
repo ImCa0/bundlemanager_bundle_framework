@@ -35,6 +35,8 @@ public:
     void ProcessAppEl5Dir(const Security::AccessToken::AppKeyInfo &info);
 
     void ProcessGroupEl5Dir(const Security::AccessToken::AppKeyInfo &info);
+
+    bool GetBundleNameByExtensionDir(const std::string &extensionDir, std::string &bundleName);
 };
 } // AppExecFwk
 } // OHOS

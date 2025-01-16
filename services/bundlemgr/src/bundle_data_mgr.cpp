@@ -8621,6 +8621,18 @@ void BundleDataMgr::InnerCreateEl5Dir(const CreateDirParam &el5Param)
     }
     dirs.emplace_back(parentDir + ServiceConstants::BASE + bundleNameDir);
     dirs.emplace_back(parentDir + ServiceConstants::DATABASE + bundleNameDir);
+    InnerBundleInfo info;
+    if (!FetchInnerBundleInfo(el5Param.bundleName, info)) {
+        LOG_E(BMS_TAG_INSTALLER, "get bundle %{public}s failed", el5Param.bundleName.c_str());
+        return;
+    }
+    std::vector<std::string> extensionDirs = info.GetAllExtensionDirs();
+    if (!extensionDirs.empty()) {
+        for (const std::string &extensionDir : extensionDirs) {
+            dirs.emplace_back(parentDir + ServiceConstants::BASE + extensionDir);
+            dirs.emplace_back(parentDir + ServiceConstants::DATABASE + extensionDir);
+        }
+    }
     for (const std::string &dir : dirs) {
         uint32_t mode = S_IRWXU;
         int32_t gid = el5Param.uid;
@@ -8667,6 +8679,28 @@ void BundleDataMgr::SetEl5DirPolicy(const CreateDirParam &el5Param, InnerBundleI
     }
     LOG_D(BMS_TAG_INSTALLER, "%{public}s, keyId: %{public}s", bundleName.c_str(), keyId.c_str());
     info.SetkeyId(el5Param.userId, keyId, el5Param.appIndex);
+}
+
+void BundleDataMgr::SetEl5ExtensionDirPolicy(const CreateDirParam &el5Param, InnerBundleInfo &info)
+{
+    if (el5Param.appIndex > 0) {
+        LOG_W(BMS_TAG_INSTALLER, "clone app not create");
+        return;
+    }
+    std::vector<std::string> extensionDirs = info.GetAllExtensionDirs();
+    if (extensionDirs.empty()) {
+        LOG_I(BMS_TAG_INSTALLER, "extensionDirs empty");
+        return;
+    }
+    for (const std::string &extensionDir : extensionDirs) {
+        std::string keyId = "";
+        auto result = InstalldClient::GetInstance()->SetEncryptionPolicy(el5Param.uid, info.GetBundleName(),
+            el5Param.userId, keyId);
+        if (result != ERR_OK) {
+            LOG_E(BMS_TAG_INSTALLER, "setEl5Extension failed %{public}d", result);
+        }
+        LOG_D(BMS_TAG_INSTALLER, "%{public}s, keyId: %{public}s", bundleName.c_str(), keyId.c_str());
+    }
 }
 
 ErrCode BundleDataMgr::CanOpenLink(
