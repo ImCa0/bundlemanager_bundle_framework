@@ -974,7 +974,7 @@ public:
     ErrCode GetAppServiceHspBundleInfo(const std::string &bundleName, BundleInfo &bundleInfo);
     ErrCode CreateBundleDataDir(int32_t userId);
     ErrCode CreateBundleDataDirWithEl(int32_t userId, DataDirEl dirEl);
-    void GenerateOdid(const std::string &developerId, std::string &odid) const;
+    void GenerateOdid(const std::string &developerId, const std::string &bundleName);
     ErrCode GetOdid(std::string &odid) const;
     ErrCode GetOdidByBundleName(const std::string &bundleName, std::string &odid) const;
     void UpdateRouterInfo(const std::string &bundleName);
