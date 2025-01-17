@@ -125,11 +125,7 @@ struct InnerModuleInfo {
     // key:userId
     // value:isRemovable true or flase
     std::vector<std::string> reqCapabilities;
-    std::vector<std::string> abilityKeys;
-    std::vector<std::string> skillKeys;
     std::vector<std::string> deviceTypes;
-    std::vector<std::string> extensionKeys;
-    std::vector<std::string> extensionSkillKeys;
     std::vector<std::string> nativeLibraryFileNames;
     std::vector<std::string> querySchemes;
     std::vector<std::string> preloads;
@@ -301,23 +297,6 @@ public:
     {
         for (const auto &extensionInfo : extensionInfos) {
             baseExtensionInfos_.try_emplace(extensionInfo.first, extensionInfo.second);
-        }
-    }
-    /**
-     * @brief Add skill infos to old InnerBundleInfo object.
-     * @param skillInfos Indicates the Skill object to be add.
-     * @return
-     */
-    void AddModuleSkillInfo(const std::map<std::string, std::vector<Skill>> &skillInfos)
-    {
-        for (const auto &skills : skillInfos) {
-            skillInfos_.try_emplace(skills.first, skills.second);
-        }
-    }
-    void AddModuleExtensionSkillInfos(const std::map<std::string, std::vector<Skill>> &extensionSkillInfos)
-    {
-        for (const auto &skills : extensionSkillInfos) {
-            extensionSkillInfos_.try_emplace(skills.first, skills.second);
         }
     }
     /**
@@ -572,24 +551,6 @@ public:
     void InsertExtensionInfo(const std::string &key, const ExtensionAbilityInfo &extensionInfo)
     {
         baseExtensionInfos_.emplace(key, extensionInfo);
-    }
-    /**
-     * @brief Insert ability skillInfos.
-     * @param key bundleName.moduleName.abilityName
-     * @param skills ability skills.
-     */
-    void InsertSkillInfo(const std::string &key, const std::vector<Skill> &skills)
-    {
-        skillInfos_.emplace(key, skills);
-    }
-    /**
-     * @brief Insert extension skillInfos.
-     * @param key bundleName.moduleName.extensionName
-     * @param skills extension skills.
-     */
-    void InsertExtensionSkillInfo(const std::string &key, const std::vector<Skill> &skills)
-    {
-        extensionSkillInfos_.emplace(key, skills);
     }
     /**
      * @brief Find AbilityInfo object by Uri.
@@ -1286,9 +1247,13 @@ public:
     /**
      * @brief Obtains all skillInfos.
      */
-    const std::map<std::string, std::vector<Skill>> &GetInnerSkillInfos() const
+    const std::map<std::string, std::vector<Skill>> GetInnerSkillInfos() const
     {
-        return skillInfos_;
+        std::map<std::string, std::vector<Skill>> skillInfos;
+        for (const auto &it : baseAbilityInfos_) {
+            skillInfos.emplace(it.first, it.second.skills);
+        }
+        return skillInfos;
     }
     /**
      * @brief Fetch all extensionAbilityInfos, can be modify.
@@ -1307,9 +1272,13 @@ public:
     /**
      * @brief Obtains all extensionSkillInfos.
      */
-    const std::map<std::string, std::vector<Skill>> &GetExtensionSkillInfos() const
+    const std::map<std::string, std::vector<Skill>> GetExtensionSkillInfos() const
     {
-        return  extensionSkillInfos_;
+        std::map<std::string, std::vector<Skill>> extensionSkillInfos;
+        for (const auto &it : baseExtensionInfos_) {
+            extensionSkillInfos.emplace(it.first, it.second.skills);
+        }
+        return extensionSkillInfos;
     }
     /**
      * @brief Get the bundle is whether removable.
@@ -2349,11 +2318,9 @@ private:
     std::map<std::string, ShortcutInfo> shortcutInfos_;
 
     std::map<std::string, AbilityInfo> baseAbilityInfos_;
-    std::map<std::string, std::vector<Skill>> skillInfos_;
 
     std::map<std::string, InnerBundleUserInfo> innerBundleUserInfos_;
     std::map<std::string, ExtensionAbilityInfo> baseExtensionInfos_;
-    std::map<std::string, std::vector<Skill>> extensionSkillInfos_;
 
     // shared module info
     std::map<std::string, std::vector<InnerModuleInfo>> innerSharedModuleInfos_ ;
