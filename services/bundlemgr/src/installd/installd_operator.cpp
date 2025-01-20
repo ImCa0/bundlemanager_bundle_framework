@@ -686,7 +686,7 @@ void InstalldOperator::FsyncFile(const std::string &path)
     std::string realPath;
     if (!PathToRealPath(path, realPath)) {
         LOG_E(BMS_TAG_INSTALLER, "file is not real path, file path: %{private}s errno %{public}d", path.c_str(), errno);
-        return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
+        return;
     }
     FILE *fileFp = fopen(realPath.c_str(), "r");
     if (fileFp == nullptr) {
