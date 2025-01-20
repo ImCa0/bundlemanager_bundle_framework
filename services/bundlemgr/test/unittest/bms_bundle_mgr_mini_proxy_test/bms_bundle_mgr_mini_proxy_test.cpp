@@ -327,5 +327,66 @@ HWTEST_F(BundleMgrMiniProxyTest, BundleMgrMiniProxy_1007, Function | SmallTest |
     auto ret = bundleMgrMiniProxy->GetUidByBundleName(bundleName, userId);
     EXPECT_EQ(ret, Constants::INVALID_UID);
 }
+
+/**
+ * @tc.number: BundleMgrMiniProxy_0008
+ * @tc.name: GetNameForUid
+ * @tc.desc: GetNameForUid
+ */
+HWTEST_F(BundleMgrMiniProxyTest, BundleMgrMiniProxy_0008, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrMiniProxy bundleMgr(impl);
+    int uid = 10008;
+    std::string name = "com.ohos.systemui";
+    auto ret = bundleMgr.GetNameForUid(uid, name);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
+}
+
+/**
+ * @tc.number: BundleMgrMiniProxy_0009
+ * @tc.name: GetAppIdByBundleName
+ * @tc.desc: GetAppIdByBundleName
+ */
+HWTEST_F(BundleMgrMiniProxyTest, BundleMgrMiniProxy_0009, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrMiniProxy bundleMgr(impl);
+    std::string bundleName = "com.ohos.systemui";
+    int userId = 100;
+    auto ret = bundleMgr.GetAppIdByBundleName(bundleName, userId);
+    EXPECT_EQ(ret, Constants::EMPTY_STRING);
+}
+
+/**
+ * @tc.number: BundleMgrMiniProxy_0010
+ * @tc.name: GetUidByBundleName
+ * @tc.desc: GetUidByBundleName
+ */
+HWTEST_F(BundleMgrMiniProxyTest, BundleMgrMiniProxy_0010, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrMiniProxy bundleMgr(impl);
+    std::string bundleName = "com.ohos.systemui";
+    int userId = 10008;
+    auto ret = bundleMgr.GetUidByBundleName(bundleName, userId);
+    EXPECT_EQ(ret, Constants::INVALID_UID);
+}
+
+/**
+ * @tc.number: BundleMgrMiniProxy_0011
+ * @tc.name: GetUidByBundleName
+ * @tc.desc: GetUidByBundleName
+ */
+HWTEST_F(BundleMgrMiniProxyTest, BundleMgrMiniProxy_0011, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrMiniProxy bundleMgr(impl);
+    std::string bundleName = "com.ohos.systemui";
+    int32_t userId = 10008;
+    int32_t appIndex = 0;
+    auto ret = bundleMgr.GetUidByBundleName(bundleName, userId, appIndex);
+    EXPECT_EQ(ret, Constants::INVALID_UID);
+}
 } // namespace AppExecFwk
 } // namespace OHOS
