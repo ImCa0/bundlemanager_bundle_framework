@@ -110,7 +110,8 @@ ErrCode BundleCacheMgr::GetAllBundleCacheStat(const sptr<IProcessCacheCallback> 
             GetBundleCacheSize(validBundles, userId, cacheStat);
             processCacheCallback->OnGetAllBundleCacheFinished(cacheStat);
         };
-        std::thread(getAllBundleCache).detach();
+        std::thread(getAllBundleCache).join();
+        APP_LOGD("thread for GetBundleCacheSize end");
     }
     return ERR_OK;
 }
@@ -173,7 +174,8 @@ ErrCode BundleCacheMgr::CleanAllBundleCache(const sptr<IProcessCacheCallback> pr
             result = CleanBundleCache(validBundles, userId);
             processCacheCallback->OnCleanAllBundleCacheFinished(result);
         };
-        std::thread(CleanAllBundleCache).detach();
+        std::thread(CleanAllBundleCache).join();
+        APP_LOGD("thread for CleanBundleCache end");
     }
     return ERR_OK;
 }
