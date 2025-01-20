@@ -683,19 +683,24 @@ void InstalldOperator::ExtractTargetFile(const BundleExtractor &extractor, const
 
 void InstalldOperator::FsyncFile(const std::string &path)
 {
-    FILE *fileFp = fopen(path.c_str(), "r");
+    std::string realPath;
+    if (!PathToRealPath(path, realPath)) {
+        LOG_E(BMS_TAG_INSTALLER, "file is not real path, file path: %{private}s errno %{public}d", path.c_str(), errno);
+        return;
+    }
+    FILE *fileFp = fopen(realPath.c_str(), "r");
     if (fileFp == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "open %{public}s failed", path.c_str());
+        LOG_E(BMS_TAG_INSTALLER, "open %{public}s failed %{public}d", realPath.c_str(), errno);
         return;
     }
     int32_t fileFd = fileno(fileFp);
     if (fileFd < 0) {
-        LOG_E(BMS_TAG_INSTALLER, "open %{public}s failed %{public}d", path.c_str(), errno);
+        LOG_E(BMS_TAG_INSTALLER, "open %{public}s failed %{public}d", realPath.c_str(), errno);
         (void)fclose(fileFp);
         return;
     }
     if (fsync(fileFd) != 0) {
-        LOG_E(BMS_TAG_INSTALLER, "fsync %{public}s failed %{public}d", path.c_str(), errno);
+        LOG_E(BMS_TAG_INSTALLER, "fsync %{public}s failed %{public}d", realPath.c_str(), errno);
     }
     (void)fclose(fileFp);
 }
