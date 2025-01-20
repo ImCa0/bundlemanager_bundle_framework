@@ -201,10 +201,11 @@ private:
      * @param installParam Indicates the install parameters.
      * @param appType Indicates the application type.
      * @param uid Indicates the uid of the application.
+     * @param isRecover Indicates whether this is a recovery scenario.
      * @return Returns ERR_OK if the bundle install successfully; returns error code otherwise.
      */
     ErrCode ProcessBundleInstall(const std::vector<std::string> &bundlePaths, const InstallParam &installParam,
-        const Constants::AppType appType, int32_t &uid);
+        const Constants::AppType appType, int32_t &uid, bool isRecover);
 
     ErrCode InnerProcessBundleInstall(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
         InnerBundleInfo &oldInfo, const InstallParam &installParam, int32_t &uid);
@@ -787,6 +788,8 @@ private:
     bool GetTempBundleInfo(InnerBundleInfo &info) const;
     bool InitTempBundleFromCache(InnerBundleInfo &info, bool &isAppExist, std::string bundleName = "");
     ErrCode UpdateAppEncryptedStatus(const std::string &bundleName, bool isExisted, int32_t appIndex);
+    ErrCode CheckPreBundle(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
+        const InstallParam &installParam, bool isRecover);
     ErrCode CheckShellCanInstallPreApp(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
 
     bool RecoverHapToken(const std::string &bundleName, const int32_t userId,

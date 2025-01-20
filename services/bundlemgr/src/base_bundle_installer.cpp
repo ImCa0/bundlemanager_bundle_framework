@@ -199,7 +199,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
 
     int32_t uid = Constants::INVALID_UID;
-    ErrCode result = ProcessBundleInstall(bundlePaths, installParam, appType, uid);
+    ErrCode result = ProcessBundleInstall(bundlePaths, installParam, appType, uid, false);
     if (result != ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON && result != ERR_OK &&
         installParam.isDataPreloadHap && GetUserId(installParam.userId) == Constants::DEFAULT_USERID) {
         LOG_E(BMS_TAG_INSTALLER, "set parameter BMS_DATA_PRELOAD false");
@@ -1110,7 +1110,7 @@ ErrCode BaseBundleInstaller::CheckSingleton(const InnerBundleInfo &info, const i
 }
 
 ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string> &inBundlePaths,
-    const InstallParam &installParam, const Constants::AppType appType, int32_t &uid)
+    const InstallParam &installParam, const Constants::AppType appType, int32_t &uid, bool isRecover)
 {
     LOG_D(BMS_TAG_INSTALLER, "ProcessBundleInstall bundlePath install paths=%{private}s, hspPaths=%{private}s",
         GetJsonStrFromInfo(inBundlePaths).c_str(), GetJsonStrFromInfo(installParam.sharedBundleDirPaths).c_str());
@@ -1193,6 +1193,8 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     CHECK_RESULT(result, "check install verifyActivation failed %{public}d");
     result = CheckShellCanInstallPreApp(newInfos);
     CHECK_RESULT(result, "check shell can install pre app failed %{public}d");
+    result = CheckPreBundle(newInfos, installParam, isRecover);
+    CHECK_RESULT(result, "check preinstall bundle failed %{public}d");
     result = CheckInstallPermission(installParam, hapVerifyResults);
     CHECK_RESULT(result, "check install permission failed %{public}d");
     result = CheckInstallCondition(hapVerifyResults, newInfos, isSysCapValid);
@@ -2103,7 +2105,7 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
     innerInstallParam.removable = preInstallBundleInfo.IsRemovable();
     innerInstallParam.copyHapToInstallPath = false;
     innerInstallParam.isDataPreloadHap = IsDataPreloadHap(pathVec.empty() ? "" : pathVec.front());
-    ErrCode resultCode = ProcessBundleInstall(pathVec, innerInstallParam, preInstallBundleInfo.GetAppType(), uid);
+    ErrCode resultCode = ProcessBundleInstall(pathVec, innerInstallParam, preInstallBundleInfo.GetAppType(), uid, true);
     if (resultCode != ERR_OK && innerInstallParam.isDataPreloadHap) {
         LOG_E(BMS_TAG_INSTALLER, "set parameter BMS_DATA_PRELOAD false");
         OHOS::system::SetParameter(ServiceConstants::BMS_DATA_PRELOAD, BMS_FALSE);
@@ -6670,6 +6672,53 @@ void BaseBundleInstaller::ProcessAddResourceInfo(const InstallParam &installPara
         return;
     }
     BundleResourceHelper::AddResourceInfoByBundleName(bundleName, userId);
+}
+
+ErrCode BaseBundleInstaller::CheckPreBundle(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
+    const InstallParam &installParam, bool isRecover)
+{
+    if (newInfos.empty() || isRecover || installParam.isPreInstallApp) {
+        return ERR_OK;
+    }
+    // check is system app or not
+    if (!newInfos.begin()->second.IsSystemApp()) {
+        return ERR_OK;
+    }
+    // check is uninstalled preset app or not
+    std::string bundleName = newInfos.begin()->second.GetBundleName();
+    if (dataMgr_->IsBundleExist(bundleName)) {
+        return ERR_OK;
+    }
+    PreInstallBundleInfo preInstallBundleInfo;
+    if (!dataMgr_->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo)) {
+        return ERR_OK;
+    }
+    if (preInstallBundleInfo.GetBundlePaths().empty()) {
+        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "preset app bundle path empty");
+        return ERR_OK;
+    }
+    // check identifier and appId
+    std::string hapPath = preInstallBundleInfo.GetBundlePaths().front();
+    Security::Verify::HapVerifyResult hapVerifyResult;
+    ErrCode result = BundleVerifyMgr::HapVerify(hapPath, hapVerifyResult);
+    if (result != ERR_OK) {
+        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "get preset app's appId fail %{public}s", hapPath.c_str());
+        return ERR_OK;
+    }
+    Security::Verify::ProvisionInfo provisionInfo = hapVerifyResult.GetProvisionInfo();
+    if (CheckAppIdentifier(provisionInfo.bundleInfo.appIdentifier, newInfos.begin()->second.GetAppIdentifier(),
+        provisionInfo.appId, newInfos.begin()->second.GetProvisionId())) {
+        LOG_NOFUNC_I(BMS_TAG_INSTALLER, "%{public}s need recover before install", bundleName.c_str());
+        InstallParam userInstallParam;
+        userInstallParam.userId = installParam.userId;
+        userInstallParam.installFlag = InstallFlag::REPLACE_EXISTING;
+        BaseBundleInstaller installer;
+        result = installer.Recover(bundleName, userInstallParam);
+        return result;
+    }
+    LOG_NOFUNC_W(BMS_TAG_INSTALLER, "%{public}s appId or appIdentifier not same with preset app, need not recover",
+        bundleName.c_str());
+    return ERR_OK;
 }
 
 ErrCode BaseBundleInstaller::CheckShellCanInstallPreApp(
