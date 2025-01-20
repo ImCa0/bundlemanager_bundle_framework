@@ -685,12 +685,12 @@ void InstalldOperator::FsyncFile(const std::string &path)
 {
     std::string realPath;
     if (!PathToRealPath(path, realPath)) {
-        LOG_E(BMS_TAG_INSTALLER, "file is not real path, file path: %{private}s", path.c_str());
+        LOG_E(BMS_TAG_INSTALLER, "file is not real path, file path: %{private}s errno %{public}d", path.c_str(), errno);
         return ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID;
     }
     FILE *fileFp = fopen(realPath.c_str(), "r");
     if (fileFp == nullptr) {
-        LOG_E(BMS_TAG_INSTALLER, "open %{public}s failed", realPath.c_str());
+        LOG_E(BMS_TAG_INSTALLER, "open %{public}s failed %{public}d", realPath.c_str(), errno);
         return;
     }
     int32_t fileFd = fileno(fileFp);
