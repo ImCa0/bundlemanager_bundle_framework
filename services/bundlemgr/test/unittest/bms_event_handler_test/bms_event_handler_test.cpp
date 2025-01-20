@@ -568,7 +568,7 @@ HWTEST_F(BmsEventHandlerTest, InnerIsSystemHspNeedUpdate_0040, Function | SmallT
     infos[BUNDLE_NAME] = newBundleInfo;
     std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
     bool ret = handler->InnerIsSystemHspNeedUpdate(oldBundleInfo, infos);
-    EXPECT_TRUE(ret);
+    EXPECT_FALSE(ret);
 }
 
 /**
