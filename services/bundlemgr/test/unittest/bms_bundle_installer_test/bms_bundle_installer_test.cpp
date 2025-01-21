@@ -660,10 +660,10 @@ HWTEST_F(BmsBundleInstallerTest, SystemUpdateData_0400, Function | SmallTest | L
  */
 HWTEST_F(BmsBundleInstallerTest, CreateInstallTask_0100, Function | SmallTest | Level0)
 {
-    PreInstallBundleInfo preInfo;
-    preInfo.SetBundleName(BUNDLE_NAME);
     auto dataMgr = GetBundleDataMgr();
     if (dataMgr != nullptr) {
+        PreInstallBundleInfo preInfo;
+        preInfo.SetBundleName(BUNDLE_NAME);
         dataMgr->DeletePreInstallBundleInfo(BUNDLE_NAME, preInfo);
     }
     CreateInstallerManager();
@@ -4071,10 +4071,10 @@ HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_4900, Function | SmallTest 
 */
 HWTEST_F(BmsBundleInstallerTest, baseBundleInstaller_5000, Function | SmallTest | Level0)
 {
-    PreInstallBundleInfo preInfo;
-    preInfo.SetBundleName(BUNDLE_NAME);
     auto dataMgr = GetBundleDataMgr();
     if (dataMgr != nullptr) {
+        PreInstallBundleInfo preInfo;
+        preInfo.SetBundleName(BUNDLE_NAME);
         dataMgr->DeletePreInstallBundleInfo(BUNDLE_NAME, preInfo);
     }
     BaseBundleInstaller installer;
