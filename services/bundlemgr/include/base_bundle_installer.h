@@ -205,7 +205,7 @@ private:
      * @return Returns ERR_OK if the bundle install successfully; returns error code otherwise.
      */
     ErrCode ProcessBundleInstall(const std::vector<std::string> &bundlePaths, const InstallParam &installParam,
-        const Constants::AppType appType, int32_t &uid, bool isRecover);
+        const Constants::AppType appType, int32_t &uid, bool isRecover = false);
 
     ErrCode InnerProcessBundleInstall(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
         InnerBundleInfo &oldInfo, const InstallParam &installParam, int32_t &uid);
