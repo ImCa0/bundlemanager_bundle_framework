@@ -16,9 +16,11 @@
 #include "bundle_clone_installer.h"
 
 #include "ability_manager_helper.h"
+#include "bms_extension_data_mgr.h"
 #include "bundle_mgr_service.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_resource_helper.h"
+#include "code_protect_bundle_info.h"
 #include "datetime_ex.h"
 #include "hitrace_meter.h"
 #include "installd_client.h"

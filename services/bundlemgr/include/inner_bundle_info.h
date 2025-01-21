@@ -34,6 +34,7 @@
 #include "inner_app_quick_fix.h"
 #include "inner_bundle_clone_info.h"
 #include "inner_bundle_user_info.h"
+#include "ipc/check_encryption_param.h"
 #include "json_util.h"
 #include "preinstalled_application_info.h"
 #include "quick_fix/app_quick_fix.h"
@@ -2218,9 +2219,16 @@ public:
     ErrCode VerifyAndAckCloneAppIndex(int32_t userId, int32_t &appIndex);
     void AdaptMainLauncherResourceInfo(ApplicationInfo &applicationInfo) const;
     bool IsHwasanEnabled() const;
+    ErrCode UpdateAppEncryptedStatus(const std::string &bundleName, bool isExisted, int32_t appIndex);
     std::set<int32_t> GetCloneBundleAppIndexes() const;
     static uint8_t GetSanitizerFlag(GetInnerModuleInfoFlag flag);
     void InnerProcessShortcut(const Shortcut &oldShortcut, ShortcutInfo &shortcutInfo) const;
+    void HandleOTACodeEncryption(std::vector<std::string> &withoutKeyBundles,
+        std::vector<std::string> &withKeyBundles) const;
+    void CheckHapEncryption(const CheckEncryptionParam &checkEncryptionParam,
+        const InnerModuleInfo &moduleInfo) const;
+    void CheckSoEncryption(const CheckEncryptionParam &checkEncryptionParam, const std::string &requestPackage,
+        const InnerModuleInfo &moduleInfo) const;
 
 private:
     bool IsExistLauncherAbility() const;

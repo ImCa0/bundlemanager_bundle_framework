@@ -66,8 +66,10 @@ enum class CompatiblePolicy {
     BACKWARD_COMPATIBILITY = 1,
 };
 
+// Each bit of this ApplicationReservedFlag value identifies relevant information
 enum class ApplicationReservedFlag {
     ENCRYPTED_APPLICATION = 0x00000001,
+    ENCRYPTED_KEY_EXISTED = 0x00000002,
 };
 
 enum class MultiAppModeType : uint8_t {
