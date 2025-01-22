@@ -56,6 +56,11 @@ void El5FilekeyCallback::ProcessAppEl5Dir(const Security::AccessToken::AppKeyInf
         APP_LOGE("parse clone name failed %{public}s", info.bundleName.c_str());
         return;
     }
+    if (info.bundleName.find(ServiceConstants::EXTENSION_DIR) == 0 &&
+        !GetBundleNameByExtensionDir(info.bundleName, bundleName)) {
+        APP_LOGE("parse extensionDir name failed %{public}s", info.bundleName.c_str());
+        continue;
+    }
     InnerBundleInfo bundleInfo;
     bool isAppExist = dataMgr->FetchInnerBundleInfo(bundleName, bundleInfo);
     if (!isAppExist || !bundleInfo.HasInnerBundleUserInfo(info.userId)) {
@@ -159,6 +164,17 @@ void El5FilekeyCallback::CheckEl5Dir(const Security::AccessToken::AppKeyInfo &in
     if (result != ERR_OK) {
         APP_LOGW("fail to SetDirApl dir %{public}s, error is %{public}d", databaseDir.c_str(), result);
     }
+}
+
+bool GetBundleNameByExtensionDir(const std::string &extensionDir, std::string &bundleName)
+{
+    size_t index =  extensionDir.find(ServiceConstants::FILE_SEPARATOR_PLUS);
+    if (index < 0 || index + 1 >= extensionDir.size()) {
+        APP_LOGW("dir name is error %{public}s", info.bundleName.c_str());
+        return false;
+    }
+    bundleName = extensionDir.substr(index + 1);
+    return true;
 }
 } // AppExecFwk
 } // OHOS
