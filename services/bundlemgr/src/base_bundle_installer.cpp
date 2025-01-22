@@ -1381,6 +1381,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     // create data group dir
     ScopeGuard groupDirGuard([&] { DeleteGroupDirsForException(oldInfo); });
     CreateDataGroupDirs(hapVerifyResults, oldInfo);
+    GenerateOdid(hapVerifyResults);
     groupDirGuard.Dismiss();
     ProcessAddResourceInfo(installParam, bundleName_, userId_);
     LOG_I(BMS_TAG_INSTALLER, "finish install %{public}s", bundleName_.c_str());
@@ -3838,7 +3839,6 @@ ErrCode BaseBundleInstaller::ParseHapFiles(
     }
     // protect err scene
     dataMgr_->UpdateAppEncryptedStatus(infos.begin()->second.GetBundleName(), false, 0, true);
-    GenerateOdid(infos, hapVerifyRes);
     isContainEntry_ = bundleInstallChecker_->IsContainEntry();
     /* At this place, hapVerifyRes cannot be empty and unnecessary to check it */
     isEnterpriseBundle_ = bundleInstallChecker_->CheckEnterpriseBundle(hapVerifyRes[0]);
@@ -4074,29 +4074,21 @@ void BaseBundleInstaller::SetAppDistributionType(const std::unordered_map<std::s
 }
 
 void BaseBundleInstaller::GenerateOdid(
-    std::unordered_map<std::string, InnerBundleInfo> &infos,
     const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes) const
 {
-    if (hapVerifyRes.size() < infos.size() || infos.empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "hapVerifyRes size less than infos size or infos is empty");
-        return;
-    }
     std::shared_ptr<BundleDataMgr> dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
         LOG_E(BMS_TAG_INSTALLER, "Get dataMgr shared_ptr nullptr");
         return;
     }
-
-    std::string developerId = hapVerifyRes[0].GetProvisionInfo().bundleInfo.developerId;
+    std::string developerId;
+    if (!hapVerifyRes.empty()) {
+        developerId = hapVerifyRes[0].GetProvisionInfo().bundleInfo.developerId;
+    }
     if (developerId.empty()) {
-        developerId = hapVerifyRes[0].GetProvisionInfo().bundleInfo.bundleName;
+        developerId = bundleName_;
     }
-    std::string odid;
-    dataMgr->GenerateOdid(developerId, odid);
-
-    for (auto &item : infos) {
-        item.second.UpdateOdid(developerId, odid);
-    }
+    dataMgr->GenerateOdid(developerId, bundleName_);
 }
 
 void BaseBundleInstaller::GetDataGroupIds(const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,

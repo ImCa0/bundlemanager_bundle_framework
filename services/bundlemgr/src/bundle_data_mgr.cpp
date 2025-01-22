@@ -8747,28 +8747,43 @@ ErrCode BundleDataMgr::CanOpenLink(
     return ERR_OK;
 }
 
-void BundleDataMgr::GenerateOdid(const std::string &developerId, std::string &odid) const
+void BundleDataMgr::GenerateOdid(const std::string &developerId, const std::string &bundleName)
 {
-    APP_LOGD("start, developerId:%{public}s", developerId.c_str());
-    if (developerId.empty()) {
-        APP_LOGE("developerId is empty");
+    if (dataStorage_ == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "dataStorage_ nullptr");
         return;
     }
     std::string groupId = BundleUtil::ExtractGroupIdByDevelopId(developerId);
-    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto bundleItem = bundleInfos_.find(bundleName);
+    if (bundleItem == bundleInfos_.end()) {
+        APP_LOGE("%{public}s not found", bundleName.c_str());
+        return;
+    }
+    bool hasFoundGroupId = false;
+    std::string odid;
     for (const auto &item : bundleInfos_) {
         std::string developerIdExist;
         std::string odidExist;
         item.second.GetDeveloperidAndOdid(developerIdExist, odidExist);
         std::string groupIdExist = BundleUtil::ExtractGroupIdByDevelopId(developerIdExist);
         if (groupId == groupIdExist) {
+            hasFoundGroupId = true;
             odid = odidExist;
-            return;
+            break;
         }
     }
-    odid = BundleUtil::GenerateUuid();
-    APP_LOGI_NOFUNC("developerId:%{public}s not existed generate odid %{private}s",
-        developerId.c_str(), odid.c_str());
+    if (!hasFoundGroupId) {
+        odid = BundleUtil::GenerateUuid();
+    }
+    bundleItem->second.UpdateOdid(developerId, odid);
+    if (dataStorage_ == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "dataStorage_ nullptr");
+        return;
+    }
+    if (!dataStorage_->SaveStorageBundleInfo(bundleItem->second)) {
+        APP_LOGE("SaveStorageBundleInfo failed for bundle %{public}s", bundleName.c_str());
+    }
 }
 
 ErrCode BundleDataMgr::GetOdid(std::string &odid) const
