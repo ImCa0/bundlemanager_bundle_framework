@@ -2523,5 +2523,23 @@ HWTEST_F(BundleMgrClientSystemTest, GetAllBundleDirs_0002, TestSize.Level1)
     EXPECT_NE(queryResult, ERR_OK);
     impl.OnDeath();
 }
+
+/**
+ * @tc.number: CreateBundleDataDirWithEl_0100
+ * @tc.name: test the CreateBundleDataDirWithEl
+ * @tc.desc: 1. CreateBundleDataDirWithEl
+ */
+HWTEST_F(BundleMgrClientSystemTest, CreateBundleDataDirWithEl_0100, Function | SmallTest | Level0)
+{
+    BundleMgrClientImpl impl;
+    sptr<IBundleMgr> proxy = GetBundleMgrProxy();
+    impl.bundleMgr_ = proxy;
+    impl.Connect();
+    int32_t userId = 100;
+    DataDirEl dirEl = DataDirEl::EL1;
+    auto ret = impl.CreateBundleDataDirWithEl(userId, dirEl);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
+    impl.OnDeath();
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
