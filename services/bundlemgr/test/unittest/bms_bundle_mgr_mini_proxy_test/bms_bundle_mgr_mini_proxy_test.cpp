@@ -319,7 +319,7 @@ HWTEST_F(BundleMgrMiniProxyTest, BundleMgrMiniProxy_1007, Function | SmallTest |
 {
     sptr<BundleMgrMiniProxy> bundleMgrMiniProxy = GetBundleMgrProxy();
     if (!bundleMgrMiniProxy) {
-        std::cout << "bundle mgr min proxy is nullptr" << std::endl;
+        std::cout << "bundle mgr min proxy nullptr" << std::endl;
         EXPECT_EQ(bundleMgrMiniProxy, nullptr);
     }
     std::string bundleName = "com.ohos.systemui11";
