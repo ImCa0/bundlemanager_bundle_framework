@@ -15,6 +15,7 @@
 
 #include <gtest/gtest.h>
 
+#include "bundle_info.h"
 #include "bundle_mgr_proxy.h"
 
 #include <numeric>
@@ -525,6 +526,22 @@ HWTEST_F(BundleMgrProxyTest, Bundle_Mgr_Proxy_Test_3000, Function | SmallTest | 
     std::string bundleName;
     auto ret = bundleMgrProxy.GetBundleNameByAppId(appId, bundleName);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: CopyAp_0100
+ * @tc.name: test the CopyAp
+ * @tc.desc: 1. CopyAp
+ */
+HWTEST_F(BundleMgrProxyTest, CopyAp_0100, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrProxy bundleMgrProxy(impl);
+    std::string bundleName = "com.ohos.systemui";
+    bool isAllBundle = false;
+    std::vector<std::string> results;
+    auto ret = bundleMgrProxy.CopyAp(bundleName, isAllBundle, results);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
 }
 } // AppExecFwk
 } // OHOS
