@@ -631,7 +631,7 @@ static bool ParseBundleName(napi_env env, napi_value args, std::string &bundleNa
 {
     APP_LOGD("start to parse bundleName");
     PropertyInfo propertyInfo = {
-        .propertyName = BUNDLE_NAME,
+        .propertyName = BUNDLE_NAME，
         .isNecessary = true,
         .propertyType = napi_string
     };
@@ -655,7 +655,7 @@ static bool ParseModuleName(napi_env env, napi_value args, std::string &moduleNa
 {
     APP_LOGD("start to parse moduleName");
     PropertyInfo propertyInfo = {
-        .propertyName = MODULE_NAME,
+        .propertyName = MODULE_NAME，
         .isNecessary = false,
         .propertyType = napi_string
     };
@@ -699,7 +699,7 @@ static bool ParseUserId(napi_env env, napi_value args, int32_t &userId)
 {
     APP_LOGD("start to parse userId");
     PropertyInfo propertyInfo = {
-        .propertyName = USER_ID,
+        .propertyName = USER_ID，
         .isNecessary = false,
         .propertyType = napi_number
     };
@@ -720,7 +720,7 @@ static bool ParseAppIndex(napi_env env, napi_value args, int32_t &appIndex)
 {
     APP_LOGD("start to parse appIndex");
     PropertyInfo propertyInfo = {
-        .propertyName = APP_INDEX,
+        .propertyName = APP_INDEX，
         .isNecessary = true,
         .propertyType = napi_number
     };
