@@ -46,6 +46,8 @@ struct InnerBundleCloneInfo {
     int64_t installTime = 0;
 
     std::string setEnabledCaller;
+
+    bool encryptedKeyExisted = false;
 };
 
 void from_json(const nlohmann::json& jsonObject, InnerBundleCloneInfo& bundleCloneInfo);

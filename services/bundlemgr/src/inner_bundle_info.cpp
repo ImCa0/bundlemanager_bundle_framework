@@ -22,10 +22,12 @@
 #include "app_control_manager.h"
 #endif
 #include "app_log_tag_wrapper.h"
+#include "bms_extension_data_mgr.h"
 #include "bundle_mgr_client.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_util.h"
 #include "free_install_params.h"
+#include "installd_client.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -145,6 +147,7 @@ constexpr const char* MODULE_PACKAGE_NAME = "packageName";
 constexpr const char* MODULE_APP_STARTUP = "appStartup";
 constexpr const char* MODULE_HWASAN_ENABLED = "hwasanEnabled";
 constexpr uint32_t PREINSTALL_SOURCE_CLEAN_MASK = ~0B1110;
+constexpr int32_t CPM_KEY_NOT_EXIST = 0x7A000005;
 
 inline CompileMode ConvertCompileMode(const std::string& compileMode)
 {
@@ -3563,6 +3566,19 @@ bool InnerBundleInfo::SetModuleRemovable(const std::string &moduleName, bool isE
     return false;
 }
 
+ErrCode InnerBundleInfo::UpdateAppEncryptedStatus(const std::string &bundleName, bool isExisted, int32_t appIndex)
+{
+    APP_LOGI("update encrypted key %{public}s %{public}d %{public}d", bundleName.c_str(), isExisted, appIndex);
+    if (isExisted) {
+        // Set the second bit to 1
+        SetApplicationReservedFlag(static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_KEY_EXISTED));
+    } else {
+        // Set the second bit to 0
+        ClearApplicationReservedFlag(static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_KEY_EXISTED));
+    }
+    return ERR_OK;
+}
+
 void InnerBundleInfo::DeleteModuleRemovableInfo(InnerModuleInfo &info, const std::string &stringUserId)
 {
     auto item = info.isRemovable.find(stringUserId);
@@ -4107,6 +4123,99 @@ ErrCode InnerBundleInfo::GetAppServiceHspInfo(BundleInfo &bundleInfo) const
         return ERR_BUNDLE_MANAGER_MODULE_NOT_EXIST;
     }
     return ERR_OK;
+}
+
+void InnerBundleInfo::HandleOTACodeEncryption(std::vector<std::string> &withoutKeyBundles,
+    std::vector<std::string> &withKeyBundles) const
+{
+    BundleType bundleType = GetApplicationBundleType();
+    if (bundleType != BundleType::APP && bundleType != BundleType::ATOMIC_SERVICE) {
+        return;
+    }
+    if ((GetApplicationReservedFlag() & static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION))
+        != static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION)) {
+        return;
+    }
+    if (innerBundleUserInfos_.empty()) {
+        APP_LOGE("user empty");
+        return;
+    }
+    CodeProtectBundleInfo codeProtectBundleInfo;
+    codeProtectBundleInfo.bundleName = GetBundleName();
+    codeProtectBundleInfo.versionCode = GetVersionCode();
+    codeProtectBundleInfo.applicationReservedFlag = GetApplicationReservedFlag();
+    codeProtectBundleInfo.uid = innerBundleUserInfos_.begin()->second.uid;
+    codeProtectBundleInfo.appIdentifier = GetAppIdentifier();
+    std::vector<CodeProtectBundleInfo> codeProtectBundleInfos { codeProtectBundleInfo };
+    BmsExtensionDataMgr bmsExtensionDataMgr;
+    auto res = bmsExtensionDataMgr.KeyOperation(codeProtectBundleInfos, CodeOperation::OTA_CHECK);
+    if (res != ERR_OK) {
+        APP_LOGE("ota check for %{public}s failed", GetBundleName().c_str());
+        if (res != CPM_KEY_NOT_EXIST) {
+            return;
+        }
+        withoutKeyBundles.emplace_back(GetBundleName());
+    } else {
+        withKeyBundles.emplace_back(GetBundleName());
+    }
+    CheckEncryptionParam checkEncryptionParam;
+    checkEncryptionParam.bundleId = innerBundleUserInfos_.begin()->second.uid -
+        innerBundleUserInfos_.begin()->second.bundleUserInfo.userId * Constants::BASE_USER_RANGE;
+    checkEncryptionParam.appIdentifier = GetAppIdentifier();
+    checkEncryptionParam.versionCode = GetVersionCode();
+    APP_LOGI("start");
+    for (const auto &item : innerModuleInfos_) {
+        CheckHapEncryption(checkEncryptionParam, item.second);
+        CheckSoEncryption(checkEncryptionParam, item.first, item.second);
+    }
+    APP_LOGI("end");
+}
+
+void InnerBundleInfo::CheckHapEncryption(const CheckEncryptionParam &checkEncryptionParam,
+    const InnerModuleInfo &moduleInfo) const
+{
+    CheckEncryptionParam param { checkEncryptionParam };
+    param.modulePath = moduleInfo.hapPath;
+    param.isCompressNativeLibrary = moduleInfo.compressNativeLibs;
+    param.installBundleType =
+        moduleInfo.distro.moduleType == Profile::MODULE_TYPE_SHARED ?
+        InstallBundleType::INTER_APP_HSP : InstallBundleType::HAP;
+    bool isEncrypted = false;
+    ErrCode result = InstalldClient::GetInstance()->CheckEncryption(param, isEncrypted);
+    if (result != ERR_OK) {
+        APP_LOGE("fail, error: %{public}d", result);
+    }
+}
+
+void InnerBundleInfo::CheckSoEncryption(const CheckEncryptionParam &checkEncryptionParam,
+    const std::string &requestPackage, const InnerModuleInfo &moduleInfo) const
+{
+    bool isCompressNativeLibrary = moduleInfo.compressNativeLibs;
+    if (!isCompressNativeLibrary) {
+        return;
+    }
+    std::string cpuAbi;
+    std::string nativeLibraryPath;
+    if (!FetchNativeSoAttrs(requestPackage, cpuAbi, nativeLibraryPath)) {
+        APP_LOGE("fetch %{public}s failed", requestPackage.c_str());
+        return;
+    }
+    std::string targetSoPath;
+    targetSoPath.append(Constants::BUNDLE_CODE_DIR).append(ServiceConstants::PATH_SEPARATOR).append(GetBundleName())
+        .append(ServiceConstants::PATH_SEPARATOR).append(nativeLibraryPath).append(ServiceConstants::PATH_SEPARATOR);
+    CheckEncryptionParam param { checkEncryptionParam };
+    param.modulePath = moduleInfo.hapPath;
+    param.cpuAbi = cpuAbi;
+    param.isCompressNativeLibrary = isCompressNativeLibrary;
+    param.installBundleType =
+        moduleInfo.distro.moduleType == Profile::MODULE_TYPE_SHARED ?
+        InstallBundleType::INTER_APP_HSP : InstallBundleType::HAP;
+    param.targetSoPath = targetSoPath;
+    bool isEncrypted = false;
+    ErrCode result = InstalldClient::GetInstance()->CheckEncryption(param, isEncrypted);
+    if (result != ERR_OK) {
+        APP_LOGE("fail, error: %{public}d", result);
+    }
 }
 
 void InnerBundleInfo::UpdateIsCompressNativeLibs()

@@ -43,6 +43,7 @@
 #include "bundle_clone_installer.h"
 #include "bundle_permission_mgr.h"
 #include "bundle_resource_helper.h"
+#include "code_protect_bundle_info.h"
 #include "datetime_ex.h"
 #include "driver_installer.h"
 #include "hitrace_meter.h"
@@ -750,6 +751,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     if (!InitDataMgr()) {
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
+    SetOldAppIsEncrypted(oldInfo);
     KillRelatedProcessIfArkWeb(bundleName_, isAppExist_, installParam.isOTA);
     ErrCode result = ERR_OK;
     result = CheckAppService(newInfos.begin()->second, oldInfo, isAppExist_);
@@ -1246,6 +1248,10 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     if (!GetInnerBundleInfo(oldInfo, isAppExist_)) {
         return ERR_APPEXECFWK_INSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
+    bool oldAppHasKey = oldInfo.GetApplicationReservedFlag() &
+        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_KEY_EXISTED);
+    ScopeGuard encrytedKeyGuard([&] { dataMgr_->UpdateAppEncryptedStatus(bundleName_, oldAppHasKey, 0, false); });
+    dataMgr_->UpdateAppEncryptedStatus(bundleName_, false, 0, false);
     // when bundle update start, bms need set disposed rule to forbidden app running.
     SetDisposedRuleWhenBundleUpdateStart(newInfos, oldInfo, installParam.isPreInstallApp);
     // when bundle update end, bms need delete disposed rule.
@@ -1327,6 +1333,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     }
 #endif
     DeleteUninstallBundleInfo(bundleName_);
+    UpdateEncryptedStatus(oldInfo);
     GetInstallEventInfo(sysEventInfo_);
     AddAppProvisionInfo(bundleName_, hapVerifyResults[0].GetProvisionInfo(), installParam);
     ProcessOldNativeLibraryPath(newInfos, oldInfo.GetVersionCode(), oldInfo.GetNativeLibraryPath());
@@ -1500,6 +1507,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
             return ERR_APPEXECFWK_UNINSTALL_AND_RECOVER_NOT_PREINSTALLED_BUNDLE;
         }
     }
+    oldApplicationReservedFlag_ = oldInfo.GetApplicationReservedFlag();
     bundleType_ = oldInfo.GetApplicationBundleType();
     uninstallBundleAppId_ = oldInfo.GetAppId();
     versionCode_ = oldInfo.GetVersionCode();
@@ -1645,6 +1653,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         LOG_I(BMS_TAG_INSTALLER, "Pre-installed app %{public}s detected, Marking as uninstalled", bundleName.c_str());
         MarkPreInstallState(bundleName, true);
     }
+    DeleteEncryptedStatus(bundleName, uid);
     BundleResourceHelper::DeleteResourceInfo(bundleName, userId_);
     // remove profile from code signature
     RemoveProfileFromCodeSign(bundleName);
@@ -4350,6 +4359,114 @@ ErrCode BaseBundleInstaller::CheckNativeSoWithOldInfo(
     return ERR_OK;
 }
 
+void BaseBundleInstaller::SetOldAppIsEncrypted(const InnerBundleInfo &oldInfo)
+{
+    if (!isAppExist_) {
+        return;
+    }
+    oldApplicationReservedFlag_ = oldInfo.GetApplicationReservedFlag();
+}
+
+bool BaseBundleInstaller::UpdateEncryptedStatus(const InnerBundleInfo &oldInfo)
+{
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "init failed");
+        return false;
+    }
+    InnerBundleInfo innerBundleInfo;
+    if (!dataMgr_->FetchInnerBundleInfo(bundleName_, innerBundleInfo)) {
+        LOG_E(BMS_TAG_INSTALLER, "get failed");
+        return false;
+    }
+    CodeProtectBundleInfo info;
+    info.bundleName = innerBundleInfo.GetBundleName();
+    info.versionCode = innerBundleInfo.GetVersionCode();
+    info.applicationReservedFlag = innerBundleInfo.GetApplicationReservedFlag();
+    info.uid = innerBundleInfo.GetUid(userId_);
+    info.appIdentifier = innerBundleInfo.GetAppIdentifier();
+    std::vector<CodeProtectBundleInfo> infos { info };
+    bool oldAppEncrypted = oldApplicationReservedFlag_ &
+        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION);
+    bool newAppEncrypted = innerBundleInfo.GetApplicationReservedFlag() &
+        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION);
+    BmsExtensionDataMgr bmsExtensionDataMgr;
+    if (!isAppExist_ && newAppEncrypted) {
+        // add a new encrypted app, need to add operation
+        auto res = bmsExtensionDataMgr.KeyOperation(infos, CodeOperation::ADD);
+        ProcessEncryptedKeyExisted(res, CodeOperation::ADD, infos);
+        return res == ERR_OK;
+    }
+    if (isAppExist_ && oldAppEncrypted && !newAppEncrypted) {
+        // new app is not a encrypted app, need to delete operation on main app & all clone app
+        infos[0].versionCode = oldInfo.GetVersionCode();
+        auto res = bmsExtensionDataMgr.KeyOperation(infos, CodeOperation::DELETE);
+        ProcessEncryptedKeyExisted(res, CodeOperation::DELETE, infos);
+        return res == ERR_OK;
+    }
+    if (isAppExist_ && newAppEncrypted) {
+        // update a new encrypted app, need to update operation
+        auto res = bmsExtensionDataMgr.KeyOperation(infos, CodeOperation::UPDATE);
+        ProcessEncryptedKeyExisted(res, CodeOperation::UPDATE, infos);
+        return res == ERR_OK;
+    }
+    return true;
+}
+
+void BaseBundleInstaller::ProcessEncryptedKeyExisted(int32_t res, uint32_t type,
+    const std::vector<CodeProtectBundleInfo> &infos)
+{
+    if (!InitDataMgr() || infos.empty()) {
+        LOG_E(BMS_TAG_INSTALLER, "init failed or infos is empty");
+        return;
+    }
+    std::string bundleName = infos.begin()->bundleName;
+    if (type == CodeOperation::ADD) {
+        if (res == ERR_OK) {
+            dataMgr_->UpdateAppEncryptedStatus(bundleName, true, 0);
+        } else {
+            dataMgr_->UpdateAppEncryptedStatus(bundleName, false, 0);
+        }
+        return;
+    } else if (type == CodeOperation::DELETE) {
+        if (res == ERR_OK) {
+            dataMgr_->UpdateAppEncryptedStatus(bundleName, false, 0);
+        } else {
+            dataMgr_->UpdateAppEncryptedStatus(bundleName, true, 0);
+        }
+        return;
+    }
+    // UPDATE
+    if (res == ERR_OK) {
+        dataMgr_->UpdateAppEncryptedStatus(bundleName, true, 0);
+        for (const auto &codeProtectBundleInfo : infos) {
+            dataMgr_->UpdateAppEncryptedStatus(bundleName, true, codeProtectBundleInfo.appIndex);
+        }
+    } else {
+        dataMgr_->UpdateAppEncryptedStatus(bundleName, false, 0);
+        for (const auto &codeProtectBundleInfo : infos) {
+            dataMgr_->UpdateAppEncryptedStatus(bundleName, false, codeProtectBundleInfo.appIndex);
+        }
+    }
+}
+
+bool BaseBundleInstaller::DeleteEncryptedStatus(const std::string &bundleName, int32_t uid)
+{
+    bool oldAppEncrypted = oldApplicationReservedFlag_ &
+        static_cast<uint32_t>(ApplicationReservedFlag::ENCRYPTED_APPLICATION);
+    if (!oldAppEncrypted) {
+        return true;
+    }
+    CodeProtectBundleInfo info;
+    info.bundleName = bundleName;
+    info.applicationReservedFlag = oldApplicationReservedFlag_;
+    info.versionCode = versionCode_;
+    info.uid = uid;
+    info.appIdentifier = appIdentifier_;
+    std::vector<CodeProtectBundleInfo> infos { info };
+    BmsExtensionDataMgr bmsExtensionDataMgr;
+    return bmsExtensionDataMgr.KeyOperation(infos, CodeOperation::DELETE) == ERR_OK;
+}
+
 ErrCode BaseBundleInstaller::CheckAppLabel(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const
 {
     // check app label for inheritance installation
@@ -4587,6 +4704,10 @@ void BaseBundleInstaller::ResetInstallProperties()
     appIdentifier_.clear();
     targetSoPathMap_.clear();
     existBeforeKeepDataApp_ = false;
+    oldApplicationReservedFlag_ = 0;
+    newExtensionDirs_.clear();
+    createExtensionDirs_.clear();
+    removeExtensionDirs_.clear();
 }
 
 void BaseBundleInstaller::OnSingletonChange(bool killProcess)
@@ -5104,6 +5225,8 @@ ErrCode BaseBundleInstaller::CheckSoEncryption(InnerBundleInfo &info, const std:
     int uid = info.GetUid(userId_);
     param.bundleId = uid - userId_ * Constants::BASE_USER_RANGE;
     param.isCompressNativeLibrary = info.IsCompressNativeLibs(info.GetCurModuleName());
+    param.appIdentifier = info.GetAppIdentifier();
+    param.versionCode = info.GetVersionCode();
     if (info.GetModuleTypeByPackage(modulePackage_) == Profile::MODULE_TYPE_SHARED) {
         param.installBundleType = InstallBundleType::INTER_APP_HSP;
     }
@@ -5342,6 +5465,8 @@ ErrCode BaseBundleInstaller::CheckHapEncryption(const std::unordered_map<std::st
         int uid = info.second.GetUid(userId_);
         param.bundleId = uid - userId_ * Constants::BASE_USER_RANGE;
         param.isCompressNativeLibrary = info.second.IsCompressNativeLibs(info.second.GetCurModuleName());
+        param.appIdentifier = info.second.GetAppIdentifier();
+        param.versionCode = info.second.GetVersionCode();
         if (info.second.GetModuleTypeByPackage(modulePackage_) == Profile::MODULE_TYPE_SHARED) {
             param.installBundleType = InstallBundleType::INTER_APP_HSP;
         }

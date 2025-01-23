@@ -22,6 +22,7 @@
 #include "app_log_tag_wrapper.h"
 #include "app_provision_info_manager.h"
 #include "app_service_fwk_installer.h"
+#include "bms_extension_data_mgr.h"
 #include "bms_key_event_mgr.h"
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
@@ -95,6 +96,8 @@ constexpr const char* INNER_UNDER_LINE = "_";
 constexpr const char* SYSTEM_RESOURCES_APP = "ohos.global.systemres";
 constexpr const char* FOUNDATION_PROCESS_NAME = "foundation";
 constexpr int32_t SCENE_ID_OTA_INSTALL = 3;
+constexpr const char* CODE_PROTECT_FLAG = "codeProtectFlag";
+constexpr const char* CODE_PROTECT_FLAG_CHECKED = "checked";
 
 std::set<PreScanInfo> installList_;
 std::set<PreScanInfo> systemHspList_;
@@ -330,6 +333,7 @@ void BMSEventHandler::BundleRebootStartEvent()
     if (IsSystemUpgrade()) {
         EventReport::SendCpuSceneEvent(FOUNDATION_PROCESS_NAME, SCENE_ID_OTA_INSTALL);
         OnBundleRebootStart();
+        HandleOTACodeEncryption();
         SaveSystemFingerprint();
         AOTHandler::GetInstance().HandleOTA();
     } else {
@@ -3372,6 +3376,43 @@ bool BMSEventHandler::InnerProcessUninstallForExistPreBundle(const BundleInfo &i
         }
     }
     return isUpdated;
+}
+
+void BMSEventHandler::HandleOTACodeEncryption()
+{
+    std::string codeProtectFlag;
+    auto bmsParam = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
+    if (bmsParam != nullptr) {
+        bmsParam->GetBmsParam(CODE_PROTECT_FLAG, codeProtectFlag);
+        if (codeProtectFlag == std::string{ CODE_PROTECT_FLAG_CHECKED }) {
+            LOG_I(BMS_TAG_DEFAULT, "checked");
+            return;
+        }
+    }
+    LOG_I(BMS_TAG_DEFAULT, "begin");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "dataMgr is null");
+        return;
+    }
+    dataMgr->HandleOTACodeEncryption();
+    BmsExtensionDataMgr bmsExtensionDataMgr;
+    std::vector<CodeProtectBundleInfo> infos;
+    auto res = bmsExtensionDataMgr.KeyOperation(infos, CodeOperation::OTA_CHECK_FINISHED);
+    LOG_I(BMS_TAG_DEFAULT, "keyOperation result %{public}d", res);
+    SaveCodeProtectFlag();
+}
+
+void BMSEventHandler::SaveCodeProtectFlag()
+{
+    auto bmsPara = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
+    if (bmsPara == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "bmsPara is nullptr");
+        return;
+    }
+    if (!bmsPara->SaveBmsParam(CODE_PROTECT_FLAG, std::string{ CODE_PROTECT_FLAG_CHECKED })) {
+        LOG_E(BMS_TAG_DEFAULT, "save failed");
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

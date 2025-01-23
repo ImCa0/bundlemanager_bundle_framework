@@ -52,6 +52,7 @@
 #include "bundle_overlay_data_manager.h"
 #endif
 #include "bundle_extractor.h"
+#include "scope_guard.h"
 #ifdef BUNDLE_FRAMEWORK_UDMF_ENABLED
 #include "type_descriptor.h"
 #include "utd_client.h"
@@ -63,6 +64,7 @@
 
 #include "shortcut_data_storage_rdb.h"
 #include "ohos_account_kits.h"
+#include "xcollie_helper.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -98,6 +100,8 @@ constexpr const char* META_DATA_SHORTCUTS_NAME = "ohos.ability.shortcuts";
 constexpr const char* BMS_EVENT_ADDITIONAL_INFO_CHANGED = "bms.event.ADDITIONAL_INFO_CHANGED";
 constexpr const char* ENTRY = "entry";
 constexpr const char* CLONE_BUNDLE_PREFIX = "clone_";
+constexpr unsigned int OTA_CODE_ENCRYPTION_TIMEOUT = 4 * 60;
+const std::string FUNCATION_HANDLE_OTA_CODE_ENCRYPTION = "BundleDataMgr::HandleOTACodeEncryption()";
 
 const std::map<ProfileType, const char*> PROFILE_TYPE_MAP = {
     { ProfileType::INTENT_PROFILE, INTENT_PROFILE_PATH },
@@ -8291,6 +8295,29 @@ ErrCode BundleDataMgr::GetOdidByBundleName(const std::string &bundleName, std::s
     return ERR_OK;
 }
 
+void BundleDataMgr::HandleOTACodeEncryption()
+{
+    int32_t timerId =
+        XCollieHelper::SetRecoveryTimer(FUNCATION_HANDLE_OTA_CODE_ENCRYPTION, OTA_CODE_ENCRYPTION_TIMEOUT);
+    ScopeGuard cancelTimerIdGuard([timerId] { XCollieHelper::CancelTimer(timerId); });
+    APP_LOGI("begin");
+    std::vector<std::string> withoutKeyBundles;
+    std::vector<std::string> withKeyBundles;
+    {
+        std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+        for (const auto &item : bundleInfos_) {
+            item.second.HandleOTACodeEncryption(withoutKeyBundles, withKeyBundles);
+        }
+    }
+    for (const std::string &bundleName : withKeyBundles) {
+        UpdateAppEncryptedStatus(bundleName, true, 0, true);
+    }
+    for (const std::string &bundleName : withoutKeyBundles) {
+        UpdateAppEncryptedStatus(bundleName, false, 0, true);
+    }
+    APP_LOGI("end");
+}
+
 void BundleDataMgr::ProcessAllowedAcls(const InnerBundleInfo &newInfo, InnerBundleInfo &oldInfo) const
 {
     if (oldInfo.GetVersionCode() < newInfo.GetVersionCode()) {
@@ -8939,6 +8966,30 @@ ErrCode BundleDataMgr::GetSignatureInfoByBundleName(const std::string &bundleNam
     signatureInfo.appId = innerBundleInfo.GetBaseBundleInfo().appId;
     signatureInfo.fingerprint = innerBundleInfo.GetBaseApplicationInfo().fingerprint;
     signatureInfo.appIdentifier = innerBundleInfo.GetAppIdentifier();
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::UpdateAppEncryptedStatus(
+    const std::string &bundleName, bool isExisted, int32_t appIndex, bool needSaveStorage)
+{
+    std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    auto res = item->second.UpdateAppEncryptedStatus(bundleName, isExisted, appIndex);
+    if (res != ERR_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "UpdateAppEncryptedStatus failed %{public}s %{public}d", bundleName.c_str(), res);
+        return res;
+    }
+    if (dataStorage_ == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "dataStorage_ nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    if (needSaveStorage && !dataStorage_->SaveStorageBundleInfo(item->second)) {
+        APP_LOGE("SaveStorageBundleInfo failed for bundle %{public}s", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
     return ERR_OK;
 }
 
