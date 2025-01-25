@@ -41,22 +41,27 @@ BundleDataStorageRdb::~BundleDataStorageRdb()
     APP_LOGI("BundleDataStorageRdb instance is destroyed");
 }
 
-bool BundleDataStorageRdb::LoadAllData(std::map<std::string, InnerBundleInfo> &infos)
+ErrCode BundleDataStorageRdb::LoadAllData(std::map<std::string, InnerBundleInfo> &infos)
 {
     APP_LOGI("Load all installed bundle data to map");
     if (rdbDataManager_ == nullptr) {
         APP_LOGE("rdbDataManager is null");
-        return false;
+        return ERR_APPEXECFWK_NULL_PTR;
     }
 
     std::map<std::string, std::string> datas;
-    if (!rdbDataManager_->QueryAllData(datas)) {
+    ErrCode ret = rdbDataManager_->QueryAllData(datas);
+    if (ERR_OK != ret) {
         APP_LOGE("QueryAllData failed");
-        return false;
+        return ret;
     }
 
     TransformStrToInfo(datas, infos);
-    return !infos.empty();
+    if (infos.empty()) {
+        APP_LOGE("LoadAllData empty");
+        return ERR_APPEXECFWK_DB_RESULT_EMPTY;
+    }
+    return ERR_OK;
 }
 
 void BundleDataStorageRdb::TransformStrToInfo(

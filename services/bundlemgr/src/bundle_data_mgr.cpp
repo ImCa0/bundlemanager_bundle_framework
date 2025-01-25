@@ -14,6 +14,7 @@
  */
 
 #include "bundle_data_mgr.h"
+#include "errors.h"
 
 #include <sys/stat.h>
 
@@ -151,20 +152,21 @@ BundleDataMgr::~BundleDataMgr()
     bundleInfos_.clear();
 }
 
-bool BundleDataMgr::LoadDataFromPersistentStorage()
+ErrCode BundleDataMgr::LoadDataFromPersistentStorage()
 {
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     // Judge whether bundleState json db exists.
     // If it does not exist, create it and return the judgment result.
     bool bundleStateDbExist = bundleStateStorage_->HasBundleUserInfoJsonDb();
-    if (!dataStorage_->LoadAllData(bundleInfos_)) {
+    ErrCode ret = dataStorage_->LoadAllData(bundleInfos_);
+    if (ret != ERR_OK) {
         APP_LOGW("LoadAllData failed");
-        return false;
+        return ret;
     }
 
     if (bundleInfos_.empty()) {
         APP_LOGW("persistent data is empty");
-        return false;
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
     for (const auto &item : bundleInfos_) {
@@ -186,7 +188,7 @@ bool BundleDataMgr::LoadDataFromPersistentStorage()
     SetInitialUserFlag(true);
 
     RestoreSandboxUidAndGid(bundleIdMap_);
-    return true;
+    return ERR_OK;
 }
 
 void BundleDataMgr::CompatibleOldBundleStateInKvDb()

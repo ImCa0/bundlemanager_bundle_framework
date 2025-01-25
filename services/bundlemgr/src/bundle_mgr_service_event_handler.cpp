@@ -29,6 +29,7 @@
 #include "bundle_permission_mgr.h"
 #include "bundle_resource_helper.h"
 #include "bundle_scanner.h"
+#include "errors.h"
 #ifdef CONFIG_POLOCY_ENABLE
 #include "config_policy_utils.h"
 #endif
@@ -227,7 +228,8 @@ void BMSEventHandler::OnBmsStarting()
 {
     LOG_NOFUNC_I(BMS_TAG_DEFAULT, "BMSEventHandler OnBmsStarting start");
     // Judge whether there is install info in the persistent Db
-    if (LoadInstallInfosFromDb()) {
+    ErrCode ret = LoadInstallInfosFromDb();
+    if (ERR_OK == ret || NativeRdb::E_SQLITE_IOERR) {
         LOG_NOFUNC_I(BMS_TAG_DEFAULT, "OnBmsStarting Load install info from db success");
         BundleRebootStartEvent();
         return;
@@ -325,13 +327,13 @@ void BMSEventHandler::ClearCache()
     hasLoadAllPreInstallBundleInfosFromDb_ = false;
 }
 
-bool BMSEventHandler::LoadInstallInfosFromDb()
+ErrCode BMSEventHandler::LoadInstallInfosFromDb()
 {
     LOG_I(BMS_TAG_DEFAULT, "Load install infos from db");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
         LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
-        return false;
+        return ERR_APPEXECFWK_NULL_PTR;
     }
 
     return dataMgr->LoadDataFromPersistentStorage();

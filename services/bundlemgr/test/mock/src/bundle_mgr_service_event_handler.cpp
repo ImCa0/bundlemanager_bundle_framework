@@ -18,6 +18,7 @@
 #include "account_helper.h"
 #include "app_provision_info_manager.h"
 #include "bundle_mgr_service.h"
+#include "errors.h"
 #include "installd_client.h"
 #include "user_unlocked_event_subscriber.h"
 namespace OHOS {
@@ -92,11 +93,11 @@ void BMSEventHandler::ClearCache()
     hasLoadAllPreInstallBundleInfosFromDb_ = false;
 }
 
-bool BMSEventHandler::LoadInstallInfosFromDb()
+ErrCode BMSEventHandler::LoadInstallInfosFromDb()
 {
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (dataMgr == nullptr) {
-        return false;
+        return ERR_APPEXECFWK_NULL_PTR;
     }
 
     return dataMgr->LoadDataFromPersistentStorage();

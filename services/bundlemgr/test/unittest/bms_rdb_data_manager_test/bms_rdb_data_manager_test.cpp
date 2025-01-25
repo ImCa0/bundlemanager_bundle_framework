@@ -209,8 +209,8 @@ HWTEST_F(BmsRdbDataManagerTest, BundleDataStorageRdb_0200, Function | SmallTest 
     EXPECT_TRUE(ret);
 
     std::map<std::string, InnerBundleInfo> infos;
-    ret = dataStorage->LoadAllData(infos);
-    EXPECT_TRUE(ret);
+    ErrCode ret1 = dataStorage->LoadAllData(infos);
+    EXPECT_EQ(ret1, ERR_OK);
     EXPECT_FALSE(infos.empty());
     EXPECT_TRUE(infos[TEST_BUNDLE_NAME].GetApplicationName() == TEST_NAME);
     EXPECT_TRUE(infos[TEST_BUNDLE_NAME_TWO].GetApplicationName() == TEST_NAME_TWO);
@@ -236,15 +236,15 @@ HWTEST_F(BmsRdbDataManagerTest, BundleDataStorageRdb_0300, Function | SmallTest 
 
     dataStorage->UpdateDataBase(infos);
 
-    bool ret = dataStorage->LoadAllData(infos);
-    EXPECT_FALSE(ret);
+    ErrCode ret = dataStorage->LoadAllData(infos);
+    EXPECT_NE(ret, ERR_OK);
 
     dataStorage = std::make_shared<BundleDataStorageRdb>();
     ASSERT_NE(dataStorage, nullptr);
     dataStorage->UpdateDataBase(infos);
 
     ret = dataStorage->LoadAllData(infos);
-    EXPECT_TRUE(ret);
+    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**

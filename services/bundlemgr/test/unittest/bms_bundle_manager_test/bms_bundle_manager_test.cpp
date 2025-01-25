@@ -4760,8 +4760,8 @@ HWTEST_F(BmsBundleManagerTest, GetDataStorage_0001, Function | SmallTest | Level
     auto dataStorage = GetBundleDataMgr()->GetDataStorage();
     EXPECT_NE(dataStorage, nullptr);
     std::map<std::string, InnerBundleInfo> infos;
-    bool res = dataStorage->LoadAllData(infos);
-    EXPECT_EQ(res, true);
+    ErrCode res = dataStorage->LoadAllData(infos);
+    EXPECT_EQ(res, ERR_OK);
 }
 
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
