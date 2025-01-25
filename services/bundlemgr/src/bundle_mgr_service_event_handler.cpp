@@ -2075,6 +2075,9 @@ bool BMSEventHandler::InnerMultiProcessBundleInstall(
         std::pair pair = iter->second;
         auto task = [bundleName, pair, taskTotalNum, appType, &taskEndNum, &bundlePromise]() {
             std::vector<std::string> filePaths = {pair.first};
+            if (!pair.second) {
+                OTAInstallSystemBundle(filePaths, appType, pair.second);
+            }
             (void)BMSEventHandler::OTAInstallSystemBundleNeedCheckUser(filePaths, bundleName, appType, pair.second);
             taskEndNum++;
             if (bundlePromise && taskEndNum >= taskTotalNum) {
