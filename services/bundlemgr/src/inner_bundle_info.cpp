@@ -2306,17 +2306,30 @@ ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, App
 void InnerBundleInfo::GetPreInstallApplicationFlags(ApplicationInfo &appInfo) const
 {
     if (IsPreInstallApp()) {
-        uint32_t applicationFlags = static_cast<uint32_t>(appInfo.applicationFlags);
-        applicationFlags |= static_cast<uint32_t>(ApplicationInfoFlag::FLAG_PREINSTALLED_APP);
-        appInfo.applicationFlags = static_cast<int32_t>(applicationFlags);
+        bool dataAppPath = true;
         for (const auto &moduleEnt: innerModuleInfos_) {
             const auto &hapPath = moduleEnt.second.hapPath;
             if (hapPath.find(Constants::BUNDLE_CODE_DIR) != 0) {
-                return;
+                dataAppPath = false;
+                break;
             }
         }
-        applicationFlags |= static_cast<uint32_t>(ApplicationInfoFlag::FLAG_PREINSTALLED_APP_UPDATE);
+        
+        uint32_t applicationFlags = static_cast<uint32_t>(appInfo.applicationFlags);
+        uint32_t dataReloadAppFlag = static_cast<uint32_t>(ApplicationInfoFlag::FLAG_DATA_PRELOAD_APP);
+        bool dataReload = ((applicationFlags & dataReloadAppFlag) == dataReloadAppFlag);
+
+        if (dataReload && dataAppPath) {
+            return;
+        }
+
+        applicationFlags |= static_cast<uint32_t>(ApplicationInfoFlag::FLAG_PREINSTALLED_APP);
         appInfo.applicationFlags = static_cast<int32_t>(applicationFlags);
+
+        if (dataAppPath) {
+            applicationFlags |= static_cast<uint32_t>(ApplicationInfoFlag::FLAG_PREINSTALLED_APP_UPDATE);
+            appInfo.applicationFlags = static_cast<int32_t>(applicationFlags);
+        }
     }
 }
 
@@ -4534,6 +4547,13 @@ void InnerBundleInfo::SetApplicationFlags(ApplicationInfoFlag flag)
     uint32_t installSourceFlag = static_cast<uint32_t>(flag);
     baseApplicationInfo_->applicationFlags =
         static_cast<int32_t>((applicationFlags & PREINSTALL_SOURCE_CLEAN_MASK) | installSourceFlag);
+}
+
+void InnerBundleInfo::AddApplicationInfoFlags(ApplicationInfoFlag flag)
+{
+    uint32_t applicationFlags = static_cast<uint32_t>(baseApplicationInfo_->applicationFlags);
+    uint32_t uflag = static_cast<uint32_t>(flag);
+    baseApplicationInfo_->applicationFlags = static_cast<int32_t>(applicationFlags | uflag);
 }
 
 void InnerBundleInfo::UpdateExtensionSandboxInfo(const std::vector<std::string> &typeList)
