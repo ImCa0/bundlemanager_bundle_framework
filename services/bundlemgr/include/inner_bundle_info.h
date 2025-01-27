@@ -2123,6 +2123,7 @@ public:
     }
 
     void SetApplicationFlags(ApplicationInfoFlag flag);
+    void AddApplicationInfoFlags(ApplicationInfoFlag flag);
 
     void UpdateExtensionSandboxInfo(const std::vector<std::string> &typeList);
     std::vector<std::string> GetAllExtensionDirsInSpecifiedModule(const std::string &moduleName) const;

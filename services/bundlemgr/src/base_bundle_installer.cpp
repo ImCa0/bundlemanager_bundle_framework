@@ -1365,6 +1365,8 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     ScreenLockFileProtectionDirGuard.Dismiss();
     if (isAppExist_) {
         RemoveDataPreloadHapFiles(bundleName_);
+    } else {
+        HandleDataPreloadHapFiles(bundleName_, newInfos);
     }
     RemoveOldExtensionDirs();
     /* process quick fix when install new moudle */
@@ -3353,6 +3355,33 @@ bool BaseBundleInstaller::RemoveDataPreloadHapFiles(const std::string &bundleNam
     }
 
     return true;
+}
+
+void BaseBundleInstaller::HandleDataPreloadHapFiles(const std::string &bundleName,
+    std::unordered_map<std::string, InnerBundleInfo> &newInfos) const
+{
+    if (dataMgr_ == nullptr) {
+        LOG_E(BMS_TAG_INSTALLER, "null dataMgr_");
+        return;
+    }
+
+    PreInstallBundleInfo preInstallBundleInfo;
+    preInstallBundleInfo.SetBundleName(bundleName);
+    if (!dataMgr_->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo)) {
+        LOG_I(BMS_TAG_INSTALLER, "no PreInstallBundleInfo(%{public}s) in db", bundleName.c_str());
+        return;
+    }
+    if (preInstallBundleInfo.GetBundlePaths().empty()) {
+        LOG_W(BMS_TAG_INSTALLER, "path is empty , bundleName: %{public}s", bundleName.c_str());
+        return;
+    }
+
+    auto preinstalledAppPath = preInstallBundleInfo.GetBundlePaths().front();
+    if (IsDataPreloadHap(preinstalledAppPath)) {
+        for (auto &infoPair: newInfos) {
+            infoPair.second.AddApplicationInfoFlags(ApplicationInfoFlag::FLAG_DATA_PRELOAD_APP);
+        }
+    }
 }
 
 bool BaseBundleInstaller::IsDataPreloadHap(const std::string &path) const

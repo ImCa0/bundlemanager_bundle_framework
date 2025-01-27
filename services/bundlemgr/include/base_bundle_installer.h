@@ -613,6 +613,8 @@ private:
         const std::string &bundleName, int32_t userId, int32_t uid, int32_t gid) const;
     ErrCode DeleteArkProfile(const std::string &bundleName, int32_t userId) const;
     bool RemoveDataPreloadHapFiles(const std::string &bundleName) const;
+    void HandleDataPreloadHapFiles(const std::string &bundleName,
+        std::unordered_map<std::string, InnerBundleInfo> &newInfos) const;
     bool IsDataPreloadHap(const std::string &path) const;
     ErrCode ExtractArkProfileFile(const std::string &modulePath, const std::string &bundleName,
         int32_t userId) const;
