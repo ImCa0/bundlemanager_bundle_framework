@@ -93,6 +93,7 @@ enum class ApplicationInfoFlag {
     FLAG_OTHER_INSTALLED = 0x00000010,
     FLAG_PREINSTALLED_APP = 0x00000020,
     FLAG_PREINSTALLED_APP_UPDATE = 0x00000040,
+    FLAG_DATA_PRELOAD_APP = 0x00000080,
 };
 
 struct MultiAppModeData : public Parcelable {
