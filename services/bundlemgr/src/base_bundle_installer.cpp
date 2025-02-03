@@ -63,7 +63,7 @@
 #endif
 
 #ifdef STORAGE_SERVICE_ENABLE
-#include "storage_manager_proxy.h"
+#include "out/rk3568/gen/foundation/filemanagement/storage_service/services/storage_manager/storage_manager_proxy.h"
 #endif
 #include "iservice_registry.h"
 #include "inner_bundle_clone_common.h"

@@ -53,7 +53,7 @@
 #endif
 #include "user_unlocked_event_subscriber.h"
 #ifdef STORAGE_SERVICE_ENABLE
-#include "storage_manager_proxy.h"
+#include "out/rk3568/gen/foundation/filemanagement/storage_service/services/storage_manager/storage_manager_proxy.h"
 #include "iservice_registry.h"
 #endif
 
