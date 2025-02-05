@@ -6709,11 +6709,12 @@ void  BaseBundleInstaller::CheckPreBundle(const std::unordered_map<std::string, 
         return;
     }
     // check is system app or not
-    if (!newInfos.begin()->second.IsSystemApp()) {
+    const auto &newInfo = newInfos.begin()->second;
+    if (!newInfo.IsSystemApp()) {
         return;
     }
     // check is uninstalled preset app or not
-    std::string bundleName = newInfos.begin()->second.GetBundleName();
+    std::string bundleName = newInfo.GetBundleName();
     if (dataMgr_->IsBundleExist(bundleName)) {
         return;
     }
@@ -6734,8 +6735,8 @@ void  BaseBundleInstaller::CheckPreBundle(const std::unordered_map<std::string, 
         return;
     }
     Security::Verify::ProvisionInfo provisionInfo = hapVerifyResult.GetProvisionInfo();
-    if (CheckAppIdentifier(provisionInfo.bundleInfo.appIdentifier, newInfos.begin()->second.GetAppIdentifier(),
-        provisionInfo.appId, newInfos.begin()->second.GetProvisionId())) {
+    if (CheckAppIdentifier(provisionInfo.bundleInfo.appIdentifier, newInfo.GetAppIdentifier(),
+        provisionInfo.appId, newInfo.GetProvisionId())) {
         LOG_NOFUNC_I(BMS_TAG_INSTALLER, "%{public}s need recover before install", bundleName.c_str());
         InstallParam userInstallParam;
         userInstallParam.userId = installParam.userId;
