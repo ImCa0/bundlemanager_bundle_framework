@@ -54,7 +54,8 @@ public:
     virtual ~BundleUserMgrHostMock() = default;
 
     MOCK_METHOD1(RemoveUser, int(int32_t userId));
-    MOCK_METHOD2(CreateNewUser, int(int32_t userId, const std::vector<std::string> &disallowList));
+    MOCK_METHOD2(CreateNewUser, int(int32_t userId, const std::vector<std::string> &disallowList,
+        const std::optional<std::vector<std::string>> &allowList));
 };
 
 class BmsStreamInstallerHostTest : public testing::Test {
