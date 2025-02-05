@@ -149,7 +149,7 @@ private:
      * @brief Load install infos from db.
      * @return Returns true if load successfully; returns false otherwise.
      */
-    bool LoadInstallInfosFromDb();
+    ErrCode LoadInstallInfosFromDb();
     /**
      * @brief Guard against install infos lossed strategy.
      * @return Returns ResultCode for recover install infos.

@@ -14,6 +14,7 @@
  */
 #include <atomic>
 #include <cstdlib>
+#include "errors.h"
 #include "rdb_data_manager.h"
 
 #include "app_log_wrapper.h"
@@ -55,11 +56,14 @@ void RdbDataManager::ClearCache()
     NativeRdb::RdbHelper::ClearCache();
 }
 
-std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
+RdbResult RdbDataManager::GetRdbStore()
 {
+    RdbResult rdbResult;
+    rdbResult.rdbStore = rdbStore_;
+    rdbResult.errCode = NativeRdb::E_OK;
     std::lock_guard<std::mutex> lock(rdbMutex_);
     if (rdbStore_ != nullptr) {
-        return rdbStore_;
+        return rdbResult;
     }
     std::lock_guard<std::mutex> restoreLock(restoreRdbMutex_);
     NativeRdb::RdbStoreConfig rdbStoreConfig(bmsRdbConfig_.dbPath + bmsRdbConfig_.dbName);
@@ -89,7 +93,9 @@ std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
         errCode);
     if (rdbStore_ == nullptr) {
         APP_LOGE("GetRdbStore failed, errCode:%{public}d", errCode);
-        return nullptr;
+        rdbResult.rdbStore = rdbStore_;
+        rdbResult.errCode = errCode;
+        return rdbResult;
     }
     CheckSystemSizeAndHisysEvent(bmsRdbConfig_.dbPath, bmsRdbConfig_.dbName);
     NativeRdb::RebuiltType rebuildType = NativeRdb::RebuiltType::NONE;
@@ -106,7 +112,8 @@ std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
     if (rdbStore_ != nullptr) {
         DelayCloseRdbStore();
     }
-    return rdbStore_;
+    rdbResult.rdbStore = rdbStore_;
+    return rdbResult;
 }
 
 void RdbDataManager::CheckSystemSizeAndHisysEvent(const std::string &path, const std::string &fileName)
@@ -136,7 +143,7 @@ bool RdbDataManager::CheckIsSatisfyTime()
 void RdbDataManager::BackupRdb()
 {
     APP_LOGI("%{public}s backup start", bmsRdbConfig_.dbName.c_str());
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return;
@@ -151,7 +158,7 @@ void RdbDataManager::BackupRdb()
 bool RdbDataManager::InsertData(const std::string &key, const std::string &value)
 {
     APP_LOGD("InsertData start");
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return false;
@@ -168,7 +175,7 @@ bool RdbDataManager::InsertData(const std::string &key, const std::string &value
 bool RdbDataManager::InsertData(const NativeRdb::ValuesBucket &valuesBucket)
 {
     APP_LOGD("InsertData start");
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return false;
@@ -182,7 +189,7 @@ bool RdbDataManager::InsertData(const NativeRdb::ValuesBucket &valuesBucket)
 bool RdbDataManager::BatchInsert(int64_t &outInsertNum, const std::vector<NativeRdb::ValuesBucket> &valuesBuckets)
 {
     APP_LOGD("BatchInsert start");
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return false;
@@ -194,7 +201,7 @@ bool RdbDataManager::BatchInsert(int64_t &outInsertNum, const std::vector<Native
 bool RdbDataManager::UpdateData(const std::string &key, const std::string &value)
 {
     APP_LOGD("UpdateData start");
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return false;
@@ -214,7 +221,7 @@ bool RdbDataManager::UpdateData(
     const NativeRdb::ValuesBucket &valuesBucket, const NativeRdb::AbsRdbPredicates &absRdbPredicates)
 {
     APP_LOGD("UpdateData start");
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return false;
@@ -232,7 +239,7 @@ bool RdbDataManager::UpdateOrInsertData(
     const NativeRdb::ValuesBucket &valuesBucket, const NativeRdb::AbsRdbPredicates &absRdbPredicates)
 {
     APP_LOGD("UpdateOrInsertData start");
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return false;
@@ -255,7 +262,7 @@ bool RdbDataManager::UpdateOrInsertData(
 bool RdbDataManager::DeleteData(const std::string &key)
 {
     APP_LOGD("DeleteData start");
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return false;
@@ -270,7 +277,7 @@ bool RdbDataManager::DeleteData(const std::string &key)
 
 bool RdbDataManager::DeleteData(const NativeRdb::AbsRdbPredicates &absRdbPredicates)
 {
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return false;
@@ -287,7 +294,7 @@ bool RdbDataManager::DeleteData(const NativeRdb::AbsRdbPredicates &absRdbPredica
 bool RdbDataManager::QueryData(const std::string &key, std::string &value)
 {
     APP_LOGD("QueryData start");
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return false;
@@ -320,7 +327,7 @@ std::shared_ptr<NativeRdb::ResultSet> RdbDataManager::QueryData(
     const NativeRdb::AbsRdbPredicates &absRdbPredicates)
 {
     APP_LOGD("QueryData start");
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return nullptr;
@@ -337,44 +344,49 @@ std::shared_ptr<NativeRdb::ResultSet> RdbDataManager::QueryData(
     return absSharedResultSet;
 }
 
-bool RdbDataManager::QueryAllData(std::map<std::string, std::string> &datas)
+ErrCode RdbDataManager::QueryAllData(std::map<std::string, std::string> &datas)
 {
     APP_LOGD("QueryAllData start");
-    auto rdbStore = GetRdbStore();
+    auto rdbResult = GetRdbStore();
+    auto rdbStore = rdbResult.rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
-        return false;
+        return rdbResult.errCode;
     }
 
     NativeRdb::AbsRdbPredicates absRdbPredicates(bmsRdbConfig_.tableName);
     auto absSharedResultSet = rdbStore->QueryByStep(absRdbPredicates, std::vector<std::string>());
     if (absSharedResultSet == nullptr) {
         APP_LOGE("absSharedResultSet failed");
-        return false;
+        return ERR_APPEXECFWK_NULL_PTR;
     }
     ScopeGuard stateGuard([&] { absSharedResultSet->Close(); });
 
     if (absSharedResultSet->GoToFirstRow() != NativeRdb::E_OK) {
         APP_LOGE("GoToFirstRow failed");
-        return false;
+        return ERR_APPEXECFWK_DB_RESULT_SET_OPT_ERROR;
     }
 
     do {
         std::string key;
         if (absSharedResultSet->GetString(BMS_KEY_INDEX, key) != NativeRdb::E_OK) {
             APP_LOGE("GetString key failed");
-            return false;
+            return ERR_APPEXECFWK_DB_RESULT_SET_OPT_ERROR;
         }
 
         std::string value;
         if (absSharedResultSet->GetString(BMS_VALUE_INDEX, value) != NativeRdb::E_OK) {
             APP_LOGE("GetString value failed");
-            return false;
+            return ERR_APPEXECFWK_DB_RESULT_SET_OPT_ERROR;
         }
 
         datas.emplace(key, value);
     } while (absSharedResultSet->GoToNextRow() == NativeRdb::E_OK);
-    return !datas.empty();
+    if (datas.empty()) {
+        APP_LOGE("QueryAllData empty");
+        return ERR_APPEXECFWK_DB_RESULT_EMPTY;
+    }
+    return ERR_OK;
 }
 
 bool RdbDataManager::CreateTable()
@@ -388,7 +400,7 @@ bool RdbDataManager::CreateTable()
     } else {
         createTableSql = bmsRdbConfig_.createTableSql;
     }
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return false;
@@ -432,7 +444,7 @@ std::shared_ptr<NativeRdb::ResultSet> RdbDataManager::QueryByStep(
     const NativeRdb::AbsRdbPredicates &absRdbPredicates)
 {
     APP_LOGD("QueryByStep start");
-    auto rdbStore = GetRdbStore();
+    auto rdbStore = GetRdbStore().rdbStore;
     if (rdbStore == nullptr) {
         APP_LOGE("RdbStore is null");
         return nullptr;

@@ -31,10 +31,10 @@ BundleDataStorageRdb::BundleDataStorageRdb()
 BundleDataStorageRdb::~BundleDataStorageRdb()
 {}
 
-bool BundleDataStorageRdb::LoadAllData(std::map<std::string, InnerBundleInfo> &infos)
+ErrCode BundleDataStorageRdb::LoadAllData(std::map<std::string, InnerBundleInfo> &infos)
 {
     infos = INNER_BUNDLE_INFOS;
-    return true;
+    return ERR_OK;
 }
 
 bool BundleDataStorageRdb::SaveStorageBundleInfo(const InnerBundleInfo &innerBundleInfo)

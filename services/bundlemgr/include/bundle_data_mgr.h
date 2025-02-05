@@ -90,7 +90,7 @@ public:
      * @brief Boot query persistent storage.
      * @return Returns true if this function is successfully called; returns false otherwise.
      */
-    bool LoadDataFromPersistentStorage();
+    ErrCode LoadDataFromPersistentStorage();
     /**
      * @brief Update internal state for whole bundle.
      * @param bundleName Indicates the bundle name.

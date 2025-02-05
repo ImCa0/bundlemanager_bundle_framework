@@ -2153,7 +2153,7 @@ HWTEST_F(BmsDataMgrTest, LoadDataFromPersistentStorage_0100, Function | SmallTes
     infos.emplace("", innerBundleInfo);
     dataMgr->bundleInfos_.swap(infos);
     dataMgr->CompatibleOldBundleStateInKvDb();
-    EXPECT_EQ(ret, true);
+    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**

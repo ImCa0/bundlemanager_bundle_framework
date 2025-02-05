@@ -24,6 +24,11 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+
+struct RdbResult {
+    std::shared_ptr<NativeRdb::RdbStore> rdbStore;
+    int32_t errCode;
+};
 class RdbDataManager : public std::enable_shared_from_this<RdbDataManager> {
 public:
     RdbDataManager(const BmsRdbConfig &bmsRdbConfig);
@@ -35,7 +40,7 @@ public:
     bool UpdateData(const std::string &key, const std::string &value);
     bool DeleteData(const std::string &key);
     bool QueryData(const std::string &key, std::string &value);
-    bool QueryAllData(std::map<std::string, std::string> &datas);
+    ErrCode QueryAllData(std::map<std::string, std::string> &datas);
 
     bool BatchInsert(int64_t &outInsertNum, const std::vector<NativeRdb::ValuesBucket> &valuesBuckets);
     bool UpdateData(const NativeRdb::ValuesBucket &valuesBucket,
@@ -57,7 +62,7 @@ public:
 
     bool CheckIsSatisfyTime();
 private:
-    std::shared_ptr<NativeRdb::RdbStore> GetRdbStore();
+    RdbResult GetRdbStore();
     int32_t InsertWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore, int64_t &rowId,
         const NativeRdb::ValuesBucket &valuesBucket);
     bool IsRetryErrCode(int32_t errCode);

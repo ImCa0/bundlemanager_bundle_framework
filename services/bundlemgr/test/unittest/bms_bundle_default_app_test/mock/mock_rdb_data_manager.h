@@ -38,9 +38,10 @@ void RdbDataManager::ClearCache()
     NativeRdb::RdbHelper::ClearCache();
 }
 
-std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
+RdbResult RdbDataManager::GetRdbStore()
 {
-    return nullptr;
+    RdbResult rdbResult;
+    return rdbResult;
 }
 
 bool RdbDataManager::InsertData(const std::string &key, const std::string &value)
@@ -110,9 +111,9 @@ std::shared_ptr<NativeRdb::ResultSet> RdbDataManager::QueryData(
     return temp;
 }
 
-bool RdbDataManager::QueryAllData(std::map<std::string, std::string> &datas)
+ErrCode RdbDataManager::QueryAllData(std::map<std::string, std::string> &datas)
 {
-    return true;
+    return ERR_OK;
 }
 
 bool RdbDataManager::CreateTable()
