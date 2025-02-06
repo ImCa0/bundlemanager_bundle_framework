@@ -58,6 +58,9 @@ public:
     void CheckSystemSizeAndHisysEvent(const std::string &path, const std::string &fileName);
 
     bool CheckIsSatisfyTime();
+
+    static bool IsRdbOpenIoError();
+
 private:
     std::shared_ptr<NativeRdb::RdbStore> GetRdbStore();
     int32_t InsertWithRetry(std::shared_ptr<NativeRdb::RdbStore> rdbStore, int64_t &rowId,
@@ -65,7 +68,7 @@ private:
     bool IsRetryErrCode(int32_t errCode);
     bool isInitial_ = false;
     std::mutex rdbMutex_;
-
+    static int32_t rdbErrorCode_;
     static std::mutex restoreRdbMutex_;
     std::shared_ptr<NativeRdb::RdbStore> rdbStore_;
 
