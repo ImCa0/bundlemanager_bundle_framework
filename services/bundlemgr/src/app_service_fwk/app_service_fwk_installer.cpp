@@ -333,7 +333,9 @@ ErrCode AppServiceFwkInstaller::ProcessInstall(
     result = MarkInstallFinish();
     if (result != ERR_OK) {
         APP_LOGE("mark install finish failed %{public}d", result);
-        RollBack();
+        if (!versionUpgrade_ && !moduleUpdate_) {
+            RollBack();
+        }
         PatchDataMgr::GetInstance().DeleteInnerPatchInfo(bundleName_);
         return result;
     }
