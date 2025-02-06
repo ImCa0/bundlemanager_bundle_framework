@@ -504,7 +504,7 @@ bool RdbDataManager::IsRetryErrCode(int32_t errCode)
 
 bool RdbDataManager::IsRdbOpenIoError()
 {
-    if (rdbErrorCode_ == NativeRdb::E_SQLITE_IOERR) {
+    if ((rdbErrorCode_ == NativeRdb::E_SQLITE_IOERR) || (rdbErrorCode_ == NativeRdb::E_SQLITE_IOERR_FULL)) {
         APP_LOGE("rdb open failed due to IO error %{public}d", rdbErrorCode_);
         return true;
     }

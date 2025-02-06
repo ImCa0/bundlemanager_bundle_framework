@@ -239,11 +239,16 @@ void BMSEventHandler::OnBmsStarting()
         if (!RdbDataManager::IsRdbOpenIoError()) {
             break;
         }
-        LOG_NOFUNC_E(BMS_TAG_DEFAULT, "OnBmsStarting bms db open failed due to IO error");
+        LOG_NOFUNC_E(BMS_TAG_DEFAULT, "bms db open failed, try again");
         if (++retryCnt < RETRY_TIMES) {
             std::this_thread::sleep_for(std::chrono::milliseconds(RETRY_INTERVAL));
         }
     } while ((retryCnt < RETRY_TIMES));
+
+    if (RdbDataManager::IsRdbOpenIoError()) {
+        LOG_NOFUNC_E(BMS_TAG_DEFAULT, "OnBmsStarting bms db open failed due to IO error");
+        return;
+    }
 
     // If the preInstall infos does not exist in preInstall db,
     // all preInstall directory applications will be reinstalled.
