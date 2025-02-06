@@ -6706,20 +6706,24 @@ void  BaseBundleInstaller::CheckPreBundle(const std::unordered_map<std::string, 
     const InstallParam &installParam, bool isRecover)
 {
     if (newInfos.empty() || isRecover || installParam.isPreInstallApp) {
+        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "newInfos is null or no need to check");
         return;
     }
     // check is system app or not
     const auto &newInfo = newInfos.begin()->second;
+    std::string bundleName = newInfo.GetBundleName();
     if (!newInfo.IsSystemApp()) {
+        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "%{public}s not system app", bundleName.c_str());
         return;
     }
     // check is uninstalled preset app or not
-    std::string bundleName = newInfo.GetBundleName();
     if (dataMgr_->IsBundleExist(bundleName)) {
+        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "%{public}s has installed", bundleName.c_str());
         return;
     }
     PreInstallBundleInfo preInstallBundleInfo;
     if (!dataMgr_->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo)) {
+        LOG_NOFUNC_W(BMS_TAG_INSTALLER, "%{public}s not preset app", bundleName.c_str());
         return;
     }
     if (preInstallBundleInfo.GetBundlePaths().empty()) {
