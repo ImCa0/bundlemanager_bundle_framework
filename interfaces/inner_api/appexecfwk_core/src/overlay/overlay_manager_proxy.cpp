@@ -98,11 +98,11 @@ ErrCode OverlayManagerProxy::GetOverlayModuleInfo(const std::string &bundleName,
 ErrCode OverlayManagerProxy::GetOverlayModuleInfo(const std::string &moduleName,
     OverlayModuleInfo &overlayModuleInfo, int32_t userId)
 {
-    APP_LOGD("begin to call GetOverlayModuleInfo");
+    APP_LOGD("begin without bundleName");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (moduleName.empty()) {
-        APP_LOGE("GetOverlayModuleInfo failed due to params error");
+        APP_LOGE("moduleName empty");
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PARAM_ERROR;
     }
 
@@ -116,7 +116,7 @@ ErrCode OverlayManagerProxy::GetOverlayModuleInfo(const std::string &moduleName,
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to GetOverlayModuleInfo due to write userId fail");
+        APP_LOGE("write userId failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -126,11 +126,11 @@ ErrCode OverlayManagerProxy::GetOverlayModuleInfo(const std::string &moduleName,
 ErrCode OverlayManagerProxy::GetTargetOverlayModuleInfo(const std::string &targetModuleName,
     std::vector<OverlayModuleInfo> &overlayModuleInfos, int32_t userId)
 {
-    APP_LOGD("begin to call GetTargetOverlayModuleInfo");
+    APP_LOGD("begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (targetModuleName.empty()) {
-        APP_LOGE("GetTargetOverlayModuleInfo failed due to params error");
+        APP_LOGE("targetModuleName empty");
         return ERR_BUNDLEMANAGER_OVERLAY_QUERY_FAILED_PARAM_ERROR;
     }
 
@@ -145,7 +145,7 @@ ErrCode OverlayManagerProxy::GetTargetOverlayModuleInfo(const std::string &targe
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to GetTargetOverlayModuleInfo due to write userId fail");
+        APP_LOGE("write userId failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -264,10 +264,10 @@ ErrCode OverlayManagerProxy::SetOverlayEnabledForSelf(const std::string &moduleN
 ErrCode OverlayManagerProxy::SetOverlayEnabled(const std::string &bundleName, const std::string &moduleName,
     bool isEnabled, int32_t userId)
 {
-    APP_LOGD("begin to call SetOverlayEnabled");
+    APP_LOGD("begin");
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     if (bundleName.empty() || moduleName.empty()) {
-        APP_LOGE("SetOverlayEnabled failed due to params error");
+        APP_LOGE("params empty");
         return ERR_BUNDLEMANAGER_OVERLAY_SET_OVERLAY_PARAM_ERROR;
     }
 
@@ -285,11 +285,11 @@ ErrCode OverlayManagerProxy::SetOverlayEnabled(const std::string &bundleName, co
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteBool(isEnabled)) {
-        APP_LOGE("failed to SetOverlayEnabled due to write isEnabled fail");
+        APP_LOGE("write isEnabled failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("failed to SetOverlayEnabled due to write userId fail");
+        APP_LOGE("write userId failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -300,8 +300,9 @@ ErrCode OverlayManagerProxy::SetOverlayEnabled(const std::string &bundleName, co
     }
     auto res = reply.ReadInt32();
     if (res != ERR_OK) {
-        APP_LOGE("failed SetOverlayEnabled %{public}d", res);
+        APP_LOGE("read reply failed %{public}d", res);
     }
+    APP_LOGD("end");
     return res;
 }
 

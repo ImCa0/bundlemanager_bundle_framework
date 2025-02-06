@@ -339,7 +339,7 @@ int32_t AppControlManagerHostImpl::GetCallingUserId()
 
 ErrCode AppControlManagerHostImpl::SetDisposedStatus(const std::string &appId, const Want &want, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "host begin to SetDisposedStatus");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     if (!BundlePermissionMgr::IsSystemApp()) {
         LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -352,19 +352,20 @@ ErrCode AppControlManagerHostImpl::SetDisposedStatus(const std::string &appId, c
         userId = GetCallingUserId();
     }
     if (!appControlManager_) {
-        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null appControlManager_");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     ErrCode ret = appControlManager_->SetDisposedStatus(appId, want, userId);
     if (ret != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT, "host SetDisposedStatus error:%{public}d", ret);
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ret;
 }
 
 ErrCode AppControlManagerHostImpl::DeleteDisposedStatus(const std::string &appId, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "host begin to DeleteDisposedStatus");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     if (!BundlePermissionMgr::IsSystemApp()) {
         LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -377,7 +378,7 @@ ErrCode AppControlManagerHostImpl::DeleteDisposedStatus(const std::string &appId
         userId = GetCallingUserId();
     }
     if (!appControlManager_) {
-        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null appControlManager_");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     ErrCode ret = appControlManager_->DeleteDisposedStatus(appId, userId);
@@ -392,12 +393,13 @@ ErrCode AppControlManagerHostImpl::DeleteDisposedStatus(const std::string &appId
     }
     ret = appControlManager_->DeleteDisposedRule(callerName, appId, Constants::MAIN_APP_INDEX, userId);
 
+    LOG_D(BMS_TAG_DEFAULT, "end,ret:%{public}d", ret);
     return ret;
 }
 
 ErrCode AppControlManagerHostImpl::GetDisposedStatus(const std::string &appId, Want &want, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "host begin to GetDisposedStatus");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     if (!BundlePermissionMgr::IsSystemApp()) {
         LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -411,13 +413,14 @@ ErrCode AppControlManagerHostImpl::GetDisposedStatus(const std::string &appId, W
         userId = GetCallingUserId();
     }
     if (!appControlManager_) {
-        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null appControlManager_");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     ErrCode ret = appControlManager_->GetDisposedStatus(appId, want, userId);
     if (ret != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT, "host GetDisposedStatus error:%{public}d", ret);
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ret;
 }
 
@@ -485,7 +488,7 @@ void AppControlManagerHostImpl::GetCallerByUid(const int32_t uid, std::string &c
 
 ErrCode AppControlManagerHostImpl::GetDisposedRule(const std::string &appId, DisposedRule &rule, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "host begin to GetDisposedRule");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     if (!BundlePermissionMgr::IsSystemApp()) {
         LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -503,19 +506,20 @@ ErrCode AppControlManagerHostImpl::GetDisposedRule(const std::string &appId, Dis
         userId = GetCallingUserId();
     }
     if (!appControlManager_) {
-        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null appControlManager_");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     auto ret = appControlManager_->GetDisposedRule(callerName, appId, rule, Constants::MAIN_APP_INDEX, userId);
     if (ret != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT, "host GetDisposedStatus error:%{public}d", ret);
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ret;
 }
 
 ErrCode AppControlManagerHostImpl::SetDisposedRule(const std::string &appId, DisposedRule &rule, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "host begin to SetDisposedRule");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     if (!BundlePermissionMgr::IsSystemApp()) {
         LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -535,13 +539,14 @@ ErrCode AppControlManagerHostImpl::SetDisposedRule(const std::string &appId, Dis
         userId = GetCallingUserId();
     }
     if (!appControlManager_) {
-        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null appControlManager_");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     auto ret = appControlManager_->SetDisposedRule(callerName, appId, rule, Constants::MAIN_APP_INDEX, userId);
     if (ret != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT, "host GetDisposedStatus error:%{public}d", ret);
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ret;
 }
 
@@ -564,7 +569,7 @@ ErrCode AppControlManagerHostImpl::GetAbilityRunningControlRule(const std::strin
 ErrCode AppControlManagerHostImpl::GetDisposedRuleForCloneApp(const std::string &appId, DisposedRule &rule,
     int32_t appIndex, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "host begin to GetDisposedRuleForCloneApp");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     if (!BundlePermissionMgr::IsSystemApp()) {
         LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -585,20 +590,21 @@ ErrCode AppControlManagerHostImpl::GetDisposedRuleForCloneApp(const std::string 
         userId = GetCallingUserId();
     }
     if (!appControlManager_) {
-        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null appControlManager_");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     auto ret = appControlManager_->GetDisposedRule(callerName, appId, rule, appIndex, userId);
     if (ret != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT, "GetDisposedRuleForCloneApp error:%{public}d, appIndex:%{public}d", ret, appIndex);
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ret;
 }
 
 ErrCode AppControlManagerHostImpl::SetDisposedRuleForCloneApp(const std::string &appId, DisposedRule &rule,
     int32_t appIndex, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "host begin to SetDisposedRuleForCloneApp");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     if (!BundlePermissionMgr::IsSystemApp()) {
         LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -621,19 +627,20 @@ ErrCode AppControlManagerHostImpl::SetDisposedRuleForCloneApp(const std::string 
         userId = GetCallingUserId();
     }
     if (!appControlManager_) {
-        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null appControlManager_");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     auto ret = appControlManager_->SetDisposedRule(callerName, appId, rule, appIndex, userId);
     if (ret != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT, "SetDisposedRuleForCloneApp error:%{public}d, appIndex:%{public}d", ret, appIndex);
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ret;
 }
 ErrCode AppControlManagerHostImpl::DeleteDisposedRuleForCloneApp(const std::string &appId, int32_t appIndex,
     int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "host begin to DeleteDisposedRuleForCloneApp");
+    LOG_D(BMS_TAG_DEFAULT, "begin");
     if (!BundlePermissionMgr::IsSystemApp()) {
         LOG_E(BMS_TAG_DEFAULT, "non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -650,7 +657,7 @@ ErrCode AppControlManagerHostImpl::DeleteDisposedRuleForCloneApp(const std::stri
         userId = GetCallingUserId();
     }
     if (!appControlManager_) {
-        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        LOG_E(BMS_TAG_DEFAULT, "null appControlManager_");
         return ERR_BUNDLE_MANAGER_APP_CONTROL_INTERNAL_ERROR;
     }
     ErrCode ret = ERR_OK;
@@ -670,6 +677,7 @@ ErrCode AppControlManagerHostImpl::DeleteDisposedRuleForCloneApp(const std::stri
     if (ret != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT, "DeleteDisposedRule error:%{public}d, appIndex:%{public}d", ret, appIndex);
     }
+    LOG_D(BMS_TAG_DEFAULT, "end");
     return ret;
 }
 

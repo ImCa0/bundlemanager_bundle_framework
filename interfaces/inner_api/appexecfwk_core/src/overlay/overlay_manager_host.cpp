@@ -38,11 +38,11 @@ int OverlayManagerHost::OnRemoteRequest(uint32_t code, MessageParcel& data,
     MessageParcel& reply, MessageOption& option)
 {
     BundleMemoryGuard memoryGuard;
-    APP_LOGD("bundle mgr host onReceived message, the message code is %{public}u", code);
+    APP_LOGD("message code:%{public}u", code);
     std::u16string descriptor = OverlayManagerHost::GetDescriptor();
     std::u16string remoteDescriptor = data.ReadInterfaceToken();
     if (descriptor != remoteDescriptor) {
-        APP_LOGE("fail to write reply message in bundle mgr host due to the reply is nullptr");
+        APP_LOGE("descriptor != remoteDescriptor");
         return OBJECT_NULL;
     }
 
@@ -76,10 +76,10 @@ int OverlayManagerHost::OnRemoteRequest(uint32_t code, MessageParcel& data,
             errCode = this->HandleSetOverlayEnabledForSelf(data, reply);
             break;
         default :
-            APP_LOGW("overlayMgr host receives unknown code %{public}u", code);
+            APP_LOGW("unknown code:%{public}u", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
     }
-    APP_LOGD("overlayMgr host finish to process message");
+    APP_LOGD("end,errCode:%{public}d", errCode);
     return (errCode == ERR_OK) ? NO_ERROR : UNKNOWN_ERROR;
 }
 
