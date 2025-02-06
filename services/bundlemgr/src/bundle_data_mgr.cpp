@@ -3855,6 +3855,8 @@ void BundleDataMgr::GetBundleModuleNames(const std::string &bundleName,
 
 bool BundleDataMgr::GetAllBundleStats(const int32_t userId, std::vector<int64_t> &bundleStats) const
 {
+    std::vector<std::string> bundleNames;
+    GetBundleList(bundleNames, userId);
     std::vector<int32_t> uids;
     int32_t responseUserId = userId;
     int32_t requestUserId = GetUserId(userId);
@@ -3888,7 +3890,7 @@ bool BundleDataMgr::GetAllBundleStats(const int32_t userId, std::vector<int64_t>
             }
         }
     }
-    if (InstalldClient::GetInstance()->GetAllBundleStats(responseUserId, bundleStats, uids) != ERR_OK) {
+    if (InstalldClient::GetInstance()->GetAllBundleStats(bundleNames, responseUserId, bundleStats, uids) != ERR_OK) {
         APP_LOGW("GetAllBundleStats failed, userId: %{public}d", responseUserId);
         return false;
     }

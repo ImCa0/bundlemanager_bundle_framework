@@ -209,15 +209,15 @@ ErrCode InstalldClient::GetBundleStats(const std::string &bundleName, const int3
         uid, appIndex, statFlag, moduleNameList);
 }
 
-ErrCode InstalldClient::GetAllBundleStats(const int32_t userId,
+ErrCode InstalldClient::GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
     std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids)
 {
-    if (uids.empty()) {
-        APP_LOGE("uids is empty");
+    if (bundleNames.empty() || uids.empty()) {
+        APP_LOGE("bundleName or uid is empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
-    return CallService(&IInstalld::GetAllBundleStats, userId, bundleStats, uids);
+    return CallService(&IInstalld::GetAllBundleStats, bundleNames, userId, bundleStats, uids);
 }
 
 ErrCode InstalldClient::SetDirApl(const std::string &dir, const std::string &bundleName, const std::string &apl,
