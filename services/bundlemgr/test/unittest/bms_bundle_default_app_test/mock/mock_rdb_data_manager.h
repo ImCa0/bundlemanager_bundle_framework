@@ -132,6 +132,11 @@ bool RdbDataManager::UpdateOrInsertData(const NativeRdb::ValuesBucket &valuesBuc
 {
     return true;
 }
+
+bool RdbDataManager::IsRdbOpenIoError()
+{
+    return false;
+}
 } // namespace AppExecFwk
 } // namespace OHOS
 #endif // BUNDLEMGR_TEST_UNITTEST_BMS_BUNDLE_DEFAULT_APP_TEST_MOCK_MOCK_RDB_DATA_MANAGER_H

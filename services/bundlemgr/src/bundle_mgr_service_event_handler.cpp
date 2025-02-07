@@ -43,6 +43,7 @@
 #include "parameters.h"
 #include "patch_data_mgr.h"
 #include "perf_profile.h"
+#include "rdb_data_manager.h"
 #ifdef WINDOW_ENABLE
 #include "scene_board_judgement.h"
 #endif
@@ -117,7 +118,8 @@ constexpr const char* BUNDLE_SCAN_START = "0";
 constexpr const char* BUNDLE_SCAN_FINISH = "1";
 constexpr const char* CODE_PROTECT_FLAG = "codeProtectFlag";
 constexpr const char* CODE_PROTECT_FLAG_CHECKED = "checked";
-constexpr int64_t TEN_MB = 1024 * 1024 * 10; //10MB
+constexpr int32_t RETRY_TIMES = 3;
+constexpr int32_t RETRY_INTERVAL = 500; // 500ms
 
 std::set<PreScanInfo> installList_;
 std::set<PreScanInfo> systemHspList_;
@@ -226,15 +228,25 @@ void BMSEventHandler::BeforeBmsStart()
 void BMSEventHandler::OnBmsStarting()
 {
     LOG_NOFUNC_I(BMS_TAG_DEFAULT, "BMSEventHandler OnBmsStarting start");
-    // Judge whether there is install info in the persistent Db
-    if (LoadInstallInfosFromDb()) {
-        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "OnBmsStarting Load install info from db success");
-        BundleRebootStartEvent();
-        return;
-    }
+    int32_t retryCnt = 0;
+    do {
+        // Judge whether there is install info in the persistent Db
+        if (LoadInstallInfosFromDb()) {
+            LOG_NOFUNC_I(BMS_TAG_DEFAULT, "OnBmsStarting Load install info from db success");
+            BundleRebootStartEvent();
+            return;
+        }
+        if (!RdbDataManager::IsRdbOpenIoError()) {
+            break;
+        }
+        LOG_NOFUNC_E(BMS_TAG_DEFAULT, "bms db open failed, try again");
+        if (++retryCnt < RETRY_TIMES) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(RETRY_INTERVAL));
+        }
+    } while ((retryCnt < RETRY_TIMES));
 
-    if (!BundleUtil::CheckSystemFreeSize(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH, TEN_MB)) {
-        LOG_NOFUNC_E(BMS_TAG_DEFAULT, "OnBmsStarting no space");
+    if (RdbDataManager::IsRdbOpenIoError()) {
+        LOG_NOFUNC_E(BMS_TAG_DEFAULT, "OnBmsStarting bms db open failed due to IO error");
         return;
     }
 

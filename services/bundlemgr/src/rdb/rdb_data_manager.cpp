@@ -40,6 +40,7 @@ constexpr const char* INTEGRITY_CHECK = "PRAGMA integrity_check";
 constexpr const char* CHECK_OK = "ok";
 }
 
+int32_t RdbDataManager::rdbErrorCode_ = 0;
 std::mutex RdbDataManager::restoreRdbMutex_;
 
 RdbDataManager::RdbDataManager(const BmsRdbConfig &bmsRdbConfig)
@@ -78,15 +79,14 @@ std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
             isNeedRebuildDb = true;
         }
     }
-    int32_t errCode = NativeRdb::E_OK;
     BmsRdbOpenCallback bmsRdbOpenCallback(bmsRdbConfig_);
     rdbStore_ = NativeRdb::RdbHelper::GetRdbStore(
         rdbStoreConfig,
         bmsRdbConfig_.version,
         bmsRdbOpenCallback,
-        errCode);
+        rdbErrorCode_);
     if (rdbStore_ == nullptr) {
-        APP_LOGE("GetRdbStore failed, errCode:%{public}d", errCode);
+        APP_LOGE("GetRdbStore failed, errCode:%{public}d", rdbErrorCode_);
         return nullptr;
     }
     CheckSystemSizeAndHisysEvent(bmsRdbConfig_.dbPath, bmsRdbConfig_.dbName);
@@ -497,6 +497,15 @@ bool RdbDataManager::IsRetryErrCode(int32_t errCode)
         errCode == NativeRdb::E_SQLITE_LOCKED ||
         errCode == NativeRdb::E_SQLITE_NOMEM ||
         errCode == NativeRdb::E_SQLITE_IOERR) {
+        return true;
+    }
+    return false;
+}
+
+bool RdbDataManager::IsRdbOpenIoError()
+{
+    if ((rdbErrorCode_ == NativeRdb::E_SQLITE_IOERR) || (rdbErrorCode_ == NativeRdb::E_SQLITE_IOERR_FULL)) {
+        APP_LOGE("rdb open failed due to IO error %{public}d", rdbErrorCode_);
         return true;
     }
     return false;
