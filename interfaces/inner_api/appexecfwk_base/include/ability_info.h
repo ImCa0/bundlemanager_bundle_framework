@@ -308,7 +308,7 @@ struct AbilityInfo : public Parcelable {
     std::vector<std::string> supportMimeTypes;
     std::vector<std::string> continueType;
     MetaData metaData;
-    std::unordered_set<std::string> continueBundleNames;
+    std::vector<std::string> continueBundleNames;
     ApplicationInfo applicationInfo;
     StartWindowResource startWindowResource;
 

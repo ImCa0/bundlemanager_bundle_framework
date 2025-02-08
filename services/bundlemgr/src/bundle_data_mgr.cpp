@@ -9662,7 +9662,8 @@ ErrCode BundleDataMgr::GetContinueBundleNames(
             continue;
         }
         for (const auto &[key, abilityInfo] : innerInfo.GetInnerAbilityInfos()) {
-            if (abilityInfo.continueBundleNames.find(continueBundleName) != abilityInfo.continueBundleNames.end()) {
+            if (std::find(abilityInfo.continueBundleNames.begin(), abilityInfo.continueBundleNames.end(),
+                continueBundleName) != abilityInfo.continueBundleNames.end()) {
                 bundleNames.emplace_back(abilityInfo.bundleName);
                 break;
             }
