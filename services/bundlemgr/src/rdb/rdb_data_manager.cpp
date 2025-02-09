@@ -65,26 +65,21 @@ std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
     }
     std::lock_guard<std::mutex> restoreLock(restoreRdbMutex_);
     NativeRdb::RdbStoreConfig rdbStoreConfig(bmsRdbConfig_.dbPath + bmsRdbConfig_.dbName);
-    rdbStoreConfig.SetSecurityLevel(NativeRdb::SecurityLevel::S1);
-    rdbStoreConfig.SetWriteTime(WRITE_TIMEOUT);
-    rdbStoreConfig.SetAllowRebuild(true);
+    InitRdbStoreConfig(rdbStoreConfig);
     // for check db exist or not
-    bool isNeedRebuildDb = false;
     std::string rdbFilePath = bmsRdbConfig_.dbPath + std::string("/") + std::string(BMS_BACK_UP_RDB_NAME);
-    if (access(rdbStoreConfig.GetPath().c_str(), F_OK) != 0) {
-        APP_LOGW("bms db :%{public}s is not exist, need to create. errno:%{public}d",
-            rdbStoreConfig.GetPath().c_str(), errno);
-        if (access(rdbFilePath.c_str(), F_OK) == 0) {
-            isNeedRebuildDb = true;
-        }
-    }
+    bool isNeedRebuildDb = IsNeedRebuildDb(rdbStoreConfig.GetPath(), rdbFilePath);
     int32_t errCode = NativeRdb::E_OK;
     BmsRdbOpenCallback bmsRdbOpenCallback(bmsRdbConfig_);
-    rdbStore_ = NativeRdb::RdbHelper::GetRdbStore(
-        rdbStoreConfig,
-        bmsRdbConfig_.version,
-        bmsRdbOpenCallback,
-        errCode);
+    rdbStore_ = NativeRdb::RdbHelper::GetRdbStore(rdbStoreConfig, bmsRdbConfig_.version, bmsRdbOpenCallback, errCode);
+    if (rdbStore_ == nullptr) {
+        if ((errCode == NativeRdb::E_SQLITE_FULL) || (errCode == NativeRdb::E_SQLITE_IOERR_FULL)) {
+            APP_LOGW("GetRdbStore failed, errCode:%{public}d, try to read only", errCode);
+            rdbStoreConfig.SetReadOnly(true);
+            rdbStore_ = NativeRdb::RdbHelper::GetRdbStore(rdbStoreConfig, bmsRdbConfig_.version,
+                bmsRdbOpenCallback, errCode);
+        }
+    }
     if (rdbStore_ == nullptr) {
         APP_LOGE("GetRdbStore failed, errCode:%{public}d", errCode);
         return nullptr;
@@ -109,6 +104,26 @@ std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
         DelayCloseRdbStore();
     }
     return rdbStore_;
+}
+
+bool RdbDataManager::IsNeedRebuildDb(const std::string &mainRdbPath, const std::string &backUpRdbPath)
+{
+    bool isNeedRebuildDb = false;
+    if (access(mainRdbPath.c_str(), F_OK) != 0) {
+        APP_LOGW("bms db :%{public}s is not exist, need to create. errno:%{public}d", mainRdbPath.c_str(), errno);
+        if (access(backUpRdbPath.c_str(), F_OK) == 0) {
+            APP_LOGI("main db is not exist, backup db is exist, need rebuild");
+            isNeedRebuildDb = true;
+        }
+    }
+    return isNeedRebuildDb;
+}
+
+void RdbDataManager::InitRdbStoreConfig(NativeRdb::RdbStoreConfig &rdbStoreConfig)
+{
+    rdbStoreConfig.SetSecurityLevel(NativeRdb::SecurityLevel::S1);
+    rdbStoreConfig.SetWriteTime(WRITE_TIMEOUT);
+    rdbStoreConfig.SetAllowRebuild(true);
 }
 
 void RdbDataManager::CheckSystemSizeAndHisysEvent(const std::string &path, const std::string &fileName)
