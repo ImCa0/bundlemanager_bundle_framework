@@ -81,7 +81,7 @@ bool BundleResourceHelper::DeleteResourceInfo(const std::string &key, const int3
     APP_LOGI("start delete key %{public}s userId:%{public}d", key.c_str(), userId);
     auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
     if (manager == nullptr) {
-        APP_LOGE("failed, manager is nullptr");
+        APP_LOGE("null manager");
         return false;
     }
 
