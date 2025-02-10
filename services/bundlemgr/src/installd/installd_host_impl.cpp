@@ -83,6 +83,8 @@ constexpr const char* EXTENSION_TYPE_NAME = "extension_type_name";
 constexpr const char* EXTENSION_SERVICE_NEED_CREATE_SANDBOX = "need_create_sandbox";
 constexpr const char* SHELL_ENTRY_TXT = "g:2000:rwx";
 constexpr int32_t INSTALLS_UID = 3060;
+constexpr const char* LOG_PATH = "/log/";
+constexpr const char* FIRST_BOOT_LOG_BACK_UP_PATH = "/log/bms/firstboot/";
 enum class DirType : uint8_t {
     DIR_EL1,
     DIR_EL2,
@@ -2399,6 +2401,35 @@ ErrCode InstalldHostImpl::DeleteEl5DataGroupDirs(const std::vector<std::string> 
         }
     }
     return result;
+}
+ 
+ErrCode InstalldHostImpl::BackUpFirstBootLog()
+{
+    if (!InstalldOperator::IsExistDir(LOG_PATH)) {
+        APP_LOGE("senlin No /log path");
+        return ERR_APPEXECFWK_INSTALLD_BACK_UP_FAILED;
+    }
+    std::vector<std::string> logFiles = InstalldOperator::GetFirstBootLogFile();
+    if (logFiles.empty()) {
+        LOG_E(BMS_TAG_INSTALLD, "senlin no log found");
+        return ERR_APPEXECFWK_INSTALLD_BACK_UP_FAILED;
+    }
+    InstalldOperator::DeleteDir(FIRST_BOOT_LOG_BACK_UP_PATH);
+    // mode_t mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH;
+    if (!InstalldOperator::MkOwnerDir(FIRST_BOOT_LOG_BACK_UP_PATH, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH, INSTALLS_UID, INSTALLS_UID)) {
+        LOG_E(BMS_TAG_INSTALLD, "senlin make %{public}s failed", FIRST_BOOT_LOG_BACK_UP_PATH);
+        return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
+    }
+    for (const auto& i : logFiles) {
+        std::string filename = InstalldOperator::GetFileName(i);
+        LOG_W(BMS_TAG_INSTALLD, "senlin FilePath:%{public}s, filename:%{public}s", i.c_str(), filename.c_str());
+        std::string desFile = std::string(FIRST_BOOT_LOG_BACK_UP_PATH) + "/" + filename;
+        if (!InstalldOperator::CopyFileFast(i, desFile)) {
+            LOG_E(BMS_TAG_INSTALLD, "senlin copy file error No: %{public}d:%{public}s", errno, strerror(errno));
+        }
+    }
+
+    return ERR_OK;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
