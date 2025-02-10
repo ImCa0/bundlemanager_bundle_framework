@@ -45,10 +45,12 @@ constexpr const char* NAME = "name";
 constexpr const char* MODULE_PACKAGE = "modulePackage";
 constexpr const char* MODULE_PATH = "modulePath";
 constexpr const char* MODULE_NAME = "moduleName";
+#define EXT_RESOURCE_MODULE_NAME MODULE_NAME
 constexpr const char* MODULE_DESCRIPTION = "description";
 constexpr const char* MODULE_DESCRIPTION_ID = "descriptionId";
 constexpr const char* MODULE_ICON = "icon";
 constexpr const char* MODULE_ICON_ID = "iconId";
+#define EXT_RESOURCE_ICON_ID MODULE_ICON_ID
 constexpr const char* MODULE_LABEL = "label";
 constexpr const char* MODULE_LABEL_ID = "labelId";
 constexpr const char* MODULE_DESCRIPTION_INSTALLATION_FREE = "installationFree";
@@ -124,8 +126,6 @@ constexpr const char* DATA_GROUP_INFOS = "dataGroupInfos";
 constexpr const char* MODULE_FILE_CONTEXT_MENU = "fileContextMenu";
 constexpr const char* MODULE_IS_ENCRYPTED = "isEncrypted";
 constexpr const char* MODULE_ROUTER_MAP = "routerMap";
-constexpr const char* EXT_RESOURCE_MODULE_NAME = "moduleName";
-constexpr const char* EXT_RESOURCE_ICON_ID = "iconId";
 constexpr const char* EXT_RESOURCE_FILE_PATH = "filePath";
 constexpr const char* DEVELOPER_ID = "developerId";
 constexpr const char* ODID = "odid";
