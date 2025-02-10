@@ -39,6 +39,13 @@ constexpr uint8_t INTERVAL = 6;
 constexpr const char* QUICK_FIX_APP_PATH = "/data/update/quickfix/app/temp/cold";
 constexpr const char* ACCESSTOKEN_PROCESS_NAME = "accesstoken_service";
 constexpr const char* PRELOAD_APP = "/preload/app/";
+constexpr const char* EVENT_LOG = "/data/log/eventlog/";
+const std::vector<std::string> EVENT_LOG_FILE_HEADS = {"SERVICE_BLOCK", "SERVICE_WARNING",
+    "SERVICE_TIMEOUT", "IPC_FULL", "HUNGTASK", "SERIAL_TASK_TIMEOUT", "THREAD_BLOCK"};
+constexpr const char* HILOG_LOG = "/data/log/hilog/";
+const std::vector<std::string> HILOG_FILE_HEAD = {"hilog."};
+constexpr const char* LOG_PATH = "/log/";
+constexpr const char* FIRST_BOOT_LOG_BACK_UP_PATH = "/log/bms/firstboot/";
 
 class UserReceiverImpl : public StatusReceiverHost {
 public:
@@ -120,6 +127,7 @@ ErrCode BundleUserMgrHostImpl::CreateNewUser(int32_t userId, const std::vector<s
         EventReport::SendUserSysEvent(UserEventType::CREATE_END, userId);
     }
     APP_LOGI("CreateNewUser end userId: (%{public}d)", userId);
+    CheckBackUpFirstBootLog();
     return ERR_OK;
 }
 
@@ -569,6 +577,71 @@ void BundleUserMgrHostImpl::SavePreInstallException(const std::string &bundleNam
     }
 
     preInstallExceptionMgr->SavePreInstallExceptionBundleName(bundleName);
+}
+
+void BundleUserMgrHostImpl::CheckBackUpFirstBootLog()
+{
+    APP_LOGI("start");
+    if (!BundleUtil::IsExistDirNoLog(LOG_PATH)) {
+        APP_LOGE("No /log/");
+        return;
+    }
+    auto preInstallExceptionMgr =
+        DelayedSingleton<BundleMgrService>::GetInstance()->GetPreInstallExceptionMgr();
+    if (preInstallExceptionMgr == nullptr) {
+        APP_LOGE("preInstallExceptionMgr is nullptr");
+        return;
+    }
+ 
+    std::set<std::string> exceptionPaths;
+    std::set<std::string> exceptionBundleNames;
+    std::set<std::string> exceptionAppServicePaths;
+    std::set<std::string> exceptionAppServiceBundleNames;
+    if (!preInstallExceptionMgr->GetAllPreInstallExceptionInfo(
+        exceptionPaths, exceptionBundleNames, exceptionAppServicePaths, exceptionAppServiceBundleNames)) {
+        APP_LOGE("No pre-install exception information found, no need to backup first boot log");
+        return;
+    }
+    BackUpFirstBootLog();
+    return;
+}
+ 
+std::vector<std::string> BundleUserMgrHostImpl::GetFirstBootLogFile()
+{
+    std::vector<std::string> logPaths;
+    auto getPath = [this](std::vector<std::string>& retPaths,
+        const std::string& logDir, const std::vector<std::string>& logFileHeads) {
+        std::vector<std::string> path = BundleUtil::GetLogPath(logDir, logFileHeads);
+        retPaths.insert(retPaths.end(), path.begin(), path.end());
+    };
+    getPath(logPaths, EVENT_LOG, EVENT_LOG_FILE_HEADS);
+    std::vector<std::string> hilogs;
+    getPath(hilogs, HILOG_LOG, HILOG_FILE_HEAD);
+    std::sort(hilogs.begin(), hilogs.end());
+    logPaths.insert(logPaths.end(), hilogs.begin(), hilogs.end());
+    return logPaths;
+}
+ 
+void BundleUserMgrHostImpl::BackUpFirstBootLog()
+{
+    std::vector<std::string> logFiles = GetFirstBootLogFile();
+    if (logFiles.empty()) {
+        APP_LOGE("no log found");
+        return;
+    }
+    BundleUtil::DeleteDir(FIRST_BOOT_LOG_BACK_UP_PATH);
+    if (!BundleUtil::CreateDir(FIRST_BOOT_LOG_BACK_UP_PATH)) {
+        APP_LOGE("make %{public}s failed", FIRST_BOOT_LOG_BACK_UP_PATH);
+        return;
+    }
+    for (const auto& i : logFiles) {
+        std::string filename = BundleUtil::GetFileName(i);
+        APP_LOGI("FilePath:%{public}s, filename:%{public}s", i.c_str(), filename.c_str());
+        std::string desFile = std::string(FIRST_BOOT_LOG_BACK_UP_PATH) + "/" + filename;
+        if (!BundleUtil::CopyFileFast(i, desFile)) {
+            APP_LOGW("copy file error No: %{public}d:%{public}s", errno, strerror(errno));
+        }
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
