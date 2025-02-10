@@ -179,6 +179,7 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
     std::vector<Security::Verify::HapVerifyResult>& hapVerifyRes, bool readFile)
 {
     LOG_D(BMS_TAG_INSTALLER, "Check multiple haps signInfo");
+    ErrCode result = ERR_OK;
     if (bundlePaths.empty()) {
         LOG_E(BMS_TAG_INSTALLER, "check hap sign info failed due to empty bundlePaths");
         return ERR_APPEXECFWK_INSTALL_PARAM_ERROR;
@@ -195,6 +196,11 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
         if (verifyRes != ERR_OK) {
             LOG_E(BMS_TAG_INSTALLER, "hap file verify failed, bundlePath: %{public}s", bundlePath.c_str());
             return readFile ? ERR_APPEXECFWK_INSTALL_FAILED_BUNDLE_SIGNATURE_VERIFICATION_FAILURE : verifyRes;
+        }
+#else
+        if (verifyRes == static_cast<ErrCode>(OHOS::Security::Verify::HapVerifyResultCode::SIGNATURE_NOT_FOUND)) {
+            LOG_I(BMS_TAG_INSTALLER, "hap file verify signature not found");
+            result = ERR_APPEXECFWK_INSTALL_FAILED_EMULATOR_SIGNATURE_NOT_FOUND;
         }
 #endif
         hapVerifyRes.emplace_back(hapVerifyResult);
@@ -218,7 +224,7 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
 #endif
     }
     LOG_D(BMS_TAG_INSTALLER, "finish check multiple haps signInfo");
-    return ERR_OK;
+    return result;
 }
 
 bool BundleInstallChecker::CheckProvisionInfoIsValid(

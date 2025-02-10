@@ -173,6 +173,7 @@ public:
     std::vector<PermissionStateFull> permStateList;
     std::vector<std::string> aclRequestedList;
     std::vector<PreAuthorizationInfo> preAuthorizationInfo;
+    HapPolicyCheckIgnore checkIgnore = HapPolicyCheckIgnore::None;
 };
 
 /**
@@ -182,6 +183,17 @@ typedef enum TypePermissionRulesEnum {
     PERMISSION_EDM_RULE = 0,
     PERMISSION_ACL_RULE
 } PermissionRulesEnum;
+
+/**
+ * @brief Whether acl check
+ */
+typedef enum HapPolicyCheckIgnoreType {
+    /** normal */
+    None = 0,
+    /** ignore acl check */
+    ACLRequestedCheck,
+} HapPolicyCheckIgnore;
+
 } // namespace AccessToken
 } // namespace Security
 } // namespace OHOS
