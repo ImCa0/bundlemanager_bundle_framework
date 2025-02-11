@@ -65,6 +65,7 @@ const std::string EMPTY_STRING = "";
 constexpr int64_t DISK_REMAINING_SIZE_LIMIT = 1024 * 1024 * 10; // 10M
 constexpr uint32_t ID_INVALID = 0;
 constexpr const char* COLON = ":";
+constexpr const char* SEPARATOR = "/";
 }
 
 std::mutex BundleUtil::g_mutex;
@@ -1082,6 +1083,81 @@ bool BundleUtil::StrToUint32(const std::string &str, uint32_t &value)
     }
     value = static_cast<uint32_t>(result);
     return true;
+}
+
+std::string BundleUtil::IncludeTrailingPathDelimiter(const std::string& path)
+{
+    if (path.empty()) {
+        return  "/";
+    }
+    if (path.rfind("/") != path.size() - 1) {
+        return path + "/";
+    }
+ 
+    return path;
+}
+ 
+std::string BundleUtil::GetFileName(const std::string &sourcePath)
+{
+    size_t pos = sourcePath.find_last_of(SEPARATOR);
+    if (pos == std::string::npos) {
+        APP_LOGE("senlin invalid sourcePath %{public}s", sourcePath.c_str());
+        return sourcePath;
+    }
+    return sourcePath.substr(pos + 1);
+}
+ 
+void BundleUtil::GetDirFiles (const std::string& path, std::vector<std::string>& files, bool isRecursive)
+{
+    APP_LOGI("senlin start for dir %{public}s", path.c_str());
+    DIR* dir = opendir(path.c_str());
+    if (dir == nullptr) {
+        APP_LOGE("senlin invalid dir %{public}s, errorNo: %{public}d:%{public}s",
+            path.c_str(), errno, strerror(errno));
+        return;
+    }
+ 
+    while (true) {
+        struct dirent* ptr = readdir(dir);
+        if (ptr == nullptr) {
+            APP_LOGE("senlin readdir dir %{public}s failed, errorNo: %{public}d:%{public}s",
+                path.c_str(), errno, strerror(errno));
+            break;
+        }
+ 
+        // current dir or parent dir
+        if ((strcmp(ptr->d_name, ".") == 0) || (strcmp(ptr->d_name, "..") == 0)) {
+            APP_LOGW("senlin current dir or parent dir %{public}s", ptr->d_name);
+            continue;
+        } else if (ptr->d_type == DT_DIR && isRecursive) {
+            std::string pathStringWithDelimiter = IncludeTrailingPathDelimiter(path) + std::string(ptr->d_name);
+            APP_LOGW("senlin %{public}s is DT_DIR, continue", pathStringWithDelimiter.c_str());
+            GetDirFiles(pathStringWithDelimiter, files);
+        } else {
+            std::string file = IncludeTrailingPathDelimiter(path) + std::string(ptr->d_name);
+            files.push_back(file);
+            APP_LOGW("senlin get file %{public}s, continue", file.c_str());
+        }
+    }
+    APP_LOGI("senlin end for dir %{public}s", path.c_str());
+    closedir(dir);
+}
+ 
+std::vector<std::string> BundleUtil::GetLogPath(const std::string& logDir,
+    const std::vector<std::string>& fileHeads)
+{
+    std::vector<std::string> logPaths;
+    std::vector<std::string> files;
+    GetDirFiles(logDir, files);
+    for (const auto& file : files) {
+        for (const auto& i : fileHeads) {
+            if (file.find(i) == std::string::npos) {
+                continue;
+            }
+            logPaths.push_back(file);
+        }
+    }
+    return logPaths;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

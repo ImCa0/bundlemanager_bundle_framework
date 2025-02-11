@@ -218,6 +218,10 @@ public:
     static std::string GenerateUuidByKey(const std::string &key);
     static uint32_t ExtractNumberFromString(nlohmann::json &jsonObject, const std::string &key);
     static bool StrToUint32(const std::string &str, uint32_t &value);
+    static std::vector<std::string> GetLogPath(const std::string& logDir, const std::vector<std::string>& fileHeads);
+    static void GetDirFiles(const std::string& path, std::vector<std::string>& files, bool isRecursive = true);
+    static std::string GetFileName(const std::string &sourcePath);
+    static std::string IncludeTrailingPathDelimiter(const std::string& path);
 private:
     static std::mutex g_mutex;
 };
