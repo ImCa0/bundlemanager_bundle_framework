@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -199,6 +199,7 @@ enum class BundleMgrInterfaceCode : uint32_t {
     GET_SIMPLE_APP_INFO_FOR_UID = 173,
     CREATE_BUNDLE_DATA_DIR_WITH_EL = 174,
     GET_SIGNATURE_INFO_BY_UID = 175,
+    MIGRATE_DATA = 176,
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */

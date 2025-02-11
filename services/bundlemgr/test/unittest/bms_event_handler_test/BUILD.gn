@@ -60,6 +60,7 @@ ohos_unittest("BmsEventHandlerTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
+    "user_auth_framework:userauth_client",
   ]
   external_deps += bundle_install_external_deps
   if (bundle_framework_graphics) {
@@ -183,6 +184,7 @@ ohos_unittest("BmsEventHandlerUnLockedTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
+    "user_auth_framework:userauth_client",
   ]
   external_deps += bundle_install_external_deps
   if (bundle_framework_graphics) {
