@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -968,6 +968,8 @@ public:
 
     virtual ErrCode CreateBundleDataDir(int32_t userId) override;
 
+    virtual ErrCode MigrateData(std::vector<std::string> &sourcePaths, std::string &destinationPath) override;
+
     virtual ErrCode CreateBundleDataDirWithEl(int32_t userId, DataDirEl dirEl) override;
 
     /**
@@ -1061,6 +1063,9 @@ public:
     virtual ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) override;
 
 private:
+    ErrCode MigrateDataUserAuthentication();
+    ErrCode MigrateDataParameterCheck(std::vector<std::string> &sourcePaths, std::string &destinationPath);
+    ErrCode CheckSandboxPath(std::vector<std::string> &sourcePaths, std::string &destinationPath);
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();
 #ifdef DISTRIBUTED_BUNDLE_FRAMEWORK
     const OHOS::sptr<IDistributedBms> GetDistributedBundleMgrService();

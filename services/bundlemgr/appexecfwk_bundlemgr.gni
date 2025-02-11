@@ -218,6 +218,7 @@ bundle_mgr_source = [
   "${services_path}/bundlemgr/src/patch_data_storage_rdb.cpp",
   "${services_path}/bundlemgr/src/inner_patch_info.cpp",
   "${services_path}/bundlemgr/src/patch_data_mgr.cpp",
+  "${services_path}/bundlemgr/src/user_auth/migrate_data_user_auth_callback.cpp",
 ]
 
 bundle_resource = [

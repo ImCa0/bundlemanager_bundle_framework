@@ -58,6 +58,7 @@ ohos_systemtest("BmsLauncherServiceSystemTest") {
     "samgr:samgr_proxy",
     "selinux:libselinux",
     "selinux_adapter:librestorecon",
+    "user_auth_framework:userauth_client",
   ]
 }
 

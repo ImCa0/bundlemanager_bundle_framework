@@ -84,6 +84,7 @@ ohos_unittest("BmsRdbDataManagerTest") {
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
     "syscap_codec:syscap_interface_shared",
+    "user_auth_framework:userauth_client",
   ]
   external_deps += bundle_install_external_deps
 

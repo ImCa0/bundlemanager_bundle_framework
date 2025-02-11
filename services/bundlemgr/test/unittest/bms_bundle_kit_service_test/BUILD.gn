@@ -88,6 +88,7 @@ ohos_unittest("BmsBundleDataMgrTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
+    "user_auth_framework:userauth_client",
   ]
   external_deps += bundle_install_external_deps
 
@@ -266,6 +267,7 @@ ohos_unittest("BmsBundleKitServiceTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
+    "user_auth_framework:userauth_client",
   ]
   external_deps += bundle_install_external_deps
 
@@ -435,6 +437,7 @@ ohos_unittest("BmsBundleGetWindowPropertiesTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
+    "user_auth_framework:userauth_client",
   ]
   external_deps += bundle_install_external_deps
 
