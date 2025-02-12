@@ -26,7 +26,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace LIBZIP {
 namespace {
-const int kZipMaxPath = 256;
+const int kZipMaxPath = 1024;
 const int kZipBufSize = 8192;
 }  // namespace
 
