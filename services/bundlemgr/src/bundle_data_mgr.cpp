@@ -9939,5 +9939,51 @@ ErrCode BundleDataMgr::GetDeveloperId(const std::string &bundleName, std::string
     developerId = item->second.GetDeveloperId();
     return ERR_OK;
 }
+
+ErrCode BundleDataMgr::SetHideDesktopIcon(
+    const std::string& bundleName, bool hideDesktopIcon, bool& needAppDetail, std::string& appDetailAbilityLibraryPath)
+{
+    APP_LOGI("cz-BundleDataMgr.cpp ---SetHideDesktopIcon called");
+    std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
+    auto item = bundleInfos_.find(bundleName);
+    if (item == bundleInfos_.end()) {
+        APP_LOGE("%{public}s not exist", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    // 如果设置于实际相同 那我需要返回错误
+    //------------------- 如果是边设置边要在数据库更新的话
+    // 这个需要抓取数据进行实验
+    // 如果设置为true， 那我需要在把对应的两个关键字在缓存中设置为空。
+    // 如果设置为false， 那我需要在把对应的两个关键字在数据库把后边两个关键字赋值，并返回出去。
+    bool curHideDesktopIcon = item->second.GetBaseApplicationInfo().hideDesktopIcon;
+    if (hideDesktopIcon == curHideDesktopIcon) {
+        // 设置错误 当前与要设置值相同
+        APP_LOGE("设置错误 当前与要设置值相同");
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    item->second.SetHideDesktopIcon(hideDesktopIcon);
+    if (!hideDesktopIcon) {
+        // 把数据更到缓存中 写到一块
+        std::map<std::string, InnerBundleInfo> infos;
+        // 需要在数据库获取到这两个关键字的信息
+        dataStorage_->LoadAllData(infos);
+        //infos 存储了太多的应用信息
+        //后续可以在LoadAllData加个函数 在获取数据库 json格式的map，直接在这里匹配。是否找到
+        auto itInfo = infos.find(bundleName);
+        if (itInfo == infos.end()) {
+            APP_LOGE("%{public}s database search failed", bundleName.c_str());
+            return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+        }
+        item->second.SetNeedAppDetail(itInfo->second.GetBaseApplicationInfo().needAppDetail);
+        item->second.SetAppDetailAbilityLibraryPath(itInfo->second.GetBaseApplicationInfo().appDetailAbilityLibraryPath);
+    }
+
+    std::map<std::string, InnerBundleInfo> info;
+    info.emplace(bundleName, item->second);
+    dataStorage_->UpdateDataBase(info);
+    needAppDetail = item->second.GetBaseApplicationInfo().needAppDetail;
+    appDetailAbilityLibraryPath = item->second.GetBaseApplicationInfo().appDetailAbilityLibraryPath;
+    return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

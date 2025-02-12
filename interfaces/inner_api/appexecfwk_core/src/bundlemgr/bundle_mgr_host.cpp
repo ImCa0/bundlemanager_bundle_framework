@@ -93,6 +93,7 @@ BundleMgrHost::BundleMgrHost()
 
 int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessageParcel &reply, MessageOption &option)
 {
+    APP_LOGI("cz-BundleMgrHost.cpp ---OnRemoteRequest called");
     BundleMemoryGuard memoryGuard;
     APP_LOGD("bundle mgr host onReceived message, the message code is %{public}u", code);
     std::u16string descriptor = BundleMgrHost::GetDescriptor();
@@ -632,6 +633,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
             break;
         case static_cast<uint32_t>(BundleMgrInterfaceCode::CLEAN_ALL_BUNDLE_CACHE):
             errCode = HandleCleanAllBundleCache(data, reply);
+            break;
+        case static_cast<uint32_t>(BundleMgrInterfaceCode::SET_HIDE_DESKTOP_ICON):
+            errCode = HandleSetHideDesktopIcon(data, reply);
             break;
         default :
             APP_LOGW("bundleMgr host receives unknown code %{public}u", code);
@@ -4365,6 +4369,36 @@ ErrCode BundleMgrHost::WriteParcelableIntoAshmem(MessageParcel &tempParcel, Mess
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleSetHideDesktopIcon(MessageParcel& data, MessageParcel& reply)
+{
+    APP_LOGI("cz-BundleMgrHost.cpp ---HandleSetHideDesktopIcon called");
+    APP_LOGE("HandleGetSignatureInfoByUid");
+    std::string bundleName = data.ReadString();
+    if (bundleName == "") {
+        APP_LOGE("read failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    bool hideDesktopIcon = data.ReadBool();
+    bool needAppDetail = false;
+    std::string appDetailAbilityLibraryPath = "";
+    ErrCode ret = SetHideDesktopIcon(bundleName, hideDesktopIcon, needAppDetail, appDetailAbilityLibraryPath);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret == ERR_OK) {
+        if (!reply.WriteBool(needAppDetail)) {
+            APP_LOGE("Write needAppDetail result failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+        if (!reply.WriteString(appDetailAbilityLibraryPath)) {
+            APP_LOGE("Write appDetailAbilityLibraryPath result failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+    return ret;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -1140,6 +1140,10 @@ public:
         std::string &dataDir) override;
 
     virtual ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) override;
+
+    virtual ErrCode SetHideDesktopIcon(const std::string& bundleName, bool hideDesktopIcon, bool& needAppDetail,
+        std::string& appDetailAbilityLibraryPath) override;
+
 private:
     /**
      * @brief Send a command message from the proxy object.

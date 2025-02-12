@@ -305,6 +305,16 @@ struct CloneAppBundleInfosCallbackInfo : public BaseCallbackInfo {
     std::vector<BundleInfo> bundleInfos;
 };
 
+struct HideDesktopIconInfoCallbackInfo : public BaseCallbackInfo {
+    explicit HideDesktopIconInfoCallbackInfo(napi_env env) : BaseCallbackInfo(env) {}
+
+    std::string bundleName;
+    int32_t flags = 0;
+    bool hideDesktopIcon = false;
+    bool needAppDetail = false;
+    std::string appDetailAbilityLibraryPath;
+};
+
 napi_value GetBundleArchiveInfo(napi_env env, napi_callback_info info);
 napi_value GetBundleNameByUid(napi_env env, napi_callback_info info);
 napi_value SetApplicationEnabled(napi_env env, napi_callback_info info);
@@ -375,6 +385,9 @@ void CreateAppDistributionTypeObject(napi_env env, napi_value value);
 void RegisterClearCacheListener();
 void CreateMultiAppModeTypeObject(napi_env env, napi_value value);
 void CreateApplicationInfoFlagObject(napi_env env, napi_value value);
+
+napi_value SetHideDesktopIcon(napi_env env, napi_callback_info info);
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
 #endif // BUNDLE_FRAMEWORK_INTERFACES_KITS_JS_BUNDLE_MANAGER_BUNDLE_MANAGER_H

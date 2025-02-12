@@ -1659,6 +1659,12 @@ public:
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
+
+    virtual ErrCode SetHideDesktopIcon(const std::string& bundleName, bool hideDesktopIcon, bool& needAppDetail,
+        std::string& appDetailAbilityLibraryPath)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
 };
 
 #define WRITE_PARCEL(func)                                             \

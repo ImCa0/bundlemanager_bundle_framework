@@ -43,6 +43,7 @@ namespace {
 constexpr const char* MODULE_NAME = "moduleName";
 constexpr const char* ABILITY_NAME = "abilityName";
 constexpr const char* BUNDLE_NAME = "bundleName";
+constexpr const char* APP_DETAIL_ABILITY_LIBRARY_PATH = "appDetailAbilityLibraryPath";
 constexpr const char* ABILITY_INFO = "abilityInfo";
 constexpr const char* IS_ENABLE = "isEnable";
 constexpr const char* USER_ID = "userId";
@@ -65,6 +66,8 @@ constexpr const char* ICON_ID = "iconId";
 constexpr const char* LABEL_ID = "labelId";
 constexpr const char* STATE = "state";
 constexpr const char* APP_INDEX = "appIndex";
+constexpr const char* HIDE_DESKTOP_ICON  = "hideDesktopIcon";
+constexpr const char* NEED_APP_DETAIL  = "needAppDetail";
 const std::string GET_BUNDLE_ARCHIVE_INFO = "GetBundleArchiveInfo";
 const std::string GET_BUNDLE_NAME_BY_UID = "GetBundleNameByUid";
 const std::string GET_APP_CLONE_IDENTITY = "getAppCloneIdentity";
@@ -108,6 +111,7 @@ const std::string GET_DEVELOPER_IDS = "GetDeveloperIds";
 const std::string SWITCH_UNINSTALL_STATE = "SwitchUninstallState";
 const std::string GET_APP_CLONE_BUNDLE_INFO = "GetAppCloneBundleInfo";
 const std::string GET_ALL_APP_CLONE_BUNDLE_INFO = "GetAllAppCloneBundleInfo";
+const std::string SET_HIDE_DESKTOP_ICON = "SetHideDesktopIcon";
 const std::string CLONE_BUNDLE_PREFIX = "clone_";
 constexpr int32_t ENUM_ONE = 1;
 constexpr int32_t ENUM_TWO = 2;
@@ -754,6 +758,110 @@ napi_value GetLaunchWant(napi_env env, napi_callback_info info)
     CommonFunc::ConvertWantInfo(env, nWant, want);
     APP_LOGD("call GetLaunchWant done");
     return nWant;
+}
+
+static ErrCode InnerSetHideDesktopIcon(
+    const std::string& bundleName, bool hideDesktopIcon, bool& needAppDetail, std::string& appDetailAbilityLibraryPath)
+{
+    APP_LOGI("cz-bundle_manager.cpp --- InnerSetHideDesktopIcon called");
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("iBundleMgr is null");
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
+    }
+    ErrCode ret =
+        iBundleMgr->SetHideDesktopIcon(bundleName, hideDesktopIcon, needAppDetail, appDetailAbilityLibraryPath);
+    return CommonFunc::ConvertErrCode(ret);
+}
+
+void SetHideDesktopIconExec(napi_env env, void* data)
+{
+    APP_LOGI("cz-bundle_manager.cpp --- SetHideDesktopIconExec called");
+    HideDesktopIconInfoCallbackInfo* asyncCallbackInfo = reinterpret_cast<HideDesktopIconInfoCallbackInfo*>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    asyncCallbackInfo->err = InnerSetHideDesktopIcon(asyncCallbackInfo->bundleName, asyncCallbackInfo->hideDesktopIcon,
+        asyncCallbackInfo->needAppDetail, asyncCallbackInfo->appDetailAbilityLibraryPath);
+}
+
+void SetHideDesktopIconComplete(napi_env env, napi_status status, void* data)
+{
+    APP_LOGI("cz-bundle_manager.cpp --- SetHideDesktopIconComplete called");
+    HideDesktopIconInfoCallbackInfo* asyncCallbackInfo = reinterpret_cast<HideDesktopIconInfoCallbackInfo*>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    std::unique_ptr<HideDesktopIconInfoCallbackInfo> callbackPtr { asyncCallbackInfo };
+    napi_value result[ARGS_SIZE_TWO] = { 0 };
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        APP_LOGE("napi_get_boolean Call");
+        NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, callbackPtr->needAppDetail, &result[ARGS_POS_ZERO]));
+        APP_LOGE("napi_create_string_utf8 Call");
+        NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, callbackPtr->appDetailAbilityLibraryPath.c_str(),
+                                       NAPI_AUTO_LENGTH, &result[ARGS_POS_ONE]));
+    }
+    CommonFunc::NapiReturnDeferred<HideDesktopIconInfoCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+}
+
+napi_value SetHideDesktopIcon(napi_env env, napi_callback_info info)
+{
+    APP_LOGI("cz-bundle_manager.cpp ---NAPI_SetHideDesktopIcon called");
+    size_t argc = ARGS_SIZE_FIVE;
+    napi_value args[ARGS_SIZE_FIVE] = { nullptr };
+    NAPI_CALL(env, napi_get_cb_info(env, info, &argc, args, nullptr, nullptr));
+
+    if (argc != ARGS_SIZE_FIVE) {
+        APP_LOGE("Invalid number of arguments. Expected %d but got %zu", ARGS_SIZE_FIVE, argc);
+        return nullptr;
+    }
+
+    HideDesktopIconInfoCallbackInfo* hideDesktopIconCallbackInfo =
+        new (std::nothrow) HideDesktopIconInfoCallbackInfo(env);
+    if (hideDesktopIconCallbackInfo == nullptr) {
+        APP_LOGE("hideDesktopIconCallbackInfo is null");
+        return nullptr;
+    }
+
+    std::unique_ptr<HideDesktopIconInfoCallbackInfo> callbackPtr { hideDesktopIconCallbackInfo };
+    if (!CommonFunc::ParseString(env, args[ARGS_POS_ZERO], hideDesktopIconCallbackInfo->bundleName)) {
+        APP_LOGE("bundleName %{public}s invalid", hideDesktopIconCallbackInfo->bundleName.c_str());
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, BUNDLE_NAME, TYPE_STRING);
+        return nullptr;
+    }
+
+    if (!CommonFunc::ParseInt(env, args[ARGS_SIZE_ONE], hideDesktopIconCallbackInfo->flags)) {
+        APP_LOGE("flags %{public}d invalid", hideDesktopIconCallbackInfo->flags);
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_FLAGS, TYPE_NUMBER);
+        return nullptr;
+    }
+    if (!CommonFunc::ParseBool(env, args[ARGS_SIZE_TWO], hideDesktopIconCallbackInfo->hideDesktopIcon)) {
+        APP_LOGE("hideDesktopIcon %{public}d invalid", hideDesktopIconCallbackInfo->hideDesktopIcon);
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, HIDE_DESKTOP_ICON, TYPE_BOOLEAN);
+        return nullptr;
+    }
+    if (!CommonFunc::ParseBool(env, args[ARGS_SIZE_THREE], hideDesktopIconCallbackInfo->needAppDetail)) {
+        APP_LOGE("needAppDetail %{public}d invalid", hideDesktopIconCallbackInfo->needAppDetail);
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, NEED_APP_DETAIL, TYPE_BOOLEAN);
+        return nullptr;
+    }
+    if (!CommonFunc::ParseString(env, args[ARGS_SIZE_FOUR], hideDesktopIconCallbackInfo->appDetailAbilityLibraryPath)) {
+        APP_LOGE("appDetailAbilityLibraryPath %{public}s invalid", hideDesktopIconCallbackInfo->appDetailAbilityLibraryPath.c_str());
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, APP_DETAIL_ABILITY_LIBRARY_PATH, TYPE_STRING);
+        return nullptr;
+    }
+    //flag做为标志(比如权限什么的)------------------ 可以在解析完成之后做为权限判断处理
+    //暂时只把包名，以及设置桌面显示关键字传过去就行
+    //如果当前桌面显示状态与需要设置一样，则返回设置失败
+    //如果设置为true，则需要在缓存中和数据库中，把对应图标显示设置为true，对于needAppDetail ;appDetailAbilityLibraryPath只需要在缓存中更改
+    //如果设置为false，则需要在缓存中和数据库中，把对应图标显示设置为false，对于needAppDetail ;appDetailAbilityLibraryPath需要在数据库中获取起真实值，并返回出来
+    auto promise = CommonFunc::AsyncCallNativeMethod<HideDesktopIconInfoCallbackInfo>(
+        env, hideDesktopIconCallbackInfo, SET_HIDE_DESKTOP_ICON, SetHideDesktopIconExec, SetHideDesktopIconComplete);
+    callbackPtr.release();
+    APP_LOGD("call NAPI_SetHideDesktopIcon done");
+    return promise;
 }
 
 napi_value GetApplicationInfo(napi_env env, napi_callback_info info)
