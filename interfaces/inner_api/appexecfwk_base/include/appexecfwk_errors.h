@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -146,6 +146,7 @@ enum {
     ERR_APPEXECFWK_INSTALL_APPID_NOT_SAME_WITH_PREINSTALLED = 8519765,
     ERR_APPEXECFWK_INSTALL_BUNDLE_NOT_ALLOWED_FOR_SHELL_IN_OOBE = 8519766,
     ERR_APPEXECFWK_INSTALL_OS_INTEGRATION_BUNDLE_NOT_ALLOWED_FOR_SHELL = 8519767,
+    ERR_APPEXECFWK_INSTALL_FAILED_AND_RESTORE_TO_PREINSTALLED = 8519768,
 
     ERR_APPEXECFWK_INSTALL_ENTERPRISE_BUNDLE_NOT_ALLOWED = 8519780,
     ERR_APPEXECFWK_INSTALL_SELF_UPDATE_NOT_MDM = 8519781,
