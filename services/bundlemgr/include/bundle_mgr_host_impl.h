@@ -1059,6 +1059,8 @@ public:
     virtual ErrCode GetDirByBundleNameAndAppIndex(const std::string &bundleName, const int32_t appIndex,
         std::string &dataDir) override;
     virtual ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) override;
+    virtual ErrCode SetHideDesktopIcon(const std::string& bundleName, bool hideDesktopIcon, bool& needAppDetail,
+        std::string& appDetailAbilityLibraryPath) override;
 
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();

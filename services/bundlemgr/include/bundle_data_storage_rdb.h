@@ -33,13 +33,14 @@ public:
     bool LoadAllData(std::map<std::string, InnerBundleInfo> &infos) override;
     bool SaveStorageBundleInfo(const InnerBundleInfo &innerBundleInfo) override;
     bool DeleteStorageBundleInfo(const InnerBundleInfo &innerBundleInfo) override;
+    void UpdateDataBase(std::map<std::string, InnerBundleInfo> &infos) override;
     virtual bool ResetKvStore() override;
 
 private:
     void TransformStrToInfo(
         const std::map<std::string, std::string> &datas,
         std::map<std::string, InnerBundleInfo> &infos);
-    void UpdateDataBase(std::map<std::string, InnerBundleInfo> &infos);
+    // void UpdateDataBase(std::map<std::string, InnerBundleInfo> &infos);
 
     void BackupRdb();
 

@@ -5582,5 +5582,50 @@ ErrCode BundleMgrProxy::GetParcelInfoFromAshMem(MessageParcel &reply, void *&dat
     }
     return ERR_OK;
 }
+
+ErrCode BundleMgrProxy::SetHideDesktopIcon(
+    const std::string& bundleName, bool hideDesktopIcon, bool& needAppDetail, std::string& appDetailAbilityLibraryPath)
+{
+    APP_LOGI("cz-BundleMgrProxy.cpp ---SetHideDesktopIcon called");
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "begin to SetHideDesktopIcon of %{public}s", bundleName.c_str());
+    if (bundleName.empty()) {
+        LOG_E(BMS_TAG_QUERY, "fail to SetHideDesktopIcon due to params empty");
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        LOG_E(BMS_TAG_QUERY, "fail to SetHideDesktopIcon due to write MessageParcel fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        LOG_E(BMS_TAG_QUERY, "fail to SetHideDesktopIcon due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    // //写入标志和用户 ID
+    // if (!data.WriteInt32(flags)) {
+    //     LOG_E(BMS_TAG_QUERY, "fail to SetHideDesktopIcon due to write flag fail");
+    //     return ERR_APPEXECFWK_PARCEL_ERROR;
+    // }
+    if (!data.WriteBool(hideDesktopIcon)) {
+        LOG_E(BMS_TAG_QUERY, "fail to SetHideDesktopIcon due to write hideDesktopIcon fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::SET_HIDE_DESKTOP_ICON, data, reply)) {
+        APP_LOGE("fail to CleanAllBundleCache from server");
+        return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
+    }
+    ErrCode res = reply.ReadInt32();
+    if (res != ERR_OK) {
+        APP_LOGE("fail to CleanAllBundleCache from reply: %{public}d", res);
+        return res;
+    }
+    needAppDetail = reply.ReadBool();
+    appDetailAbilityLibraryPath = reply.ReadString();
+    return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

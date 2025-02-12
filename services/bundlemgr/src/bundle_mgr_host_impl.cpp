@@ -4817,5 +4817,43 @@ ErrCode BundleMgrHostImpl::GetAllBundleDirs(int32_t userId, std::vector<BundleDi
     }
     return dataMgr->GetAllBundleDirs(userId, bundleDirs);
 }
+
+ErrCode BundleMgrHostImpl::SetHideDesktopIcon(
+    const std::string& bundleName, bool hideDesktopIcon, bool& needAppDetail, std::string& appDetailAbilityLibraryPath)
+{
+    APP_LOGI("cz-BundleMgrHostImpl.cpp ---SetHideDesktopIcon called");
+    //============================================================
+    //这个函数只是为了做调用方为系统应用  ------------- 在该处理解是没有任何用处的
+    // if (!BundlePermissionMgr::IsSystemApp()) {
+    //     APP_LOGE("non-system app calling system api");
+    //     return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    // }
+    //============================================================
+    //对于调用者的权限 是？？？ 理解是需要进行判断
+    //============================================================
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+// #ifdef BUNDLE_PERMISSION_DEF_LIST
+// APP_LOGE("cz-BundleMgrHostImpl.cpp  BUNDLE_PERMISSION_DEF_LIST");
+// #ifdef BUNDLE_PERMISSION_DEF_TRUE
+// APP_LOGE("cz-BundleMgrHostImpl.cpp  BUNDLE_PERMISSION_DEF_TRUE");
+// #endif
+// #else
+//BUNDLE_PERMISSION_DEF_LIST 这个宏进不去
+// APP_LOGE("cz-BundleMgrHostImpl.cpp  BUNDLE_PERMISSION_DEF_TRUE - no");
+// #endif
+    APP_LOGE("cz-BundleMgrHostImpl.cpp  BundlePermissionMgr::VerifyCallingPermissionForAll()");
+    // if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_SET_HIDE_DESKTOP_ICON)) {
+    //     APP_LOGE("cz-Verify permission failed");
+    //     return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    // }
+    APP_LOGE("cz-BundleMgrHostImpl.cpp  GetDataMgrFromService()");
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("cz--BundleMgrHostImpl.cpp DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    ErrCode ret = dataMgr->SetHideDesktopIcon(bundleName, hideDesktopIcon, needAppDetail, appDetailAbilityLibraryPath);
+    return ret;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

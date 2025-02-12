@@ -1086,6 +1086,8 @@ public:
     ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) const;
     ErrCode GetAssetAccessGroups(const std::string &bundleName, std::vector<std::string> &assetAccessGroups) const;
     ErrCode GetDeveloperId(const std::string &bundleName, std::string &developerId) const;
+    ErrCode SetHideDesktopIcon(const std::string& bundleName, bool hideDesktopIcon, bool& needAppDetail,
+        std::string& appDetailAbilityLibraryPath);
 
 private:
     /**
@@ -1293,6 +1295,7 @@ private:
     std::string TryGetRawDataByExtractor(const std::string &hapPath, const std::string &profileName,
         const AbilityInfo &abilityInfo) const;
     void RestoreUidAndGidFromUninstallInfo();
+
 private:
     bool initialUserFlag_ = false;
     int32_t baseAppUid_ = Constants::BASE_APP_UID;
@@ -1334,7 +1337,6 @@ private:
     // save all created users.
     std::set<int32_t> multiUserIdsSet_;
     std::set<std::string> appServiceHspBundleName_;
-
     static bool HasAppLinkingFlag(uint32_t flags);
 };
 }  // namespace AppExecFwk

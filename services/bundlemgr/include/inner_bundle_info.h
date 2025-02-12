@@ -1561,6 +1561,16 @@ public:
         }
     }
 
+    void SetNeedAppDetail(bool needAppDetail)
+    {
+        baseApplicationInfo_->needAppDetail = needAppDetail;
+    }
+
+    void SetAppDetailAbilityLibraryPath(const std::string& appDetailAbilityLibraryPath)
+    {
+        baseApplicationInfo_->appDetailAbilityLibraryPath = appDetailAbilityLibraryPath;
+    }
+
     bool GetEntryInstallationFree() const
     {
         return baseBundleInfo_->entryInstallationFree;
