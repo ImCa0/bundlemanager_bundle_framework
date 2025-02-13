@@ -91,7 +91,7 @@ void from_json(const nlohmann::json &jsonObject, CodeProtectBundleInfo &CodeProt
     BMSJsonUtil::GetStrValueIfFindKey(jsonObject, jsonObjectEnd, APP_IDENTIFIER,
         CodeProtectBundleInfo.appIdentifier, false, parseResult);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read CodeProtectBundleInfo jsonObject error : %{public}d", parseResult);
+        APP_LOGE("read error : %{public}d", parseResult);
     }
 }
 }  // namespace AppExecFwk

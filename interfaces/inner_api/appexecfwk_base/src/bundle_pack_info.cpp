@@ -184,7 +184,7 @@ void from_json(const nlohmann::json &jsonObject, ExtensionAbilities &extensionAb
         parseResult,
         ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read abilityinfo error %{public}d", parseResult);
+        APP_LOGE("read extensionAbilities error %{public}d", parseResult);
     }
 }
 
@@ -229,7 +229,7 @@ void from_json(const nlohmann::json &jsonObject, ModuleAbilityInfo &abilityinfo)
         parseResult,
         ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read abilityinfo error %{public}d", parseResult);
+        APP_LOGE("read abilityInfo error %{public}d", parseResult);
     }
 }
 
@@ -269,7 +269,7 @@ void from_json(const nlohmann::json &jsonObject, AbilityFormInfo &abilityFormInf
     BMSJsonUtil::GetStrValueIfFindKey(jsonObject, jsonObjectEnd, PACK_SUMMARY_MODULE_ABILITY_FORMS_DEFAULT_DIMENSION,
         abilityFormInfo.defaultDimension, false, parseResult);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read BundleConfigInfo error %{public}d", parseResult);
+        APP_LOGE("read abilityFormInfo error %{public}d", parseResult);
     }
 }
 
@@ -312,7 +312,7 @@ void from_json(const nlohmann::json &jsonObject, ModuleDistro &distro)
         false,
         parseResult);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read abilityinfo error %{public}d", parseResult);
+        APP_LOGE("read moduleDistro error %{public}d", parseResult);
     }
 }
 
@@ -352,7 +352,7 @@ void from_json(const nlohmann::json &jsonObject, ApiVersion &apiVersion)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read abilityinfo error %{public}d", parseResult);
+        APP_LOGE("read apiVersion error %{public}d", parseResult);
     }
 }
 
@@ -419,7 +419,7 @@ void from_json(const nlohmann::json &jsonObject, PackageModule &packageModule)
         parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read abilityinfo error %{public}d", parseResult);
+        APP_LOGE("read packageModule error %{public}d", parseResult);
     }
 }
 
@@ -452,7 +452,7 @@ void from_json(const nlohmann::json &jsonObject, Summary &summary)
         parseResult,
         ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read abilityinfo error %{public}d", parseResult);
+        APP_LOGE("read summary error %{public}d", parseResult);
     }
 }
 
@@ -497,7 +497,7 @@ void from_json(const nlohmann::json &jsonObject, Packages &packages)
         false,
         parseResult);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read abilityinfo error %{public}d", parseResult);
+        APP_LOGE("read packages error %{public}d", parseResult);
     }
 }
 
@@ -530,7 +530,7 @@ void from_json(const nlohmann::json &jsonObject, BundlePackInfo &bundlePackInfo)
         parseResult,
         ArrayType::OBJECT);
     if (parseResult != ERR_OK) {
-        APP_LOGE("read abilityinfo error %{public}d", parseResult);
+        APP_LOGE("read bundlePackInfo error %{public}d", parseResult);
     }
 }
 
@@ -538,17 +538,17 @@ bool BundlePackInfo::ReadFromParcel(Parcel &parcel)
 {
     MessageParcel *messageParcel = reinterpret_cast<MessageParcel *>(&parcel);
     if (!messageParcel) {
-        APP_LOGE("Type conversion failed");
+        APP_LOGE("type conversion failed");
         return false;
     }
     uint32_t length = messageParcel->ReadUint32();
     if (length == 0) {
-        APP_LOGE("Invalid data length");
+        APP_LOGE("invalid data length");
         return false;
     }
     const char *data = reinterpret_cast<const char *>(messageParcel->ReadRawData(length));
     if (!data) {
-        APP_LOGE("Fail read raw length = %{public}d", length);
+        APP_LOGE("fail read raw length = %{public}d", length);
         return false;
     }
     nlohmann::json jsonObject = nlohmann::json::parse(data, nullptr, false);
@@ -564,17 +564,17 @@ bool BundlePackInfo::Marshalling(Parcel &parcel) const
 {
     MessageParcel *messageParcel = reinterpret_cast<MessageParcel *>(&parcel);
     if (!messageParcel) {
-        APP_LOGE("Type conversion failed");
+        APP_LOGE("type conversion failed");
         return false;
     }
     nlohmann::json jsonObject = *this;
     std::string str = jsonObject.dump();
     if (!messageParcel->WriteUint32(str.size() + 1)) {
-        APP_LOGE("Failed to write;data size");
+        APP_LOGE("failed to write data size");
         return false;
     }
     if (!messageParcel->WriteRawData(str.c_str(), str.size() + 1)) {
-        APP_LOGE("Failed to write data");
+        APP_LOGE("failed to write data");
         return false;
     }
     return true;

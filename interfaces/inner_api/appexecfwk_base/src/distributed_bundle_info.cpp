@@ -55,7 +55,7 @@ bool DistributedBundleInfo::ReadFromParcel(Parcel &parcel)
     for (uint32_t i = 0; i < moduleInfosSize; i++) {
         std::unique_ptr<DistributedModuleInfo> distributedModuleInfo(parcel.ReadParcelable<DistributedModuleInfo>());
         if (!distributedModuleInfo) {
-            APP_LOGE("ReadParcelable<DistributedModuleInfo> failed");
+            APP_LOGE("read distributedModuleInfo failed");
             return false;
         }
         moduleInfos.emplace_back(*distributedModuleInfo);
@@ -120,7 +120,7 @@ bool DistributedBundleInfo::FromJsonString(const std::string &jsonString)
 {
     nlohmann::json jsonObject = nlohmann::json::parse(jsonString, nullptr, false);
     if (jsonObject.is_discarded()) {
-        APP_LOGE("failed parse DistributedBundleInfo: %{public}s", jsonString.c_str());
+        APP_LOGE("failed parse %{public}s", jsonString.c_str());
         return false;
     }
 

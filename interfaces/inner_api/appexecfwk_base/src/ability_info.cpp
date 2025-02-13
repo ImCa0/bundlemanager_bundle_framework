@@ -170,7 +170,7 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
 
     std::unique_ptr<ApplicationInfo> appInfo(parcel.ReadParcelable<ApplicationInfo>());
     if (!appInfo) {
-        APP_LOGE("ReadParcelable<ApplicationInfo> failed");
+        APP_LOGE("read appInfo failed");
         return false;
     }
     applicationInfo = *appInfo;
@@ -224,7 +224,7 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
     for (auto i = 0; i < metadataSize; i++) {
         std::unique_ptr<Metadata> metadataPtr(parcel.ReadParcelable<Metadata>());
         if (!metadataPtr) {
-            APP_LOGE("ReadParcelable<Metadata> failed");
+            APP_LOGE("read metadata failed");
             return false;
         }
         metadata.emplace_back(*metadataPtr);
@@ -528,12 +528,12 @@ void AbilityInfo::Dump(std::string prefix, int fd)
 {
     APP_LOGI("call Dump");
     if (fd < 0) {
-        APP_LOGE("dump Abilityinfo fd error");
+        APP_LOGE("dump fd error");
         return;
     }
     int flags = fcntl(fd, F_GETFL);
     if (flags < 0) {
-        APP_LOGE("dump Abilityinfo fcntl error : %{public}d", errno);
+        APP_LOGE("dump fcntl error : %{public}d", errno);
         return;
     }
     uint uflags = static_cast<uint>(flags);
@@ -545,7 +545,7 @@ void AbilityInfo::Dump(std::string prefix, int fd)
         result.append(jsonObject.dump(Constants::DUMP_INDENT));
         int ret = TEMP_FAILURE_RETRY(write(fd, result.c_str(), result.size()));
         if (ret < 0) {
-            APP_LOGE("dump Abilityinfo write error : %{public}d", errno);
+            APP_LOGE("dump write error : %{public}d", errno);
         }
     }
     return;
@@ -1375,7 +1375,7 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
 
 void AbilityInfo::ConvertToCompatiableAbilityInfo(CompatibleAbilityInfo& compatibleAbilityInfo) const
 {
-    APP_LOGE("AbilityInfo::ConvertToCompatiableAbilityInfo called");
+    APP_LOGI("begin");
     compatibleAbilityInfo.package = package;
     compatibleAbilityInfo.name = name;
     compatibleAbilityInfo.label = label;

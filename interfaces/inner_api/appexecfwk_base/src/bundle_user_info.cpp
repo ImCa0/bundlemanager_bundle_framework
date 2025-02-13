@@ -86,14 +86,14 @@ bool BundleUserInfo::Marshalling(Parcel &parcel) const
 
 void BundleUserInfo::Dump(const std::string &prefix, int fd)
 {
-    APP_LOGI("called dump BundleUserInfo");
+    APP_LOGI("begin");
     if (fd < 0) {
-        APP_LOGE("dump BundleUserInfo fd error");
+        APP_LOGE("dump fd error");
         return;
     }
     int flags = fcntl(fd, F_GETFL);
     if (flags < 0) {
-        APP_LOGE("BundleUserInfo fcntl error %{public}s", strerror(errno));
+        APP_LOGE("fcntl error %{public}s", strerror(errno));
         return;
     }
     uint uflags = static_cast<uint>(flags);
@@ -105,7 +105,7 @@ void BundleUserInfo::Dump(const std::string &prefix, int fd)
         result.append(jsonObject.dump(Constants::DUMP_INDENT));
         int ret = TEMP_FAILURE_RETRY(write(fd, result.c_str(), result.size()));
         if (ret < 0) {
-            APP_LOGE("BundleUserInfo write error %{public}s", strerror(errno));
+            APP_LOGE("write error %{public}s", strerror(errno));
         }
     }
 }

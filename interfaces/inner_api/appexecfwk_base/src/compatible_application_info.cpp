@@ -59,7 +59,7 @@ bool CompatibleApplicationInfo::ReadFromParcel(Parcel& parcel)
     for (auto i = 0; i < permissionSize; i++) {
         std::string permission = Str16ToStr8(parcel.ReadString16());
         if (permission.empty()) {
-            APP_LOGE("ReadParcelable<string> failed");
+            APP_LOGE("permission empty");
             return false;
         }
         permissions.emplace_back(permission);
@@ -76,7 +76,7 @@ bool CompatibleApplicationInfo::ReadFromParcel(Parcel& parcel)
         std::string moduleName = Str16ToStr8(parcel.ReadString16());
         std::string moduleSourceDir = Str16ToStr8(parcel.ReadString16());
         if (moduleName.empty()) {
-            APP_LOGE("ReadParcelable<string> failed");
+            APP_LOGE("moduleName empty");
             return false;
         }
         moduleInfo.moduleName = moduleName;

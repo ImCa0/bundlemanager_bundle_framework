@@ -70,7 +70,7 @@ void from_json(const nlohmann::json &jsonObject, AppQuickFix &appQuickFix)
         JsonType::OBJECT, false, parseResult,
         ArrayType::NOT_ARRAY);
     if (parseResult != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "read module appQuickFix from jsonObject error, error code : %{public}d", parseResult);
+        LOG_E(BMS_TAG_DEFAULT, "read module appQuickFix error, error code : %{public}d", parseResult);
     }
 }
 
@@ -81,14 +81,14 @@ bool AppQuickFix::ReadFromParcel(Parcel &parcel)
     versionName = Str16ToStr8(parcel.ReadString16());
     std::unique_ptr<AppqfInfo> deployedAppqfInfoPtr(parcel.ReadParcelable<AppqfInfo>());
     if (!deployedAppqfInfoPtr) {
-        LOG_E(BMS_TAG_DEFAULT, "ReadParcelable<AppqfInfo> failed");
+        LOG_E(BMS_TAG_DEFAULT, "read AppqfInfo failed");
         return false;
     }
     deployedAppqfInfo = *deployedAppqfInfoPtr;
 
     std::unique_ptr<AppqfInfo> deployingAppqfInfoPtr(parcel.ReadParcelable<AppqfInfo>());
     if (!deployingAppqfInfoPtr) {
-        LOG_E(BMS_TAG_DEFAULT, "ReadParcelable<AppqfInfo> failed");
+        LOG_E(BMS_TAG_DEFAULT, "read AppqfInfo failed");
         return false;
     }
     deployingAppqfInfo = *deployingAppqfInfoPtr;
