@@ -272,6 +272,8 @@ ohos_unittest("BmsBundleKitServiceTest") {
   defines = []
   if (current_cpu == "arm64") {
     defines += [ "USE_ARM64" ]
+  } else if (current_cpu == "loongarch64") {
+    defines += [ "USE_LOONGARCH64" ]
   }
   if (code_signature_enable) {
     sources += [

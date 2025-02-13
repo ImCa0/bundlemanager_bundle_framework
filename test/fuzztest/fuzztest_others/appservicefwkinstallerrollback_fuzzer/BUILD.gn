@@ -109,7 +109,7 @@ ohos_fuzztest("AppServiceFwkInstallerRollBackFuzzTest") {
     include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
     external_deps += [ "c_utils:utils" ]
   }
-  if (current_cpu == "arm64") {
+  if (current_cpu == "arm64" || current_cpu == "loongarch64") {
     defines += [ "USE_BUNDLE_EXTENSION" ]
   }
 

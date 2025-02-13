@@ -9987,7 +9987,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleDistributedManager_0004, Function | S
     setuid(Constants::FOUNDATION_UID);
     ScopeGuard uidGuard([&] { setuid(Constants::ROOT_UID); });
     bool res = bundleMgr->QueryRpcIdByAbilityToServiceCenter(targetAbilityInfo);
-#ifdef USE_ARM64
+#if defined(USE_ARM64) || defined(USE_LOONGARCH64)
     EXPECT_TRUE(res);
 #else
     EXPECT_TRUE(res);

@@ -87,6 +87,8 @@ ohos_fuzztest("BundleManagerCallbackFuzzTest") {
   }
   if (current_cpu == "arm64") {
     defines += [ "USE_ARM64" ]
+  } else if (current_cpu == "loongarch64") {
+    defines += [ "USE_LOONGARCH64" ]
   }
   if (account_enable) {
     external_deps += [ "os_account:os_account_innerkits" ]

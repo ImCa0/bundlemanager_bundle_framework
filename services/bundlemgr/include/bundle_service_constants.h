@@ -47,12 +47,14 @@ constexpr const char* ARM64_V8A = "arm64-v8a";
 constexpr const char* ARM64 = "arm64";
 constexpr const char* X86 = "x86";
 constexpr const char* X86_64 = "x86_64";
+constexpr const char* LOONGARCH64 = "loongarch64";
 const std::map<std::string, std::string> ABI_MAP = {
     {ARM_EABI, "arm"},
     {ARM_EABI_V7A, "arm"},
     {ARM64_V8A, "arm64"},
     {X86, "x86"},
     {X86_64, "x86_64"},
+    {LOONGARCH64, "loongarch64"},
 };
 constexpr const char* CLONE_BUNDLE_PREFIX = "clone_";
 constexpr const char* UNINSTALL_TMP_PREFIX = "=uninstall_tmp_";

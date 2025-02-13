@@ -75,7 +75,7 @@ ohos_fuzztest("BundleResConfigurationFuzzTest") {
   ]
   external_deps += bundle_install_external_deps
   defines = []
-  if (current_cpu == "arm64") {
+  if (current_cpu == "arm64" || current_cpu == "loongarch64") {
     defines += [ "USE_EXTENSION_DATA" ]
   }
   if (code_signature_enable) {

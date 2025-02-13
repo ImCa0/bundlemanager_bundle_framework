@@ -142,7 +142,7 @@ ohos_unittest("BmsBundleInstallerTest") {
     include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
     external_deps += [ "c_utils:utils" ]
   }
-  if (current_cpu == "arm64") {
+  if (current_cpu == "arm64" || current_cpu == "loongarch64") {
     defines += [ "USE_BUNDLE_EXTENSION" ]
   }
 
@@ -340,7 +340,7 @@ ohos_unittest("BmsBundleOtaUpdateTest") {
     include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
     external_deps += [ "c_utils:utils" ]
   }
-  if (current_cpu == "arm64") {
+  if (current_cpu == "arm64" || current_cpu == "loongarch64") {
     defines += [ "USE_BUNDLE_EXTENSION" ]
   }
 
@@ -1528,7 +1528,7 @@ ohos_unittest("BmsBundleAppServiceFwkInstallerTest") {
     include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
     external_deps += [ "c_utils:utils" ]
   }
-  if (current_cpu == "arm64") {
+  if (current_cpu == "arm64" || current_cpu == "loongarch64") {
     defines += [ "USE_BUNDLE_EXTENSION" ]
   }
 
@@ -1721,7 +1721,7 @@ ohos_unittest("BmsBundleInstallerPermissionTest") {
     include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
     external_deps += [ "c_utils:utils" ]
   }
-  if (current_cpu == "arm64") {
+  if (current_cpu == "arm64" || current_cpu == "loongarch64") {
     defines += [ "USE_BUNDLE_EXTENSION" ]
   }
 

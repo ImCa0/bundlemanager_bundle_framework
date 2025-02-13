@@ -861,7 +861,7 @@ HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_1900, Function | 
     setuid(Constants::FOUNDATION_UID);
     ScopeGuard uidGuard([&] { setuid(Constants::ROOT_UID); });
     auto ret = mgr.QueryRpcIdByAbilityToServiceCenter(targetAbilityInfo);
-#ifdef USE_ARM64
+#if defined(USE_ARM64) || defined(USE_LOONGARCH64)
     EXPECT_TRUE(ret);
 #else
     EXPECT_TRUE(ret);
@@ -887,7 +887,7 @@ HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_2000, Function | 
     setuid(Constants::FOUNDATION_UID);
     ScopeGuard uidGuard([&] { setuid(Constants::ROOT_UID); });
     auto ret = mgr.QueryRpcIdByAbilityToServiceCenter(targetAbilityInfo);
-#ifdef USE_ARM64
+#if defined(USE_ARM64) || defined(USE_LOONGARCH64)
     EXPECT_TRUE(ret);
 #else
     EXPECT_TRUE(ret);
@@ -907,7 +907,7 @@ HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_2100, Function | 
     setuid(Constants::FOUNDATION_UID);
     ScopeGuard uidGuard([&] { setuid(Constants::ROOT_UID); });
     auto ret = mgr.QueryRpcIdByAbilityToServiceCenter(targetAbilityInfo);
-#ifdef USE_ARM64
+#if defined(USE_ARM64) || defined(USE_LOONGARCH64)
     EXPECT_TRUE(ret);
 #else
     EXPECT_TRUE(ret);
