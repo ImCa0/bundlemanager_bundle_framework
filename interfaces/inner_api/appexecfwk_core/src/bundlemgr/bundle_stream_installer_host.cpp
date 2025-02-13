@@ -34,16 +34,16 @@ int BundleStreamInstallerHost::OnRemoteRequest(uint32_t code, MessageParcel &dat
     MessageOption &option)
 {
     BundleMemoryGuard memoryGuard;
-    LOG_D(BMS_TAG_INSTALLER, "bundle stream installer host onReceived message, the message code is %{public}u", code);
+    LOG_D(BMS_TAG_INSTALLER, "message code:%{public}u", code);
     std::u16string descriptor = BundleStreamInstallerHost::GetDescriptor();
     std::u16string remoteDescriptor = data.ReadInterfaceToken();
     if (descriptor != remoteDescriptor) {
-        LOG_W(BMS_TAG_INSTALLER, "[OnRemoteRequest] fail: invalid interface token");
+        LOG_W(BMS_TAG_INSTALLER, "invalid interface token");
         return OBJECT_NULL;
     }
 
     if (funcMap_.find(code) == funcMap_.end()) {
-        LOG_W(BMS_TAG_INSTALLER, "[OnRemoteRequest] fail: unknown code");
+        LOG_W(BMS_TAG_INSTALLER, "unknown code");
         return IRemoteStub<IBundleStreamInstaller>::OnRemoteRequest(code, data, reply, option);
     }
 

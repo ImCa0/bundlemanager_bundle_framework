@@ -53,16 +53,16 @@ void BundleSandboxDataMgr::SaveSandboxAppInfo(const InnerBundleInfo &info, const
 
 void BundleSandboxDataMgr::DeleteSandboxAppInfo(const std::string &bundleName, const int32_t &appIndex)
 {
-    APP_LOGI("DeleteSandboxAppInfo begin");
+    APP_LOGI("begin");
     if (bundleName.empty()) {
-        APP_LOGE("DeleteSandboxAppInfo bundleName is empty");
+        APP_LOGE("bundleName empty");
         return;
     }
     auto key = std::to_string(appIndex) + Constants::FILE_UNDERLINE + bundleName;
     std::unique_lock<std::shared_mutex> lock(sandboxAppMutex_);
     auto ret = sandboxAppInfos_.erase(key);
     if (ret == 0) {
-        APP_LOGE("delete sandbox app info failed due to no sandbox app in the dataMgr");
+        APP_LOGE("no sandbox app in the dataMgr");
         return;
     }
     APP_LOGD("delete sandbox app %{public}s info successfully", key.c_str());
@@ -277,10 +277,10 @@ bool BundleSandboxDataMgr::SaveSandboxPersistentInfo(const std::string &bundleNa
 
 bool BundleSandboxDataMgr::RemoveSandboxPersistentInfo(const std::string &bundleName)
 {
-    APP_LOGD("RemoveSandboxPersistentInfo for bundleName %{public}s", bundleName.c_str());
+    APP_LOGD("begin,bundleName:%{public}s", bundleName.c_str());
     std::unique_lock<std::shared_mutex> lock(sandboxDbMutex_);
     if (sandboxManagerDb_ == nullptr) {
-        APP_LOGE("error sandboxManagerDb_ is nullptr");
+        APP_LOGE("null sandboxManagerDb_");
         return false;
     }
     return sandboxManagerDb_->DeleteSandboxInnerBundleInfo(bundleName);
