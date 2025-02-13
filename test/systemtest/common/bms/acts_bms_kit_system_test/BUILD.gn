@@ -74,6 +74,7 @@ ohos_systemtest("ActsBmsKitSystemTest") {
     "ipc:ipc_core",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
+    "user_auth_framework:userauth_client",
   ]
 }
 

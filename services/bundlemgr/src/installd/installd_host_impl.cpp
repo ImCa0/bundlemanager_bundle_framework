@@ -2258,6 +2258,28 @@ ErrCode InstalldHostImpl::InnerRemoveBundleDataDir(
     return ERR_OK;
 }
 
+ErrCode InstalldHostImpl::MigrateData(const std::vector<std::string> &sourcePaths, const std::string &destinationPath)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    if (sourcePaths.empty()) {
+        LOG_E(BMS_TAG_INSTALLD, "source paths is empty!");
+        return ERR_BUNDLE_MANAGER_MIGRATE_DATA_SOURCE_PATH_INVALID;
+    }
+    for (const auto &path : sourcePaths) {
+        if (path.find(ServiceConstants::RELATIVE_PATH) != std::string::npos) {
+            LOG_E(BMS_TAG_INSTALLD, "Source paths contains invalid paths!");
+            return ERR_BUNDLE_MANAGER_MIGRATE_DATA_SOURCE_PATH_INVALID;
+        }
+    }
+    if (destinationPath.empty() || (destinationPath.find(ServiceConstants::RELATIVE_PATH) != std::string::npos)) {
+        return ERR_BUNDLE_MANAGER_MIGRATE_DATA_DESTINATION_PATH_INVALID;
+    }
+    return InstalldOperator::MigrateData(sourcePaths, destinationPath);
+}
+
 ErrCode InstalldHostImpl::MoveHapToCodeDir(const std::string &originPath, const std::string &targetPath)
 {
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {

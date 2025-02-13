@@ -83,6 +83,7 @@ ohos_unittest("BmsBundleDefaultAppTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
+    "user_auth_framework:userauth_client",
   ]
   external_deps += bundle_install_external_deps
   defines = []
@@ -254,6 +255,7 @@ ohos_unittest("BmsBundleDefaultAppMgrTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
+    "user_auth_framework:userauth_client",
   ]
   external_deps += bundle_install_external_deps
   defines = []
