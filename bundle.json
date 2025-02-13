@@ -64,6 +64,7 @@
                 "init",
                 "ipc",
                 "image_framework",
+                "jsoncpp",
                 "kv_store",
                 "libpng",
                 "napi",
@@ -91,8 +92,7 @@
                 "webview"
             ],
             "third_party": [
-                "libuv",
-                "jsoncpp"
+                "libuv"
             ]
         },
         "build": {

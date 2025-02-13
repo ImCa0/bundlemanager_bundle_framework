@@ -29,11 +29,11 @@ ohos_benchmarktest("BenchmarkTestForLauncherService") {
     "${base_path}:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
-    "//third_party/benchmark:benchmark",
   ]
 
   external_deps = [
     "ability_base:want",
+    "benchmark:benchmark",
     "c_utils:utils",
     "common_event_service:cesfwk_innerkits",
     "hilog:libhilog",

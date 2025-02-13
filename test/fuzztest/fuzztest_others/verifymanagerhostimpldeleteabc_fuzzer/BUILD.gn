@@ -23,8 +23,6 @@ ohos_fuzztest("VerifyManagerHostImplDeleteAbcFuzzTest") {
   use_exceptions = true
   module_out_path = module_output_path
   include_dirs = [
-    "//third_party/jsoncpp/include",
-    "//third_party/json/include",
     "${services_path}/bundlemgr/include/verify",
     "${services_path}/bundlemgr/include/app_control",
   ]
@@ -71,6 +69,8 @@ ohos_fuzztest("VerifyManagerHostImplDeleteAbcFuzzTest") {
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "init:libbegetutil",
+    "json:nlohmann_json_static",
+    "jsoncpp:jsoncpp",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
