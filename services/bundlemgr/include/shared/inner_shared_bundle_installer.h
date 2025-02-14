@@ -93,6 +93,8 @@ public:
 
     ErrCode DeliveryProfileToCodeSign(std::vector<Security::Verify::HapVerifyResult> &hapVerifyResults) const;
 
+    ErrCode CheckAppDistributionType(
+        const std::vector<Security::Verify::HapVerifyResult> &hapVerifyResults);
 private:
     ErrCode CheckAppLabelInfo();
     ErrCode CheckBundleTypeWithInstalledVersion();

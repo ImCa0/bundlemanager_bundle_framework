@@ -179,6 +179,9 @@ public:
 
     void SetCheckResultMsg(const std::string checkResultMsg);
 
+    ErrCode CheckAppDistributionType(const std::string &distributionType);
+
+    int32_t GetAppDistributionTypeEnum(const std::string &distributionType) const;
 private:
 
     ErrCode ParseBundleInfo(
