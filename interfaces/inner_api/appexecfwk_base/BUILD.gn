@@ -22,6 +22,7 @@ config("appexecfwk_base_sdk_config") {
     "include/distributed_manager",
     "include/free_install",
     "include/overlay",
+    "include/plugin",
     "include/quick_fix",
     "include/shared",
   ]
@@ -30,6 +31,13 @@ config("appexecfwk_base_sdk_config") {
 config("bundle_all_dependent_config") {
   include_dirs = [
     "//base/notification/common_event_service/interfaces/inner_api",
+    "include",
+    "include/clone",
+  ]
+}
+
+config("bundle_base_dependent_config") {
+  include_dirs = [
     "include",
     "include/clone",
   ]
@@ -88,6 +96,9 @@ ohos_shared_library("appexecfwk_base") {
     "src/overlay/overlay_module_info.cpp",
     "src/perf_profile.cpp",
     "src/permission_define.cpp",
+    "src/plugin/install_plugin_param.cpp",
+    "src/plugin/plugin_bundle_info.cpp",
+    "src/plugin/plugin_module_info.cpp",
     "src/preinstalled_application_info.cpp",
     "src/quick_fix/app_quick_fix.cpp",
     "src/quick_fix/appqf_info.cpp",
@@ -101,9 +112,10 @@ ohos_shared_library("appexecfwk_base") {
     "src/skill.cpp",
   ]
 
-  public_configs = [ ":appexecfwk_base_sdk_config" ]
-
-  all_dependent_configs = [ ":bundle_all_dependent_config" ]
+  public_configs = [
+    ":appexecfwk_base_sdk_config",
+    ":bundle_base_dependent_config",
+  ]
 
   defines = [
     "APP_LOG_TAG = \"BMS\"",
@@ -143,10 +155,14 @@ ohos_shared_library("appexecfwk_base") {
   if (bundle_framework_form_dimension_3_3) {
     defines += [ "FORM_DIMENSION_3_3" ]
   }
+  if (bundle_framework_form_dimension_3_4) {
+    defines += [ "FORM_DIMENSION_3_4" ]
+  }
 
   public_external_deps = [
     "ability_base:base",
     "ability_base:want",
+    "common_event_service:cesfwk_innerkits",
     "json:nlohmann_json_static",
   ]
 
