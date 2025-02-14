@@ -1271,6 +1271,10 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     if (!InitTempBundleFromCache(oldInfo, isAppExist_)) {
         return ERR_APPEXECFWK_INIT_INSTALL_TEMP_BUNDLE_ERROR;
     }
+    // check AppDistributionType
+    result = CheckAppDistributionType();
+    CHECK_RESULT(result, "check app distribution type info failed %{public}d");
+
     // when bundle update start, bms need set disposed rule to forbidden app running.
     (void)SetDisposedRuleWhenBundleUpdateStart(newInfos, oldInfo, installParam.isPreInstallApp);
     // when bundle update end, bms need delete disposed rule.
@@ -1386,6 +1390,15 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     LOG_I(BMS_TAG_INSTALLER, "finish install %{public}s", bundleName_.c_str());
     UtdHandler::InstallUtdAsync(bundleName_, userId_);
     return result;
+}
+
+ErrCode BaseBundleInstaller::CheckAppDistributionType()
+{
+    if (isAppExist_) {
+        LOG_I(BMS_TAG_INSTALLER, "no check appDisType when bundle update");
+        return ERR_OK;
+    }
+    return bundleInstallChecker_->CheckAppDistributionType(isAppExist_, appDistributionType_);
 }
 
 void BaseBundleInstaller::RollBack(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
