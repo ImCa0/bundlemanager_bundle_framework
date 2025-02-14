@@ -2247,6 +2247,7 @@ static ErrCode InnerCleanBundleCacheCallback(
     return CommonFunc::ConvertErrCode(result);
 }
 
+
 void CleanBundleCacheFilesExec(napi_env env, void *data)
 {
     CleanBundleCacheCallbackInfo* asyncCallbackInfo = reinterpret_cast<CleanBundleCacheCallbackInfo*>(data);
@@ -2348,6 +2349,7 @@ napi_value CleanBundleCacheFiles(napi_env env, napi_callback_info info)
     APP_LOGD("napi call CleanBundleCacheFiles done");
     return promise;
 }
+
 
 ErrCode InnerVerify(const std::vector<std::string> &abcPaths, bool flag)
 {
