@@ -870,6 +870,8 @@ private:
     EventInfo sysEventInfo_;
     Security::Verify::HapVerifyResult verifyRes_;
     InstallerBundleTempInfo tempInfo_;
+    // indicates whether the application has been restored to the preinstall
+    bool isPreBundleRecovered_ = false;
 
     DISALLOW_COPY_AND_MOVE(BaseBundleInstaller);
 
