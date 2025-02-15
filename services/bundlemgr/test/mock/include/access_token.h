@@ -85,6 +85,13 @@ typedef enum TypePermissionFlag {
     PERMISSION_GRANTED_BY_POLICY = 1 << 3,
 } PermissionFlag;
 
+typedef enum HapPolicyCheckIgnoreType {
+    /** normal */
+    None = 0,
+    /** ignore acl check */
+    ACLRequestedCheck,
+} HapPolicyCheckIgnore;
+
 class NativeTokenInfo final {
 public:
     ATokenTypeEnum apl;
@@ -173,6 +180,7 @@ public:
     std::vector<PermissionStateFull> permStateList;
     std::vector<std::string> aclRequestedList;
     std::vector<PreAuthorizationInfo> preAuthorizationInfo;
+    HapPolicyCheckIgnore checkIgnore = HapPolicyCheckIgnore::None;
 };
 
 /**
