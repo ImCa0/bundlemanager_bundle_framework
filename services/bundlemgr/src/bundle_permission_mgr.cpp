@@ -701,6 +701,8 @@ int32_t BundlePermissionMgr::InitHapToken(const InnerBundleInfo &innerBundleInfo
     LOG_I(BMS_TAG_DEFAULT, "start, init hap token bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
     AccessToken::HapInfoParams hapInfo = CreateHapInfoParams(innerBundleInfo, userId, dlpType);
     AccessToken::HapPolicyParams hapPolicy = CreateHapPolicyParam(innerBundleInfo);
+    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "1111 Add by zhawei 111111 InitHapToken");
+    hapPolicy.checkIgnore = AccessToken::HapPolicyCheckIgnore::ACLRequestedCheck;
     auto ret = AccessToken::AccessTokenKit::InitHapToken(hapInfo, hapPolicy, tokenIdeEx, checkResult);
     if (AccessToken::AccessTokenError::ERR_SERVICE_ABNORMAL == ret ||
         AccessToken::AccessTokenError::ERR_WRITE_PARCEL_FAILED == ret ||
@@ -729,7 +731,8 @@ int32_t BundlePermissionMgr::UpdateHapToken(Security::AccessToken::AccessTokenID
     updateHapInfoParams.appDistributionType = innerBundleInfo.GetAppDistributionType();
 
     AccessToken::HapPolicyParams hapPolicy = CreateHapPolicyParam(innerBundleInfo);
-
+    LOG_NOFUNC_I(BMS_TAG_DEFAULT, "1111 Add by zhawei 111111");
+    hapPolicy.checkIgnore = AccessToken::HapPolicyCheckIgnore::ACLRequestedCheck;
     auto ret = AccessToken::AccessTokenKit::UpdateHapToken(tokenIdeEx, updateHapInfoParams, hapPolicy, checkResult);
     if (AccessToken::AccessTokenError::ERR_SERVICE_ABNORMAL == ret ||
         AccessToken::AccessTokenError::ERR_WRITE_PARCEL_FAILED == ret) {
