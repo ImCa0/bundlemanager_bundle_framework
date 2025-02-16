@@ -161,7 +161,7 @@ int AccessTokenKit::GetNativeTokenInfo(AccessTokenID tokenID, NativeTokenInfo &n
 }
 
 int32_t AccessTokenKit::InitHapToken(const HapInfoParams& info, HapPolicyParams& policy,
-    AccessTokenIDEx& fullTokenId, HapInfoCheckResult& checkResult, bool isHapSignature = true)
+    AccessTokenIDEx& fullTokenId, HapInfoCheckResult& checkResult, bool isHapSignature)
 {
 #ifdef X86_EMULATOR_MODE
     if (policy.checkIgnore != HapPolicyCheckIgnore::ACLRequestedCheck) {
@@ -174,7 +174,7 @@ int32_t AccessTokenKit::InitHapToken(const HapInfoParams& info, HapPolicyParams&
 }
 
 int32_t AccessTokenKit::UpdateHapToken(AccessTokenIDEx& tokenIdEx, const UpdateHapInfoParams& info,
-    const HapPolicyParams& policy, HapInfoCheckResult& checkResult, bool isHapSignature = true)
+    const HapPolicyParams& policy, HapInfoCheckResult& checkResult, bool isHapSignature)
 {
 #ifdef X86_EMULATOR_MODE
     if (policy.checkIgnore != HapPolicyCheckIgnore::ACLRequestedCheck) {

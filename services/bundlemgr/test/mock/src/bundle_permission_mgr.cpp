@@ -302,7 +302,7 @@ Security::AccessToken::HapInfoParams CreateHapInfoParams(const InnerBundleInfo &
 
 int32_t BundlePermissionMgr::InitHapToken(const InnerBundleInfo &innerBundleInfo, const int32_t userId,
     const int32_t dlpType, Security::AccessToken::AccessTokenIDEx &tokenIdeEx,
-    Security::AccessToken::HapInfoCheckResult &checkResult, bool isHapSignature = true)
+    Security::AccessToken::HapInfoCheckResult &checkResult, bool isHapSignature)
 {
     return 0;
 }
