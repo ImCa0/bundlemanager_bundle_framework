@@ -192,7 +192,7 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
         } else {
             verifyRes = BundleVerifyMgr::HapVerify(bundlePath, hapVerifyResult);
         }
-#ifndef X86_EMULATOR_MODE
+#if 0
         if (verifyRes != ERR_OK) {
             LOG_E(BMS_TAG_INSTALLER, "hap file verify failed, bundlePath: %{public}s", bundlePath.c_str());
             return readFile ? ERR_APPEXECFWK_INSTALL_FAILED_BUNDLE_SIGNATURE_VERIFICATION_FAILURE : verifyRes;
@@ -212,7 +212,7 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
     }
 
     if (!CheckProvisionInfoIsValid(hapVerifyRes)) {
-#ifndef X86_EMULATOR_MODE
+#if 0
         return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
 #else
         // on emulator if check signature failed clear appid

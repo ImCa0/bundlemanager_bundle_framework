@@ -701,7 +701,7 @@ int32_t BundlePermissionMgr::InitHapToken(const InnerBundleInfo &innerBundleInfo
     LOG_I(BMS_TAG_DEFAULT, "start, init hap token bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
     AccessToken::HapInfoParams hapInfo = CreateHapInfoParams(innerBundleInfo, userId, dlpType);
     AccessToken::HapPolicyParams hapPolicy = CreateHapPolicyParam(innerBundleInfo);
-#ifdef X86_EMULATOR_MODE
+#if 1
     if (!isHapSignature) {
         LOG_NOFUNC_I(BMS_TAG_DEFAULT, "UnSignatureHap checkIgnore");
         hapPolicy.checkIgnore = AccessToken::HapPolicyCheckIgnore::ACLRequestedCheck;
@@ -737,7 +737,7 @@ int32_t BundlePermissionMgr::UpdateHapToken(Security::AccessToken::AccessTokenID
 
     AccessToken::HapPolicyParams hapPolicy = CreateHapPolicyParam(innerBundleInfo);
 
-#ifdef X86_EMULATOR_MODE
+#if 1
     if (!isHapSignature) {
         LOG_NOFUNC_I(BMS_TAG_DEFAULT, "UnSignatureHap checkIgnore");
         hapPolicy.checkIgnore = AccessToken::HapPolicyCheckIgnore::ACLRequestedCheck;

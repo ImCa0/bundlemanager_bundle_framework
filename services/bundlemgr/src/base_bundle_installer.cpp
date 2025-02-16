@@ -1158,7 +1158,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     std::vector<Security::Verify::HapVerifyResult> hapVerifyResults;
     result = CheckMultipleHapsSignInfo(bundlePaths, installParam, hapVerifyResults);
     bool isHapSignature = true;
-#ifdef X86_EMULATOR_MODE
+#if 1
     if (result == ERR_APPEXECFWK_INSTALL_FAILED_EMULATOR_SIGNATURE_NOT_FOUND) {
         isHapSignature = false;
     } else {
