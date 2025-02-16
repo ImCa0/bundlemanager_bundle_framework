@@ -208,7 +208,7 @@ private:
         const Constants::AppType appType, int32_t &uid, bool isRecover = false);
 
     ErrCode InnerProcessBundleInstall(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
-        InnerBundleInfo &oldInfo, const InstallParam &installParam, int32_t &uid);
+        InnerBundleInfo &oldInfo, const InstallParam &installParam, int32_t &uid, bool isHapSignature = true);
 
     /**
      * @brief The real procedure function for uninstall a bundle.
@@ -234,7 +234,9 @@ private:
      * @param uid Indicates the uid of the application.
      * @return Returns ERR_OK if the new bundle install successfully; returns error code otherwise.
      */
-    ErrCode ProcessBundleInstallStatus(InnerBundleInfo &info, int32_t &uid);
+    ErrCode ProcessBundleInstallStatus(InnerBundleInfo &info, int32_t &uid, bool isHapSignature = true);
+
+    ErrCode ProcessBundleInstallExtractModuleAndNative(InnerBundleInfo &info);
     /**
      * @brief The process of installing a native bundle.
      * @param info Indicates the InnerBundleInfo parsed from the config.json in the HAP package.
@@ -543,7 +545,7 @@ private:
         const InnerBundleInfo &info, bool forException = false, const bool async = false);
     void RemoveEmptyDirs(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
     std::string GetModuleNames(const std::unordered_map<std::string, InnerBundleInfo> &infos) const;
-    ErrCode UpdateHapToken(bool needUpdate, InnerBundleInfo &newInfo);
+    ErrCode UpdateHapToken(bool needUpdate, InnerBundleInfo &newInfo, bool isHapSignature = true);
     ErrCode SetDirApl(const InnerBundleInfo &info);
     ErrCode SetDirApl(
         int32_t userId, const std::string &bundleName, const std::string &CloneBundleName,
@@ -752,7 +754,7 @@ private:
     void CreateExtensionDataDir(InnerBundleInfo &info) const;
     void RemoveCreatedExtensionDirsForException() const;
     void RemoveOldExtensionDirs() const;
-    ErrCode InnerProcessUpdateHapToken(const bool isOldSystemApp);
+    ErrCode InnerProcessUpdateHapToken(const bool isOldSystemApp, bool isHapSignature = true);
     bool InitDataMgr();
     std::string GetInstallSource(const InstallParam &installParam) const;
     void SetApplicationFlagsAndInstallSource(std::unordered_map<std::string, InnerBundleInfo> &infos,
@@ -797,7 +799,8 @@ private:
     ErrCode CheckShellCanInstallPreApp(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
 
     bool RecoverHapToken(const std::string &bundleName, const int32_t userId,
-        Security::AccessToken::AccessTokenIDEx& accessTokenIdEx, const InnerBundleInfo &innerBundleInfo);
+        Security::AccessToken::AccessTokenIDEx& accessTokenIdEx, const InnerBundleInfo &innerBundleInfo,
+        bool isHapSignature = true);
     std::string GetAssetAccessGroups(const std::string &bundleName);
     std::string GetDeveloperId(const std::string &bundleName);
     void GetModuleNames(const std::string &bundleName, std::vector<std::string> &moduleNames);
