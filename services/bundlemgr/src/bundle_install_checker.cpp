@@ -192,17 +192,17 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
         } else {
             verifyRes = BundleVerifyMgr::HapVerify(bundlePath, hapVerifyResult);
         }
-//#ifndef X86_EMULATOR_MODE
-        // if (verifyRes != ERR_OK) {
-        //     LOG_E(BMS_TAG_INSTALLER, "hap file verify failed, bundlePath: %{public}s", bundlePath.c_str());
-        //     return readFile ? ERR_APPEXECFWK_INSTALL_FAILED_BUNDLE_SIGNATURE_VERIFICATION_FAILURE : verifyRes;
-        // }
-//#else
+#ifndef X86_EMULATOR_MODE
+        if (verifyRes != ERR_OK) {
+            LOG_E(BMS_TAG_INSTALLER, "hap file verify failed, bundlePath: %{public}s", bundlePath.c_str());
+            return readFile ? ERR_APPEXECFWK_INSTALL_FAILED_BUNDLE_SIGNATURE_VERIFICATION_FAILURE : verifyRes;
+        }
+#else
         if (verifyRes == static_cast<ErrCode>(OHOS::Security::Verify::HapVerifyResultCode::SIGNATURE_NOT_FOUND)) {
             LOG_I(BMS_TAG_INSTALLER, "hap file verify signature not found");
             result = ERR_APPEXECFWK_INSTALL_FAILED_EMULATOR_SIGNATURE_NOT_FOUND;
         }
-//#endif
+#endif
         hapVerifyRes.emplace_back(hapVerifyResult);
     }
 
@@ -212,16 +212,16 @@ ErrCode BundleInstallChecker::CheckMultipleHapsSignInfo(
     }
 
     if (!CheckProvisionInfoIsValid(hapVerifyRes)) {
-// #ifndef X86_EMULATOR_MODE
-//         return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
-// #else
+#ifndef X86_EMULATOR_MODE
+        return ERR_APPEXECFWK_INSTALL_FAILED_INCOMPATIBLE_SIGNATURE;
+#else
         // on emulator if check signature failed clear appid
         for (auto &verifyRes : hapVerifyRes) {
             Security::Verify::ProvisionInfo provisionInfo = verifyRes.GetProvisionInfo();
             provisionInfo.appId = Constants::EMPTY_STRING;
             verifyRes.SetProvisionInfo(provisionInfo);
         }
-//#endif
+#endif
     }
     LOG_D(BMS_TAG_INSTALLER, "finish check multiple haps signInfo");
     return result;

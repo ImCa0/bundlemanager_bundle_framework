@@ -737,12 +737,12 @@ int32_t BundlePermissionMgr::UpdateHapToken(Security::AccessToken::AccessTokenID
 
     AccessToken::HapPolicyParams hapPolicy = CreateHapPolicyParam(innerBundleInfo);
 
-//#ifdef X86_EMULATOR_MODE
+#ifdef X86_EMULATOR_MODE
     if (!isHapSignature) {
         LOG_NOFUNC_I(BMS_TAG_DEFAULT, "UnSignatureHap checkIgnore");
         hapPolicy.checkIgnore = AccessToken::HapPolicyCheckIgnore::ACLRequestedCheck;
     }
-//#endif
+#endif
     auto ret = AccessToken::AccessTokenKit::UpdateHapToken(tokenIdeEx, updateHapInfoParams, hapPolicy, checkResult);
     if (AccessToken::AccessTokenError::ERR_SERVICE_ABNORMAL == ret ||
         AccessToken::AccessTokenError::ERR_WRITE_PARCEL_FAILED == ret) {
