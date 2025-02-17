@@ -38,7 +38,6 @@ constexpr const char* BASE_APPLICATION_INFO = "baseApplicationInfo";
 constexpr const char* BASE_BUNDLE_INFO = "baseBundleInfo";
 constexpr const char* BASE_ABILITY_INFO = "baseAbilityInfos";
 constexpr const char* INNER_MODULE_INFO = "innerModuleInfos";
-constexpr const char* SKILL_INFOS = "skillInfos";
 constexpr const char* USER_ID = "userId_";
 constexpr const char* APP_FEATURE = "appFeature";
 constexpr const char* NAME = "name";
@@ -63,8 +62,6 @@ constexpr const char* MODULE_REQ_CAPABILITIES = "reqCapabilities";
 constexpr const char* MODULE_DATA_DIR = "moduleDataDir";
 constexpr const char* MODULE_RES_PATH = "moduleResPath";
 constexpr const char* MODULE_HAP_PATH = "hapPath";
-constexpr const char* MODULE_ABILITY_KEYS = "abilityKeys";
-constexpr const char* MODULE_SKILL_KEYS = "skillKeys";
 constexpr const char* MODULE_FORMS = "formInfos";
 constexpr const char* MODULE_SHORTCUT = "shortcutInfos";
 constexpr const char* MODULE_COMMON_EVENT = "commonEvents";
@@ -88,13 +85,10 @@ constexpr const char* MODULE_PAGES = "pages";
 constexpr const char* MODULE_META_DATA = "metadata";
 constexpr const char* MODULE_REQUEST_PERMISSIONS = "requestPermissions";
 constexpr const char* MODULE_DEFINE_PERMISSIONS = "definePermissions";
-constexpr const char* MODULE_EXTENSION_KEYS = "extensionKeys";
-constexpr const char* MODULE_EXTENSION_SKILL_KEYS = "extensionSkillKeys";
 constexpr const char* MODULE_IS_MODULE_JSON = "isModuleJson";
 constexpr const char* MODULE_IS_STAGE_BASED_MODEL = "isStageBasedModel";
 constexpr const char* BUNDLE_IS_NEW_VERSION = "isNewVersion";
 constexpr const char* BUNDLE_BASE_EXTENSION_INFOS = "baseExtensionInfos";
-constexpr const char* BUNDLE_EXTENSION_SKILL_INFOS = "extensionSkillInfos";
 constexpr const char* BUNDLE_EXTEND_RESOURCES = "extendResources";
 constexpr const char* CUR_DYNAMIC_ICON_MODULE = "curDynamicIconModule";
 constexpr const char* BUNDLE_PACK_INFO = "bundlePackInfo";
@@ -294,7 +288,6 @@ InnerBundleInfo &InnerBundleInfo::operator=(const InnerBundleInfo &info)
     this->commonEvents_ = info.commonEvents_;
     this->shortcutInfos_ = info.shortcutInfos_;
     this->baseAbilityInfos_ = info.baseAbilityInfos_;
-    this->skillInfos_ = info.skillInfos_;
     this->innerBundleUserInfos_ = info.innerBundleUserInfos_;
     this->bundlePackInfo_ = std::make_shared<BundlePackInfo>();
     if (info.bundlePackInfo_ != nullptr) {
@@ -302,7 +295,6 @@ InnerBundleInfo &InnerBundleInfo::operator=(const InnerBundleInfo &info)
     }
     this->isNewVersion_ = info.isNewVersion_;
     this->baseExtensionInfos_= info.baseExtensionInfos_;
-    this->extensionSkillInfos_ = info.extensionSkillInfos_;
     this->extendResourceInfos_ = info.extendResourceInfos_;
     this->curDynamicIconModule_ = info.curDynamicIconModule_;
     this->baseApplicationInfo_ = std::make_shared<ApplicationInfo>();
@@ -388,8 +380,6 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_IS_REMOVABLE, info.isRemovable},
         {MODULE_UPGRADE_FLAG, info.upgradeFlag},
         {MODULE_REQ_CAPABILITIES, info.reqCapabilities},
-        {MODULE_ABILITY_KEYS, info.abilityKeys},
-        {MODULE_SKILL_KEYS, info.skillKeys},
         {MODULE_MAIN_ABILITY, info.mainAbility},
         {MODULE_ENTRY_ABILITY_KEY, info.entryAbilityKey},
         {MODULE_SRC_PATH, info.srcPath},
@@ -404,8 +394,6 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_HNP_PACKAGE, info.hnpPackages},
         {MODULE_REQUEST_PERMISSIONS, info.requestPermissions},
         {MODULE_DEFINE_PERMISSIONS, info.definePermissions},
-        {MODULE_EXTENSION_KEYS, info.extensionKeys},
-        {MODULE_EXTENSION_SKILL_KEYS, info.extensionSkillKeys},
         {MODULE_IS_MODULE_JSON, info.isModuleJson},
         {MODULE_IS_STAGE_BASED_MODEL, info.isStageBasedModel},
         {MODULE_DEPENDENCIES, info.dependencies},
@@ -464,7 +452,6 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[BASE_ABILITY_INFO] = baseAbilityInfos_;
     jsonObject[INNER_MODULE_INFO] = innerModuleInfos_;
     jsonObject[INNER_SHARED_MODULE_INFO] = innerSharedModuleInfos_;
-    jsonObject[SKILL_INFOS] = skillInfos_;
     jsonObject[USER_ID] = userId_;
     jsonObject[APP_FEATURE] = appFeature_;
     jsonObject[MODULE_FORMS] = formInfos_;
@@ -474,7 +461,6 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[INNER_BUNDLE_USER_INFOS] = innerBundleUserInfos_;
     jsonObject[BUNDLE_IS_NEW_VERSION] = isNewVersion_;
     jsonObject[BUNDLE_BASE_EXTENSION_INFOS] = baseExtensionInfos_;
-    jsonObject[BUNDLE_EXTENSION_SKILL_INFOS] = extensionSkillInfos_;
     jsonObject[BUNDLE_EXTEND_RESOURCES] = extendResourceInfos_;
     jsonObject[CUR_DYNAMIC_ICON_MODULE] = curDynamicIconModule_;
     jsonObject[BUNDLE_PACK_INFO] = *bundlePackInfo_;
@@ -667,22 +653,6 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         parseResult,
         ArrayType::STRING);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        MODULE_ABILITY_KEYS,
-        info.abilityKeys,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        MODULE_SKILL_KEYS,
-        info.skillKeys,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
     BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
         jsonObjectEnd,
         MODULE_PROCESS,
@@ -753,22 +723,6 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         false,
         parseResult,
         ArrayType::OBJECT);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        MODULE_EXTENSION_KEYS,
-        info.extensionKeys,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
-    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
-        jsonObjectEnd,
-        MODULE_EXTENSION_SKILL_KEYS,
-        info.extensionSkillKeys,
-        JsonType::ARRAY,
-        false,
-        parseResult,
-        ArrayType::STRING);
     BMSJsonUtil::GetBoolValueIfFindKey(jsonObject,
         jsonObjectEnd,
         MODULE_IS_MODULE_JSON,
@@ -1234,14 +1188,6 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::map<std::string, std::vector<Skill>>>(jsonObject,
-        jsonObjectEnd,
-        SKILL_INFOS,
-        skillInfos_,
-        JsonType::OBJECT,
-        true,
-        parseResult,
-        ArrayType::NOT_ARRAY);
     GetValueIfFindKey<int>(jsonObject,
         jsonObjectEnd,
         USER_ID,
@@ -1313,14 +1259,6 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         jsonObjectEnd,
         BUNDLE_BASE_EXTENSION_INFOS,
         baseExtensionInfos_,
-        JsonType::OBJECT,
-        false,
-        parseResult,
-        ArrayType::NOT_ARRAY);
-    GetValueIfFindKey<std::map<std::string, std::vector<Skill>>>(jsonObject,
-        jsonObjectEnd,
-        BUNDLE_EXTENSION_SKILL_INFOS,
-        extensionSkillInfos_,
         JsonType::OBJECT,
         false,
         parseResult,
@@ -1678,9 +1616,7 @@ bool InnerBundleInfo::AddModuleInfo(const InnerBundleInfo &newInfo)
     }
     AddInnerModuleInfo(newInfo.innerModuleInfos_);
     AddModuleAbilityInfo(newInfo.baseAbilityInfos_);
-    AddModuleSkillInfo(newInfo.skillInfos_);
     AddModuleExtensionInfos(newInfo.baseExtensionInfos_);
-    AddModuleExtensionSkillInfos(newInfo.extensionSkillInfos_);
     AddModuleFormInfo(newInfo.formInfos_);
     AddModuleShortcutInfo(newInfo.shortcutInfos_);
     AddModuleCommonEvent(newInfo.commonEvents_);
@@ -1831,11 +1767,7 @@ bool InnerBundleInfo::IsExistLauncherAbility() const
     want.SetAction(OHOS::AAFwk::Want::ACTION_HOME);
     want.AddEntity(OHOS::AAFwk::Want::ENTITY_HOME);
     for (const auto& abilityInfoPair : baseAbilityInfos_) {
-        auto skillsPair = skillInfos_.find(abilityInfoPair.first);
-        if (skillsPair == skillInfos_.end()) {
-            continue;
-        }
-        for (const Skill& skill : skillsPair->second) {
+        for (const Skill& skill : abilityInfoPair.second.skills) {
             if (skill.MatchLauncher(want) && (abilityInfoPair.second.type == AbilityType::PAGE)) {
                 isExistLauncherAbility = true;
                 break;
@@ -1906,9 +1838,7 @@ void InnerBundleInfo::UpdateModuleInfo(const InnerBundleInfo &newInfo)
     RemoveModuleInfo(newInfo.currentPackage_);
     AddInnerModuleInfo(newInfo.innerModuleInfos_);
     AddModuleAbilityInfo(newInfo.baseAbilityInfos_);
-    AddModuleSkillInfo(newInfo.skillInfos_);
     AddModuleExtensionInfos(newInfo.baseExtensionInfos_);
-    AddModuleExtensionSkillInfos(newInfo.extensionSkillInfos_);
     AddModuleFormInfo(newInfo.formInfos_);
     AddModuleShortcutInfo(newInfo.shortcutInfos_);
     AddModuleCommonEvent(newInfo.commonEvents_);
@@ -2126,47 +2056,6 @@ void InnerBundleInfo::RemoveModuleInfo(const std::string &modulePackage)
         } else {
             ++iter;
         }
-    }
-
-    // delete old abilityInfos
-    for (auto abilityKey : oldModuleInfo.abilityKeys) {
-        auto abilityItem = baseAbilityInfos_.find(abilityKey);
-        if (abilityItem == baseAbilityInfos_.end()) {
-            continue;
-        }
-
-        baseAbilityInfos_.erase(abilityItem);
-        formInfos_.erase(abilityKey);
-    }
-
-    // delete old skillInfos
-    for (auto skillKey : oldModuleInfo.skillKeys) {
-        auto skillItem = skillInfos_.find(skillKey);
-        if (skillItem == skillInfos_.end()) {
-            continue;
-        }
-
-        skillInfos_.erase(skillItem);
-    }
-
-    // delete old extensionInfos
-    for (auto extensionKey : oldModuleInfo.extensionKeys) {
-        auto extensionItem = baseExtensionInfos_.find(extensionKey);
-        if (extensionItem == baseExtensionInfos_.end()) {
-            continue;
-        }
-
-        baseExtensionInfos_.erase(extensionItem);
-    }
-
-    // delete old extensionSkillInfos
-    for (auto extensionSkillKey : oldModuleInfo.extensionSkillKeys) {
-        auto extensionSkillItem = extensionSkillInfos_.find(extensionSkillKey);
-        if (extensionSkillItem == extensionSkillInfos_.end()) {
-            continue;
-        }
-
-        extensionSkillInfos_.erase(extensionSkillItem);
     }
 
     // update application debug

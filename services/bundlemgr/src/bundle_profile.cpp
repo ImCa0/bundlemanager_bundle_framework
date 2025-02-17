@@ -2367,9 +2367,6 @@ bool ToInnerBundleInfo(
         std::string keyName;
         keyName.append(configJson.app.bundleName).append(".")
             .append(configJson.module.package).append(".").append(abilityInfo.name);
-        innerModuleInfo.abilityKeys.emplace_back(keyName);
-        innerModuleInfo.skillKeys.emplace_back(keyName);
-        innerBundleInfo.InsertSkillInfo(keyName, ability.skills);
         std::vector<FormInfo> formInfos;
         for (const auto &form : ability.formses) {
             FormInfo formInfo;
