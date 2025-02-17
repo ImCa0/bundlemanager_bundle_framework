@@ -1312,24 +1312,35 @@ ErrCode InstalldHostImpl::GetBundleStats(const std::string &bundleName, const in
     return ERR_OK;
 }
 
-ErrCode InstalldHostImpl::GetAllBundleStats(const int32_t userId,
+ErrCode InstalldHostImpl::GetAllBundleStats(const std::vector<std::string> &bundleNames, const int32_t userId,
     std::vector<int64_t> &bundleStats, const std::vector<int32_t> &uids)
 {
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
-    if (uids.empty()) {
+    if (bundleNames.empty() || uids.empty()) {
+        LOG_E(BMS_TAG_INSTALLD, "bundleNames or uids is empty");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    int64_t totalFileSize = InstalldOperator::GetDiskUsageFromQuota(INSTALLS_UID);
+    int64_t totalFileSize = 0;
     int64_t totalDataSize = 0;
+    for (size_t index = 0; index < bundleNames.size(); ++index) {
+        const auto &bundleName = bundleNames[index];
+        std::vector<std::string> bundlePath;
+        bundlePath.push_back(std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR + bundleName);
+        int64_t fileSize = InstalldOperator::GetDiskUsageFromPath(bundlePath);
+        // index 0 : bundle size
+        totalFileSize += fileSize;
+    }
     for (size_t index = 0; index < uids.size(); ++index) {
         const auto &uid = uids[index];
         int64_t bundleDataSize = InstalldOperator::GetDiskUsageFromQuota(uid);
         // index 1 : local bundle data size
         totalDataSize += bundleDataSize;
     }
+    LOG_I(BMS_TAG_INSTALLD, "bundleSize: %{public}" PRId64 ", dataSize: %{public}" PRId64,
+        totalFileSize, totalDataSize);
     bundleStats.push_back(totalFileSize);
     bundleStats.push_back(totalDataSize);
     bundleStats.push_back(0);
