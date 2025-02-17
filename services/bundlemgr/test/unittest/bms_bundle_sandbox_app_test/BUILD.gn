@@ -85,6 +85,7 @@ ohos_unittest("BmsSandboxAppTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
+    "user_auth_framework:userauth_client",
   ]
   external_deps += bundle_install_external_deps
 
@@ -256,6 +257,7 @@ ohos_unittest("BmsSandboxRdbTest") {
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
+    "user_auth_framework:userauth_client",
   ]
   external_deps += bundle_install_external_deps
 

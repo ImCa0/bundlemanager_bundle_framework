@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2022-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -95,6 +95,15 @@ constexpr ErrCode ERROR_GET_LAUNCH_WANT_INVALID = 17700072;
 constexpr ErrCode ERROR_INSTALL_FAILED_INCONSISTENT_SIGNATURE = 17700073;
 constexpr ErrCode ERROR_INVALID_APPIDENTIFIER = 17700074;
 constexpr ErrCode ERROR_INVALID_UNINSTALL_RULE = 17700075;
+
+// migrate data
+constexpr ErrCode ERROR_SOURCE_PATHS_AREINVALID = 17700080;
+constexpr ErrCode ERROR_DESTINATION_PATHS_AREINVALID = 17700081;
+constexpr ErrCode ERROR_USER_AUTHENTICATION_FAILED = 17700082;
+constexpr ErrCode ERROR_WAITING_FOR_USER_AUTHENTICATION_TIMEOUT = 17700083;
+constexpr ErrCode ERROR_SOURCE_PATH_ACCESS_FAILED_FAILED = 17700084;
+constexpr ErrCode ERROR_DESTINATION_PATH_ACCESS_FAILED_FAILED = 17700085;
+constexpr ErrCode ERROR_DATA_MIGRATION_COPY_FAILED = 17700086;
 
 // bundle service exception
 constexpr ErrCode ERROR_BUNDLE_SERVICE_EXCEPTION = 17700101;
