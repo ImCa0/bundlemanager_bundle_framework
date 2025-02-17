@@ -135,6 +135,8 @@ ErrCode BundleMultiUserInstaller::ProcessBundleInstall(const std::string &bundle
     if (!dataMgr_->GenerateUidAndGid(newUserInfo)) {
         return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
     }
+    BundleUtil::MakeFsConfig(info.GetBundleName(), ServiceConstants::HMDFS_CONFIG_PATH, appDistributionType,
+        Constants::APP_PROVISION_TYPE_NAME);
     int32_t uid = newUserInfo.uid;
 
     // 4. generate the accesstoken id and inherit original permissions

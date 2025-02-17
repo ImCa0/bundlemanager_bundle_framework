@@ -148,6 +148,7 @@ constexpr const char* APP_DISTRIBUTION_TYPE_CROWDTESTING = "crowdtesting";
 // app provision type
 constexpr const char* APP_PROVISION_TYPE_DEBUG = "debug";
 constexpr const char* APP_PROVISION_TYPE_RELEASE = "release";
+constexpr const char* APP_PROVISION_TYPE_NAME = "app_provision_type";
 
 // crowdtesting
 constexpr int8_t INVALID_CROWDTEST_DEADLINE = -1;

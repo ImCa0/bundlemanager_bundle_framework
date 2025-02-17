@@ -4987,6 +4987,8 @@ bool BundleDataMgr::RestoreUidAndGid()
                     bundleIdMap_[bundleId] = innerBundleUserInfo.bundleName;
                 }
                 BundleUtil::MakeFsConfig(innerBundleUserInfo.bundleName, bundleId, ServiceConstants::HMDFS_CONFIG_PATH);
+                BundleUtil::MakeFsConfig(innerBundleUserInfo.bundleName, ServiceConstants::HMDFS_CONFIG_PATH,
+                    info.second.GetAppProvisionType(), Constants::APP_PROVISION_TYPE_NAME);
                 BundleUtil::MakeFsConfig(innerBundleUserInfo.bundleName, bundleId,
                     ServiceConstants::SHAREFS_CONFIG_PATH);
             }
@@ -5006,6 +5008,8 @@ bool BundleDataMgr::RestoreUidAndGid()
                     bundleIdMap_[bundleId] = cloneBundleName;
                 }
                 BundleUtil::MakeFsConfig(cloneBundleName, bundleId, ServiceConstants::HMDFS_CONFIG_PATH);
+                BundleUtil::MakeFsConfig(innerBundleUserInfo.bundleName, ServiceConstants::HMDFS_CONFIG_PATH,
+                    info.second.GetAppProvisionType(), Constants::APP_PROVISION_TYPE_NAME);
                 BundleUtil::MakeFsConfig(cloneBundleName, bundleId,
                     ServiceConstants::SHAREFS_CONFIG_PATH);
             }
