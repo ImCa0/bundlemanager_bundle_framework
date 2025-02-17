@@ -83,6 +83,8 @@ constexpr const char* EXTENSION_TYPE_NAME = "extension_type_name";
 constexpr const char* EXTENSION_SERVICE_NEED_CREATE_SANDBOX = "need_create_sandbox";
 constexpr const char* SHELL_ENTRY_TXT = "g:2000:rwx";
 constexpr int32_t INSTALLS_UID = 3060;
+constexpr const char* LOG_PATH = "/log/";
+constexpr const char* FIRST_BOOT_LOG_BACK_UP_PATH = "/log/bms/firstboot/";
 enum class DirType : uint8_t {
     DIR_EL1,
     DIR_EL2,
@@ -2399,6 +2401,28 @@ ErrCode InstalldHostImpl::DeleteEl5DataGroupDirs(const std::vector<std::string> 
         }
     }
     return result;
+}
+ 
+void InstalldHostImpl::BackUpFirstBootLog()
+{
+    std::vector<std::string> logFiles = GetFirstBootLogFile();
+    if (logFiles.empty()) {
+        APP_LOGE("no log found");
+        return;
+    }
+    BundleUtil::DeleteDir(FIRST_BOOT_LOG_BACK_UP_PATH);
+    if (!BundleUtil::CreateDir(FIRST_BOOT_LOG_BACK_UP_PATH)) {
+        APP_LOGE("make %{public}s failed", FIRST_BOOT_LOG_BACK_UP_PATH);
+        return;
+    }
+    for (const auto& i : logFiles) {
+        std::string filename = BundleUtil::GetFileName(i);
+        APP_LOGI("FilePath:%{public}s, filename:%{public}s", i.c_str(), filename.c_str());
+        std::string desFile = std::string(FIRST_BOOT_LOG_BACK_UP_PATH) + "/" + filename;
+        if (!BundleUtil::CopyFileFast(i, desFile)) {
+            APP_LOGW("copy file error No: %{public}d:%{public}s", errno, strerror(errno));
+        }
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
