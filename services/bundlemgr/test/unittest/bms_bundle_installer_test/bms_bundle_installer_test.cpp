@@ -146,10 +146,12 @@ public:
     void SetUp();
     void TearDown();
     bool InstallSystemBundle(const std::string &filePath) const;
+    bool InstallSystemBundle(const std::string &filePath, bool isRemovable) const;
     bool OTAInstallSystemBundle(const std::string &filePath) const;
     ErrCode InstallThirdPartyBundle(const std::string &filePath) const;
     ErrCode UpdateThirdPartyBundle(const std::string &filePath) const;
     ErrCode UnInstallBundle(const std::string &bundleName) const;
+    ErrCode UnInstallBundle(const std::string &bundleName, const InstallParam &installParam) const;
     void CheckFileExist() const;
     void CheckFileNonExist() const;
     void CheckShareFilesDataDirsExist(const std::string &bundleName) const;
@@ -218,6 +220,24 @@ bool BmsBundleInstallerTest::OTAInstallSystemBundle(const std::string &filePath)
         filePaths, installParam, Constants::AppType::SYSTEM_APP) == ERR_OK;
 }
 
+bool BmsBundleInstallerTest::InstallSystemBundle(const std::string &filePath, bool isRemovable) const
+{
+    bundleMgrService_->GetDataMgr()->AddUserId(USERID);
+    auto installer = std::make_unique<SystemBundleInstaller>();
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.isPreInstallApp = true;
+    setuid(Constants::FOUNDATION_UID);
+    installParam.SetKillProcess(false);
+    setuid(Constants::ROOT_UID);
+    installParam.needSendEvent = false;
+    installParam.needSavePreInstallInfo = true;
+    installParam.copyHapToInstallPath = false;
+    installParam.removable = isRemovable;
+    return installer->InstallSystemBundle(
+        filePath, installParam, Constants::AppType::SYSTEM_APP) == ERR_OK;
+}
+
 ErrCode BmsBundleInstallerTest::InstallThirdPartyBundle(const std::string &filePath) const
 {
     bundleMgrService_->GetDataMgr()->AddUserId(USERID);
@@ -278,6 +298,24 @@ ErrCode BmsBundleInstallerTest::UnInstallBundle(const std::string &bundleName) c
     InstallParam installParam;
     installParam.userId = USERID;
     installParam.installFlag = InstallFlag::NORMAL;
+    bool result = installer->Uninstall(bundleName, installParam, receiver);
+    EXPECT_TRUE(result);
+    return receiver->GetResultCode();
+}
+
+ErrCode BmsBundleInstallerTest::UnInstallBundle(const std::string &bundleName, const InstallParam &installParam) const
+{
+    bundleMgrService_->GetDataMgr()->AddUserId(USERID);
+    auto installer = bundleMgrService_->GetBundleInstaller();
+    if (!installer) {
+        EXPECT_FALSE(true) << "the installer is nullptr";
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    sptr<MockStatusReceiver> receiver = new (std::nothrow) MockStatusReceiver();
+    if (!receiver) {
+        EXPECT_FALSE(true) << "the receiver is nullptr";
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
     bool result = installer->Uninstall(bundleName, installParam, receiver);
     EXPECT_TRUE(result);
     return receiver->GetResultCode();
@@ -440,6 +478,50 @@ void BmsBundleInstallerTest::ClearBundleInfo()
     // clear innerBundleInfo from data storage
     bool result = dataStorage->DeleteStorageBundleInfo(innerBundleInfo);
     EXPECT_TRUE(result) << "the bundle info in db clear fail: " << BUNDLE_NAME;
+}
+
+/**
+ * @tc.number: UninstallPreInstallBundle_0100
+ * @tc.name: test unisntall  preinstall bundle
+ * @tc.desc: 1.uninstall the hap
+ *           2.query bundle is revoverable or not
+ */
+HWTEST_F(BmsBundleInstallerTest, UninstallPreInstallBundle_0100, Function | SmallTest | Level0)
+{
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
+    bool result = InstallSystemBundle(bundleFile, true);
+    EXPECT_TRUE(result) << "the bundle file install failed: " << bundleFile;
+    CheckFileExist();
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.parameters.emplace(Constants::VERIFY_UNINSTALL_FORCED_KEY,
+        Constants::VERIFY_UNINSTALL_FORCED_VALUE);
+    installParam.installFlag = InstallFlag::NORMAL;
+    ErrCode uninstallRes = UnInstallBundle(BUNDLE_NAME, installParam);
+    EXPECT_EQ(uninstallRes, ERR_OK);
+    ClearBundleInfo();
+}
+
+/**
+ * @tc.number: UninstallPreInstallBundle_0200
+ * @tc.name: test unisntall  preinstall bundle
+ * @tc.desc: 1.uninstall the hap
+ *           2.query bundle is revoverable or not
+ */
+HWTEST_F(BmsBundleInstallerTest, UninstallPreInstallBundle_0200, Function | SmallTest | Level0)
+{
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
+    bool result = InstallSystemBundle(bundleFile, false);
+    EXPECT_TRUE(result) << "the bundle file install failed: " << bundleFile;
+    CheckFileExist();
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.parameters.emplace(Constants::VERIFY_UNINSTALL_FORCED_KEY,
+        Constants::VERIFY_UNINSTALL_FORCED_VALUE);
+    installParam.installFlag = InstallFlag::NORMAL;
+    ErrCode uninstallRes = UnInstallBundle(BUNDLE_NAME, installParam);
+    EXPECT_EQ(uninstallRes, ERR_APPEXECFWK_UNINSTALL_SYSTEM_APP_ERROR);
+    ClearBundleInfo();
 }
 
 /**
