@@ -756,7 +756,7 @@ bool BaseBundleInstaller::CheckDuplicateProxyData(const std::vector<ProxyData> &
 }
 
 ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::string, InnerBundleInfo> &newInfos,
-    InnerBundleInfo &oldInfo, const InstallParam &installParam, int32_t &uid)
+    InnerBundleInfo &oldInfo, const InstallParam &installParam, int32_t &uid, bool isHapSignature)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     LOG_I(BMS_TAG_INSTALLER, "-n %{public}s -u %{public}d -f %{public}hhd isAppExist:%{public}d",
@@ -852,8 +852,9 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
             ScopeGuard userGuard([&] { RemoveBundleUserData(oldInfo, false); });
             Security::AccessToken::AccessTokenIDEx accessTokenIdEx;
             Security::AccessToken::HapInfoCheckResult checkResult;
-            if (!RecoverHapToken(bundleName_, userId_, accessTokenIdEx, oldInfo)
-                && BundlePermissionMgr::InitHapToken(oldInfo, userId_, 0, accessTokenIdEx, checkResult) != ERR_OK) {
+            if (!RecoverHapToken(bundleName_, userId_, accessTokenIdEx, oldInfo, isHapSignature)
+                && BundlePermissionMgr::InitHapToken(oldInfo, userId_, 0, accessTokenIdEx, checkResult,
+                isHapSignature) != ERR_OK) {
                 LOG_E(BMS_TAG_INSTALLER, "bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
                 SetVerifyPermissionResult(checkResult);
                 return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
@@ -891,7 +892,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         newInfo.AddInnerBundleUserInfo(newInnerBundleUserInfo);
         newInfo.SetIsFreeInstallApp(InstallFlag::FREE_INSTALL == installParam.installFlag);
         SetApplicationFlagsAndInstallSource(newInfos, installParam);
-        result = ProcessBundleInstallStatus(newInfo, uid);
+        result = ProcessBundleInstallStatus(newInfo, uid, isHapSignature);
         CHECK_RESULT(result, "ProcessBundleInstallStatus failed %{public}d");
 
         it++;
@@ -943,7 +944,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         }
     }
     if (result == ERR_OK) {
-        result = InnerProcessUpdateHapToken(isOldSystemApp);
+        result = InnerProcessUpdateHapToken(isOldSystemApp, isHapSignature);
         CHECK_RESULT(result, "InnerProcessUpdateHapToken failed %{public}d");
     }
 
@@ -956,7 +957,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     return result;
 }
 
-ErrCode BaseBundleInstaller::InnerProcessUpdateHapToken(const bool isOldSystemApp)
+ErrCode BaseBundleInstaller::InnerProcessUpdateHapToken(const bool isOldSystemApp, bool isHapSignature)
 {
     InnerBundleInfo newBundleInfo;
     if (!GetTempBundleInfo(newBundleInfo)) {
@@ -977,7 +978,7 @@ ErrCode BaseBundleInstaller::InnerProcessUpdateHapToken(const bool isOldSystemAp
             }
         }
     }
-    ErrCode result = UpdateHapToken(isOldSystemApp != newBundleInfo.IsSystemApp(), newBundleInfo);
+    ErrCode result = UpdateHapToken(isOldSystemApp != newBundleInfo.IsSystemApp(), newBundleInfo, isHapSignature);
     if (result != ERR_OK) {
         APP_LOGE("bundleName:%{public}s update hapToken failed, errCode:%{public}d", bundleName_.c_str(), result);
         return result;
@@ -1156,7 +1157,16 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     // verify signature info for all haps
     std::vector<Security::Verify::HapVerifyResult> hapVerifyResults;
     result = CheckMultipleHapsSignInfo(bundlePaths, installParam, hapVerifyResults);
+    bool isHapSignature = true;
+#ifdef X86_EMULATOR_MODE
+    if (result == ERR_APPEXECFWK_INSTALL_FAILED_EMULATOR_SIGNATURE_NOT_FOUND) {
+        isHapSignature = false;
+    } else {
+        CHECK_RESULT(result, "hap files check signature info failed %{public}d");
+    }
+#else
     CHECK_RESULT(result, "hap files check signature info failed %{public}d");
+#endif
     UpdateInstallerState(InstallerState::INSTALL_SIGNATURE_CHECKED);               // ---- 15%
 
     result = CheckShellInstall(hapVerifyResults);
@@ -1274,7 +1284,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     (void)SetDisposedRuleWhenBundleUpdateStart(newInfos, oldInfo, installParam.isPreInstallApp);
     // when bundle update end, bms need delete disposed rule.
     ScopeGuard deleteDisposedRuleGuard([&] { (void)DeleteDisposedRuleWhenBundleUpdateEnd(oldInfo); });
-    result = InnerProcessBundleInstall(newInfos, oldInfo, installParam, uid);
+    result = InnerProcessBundleInstall(newInfos, oldInfo, installParam, uid, isHapSignature);
     CHECK_RESULT_WITH_ROLLBACK(result, "internal processing failed with result %{public}d", newInfos, oldInfo);
     UpdateInstallerState(InstallerState::INSTALL_INFO_SAVED);                      // ---- 80%
 
@@ -2182,7 +2192,25 @@ ErrCode BaseBundleInstaller::ProcessBundleUnInstallNative(InnerBundleInfo &info,
     return ERR_OK;
 }
 
-ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, int32_t &uid)
+ErrCode BaseBundleInstaller::ProcessBundleInstallExtractModuleAndNative(InnerBundleInfo &info)
+{
+    std::string modulePath = info.GetAppCodePath() + ServiceConstants::PATH_SEPARATOR + modulePackage_;
+    auto result = ExtractModule(info, modulePath);
+    if (result != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "extract module failed");
+        return result;
+    }
+
+    result = ProcessBundleInstallNative(info, userId_);
+    if (result != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "Install Native failed");
+        return result;
+    }
+
+    return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, int32_t &uid, bool isHapSignature)
 {
     modulePackage_ = info.GetCurrentModulePackage();
     LOG_D(BMS_TAG_INSTALLER, "ProcessBundleInstallStatus with bundleName %{public}s and packageName %{public}s",
@@ -2197,8 +2225,9 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
 
     Security::AccessToken::AccessTokenIDEx accessTokenIdEx;
     Security::AccessToken::HapInfoCheckResult checkResult;
-    if (!RecoverHapToken(bundleName_, userId_, accessTokenIdEx, info)) {
-        if (BundlePermissionMgr::InitHapToken(info, userId_, 0, accessTokenIdEx, checkResult) != ERR_OK) {
+    if (!RecoverHapToken(bundleName_, userId_, accessTokenIdEx, info, isHapSignature)) {
+        if (BundlePermissionMgr::InitHapToken(info, userId_, 0, accessTokenIdEx, checkResult, isHapSignature) !=
+            ERR_OK) {
             LOG_E(BMS_TAG_INSTALLER, "bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
             SetVerifyPermissionResult(checkResult);
             return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
@@ -2217,16 +2246,9 @@ ErrCode BaseBundleInstaller::ProcessBundleInstallStatus(InnerBundleInfo &info, i
     }
 
     ScopeGuard bundleGuard([&] { RemoveBundleAndDataDir(info, false); });
-    std::string modulePath = info.GetAppCodePath() + ServiceConstants::PATH_SEPARATOR + modulePackage_;
-    result = ExtractModule(info, modulePath);
+    result = ProcessBundleInstallExtractModuleAndNative(info);
     if (result != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLER, "extract module failed");
-        return result;
-    }
-
-    result = ProcessBundleInstallNative(info, userId_);
-    if (result != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLER, "Install Native failed");
+        LOG_E(BMS_TAG_INSTALLER, "extract module and native failed");
         return result;
     }
 
@@ -6157,7 +6179,7 @@ bool BaseBundleInstaller::NeedDeleteOldNativeLib(
     return otaInstall_ || HasAllOldModuleUpdate(oldInfo, newInfos);
 }
 
-ErrCode BaseBundleInstaller::UpdateHapToken(bool needUpdate, InnerBundleInfo &newInfo)
+ErrCode BaseBundleInstaller::UpdateHapToken(bool needUpdate, InnerBundleInfo &newInfo, bool isHapSignature)
 {
     LOG_NOFUNC_I(BMS_TAG_INSTALLER, "UpdateHapToken %{public}s start, needUpdate:%{public}d",
         bundleName_.c_str(), needUpdate);
@@ -6173,7 +6195,8 @@ ErrCode BaseBundleInstaller::UpdateHapToken(bool needUpdate, InnerBundleInfo &ne
         Security::AccessToken::AccessTokenIDEx accessTokenIdEx;
         accessTokenIdEx.tokenIDEx = uerInfo.second.accessTokenIdEx;
         Security::AccessToken::HapInfoCheckResult checkResult;
-        if (BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, newInfo, userId, checkResult) != ERR_OK) {
+        if (BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, newInfo, userId, checkResult, isHapSignature) !=
+            ERR_OK) {
             LOG_NOFUNC_E(BMS_TAG_INSTALLER, "UpdateHapToken failed %{public}s", bundleName_.c_str());
             SetVerifyPermissionResult(checkResult);
             return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
@@ -6187,7 +6210,8 @@ ErrCode BaseBundleInstaller::UpdateHapToken(bool needUpdate, InnerBundleInfo &ne
             Security::AccessToken::AccessTokenIDEx cloneAccessTokenIdEx;
             cloneAccessTokenIdEx.tokenIDEx = cloneInfoPair.second.accessTokenIdEx;
             Security::AccessToken::HapInfoCheckResult checkResult;
-            if (BundlePermissionMgr::UpdateHapToken(cloneAccessTokenIdEx, newInfo, userId, checkResult) != ERR_OK) {
+            if (BundlePermissionMgr::UpdateHapToken(cloneAccessTokenIdEx, newInfo, userId, checkResult,
+                isHapSignature) != ERR_OK) {
                 LOG_NOFUNC_E(BMS_TAG_INSTALLER, "UpdateHapToken failed %{public}s", bundleName_.c_str());
                 SetVerifyPermissionResult(checkResult);
                 return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
@@ -6847,7 +6871,8 @@ ErrCode BaseBundleInstaller::CheckShellCanInstallPreApp(
 }
 
 bool BaseBundleInstaller::RecoverHapToken(const std::string &bundleName, const int32_t userId,
-    Security::AccessToken::AccessTokenIDEx& accessTokenIdEx, const InnerBundleInfo &innerBundleInfo)
+    Security::AccessToken::AccessTokenIDEx& accessTokenIdEx, const InnerBundleInfo &innerBundleInfo,
+    bool isHapSignature)
 {
     UninstallBundleInfo uninstallBundleInfo;
     if (!dataMgr_->GetUninstallBundleInfo(bundleName, uninstallBundleInfo)) {
@@ -6863,7 +6888,8 @@ bool BaseBundleInstaller::RecoverHapToken(const std::string &bundleName, const i
             uninstallBundleInfo.userInfos.at(std::to_string(userId)).accessTokenId;
         accessTokenIdEx.tokenIDEx = uninstallBundleInfo.userInfos.at(std::to_string(userId)).accessTokenIdEx;
         Security::AccessToken::HapInfoCheckResult checkResult;
-        if (BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, innerBundleInfo, userId, checkResult) == ERR_OK) {
+        if (BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, innerBundleInfo, userId, checkResult,
+            isHapSignature) == ERR_OK) {
             return true;
         } else {
             LOG_W(BMS_TAG_INSTALLER, "bundleName:%{public}s UpdateHapToken failed", bundleName.c_str());
