@@ -696,11 +696,17 @@ Security::AccessToken::HapInfoParams BundlePermissionMgr::CreateHapInfoParams(co
 
 int32_t BundlePermissionMgr::InitHapToken(const InnerBundleInfo &innerBundleInfo, const int32_t userId,
     const int32_t dlpType, Security::AccessToken::AccessTokenIDEx& tokenIdeEx,
-    Security::AccessToken::HapInfoCheckResult &checkResult)
+    Security::AccessToken::HapInfoCheckResult &checkResult, bool isHapSignature)
 {
     LOG_I(BMS_TAG_DEFAULT, "start, init hap token bundleName:%{public}s", innerBundleInfo.GetBundleName().c_str());
     AccessToken::HapInfoParams hapInfo = CreateHapInfoParams(innerBundleInfo, userId, dlpType);
     AccessToken::HapPolicyParams hapPolicy = CreateHapPolicyParam(innerBundleInfo);
+#ifdef X86_EMULATOR_MODE
+    if (!isHapSignature) {
+        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "UnSignatureHap checkIgnore");
+        hapPolicy.checkIgnore = AccessToken::HapPolicyCheckIgnore::ACL_IGNORE_CHECK;
+    }
+#endif
     auto ret = AccessToken::AccessTokenKit::InitHapToken(hapInfo, hapPolicy, tokenIdeEx, checkResult);
     if (AccessToken::AccessTokenError::ERR_SERVICE_ABNORMAL == ret ||
         AccessToken::AccessTokenError::ERR_WRITE_PARCEL_FAILED == ret ||
@@ -719,7 +725,8 @@ int32_t BundlePermissionMgr::InitHapToken(const InnerBundleInfo &innerBundleInfo
 }
 
 int32_t BundlePermissionMgr::UpdateHapToken(Security::AccessToken::AccessTokenIDEx& tokenIdeEx,
-    const InnerBundleInfo &innerBundleInfo, int32_t userId, Security::AccessToken::HapInfoCheckResult &checkResult)
+    const InnerBundleInfo &innerBundleInfo, int32_t userId, Security::AccessToken::HapInfoCheckResult &checkResult,
+    bool isHapSignature)
 {
     LOG_NOFUNC_I(BMS_TAG_DEFAULT, "start UpdateHapToken -n %{public}s", innerBundleInfo.GetBundleName().c_str());
     AccessToken::UpdateHapInfoParams updateHapInfoParams;
@@ -730,6 +737,12 @@ int32_t BundlePermissionMgr::UpdateHapToken(Security::AccessToken::AccessTokenID
 
     AccessToken::HapPolicyParams hapPolicy = CreateHapPolicyParam(innerBundleInfo);
 
+#ifdef X86_EMULATOR_MODE
+    if (!isHapSignature) {
+        LOG_NOFUNC_I(BMS_TAG_DEFAULT, "UnSignatureHap checkIgnore");
+        hapPolicy.checkIgnore = AccessToken::HapPolicyCheckIgnore::ACL_IGNORE_CHECK;
+    }
+#endif
     auto ret = AccessToken::AccessTokenKit::UpdateHapToken(tokenIdeEx, updateHapInfoParams, hapPolicy, checkResult);
     if (AccessToken::AccessTokenError::ERR_SERVICE_ABNORMAL == ret ||
         AccessToken::AccessTokenError::ERR_WRITE_PARCEL_FAILED == ret) {
