@@ -46,9 +46,9 @@ public:
     static AccessTokenIDEx GetHapTokenIDEx(int userID, const std::string& bundleName, int instIndex);
     static int GetNativeTokenInfo(AccessTokenID tokenID, NativeTokenInfo &nativeTokenInfo);
     static int32_t InitHapToken(const HapInfoParams& info, HapPolicyParams& policy,
-        AccessTokenIDEx& fullTokenId, HapInfoCheckResult& checkResult);
+        AccessTokenIDEx& fullTokenId, HapInfoCheckResult& checkResult, bool isHapSignature = true);
     static int32_t UpdateHapToken(AccessTokenIDEx& tokenIdEx, const UpdateHapInfoParams& info,
-        const HapPolicyParams& policy, HapInfoCheckResult& checkResult);
+        const HapPolicyParams& policy, HapInfoCheckResult& checkResult, bool isHapSignature = true);
 };
 } // namespace AccessToken
 } // namespace Security
