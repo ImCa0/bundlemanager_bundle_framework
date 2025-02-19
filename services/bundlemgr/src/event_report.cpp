@@ -200,6 +200,15 @@ void EventReport::SendAppControlRuleEvent(const EventInfo& eventInfo)
     EventReport::SendSystemEvent(BMSEventType::APP_CONTROL_RULE, eventInfo);
 }
 
+void EventReport::SendDbErrorEvent(const std::string &dbName, int32_t rebuildCode, int32_t rebuildType)
+{
+    EventInfo eventInfo;
+    eventInfo.dbName = dbName;
+    eventInfo.rebuildCode = rebuildCode;
+    eventInfo.rebuildType = rebuildType;
+    EventReport::SendSystemEvent(BMSEventType::DB_ERROR, eventInfo);
+}
+
 void EventReport::SendSystemEvent(BMSEventType bmsEventType, const EventInfo& eventInfo)
 {
 #ifdef HISYSEVENT_ENABLE

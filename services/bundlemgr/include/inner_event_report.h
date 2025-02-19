@@ -60,6 +60,7 @@ private:
     static void InnerSendFreeInstallEvent(const EventInfo& eventInfo);
     static void InnerSendBmsDiskSpaceEvent(const EventInfo& eventInfo);
     static void InnerSendAppControlRule(const EventInfo& eventInfo);
+    static void InnerSendDbErrorEvent(const EventInfo& eventInfo);
 
     template<typename... Types>
     static void InnerEventWrite(const std::string &eventName,

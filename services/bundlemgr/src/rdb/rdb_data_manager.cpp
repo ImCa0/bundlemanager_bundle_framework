@@ -103,6 +103,7 @@ std::shared_ptr<NativeRdb::RdbStore> RdbDataManager::GetRdbStore()
         if (restoreRet != NativeRdb::E_OK) {
             APP_LOGE("rdb restore failed ret:%{public}d", restoreRet);
         }
+        SendDbErrorEvent(bmsRdbConfig_.dbName, rebuildCode, static_cast<int32_t>(rebuildType));
     }
 
     if (rdbStore_ != nullptr) {
@@ -133,6 +134,11 @@ bool RdbDataManager::CheckIsSatisfyTime()
     }
     g_lastReportTime = now;
     return true;
+}
+
+void RdbDataManager::SendDbErrorEvent(const std::string &dbName, int32_t rebuildCode, int32_t rebuildType)
+{
+    EventReport::SendDbErrorEvent(dbName, rebuildCode, rebuildType);
 }
 
 void RdbDataManager::BackupRdb()
