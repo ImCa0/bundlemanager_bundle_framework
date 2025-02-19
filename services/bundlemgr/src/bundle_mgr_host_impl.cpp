@@ -3085,7 +3085,7 @@ int BundleMgrHostImpl::Dump(int fd, const std::vector<std::u16string> &args)
 {
     std::string result;
     std::vector<std::string> argsStr;
-    for (auto item : args) {
+    for (auto &item : args) {
         argsStr.emplace_back(Str16ToStr8(item));
     }
 
@@ -4028,7 +4028,7 @@ bool BundleMgrHostImpl::GetPreferableBundleInfoFromHapPaths(const std::vector<st
     if (hapPaths.empty()) {
         return false;
     }
-    for (auto hapPath: hapPaths) {
+    for (auto &hapPath: hapPaths) {
         BundleInfo resultBundleInfo;
         if (!GetBundleArchiveInfo(hapPath, GET_BUNDLE_DEFAULT, resultBundleInfo)) {
             return false;
@@ -4638,6 +4638,10 @@ bool BundleMgrHostImpl::GetBundleInfosForContinuation(int32_t flags, std::vector
 {
     GetBundleInfos(flags, bundleInfos, userId);
     auto dataMgr = GetDataMgrFromService();
+    if (!dataMgr) {
+        LOG_E(BMS_TAG_QUERY, "dataMgr_ is nullptr");
+        return false;
+    }
     dataMgr->GetBundleInfosForContinuation(bundleInfos);
     return !bundleInfos.empty();
 }
@@ -4691,8 +4695,12 @@ ErrCode BundleMgrHostImpl::GetCompatibleDeviceTypeNative(std::string &deviceType
         APP_LOGE("DataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
+    auto uid = IPCSkeleton::GetCallingUid();
     std::string bundleName;
-    dataMgr->GetBundleNameForUid(IPCSkeleton::GetCallingUid(), bundleName);
+    if (!dataMgr->GetBundleNameForUid(uid, bundleName)) {
+        APP_LOGE("GetBundleNameForUid failed uid: %{public}d", uid);
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
     BmsExtensionDataMgr bmsExtensionDataMgr;
     deviceType = bmsExtensionDataMgr.GetCompatibleDeviceType(bundleName);
     APP_LOGI("deviceType : %{public}s", deviceType.c_str());
@@ -4786,7 +4794,7 @@ ErrCode BundleMgrHostImpl::GetDirByBundleNameAndAppIndex(const std::string &bund
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
 
-    BundleType type;
+    BundleType type = BundleType::APP;
     dataMgr->GetBundleType(bundleName, type);
     if (type != BundleType::ATOMIC_SERVICE) {
         return GetDirForApp(bundleName, appIndex, dataDir);
