@@ -1599,6 +1599,62 @@ ErrCode BundleInstallChecker::CheckAllowEnterpriseBundle(
     return ERR_OK;
 }
 
+ErrCode BundleInstallChecker::CheckAppDistributionType(const Security::Verify::AppDistType type)
+{
+    return CheckAppDistributionType(GetAppDistributionType(type));
+}
+
+ErrCode BundleInstallChecker::CheckAppDistributionType(const std::string distributionType)
+{
+    if (distributionType == Constants::APP_DISTRIBUTION_TYPE_OS_INTEGRATION) {
+        APP_LOGD("os_integration is pass");
+        return ERR_OK;
+    }
+    auto bmsPara = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
+    if (bmsPara == nullptr) {
+        APP_LOGE("bmsPara is nullptr");
+        return ERR_BMS_PARAM_IS_NULL_ERROR;
+    }
+    std::string val;
+    bmsPara->GetBmsParam(Constants::APP_DISTRIBUTION_TYPE_WHITE_LIST, val);
+    if (val.length() <= 0) {
+        APP_LOGE("GetBmsParam is null or exsit");
+        return ERR_OK;
+    }
+    int32_t appDisnTypeEnum = GetAppDistributionTypeEnum(distributionType);
+    std::vector<std::string> appDistributionTypeEnums;
+    OHOS::SplitStr(val, Constants::SUPPORT_APP_TYPES_SEPARATOR, appDistributionTypeEnums);
+    if (std::find(appDistributionTypeEnums.begin(), appDistributionTypeEnums.end(), std::to_string(appDisnTypeEnum))
+        == appDistributionTypeEnums.end()) {
+        APP_LOGE("bmsParam %{public}s not allow %{public}s install", val.c_str(), distributionType.c_str());
+        return ERR_APP_DISTRIBUTION_TYPE_NOT_ALLOW_INSTALL;
+    }
+    return ERR_OK;
+}
+
+int32_t BundleInstallChecker::GetAppDistributionTypeEnum(const std::string distributionType) const
+{
+    if (distributionType == Constants::APP_DISTRIBUTION_TYPE_APP_GALLERY) {
+        return static_cast<int32_t>(AppDistributionTypeEnum::APP_DISTRIBUTION_TYPE_APP_GALLERY);
+    }
+    if (distributionType == Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE) {
+        return static_cast<int32_t>(AppDistributionTypeEnum::APP_DISTRIBUTION_TYPE_ENTERPRISE);
+    }
+    if (distributionType == Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_NORMAL) {
+        return static_cast<int32_t>(AppDistributionTypeEnum::APP_DISTRIBUTION_TYPE_ENTERPRISE_NORMAL);
+    }
+    if (distributionType == Constants::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM) {
+        return static_cast<int32_t>(AppDistributionTypeEnum::APP_DISTRIBUTION_TYPE_ENTERPRISE_MDM);
+    }
+    if (distributionType == Constants::APP_DISTRIBUTION_TYPE_INTERNALTESTING) {
+        return static_cast<int32_t>(AppDistributionTypeEnum::APP_DISTRIBUTION_TYPE_INTERNALTESTING);
+    }
+    if (distributionType == Constants::APP_DISTRIBUTION_TYPE_CROWDTESTING) {
+        return static_cast<int32_t>(AppDistributionTypeEnum::APP_DISTRIBUTION_TYPE_CROWDTESTING);
+    }
+    return 0;
+}
+
 bool BundleInstallChecker::CheckEnterpriseBundle(Security::Verify::HapVerifyResult &hapVerifyRes) const
 {
     Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes.GetProvisionInfo();
