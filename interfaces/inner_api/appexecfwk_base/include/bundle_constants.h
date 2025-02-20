@@ -166,6 +166,9 @@ constexpr int32_t CLONE_APP_INDEX_MAX = 5;
 //param key-value
 constexpr const char* VERIFY_UNINSTALL_RULE_KEY = "ohos.bms.param.verifyUninstallRule";
 constexpr const char* VERIFY_UNINSTALL_RULE_VALUE = "true";
+
+constexpr const char* VERIFY_UNINSTALL_FORCED_KEY = "ohos.bms.param.verifyUninstallForced";
+constexpr const char* VERIFY_UNINSTALL_FORCED_VALUE = "true";
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS
