@@ -149,10 +149,10 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, bool needToSkipPreBu
     }
 
     if (dataMgr->HasUserId(userId)) {
-        APP_LOGW("Has create user %{public}d", userId);
+        APP_LOGW("senlin huichang Has create user %{public}d", userId);
         ErrCode ret = InnerRemoveUser(userId, false); // no need lock
         if (ret != ERR_OK) {
-            APP_LOGW("remove user %{public}d failed, error %{public}d", userId, ret);
+            APP_LOGW("senlin huichang remove user %{public}d failed, error %{public}d", userId, ret);
         }
     }
 
@@ -160,7 +160,7 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, bool needToSkipPreBu
     dataMgr->CreateAppInstallDir(userId);
     std::set<PreInstallBundleInfo> preInstallBundleInfos;
     if (!GetAllPreInstallBundleInfos(disallowList, userId, needToSkipPreBundleInstall, preInstallBundleInfos)) {
-        APP_LOGE("GetAllPreInstallBundleInfos failed %{public}d", userId);
+        APP_LOGE("senlin huichang GetAllPreInstallBundleInfos failed %{public}d", userId);
         return;
     }
     GetAllDriverBundleInfos(preInstallBundleInfos);
@@ -171,6 +171,7 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, bool needToSkipPreBu
     bool needReinstall = userId == Constants::START_USERID;
     // Read apps installed by other users that are visible to all users
     for (const auto &info : preInstallBundleInfos) {
+        APP_LOGI("senlin huichang -n %{public}s", info.GetBundleName().c_str());
         InstallParam installParam;
         installParam.userId = userId;
         installParam.isPreInstallApp = !info.GetIsNonPreDriverApp();
@@ -217,25 +218,26 @@ bool BundleUserMgrHostImpl::GetAllPreInstallBundleInfos(
     std::vector<PreInstallBundleInfo> allPreInstallBundleInfos = dataMgr->GetAllPreInstallBundleInfos();
     // Scan preset applications and parse package information.
     for (auto &preInfo : allPreInstallBundleInfos) {
+        APP_LOGI("senlin huichang get preinfo -n %{public}s", preInfo.GetBundleName().c_str());
         InnerBundleInfo innerBundleInfo;
         if (dataMgr->FetchInnerBundleInfo(preInfo.GetBundleName(), innerBundleInfo)
             && innerBundleInfo.IsSingleton()) {
-            APP_LOGI("BundleName is IsSingleton %{public}s", preInfo.GetBundleName().c_str());
+            APP_LOGI("senlin huichang BundleName is IsSingleton %{public}s", preInfo.GetBundleName().c_str());
             continue;
         }
         if (std::find(disallowList.begin(), disallowList.end(),
             preInfo.GetBundleName()) != disallowList.end()) {
-            APP_LOGI("BundleName is same as black list %{public}s", preInfo.GetBundleName().c_str());
+            APP_LOGI("senlin huichang BundleName is same as black list %{public}s", preInfo.GetBundleName().c_str());
             continue;
         }
         if (needToSkipPreBundleInstall && !preInfo.GetBundlePaths().empty() &&
             (preInfo.GetBundlePaths().front().find(PRELOAD_APP) == 0)) {
-            APP_LOGI("-n %{public}s -u %{public}d skip install", preInfo.GetBundleName().c_str(), userId);
+            APP_LOGI("senlin huichang -n %{public}s -u %{public}d skip install", preInfo.GetBundleName().c_str(), userId);
             continue;
         }
         if (!isStartUser && !preInfo.GetBundlePaths().empty() &&
             (preInfo.GetBundlePaths().front().find(DATA_PRELOAD_APP) == 0)) {
-            APP_LOGW("data preload app only install in 100 ,bundleName: %{public}s", preInfo.GetBundleName().c_str());
+            APP_LOGW("senlin huichang data preload app only install in 100 ,bundleName: %{public}s", preInfo.GetBundleName().c_str());
             continue;
         }
         if (isStartUser) {
