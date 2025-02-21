@@ -156,13 +156,10 @@ constexpr const char* ERR_MSG_INSTALL_FAILED_INCONSISTENT_SIGNATURE =
     "but different signature information exists on the device.";
 constexpr const char* ERR_MSG_INVALID_UNINSTALL_RULE =
     "The specified bundleName of want is not the same with caller.";
-<<<<<<< HEAD
 constexpr const char* ERR_MSG_APP_DISTRIBUTION_TYPE_NOT_ALLOW_INSTALL =
     "Failed to install the HAP or HSP because the app distribution type is not allowed.";
-=======
 constexpr const char* ERR_MSG_INSTALL_FAILED_AND_RESTORE_TO_PREINSTALLED =
     "Bundle install failed and restore to preinstalled bundle.";
->>>>>>> 4cad6635b (预置系统应用卸载后再安装继承独立标签，增加错误码)
 
 static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_PERMISSION_DENIED_ERROR, ERR_MSG_PERMISSION_DENIED_ERROR },
@@ -246,11 +243,8 @@ static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_SHORTCUT_ID_ILLEGAL_ERROR, ERR_MSG_SHORTCUT_ID_ILLEGAL },
     { ERROR_INSTALL_FAILED_INCONSISTENT_SIGNATURE, ERR_MSG_INSTALL_FAILED_INCONSISTENT_SIGNATURE },
     { ERROR_INVALID_UNINSTALL_RULE, ERR_MSG_INVALID_UNINSTALL_RULE },
-<<<<<<< HEAD
     { ERROR_APP_DISTRIBUTION_TYPE_NOT_ALLOW_INSTALL, ERR_MSG_APP_DISTRIBUTION_TYPE_NOT_ALLOW_INSTALL },
-=======
     { ERROR_INSTALL_FAILED_AND_RESTORE_TO_PREINSTALLED, ERR_MSG_INSTALL_FAILED_AND_RESTORE_TO_PREINSTALLED }
->>>>>>> 4cad6635b (预置系统应用卸载后再安装继承独立标签，增加错误码)
 };
 } // namespace
 
