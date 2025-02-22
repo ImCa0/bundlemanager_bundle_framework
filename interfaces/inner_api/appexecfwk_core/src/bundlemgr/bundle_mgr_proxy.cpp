@@ -369,8 +369,8 @@ ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::vector<Want> &wants, int32
     std::vector<BundleInfo> &bundleInfos, int32_t userId)
 {
     std::vector<std::string> bundleNames;
-    for (size_t i = 0; i < wants.size(); i++) {
-        bundleNames.push_back(wants[i].GetElement().GetBundleName());
+    for (auto &want: wants) {
+        bundleNames.push_back(want.GetElement().GetBundleName());
     }
     return BatchGetBundleInfo(bundleNames, flags, bundleInfos, userId);
 }

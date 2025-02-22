@@ -41,19 +41,17 @@ BundleMonitorCallback::~BundleMonitorCallback() {}
 void BundleMonitorCallback::BundleMonitorOn(napi_env env, napi_value handler, const std::string &type)
 {
     APP_LOGD("BundleMonitorOn Enter");
-    if (type != ADD && type != UPDATE && type != REMOVE) {
-        APP_LOGE("input wrong type for on interface");
-        return;
-    }
     if (type == ADD) {
         std::unique_lock<std::shared_mutex> lock(g_addListenersMutex);
         EventListenerAdd(env, handler, addListeners, type);
     } else if (type == UPDATE) {
         std::unique_lock<std::shared_mutex> lock(g_updateListenersMutex);
         EventListenerAdd(env, handler, updateListeners, type);
-    } else {
+    } else if (type == REMOVE) {
         std::unique_lock<std::shared_mutex> lock(g_removeListenersMutex);
         EventListenerAdd(env, handler, removeListeners, type);
+    } else {
+        APP_LOGE("input wrong type for on interface");
     }
 }
 
