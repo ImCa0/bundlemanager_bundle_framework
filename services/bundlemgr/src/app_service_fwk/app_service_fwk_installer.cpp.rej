@@ -1,0 +1,12 @@
+diff a/services/bundlemgr/src/app_service_fwk/app_service_fwk_installer.cpp b/services/bundlemgr/src/app_service_fwk/app_service_fwk_installer.cpp	(rejected hunks)
+@@ -333,7 +333,9 @@ ErrCode AppServiceFwkInstaller::ProcessInstall(
+     result = MarkInstallFinish();
+     if (result != ERR_OK) {
+         APP_LOGE("mark install finish failed %{public}d", result);
+-        RollBack();
++        if (!versionUpgrade_ && !moduleUpdate_) {
++            RollBack();
++        }
+         PatchDataMgr::GetInstance().DeleteInnerPatchInfo(bundleName_);
+         return result;
+     }

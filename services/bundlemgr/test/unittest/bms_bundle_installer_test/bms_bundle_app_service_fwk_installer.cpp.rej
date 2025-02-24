@@ -1,0 +1,12 @@
+diff a/services/bundlemgr/test/unittest/bms_bundle_installer_test/bms_bundle_app_service_fwk_installer.cpp b/services/bundlemgr/test/unittest/bms_bundle_installer_test/bms_bundle_app_service_fwk_installer.cpp	(rejected hunks)
+@@ -1656,10 +1638,7 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, RollBack_0010, Function | SmallTes
+     dataMgr->installStates_[BUNDLE_NAME] = InstallState::INSTALL_SUCCESS;
+ 
+     appServiceFwkInstaller.RollBack();
+-    InnerBundleInfo innerBundleInfo;
+-    auto res = appServiceFwkInstaller.RemoveBundleCodeDir(innerBundleInfo);
+     appServiceFwkInstaller.RemoveInfo(EMPTY_STRING);
+-    EXPECT_NE(res, ERR_OK);
+ 
+     DeleteBundleInfo(BUNDLE_NAME);
+     DeletePreBundleInfo(BUNDLE_NAME);
