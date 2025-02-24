@@ -2512,6 +2512,10 @@ int32_t InstalldOperator::MigrateDataCheckPrmissions(
             return result;
         }
     }
+    if (!IsExistDir(destPath)) {
+        LOG_E(BMS_TAG_INSTALLD, "dest path[%{public}s] does not exist", destPath.c_str());
+        return ERR_BUNDLE_MANAGER_MIGRATE_DATA_DESTINATION_PATH_INVALID;
+    }
     // check write permissions
     if (access(destPath.c_str(), W_OK) != 0) {
         LOG_E(BMS_TAG_INSTALLD, "dest path[%{public}s] access failed", destPath.c_str());
