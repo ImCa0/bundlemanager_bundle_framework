@@ -1585,9 +1585,10 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     }
 
     uid = curInnerBundleUserInfo.uid;
+    bool isForcedUninstall = installParam.IsForcedUninstall() && IsAllowEnterPrise();
     if (!installParam.GetForceExecuted() &&
         !oldInfo.IsRemovable() && installParam.GetKillProcess() && !installParam.GetIsUninstallAndRecover()) {
-        if (!installParam.isForcedUninstall() || !IsAllowEnterPrise()) {
+        if (!isForcedUninstall) {
             LOG_E(BMS_TAG_INSTALLER, "uninstall system app");
             return ERR_APPEXECFWK_UNINSTALL_SYSTEM_APP_ERROR;
         }
@@ -1595,7 +1596,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
 
     if (!installParam.GetForceExecuted() &&
         !oldInfo.GetUninstallState() && installParam.GetKillProcess() && !installParam.GetIsUninstallAndRecover()) {
-        if (!installParam.isForcedUninstall() || !IsAllowEnterPrise()) {
+        if (!isForcedUninstall) {
             LOG_E(BMS_TAG_INSTALLER, "bundle : %{public}s can not be uninstalled, uninstallState : %{public}d",
                 bundleName.c_str(), oldInfo.GetUninstallState());
             return ERR_BUNDLE_MANAGER_APP_CONTROL_DISALLOWED_UNINSTALL;
@@ -1603,7 +1604,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     }
 
     if (!UninstallAppControl(oldInfo.GetAppId(), userId_)) {
-        if (!installParam.isForcedUninstall() || !IsAllowEnterPrise()) {
+        if (!isForcedUninstall) {
             LOG_E(BMS_TAG_INSTALLER, "bundleName: %{public}s is not allow uninstall", bundleName.c_str());
             return ERR_BUNDLE_MANAGER_APP_CONTROL_DISALLOWED_UNINSTALL;
         }
@@ -1723,13 +1724,12 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         LOG_W(BMS_TAG_INSTALLER, "bundleName: %{public}s delete appProvisionInfo failed", bundleName.c_str());
     }
     LOG_D(BMS_TAG_INSTALLER, "finish to process %{public}s bundle uninstall", bundleName.c_str());
-    RemoveDataPreloadHapFiles(bundleName, installParam.isForcedUninstall() && IsAllowEnterPrise());
+    RemoveDataPreloadHapFiles(bundleName);
 
     // remove drive so file
     std::shared_ptr driverInstaller = std::make_shared<DriverInstaller>();
     driverInstaller->RemoveDriverSoFile(oldInfo, "", false);
-    if (oldInfo.IsPreInstallApp() && oldInfo.IsRemovable()) {
-        LOG_I(BMS_TAG_INSTALLER, "Pre-installed app %{public}s detected, Marking as uninstalled", bundleName.c_str());
+    if (oldInfo.IsPreInstallApp() && (oldInfo.IsRemovable() || isForcedUninstall)) {
         MarkPreInstallState(bundleName, true);
     }
     DeleteEncryptedStatus(bundleName, uid);
@@ -3348,7 +3348,7 @@ ErrCode BaseBundleInstaller::DeleteArkProfile(const std::string &bundleName, int
     return InstalldClient::GetInstance()->RemoveDir(arkProfilePath);
 }
 
-bool BaseBundleInstaller::RemoveDataPreloadHapFiles(const std::string &bundleName, bool forceRemove) const
+bool BaseBundleInstaller::RemoveDataPreloadHapFiles(const std::string &bundleName) const
 {
     if (dataMgr_ == nullptr) {
         LOG_E(BMS_TAG_INSTALLER, "null dataMgr_");
@@ -3368,15 +3368,12 @@ bool BaseBundleInstaller::RemoveDataPreloadHapFiles(const std::string &bundleNam
 
     auto preinstalledAppPath = preInstallBundleInfo.GetBundlePaths().front();
     LOG_D(BMS_TAG_INSTALLER, "preinstalledAppPath %{public}s", preinstalledAppPath.c_str());
-    bool isPreLoad = IsDataPreloadHap(preinstalledAppPath);
-    if (isPreLoad) {
+    if (IsDataPreloadHap(preinstalledAppPath)) {
         std::filesystem::path apFilePath(preinstalledAppPath);
         std::string delDir = apFilePath.parent_path().string();
         if (InstalldClient::GetInstance()->RemoveDir(delDir) != ERR_OK) {
             LOG_E(BMS_TAG_INSTALLER, "removeDir failed :%{public}s", delDir.c_str());
         }
-    }
-    if (isPreLoad || forceRemove) {
         if (!dataMgr_->DeletePreInstallBundleInfo(bundleName, preInstallBundleInfo)) {
             LOG_E(BMS_TAG_INSTALLER, "deletePreInfoInDb bundle %{public}s failed", bundleName.c_str());
         }
