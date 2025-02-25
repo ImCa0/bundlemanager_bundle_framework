@@ -256,6 +256,8 @@ public:
 
     virtual ErrCode BackUpFirstBootLog() override;
 
+    virtual ErrCode AddBackUpDeleteDfx(const std::string &path) override;
+
 private:
     static std::string GetGroupDirPath(const std::string &el, int32_t userId, const std::string &uuid);
     std::string GetExtensionConfigPath() const;

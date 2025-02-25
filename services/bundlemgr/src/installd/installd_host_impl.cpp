@@ -640,6 +640,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "CreateBackupExtHomeDir DIR_EL2 SetDirApl failed, errno is %{public}d", ret);
     }
+    InstalldOperator::AddDeleteDfx(bundleBackupDir);
 
     CreateBackupExtHomeDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, bundleBackupDir,
         DirType::DIR_EL1);
@@ -647,6 +648,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "CreateBackupExtHomeDir DIR_EL1 SetDirApl failed, errno is %{public}d", ret);
     }
+    InstalldOperator::AddDeleteDfx(bundleBackupDir);
 
     std::string newBundleBackupDir;
     CreateNewBackupExtHomeDir(createDirParam.bundleName,
@@ -656,6 +658,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "CreateNewBackupExtHomeDir DIR_EL2 SetDirApl failed, errno is %{public}d", ret);
     }
+    InstalldOperator::AddDeleteDfx(newBundleBackupDir);
 
     CreateNewBackupExtHomeDir(createDirParam.bundleName,
         createDirParam.userId, createDirParam.uid, newBundleBackupDir, DirType::DIR_EL1);
@@ -664,6 +667,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "CreateNewBackupExtHomeDir DIR_EL1 SetDirApl failed: %{public}d", ret);
     }
+    InstalldOperator::AddDeleteDfx(newBundleBackupDir);
 
     CreateShareDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, createDirParam.gid);
     CreateCloudDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, ServiceConstants::DFS_GID);
@@ -837,6 +841,7 @@ ErrCode InstalldHostImpl::CreateEl2DataDir(const CreateDirParam &createDirParam)
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "CreateBackupExtHomeDir DIR_EL2 SetDirApl failed, errno is %{public}d", ret);
     }
+    InstalldOperator::AddDeleteDfx(bundleBackupDir);
 
     // /data/app/el2/${userId}/base/${bundleName}/.backup
     std::string newBundleBackupDir;
@@ -847,6 +852,7 @@ ErrCode InstalldHostImpl::CreateEl2DataDir(const CreateDirParam &createDirParam)
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "CreateNewBackupExtHomeDir DIR_EL2 SetDirApl failed, errno is %{public}d", ret);
     }
+    InstalldOperator::AddDeleteDfx(newBundleBackupDir);
 
     // /data/service/el2/${userId}/share/${bundleName}
     CreateShareDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, createDirParam.gid);
@@ -2465,6 +2471,16 @@ ErrCode InstalldHostImpl::BackUpFirstBootLog()
         }
     }
 
+    return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::AddBackUpDeleteDfx(const std::string &path)
+{
+    if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
+        LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
+        return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
+    }
+    InstalldOperator::AddDeleteDfx(path);
     return ERR_OK;
 }
 }  // namespace AppExecFwk

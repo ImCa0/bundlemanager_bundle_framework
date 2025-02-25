@@ -352,5 +352,10 @@ ErrCode InstalldHostImpl::BackUpFirstBootLog()
 {
     return ERR_OK;
 }
+
+ErrCode InstalldHostImpl::AddBackUpDeleteDfx(const std::string &path)
+{
+    return ERR_OK;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

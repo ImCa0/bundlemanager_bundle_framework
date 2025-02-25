@@ -634,5 +634,10 @@ ErrCode InstalldClient::BackUpFirstBootLog()
 {
     return CallService(&IInstalld::BackUpFirstBootLog);
 }
+
+ErrCode InstalldClient::AddBackUpDeleteDfx(const std::string &path)
+{
+    return CallService(&IInstalld::AddBackUpDeleteDfx, path);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

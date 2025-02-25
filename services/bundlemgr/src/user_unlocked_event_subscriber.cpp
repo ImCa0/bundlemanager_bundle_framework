@@ -388,6 +388,7 @@ void UpdateAppDataMgr::CreateNewBackupDir(const BundleInfo &bundleInfo, int32_t 
             APP_LOGW("bundle %{public}s create backup dir for user %{public}d failed",
                 bundleInfo.name.c_str(), userId);
         }
+        InstalldClient::GetInstance()->AddBackUpDeleteDfx(dir);
     }
 }
 

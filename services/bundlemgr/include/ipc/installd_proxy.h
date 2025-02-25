@@ -250,6 +250,8 @@ public:
     virtual ErrCode DeleteDataGroupDirs(const std::vector<std::string> &uuidList, int32_t userId) override;
 
     virtual ErrCode BackUpFirstBootLog() override;
+
+    virtual ErrCode AddBackUpDeleteDfx(const std::string &path) override;
 private:
     ErrCode TransactInstalldCmd(InstalldInterfaceCode code, MessageParcel &data, MessageParcel &reply,
         MessageOption &option);
