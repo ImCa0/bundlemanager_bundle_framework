@@ -117,8 +117,8 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_APPLICATION_INFO_WITH_INT_FLAGS_V9):
             errCode = this->HandleGetApplicationInfoWithIntFlagsV9(data, reply);
             break;
-        case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_INFOS_EXT):
-            errCode = this->HandleGetBundleInfoExt(data, reply);
+        case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_ARCHIVE_INFO_EXT ):
+            errCode = this->HandleGetBundleArchiveInfoExt(data, reply);
             break;
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_APPLICATION_INFOS_WITH_INT_FLAGS):
             errCode = this->HandleGetApplicationInfosWithIntFlags(data, reply);
@@ -720,17 +720,16 @@ ErrCode BundleMgrHost::HandleGetApplicationInfoWithIntFlagsV9(MessageParcel &dat
     return ERR_OK;
 }
 
-ErrCode BundleMgrHost::HandleGetBundleInfoExt(MessageParcel &data, MessageParcel &reply)
+ErrCode BundleMgrHost::HandleGetBundleArchiveInfoExt(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    std::string name = data.ReadString();
-    int32_t fd = data.ReadFileDescrip
+    std::string hapFilePath = data.ReadString();
+    int32_t fd = data.ReadFileDescriptor();
     int32_t flags = data.ReadInt32();
-    int32_t userId = data.ReadInt32();
-    APP_LOGD("name %{public}s, flags %{public}d, userId %{public}d", name.c_str(), flags, userId);
+    APP_LOGD("hapFilePath %{private}s, flags %{public}d", hapFilePath.c_str(), flags);
 
-    ApplicationInfo info;
-    auto ret = GetBundleInfoExt(name, flags, userId, info);
+    BundleInfo info;
+    ErrCode ret = GetBundleArchiveInfoExt(hapFilePath, fd, flags, info);
     if (!reply.WriteInt32(ret)) {
         APP_LOGE("write failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
