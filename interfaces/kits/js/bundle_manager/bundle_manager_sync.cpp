@@ -794,9 +794,14 @@ ErrCode ParamsProcessGetProfileByAbilitySync(napi_env env, napi_callback_info in
 ErrCode CheckAbilityFromBundleInfo(const BundleInfo& bundleInfo, const std::string& abilityName,
     const std::string& moduleName, AbilityInfo& targetAbilityInfo)
 {
+    bool hasFoundModule = false;
     for (const auto& hapModuleInfo : bundleInfo.hapModuleInfos) {
+        if (hapModuleInfo.moduleName != moduleName) {
+            continue;
+        }
+        hasFoundModule = true;
         for (const auto& abilityInfo : hapModuleInfo.abilityInfos) {
-            if (abilityInfo.name == abilityName && abilityInfo.moduleName == moduleName) {
+            if (abilityInfo.name == abilityName) {
                 if (!abilityInfo.enabled) {
                     APP_LOGI("ability disabled");
                     return ERROR_ABILITY_IS_DISABLED;
@@ -806,7 +811,7 @@ ErrCode CheckAbilityFromBundleInfo(const BundleInfo& bundleInfo, const std::stri
             }
         }
     }
-    return ERROR_ABILITY_NOT_EXIST;
+    return hasFoundModule ? ERROR_ABILITY_NOT_EXIST : ERROR_MODULE_NOT_EXIST;
 }
 
 napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
@@ -863,9 +868,14 @@ napi_value GetProfileByAbilitySync(napi_env env, napi_callback_info info)
 ErrCode CheckExtensionFromBundleInfo(const BundleInfo& bundleInfo, const std::string& abilityName,
     const std::string& moduleName, ExtensionAbilityInfo& targetExtensionInfo)
 {
+    bool hasFoundModule = false;
     for (const auto& hapModuleInfo : bundleInfo.hapModuleInfos) {
+        if (hapModuleInfo.moduleName != moduleName) {
+            continue;
+        }
+        hasFoundModule = true;
         for (const auto& extensionInfo : hapModuleInfo.extensionInfos) {
-            if (extensionInfo.name == abilityName && extensionInfo.moduleName == moduleName) {
+            if (extensionInfo.name == abilityName) {
                 if (!extensionInfo.enabled) {
                     APP_LOGI("extension disabled");
                     return ERROR_ABILITY_IS_DISABLED;
@@ -875,7 +885,7 @@ ErrCode CheckExtensionFromBundleInfo(const BundleInfo& bundleInfo, const std::st
             }
         }
     }
-    return ERROR_ABILITY_NOT_EXIST;
+    return hasFoundModule ? ERROR_ABILITY_NOT_EXIST : ERROR_MODULE_NOT_EXIST;
 }
 
 napi_value GetProfileByExAbilitySync(napi_env env, napi_callback_info info)
