@@ -358,7 +358,7 @@ bool BmsExtensionDataMgr::GetBundleArchiveInfoExt(
         APP_LOGW("GetBundleMgrExt failed");
         return false;
     }
-    return bundleMgrExtPtr->GetBundleArchiveInfo(hapFilePath, fd, bundleInfo);
+    return bundleMgrExtPtr->GetBundleArchiveInfoExt(hapFilePath, fd, bundleInfo);
 }
 
 bool BmsExtensionDataMgr::CheckWhetherCanBeUninstalled(const std::string &bundleName,
