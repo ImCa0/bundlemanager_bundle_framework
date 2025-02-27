@@ -191,7 +191,7 @@ ErrCode BundleMgrProxy::GetApplicationInfoV9(
     return ERR_OK;
 }
 
-bool BundleMgrProxy::GetBundleArchiveInfoExt(const std::string &hapFilePath, ,int32_t fd, const BundleFlag flag, BundleInfo &bundleInfo)
+ErrCode BundleMgrProxy::GetBundleArchiveInfoExt(const std::string &hapFilePath, ,int32_t fd, const BundleFlag flag, BundleInfo &bundleInfo)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to GetBundleArchiveInfo of %{private}s", hapFilePath.c_str());
