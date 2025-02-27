@@ -172,7 +172,7 @@ public:
     }
     virtual ErrCode GetBundleArchiveInfoExt(const std::string &hapFilePath, int32_t fd, int32_t flags, BundleInfo &bundleInfo)
     {
-        return ERR_OK;
+        return ERR_BUNDLE_MANAGER_EXTENSION_DEFAULT_ERR;
     }
 };
 
