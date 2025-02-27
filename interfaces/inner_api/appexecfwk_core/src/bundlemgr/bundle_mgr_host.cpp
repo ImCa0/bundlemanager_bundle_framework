@@ -117,6 +117,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_APPLICATION_INFO_WITH_INT_FLAGS_V9):
             errCode = this->HandleGetApplicationInfoWithIntFlagsV9(data, reply);
             break;
+        case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_BUNDLE_INFOS_EXT):
+            errCode = this->HandleGetBundleInfoExt(data, reply);
+            break;
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_APPLICATION_INFOS_WITH_INT_FLAGS):
             errCode = this->HandleGetApplicationInfosWithIntFlags(data, reply);
             break;
@@ -717,6 +720,30 @@ ErrCode BundleMgrHost::HandleGetApplicationInfoWithIntFlagsV9(MessageParcel &dat
     return ERR_OK;
 }
 
+ErrCode BundleMgrHost::HandleGetBundleInfoExt(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string name = data.ReadString();
+    int32_t fd = data.ReadFileDescrip
+    int32_t flags = data.ReadInt32();
+    int32_t userId = data.ReadInt32();
+    APP_LOGD("name %{public}s, flags %{public}d, userId %{public}d", name.c_str(), flags, userId);
+
+    ApplicationInfo info;
+    auto ret = GetBundleInfoExt(name, flags, userId, info);
+    if (!reply.WriteInt32(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (ret == ERR_OK) {
+        if (!reply.WriteParcelable(&info)) {
+            APP_LOGE("write failed");
+            return ERR_APPEXECFWK_PARCEL_ERROR;
+        }
+    }
+    return ERR_OK;
+}
+
 ErrCode BundleMgrHost::HandleGetApplicationInfos(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -785,7 +812,7 @@ ErrCode BundleMgrHost::HandleGetBundleInfo(MessageParcel &data, MessageParcel &r
     int userId = data.ReadInt32();
     APP_LOGD("name %{public}s, flag %{public}d", name.c_str(), flag);
     BundleInfo info;
-    bool ret = GetBundleInfo(name, flag, info, userId);
+    bool ret = GetBundleArchiveInfoExt(name, flag, info, userId);
     if (ret) {
         WRITE_PARCEL(reply.WriteInt32(ERR_OK));
         return WriteParcelInfoIntelligent(info, reply);
