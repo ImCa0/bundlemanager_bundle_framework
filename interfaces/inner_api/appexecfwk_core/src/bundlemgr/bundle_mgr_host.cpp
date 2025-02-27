@@ -118,7 +118,7 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
             errCode = this->HandleGetApplicationInfoWithIntFlagsV9(data, reply);
             break;
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_APPLICATION_INFO_WITH_INT_FLAGS_V9_EXT):
-            errCode = this->HandleGetApplicationInfoWithIntFlagsV9Ext(data, reply);
+            errCode = this->HandleGetApplicationInfoExt(data, reply);
             break;
         case static_cast<uint32_t>(BundleMgrInterfaceCode::GET_APPLICATION_INFOS_WITH_INT_FLAGS):
             errCode = this->HandleGetApplicationInfosWithIntFlags(data, reply);
@@ -720,7 +720,7 @@ ErrCode BundleMgrHost::HandleGetApplicationInfoWithIntFlagsV9(MessageParcel &dat
     return ERR_OK;
 }
 
-ErrCode BundleMgrHost::HandleGetApplicationInfoWithIntFlagsV9Ext(MessageParcel &data, MessageParcel &reply)
+ErrCode BundleMgrHost::HandleGetApplicationInfoExt(MessageParcel &data, MessageParcel &reply)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     std::string name = data.ReadString();
@@ -728,14 +728,7 @@ ErrCode BundleMgrHost::HandleGetApplicationInfoWithIntFlagsV9Ext(MessageParcel &
     int32_t flags = data.ReadInt32();
     int32_t userId = data.ReadInt32();
     APP_LOGD("name %{public}s, flags %{public}d, userId %{public}d", name.c_str(), flags, userId);
-<<<<<<< HEAD
-<<<<<<< HEAD
 
-=======
->>>>>>> c28ab37e2f67997f6d29616f0f49622d67a76146
-=======
-
->>>>>>> 3b2a2e430ca081a7d4c251a3f87b4dcf726f69cc
     ApplicationInfo info;
     auto ret = GetApplicationInfoExt(name, flags, userId, info);
     if (!reply.WriteInt32(ret)) {

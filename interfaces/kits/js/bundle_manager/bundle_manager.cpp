@@ -123,8 +123,6 @@ constexpr int32_t ENUM_SEVEN = 7;
 constexpr const char* UNSPECIFIED = "UNSPECIFIED";
 constexpr const char* MULTI_INSTANCE = "MULTI_INSTANCE";
 constexpr const char* APP_CLONE = "APP_CLONE";
-constexpr const std::string APP_SUFFIX = ".apk";
-constexpr const size_t APP_SUFFIX_SIZE = 4;
 } // namespace
 using namespace OHOS::AAFwk;
 static std::shared_ptr<ClearCacheListener> g_clearCacheListener;
@@ -186,16 +184,15 @@ static ErrCode InnerGetBundleArchiveInfo(std::string &hapFilePath, int32_t flags
         APP_LOGE("iBundleMgr is null");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
-    if (hapFilePath.length() > APP_SUFFIX_SIZE) {
-        std::string subPath = hapFilePath.substr(hapFilePath.length() - APP_SUFFIX_SIZE);
-        std::transform(subPath.begin(), subPath.end(), subPath.begin(), ::tolower);
-        if (subPath == APP_SUFFIX) {
-            ErrCode ret = iBundleMgr->GetBundleArchiveInfoExt(hapFilePath, flags, bundleInfo);
-            APP_LOGD("GetBundleArchiveInfoExt ErrCode : %{public}d", ret);
-            return CommonFunc::ConvertErrCode(ret);
-        }
-    } 
     ErrCode ret = iBundleMgr->GetBundleArchiveInfoV9(hapFilePath, flags, bundleInfo);
+    if (!(ret == ErrorOk || ret == ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED ||
+        ret == ERR_BUNDLE_MANAGER_PERMISSION_DENIED)) {
+        int32_t fd = open(hapFilePath.c_str(), O_RDONLY);
+        ErrCode retExt = iBundleMgr->GetBundleArchiveInfoExt(hapFilePath, fd, flags, bundleInfo);
+        if (retExt == ErrorOk) {
+            ret = retExt;
+        }
+    }
     APP_LOGD("GetBundleArchiveInfoV9 ErrCode : %{public}d", ret);
     return CommonFunc::ConvertErrCode(ret);
 }
