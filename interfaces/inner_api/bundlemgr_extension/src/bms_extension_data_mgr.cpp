@@ -345,6 +345,22 @@ bool BmsExtensionDataMgr::IsAppInBlocklist(const std::string &bundleName, const 
     return bundleMgrExtPtr->IsAppInBlocklist(bundleName, userId);
 }
 
+bool BmsExtensionDataMgr::GetBundleArchiveInfoExt(
+    const std::string &hapFilePath, int32_t fd, int32_t flags, BundleInfo &bundleInfo)
+{
+    if ((Init() != ERR_OK) || handler_ == nullptr) {
+        APP_LOGW("link failed");
+        return false;
+    }
+    auto bundleMgrExtPtr =
+        BundleMgrExtRegister::GetInstance().GetBundleMgrExt(bmsExtension_.bmsExtensionBundleMgr.extensionName);
+    if (bundleMgrExtPtr == nullptr) {
+        APP_LOGW("GetBundleMgrExt failed");
+        return false;
+    }
+    return bundleMgrExtPtr->GetBundleArchiveInfoExt(hapFilePath, fd, bundleInfo);
+}
+
 bool BmsExtensionDataMgr::CheckWhetherCanBeUninstalled(const std::string &bundleName,
     const std::string &appIdentifier)
 {
