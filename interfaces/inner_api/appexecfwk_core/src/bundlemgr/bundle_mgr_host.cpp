@@ -811,7 +811,7 @@ ErrCode BundleMgrHost::HandleGetBundleInfo(MessageParcel &data, MessageParcel &r
     int userId = data.ReadInt32();
     APP_LOGD("name %{public}s, flag %{public}d", name.c_str(), flag);
     BundleInfo info;
-    bool ret = GetBundleArchiveInfoExt(name, flag, info, userId);
+    bool ret = GetBundleInfo(name, flag, info, userId);
     if (ret) {
         WRITE_PARCEL(reply.WriteInt32(ERR_OK));
         return WriteParcelInfoIntelligent(info, reply);
