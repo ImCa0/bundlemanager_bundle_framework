@@ -220,7 +220,7 @@ ErrCode BundleMgrProxy::GetApplicationInfoExt(
     }
 
     auto res = GetParcelableInfoWithErrCode<ApplicationInfo>(
-        BundleMgrInterfaceCode::GET_APPLICATION_INFO_WITH_INT_FLAGS_V9_EXT, data, appInfo);
+        BundleMgrInterfaceCode::GET_APPLICATION_INFO_EXT, data, appInfo);
     if (res != ERR_OK) {
         LOG_NOFUNC_E(BMS_TAG_QUERY, "GetApplicationInfoV9 failed: %{public}d", res);
         return res;
