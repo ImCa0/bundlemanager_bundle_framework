@@ -191,6 +191,43 @@ ErrCode BundleMgrProxy::GetApplicationInfoV9(
     return ERR_OK;
 }
 
+ErrCode BundleMgrProxy::GetApplicationInfoV9Ext(
+    const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "begin to GetApplicationInfoV9 of %{public}s", appName.c_str());
+    if (appName.empty()) {
+        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfoV9 due to params empty");
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfoV9 due to write MessageParcel fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(appName)) {
+        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfoV9 due to write appName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(flags)) {
+        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfoV9 due to write flag fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfoV9 due to write userId fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    auto res = GetParcelableInfoWithErrCode<ApplicationInfo>(
+        BundleMgrInterfaceCode::GET_APPLICATION_INFO_WITH_INT_FLAGS_V9_EXT, data, appInfo);
+    if (res != ERR_OK) {
+        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetApplicationInfoV9 failed: %{public}d", res);
+        return res;
+    }
+    return ERR_OK;
+}
+
 bool BundleMgrProxy::GetApplicationInfos(
     const ApplicationFlag flag, int userId, std::vector<ApplicationInfo> &appInfos)
 {

@@ -36,6 +36,7 @@
 #include "napi_arg.h"
 #include "napi_common_want.h"
 #include "napi_constants.h"
+#include <algorithm>
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -122,6 +123,8 @@ constexpr int32_t ENUM_SEVEN = 7;
 constexpr const char* UNSPECIFIED = "UNSPECIFIED";
 constexpr const char* MULTI_INSTANCE = "MULTI_INSTANCE";
 constexpr const char* APP_CLONE = "APP_CLONE";
+constexpr const std::string APP_SUFFIX = ".apk";
+constexpr const size_t APP_SUFFIX_SIZE = 4;
 } // namespace
 using namespace OHOS::AAFwk;
 static std::shared_ptr<ClearCacheListener> g_clearCacheListener;
@@ -183,6 +186,15 @@ static ErrCode InnerGetBundleArchiveInfo(std::string &hapFilePath, int32_t flags
         APP_LOGE("iBundleMgr is null");
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
+    if (hapFilePath.length() > APP_SUFFIX_SIZE) {
+        std::string subPath = hapFilePath.substr(hapFilePath.length() - APP_SUFFIX_SIZE);
+        std::transform(subPath.begin(), subPath.end(), subPath.begin(), ::tolower);
+        if (subPath == APP_SUFFIX) {
+            ErrCode ret = iBundleMgr->GetBundleArchiveInfoExt(hapFilePath, flags, bundleInfo);
+            APP_LOGD("GetBundleArchiveInfoExt ErrCode : %{public}d", ret);
+            return CommonFunc::ConvertErrCode(ret);
+        }
+    } 
     ErrCode ret = iBundleMgr->GetBundleArchiveInfoV9(hapFilePath, flags, bundleInfo);
     APP_LOGD("GetBundleArchiveInfoV9 ErrCode : %{public}d", ret);
     return CommonFunc::ConvertErrCode(ret);
