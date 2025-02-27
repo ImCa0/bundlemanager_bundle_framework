@@ -191,7 +191,7 @@ ErrCode BundleMgrProxy::GetApplicationInfoV9(
     return ERR_OK;
 }
 
-ErrCode BundleMgrProxy::GetApplicationInfoV9Ext(
+ErrCode BundleMgrProxy::GetApplicationInfoExt(
     const std::string &appName, int32_t flags, int32_t userId, ApplicationInfo &appInfo)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
