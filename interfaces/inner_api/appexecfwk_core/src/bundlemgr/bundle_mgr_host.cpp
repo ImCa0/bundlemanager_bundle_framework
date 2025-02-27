@@ -728,7 +728,6 @@ ErrCode BundleMgrHost::HandleGetApplicationInfoWithIntFlagsV9Ext(MessageParcel &
     int32_t flags = data.ReadInt32();
     int32_t userId = data.ReadInt32();
     APP_LOGD("name %{public}s, flags %{public}d, userId %{public}d", name.c_str(), flags, userId);
-
     ApplicationInfo info;
     auto ret = GetApplicationInfoExt(name, flags, userId, info);
     if (!reply.WriteInt32(ret)) {
