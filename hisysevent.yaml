@@ -274,3 +274,10 @@ APP_CONTROL_RULE:
   ACTION_TYPE: {type: INT32, desc: action type}
   RULE: {type: STRING, desc: rule}
   APP_INDEX: {type: INT32, desc: app index}
+
+DB_ERROR:
+  __BASE: {type: BEHAVIOR, level: MINOR, desc: db error}
+  DB_NAME: {type: STRING, desc: db name}
+  OPERATION_TYPE: {type: INT32, desc: db operation type}
+  ERROR_CODE: {type: INT32, desc: db error code}
+  REBUILD_TYPE: {type: INT32, desc: db rebuild type}
