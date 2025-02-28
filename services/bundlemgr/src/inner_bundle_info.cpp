@@ -3259,68 +3259,88 @@ std::vector<DefinePermission> InnerBundleInfo::GetAllDefinePermissions() const
 std::vector<RequestPermission> InnerBundleInfo::GetAllRequestPermissions() const
 {
     std::unordered_map<std::string, std::string> moduleNameMap;
+    for (const auto &info : innerModuleInfos_) {
+        moduleNameMap[info.second.moduleName] = info.second.distro.moduleType;
+    }
+    std::unordered_map<std::string, RequestPermission> permissionMap;
     std::vector<RequestPermission> requestPermissions;
     for (const auto &info : innerModuleInfos_) {
         if (info.second.needDelete) {
             continue;
         }
-        for (auto item : info.second.requestPermissions) {
-            item.moduleName = info.second.moduleName;
-            requestPermissions.push_back(item);
-            if (moduleNameMap.find(item.moduleName) == moduleNameMap.end()) {
-                moduleNameMap[item.moduleName] = info.second.distro.moduleType;
-            }
-        }
+        InnerPorcessModulePermissions(info.second, permissionMap, moduleNameMap);
     }
-    if (!requestPermissions.empty()) {
-        InnerProcessRequestPermissions(moduleNameMap, requestPermissions);
+    for (const auto &pair : permissionMap) {
+        requestPermissions.push_back(pair.second);
     }
     return requestPermissions;
 }
 
-void InnerBundleInfo::InnerProcessRequestPermissions(
-    const std::unordered_map<std::string, std::string> &moduleNameMap,
-    std::vector<RequestPermission> &requestPermissions) const
+void InnerBundleInfo::InnerPorcessModulePermissions(const InnerModuleInfo &info,
+    std::unordered_map<std::string, RequestPermission> &permissionMap,
+    const std::unordered_map<std::string, std::string> &moduleNameTypeMap) const
 {
-    std::sort(requestPermissions.begin(), requestPermissions.end(),
-        [&moduleNameMap](RequestPermission reqPermA, RequestPermission reqPermB) {
-            if (reqPermA.name == reqPermB.name) {
-                if ((reqPermA.reasonId == 0) || (reqPermB.reasonId == 0)) {
-                    return reqPermA.reasonId > reqPermB.reasonId;
-                }
-                auto moduleTypeA = moduleNameMap.find(reqPermA.moduleName);
-                if (moduleTypeA == moduleNameMap.end()) {
-                    return reqPermA.reasonId > reqPermB.reasonId;
-                }
-                auto moduleTypeB = moduleNameMap.find(reqPermB.moduleName);
-                if (moduleTypeB == moduleNameMap.end()) {
-                    return reqPermA.reasonId > reqPermB.reasonId;
-                }
-                if ((moduleTypeA->second == Profile::MODULE_TYPE_ENTRY) &&
-                    ((moduleTypeB->second == Profile::MODULE_TYPE_ENTRY))) {
-                    return reqPermA.reasonId > reqPermB.reasonId;
-                } else if (moduleTypeA->second == Profile::MODULE_TYPE_ENTRY) {
-                    return true;
-                } else if (moduleTypeB->second == Profile::MODULE_TYPE_ENTRY) {
-                    return false;
-                }
-                if ((moduleTypeA->second == Profile::MODULE_TYPE_FEATURE) &&
-                    ((moduleTypeB->second == Profile::MODULE_TYPE_FEATURE))) {
-                    return reqPermA.reasonId > reqPermB.reasonId;
-                } else if (moduleTypeA->second == Profile::MODULE_TYPE_FEATURE) {
-                    return true;
-                } else if (moduleTypeB->second == Profile::MODULE_TYPE_FEATURE) {
-                    return false;
-                }
-                return reqPermA.reasonId > reqPermB.reasonId;
+    for (auto item : info.requestPermissions) {
+        item.moduleName = info.moduleName;
+        auto iter = permissionMap.find(item.name);
+        if (iter == permissionMap.end()) {
+            permissionMap[item.name] = item;
+        } else {
+            if (ShouldReplace(iter->second, item, moduleNameTypeMap)) {
+                permissionMap[item.name] = item;
             }
-            return reqPermA.name < reqPermB.name;
-        });
-    auto iter = std::unique(requestPermissions.begin(), requestPermissions.end(),
-        [](RequestPermission reqPermA, RequestPermission reqPermB) {
-            return reqPermA.name == reqPermB.name;
-        });
-    requestPermissions.erase(iter, requestPermissions.end());
+        }
+    }
+}
+
+bool InnerBundleInfo::ShouldReplace(
+    const RequestPermission &oldPermission, const RequestPermission &newPermission,
+    const std::unordered_map<std::string, std::string> &moduleNameTypeMap) const
+{
+    if (oldPermission.name != newPermission.name) {
+        return false;
+    }
+    std::string oldType;
+    std::string newType;
+    auto iter = moduleNameTypeMap.find(oldPermission.moduleName);
+    if (iter != moduleNameTypeMap.end()) {
+        oldType = iter->second;
+    }
+    iter = moduleNameTypeMap.find(newPermission.moduleName);
+    if (iter != moduleNameTypeMap.end()) {
+        newType = iter->second;
+    }
+    if (oldPermission.reasonId == 0) {
+        if (newPermission.reasonId != 0) {
+            return true;
+        }
+        if (newType == Profile::MODULE_TYPE_ENTRY) {
+            return true;
+        }
+    } else {
+        if (newPermission.reasonId != 0) {
+            if (ShouldReplaceWhenReasonIdNotZero(oldPermission, newPermission, oldType, newType)) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool InnerBundleInfo::ShouldReplaceWhenReasonIdNotZero(
+    const RequestPermission &oldPermission, const RequestPermission &newPermission,
+    const std::string &oldType, const std::string &newType) const
+{
+    if (oldType != Profile::MODULE_TYPE_ENTRY) {
+        if (newType == Profile::MODULE_TYPE_ENTRY || newPermission.reasonId > oldPermission.reasonId) {
+            return true;
+        }
+    } else {
+        if (newType == Profile::MODULE_TYPE_ENTRY && newPermission.reasonId > oldPermission.reasonId) {
+            return true;
+        }
+    }
+    return false;
 }
 
 ErrCode InnerBundleInfo::SetApplicationEnabled(bool enabled, const std::string &caller, int32_t userId)
