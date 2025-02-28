@@ -191,6 +191,40 @@ ErrCode BundleMgrProxy::GetApplicationInfoV9(
     return ERR_OK;
 }
 
+ErrCode BundleMgrProxy::GetBundleArchiveInfoExt(const std::string &hapFilePath, ,int32_t fd, const BundleFlag flag, BundleInfo &bundleInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to GetBundleArchiveInfo of %{private}s", hapFilePath.c_str());
+    if (hapFilePath.empty()) {
+        APP_LOGE("fail to GetBundleArchiveInfo due to params empty");
+        return false;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetBundleArchiveInfo due to write InterfaceToken fail");
+        return false;
+    }
+    if (!data.WriteString(hapFilePath)) {
+        APP_LOGE("fail to GetBundleArchiveInfo due to write hapFilePath fail");
+        return false;
+    }
+    if (!data.WriteFileDescriptor(fd)) {
+        APP_LOGE("fail to GetBundleArchiveInfo due to write FileDescriptor fail");
+        return false;
+    }
+    if (!data.WriteInt32(static_cast<int>(flag))) {
+        APP_LOGE("fail to GetBundleArchiveInfo due to write flag fail");
+        return false;
+    }
+
+    if (!GetParcelableInfo<BundleInfo>(BundleMgrInterfaceCode::GET_BUNDLE_ARCHIVE_INFO_EXT , data, bundleInfo)) {
+        APP_LOGE("fail to GetBundleArchiveInfo from server");
+        return false;
+    }
+    return true;
+}
+
 bool BundleMgrProxy::GetApplicationInfos(
     const ApplicationFlag flag, int userId, std::vector<ApplicationInfo> &appInfos)
 {
