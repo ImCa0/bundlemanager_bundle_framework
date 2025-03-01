@@ -2491,7 +2491,7 @@ HWTEST_F(BmsBundleInstallCheckerTest, FindModuleInInstallingPackage_0100, Functi
  * @tc.name: Test CheckAllowEnterpriseBundle
  * @tc.desc: 1.Test CheckAllowEnterpriseBundle
  */
-HWTEST_F(BmsBundleInstallCheckerTest, CheckAllowEnterpriseBundle_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleInstallCheckerTest, CheckAllowEnterpriseBundle_0100, Function | SmallTest | Level2)
 {
     BundleInstallChecker installChecker;
     std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;

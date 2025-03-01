@@ -637,7 +637,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Haps_With_SO_0100, Function | Me
  *             the compressNativeLibs of hap2 is true and the libIsolation of hap2 is true
  *           4.check the libs path is exist and the installation is successful
  */
-HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Haps_With_SO_0200, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Haps_With_SO_0200, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Install_Multi_Haps_With_SO_0200" << std::endl;
     std::vector<std::string> hapPaths;
@@ -667,7 +667,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Haps_With_SO_0200, Function | Me
  *             the compressNativeLibs of hap2 is true and the libIsolation of hap2 is false
  *           4.check the libs path is exist and the installation is successful
  */
-HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Haps_With_SO_0300, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Haps_With_SO_0300, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Install_Multi_Haps_With_SO_0300" << std::endl;
     std::vector<std::string> hapPaths;
@@ -1290,7 +1290,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Hap_NO_SO_0200, Function | Medium
  *           3.the compressNativeLibs is false and the libIsolation is true
  *           4.check the libs path is not exist
  */
-HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Hap_NO_SO_0300, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Hap_NO_SO_0300, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Install_Path_Hap_NO_SO_0300" << std::endl;
     auto res = InstallPathBundle(THIRD_BUNDLE_PATH + "hapNotIncludeso3");
@@ -1426,7 +1426,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Multi_Haps_With_SO_0300, Function
  *             the compressNativeLibs of hap2 is true and the libIsolation of hap2 is false
  *           4.check the libs path is exist and the installation is successful
  */
-HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Multi_Haps_With_SO_0400, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Path_Multi_Haps_With_SO_0400, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Install_Path_Multi_Haps_With_SO_0400" << std::endl;
     auto res = InstallPathBundle(THIRD_BUNDLE_PATH + HAP_INCLUDE_SO_PATH6 + HAP_INCLUDE_SO6);
@@ -2234,7 +2234,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Haps_Without_SO_0400, Function |
  *             the compressNativeLibs of hap2 is false and the libIsolation of hap2 is true
  *           4.check the libs path is not exist and the installation is successful
  */
-HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Haps_Without_SO_0500, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallHapSoTest, BMS_Install_Multi_Haps_Without_SO_0500, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Install_Multi_Haps_Without_SO_0500" << std::endl;
     auto res = InstallPathBundle(THIRD_BUNDLE_PATH + HAP_WITHOUT_SO_PATH1 + HAP_WITHOUT_SO1);
@@ -3198,7 +3198,7 @@ HWTEST_F(BmsInstallHapSoTest, BMS_Update_Installs_Multi_Path_Haps_With_SO_0200, 
  *           3.update install the hap, compressNativeLibs is true and the libIsolation is true
  *           4.check the libs path is not exist
  */
-HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Hap_With_Non_Standalone_SO_0100, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallHapSoTest, BMS_Update_Install_Hap_With_Non_Standalone_SO_0100, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Update_Install_Hap_With_Non_Standalone_SO_0100" << std::endl;
     auto res = InstallBundle(HAP_INCLUDE_SO_PATH6 + HAP_INCLUDE_SO6);

@@ -2992,7 +2992,7 @@ HWTEST_F(BmsBundleInstallerTest, ZipFile_0600, Function | SmallTest | Level1)
  * @tc.name: Test ZipFile
  * @tc.desc: 1.Test GetEntry
  */
-HWTEST_F(BmsBundleInstallerTest, ZipFile_0700, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleInstallerTest, ZipFile_0700, Function | SmallTest | Level2)
 {
     ZipFile file("/test.zip");
 
@@ -4607,7 +4607,7 @@ HWTEST_F(BmsBundleInstallerTest, BmsBundleInstallerTest_0010, TestSize.Level1)
  * @tc.name: InnerProcessNativeLibs
  * @tc.desc: test InnerProcessNativeLibs of BaseBundleInstaller with api13
  */
-HWTEST_F(BmsBundleInstallerTest, InnerProcessNativeLibs_0100, TestSize.Level1)
+HWTEST_F(BmsBundleInstallerTest, InnerProcessNativeLibs_0100, TestSize.Level0)
 {
     InnerBundleInfo info;
     info.currentPackage_ = MODULE_NAME_TEST;
@@ -4675,7 +4675,7 @@ HWTEST_F(BmsBundleInstallerTest, BmsBundleInstallerTest_0020, TestSize.Level1)
  * @tc.name: ExtractSoFiles
  * @tc.desc: test ExtractSoFiles
  */
-HWTEST_F(BmsBundleInstallerTest, BmsBundleInstallerTest_0030, TestSize.Level1)
+HWTEST_F(BmsBundleInstallerTest, BmsBundleInstallerTest_0030, TestSize.Level0)
 {
     BaseBundleInstaller installer;
     auto ret = installer.ExtractSoFiles("/data/test", "libs/arm");
@@ -4691,7 +4691,7 @@ HWTEST_F(BmsBundleInstallerTest, BmsBundleInstallerTest_0030, TestSize.Level1)
  * @tc.name: ExtractSoFiles
  * @tc.desc: test ProcessOldNativeLibraryPath
  */
-HWTEST_F(BmsBundleInstallerTest, ProcessOldNativeLibraryPath_0010, TestSize.Level1)
+HWTEST_F(BmsBundleInstallerTest, ProcessOldNativeLibraryPath_0010, TestSize.Level0)
 {
     bool ret = OHOS::ForceCreateDirectory(BUNDLE_LIBRARY_PATH_DIR);
     EXPECT_TRUE(ret);
@@ -4850,7 +4850,7 @@ HWTEST_F(BmsBundleInstallerTest, CheckEnableRemovable_0040, TestSize.Level1)
  * @tc.name: CheckEnableRemovable
  * @tc.desc: test CheckEnableRemovable
  */
-HWTEST_F(BmsBundleInstallerTest, CheckEnableRemovable_0050, TestSize.Level1)
+HWTEST_F(BmsBundleInstallerTest, CheckEnableRemovable_0050, TestSize.Level0)
 {
     BaseBundleInstaller installer;
     InnerBundleInfo newInfo;
@@ -4877,7 +4877,7 @@ HWTEST_F(BmsBundleInstallerTest, CheckEnableRemovable_0050, TestSize.Level1)
  * @tc.name: CheckEnableRemovable
  * @tc.desc: test CheckEnableRemovable
  */
-HWTEST_F(BmsBundleInstallerTest, InnerProcessBundleInstall_0010, TestSize.Level1)
+HWTEST_F(BmsBundleInstallerTest, InnerProcessBundleInstall_0010, TestSize.Level2)
 {
     BaseBundleInstaller installer;
     std::unordered_map<std::string, InnerBundleInfo> newInfos;
@@ -5851,7 +5851,7 @@ HWTEST_F(BmsBundleInstallerTest, InstalldOperatorTest_8300, Function | SmallTest
  * @tc.name: DeleteOldNativeLibraryPath
  * @tc.desc: test DeleteOldNativeLibraryPath
  */
-HWTEST_F(BmsBundleInstallerTest, DeleteOldNativeLibraryPath_0010, TestSize.Level1)
+HWTEST_F(BmsBundleInstallerTest, DeleteOldNativeLibraryPath_0010, TestSize.Level0)
 {
     bool ret = OHOS::ForceCreateDirectory(BUNDLE_LIBRARY_PATH_DIR);
     EXPECT_TRUE(ret);
@@ -5867,7 +5867,7 @@ HWTEST_F(BmsBundleInstallerTest, DeleteOldNativeLibraryPath_0010, TestSize.Level
  * @tc.name: NeedDeleteOldNativeLib
  * @tc.desc: test NeedDeleteOldNativeLib
  */
-HWTEST_F(BmsBundleInstallerTest, DeleteOldNativeLibraryPath_0020, TestSize.Level1)
+HWTEST_F(BmsBundleInstallerTest, DeleteOldNativeLibraryPath_0020, TestSize.Level2)
 {
     BaseBundleInstaller installer;
     installer.bundleName_ = BUNDLE_NAME;
@@ -6150,7 +6150,7 @@ HWTEST_F(BmsBundleInstallerTest, RemoveOldHapIfOTA_0040, Function | SmallTest | 
  * @tc.name: PrepareSkillUriNotDomainVerify
  * @tc.desc: test PrepareSkillUri without domainVerify
  */
-HWTEST_F(BmsBundleInstallerTest, PrepareSkillUri_0010, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleInstallerTest, PrepareSkillUri_0010, Function | SmallTest | Level2)
 {
     std::vector<Skill> skills;
     Skill skill;

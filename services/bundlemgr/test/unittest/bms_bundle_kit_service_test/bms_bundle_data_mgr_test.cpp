@@ -1130,7 +1130,7 @@ HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryCurAbilityInfosV9_0100, Function | S
  * @tc.desc: 1.system run normally
  *           2.check GetAllLauncherAbility failed
  */
-HWTEST_F(BmsBundleDataMgrTest, GetAllLauncherAbility_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, GetAllLauncherAbility_0100, Function | SmallTest | Level2)
 {
     Want want;
     want.SetElementName(BUNDLE_TEST1, ABILITY_NAME_TEST);
@@ -1286,7 +1286,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetApplicationInfos_0100, Function | SmallTest | 
  * @tc.desc: 1.system run normally
  *           2.check GetApplicationInfos failed
  */
-HWTEST_F(BmsBundleDataMgrTest, GetApplicationInfos_0200, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, GetApplicationInfos_0200, Function | SmallTest | Level2)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
 
@@ -1569,7 +1569,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetBundleInfosV9_0100, Function | SmallTest | Lev
  * @tc.desc: 1.system run normally
  *           2.check GetAllBundleInfosV9 failed
  */
-HWTEST_F(BmsBundleDataMgrTest, GetAllBundleInfosV9_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, GetAllBundleInfosV9_0100, Function | SmallTest | Level2)
 {
     std::vector<BundleInfo> bundleInfos;
 
@@ -1959,7 +1959,7 @@ HWTEST_F(BmsBundleDataMgrTest, BatchQueryAbilityInfos_0050, Function | MediumTes
  * @tc.name: BatchQueryAbilityInfos
  * @tc.desc: test BatchQueryAbilityInfos of BmsExtensionClient
  */
-HWTEST_F(BmsBundleDataMgrTest, BatchQueryAbilityInfos_0060, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, BatchQueryAbilityInfos_0060, Function | MediumTest | Level2)
 {
     auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
     ASSERT_NE(bmsExtensionClient, nullptr);
@@ -2370,7 +2370,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetBundleSpaceSize_0100, Function | SmallTest | L
  * @tc.desc: 1.system run normally
  *           2.check GetBundleSpaceSize failed
  */
-HWTEST_F(BmsBundleDataMgrTest, GetBundleSpaceSize_0200, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, GetBundleSpaceSize_0200, Function | SmallTest | Level2)
 {
     std::vector<int64_t> bundleStats;
     GetBundleDataMgr()->multiUserIdsSet_.insert(USERID);
@@ -2846,7 +2846,7 @@ HWTEST_F(BmsBundleDataMgrTest, ExplicitQueryExtensionInfo_0100, Function | Small
  * @tc.desc: 1.system run normally
  *           2.check ImplicitQueryCurExtensionInfos failed
  */
-HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryCurExtensionInfos_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, ImplicitQueryCurExtensionInfos_0100, Function | SmallTest | Level2)
 {
     Want want;
     std::vector<ExtensionAbilityInfo> infos;
@@ -4325,7 +4325,7 @@ HWTEST_F(BmsBundleDataMgrTest, DelExtNameOrMIMEToApp_0100, Function | MediumTest
  * @tc.name: test DelExtNameOrMIMEToApp
  * @tc.desc: 1.DelExtNameOrMIMEToApp
  */
-HWTEST_F(BmsBundleDataMgrTest, DelExtNameOrMIMEToApp_0200, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, DelExtNameOrMIMEToApp_0200, Function | MediumTest | Level2)
 {
     ClearDataMgr();
     ScopeGuard stateGuard([&] { ResetDataMgr(); });
@@ -4978,7 +4978,7 @@ HWTEST_F(BmsBundleDataMgrTest, BundleExceptionHandler_0100, TestSize.Level1)
  * Function: BundleExceptionHandler
  * @tc.name: test HandleInvalidBundle
  */
-HWTEST_F(BmsBundleDataMgrTest, BundleExceptionHandler_0200, TestSize.Level1)
+HWTEST_F(BmsBundleDataMgrTest, BundleExceptionHandler_0200, TestSize.Level0)
 {
     std::string moduleDir = "data/test/bundleDir";
     bool ret = BundleUtil::CreateDir(moduleDir);
@@ -5822,7 +5822,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetBundleStats_0400, Function | MediumTest | Leve
  * @tc.name: ClearData
  * @tc.desc: test ClearData of BmsExtensionClient
  */
-HWTEST_F(BmsBundleDataMgrTest, ClearData_0200, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, ClearData_0200, Function | MediumTest | Level2)
 {
     auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
     ASSERT_NE(bmsExtensionClient, nullptr);

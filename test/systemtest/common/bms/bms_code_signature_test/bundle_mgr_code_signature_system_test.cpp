@@ -228,7 +228,7 @@ void BundleMgrCodeSignatureSystemTest::DeleteSignatureFile() const
  * @tc.name: InstallCodeSignature
  * @tc.desc: Test the interface of StreamInstall
  */
-HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest001, TestSize.Level1)
+HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest001, TestSize.Level0)
 {
     auto name = std::string("InstallCodeSignatureTest_001");
     GTEST_LOG_(INFO) << name << " start";
@@ -245,7 +245,7 @@ HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest001, TestSize
  * @tc.name: InstallCodeSignature
  * @tc.desc: Test the interface of StreamInstall
  */
-HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest002, TestSize.Level1)
+HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest002, TestSize.Level0)
 {
     auto name = std::string("InstallCodeSignatureTest_002");
     GTEST_LOG_(INFO) << name << " start";
@@ -263,7 +263,7 @@ HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest002, TestSize
  * @tc.name: InstallCodeSignature
  * @tc.desc: Test the interface of StreamInstall
  */
-HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest003, TestSize.Level1)
+HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest003, TestSize.Level0)
 {
     auto name = std::string("InstallCodeSignatureTest_003");
     GTEST_LOG_(INFO) << name << " start";
@@ -282,7 +282,7 @@ HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest003, TestSize
  * @tc.name: InstallCodeSignature
  * @tc.desc: Test the interface of StreamInstall
  */
-HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest004, TestSize.Level1)
+HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest004, TestSize.Level0)
 {
     auto name = std::string("InstallCodeSignatureTest_004");
     GTEST_LOG_(INFO) << name << " start";
@@ -300,7 +300,7 @@ HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest004, TestSize
  * @tc.name: InstallCodeSignature
  * @tc.desc: Test the interface of StreamInstall
  */
-HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest005, TestSize.Level1)
+HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest005, TestSize.Level0)
 {
     auto name = std::string("InstallCodeSignatureTest_005");
     GTEST_LOG_(INFO) << name << " start";
@@ -455,7 +455,7 @@ HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest011, TestSize
  *           1. invalid code signature file path
  *           2. install failed
  */
-HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest012, TestSize.Level1)
+HWTEST_F(BundleMgrCodeSignatureSystemTest, InstallCodeSignatureTest012, TestSize.Level2)
 {
     auto name = std::string("InstallCodeSignatureTest_012");
     GTEST_LOG_(INFO) << name << " start";
