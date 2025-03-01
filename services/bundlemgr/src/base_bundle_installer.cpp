@@ -204,7 +204,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
         OHOS::system::SetParameter(ServiceConstants::BMS_DATA_PRELOAD, BMS_FALSE);
     }
     if (isPreBundleRecovered_ && result != ERR_OK && sysEventInfo_.callingUid != ServiceConstants::SHELL_UID &&
-        sysEventInfo_.callingUid != ServiceConstants::ROOT_UID) {
+        sysEventInfo_.callingUid != Constants::ROOT_UID) {
         LOG_E(BMS_TAG_INSTALLER, "install failed, result = %{public}d, only restore to preinstalled", result);
         result = ERR_APPEXECFWK_INSTALL_FAILED_AND_RESTORE_TO_PREINSTALLED;
     }
