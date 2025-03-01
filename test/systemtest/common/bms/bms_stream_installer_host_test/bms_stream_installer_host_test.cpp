@@ -85,7 +85,7 @@ void BmsStreamInstallerHostTest::TearDown() {}
  * @tc.name: Constructor
  * @tc.desc: Successful case of verifying Constructor.
  */
-HWTEST_F(BmsStreamInstallerHostTest, StreamInstallerHost_001, TestSize.Level1)
+HWTEST_F(BmsStreamInstallerHostTest, StreamInstallerHost_001, TestSize.Level0)
 {
     auto size = static_cast<int32_t>(streamInstallerHost_->funcMap_.size());
     EXPECT_EQ(size, FUNCTION_SIZE_OF_STREAM_INSTALL_HOST);
@@ -96,7 +96,7 @@ HWTEST_F(BmsStreamInstallerHostTest, StreamInstallerHost_001, TestSize.Level1)
  * @tc.name: OnRemoteRequest
  * @tc.desc: data is not write interface token, failed to verify OnRemoteRequest.
  */
-HWTEST_F(BmsStreamInstallerHostTest, StreamInstallerHost_002, TestSize.Level1)
+HWTEST_F(BmsStreamInstallerHostTest, StreamInstallerHost_002, TestSize.Level0)
 {
     uint32_t code = static_cast<uint32_t>(BundleStreamInstallerInterfaceCode::STREAM_INSTALL);
     MessageParcel data;
@@ -137,7 +137,7 @@ HWTEST_F(BmsStreamInstallerHostTest, StreamInstallerHost_003, TestSize.Level1)
  *           3.Trigger the mock function to return true.
  *           4.Verify the returned result successfully.
  */
-HWTEST_F(BmsStreamInstallerHostTest, StreamInstallerHost_004, TestSize.Level1)
+HWTEST_F(BmsStreamInstallerHostTest, StreamInstallerHost_004, TestSize.Level0)
 {
     uint32_t code = static_cast<uint32_t>(BundleStreamInstallerInterfaceCode::STREAM_INSTALL);
     MessageParcel data;
@@ -218,7 +218,7 @@ HWTEST_F(BmsStreamInstallerHostTest, StreamInstallerHost_007, TestSize.Level1)
  * @tc.name: OnRemoteRequest
  * @tc.desc: data is not write interface token, failed to verify OnRemoteRequest.
  */
-HWTEST_F(BmsStreamInstallerHostTest, UserMgrHost_001, TestSize.Level1)
+HWTEST_F(BmsStreamInstallerHostTest, UserMgrHost_001, TestSize.Level0)
 {
     uint32_t code = static_cast<uint32_t>(BundleUserMgrInterfaceCode::CREATE_USER);
     MessageParcel data;
@@ -253,7 +253,7 @@ HWTEST_F(BmsStreamInstallerHostTest, UserMgrHost_002, TestSize.Level1)
  *           2.data is write interface token.
  *           3.Verify the returned result successfully.
  */
-HWTEST_F(BmsStreamInstallerHostTest, UserMgrHost_003, TestSize.Level1)
+HWTEST_F(BmsStreamInstallerHostTest, UserMgrHost_003, TestSize.Level0)
 {
     uint32_t code = static_cast<uint32_t>(BundleUserMgrInterfaceCode::CREATE_USER);
     MessageParcel data;

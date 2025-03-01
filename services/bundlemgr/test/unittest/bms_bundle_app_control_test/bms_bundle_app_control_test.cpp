@@ -656,7 +656,7 @@ HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0200, Function | SmallTest | Le
  * @tc.require: issueI5MZ8C
  * @tc.desc: 1.GetDisposedStatus test
  */
-HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0300, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleAppControlTest, DisposedStatus_0300, Function | SmallTest | Level2)
 {
     Want want;
     want.SetAction("action.system.home");
@@ -1984,7 +1984,7 @@ HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_6800, Function | Sma
  * @tc.name: Test DeleteDisposedRule by AppControlManager
  * @tc.desc: 1.DeleteDisposedRule test
  */
-HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_6900, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_6900, Function | SmallTest | Level2)
 {
     auto impl = std::make_shared<AppControlManagerHostImpl>();
     ASSERT_NE(impl, nullptr);
@@ -2190,7 +2190,7 @@ HWTEST_F(BmsBundleAppControlTest, AppControlManagerHostImpl_7900, Function | Sma
  * @tc.name: Test SetUninstallDisposedRule by AppControlProxy
  * @tc.desc: 1.SetUninstallDisposedRule test
  */
-HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_0100, Function | SmallTest | Level2)
 {
     auto bundleMgrProxy = GetBundleMgrProxy();
     ASSERT_NE(bundleMgrProxy, nullptr);
@@ -2270,7 +2270,7 @@ HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_0500, Function | SmallTe
  * @tc.name: Test HandleGetUninstallDisposedRule by AppControlHost
  * @tc.desc: 1.HandleGetUninstallDisposedRule test
  */
-HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_0600, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleAppControlTest, UninstallDisposedRule_0600, Function | SmallTest | Level2)
 {
     std::shared_ptr<AppControlHost> appControlHost = std::make_shared<AppControlHost>();
     ASSERT_NE(appControlHost, nullptr);

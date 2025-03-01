@@ -479,7 +479,7 @@ HWTEST_F(BmsBundleInstallerProxyTest, StreamInstall_0300, Function | MediumTest 
  * @tc.desc: 1. open the hap file
  *           2. test WriteFile
  */
-HWTEST_F(BmsBundleInstallerProxyTest, WriteFile_0100, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleInstallerProxyTest, WriteFile_0100, Function | MediumTest | Level2)
 {
     sptr<IRemoteObject> object;
     BundleInstallerProxy bundleInstallerProxy(object);
@@ -511,7 +511,7 @@ HWTEST_F(BmsBundleInstallerProxyTest, WriteFile_0200, Function | MediumTest | Le
  * @tc.desc: 1. stream installer nullptr
  *           2. test WriteHapFileToStream
  */
-HWTEST_F(BmsBundleInstallerProxyTest, WriteHapFileToStream_0100, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleInstallerProxyTest, WriteHapFileToStream_0100, Function | MediumTest | Level2)
 {
     sptr<IRemoteObject> object;
     BundleInstallerProxy bundleInstallerProxy(object);
@@ -789,7 +789,7 @@ HWTEST_F(BmsBundleInstallerProxyTest, CopyPgoFileToService_0300, Function | Medi
  * @tc.desc: 1. write file to stream failed
  *           2. test GetFileNameByFilePath
  */
-HWTEST_F(BmsBundleInstallerProxyTest, GetFileNameByFilePath_0100, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleInstallerProxyTest, GetFileNameByFilePath_0100, Function | MediumTest | Level2)
 {
     sptr<IRemoteObject> object;
     BundleInstallerProxy bundleInstallerProxy(object);
@@ -823,7 +823,7 @@ HWTEST_F(BmsBundleInstallerProxyTest, SendInstallRequest_0100, Function | Medium
  * @tc.desc: 1. send request fail
  *           2. test InstallCloneApp
  */
-HWTEST_F(BmsBundleInstallerProxyTest, InstallCloneApp_0100, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleInstallerProxyTest, InstallCloneApp_0100, Function | MediumTest | Level2)
 {
     sptr<IRemoteObject> object;
     BundleInstallerProxy bundleInstallerProxy(object);

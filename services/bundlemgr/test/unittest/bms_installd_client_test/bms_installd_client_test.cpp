@@ -90,7 +90,7 @@ void BmsInstalldClientTest::TearDown()
  * @tc.name: CreateBundleDir
  * @tc.desc: Test whether CreateBundleDir is called normally.(bundleDir is empty)
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDir_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDir_0100, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_CreateBundleDir_0100 start";
     std::string bundleDir = EMPTY_STRING;
@@ -104,7 +104,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDir_0100, Test
  * @tc.name: CreateBundleDir
  * @tc.desc: Test whether CreateBundleDir is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDir_0200, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDir_0200, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_CreateBundleDir_0200 start";
     std::string bundleDir = BUNDLE_DIR;
@@ -152,7 +152,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractModuleFiles_0200, T
  * @tc.name: ExtractModuleFiles
  * @tc.desc: Test whether ExtractModuleFiles is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractModuleFiles_0300, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractModuleFiles_0300, TestSize.Level2)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_ExtractModuleFiles_0300 start";
     std::string srcModulePath = SRC_MODULE_PATH;
@@ -170,7 +170,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractModuleFiles_0300, T
  * @tc.name: ExtractFiles
  * @tc.desc: Test whether ExtractFiles is called normally.(extractParam.srcPath is empty)
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractFiles_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractFiles_0100, TestSize.Level2)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_ExtractFiles_0100 start";
     ExtractParam extractParam;
@@ -235,7 +235,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractHnpFiles_0100, Test
  * @tc.name: ExtractHnpFiles
  * @tc.desc: Test whether ExtractHnpFiles is called normally.(extractParam.targetPath is empty)
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractHnpFiles_0200, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractHnpFiles_0200, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_ExtractHnpFiles_0200 start";
     std::string hnpPackageInfo = "hnpPackageInfo";
@@ -269,7 +269,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractHnpFiles_0300, Test
  * @tc.name: ProcessBundleInstallNative
  * @tc.desc: Test whether ProcessBundleInstallNative is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ProcessBundleInstallNative_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ProcessBundleInstallNative_0100, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_ProcessBundleInstallNative_0100 start";
     std::string userId = std::to_string(USERID);
@@ -289,7 +289,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ProcessBundleInstallNative
  * @tc.name: ProcessBundleInstallNative
  * @tc.desc: Test whether ProcessBundleInstallNative is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ProcessBundleUnInstallNative_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ProcessBundleUnInstallNative_0100, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_ProcessBundleUnInstallNative_0100 start";
     std::string userId = std::to_string(USERID);
@@ -430,7 +430,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDataDir_0400, 
  * @tc.name: CreateBundleDataDir
  * @tc.desc: Test whether CreateBundleDataDir is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDataDir_0500, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDataDir_0500, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_CreateBundleDataDir_0500 start";
     CreateDirParam createDirParam;
@@ -480,7 +480,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_RemoveBundleDataDir_0200, 
  * @tc.name: RemoveBundleDataDir
  * @tc.desc: Test whether RemoveBundleDataDir is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_RemoveBundleDataDir_0300, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_RemoveBundleDataDir_0300, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_RemoveBundleDataDir_0300 start";
     std::string bundleName = BUNDLE_NAME;
@@ -525,7 +525,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_RemoveModuleDataDir_0200, 
  * @tc.name: RemoveModuleDataDir
  * @tc.desc: Test whether RemoveModuleDataDir is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_RemoveModuleDataDir_0300, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_RemoveModuleDataDir_0300, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_RemoveModuleDataDir_0300 start";
     std::string ModuleName = MODULE_NAME;
@@ -554,7 +554,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_RemoveDir_0100, TestSize.L
  * @tc.name: RemoveDir
  * @tc.desc: Test whether RemoveDir is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_RemoveDir_0200, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_RemoveDir_0200, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_RemoveDir_0200 start";
     std::string dir = DIR;
@@ -612,7 +612,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetBundleStats_0100, TestS
  * @tc.name: GetBundleStats
  * @tc.desc: Test whether GetBundleStats is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetBundleStats_0200, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetBundleStats_0200, TestSize.Level2)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_GetBundleStats_0200 start";
     std::string bundleName = BUNDLE_NAME;
@@ -630,7 +630,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetBundleStats_0200, TestS
  * @tc.name: SetDirApl
  * @tc.desc: Test whether SetDirApl is called normally.(dir is empty)
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_SetDirApl_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_SetDirApl_0100, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_SetDirApl_0100 start";
     std::string dir = EMPTY_STRING;
@@ -694,7 +694,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_SetDirApl_0400, TestSize.L
  * @tc.name: GetBundleCachePath
  * @tc.desc: Test whether GetBundleCachePath is called normally.(dir is empty)
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetBundleCachePath_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetBundleCachePath_0100, TestSize.Level2)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_GetBundleCachePath_0100 start";
     std::string dir = EMPTY_STRING;
@@ -724,7 +724,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetBundleCachePath_0200, T
  * @tc.name: ResetInstalldProxy
  * @tc.desc: Test whether ResetInstalldProxy is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ResetInstalldProxy_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ResetInstalldProxy_0100, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_ResetInstalldProxy_0100 start";
     installClient_->ResetInstalldProxy();
@@ -768,7 +768,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ScanDir_0200, TestSize.Lev
  * @tc.name: MoveFile
  * @tc.desc: Test whether MoveFile is called normally.(oldPath is empty)
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_MoveFile_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_MoveFile_0100, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_MoveFile_0100 start";
     std::string oldPath = EMPTY_STRING;
@@ -813,7 +813,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_MoveFile_0300, TestSize.Le
  * @tc.name: CopyFile
  * @tc.desc: Test whether CopyFile is called normally.(oldPath is empty)
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CopyFile_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CopyFile_0100, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_CopyFile_0100 start";
     std::string oldPath = EMPTY_STRING;
@@ -843,7 +843,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CopyFile_0200, TestSize.Le
  * @tc.name: CopyFile
  * @tc.desc: Test whether CopyFile is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CopyFile_0300, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CopyFile_0300, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_CopyFile_0300 start";
     std::string oldPath = OLD_PATH;
@@ -970,7 +970,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractDiffFiles_0300, Tes
  * @tc.name: ExtractDiffFiles
  * @tc.desc: Test whether ExtractDiffFiles is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractDiffFiles_0400, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ExtractDiffFiles_0400, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_ExtractDiffFiles_0400 start";
     std::string filePath = FILE_PATH;
@@ -1050,7 +1050,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ApplyDiffPatch_0400, TestS
  * @tc.name: IsExistDir
  * @tc.desc: Test whether IsExistDir is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_IsExistDir_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_IsExistDir_0100, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_IsExistDir_0100 start";
     std::string dir = DIR;
@@ -1065,7 +1065,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_IsExistDir_0100, TestSize.
  * @tc.name: IsDirEmpty
  * @tc.desc: Test whether IsDirEmpty is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_IsDirEmpty_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_IsDirEmpty_0100, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_IsDirEmpty_0100 start";
     std::string dir = DIR;
@@ -1080,7 +1080,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_IsDirEmpty_0100, TestSize.
  * @tc.name: ObtainQuickFixFileDir
  * @tc.desc: Test whether ObtainQuickFixFileDir is called normally.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ObtainQuickFixFileDir_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_ObtainQuickFixFileDir_0100, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsInstalldClientTest_ObtainQuickFixFileDir_0100 start";
     std::string dir = DIR;
@@ -1123,7 +1123,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_SetEncryptionPolicy_0100, 
  * @tc.name: DeleteEncryptionKeyId
  * @tc.desc: call DeleteEncryptionKeyId.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_DeleteEncryptionKeyId_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_DeleteEncryptionKeyId_0100, TestSize.Level0)
 {
     EncryptionParam encryptionParam("", "", 0, 100, EncryptionDirType::APP);
     ErrCode result = installClient_->DeleteEncryptionKeyId(encryptionParam);
@@ -1175,7 +1175,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_StopAOT_0100, TestSize.Lev
  * @tc.name: CreateBundleDataDirWithVector
  * @tc.desc: call CreateBundleDataDirWithVector.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDataDirWithVector_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDataDirWithVector_0100, TestSize.Level0)
 {
     std::vector<CreateDirParam> createDirParams;
     ASSERT_NE(installClient_, nullptr);
@@ -1188,7 +1188,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_CreateBundleDataDirWithVec
  * @tc.name: GetDiskUsage
  * @tc.desc: call GetDiskUsage.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetDiskUsage_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetDiskUsage_0100, TestSize.Level0)
 {
     std::string dir;
     bool isRealPath = true;
@@ -1203,7 +1203,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetDiskUsage_0100, TestSiz
  * @tc.name: GetDiskUsage
  * @tc.desc: call GetDiskUsage.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetDiskUsage_0200, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_GetDiskUsage_0200, TestSize.Level0)
 {
     std::string dir = "disk.path";
     bool isRealPath = true;
@@ -1261,7 +1261,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_IsExistFile_0100, TestSize
  * @tc.name: IsExistApFile
  * @tc.desc: call IsExistApFile.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_IsExistApFile_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_IsExistApFile_0100, TestSize.Level0)
 {
     std::string path = "path.test";
     bool isExist = true;
@@ -1275,7 +1275,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_IsExistApFile_0100, TestSi
  * @tc.name: VerifyCodeSignature
  * @tc.desc: call VerifyCodeSignature.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_VerifyCodeSignature_0100, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_VerifyCodeSignature_0100, TestSize.Level0)
 {
     CodeSignatureParam codeSignatureParam;
     codeSignatureParam.modulePath = "";
@@ -1289,7 +1289,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_VerifyCodeSignature_0100, 
  * @tc.name: VerifyCodeSignature
  * @tc.desc: call VerifyCodeSignature.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_VerifyCodeSignature_0200, TestSize.Level1)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldClientTest_VerifyCodeSignature_0200, TestSize.Level0)
 {
     CodeSignatureParam codeSignatureParam;
     codeSignatureParam.modulePath = "module.path";
@@ -1725,7 +1725,7 @@ HWTEST_F(BmsInstalldClientTest, BmsInstalldDeathRecipientTest_MoveFiles_0100, Te
  * @tc.name: CleanBundleDataDirByName
  * @tc.desc: call CleanBundleDataDirByName.
  */
-HWTEST_F(BmsInstalldClientTest, BmsInstalldDeathRecipientTest_CleanBundleDataDirByName_0100, TestSize.Level0)
+HWTEST_F(BmsInstalldClientTest, BmsInstalldDeathRecipientTest_CleanBundleDataDirByName_0100, TestSize.Level1)
 {
     ASSERT_NE(installClient_, nullptr);
     std::string bundleName;

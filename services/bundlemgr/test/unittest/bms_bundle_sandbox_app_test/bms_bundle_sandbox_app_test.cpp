@@ -704,7 +704,7 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1500, Function | SmallTest 
  * @tc.desc: 1.install sandbox app multiple times
  *           2.the sandbox app install successfully
  */
-HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1600, Function | SmallTest | Level1)
+HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1600, Function | SmallTest | Level2)
 {
     std::vector<std::string> filePaths;
     auto bundleFile1 = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
@@ -807,7 +807,7 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1800, Function | SmallTest 
  * @tc.desc: 1.install sandbox app multiple times
  *           2.the sandbox app install successfully
  */
-HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1900, Function | SmallTest | Level1)
+HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1900, Function | SmallTest | Level2)
 {
     std::vector<std::string> filePaths;
     auto bundleFile1 = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
@@ -1366,7 +1366,7 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1700, Function | SmallTes
  * @tc.name: InstallSandboxApp
  * @tc.desc: 1.Test the interface of InstallSandboxApp
  */
-HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1800, Function | SmallTest | Level1)
+HWTEST_F(BmsSandboxAppTest, BmsSandboxAppUnInstallTest_1800, Function | SmallTest | Level2)
 {
     auto installer = std::make_shared<BundleSandboxInstaller>();
     ClearDataMgr();
@@ -1463,7 +1463,7 @@ HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0200, Function | SmallTest | Lev
  *           2. the sandbox app install successfully
  *           3. get sandbox app bundleInfo information failed by invalid userId
  */
-HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0300, Function | SmallTest | Level1)
+HWTEST_F(BmsSandboxAppTest, BmsGETSandboxAppMSG_0300, Function | SmallTest | Level2)
 {
     std::vector<std::string> filePaths;
     auto bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
@@ -2005,7 +2005,7 @@ HWTEST_F(BmsSandboxAppTest, GetInnerBundleInfoByUid_0400, Function | SmallTest |
  * @tc.name: get sandbox app bundleInfo information
  * @tc.desc: 1. system run normally
  */
-HWTEST_F(BmsSandboxAppTest, GetInnerBundleInfoByUid_0500, Function | SmallTest | Level1)
+HWTEST_F(BmsSandboxAppTest, GetInnerBundleInfoByUid_0500, Function | SmallTest | Level2)
 {
     std::shared_ptr<BundleSandboxDataMgr> dataMgr =
         std::make_shared<BundleSandboxDataMgr>();
@@ -2288,7 +2288,7 @@ HWTEST_F(BmsSandboxAppTest, VerifyDependency_0200, Function | SmallTest | Level1
  * @tc.name: test RestoreSandboxPersistentInnerBundleInfo
  * @tc.desc: 1. test RestoreSandboxPersistentInnerBundleInfo is false
  */
-HWTEST_F(BmsSandboxAppTest, RestoreSandboxPersistentInnerBundleInfo_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsSandboxAppTest, RestoreSandboxPersistentInnerBundleInfo_0100, Function | SmallTest | Level2)
 {
     InnerBundleInfo innerBundleInfo;
     BundleSandboxDataMgr sundleSandboxDataMgr;

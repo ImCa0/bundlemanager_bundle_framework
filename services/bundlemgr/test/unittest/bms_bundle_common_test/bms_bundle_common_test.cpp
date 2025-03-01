@@ -111,7 +111,7 @@ HWTEST_F(BmsBundleCommonTest, CancelDelayTask_0200, Function | SmallTest | Level
  * @tc.name: test CheckAppInstallControl by InnerBundleInfo
  * @tc.desc: 1.CheckAppInstallControl test
  */
-HWTEST_F(BmsBundleCommonTest, CancelDelayTask_0300, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCommonTest, CancelDelayTask_0300, Function | SmallTest | Level2)
 {
     std::string queueName;
     SerialQueue serialQueue(queueName);
@@ -192,7 +192,7 @@ HWTEST_F(BmsBundleCommonTest, SingleDelayedTaskMgr_0100, Function | SmallTest | 
  * @tc.name: test GetExecuteTime
  * @tc.desc: 1.call GetExecuteTime, executeTime_ equal to now
  */
-HWTEST_F(BmsBundleCommonTest, SingleDelayedTaskMgr_0200, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleCommonTest, SingleDelayedTaskMgr_0200, Function | SmallTest | Level2)
 {
     std::string taskName = "SingleDelayedTaskMgr_0200";
     uint64_t delayedTimeMs = 50;

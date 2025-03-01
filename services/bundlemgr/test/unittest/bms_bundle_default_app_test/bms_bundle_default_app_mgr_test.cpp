@@ -648,7 +648,7 @@ HWTEST_F(BmsBundleDefaultAppMgrTest, SetDefaultApplicationInternal_0200, Functio
  * @tc.name: Test ResetDefaultApplication by DefaultAppMgr
  * @tc.desc: 1.ResetDefaultApplication
  */
-HWTEST_F(BmsBundleDefaultAppMgrTest, ResetDefaultApplication_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDefaultAppMgrTest, ResetDefaultApplication_0100, Function | SmallTest | Level2)
 {
     auto ret = DefaultAppMgr::GetInstance().ResetDefaultApplication(USER_ID, ABILITY_NAME);
     EXPECT_EQ(ERR_OK, ret);
@@ -710,7 +710,7 @@ HWTEST_F(BmsBundleDefaultAppMgrTest, IsBrowserWant_0300, Function | SmallTest | 
  * @tc.name: Test IsEmailWant by DefaultAppMgr
  * @tc.desc: 1.IsEmailWant
  */
-HWTEST_F(BmsBundleDefaultAppMgrTest, IsEmailWant_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDefaultAppMgrTest, IsEmailWant_0100, Function | SmallTest | Level2)
 {
     Want want;
     want.SetAction(EMAIL_ACTION);
@@ -905,7 +905,7 @@ HWTEST_F(BmsBundleDefaultAppMgrTest, MatchAppType_0200, Function | SmallTest | L
  * @tc.name: Test MatchAppType by DefaultAppMgr
  * @tc.desc: 1.MatchAppType
  */
-HWTEST_F(BmsBundleDefaultAppMgrTest, MatchAppType_0300, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDefaultAppMgrTest, MatchAppType_0300, Function | SmallTest | Level2)
 {
     std::string type;
     std::vector<Skill> skills;
@@ -996,7 +996,7 @@ HWTEST_F(BmsBundleDefaultAppMgrTest, GetBrokerBundleInfo_0300, Function | SmallT
  * @tc.name: Test IsSpecificMimeType by DefaultAppMgr
  * @tc.desc: 1.IsSpecificMimeType
  */
-HWTEST_F(BmsBundleDefaultAppMgrTest, IsSpecificMimeType_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDefaultAppMgrTest, IsSpecificMimeType_0100, Function | SmallTest | Level2)
 {
     std::string param = "***";
     auto ret = DefaultAppMgr::GetInstance().IsSpecificMimeType(param);

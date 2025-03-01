@@ -103,7 +103,7 @@ HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_0100, TestSize.Level1)
  * @tc.name: GetExistsCommonUserIds
  * @tc.desc: test Get Exists Common User Id (No user ID added)
  */
-HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_0200, TestSize.Level1)
+HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_0200, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsBundleInstallersTest_0200 start";
     std::set<int32_t> ret = bundleInstaller_->GetExistsCommonUserIds();
@@ -116,7 +116,7 @@ HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_0200, TestSize.Level1)
  * @tc.name: GetInstallerId
  * @tc.desc: test GetInstallerId
  */
-HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_0300, TestSize.Level1)
+HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_0300, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsBundleInstallersTest_0300 start";
     auto result = bundleInstaller_->GetInstallerId();
@@ -129,7 +129,7 @@ HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_0300, TestSize.Level1)
  * @tc.name: Install
  * @tc.desc: test Install (The parameter input is normal)
  */
-HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_0400, TestSize.Level1)
+HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_0400, TestSize.Level2)
 {
     GTEST_LOG_(INFO) << "BmsBundleInstallersTest_0400 start";
     InstallParam installParam;
@@ -276,7 +276,7 @@ HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_0900, TestSize.Level1)
  * @tc.name: UpdateInstallerState
  * @tc.desc: test UpdateInstallerState (The parameter input is InstallerState::INSTALL_BUNDLE_CHECKED)
  */
-HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_1000, TestSize.Level1)
+HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_1000, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsBundleInstallersTest_1000 start";
     bundleInstaller_->UpdateInstallerState(BaseBundleInstaller::InstallerState::INSTALL_BUNDLE_CHECKED);
@@ -313,7 +313,7 @@ HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_1100, TestSize.Level1)
  * @tc.name: Uninstall
  * @tc.desc: test Uninstall (The bundlename parameter is EMPTY_STRING)
  */
-HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_1200, TestSize.Level1)
+HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_1200, TestSize.Level2)
 {
     GTEST_LOG_(INFO) << "BmsBundleInstallersTest_1200 start";
     InstallParam installParam;
@@ -407,7 +407,7 @@ HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_1500, TestSize.Level1)
  * @tc.name: Uninstall
  * @tc.desc: test Uninstall (The bundlename parameter is EMPTY_STRING)
  */
-HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_1600, TestSize.Level1)
+HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_1600, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsBundleInstallersTest_1600 start";
     InstallParam installParam;
@@ -431,7 +431,7 @@ HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_1600, TestSize.Level1)
  * @tc.name: Uninstall
  * @tc.desc: test Uninstall (The modulePackage parameter is EMPTY_STRING)
  */
-HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_1700, TestSize.Level1)
+HWTEST_F(BmsBundleInstallersTest, BmsBundleInstallersTest_1700, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "BmsBundleInstallersTest_1700 start";
     InstallParam installParam;
