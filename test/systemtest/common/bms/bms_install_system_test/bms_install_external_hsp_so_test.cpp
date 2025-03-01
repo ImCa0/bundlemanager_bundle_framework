@@ -402,7 +402,7 @@ HWTEST_F(BmsInstallExternalHspSoTest, BMS_Install_Hsp_Full_Installation_0700, Fu
  *           2.install hsp without so and compressNativeLibs is true and the libIsolation is false
  *           3.check the libs path is exist and the installation is successful
  */
-HWTEST_F(BmsInstallExternalHspSoTest, BMS_Install_Hsp_Full_Installation_0800, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallExternalHspSoTest, BMS_Install_Hsp_Full_Installation_0800, Function | MediumTest | Level2)
 {
     auto res = InstallPathBundle(BUNDLE_PATH_2 + HSP_WITHOUT_SO_PATH4);
     EXPECT_EQ(res, OPERATION_SUCCESS);
@@ -446,7 +446,7 @@ HWTEST_F(BmsInstallExternalHspSoTest, BMS_Update_Install_Hsp_0100, Function | Me
  *           2.install and update hsp with so,the compressNativeLibs is false and the libIsolation is false
  *           3.check the libs path is not exist and the installation is successful
  */
-HWTEST_F(BmsInstallExternalHspSoTest, BMS_Update_Install_Hsp_0200, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallExternalHspSoTest, BMS_Update_Install_Hsp_0200, Function | MediumTest | Level2)
 {
     auto res = InstallPathBundle(BUNDLE_PATH_1 + HSP_INCLUDE_SO_PATH2);
     EXPECT_EQ(res, OPERATION_SUCCESS);
@@ -469,7 +469,7 @@ HWTEST_F(BmsInstallExternalHspSoTest, BMS_Update_Install_Hsp_0200, Function | Me
  *           2.install and update hsp with so,the compressNativeLibs is true and the libIsolation is true
  *           3.check the libs path is not exist and the installation is successful
  */
-HWTEST_F(BmsInstallExternalHspSoTest, BMS_Update_Install_Hsp_0300, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallExternalHspSoTest, BMS_Update_Install_Hsp_0300, Function | MediumTest | Level2)
 {
     auto res = InstallPathBundle(BUNDLE_PATH_1 + HSP_INCLUDE_SO_PATH3);
     EXPECT_EQ(res, OPERATION_SUCCESS);
@@ -564,7 +564,7 @@ HWTEST_F(BmsInstallExternalHspSoTest, BMS_Update_Install_Hsp_0600, Function | Me
  *           2.install hsp2 with so and compressNativeLibs is true and the libIsolation is true
  *           3.check the libs path is not exist and the installation is successful
  */
-HWTEST_F(BmsInstallExternalHspSoTest, BMS_Update_Install_Hsp_0700, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallExternalHspSoTest, BMS_Update_Install_Hsp_0700, Function | MediumTest | Level2)
 {
     auto res = InstallPathBundle(BUNDLE_PATH_1 + HSP_INCLUDE_SO_PATH1);
     EXPECT_EQ(res, OPERATION_SUCCESS);

@@ -1501,7 +1501,7 @@ HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_10000, Funct
  * @tc.desc: 1.system run normally
  *           2.GetAppPrivilegeLevel is empty
 */
-HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_11000, Function | SmallTest | Level1)
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_11000, Function | SmallTest | Level2)
 {
     std::string testRet = bundleMgrHostImpl_->GetAppPrivilegeLevel("", USERID);
     EXPECT_EQ(testRet, Constants::EMPTY_STRING);
@@ -1592,7 +1592,7 @@ HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_15000, Funct
  * @tc.name: test IsElementValid
  * @tc.desc: 1. IsElementValid failed
  */
-HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_16000, Function | SmallTest | Level1)
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_16000, Function | SmallTest | Level2)
 {
     Element element;
     element.bundleName = BUNDLE_NAME;
@@ -1610,7 +1610,7 @@ HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_16000, Funct
  * @tc.desc: 1.system run normally
  *           2.GetAppPrivilegeLevel is empty
 */
-HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_17000, Function | SmallTest | Level1)
+HWTEST_F(BmsBundlePermissionFalseTest, BmsBundlePermissionFalseTest_17000, Function | SmallTest | Level2)
 {
     std::vector<AbilityInfo> abilityInfos;
     bool testRet = bundleMgrHostImpl_->QueryAbilityInfosByUri("", abilityInfos);

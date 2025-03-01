@@ -80,7 +80,7 @@ HWTEST_F(AppExecFwkLogTest, AppLogWrapper_002, TestSize.Level0)
  * EnvConditions: NA
  * CaseDescription: invalid filename
  */
-HWTEST_F(AppExecFwkLogTest, AppLogWrapper_003, TestSize.Level0)
+HWTEST_F(AppExecFwkLogTest, AppLogWrapper_003, TestSize.Level1)
 {
     std::string fileName = "test.cpp";
     std::string exceptStr = "";

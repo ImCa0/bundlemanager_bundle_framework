@@ -379,7 +379,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_004, TestSize.Level1)
  *           2. metadataName is not empty
  *           3. metadataName cannot be found
  */
-HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_005, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_005, TestSize.Level0)
 {
     auto name = std::string("GetResourceConfigFile_005");
     GTEST_LOG_(INFO) << name << " start";
@@ -406,7 +406,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_005, TestSize.Level1)
  *           2. metadataName is not empty
  *           3. metadataName can be found
  */
-HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_006, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_006, TestSize.Level0)
 {
     auto name = std::string("GetResourceConfigFile_006");
     GTEST_LOG_(INFO) << name << " start";
@@ -534,7 +534,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_009, TestSize.Level1)
  *           1. metadataName is empty
  *           2. extensionAbilityInfo has only multiple metadata
  */
-HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_010, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_010, TestSize.Level0)
 {
     auto name = std::string("GetResourceConfigFile_010");
     GTEST_LOG_(INFO) << name << " start";
@@ -569,7 +569,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_010, TestSize.Level1)
  * @tc.desc: Test the interface of GetResConfigFile
  *           1. profile's suffix is not .json
  */
-HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_011, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_011, TestSize.Level0)
 {
     auto name = std::string("GetResourceConfigFile_011");
     GTEST_LOG_(INFO) << name << " start";
@@ -597,7 +597,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_011, TestSize.Level1)
  * @tc.desc: Test the interface of GetResConfigFile
  *           1. profile is empty file
  */
-HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_012, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_012, TestSize.Level0)
 {
     auto name = std::string("GetResourceConfigFile_012");
     GTEST_LOG_(INFO) << name << " start";
@@ -624,7 +624,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_012, TestSize.Level1)
  * @tc.desc: Test the interface of GetResConfigFile
  *           1. profile is not json-format
  */
-HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_013, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_013, TestSize.Level2)
 {
     auto name = std::string("GetResourceConfigFile_013");
     GTEST_LOG_(INFO) << name << " start";
@@ -976,7 +976,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_024, TestSize.Level1)
  * @tc.desc: Test the interface of GetResConfigFile
  *           1. profile's suffix is not .json
  */
-HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_025, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_025, TestSize.Level0)
 {
     auto name = std::string("GetResourceConfigFile_025");
     GTEST_LOG_(INFO) << name << " start";
@@ -1059,7 +1059,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_027, TestSize.Level1)
  * @tc.desc: Test the interface of GetResConfigFile
  *           1. profiles both have json-format file and non-json-format file
  */
-HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_028, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_028, TestSize.Level0)
 {
     auto name = std::string("GetResourceConfigFile_028");
     GTEST_LOG_(INFO) << name << " start";
@@ -1319,7 +1319,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_036, TestSize.Level1)
  *           1. metadataName is empty
  *           2. HapModuleInfo has only one metadata
  */
-HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_037, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_037, TestSize.Level2)
 {
     auto name = std::string("GetResourceConfigFile_037");
     GTEST_LOG_(INFO) << name << " start";
@@ -1410,7 +1410,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_039, TestSize.Level1)
  * @tc.desc: Test the interface of GetResConfigFile
  *           1. profile is empty file
  */
-HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_040, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetResourceConfigFile_040, TestSize.Level0)
 {
     auto name = std::string("GetResourceConfigFile_040");
     GTEST_LOG_(INFO) << name << " start";
@@ -1669,7 +1669,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetProfileFromAbility_003, TestSize.Level1)
  * @tc.desc: Test the interface of GetProfileFromExtension
  *           1. ExtensionAbilityInfo without resource path
  */
-HWTEST_F(BundleMgrClientSystemTest, GetProfileFromExtension_003, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetProfileFromExtension_003, TestSize.Level0)
 {
     auto name = std::string("GetProfileFromExtension_003");
     GTEST_LOG_(INFO) << name << " start";
@@ -1778,7 +1778,7 @@ HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfos_0001, TestSize.Le
  * @tc.name: QueryExtensionAbilityInfosV9
  * @tc.desc: Test the interface of QueryExtensionAbilityInfosV9
  */
-HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfosV9_0001, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfosV9_0001, TestSize.Level0)
 {
     auto name = std::string("QueryExtensionAbilityInfos_0001");
     GTEST_LOG_(INFO) << name << " start";
@@ -1825,7 +1825,7 @@ HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfosV9_0002, TestSize.
  * @tc.name: QueryExtensionAbilityInfosV9
  * @tc.desc: Test the interface of QueryExtensionAbilityInfosV9
  */
-HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfosV9_0003, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfosV9_0003, TestSize.Level0)
 {
     auto name = std::string("QueryExtensionAbilityInfos_0001");
     GTEST_LOG_(INFO) << name << " start";
@@ -1859,7 +1859,7 @@ HWTEST_F(BundleMgrClientSystemTest, QueryExtensionAbilityInfosV9_0003, TestSize.
  * @tc.desc: 1.Test the interface of GetSandboxAbilityInfo
  *           2.Install application
  */
-HWTEST_F(BundleMgrClientSystemTest, GetProfileFromHap001, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetProfileFromHap001, TestSize.Level0)
 {
     auto name = std::string("GetProfileFromHap001");
     GTEST_LOG_(INFO) << name << " start";
@@ -1922,7 +1922,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetProfileFromHap002, TestSize.Level1)
  * @tc.desc: 1.Test the interface of GetSandboxAbilityInfo
  *           2.Install application
  */
-HWTEST_F(BundleMgrClientSystemTest, GetHapModuleInfo001, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetHapModuleInfo001, TestSize.Level0)
 {
     auto name = std::string("GetHapModuleInfo001");
     GTEST_LOG_(INFO) << name << " start";
@@ -1983,7 +1983,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetBundlePackInfo001, TestSize.Level1)
  * @tc.desc: 1.install
  *           2.get uid by bundleName, then get bundleName by uid
  */
-HWTEST_F(BundleMgrClientSystemTest, GetNameForUid001, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetNameForUid001, TestSize.Level0)
 {
     auto name = std::string("GetNameForUid001");
     GTEST_LOG_(INFO) << name << " start";
@@ -2089,7 +2089,7 @@ HWTEST_F(BundleMgrClientSystemTest, CreateNewUser_003, Function | SmallTest | Le
  * @tc.desc: 1.Test the interface of GetSandboxAbilityInfo
  *           2.Install application
  */
-HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_001, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_001, TestSize.Level0)
 {
     BundleMgrClientImpl bundleMgrClientImpl;
     std::string profile = "[]";
@@ -2105,7 +2105,7 @@ HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_001, TestSize.Level1)
  * @tc.desc: 1.Test the interface of GetSandboxAbilityInfo
  *           2.Install application
  */
-HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_002, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_002, TestSize.Level0)
 {
     BundleMgrClientImpl bundleMgrClientImpl;
     bool res = bundleMgrClientImpl.IsFileExisted("");
@@ -2170,7 +2170,7 @@ HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_005, TestSize.Level1)
  * @tc.name: UninstallSandboxApp
  * @tc.desc: 1.Test the interface of UninstallSandboxApp
  */
-HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_006, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_006, TestSize.Level0)
 {
     BundleMgrClientImpl impl;
     sptr<IBundleMgr> proxy = GetBundleMgrProxy();
@@ -2228,7 +2228,7 @@ HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_007, TestSize.Level1)
  * @tc.name: GetSandboxExtAbilityInfos
  * @tc.desc: 1.Test the interface of GetSandboxExtAbilityInfos
  */
-HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_008, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, BundleMgrClientImpl_008, TestSize.Level0)
 {
     BundleMgrClientImpl impl;
     sptr<IBundleMgr> proxy = GetBundleMgrProxy();
@@ -2411,7 +2411,7 @@ HWTEST_F(BundleMgrClientSystemTest, VerifyManagerProxy_0100, TestSize.Level1)
  * @tc.name: RemoveFiles
  * @tc.desc: 1.Test the interface of RemoveFiles
  */
-HWTEST_F(BundleMgrClientSystemTest, VerifyManagerProxy_0200, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, VerifyManagerProxy_0200, TestSize.Level0)
 {
     sptr<ISystemAbilityManager> systemAbilityManager =
         SystemAbilityManagerClient::GetInstance().GetSystemAbilityManager();
@@ -2483,7 +2483,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetDirByBundleNameAndAppIndex_0001, TestSize
  * @tc.name: GetDirByBundleNameAndAppIndex
  * @tc.desc: Test GetDirByBundleNameAndAppIndex.
  */
-HWTEST_F(BundleMgrClientSystemTest, GetDirByBundleNameAndAppIndex_0002, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetDirByBundleNameAndAppIndex_0002, TestSize.Level0)
 {
     BundleMgrClientImpl impl;
     sptr<IBundleMgr> proxy = GetBundleMgrProxy();
@@ -2521,7 +2521,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetDirByBundleNameAndAppIndex_0003, TestSize
  * @tc.name: GetAllBundleDirs
  * @tc.desc: Test GetAllBundleDirs.
  */
-HWTEST_F(BundleMgrClientSystemTest, GetAllBundleDirs_0001, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetAllBundleDirs_0001, TestSize.Level0)
 {
     BundleMgrClientImpl impl;
     sptr<IBundleMgr> proxy = GetBundleMgrProxy();
@@ -2538,7 +2538,7 @@ HWTEST_F(BundleMgrClientSystemTest, GetAllBundleDirs_0001, TestSize.Level1)
  * @tc.name: GetAllBundleDirs
  * @tc.desc: Test GetAllBundleDirs.
  */
-HWTEST_F(BundleMgrClientSystemTest, GetAllBundleDirs_0002, TestSize.Level1)
+HWTEST_F(BundleMgrClientSystemTest, GetAllBundleDirs_0002, TestSize.Level0)
 {
     BundleMgrClientImpl impl;
     sptr<IBundleMgr> proxy = GetBundleMgrProxy();

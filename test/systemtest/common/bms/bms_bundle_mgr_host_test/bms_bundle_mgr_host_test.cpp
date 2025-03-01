@@ -95,7 +95,7 @@ HWTEST_F(BmsBundleMgrHostTest, HandleGetApplicationInfoWithIntFlagsV9_0100, Func
  * @tc.desc: 1. system running normally
  *           2. test HandleGetApplicationInfosWithIntFlags
  */
-HWTEST_F(BmsBundleMgrHostTest, HandleGetApplicationInfosWithIntFlags_0100, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleMgrHostTest, HandleGetApplicationInfosWithIntFlags_0100, Function | MediumTest | Level2)
 {
     BundleMgrHost bundleMgrHost;
     MessageParcel data;
@@ -455,7 +455,7 @@ HWTEST_F(BmsBundleMgrHostTest, HandleQueryKeepAliveBundleInfos_0100, Function | 
  * @tc.desc: 1. system running normally
  *           2. test HandleGetAbilityLabel
  */
-HWTEST_F(BmsBundleMgrHostTest, HandleGetAbilityLabel_0100, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleMgrHostTest, HandleGetAbilityLabel_0100, Function | MediumTest | Level2)
 {
     BundleMgrHost bundleMgrHost;
     MessageParcel data;
@@ -770,7 +770,7 @@ HWTEST_F(BmsBundleMgrHostTest, HandleGetBundleInstaller_0100, Function | MediumT
  * @tc.desc: 1. system running normally
  *           2. test HandleGetBundleUserMgr
  */
-HWTEST_F(BmsBundleMgrHostTest, HandleGetBundleUserMgr_0100, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleMgrHostTest, HandleGetBundleUserMgr_0100, Function | MediumTest | Level2)
 {
     BundleMgrHost bundleMgrHost;
     MessageParcel data;

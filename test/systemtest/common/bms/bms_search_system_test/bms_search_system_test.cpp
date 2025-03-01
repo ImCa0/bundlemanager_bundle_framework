@@ -314,7 +314,7 @@ void BmsSearchSystemTest::Uninstall(const std::string &bundleName, std::vector<s
  *           2.install the app
  *           3.query bundleInfo
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_0100, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_0100, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_0100" << std::endl;
     std::string appName = BASE_BUNDLE_NAME + "1";
@@ -354,7 +354,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_0100, Function | MediumTest | Level1)
  *           2.install the app
  *           3.query bundleInfo with abilities
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_0200, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_0200, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_SEARCH_0200" << std::endl;
     std::string appName = BASE_BUNDLE_NAME + "1";
@@ -417,7 +417,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_0300, Function | MediumTest | Level2)
  *           2.install the app
  *           3.query appinfo
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_0400, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_0400, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_SEARCH_0400" << std::endl;
     SetUpTestCase();
@@ -446,7 +446,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_0400, Function | MediumTest | Level1)
  *           2.install the app
  *           3.query appinfo with permission
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_0500, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_0500, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_SEARCH_0500" << std::endl;
     std::string appName = BASE_BUNDLE_NAME + "1";
@@ -507,7 +507,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_0600, Function | MediumTest | Level2)
  *           2.install the app
  *           3.query ".hap" information
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_0700, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_0700, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_SEARCH_0700" << std::endl;
     std::string hapFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
@@ -535,7 +535,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_0700, Function | MediumTest | Level1)
  *           2.install the app
  *           3.query ".hap" with ability information
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_0800, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_0800, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_SEARCH_0800" << std::endl;
     std::string hapFilePath = THIRD_BUNDLE_PATH + "bmsThirdBundle1.hap";
@@ -601,7 +601,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_0900, Function | MediumTest | Level2)
  *           2.install the app
  *           3.query UID by bundleName
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_1000, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_1000, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_SEARCH_1000" << std::endl;
     std::string bundleName = BASE_BUNDLE_NAME + "1";
@@ -654,7 +654,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_1100, Function | MediumTest | Level2)
  *           2.install the app
  *           3.query bundlenames by uid
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_1200, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_1200, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_SEARCH_1200" << std::endl;
     std::string appName = BASE_BUNDLE_NAME + "1";
@@ -686,7 +686,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_1200, Function | MediumTest | Level1)
  *           2.install the app
  *           3.query app permission by bundleName
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_1300, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_1300, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_SEARCH_1300" << std::endl;
     CommonTool commonTool;
@@ -726,7 +726,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_1300, Function | MediumTest | Level1)
  *           2.install the bundles
  *           3.query all bundleinfos
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_1400, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_1400, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_1400" << std::endl;
 
@@ -780,7 +780,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_1400, Function | MediumTest | Level1)
  * @tc.desc: 1.under '/system/app',there exist some bundles
  *           2.query all bundleinfos
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_1500, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_1500, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_1500" << std::endl;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
@@ -802,7 +802,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_1500, Function | MediumTest | Level1)
  *           2.install these bundles
  *           3.query all appinfos
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_1600, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_1600, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_1600" << std::endl;
 
@@ -859,7 +859,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_1600, Function | MediumTest | Level1)
  * @tc.desc: 1.there is only system app installed in system
  *           2.query all appinfos
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_1700, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_1700, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_1700" << std::endl;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
@@ -881,7 +881,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_1700, Function | MediumTest | Level1)
  *           2.install the app
  *           3.call GetBundleGids
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_1900, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_1900, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_1900" << std::endl;
     SetUpTestCase();
@@ -902,7 +902,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_1900, Function | MediumTest | Level1)
  *           2.install the app
  *           3.call GetAppType
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_2200, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_2200, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_2200" << std::endl;
     SetUpTestCase();
@@ -923,7 +923,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_2200, Function | MediumTest | Level1)
  *           2.install the app
  *           3.call GetBundleInfosByMetaData
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_2400, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_2400, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_2400" << std::endl;
     std::vector<std::string> resvec;
@@ -956,7 +956,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_2400, Function | MediumTest | Level1)
  *           2.install the app
  *           3.call GetAbilityLabel
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_2600, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_2600, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_2600" << std::endl;
     SetUpTestCase();
@@ -979,7 +979,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_2600, Function | MediumTest | Level1)
  *           2.install the app
  *           3.call QueryAbilityInfo
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_2700, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_2700, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_2700" << std::endl;
     SetUpTestCase();
@@ -1012,7 +1012,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_2700, Function | MediumTest | Level1)
  *           2.install the app
  *           3.call GetBundleInfo
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_2800, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_2800, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_2800" << std::endl;
     SetUpTestCase();
@@ -1043,7 +1043,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_2800, Function | MediumTest | Level1)
  *           2.install the app
  *           3.call GetApplicationInfo
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_2900, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_2900, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_2900" << std::endl;
     SetUpTestCase();
@@ -1073,7 +1073,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_2900, Function | MediumTest | Level1)
  *           2.install the app
  *           3.call GetHapModuleInfo
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_3000, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_3000, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_3000" << std::endl;
     SetUpTestCase();
@@ -1104,7 +1104,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_3000, Function | MediumTest | Level1)
  *           3.install the app
  *           4.call UnregisterBundleStatusCallback
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_3100, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_3100, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_3100" << std::endl;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();
@@ -1140,7 +1140,7 @@ HWTEST_F(BmsSearchSystemTest, BMS_Search_3100, Function | MediumTest | Level1)
  *           3.install the app
  *           4.call ClearBundleStatusCallback
  */
-HWTEST_F(BmsSearchSystemTest, BMS_Search_3200, Function | MediumTest | Level1)
+HWTEST_F(BmsSearchSystemTest, BMS_Search_3200, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Search_3200" << std::endl;
     sptr<BundleMgrProxy> bundleMgrProxy = GetBundleMgrProxy();

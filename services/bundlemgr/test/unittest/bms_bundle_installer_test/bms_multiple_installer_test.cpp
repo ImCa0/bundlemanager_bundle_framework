@@ -1217,7 +1217,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0100, Function | Small
  *             code than the entry hap.
  *           3.the installation result is failed.
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0200, Function | SmallTest | Level1)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_0200, Function | SmallTest | Level2)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
@@ -1513,7 +1513,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1200, Function | Small
  *             code than the feature hap installed previously.
  *           3.the installation result is successful.
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1300, Function | SmallTest | Level1)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1300, Function | SmallTest | Level2)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_SECOND;
@@ -1703,7 +1703,7 @@ HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_1900, Function | Small
  *           2.to install a feature hap C which has same package name and version code with hap A.
  *           3.the installation result is successfully.
  */
-HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2000, Function | SmallTest | Level1)
+HWTEST_F(BmsMultipleInstallerTest, MultipleHapsUpdateData_2000, Function | SmallTest | Level2)
 {
     std::vector<std::string> firstFilePaths;
     std::string firstBundleFile = RESOURCE_TEST_PATH;

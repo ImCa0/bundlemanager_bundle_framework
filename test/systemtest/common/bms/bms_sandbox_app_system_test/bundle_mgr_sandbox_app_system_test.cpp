@@ -386,7 +386,7 @@ void BundleMgrSandboxAppSystemTest::CheckSandboxAppInfo(const std::string &bundl
  * @tc.name: InstallSandboxApp
  * @tc.desc: Test the interface of InstallSandboxApp
  */
-HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest001, TestSize.Level1)
+HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest001, TestSize.Level0)
 {
     auto name = std::string("InstallSandboxAppTest_001");
     GTEST_LOG_(INFO) << name << " start";
@@ -418,7 +418,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest001, TestSize.Level
  * @tc.name: InstallSandboxApp
  * @tc.desc: Test the interface of InstallSandboxApp
  */
-HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest002, TestSize.Level1)
+HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest002, TestSize.Level0)
 {
     auto name = std::string("InstallSandboxAppTest002");
     GTEST_LOG_(INFO) << name << " start";
@@ -455,7 +455,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest002, TestSize.Level
  * @tc.name: InstallSandboxApp
  * @tc.desc: Test the interface of InstallSandboxApp
  */
-HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest003, TestSize.Level1)
+HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest003, TestSize.Level0)
 {
     auto name = std::string("InstallSandboxAppTest003");
     GTEST_LOG_(INFO) << name << " start";
@@ -486,7 +486,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest003, TestSize.Level
  * @tc.name: InstallSandboxApp
  * @tc.desc: Test the interface of InstallSandboxApp
  */
-HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest004, TestSize.Level1)
+HWTEST_F(BundleMgrSandboxAppSystemTest, InstallSandboxAppTest004, TestSize.Level0)
 {
     auto name = std::string("InstallSandboxAppTest004");
     GTEST_LOG_(INFO) << name << " start";
@@ -645,7 +645,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest003, TestSize.Lev
  * @tc.desc: Test the interface of UninstallSandboxApp
  *           1. Install application
  */
-HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest004, TestSize.Level1)
+HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest004, TestSize.Level2)
 {
     auto name = std::string("UninstallSandboxAppTest004");
     GTEST_LOG_(INFO) << name << " start";
@@ -690,7 +690,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest004, TestSize.Lev
  * @tc.desc: Test the interface of UninstallSandboxApp
  *           1. Install application
  */
-HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest005, TestSize.Level1)
+HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest005, TestSize.Level0)
 {
     auto name = std::string("UninstallSandboxAppTest004");
     GTEST_LOG_(INFO) << name << " start";
@@ -725,7 +725,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, UninstallSandboxAppTest005, TestSize.Lev
  * @tc.desc: Test the interface of UninstallSandboxApp
  *           1. Install application
  */
-HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxBundleInfoTest001, TestSize.Level1)
+HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxBundleInfoTest001, TestSize.Level0)
 {
     auto name = std::string("GetSandboxBundleInfoTest001");
     GTEST_LOG_(INFO) << name << " start";
@@ -760,7 +760,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxBundleInfoTest001, TestSize.Le
  *           1. Install application
  *           2. GetSandboxBundleInfo failed by empty
  */
-HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxBundleInfoTest002, TestSize.Level1)
+HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxBundleInfoTest002, TestSize.Level0)
 {
     auto name = std::string("GetSandboxBundleInfoTest001");
     GTEST_LOG_(INFO) << name << " start";
@@ -794,7 +794,7 @@ HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxBundleInfoTest002, TestSize.Le
  * @tc.desc: 1.Test the interface of GetSandboxAbilityInfo
  *           2.Install application
  */
-HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxAbilityInfoTest001, TestSize.Level1)
+HWTEST_F(BundleMgrSandboxAppSystemTest, GetSandboxAbilityInfoTest001, TestSize.Level0)
 {
     auto name = std::string("GetSandboxAbilityInfoTest001");
     GTEST_LOG_(INFO) << name << " start";
