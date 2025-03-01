@@ -2305,9 +2305,14 @@ private:
     void GetBundleWithExtensionAbilitiesV9(int32_t flags, HapModuleInfo &hapModuleInfo, int32_t appIndex = 0) const;
     IsolationMode GetIsolationMode(const std::string &isolationMode) const;
     void UpdateIsCompressNativeLibs();
-    void InnerProcessRequestPermissions(
-        const std::unordered_map<std::string, std::string> &moduleNameMap,
-        std::vector<RequestPermission> &requestPermissions) const;
+    void InnerPorcessModulePermissions(const InnerModuleInfo &info,
+        std::unordered_map<std::string, RequestPermission> &permissionMap,
+        const std::unordered_map<std::string, std::string> &moduleNameTypeMap) const;
+    bool ShouldReplace(const RequestPermission &oldPermission, const RequestPermission &newPermission,
+        const std::unordered_map<std::string, std::string> &moduleNameTypeMap) const;
+    bool ShouldReplaceWhenReasonIdNotZero(
+        const RequestPermission &oldPermission, const RequestPermission &newPermission,
+        const std::string &oldType, const std::string &newType) const;
     void PrintSetEnabledInfo(bool isEnabled, int32_t userId, int32_t appIndex,
         const std::string &bundleName, const std::string &caller) const;
     void GetPreInstallApplicationFlags(ApplicationInfo &appInfo) const;

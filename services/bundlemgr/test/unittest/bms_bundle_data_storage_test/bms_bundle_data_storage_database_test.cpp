@@ -3631,13 +3631,197 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerProcessRequestPermissions_0001, 
     moduleNameMap["feature"] = "feature";
 
     InnerBundleInfo innerBundleInfo;
-    innerBundleInfo.InnerProcessRequestPermissions(moduleNameMap, requestPermissions);
-    EXPECT_EQ(requestPermissions.size(), 1);
-    if (!requestPermissions.empty()) {
-        EXPECT_EQ(requestPermissions[0].reasonId, permission_7.reasonId);
-        EXPECT_EQ(requestPermissions[0].moduleName, permission_7.moduleName);
+    std::unordered_map<std::string, RequestPermission> permissionMap;
+    for (const auto &item : requestPermissions) {
+        auto iter = permissionMap.find(item.name);
+        if (iter == permissionMap.end()) {
+            permissionMap[item.name] = item;
+        } else {
+            if (innerBundleInfo.ShouldReplace(iter->second, item, moduleNameMap)) {
+                permissionMap[item.name] = item;
+            }
+        }
+    }
+    std::vector<RequestPermission> resultPermissions;
+    for (const auto &pair : permissionMap) {
+        resultPermissions.push_back(pair.second);
+    }
+    EXPECT_EQ(resultPermissions.size(), 1);
+    if (!resultPermissions.empty()) {
+        EXPECT_EQ(resultPermissions[0].reasonId, permission_7.reasonId);
+        EXPECT_EQ(resultPermissions[0].moduleName, permission_7.moduleName);
     }
 }
+
+/**
+ * @tc.number: ShouldReplace_0001
+ * @tc.name: test function ShouldReplace
+ * @tc.desc: test function ShouldReplace
+ */
+ HWTEST_F(BmsBundleDataStorageDatabaseTest, ShouldReplace_0001, Function | SmallTest | Level1)
+ {
+    std::unordered_map<std::string, std::string> moduleNameMap;
+    moduleNameMap["entry"] = "entry";
+    moduleNameMap["feature"] = "feature";
+    moduleNameMap["shared"] = "shared";
+
+    InnerBundleInfo innerBundleInfo;
+    RequestPermission permission;
+    RequestPermission permission2;
+
+    permission.name = "aaa";
+    permission.moduleName = "entry";
+    permission.reasonId = 0;
+    permission2.name = "aaa";
+    permission2.moduleName = "entry";
+    permission2.reasonId = 0;
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "entry";
+    permission.reasonId = 0;
+    permission2.name = "aaa";
+    permission2.moduleName = "feature";
+    permission2.reasonId = 0;
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "feature";
+    permission.reasonId = 0;
+    permission2.name = "aaa";
+    permission2.moduleName = "feature";
+    permission2.reasonId = 0;
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "entry";
+    permission.reasonId = 0;
+    permission2.name = "aaa";
+    permission2.moduleName = "entry";
+    permission2.reasonId = 100;
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "entry";
+    permission.reasonId = 0;
+    permission2.name = "aaa";
+    permission2.moduleName = "feature";
+    permission2.reasonId = 100;
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "entry";
+    permission.reasonId = 100;
+    permission2.name = "aaa";
+    permission2.moduleName = "entry";
+    permission2.reasonId = 0;
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "entry";
+    permission.reasonId = 100;
+    permission2.name = "aaa";
+    permission2.moduleName = "feature";
+    permission2.reasonId = 0;
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "feature";
+    permission.reasonId = 100;
+    permission2.name = "aaa";
+    permission2.moduleName = "entry";
+    permission2.reasonId = 0;
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "feature";
+    permission.reasonId = 100;
+    permission2.name = "aaa";
+    permission2.moduleName = "feature";
+    permission2.reasonId = 0;
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "feature";
+    permission.reasonId = 100;
+    permission2.name = "aaa";
+    permission2.moduleName = "entry";
+    permission2.reasonId = 100;
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "feature";
+    permission.reasonId = 200;
+    permission2.name = "aaa";
+    permission2.moduleName = "entry";
+    permission2.reasonId = 100;
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "feature";
+    permission.reasonId = 100;
+    permission2.name = "aaa";
+    permission2.moduleName = "feature";
+    permission2.reasonId = 100;
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "feature";
+    permission.reasonId = 100;
+    permission2.name = "aaa";
+    permission2.moduleName = "feature";
+    permission2.reasonId = 200;
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "entry";
+    permission.reasonId = 100;
+    permission2.name = "aaa";
+    permission2.moduleName = "entry";
+    permission2.reasonId = 100;
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "entry";
+    permission.reasonId = 100;
+    permission2.name = "aaa";
+    permission2.moduleName = "entry";
+    permission2.reasonId = 200;
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "entry";
+    permission.reasonId = 100;
+    permission2.name = "aaa";
+    permission2.moduleName = "feature";
+    permission2.reasonId = 100;
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+
+    permission.name = "aaa";
+    permission.moduleName = "entry";
+    permission.reasonId = 100;
+    permission2.name = "aaa";
+    permission2.moduleName = "feature";
+    permission2.reasonId = 200;
+    EXPECT_FALSE(innerBundleInfo.ShouldReplace(permission, permission2, moduleNameMap));
+    EXPECT_TRUE(innerBundleInfo.ShouldReplace(permission2, permission, moduleNameMap));
+ }
 
 /**
  * @tc.number: InnerBundleInfo_6500
