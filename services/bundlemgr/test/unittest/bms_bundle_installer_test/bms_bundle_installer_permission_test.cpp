@@ -407,7 +407,7 @@ HWTEST_F(BmsBundleInstallerPermissionTest, CreateBundleDataDirWithVector_0100, F
  * @tc.name: test GetBundleCachePath
  * @tc.desc: 1.Test the GetBundleCachePath of InstalldHostImpl without permission
 */
-HWTEST_F(BmsBundleInstallerPermissionTest, GetBundleCachePath_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleInstallerPermissionTest, GetBundleCachePath_0100, Function | SmallTest | Level2)
 {
     InstalldHostImpl installdHostImpl;
     std::string dir;
@@ -493,7 +493,7 @@ HWTEST_F(BmsBundleInstallerPermissionTest, CheckEncryption_0100, Function | Smal
  * @tc.name: test ExtractDriverSoFiles
  * @tc.desc: 1.Test the ExtractDriverSoFiles of InstalldHostImpl without permission
 */
-HWTEST_F(BmsBundleInstallerPermissionTest, ExtractDriverSoFiles_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleInstallerPermissionTest, ExtractDriverSoFiles_0100, Function | SmallTest | Level2)
 {
     InstalldHostImpl installdHostImpl;
     std::unordered_multimap<std::string, std::string> dirMap;

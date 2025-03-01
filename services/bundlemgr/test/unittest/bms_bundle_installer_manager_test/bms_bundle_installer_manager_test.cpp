@@ -82,7 +82,7 @@ void BundleInstallerManagerTest::TearDown()
  * @tc.name: test CreateInstallTask
  * @tc.desc: Verify function CreateInstallTask is called, receiver->GetResultCode() return value is ERR_OK
  */
-HWTEST_F(BundleInstallerManagerTest, BundleInstallerManagerTest_005, TestSize.Level1)
+HWTEST_F(BundleInstallerManagerTest, BundleInstallerManagerTest_005, TestSize.Level0)
 {
     sptr<MockStatusReceiver> receiver = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(receiver, nullptr);
@@ -100,7 +100,7 @@ HWTEST_F(BundleInstallerManagerTest, BundleInstallerManagerTest_005, TestSize.Le
  * @tc.name: test CreateRecoverTask
  * @tc.desc: Verify function CreateRecoverTask is called, receiver->GetResultCode() return value is ERR_OK
  */
-HWTEST_F(BundleInstallerManagerTest, BundleInstallerManagerTest_006, TestSize.Level1)
+HWTEST_F(BundleInstallerManagerTest, BundleInstallerManagerTest_006, TestSize.Level0)
 {
     sptr<MockStatusReceiver> receiver = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(receiver, nullptr);
@@ -118,7 +118,7 @@ HWTEST_F(BundleInstallerManagerTest, BundleInstallerManagerTest_006, TestSize.Le
  * @tc.name: test CreateInstallTask
  * @tc.desc: Verify function CreateInstallTask is called, receiver->GetResultCode() return value is ERR_OK
  */
-HWTEST_F(BundleInstallerManagerTest, BundleInstallerManagerTest_007, TestSize.Level1)
+HWTEST_F(BundleInstallerManagerTest, BundleInstallerManagerTest_007, TestSize.Level0)
 {
     sptr<MockStatusReceiver> receiver = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(receiver, nullptr);
@@ -138,7 +138,7 @@ HWTEST_F(BundleInstallerManagerTest, BundleInstallerManagerTest_007, TestSize.Le
  * @tc.name: test CreateInstallByBundleNameTask
  * @tc.desc: Verify function CreateInstallByBundleNameTask is called, receiver->GetResultCode() return value is ERR_OK
  */
-HWTEST_F(BundleInstallerManagerTest, BundleInstallerManagerTest_008, TestSize.Level1)
+HWTEST_F(BundleInstallerManagerTest, BundleInstallerManagerTest_008, TestSize.Level0)
 {
     sptr<MockStatusReceiver> receiver = new (std::nothrow) MockStatusReceiver();
     EXPECT_NE(receiver, nullptr);

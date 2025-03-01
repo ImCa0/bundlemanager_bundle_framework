@@ -566,7 +566,7 @@ HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_0500, Function | 
  * @tc.name: Test ComparePcIdString
  * @tc.desc: Verify the ComparePcIdString return GET_DEVICE_PROFILE_FAILED.
  */
-HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_0600, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_0600, Function | MediumTest | Level2)
 {
     BundleDistributedManager mgr;
     Want want;
@@ -825,7 +825,7 @@ HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_1700, Function | 
  * @tc.name: Test CheckAbilityEnableInstall
  * @tc.desc: Verify the CheckAbilityEnableInstall return false.
  */
-HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_1800, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_1800, Function | MediumTest | Level2)
 {
     BundleDistributedManager mgr;
     Want want;
@@ -970,7 +970,7 @@ HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_2800, Function | 
  * @tc.name: Test SendCallbackRequest
  * @tc.desc: Verify the SendCallbackRequest.
  */
-HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_2900, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleKitServiceBaseTest, BundleDistributedManager_2900, Function | MediumTest | Level2)
 {
     BundleDistributedManager mgr;
     QueryRpcIdParams param;

@@ -819,7 +819,7 @@ HWTEST_F(BmsBundleQuickFixMgrRdbTest, UpdateQuickFixStatus_0300, Function | Smal
  * @tc.name: CheckPatchNativeSoWithInstalledBundle
  * @tc.desc: Verification function CheckPatchNativeSoWithInstalledBundle.
  */
-HWTEST_F(BmsBundleQuickFixMgrRdbTest, CheckPatchNativeSoWithInstalledBundle_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleQuickFixMgrRdbTest, CheckPatchNativeSoWithInstalledBundle_0100, Function | SmallTest | Level2)
 {
     APP_LOGI("begin of CheckPatchNativeSoWithInstalledBundle_0100.");
     BundleInfo bundleInfo;

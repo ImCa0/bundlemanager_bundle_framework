@@ -2139,7 +2139,7 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_0700, Function | Smal
  * @tc.name: Test GetApplicationInfo
  * @tc.desc: 1.Test the GetApplicationInfo of InnerBundleInfo
  */
-HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_0800, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_0800, Function | SmallTest | Level2)
 {
     InnerBundleInfo info;
     InnerModuleInfo innerModuleInfo;
@@ -2181,7 +2181,7 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_0900, Function | Smal
  * @tc.name: Test GetInnerModuleInfoByModuleName
  * @tc.desc: 1.Test the GetInnerModuleInfoByModuleName of InnerBundleInfo
  */
-HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_1000, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_1000, Function | SmallTest | Level2)
 {
     InnerBundleInfo info;
     auto ret = info.GetInnerModuleInfoByModuleName("");
@@ -2561,7 +2561,7 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_2800, Function | Smal
  * @tc.name: Test GetInnerModuleInfoHnpInfo
  * @tc.desc: 1.Test the GetInnerModuleInfoHnpInfo of InnerBundleInfo
  */
-HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_2900, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_2900, Function | SmallTest | Level2)
 {
     InnerBundleInfo info;
     auto ret = info.GetInnerModuleInfoHnpInfo("");
@@ -3214,7 +3214,7 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_6300, Function | Smal
  * @tc.name: Test UpdateExtensionDataGroupInfo
  * @tc.desc: 1.Test the UpdateExtensionDataGroupInfo of InnerBundleInfo
  */
-HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_6400, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_6400, Function | SmallTest | Level2)
 {
     InnerBundleInfo bundleInfo;
     ExtensionAbilityInfo extensionAbilityInfo;
@@ -3661,7 +3661,7 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_6500, Function | Smal
  * @tc.name: Test innerBundleInfo equal operator
  * @tc.desc: Test the equal operator of InnerBundleInfo
  */
-HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_6600, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_6600, Function | SmallTest | Level2)
 {
     InnerBundleInfo innerBundleInfo;
     innerBundleInfo.UpdateOdid("developerId", "odid");
@@ -4071,7 +4071,7 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_9000, Function | Smal
  * @tc.name: Test GetBundleWithReqPermissionsV9
  * @tc.desc: Test the GetBundleWithReqPermissionsV9 of InnerBundleInfo
  */
-HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_9100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_9100, Function | SmallTest | Level2)
 {
     InnerBundleInfo info;
     InnerModuleInfo innerModuleInfo;
@@ -4700,7 +4700,7 @@ HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_12500, Function | Sma
  * @tc.name: Test GetAllDependentModuleNames
  * @tc.desc: Test the GetAllDependentModuleNames of InnerBundleInfo
  */
-HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_12600, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleDataStorageDatabaseTest, InnerBundleInfo_12600, Function | SmallTest | Level2)
 {
     InnerBundleInfo info;
     std::vector<std::string> dependentModuleNames;

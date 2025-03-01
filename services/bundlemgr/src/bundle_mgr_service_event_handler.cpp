@@ -3795,7 +3795,8 @@ void BMSEventHandler::InnerProcessStockBundleProvisionInfo()
     }
     std::unordered_set<std::string> allBundleNames;
     if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->GetAllAppProvisionInfoBundleName(allBundleNames)) {
-        LOG_W(BMS_TAG_DEFAULT, "GetAllAppProvisionInfoBundleName failed");
+        LOG_E(BMS_TAG_DEFAULT, "GetAllAppProvisionInfoBundleName failed");
+        return;
     }
     // get all installed bundleName
     std::vector<std::string> installedBundleNames = dataMgr->GetAllBundleName();

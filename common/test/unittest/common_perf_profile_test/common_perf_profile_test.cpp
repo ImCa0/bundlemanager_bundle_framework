@@ -137,7 +137,7 @@ HWTEST_F(CommonPerfProfileTest, SetBmsLoadTime_001, TestSize.Level0)
  * EnvConditions: NA
  * CaseDescription: verify bms load time can set correct when set invalid start or end time
  */
-HWTEST_F(CommonPerfProfileTest, SetBmsLoadTime_002, TestSize.Level0)
+HWTEST_F(CommonPerfProfileTest, SetBmsLoadTime_002, TestSize.Level1)
 {
     int64_t bmsLoadStartTime = 0;
     int64_t bmsLoadEndTime = 0;
@@ -194,7 +194,7 @@ HWTEST_F(CommonPerfProfileTest, SetBundleScanTime_001, TestSize.Level0)
  * EnvConditions: NA
  * CaseDescription: verify bundle scan time can set correct when set invalid start or end time
  */
-HWTEST_F(CommonPerfProfileTest, SetBundleScanTime_002, TestSize.Level0)
+HWTEST_F(CommonPerfProfileTest, SetBundleScanTime_002, TestSize.Level1)
 {
     int64_t scanStartTime = 0;
     int64_t scanEndTime = 0;
@@ -329,7 +329,7 @@ HWTEST_F(CommonPerfProfileTest, SetBundleInstallTime_001, TestSize.Level0)
  * EnvConditions: NA
  * CaseDescription: verify bundle install time can set correct when set first invalid start or end time
  */
-HWTEST_F(CommonPerfProfileTest, SetBundleInstallTime_002, TestSize.Level0)
+HWTEST_F(CommonPerfProfileTest, SetBundleInstallTime_002, TestSize.Level1)
 {
     int64_t installStartTime = 0;
     int64_t installEndTime = 0;
@@ -468,7 +468,7 @@ HWTEST_F(CommonPerfProfileTest, SetBundleUninstallTime_001, TestSize.Level0)
  * EnvConditions: NA
  * CaseDescription: verify bundle uninstall time can set correct when set the invalid start and end time
  */
-HWTEST_F(CommonPerfProfileTest, SetBundleUninstallTime_002, TestSize.Level0)
+HWTEST_F(CommonPerfProfileTest, SetBundleUninstallTime_002, TestSize.Level2)
 {
     int64_t uninstallStartTime = 0;
     int64_t uninstallEndTime = 0;
@@ -584,7 +584,7 @@ HWTEST_F(CommonPerfProfileTest, SetAmsLoadTime_001, TestSize.Level0)
  * EnvConditions: NA
  * CaseDescription: verify ams load time can set correct when set invalid start or end time
  */
-HWTEST_F(CommonPerfProfileTest, SetAmsLoadTime_002, TestSize.Level0)
+HWTEST_F(CommonPerfProfileTest, SetAmsLoadTime_002, TestSize.Level1)
 {
     int64_t amsLoadStartTime = 0;
     int64_t amsLoadEndTime = 0;
@@ -698,7 +698,7 @@ HWTEST_F(CommonPerfProfileTest, SetAppForkTime_001, TestSize.Level0)
  * EnvConditions: NA
  * CaseDescription: verify app fork time can set correct when set invalid start or end time
  */
-HWTEST_F(CommonPerfProfileTest, SetAppForkTime_002, TestSize.Level0)
+HWTEST_F(CommonPerfProfileTest, SetAppForkTime_002, TestSize.Level1)
 {
     int64_t forkStartTime = 0;
     int64_t forkEndTime = 0;
@@ -728,7 +728,7 @@ HWTEST_F(CommonPerfProfileTest, SetAppForkTime_002, TestSize.Level0)
  * EnvConditions: NA
  * CaseDescription: verify perf profile dump can set enable or disable
  */
-HWTEST_F(CommonPerfProfileTest, PerfProfileEnable_001, TestSize.Level0)
+HWTEST_F(CommonPerfProfileTest, PerfProfileEnable_001, TestSize.Level1)
 {
     bool profileFlag = false;
     PerfProfile::GetInstance().SetPerfProfileEnabled(false);

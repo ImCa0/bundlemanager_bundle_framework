@@ -175,7 +175,7 @@ HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerRdb_0050, Function | Smal
  * @tc.name: test AddAppRunningControlRule by AppControlManagerRdb
  * @tc.desc: 1.AddAppRunningControlRule test
  */
-HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerRdb_0060, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerRdb_0060, Function | SmallTest | Level2)
 {
     AppControlManagerRdb rdb;
     std::vector<AppRunningControlRule> controlRules;
@@ -273,7 +273,7 @@ HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerRdb_0120, Function | Smal
  * @tc.name: test DeleteDisposedStatus by AppControlManagerRdb
  * @tc.desc: 1.DeleteDisposedStatus test
  */
-HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerRdb_0130, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerRdb_0130, Function | SmallTest | Level2)
 {
     AppControlManagerRdb rdb;
     AppRunningControlRuleResult controlRuleResult;
@@ -436,7 +436,7 @@ HWTEST_F(BmsBundleMockAppControlTest, AppJumpInterceptorManagerRdb_0060, Functio
  * @tc.name: Test AddAppJumpControlRule by AppJumpInterceptorManagerRdb
  * @tc.desc: 1.AddAppJumpControlRule test
  */
-HWTEST_F(BmsBundleMockAppControlTest, AppJumpInterceptorManagerRdb_0070, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleMockAppControlTest, AppJumpInterceptorManagerRdb_0070, Function | SmallTest | Level2)
 {
     auto rdb = std::make_shared<AppJumpInterceptorManagerRdb>();
     ASSERT_NE(rdb, nullptr);
@@ -578,7 +578,7 @@ HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerHostImpl_0030, Function |
  * @tc.name: test DeleteAppJumpControlRule by AppControlManagerHostImpl
  * @tc.desc: 1.DeleteAppJumpControlRule test
  */
-HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerHostImpl_0040, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerHostImpl_0040, Function | SmallTest | Level2)
 {
     AppControlManagerHostImpl impl;
     std::vector<AppJumpControlRule> controlRules;
@@ -674,7 +674,7 @@ HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerHostImpl_0100, Function |
  * @tc.name: Test SetDisposedRule by AppControlManagerHostImpl
  * @tc.desc: 1.SetDisposedRule test
  */
-HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerHostImpl_0110, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleMockAppControlTest, AppControlManagerHostImpl_0110, Function | SmallTest | Level2)
 {
     AppControlManagerHostImpl impl;
     DisposedRule rule;

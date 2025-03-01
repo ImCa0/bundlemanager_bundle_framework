@@ -454,7 +454,7 @@ HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_0800, Funct
  *           3.overlay hsp is valid.
  *           4.install successfully, the lower version-code overlay module will be uninstalled.
  */
-HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_0900, Function | MediumTest | Level1)
+HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_0900, Function | MediumTest | Level2)
 {
     std::cout << "START Bms_Overlay_Internal_Install_0900" << std::endl;
     std::vector<std::string> bundlePaths = { INTERNAL_OVERLAY_TEST8_PATH };
@@ -482,7 +482,7 @@ HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_0900, Funct
  *           2.overlay hsp is valid.
  *           3.install successfully.
  */
-HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_1000, Function | MediumTest | Level1)
+HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_1000, Function | MediumTest | Level2)
 {
     std::cout << "START Bms_Overlay_Internal_Install_1000" << std::endl;
     std::vector<std::string> bundlePaths = { INTERNAL_OVERLAY_TEST9_PATH };
@@ -829,7 +829,7 @@ HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_2100, Funct
  *           3.install overlay hsp whose target module name is entry successfully.
  *           4.update overlay entry_hap.hap successfully.
  */
-HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_2200, Function | MediumTest | Level1)
+HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_2200, Function | MediumTest | Level2)
 {
     std::cout << "START Bms_Overlay_Internal_Install_2200" << std::endl;
     // install haps which modules are entry
@@ -873,7 +873,7 @@ HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_2200, Funct
  *           3.install overlay hsp whose target module name is entry successfully.
  *           4.update entry_hap.hap successfully and low version code overlay module is uninstalled.
  */
-HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_2300, Function | MediumTest | Level1)
+HWTEST_F(BmsOverlayInternalInstallTest, Bms_Overlay_Internal_Install_2300, Function | MediumTest | Level2)
 {
     std::cout << "START Bms_Overlay_Internal_Install_2300" << std::endl;
     // install haps which modules are entry

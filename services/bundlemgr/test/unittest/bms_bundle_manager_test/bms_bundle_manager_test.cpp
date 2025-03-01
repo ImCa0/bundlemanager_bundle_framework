@@ -802,7 +802,7 @@ HWTEST_F(BmsBundleManagerTest, QueryExtensionAbilityInfosV9_1300, Function | Sma
  * @tc.type: FUNC
  * @tc.require: issueI5MZ33
  */
-HWTEST_F(BmsBundleManagerTest, QueryExtensionAbilityInfosV9_1400, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleManagerTest, QueryExtensionAbilityInfosV9_1400, Function | SmallTest | Level2)
 {
     std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
     ErrCode installResult = InstallThirdPartyBundle(bundlePath);
@@ -1673,7 +1673,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0015, Function | SmallTest | Lev
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
 */
-HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0016, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0016, Function | SmallTest | Level2)
 {
     AbilityInfo abilityInfo;
     HapModuleInfo hapModuleInfo;
@@ -1750,7 +1750,7 @@ HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0018, Function | SmallTest | Lev
  * @tc.desc: 1.system run normally
  *           2.bundleInfos is empty
 */
-HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0019, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleManagerTest, bundleInfosFalse_0019, Function | SmallTest | Level2)
 {
     InnerBundleInfo info;
     GetBundleDataMgr()->bundleInfos_.clear();
@@ -1980,7 +1980,7 @@ HWTEST_F(BmsBundleManagerTest, SkillFalse_0005, Function | SmallTest | Level1)
  * @tc.name: test MatchMimeType
  * @tc.desc: 1.system run normally
 */
-HWTEST_F(BmsBundleManagerTest, SkillFalse_0006, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleManagerTest, SkillFalse_0006, Function | SmallTest | Level2)
 {
     struct Skill skill;
     bool ret = skill.MatchMimeType(".jpg");

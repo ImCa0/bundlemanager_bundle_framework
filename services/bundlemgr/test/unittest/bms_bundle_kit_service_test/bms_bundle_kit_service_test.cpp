@@ -1889,7 +1889,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleInfo_0100, Function | SmallTest | Lev
  * @tc.desc: 1.system run normal
  *           2.get bundle info failed
  */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleInfo_0200, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleKitServiceTest, GetBundleInfo_0200, Function | SmallTest | Level2)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
 
@@ -2054,7 +2054,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetBundleInfo_1000, Function | SmallTest | Lev
  * @tc.desc: 1.system run normally
  *           2.get all installed bundle info successfully
  */
-HWTEST_F(BmsBundleKitServiceTest, GetBundleInfos_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleKitServiceTest, GetBundleInfos_0100, Function | SmallTest | Level2)
 {
     MockInstallBundle(BUNDLE_NAME_DEMO, MODULE_NAME_DEMO, ABILITY_NAME_DEMO);
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
@@ -2377,7 +2377,7 @@ HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfos_0700, Function | SmallTest
  *           3.disable main app
  *           4.get all installed application info and the clones successfully
  */
-HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfos_0800, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleKitServiceTest, GetApplicationInfos_0800, Function | SmallTest | Level2)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     AddCloneInfo(BUNDLE_NAME_TEST, DEFAULT_USER_ID_TEST, TEST_APP_INDEX1);
@@ -2604,7 +2604,7 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0100, Function | SmallTest | 
  * @tc.desc: 1.system run normally
  *           2.get ability info failed
  */
-HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0200, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfo_0200, Function | SmallTest | Level2)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
 
@@ -3140,7 +3140,7 @@ HWTEST_F(BmsBundleKitServiceTest, QueryAbilityInfos_1300, Function | SmallTest |
  * @tc.desc: 1.system run normally
  *           2.get launch want successfully
  */
-HWTEST_F(BmsBundleKitServiceTest, GetLaunchWantForBundle_0100, Function | SmallTest | Level1)
+HWTEST_F(BmsBundleKitServiceTest, GetLaunchWantForBundle_0100, Function | SmallTest | Level2)
 {
     MockInstallBundle(BUNDLE_NAME_TEST, MODULE_NAME_TEST, ABILITY_NAME_TEST);
     Want want;

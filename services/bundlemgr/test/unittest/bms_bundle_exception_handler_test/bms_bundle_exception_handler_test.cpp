@@ -70,7 +70,7 @@ void BmsBundleExceptionHandlerTest::TearDown()
  * @tc.name: RemoveBundleAndDataDir
  * @tc.desc: test RemoveBundleAndDataDir
  */
-HWTEST_F(BmsBundleExceptionHandlerTest, RemoveBundleAndDataDirTest_0100, TestSize.Level1)
+HWTEST_F(BmsBundleExceptionHandlerTest, RemoveBundleAndDataDirTest_0100, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "RemoveBundleAndDataDirTest_0100 start";
     int32_t userId = 100;
@@ -112,7 +112,7 @@ HWTEST_F(BmsBundleExceptionHandlerTest, RemoveBundleAndDataDirTest_0300, TestSiz
  * @tc.name: RemoveBundleAndDataDir
  * @tc.desc: test RemoveBundleAndDataDir (Parameter bundledir is' ')
  */
-HWTEST_F(BmsBundleExceptionHandlerTest, RemoveBundleAndDataDirTest_0400, TestSize.Level1)
+HWTEST_F(BmsBundleExceptionHandlerTest, RemoveBundleAndDataDirTest_0400, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "RemoveBundleAndDataDirTest_0400 start";
     int32_t userId = 100;
@@ -126,7 +126,7 @@ HWTEST_F(BmsBundleExceptionHandlerTest, RemoveBundleAndDataDirTest_0400, TestSiz
  * @tc.name: HandleInvalidBundle
  * @tc.desc: test HandleInvalidBundle (Set the mark status to InstallExceptionStatus::INSTALL_ START)
  */
-HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0100, TestSize.Level1)
+HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0100, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "HandleInvalidBundleTest_0100 start";
     bool isBundleValid = true;
@@ -163,7 +163,7 @@ HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0200, TestSize.L
  * @tc.name: HandleInvalidBundle
  * @tc.desc: test HandleInvalidBundle (Set the mark status to InstallExceptionStatus::INSTALL_FINISH)
  */
-HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0300, TestSize.Level1)
+HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0300, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "HandleInvalidBundleTest_0300 start";
     bool isBundleValid = true;
@@ -180,7 +180,7 @@ HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0300, TestSize.L
  * @tc.name: HandleInvalidBundle
  * @tc.desc: test HandleInvalidBundle (Set the mark status to InstallExceptionStatus::INSTALL_START)
  */
-HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0400, TestSize.Level1)
+HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0400, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "HandleInvalidBundleTest_0400 start";
     bool isBundleValid = true;
@@ -197,7 +197,7 @@ HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0400, TestSize.L
  * @tc.name: HandleInvalidBundle
  * @tc.desc: test HandleInvalidBundle (Set the mark status to InstallExceptionStatus::UPDATING_EXISTED_START)
  */
-HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0500, TestSize.Level1)
+HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0500, TestSize.Level2)
 {
     GTEST_LOG_(INFO) << "HandleInvalidBundleTest_0500 start";
     bool isBundleValid = true;
@@ -256,7 +256,7 @@ HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0700, TestSize.L
  * @tc.name: HandleInvalidBundle
  * @tc.desc: test HandleInvalidBundle (Set the mark status to InstallExceptionStatus::UNINSTALL_PACKAGE_START)
  */
-HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0800, TestSize.Level1)
+HWTEST_F(BmsBundleExceptionHandlerTest, HandleInvalidBundleTest_0800, TestSize.Level0)
 {
     GTEST_LOG_(INFO) << "HandleInvalidBundleTest_0800 start";
     bool isBundleValid = true;

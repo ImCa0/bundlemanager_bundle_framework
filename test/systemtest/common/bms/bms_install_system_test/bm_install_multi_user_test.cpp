@@ -434,7 +434,7 @@ HWTEST_F(BmsInstallMultiUserTest, BMS_Install_multi_user_0500, Function | Medium
  *           3.install the same version-code hapB under the user 101 successfully
  *           4.query bundleInfo under user 100 and 101 successfully
  */
-HWTEST_F(BmsInstallMultiUserTest, BMS_Install_multi_user_0600, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallMultiUserTest, BMS_Install_multi_user_0600, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Install_multi_user_0600" << std::endl;
     std::vector<std::string> bundleFilePaths = { THIRD_BUNDLE_PATH + TEST_BUNDLE_HAPA };
@@ -513,7 +513,7 @@ HWTEST_F(BmsInstallMultiUserTest, BMS_Install_multi_user_0700, Function | Medium
  *           3.install the lower version-code hapA and hapB under the user 101 failed
  *           4.query bundleInfo under user 100 and 101 successfully
  */
-HWTEST_F(BmsInstallMultiUserTest, BMS_Install_multi_user_0800, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallMultiUserTest, BMS_Install_multi_user_0800, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Install_multi_user_0800" << std::endl;
     std::vector<std::string> bundleFilePaths = { THIRD_BUNDLE_PATH + TEST_BUNDLE_HAPA };
@@ -1059,7 +1059,7 @@ HWTEST_F(BmsInstallMultiUserTest, BMS_Install_multi_user_2600, Function | Medium
  *           3.updata install the lower version-code hapA and hapB under the user ALL_USERID failed
  *           4.query bundleInfo under user 100 and 101 successfully
  */
-HWTEST_F(BmsInstallMultiUserTest, BMS_Install_multi_user_2700, Function | MediumTest | Level1)
+HWTEST_F(BmsInstallMultiUserTest, BMS_Install_multi_user_2700, Function | MediumTest | Level2)
 {
     std::cout << "START BMS_Install_multi_user_2700" << std::endl;
     std::vector<std::string> bundleFilePaths = { THIRD_BUNDLE_PATH + TEST_BUNDLE_HAPA };
