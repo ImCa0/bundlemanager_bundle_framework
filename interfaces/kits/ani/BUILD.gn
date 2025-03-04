@@ -27,9 +27,11 @@ ohos_shared_library("anibundlemanager") {
     "${kits_path}/ani/common",
     "${kits_path}/js/common",
   ]
-  sources = [
-    "bundle_manager/ani_bundle_manager.cpp",
-    "common/common_fun_ani.cpp",
+  sources = [ "bundle_manager/ani_bundle_manager.cpp" ]
+
+  defines = [
+    "APP_LOG_TAG = \"BMS\"",
+    "LOG_DOMAIN = 0xD001120",
   ]
 
   deps = [
@@ -37,6 +39,7 @@ ohos_shared_library("anibundlemanager") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${kits_path}/js/common:bundle_napi_common",
+    "common:bms_ani_common",
   ]
 
   external_deps = [
@@ -44,6 +47,7 @@ ohos_shared_library("anibundlemanager") {
     "c_utils:utils",
     "common_event_service:cesfwk_core",
     "common_event_service:cesfwk_innerkits",
+    "hilog:libhilog",
     "ipc:ipc_core",
     "napi:ace_napi",
     "runtime_core:ani",
