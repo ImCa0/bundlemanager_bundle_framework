@@ -14,6 +14,7 @@
  */
 
 import { BundleInfo } from './BundleInfo';
+import { ApplicationInfo } from './ApplicationInfo';
 
 export type MyFun = (e: int) => void;
 export class BusinessError<T = void> {
@@ -208,6 +209,12 @@ declare namespace bundleManager {
 
   export enum ApplicationInfoFlag {
     FLAG_INSTALLED = 0x00000001,
+  }
+
+  export native function getApplicationInfoSync(bundleName: string, applicationFlags: int, userId: int): ApplicationInfo;
+
+  export function getApplicationInfoSync(bundleName: string, applicationFlags: int): ApplicationInfo{
+    return bundleManager.getApplicationInfoSync(bundleName, applicationFlags, -2);
   }
 }
 
