@@ -20,6 +20,12 @@
 
 namespace OHOS {
 namespace AppExecFwk {
+enum class UninstallType : int8_t{
+    NOT_UNINSTALL = 0,
+    NORMAL_UNINSTALL,
+    FORCED_UNINSTALL
+};
+    
 class PreInstallBundleInfo {
 public:
     /**
@@ -167,7 +173,7 @@ public:
      * @brief Is uninstalled or not.
      * @return Returns the isUninstalled.
      */
-    bool IsUninstalled() const
+    UninstallType GetIsUninstalled() const
     {
         return isUninstalled_;
     }
@@ -175,7 +181,7 @@ public:
      * @brief Set isUninstalled.
      * @param appType Indicates the removable to be set.
      */
-    void SetIsUninstalled(bool isUninstalled)
+    void SetIsUninstalled(UninstallType isUninstalled)
     {
         isUninstalled_ = isUninstalled;
     }
@@ -276,7 +282,7 @@ public:
 
 private:
     bool removable_ = true;
-    bool isUninstalled_ = false;
+    UninstallType isUninstalled_ = UninstallType::NOT_UNINSTALL;
     bool systemApp_ = false;
     // non pre-installed driver app also need to be pre-installed for new user
     bool isAdditionalApp_ = false;

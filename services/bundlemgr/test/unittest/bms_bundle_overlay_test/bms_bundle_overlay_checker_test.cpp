@@ -3185,7 +3185,7 @@ HWTEST_F(BmsBundleOverlayCheckerTest, BaseBundleInstaller_0300, Function | Small
     std::unordered_map<std::string, InnerBundleInfo> newInfos;
     std::unordered_map<std::string, InnerBundleInfo> infos;
     std::string bundleName;
-    bool isUninstalled = false;
+    UninstallType isUninstalled = UninstallType::NOT_UNINSTALL;
     bool isKeepData = false;
     std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
     std::vector<std::string> extensionDataGroupIds;

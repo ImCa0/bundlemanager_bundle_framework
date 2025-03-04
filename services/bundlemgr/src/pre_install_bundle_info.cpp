@@ -62,8 +62,8 @@ int32_t PreInstallBundleInfo::FromJson(const nlohmann::json &jsonObject)
         appType_, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
     BMSJsonUtil::GetBoolValueIfFindKey(jsonObject, jsonObjectEnd, REMOVABLE,
         removable_, false, parseResult);
-    BMSJsonUtil::GetBoolValueIfFindKey(jsonObject, jsonObjectEnd, IS_UNINSTALLED,
-        isUninstalled_, false, parseResult);
+    GetValueIfFindKey<UninstallType>(jsonObject, jsonObjectEnd, IS_UNINSTALLED,
+        isUninstalled_, JsonType::NUMBER, false, parseResult, ArrayType::NOT_ARRAY);
     BMSJsonUtil::GetStrValueIfFindKey(jsonObject, jsonObjectEnd, MODULE_NAME,
         moduleName_, false, parseResult);
     GetValueIfFindKey<uint32_t>(jsonObject, jsonObjectEnd, LABEL_ID,

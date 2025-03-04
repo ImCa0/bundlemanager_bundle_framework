@@ -1890,16 +1890,9 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
         auto hasBundleInstalled = dataMgr->GetBundleInfo(
             bundleName, static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
             hasInstalledInfo, Constants::ANY_USERID);
-        if (!hasBundleInstalled && mapIter->second.IsUninstalled()) {
+        if (!hasBundleInstalled && mapIter->second.GetIsUninstalled() != UninstallType::NOT_UNINSTALL) {
             LOG_W(BMS_TAG_DEFAULT, "app(%{public}s) has been uninstalled and do not OTA install",
                 bundleName.c_str());
-            if (!removable) {
-                std::vector<std::string> filePaths { scanPathIter };
-                if (!OTAInstallSystemBundle(filePaths, appType, removable)) {
-                    LOG_E(BMS_TAG_DEFAULT, "OTA Install prefab bundle(%{public}s) error", bundleName.c_str());
-                    SavePreInstallException(scanPathIter);
-                }
-            }
             continue;
         }
         std::vector<int32_t> currentBundleUserIds;
