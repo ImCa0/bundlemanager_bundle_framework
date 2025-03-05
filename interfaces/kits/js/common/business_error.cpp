@@ -160,6 +160,14 @@ constexpr const char* ERR_MSG_APP_DISTRIBUTION_TYPE_NOT_ALLOW_INSTALL =
     "Failed to install the HAP or HSP because the app distribution type is not allowed.";
 constexpr const char* ERR_MSG_INSTALL_FAILED_AND_RESTORE_TO_PREINSTALLED =
     "Failed to install the HAP and restore to preinstalled bundle.";
+constexpr const char* ERR_MSG_HOST_APPLICATION_PLUGIN_ID =
+    "The plugin id of host application is invalid.";
+constexpr const char* ERR_MSG_PLUGIN_ID_CHECK_ERROR =
+    "Failed to check plugin id between plugin and host application.";
+constexpr const char* ERR_MSG_CHECK_SUPPORT_PERMISSION =
+    "Failed to check the permission of host application.";
+constexpr const char* ERROR_MSG_DEVICE_NOT_SUPPORT_PLUGIN =
+    "Failed to install because current device not support plugin";
 
 static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_PERMISSION_DENIED_ERROR, ERR_MSG_PERMISSION_DENIED_ERROR },
@@ -244,7 +252,11 @@ static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_INSTALL_FAILED_INCONSISTENT_SIGNATURE, ERR_MSG_INSTALL_FAILED_INCONSISTENT_SIGNATURE },
     { ERROR_INVALID_UNINSTALL_RULE, ERR_MSG_INVALID_UNINSTALL_RULE },
     { ERROR_APP_DISTRIBUTION_TYPE_NOT_ALLOW_INSTALL, ERR_MSG_APP_DISTRIBUTION_TYPE_NOT_ALLOW_INSTALL },
-    { ERROR_INSTALL_FAILED_AND_RESTORE_TO_PREINSTALLED, ERR_MSG_INSTALL_FAILED_AND_RESTORE_TO_PREINSTALLED }
+    { ERROR_INSTALL_FAILED_AND_RESTORE_TO_PREINSTALLED, ERR_MSG_INSTALL_FAILED_AND_RESTORE_TO_PREINSTALLED },
+    { ERROR_HOST_APPLICATION_PLUGIN_ID, ERR_MSG_HOST_APPLICATION_PLUGIN_ID },
+    { ERROR_PLUGIN_ID_CHECK_ERROR, ERR_MSG_PLUGIN_ID_CHECK_ERROR},
+    { ERROR_CHECK_SUPPORT_PERMISSION, ERR_MSG_CHECK_SUPPORT_PERMISSION},
+    { ERROR_DEVICE_NOT_SUPPORT_PLUGIN, ERROR_MSG_DEVICE_NOT_SUPPORT_PLUGIN}
 };
 } // namespace
 
