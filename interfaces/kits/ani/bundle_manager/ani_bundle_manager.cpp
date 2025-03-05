@@ -34,6 +34,7 @@ using namespace OHOS;
 using namespace AppExecFwk;
 
 const std::string GET_BUNDLE_INFO = "GetBundleInfo";
+constexpr const char* GET_APPLICATION_INFO = "GetApplicationInfo";
 static ani_vm* g_vm;
 static std::mutex g_clearCacheListenerMutex;
 static std::shared_ptr<ClearCacheListener> g_clearCacheListener;
@@ -137,6 +138,47 @@ static ani_object GetBundleInfoForSelfSync(
     return objectBundleInfo;
 }
 
+static ani_object getApplicationInfoSync(
+    [[maybe_unused]] ani_env* env, ani_string aniBundleName, ani_int applicationFlags,ani_int userId)
+{
+    std::string bundleName = AniStrToString(env, aniBundleName);
+    if (bundleName.empty()) {
+        APP_LOGE("BundleName is empty");
+        return nullptr;
+    }
+
+    if (userId == Constants::UNSPECIFIED_USERID) {
+        userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    }
+
+    const Query query(bundleName, GET_APPLICATION_INFO, applicationFlags, userId);
+    {
+        std::shared_lock<std::shared_mutex> lock(g_cacheMutex);
+        auto item = g_cache.find(query);
+        if (item != g_cache.end()) {
+            return reinterpret_cast<ani_object>(item->second);
+        }
+    }
+
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("nullptr iBundleMgr");
+        return nullptr;
+    }
+    ApplicationInfo appInfo;
+    
+    ErrCode ret = iBundleMgr->GetApplicationInfoV9(bundleName, applicationFlags, userId, appInfo);
+    if (ret != ERR_OK) {
+        APP_LOGE("GetApplicationInfoV9 failed ret: %{public}d,userId: %{public}d", ret, getuid());
+        return nullptr;
+    }
+
+    ani_object objectApplicationInfo = CommonFunAni::ConvertApplicationInfo(env, appInfo);
+    CheckToCache(env, appInfo.uid, IPCSkeleton::GetCallingUid(), query, objectApplicationInfo);
+
+    return objectApplicationInfo;
+}
+
 ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
 {
     ani_env* env;
@@ -157,6 +199,10 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
             "IsApplicationEnabledSync", "Lstd/core/String;:Z", reinterpret_cast<void*>(IsApplicationEnabledSync) },
         ani_native_function { "GetBundleInfoForSelfSync", "I:LBundleInfo/BundleInfo;",
             reinterpret_cast<void*>(GetBundleInfoForSelfSync) },
+        ani_native_function {
+            "getApplicationInfoSync",
+            "Lstd/core/String;II:LApplicationInfo/ApplicationInfo;",
+            reinterpret_cast<void*>(getApplicationInfoSync) },
     };
 
     if (ANI_OK != env->Class_BindNativeMethods(cls, methods.data(), methods.size())) {
