@@ -196,6 +196,7 @@ enum class BundleMgrInterfaceCode : uint32_t {
     GET_ALL_BUNDLE_CACHE = 171,
     CLEAN_ALL_BUNDLE_CACHE = 172,
     GET_SIMPLE_APP_INFO_FOR_UID = 173,
+    GET_BUNDLE_ARCHIVE_INFO_EXT = 178,
 };
 
 /* SAID: 401-85 Interface No.85 subservice also provides the following interfaces */

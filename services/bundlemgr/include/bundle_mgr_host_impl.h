@@ -1051,6 +1051,8 @@ public:
     virtual ErrCode GetDirByBundleNameAndAppIndex(const std::string &bundleName, const int32_t appIndex,
         std::string &dataDir) override;
     virtual ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) override;
+    virtual ErrCode GetBundleArchiveInfoExt(const std::string &hapFilePath, int32_t fd,
+        int32_t flags, BundleInfo &bundleInfo) override;
 
 private:
     const std::shared_ptr<BundleDataMgr> GetDataMgrFromService();

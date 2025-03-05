@@ -76,6 +76,7 @@ public:
     bool DetermineCloneNum(const std::string &bundleName, const std::string &appIdentifier, int32_t &cloneNum);
     std::string GetCompatibleDeviceType(const std::string &bundleName);
     bool IsNeedToSkipPreBundleInstall();
+    ErrCode GetBundleArchiveInfoExt(const std::string &hapFilePath, int32_t fd, BundleInfo &bundleInfo);
 private:
     bool OpenHandler();
     static BmsExtension bmsExtension_;
