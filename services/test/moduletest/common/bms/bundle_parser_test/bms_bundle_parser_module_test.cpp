@@ -109,7 +109,7 @@ HWTEST_F(BmsBundleParserModuleTest, InvalidBundleProfileName_0300, Function | Me
 /**
  * @tc.number: RepeatBundleParser_0400
  * @tc.name: Test parse a bundle ten times success
- * @tc.desc: parser a bundle ten times
+ * @tc.desc: parser a bundle ten times.
  */
 HWTEST_F(BmsBundleParserModuleTest, RepeatBundleParser_0400, Function | MediumTest | Level1)
 {
