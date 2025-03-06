@@ -1474,17 +1474,17 @@ ErrCode InstalldHostImpl::Mkdir(
     const std::string &dir, const int32_t mode, const int32_t uid, const int32_t gid)
 {
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
-        LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
+        LOG_E(BMS_TAG_INSTALLD, "senlin installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
     }
-    LOG_D(BMS_TAG_INSTALLD, "Mkdir start %{public}s", dir.c_str());
+    LOG_I(BMS_TAG_INSTALLD, "senlin Mkdir start %{public}s", dir.c_str());
     if (dir.empty()) {
-        LOG_E(BMS_TAG_INSTALLD, "Calling the function Mkdir with invalid param");
+        LOG_E(BMS_TAG_INSTALLD, "senlin Calling the function Mkdir with invalid param");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
 
     if (!InstalldOperator::MkOwnerDir(dir, mode, uid, gid)) {
-        LOG_E(BMS_TAG_INSTALLD, "Mkdir %{public}s failed errno:%{public}d", dir.c_str(), errno);
+        LOG_E(BMS_TAG_INSTALLD, "senlin Mkdir %{public}s failed errno:%{public}d", dir.c_str(), errno);
         return ERR_APPEXECFWK_INSTALLD_MKDIR_FAILED;
     }
     if (dir.find(ServiceConstants::SCREEN_LOCK_FILE_DATA_PATH) == 0) {
