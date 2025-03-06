@@ -1153,7 +1153,7 @@ ErrCode InstalldHostImpl::GetDiskUsageFromPath(const std::vector<std::string> &p
 
 ErrCode InstalldHostImpl::CleanBundleDataDir(const std::string &dataDir)
 {
-    LOG_D(BMS_TAG_INSTALLD, "InstalldHostImpl::CleanBundleDataDir start");
+    LOG_I(BMS_TAG_INSTALLD, "InstalldHostImpl::CleanBundleDataDir start");
     if (!InstalldPermissionMgr::VerifyCallingPermission(Constants::FOUNDATION_UID)) {
         LOG_E(BMS_TAG_INSTALLD, "installd permission denied, only used for foundation process");
         return ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED;
