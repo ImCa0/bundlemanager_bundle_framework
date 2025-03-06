@@ -289,6 +289,8 @@ private:
     ErrCode CreateBundleDataDirWithEl(const CreateDirParam &createDirParam);
     ErrCode CreateCommonDataDir(const CreateDirParam &createDirParam, const std::string &el);
     ErrCode CreateEl2DataDir(const CreateDirParam &createDirParam);
+    ErrCode CreateEl1UserShaderCache(const CreateDirParam &createDirParam, unsigned int hapFlags);
+    ErrCode RemoveEl1UserShaderCache(const std::string &bundleName, int32_t userId);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

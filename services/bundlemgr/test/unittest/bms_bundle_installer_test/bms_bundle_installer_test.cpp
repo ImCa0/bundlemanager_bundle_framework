@@ -169,6 +169,7 @@ public:
     void ClearBundleInfo();
     void ClearDataMgr();
     void ResetDataMgr();
+    bool CheckShaderCachePathExist(const std::string &bundleName, const int32_t &userId) const;
 
 private:
     std::shared_ptr<BundleInstallerManager> manager_ = nullptr;
@@ -500,6 +501,68 @@ void BmsBundleInstallerTest::ClearBundleInfo()
     // clear innerBundleInfo from data storage
     bool result = dataStorage->DeleteStorageBundleInfo(innerBundleInfo);
     EXPECT_TRUE(result) << "the bundle info in db clear fail: " << BUNDLE_NAME;
+}
+
+bool BmsBundleInstallerTest::CheckShaderCachePathExist(const std::string &bundleName, const int32_t &userId) const
+{
+    bool isExist = false;
+    std::string newShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    newShaderCachePath = newShaderCachePath.replace(newShaderCachePath.find("%"), 1, std::to_string(userId));
+    newShaderCachePath = newShaderCachePath + bundleName +
+        ServiceConstants::PATH_SEPARATOR + ServiceConstants::SHADER_CACHE;
+    if (access(newShaderCachePath.c_str(), F_OK) == 0) {
+        isExist = true;
+    }
+    return isExist;
+}
+
+/**
+ * @tc.number: ShaderCache_0010
+ * @tc.name: test the right system bundle file can be installed
+ * @tc.desc: 1.the system bundle shader cache path exist
+ */
+HWTEST_F(BmsBundleInstallerTest, ShaderCache_0010, Function | SmallTest | Level0)
+{
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
+    bool result = InstallSystemBundle(bundleFile);
+    result = CheckShaderCachePathExist(BUNDLE_NAME, USERID);
+    EXPECT_TRUE(result) << "the shader cache path does not exist: " << bundleFile;
+    BaseBundleInstaller installer;
+    // test CleanEl1UserShaderCache
+    setuid(Constants::FOUNDATION_UID);
+    ErrCode ret = installer.CleanEl1UserShaderCache(BUNDLE_NAME, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+    ClearBundleInfo();
+    // test bundle is not exist
+    ret = installer.DeleteCloudShader(BUNDLE_NAME, USERID);
+
+    InstalldHostImpl impl;
+    std::string el1ShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    el1ShaderCachePath = el1ShaderCachePath.replace(el1ShaderCachePath.find("%"), 1, std::to_string(USERID));
+    el1ShaderCachePath = el1ShaderCachePath + BUNDLE_NAME + ServiceConstants::PATH_SEPARATOR +
+        ServiceConstants::SHADER_CACHE;
+    ret = impl.RemoveEl1UserShaderCache(el1ShaderCachePath);
+    EXPECT_EQ(ret, ERR_OK);
+
+    CreateDirParam createDirParam2;
+    createDirParam2.bundleName = BUNDLE_NAME;
+    createDirParam2.userId = USERID;
+    createDirParam2.uid = INVAILD_CODE;
+    createDirParam2.gid = INVAILD_CODE;
+    createDirParam2.apl = TEST_STRING;
+    createDirParam2.isPreInstallApp = false;
+    ret = impl.CreateEl1UserShaderCache(el1ShaderCachePath);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED);
+
+    CreateDirParam createDirParam2;
+    createDirParam2.bundleName = BUNDLE_NAME;
+    createDirParam2.userId = USERID;
+    createDirParam2.uid = ZERO_CODE;
+    createDirParam2.gid = ZERO_CODE;
+    createDirParam2.apl = TEST_APL_INVALID;
+    createDirParam2.isPreInstallApp = false;
+    ret = impl.CreateEl1UserShaderCache(el1ShaderCachePath);
+    EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
