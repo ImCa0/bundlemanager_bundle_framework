@@ -6573,6 +6573,9 @@ ErrCode BaseBundleInstaller::MarkInstallFinish()
         LOG_W(BMS_TAG_INSTALLER, "mark finish failed");
         return ERR_APPEXECFWK_GET_INSTALL_TEMP_BUNDLE_ERROR;
     }
+	for (auto item : info.GetInnerAbilityInfos()) {
+		HasEntryAbility(item);
+	}
     info.SetBundleStatus(InnerBundleInfo::BundleStatus::ENABLED);
     info.SetInstallMark(bundleName_, info.GetCurModuleName(), InstallExceptionStatus::INSTALL_FINISH);
     if (!InitDataMgr()) {
@@ -6598,6 +6601,31 @@ ErrCode BaseBundleInstaller::MarkInstallFinish()
         return ERR_APPEXECFWK_UPDATE_BUNDLE_ERROR;
     }
     return ERR_OK;
+}
+
+bool BaseBundleInstaller::HasEntryAbility(const AbilityInfo &item)
+{
+    auto ability = item.second;
+    for (auto skill : ability.skillInfos) {
+        bool flag1 = false;
+        bool flag2 = false;
+        for (auto& action : skill.actions) {
+            if (action.find("action.system.home") != std::string::npos || 
+                action.find("ohos.want.action.home") != std::string::npos) {
+                flag1 = true;
+            }
+        }
+        for (auto& entry : skill.entries) {
+            if (entry.find("entry.system.home") != std::string::npos) {
+                flag2 = true;
+            }
+        }
+        if (flag1 && flag2) {
+            LOG_E(BMS_TAG_INSTALLER, "hsp has entry ability666");
+            return true;
+        }
+    }
+    return false;
 }
 
 bool BaseBundleInstaller::HasDriverExtensionAbility(const std::string &bundleName)
