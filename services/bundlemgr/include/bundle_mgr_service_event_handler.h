@@ -670,6 +670,8 @@ private:
     void CleanTempDir() const;
     bool CheckIsBundleUpdatedByHapPath(const BundleInfo &bundleInfo);
     void CheckBundleProvisionInfo();
+    void InnerProcessCheckNewShaderCacheDir();
+    void CleanAllBundleNewShaderCache();
     // Used to mark Whether trigger OTA check
     bool needRebootOta_ = false;
     // Used to notify bundle scan status

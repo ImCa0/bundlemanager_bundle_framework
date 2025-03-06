@@ -874,7 +874,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
 
             userGuard.Dismiss();
         }
-        ErrCode res = CleanShaderCache(bundleName_);
+        ErrCode res = CleanShaderCache(bundleName_, userId_);
         if (res != ERR_OK) {
             LOG_NOFUNC_I(BMS_TAG_INSTALLER, "%{public}s clean shader fail %{public}d", bundleName_.c_str(), res);
         }
@@ -1702,7 +1702,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return result;
     }
 
-    result = DeleteShaderCache(bundleName);
+    result = DeleteShaderCache(bundleName, userId_);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "fail to DeleteShaderCache, error is %{public}d", result);
         return result;
@@ -1745,6 +1745,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     if (!PatchDataMgr::GetInstance().DeleteInnerPatchInfo(bundleName)) {
         LOG_E(BMS_TAG_INSTALLER, "DeleteInnerPatchInfo failed, bundleName: %{public}s", bundleName.c_str());
     }
+    DeleteCloudShader(bundleName);
     return ERR_OK;
 }
 
@@ -3063,7 +3064,7 @@ ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
         }
     }
 
-    result = CreateShaderCache(info.GetBundleName(), createDirParam.uid, createDirParam.gid);
+    result = CreateShaderCache(info.GetBundleName(), createDirParam.uid, createDirParam.gid, userId_;
     if (result != ERR_OK) {
         LOG_W(BMS_TAG_INSTALLER, "fail to create shader cache, error is %{public}d", result);
     }
@@ -6332,28 +6333,48 @@ bool BaseBundleInstaller::IsRdDevice() const
     return false;
 }
 
-ErrCode BaseBundleInstaller::CreateShaderCache(const std::string &bundleName, int32_t uid, int32_t gid) const
+ErrCode BaseBundleInstaller::CreateShaderCache(const std::string &bundleName,
+    int32_t uid, int32_t gid, int32_t userId) const
 {
     std::string shaderCachePath;
     shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleName);
-    LOG_D(BMS_TAG_INSTALLER, "CreateShaderCache %{public}s", shaderCachePath.c_str());
-    return InstalldClient::GetInstance()->Mkdir(shaderCachePath, S_IRWXU, uid, gid);
+    std::string newShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    newShaderCachePath = newShaderCachePath.replace(newShaderCachePath.find("%"), 1, std::to_string(userId));
+    newShaderCachePath = newShaderCachePath + bundleName +
+        ServiceConstants::PATH_SEPARATOR + ServiceConstants::SHADER_CACHE;
+    LOG_D(BMS_TAG_INSTALLER, "CreateShaderCache %{public}s and %{public}s", shaderCachePath.c_str(),
+        newShaderCachePath.c_str());
+    InstalldClient::GetInstance()->Mkdir(shaderCachePath, S_IRWXU, uid, gid);
+    return InstalldClient::GetInstance()->Mkdir(newShaderCachePath, ServiceConstants::NEW_SHADRE_CACHE_MODE,
+        uid, ServiceConstants::NEW_SHADRE_CACHE_GID);
 }
 
-ErrCode BaseBundleInstaller::DeleteShaderCache(const std::string &bundleName) const
+ErrCode BaseBundleInstaller::DeleteShaderCache(const std::string &bundleName, int32_t userId) const
 {
     std::string shaderCachePath;
     shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleName);
-    LOG_D(BMS_TAG_INSTALLER, "DeleteShaderCache %{public}s", shaderCachePath.c_str());
-    return InstalldClient::GetInstance()->RemoveDir(shaderCachePath);
+    std::string newShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    newShaderCachePath = newShaderCachePath.replace(newShaderCachePath.find("%"), 1, std::to_string(userId));
+    newShaderCachePath = newShaderCachePath + bundleName +
+        ServiceConstants::PATH_SEPARATOR + ServiceConstants::SHADER_CACHE;
+    LOG_D(BMS_TAG_INSTALLER, "DeleteShaderCache %{public}s and %{public}s",
+        shaderCachePath.c_str(), newShaderCachePath.c_str());
+    InstalldClient::GetInstance()->RemoveDir(shaderCachePath);
+    return InstalldClient::GetInstance()->RemoveDir(newShaderCachePath);
 }
 
-ErrCode BaseBundleInstaller::CleanShaderCache(const std::string &bundleName) const
+ErrCode BaseBundleInstaller::CleanShaderCache(const std::string &bundleName, int32_t userId) const
 {
     std::string shaderCachePath;
     shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleName);
-    LOG_D(BMS_TAG_INSTALLER, "CleanShaderCache %{public}s", shaderCachePath.c_str());
-    return InstalldClient::GetInstance()->CleanBundleDataDir(shaderCachePath);
+    std::string newShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    newShaderCachePath = newShaderCachePath.replace(newShaderCachePath.find("%"), 1, std::to_string(userId));
+    newShaderCachePath = newShaderCachePath + bundleName +
+        ServiceConstants::PATH_SEPARATOR + ServiceConstants::SHADER_CACHE;
+    LOG_D(BMS_TAG_INSTALLER, "CleanShaderCache %{public}s and %{public}s",
+        shaderCachePath.c_str(), newShaderCachePath.c_str());
+    InstalldClient::GetInstance()->CleanBundleDataDir(shaderCachePath);
+    return InstalldClient::GetInstance()->CleanBundleDataDir(newShaderCachePath);
 }
 
 void BaseBundleInstaller::CreateCloudShader(const std::string &bundleName, int32_t uid, int32_t gid) const
@@ -6379,6 +6400,18 @@ void BaseBundleInstaller::CreateCloudShader(const std::string &bundleName, int32
         return;
     }
     LOG_I(BMS_TAG_INSTALLER, "Create cloud shader cache result: %{public}d", result);
+}
+
+ErrCode BaseBundleInstaller::DeleteCloudShader(const std::string &bundleName) const
+{
+    if (dataMgr_->IsBundleExist(bundleName)) {
+        LOG_I(BMS_TAG_INSTALLER, "%{public}s has innerbundleinfos", bundleName.c_str());
+        return ERR_OK;
+    }
+    std::string newShaderCloudPath;
+    newShaderCloudPath.append(ServiceConstants::NEW_CLOUD_SHADER_PATH).append(bundleName);
+    LOG_D(BMS_TAG_INSTALLER, "DeleteCloudShader %{public}s", newShaderCloudPath.c_str());
+    return InstalldClient::GetInstance()->RemoveDir(newShaderCloudPath);
 }
 
 std::string BaseBundleInstaller::GetCheckResultMsg() const
