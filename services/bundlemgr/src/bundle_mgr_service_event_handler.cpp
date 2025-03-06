@@ -1229,6 +1229,7 @@ void BMSEventHandler::ProcessRebootBundle()
     ProcessCheckInstallSource();
     // Driver update may cause shader cache invalidity and need to be cleared
     CleanAllBundleShaderCache();
+    CleanAllBundleEl1ShaderCacheLocal();
 }
 
 bool BMSEventHandler::CheckOtaFlag(OTAFlag flag, bool &result)
@@ -1437,6 +1438,7 @@ void BMSEventHandler::ProcessCheckShaderCacheDir()
     }
     LOG_I(BMS_TAG_DEFAULT, "Need to check shader cache dir");
     InnerProcessCheckShaderCacheDir();
+    CheckAllBundleEl1ShaderCacheLocal();
     UpdateOtaFlag(OTAFlag::CHECK_SHADER_CAHCE_DIR);
 }
 
@@ -1462,9 +1464,93 @@ void BMSEventHandler::InnerProcessCheckShaderCacheDir()
         shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleInfo.name);
         ErrCode res = InstalldClient::GetInstance()->Mkdir(shaderCachePath, S_IRWXU, bundleInfo.uid, bundleInfo.gid);
         if (res != ERR_OK) {
-            LOG_I(BMS_TAG_DEFAULT, "create shader cache failed: %{public}s ", shaderCachePath.c_str());
+            LOG_W(BMS_TAG_DEFAULT, "create shader cache failed: %{public}s ", shaderCachePath.c_str());
         }
     }
+}
+
+void BMSEventHandler::CheckAllBundleEl1ShaderCacheLocal()
+{
+    LOG_I(BMS_TAG_DEFAULT, "start");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return;
+    }
+    std::set<int32_t> userIds = dataMgr->GetAllUser();
+    for (const auto &userId : userIds) {
+        std::map<std::string, InnerBundleInfo> infos = dataMgr->GetAllInnerBundleInfos();
+        for (auto &infoPair : infos) {
+            auto &info = infoPair.second;
+            std::string bundleName = info.GetBundleName();
+            BundleType type = info.GetApplicationBundleType();
+            std::vector<int32_t> allAppIndexes = {0};
+            if (type == BundleType::APP) {
+                std::vector<int32_t> cloneAppIndexes = dataMgr->GetCloneAppIndexesByInnerBundleInfo(info, userId);
+                allAppIndexes.insert(allAppIndexes.end(), cloneAppIndexes.begin(), cloneAppIndexes.end());
+            }
+            for (int32_t appIndex: allAppIndexes) {
+                std::string cloneBundleName = bundleName;
+                if (appIndex != 0) {
+                    cloneBundleName = BundleCloneCommonHelper::GetCloneDataDir(bundleName,
+                        appIndex);
+                }
+                int32_t uid = info.GetUid(userId);
+                if (uid == Constants::INVALID_UID) {
+                    LOG_W(BMS_TAG_DEFAULT, "invalid uid for: %{public}s", cloneBundleName.c_str());
+                    continue;
+                }
+                std::string el1ShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+                el1ShaderCachePath = el1ShaderCachePath.replace(el1ShaderCachePath.find("%"), 1, std::to_string(userId));
+                el1ShaderCachePath = el1ShaderCachePath + cloneBundleName + ServiceConstants::PATH_SEPARATOR +
+                    ServiceConstants::SHADER_CACHE;
+                bool isExist = true;
+                ErrCode result = InstalldClient::GetInstance()->IsExistDir(el1ShaderCachePath, isExist);
+                if (result == ERR_OK && isExist) {
+                    LOG_D(BMS_TAG_DEFAULT, "el1ShaderCachePath already exist: %{public}s", el1ShaderCachePath.c_str());
+                    continue;
+                }
+                
+                result = InstalldClient::GetInstance()->Mkdir(el1ShaderCachePath, ServiceConstants::NEW_SHADRE_CACHE_MODE,
+                    uid, ServiceConstants::NEW_SHADRE_CACHE_GID);
+                if (result != ERR_OK) {
+                    LOG_W(BMS_TAG_DEFAULT, "create new shadercache failed: %{public}s ", el1ShaderCachePath.c_str());
+                    continue;
+                }
+            }
+        }
+    }
+    return;
+}
+
+void BMSEventHandler::CleanAllBundleEl1ShaderCacheLocal()
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return;
+    }
+    std::set<int32_t> userIds = dataMgr->GetAllUser();
+    for (const auto &userId : userIds) {
+        std::vector<BundleInfo> bundleInfos;
+        if (dataMgr->GetBundleInfosV9(static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+            bundleInfos, userId) != ERR_OK) {
+            LOG_W(BMS_TAG_DEFAULT, "failed to GetBundleInfos for: [%{public}d]", userId);
+            continue;
+        }
+        for (const auto &bundleInfo : bundleInfos) {
+            std::string shaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+            shaderCachePath = shaderCachePath.replace(shaderCachePath.find("%"), 1, std::to_string(userId));
+            shaderCachePath = shaderCachePath + bundleInfo.name + ServiceConstants::PATH_SEPARATOR +
+                ServiceConstants::SHADER_CACHE;
+            ErrCode res = InstalldClient::GetInstance()->CleanBundleDataDir(shaderCachePath);
+            if (res != ERR_OK) {
+                LOG_NOFUNC_W(BMS_TAG_DEFAULT, "%{public}s clean shader cache fail %{public}d",
+                    bundleInfo.name.c_str(), res);
+            }
+        }
+    }
+    return;
 }
 
 void BMSEventHandler::ProcessCheckCloudShaderDir()
