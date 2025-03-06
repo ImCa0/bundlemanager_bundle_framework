@@ -6603,7 +6603,7 @@ ErrCode BaseBundleInstaller::MarkInstallFinish()
     return ERR_OK;
 }
 
-bool BaseBundleInstaller::HasEntryAbility(const std::map<std::string, AbilityInfo> &item)
+bool BaseBundleInstaller::HasEntryAbility(const std::pair<std::string, AbilityInfo> &item)
 {
     auto ability = item.second;
     for (auto skill : ability.skillInfos) {
