@@ -6611,7 +6611,7 @@ bool BaseBundleInstaller::HasEntryAbility(const std::map<std::string, AbilityInf
         bool flag2 = false;
         for (auto& action : skill.actions) {
             if (action.find("action.system.home") != std::string::npos || 
-                action.find("ohos.want.action.home") != std::string::npos) {
+			    action.find("ohos.want.action.home") != std::string::npos) {
                 flag1 = true;
             }
         }
