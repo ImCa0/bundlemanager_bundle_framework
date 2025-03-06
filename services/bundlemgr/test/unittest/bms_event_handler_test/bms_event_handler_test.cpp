@@ -43,6 +43,8 @@ namespace {
     const std::string BUNDLE_NAME = "bundleName";
     const std::string BUNDLE_NAME_ONE = "bundleName01";
     const std::string TEST_BUNDLE_NAME = "bundleName02";
+    const std::string TEST_SHADER_CACHE_NAME_ONE = "bundleName03";
+    const std::string TEST_SHADER_CACHE_NAME_TWO = "bundleName04";
     const std::string MODULE_NAME = "module1";
     const std::string MODULE_NAME_TWO = "module2";
     const std::string BUILD_HASH = "8670157ae28ac2dc08075c4a9364e320898b4aaf4c1ab691df6afdb854a6811b";
@@ -54,6 +56,7 @@ namespace {
     const std::string MODULE_UPDATE_PATH = "/module_update/test/";
     constexpr const char* SYSTEM_RESOURCES_CAMERA_PATH = "/system/app/Camera";
     constexpr const char* SYSTEM_RESOURCES_APP_PATH = "/system/app/ohos.global.systemres";
+    const int32_t TEST_UID = 20020098;
 }
 class BmsEventHandlerTest : public testing::Test {
 public:
@@ -62,6 +65,8 @@ public:
     void SetUp();
     void TearDown();
     bool CreateBundleDataDir(const BundleInfo &bundleInfo, int32_t userId);
+    bool CheckShaderCachePathExist(std::string &bundleName,
+        cont int32_t appIndex, const int32_t &userId) const;
 
 private:
     static std::shared_ptr<BundleMgrService> bundleMgrService_;
@@ -93,6 +98,123 @@ bool BmsEventHandlerTest::CreateBundleDataDir(const BundleInfo &bundleInfo, int3
     auto subscriberPtr = std::make_shared<UserUnlockedEventSubscriber>(subscribeInfo);
     UpdateAppDataMgr::UpdateAppDataDirSelinuxLabel(userId);
     return UpdateAppDataMgr::CreateBundleDataDir(bundleInfo, userId, ServiceConstants::DIR_EL2);
+}
+
+bool BmsEventHandlerTest::CheckShaderCachePathExist(std::string &bundleName,
+    cont int32_t appIndex, const int32_t &userId) const
+{
+    bool isExist = false;
+    if (appIndex != 0) {
+        bundleName = BundleCloneCommonHelper::GetCloneDataDir(bundleName, appIndex);
+    }
+    std::string newShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    newShaderCachePath = newShaderCachePath.replace(newShaderCachePath.find("%"), 1, std::to_string(userId));
+    newShaderCachePath = newShaderCachePath + bundleName +
+        ServiceConstants::PATH_SEPARATOR + ServiceConstants::SHADER_CACHE;
+    if (access(newShaderCachePath.c_str(), F_OK) == 0) {
+        isExist = true;
+    }
+    return isExist;
+}
+
+/**
+ * @tc.number: BundleCloneEl1ShaderCacheLocal_0100
+ * @tc.name: CheckBundleCloneEl1ShaderCacheLocal
+ * @tc.desc: test CheckBundleCloneEl1ShaderCacheLocal and CleanBundleCloneEl1ShaderCacheLocal
+ */
+HWTEST_F(BmsEventHandlerTest, BundleCloneEl1ShaderCacheLocal_0100, Function | SmallTest | Level0)
+{
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    ASSERT_NE(handler, nullptr);
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+
+    // test first time mkdir with invalid uid
+    setuid(Constants::FOUNDATION_UID);
+    handler->CheckBundleCloneEl1ShaderCacheLocal(TEST_SHADER_CACHE_NAME_ONE,
+        1, Constants::DEFAULT_USERID, Constants::INVALID_UID);
+    bool isExist = CheckShaderCachePathExist(TEST_SHADER_CACHE_NAME_ONE, Constants::DEFAULT_USERID);
+    EXPECT_FALSE(isExist) << "mkdir shader cache succeed: " << TEST_SHADER_CACHE_NAME_ONE;
+
+    // test first time mkdir with no permission uid
+    setuid(Constants::ROOT_UID);
+    handler->CheckBundleCloneEl1ShaderCacheLocal(TEST_SHADER_CACHE_NAME_ONE,
+        1, Constants::DEFAULT_USERID, TEST_UID);
+    isExist = CheckShaderCachePathExist(TEST_SHADER_CACHE_NAME_ONE, Constants::DEFAULT_USERID);
+    EXPECT_FALSE(isExist) << "mkdir shader cache succeed: " << TEST_SHADER_CACHE_NAME_ONE;
+
+    // test first time mkdir succeed
+    setuid(Constants::FOUNDATION_UID);
+    handler->CheckBundleCloneEl1ShaderCacheLocal(TEST_SHADER_CACHE_NAME_ONE,
+        1, Constants::DEFAULT_USERID, TEST_UID);
+    isExist = CheckShaderCachePathExist(TEST_SHADER_CACHE_NAME_ONE, Constants::DEFAULT_USERID);
+    EXPECT_TRUE(isExist) << "the shader cache path does not exist: " << TEST_SHADER_CACHE_NAME_ONE;
+
+    // test shader cache already exist
+    handler->CheckBundleCloneEl1ShaderCacheLocal(TEST_SHADER_CACHE_NAME_ONE,
+        1, Constants::DEFAULT_USERID, TEST_UID);
+    isExist = CheckShaderCachePathExist(TEST_SHADER_CACHE_NAME_ONE, Constants::DEFAULT_USERID);
+    EXPECT_TRUE(isExist) << "the shader cache path does not exist: " << TEST_SHADER_CACHE_NAME_ONE;
+
+    // test CleanBundleCloneEl1ShaderCacheLocal for invalid appindex
+    handler->CleanBundleCloneEl1ShaderCacheLocal(TEST_SHADER_CACHE_NAME_ONE, 0, Constants::DEFAULT_USERID);
+    isExist = CheckShaderCachePathExist(TEST_SHADER_CACHE_NAME_ONE, Constants::DEFAULT_USERID);
+    EXPECT_TRUE(isExist) << "the shader cache path exist: " << TEST_SHADER_CACHE_NAME_ONE;
+
+}
+
+/**
+ * @tc.number: BundleEl1ShaderCacheLocal_0200
+ * @tc.name: CheckAllBundleEl1ShaderCacheLocal and CleanAllBundleEl1ShaderCacheLocal
+ * @tc.desc: test CheckAllBundleEl1ShaderCacheLocal and CleanAllBundleEl1ShaderCacheLocal
+ */
+HWTEST_F(BmsEventHandlerTest, BundleEl1ShaderCacheLocal_0200, Function | SmallTest | Level0)
+{
+    std::shared_ptr<BMSEventHandler> handler = std::make_shared<BMSEventHandler>();
+    ASSERT_NE(handler, nullptr);
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    // test add new bundlename
+    InnerBundleInfo innerBundleInfo;
+    std::map<std::string, InnerBundleUserInfo> innerBundleUserInfos;
+    InnerBundleUserInfo info;
+    info.bundleUserInfo.userId = Constants::DEFAULT_USERID;
+    innerBundleUserInfos["_100"] = info;
+    innerBundleInfo.innerBundleUserInfos_ = innerBundleUserInfos;
+    dataMgr->bundleInfos_.emplace(TEST_SHADER_CACHE_NAME_ONE, innerBundleInfo);
+    handler->CheckAllBundleEl1ShaderCacheLocal();
+    bool isExist = CheckShaderCachePathExist(TEST_SHADER_CACHE_NAME_ONE, Constants::DEFAULT_USERID);
+    EXPECT_TRUE(isExist) << "the shader cache path does not exist: " << TEST_SHADER_CACHE_NAME_ONE;
+ 
+    // test add invalid userid
+    dataMgr->AddUserId(-1);
+    info.bundleUserInfo.userId = Constants::INVALID_USERID;
+    innerBundleUserInfos["_1"] = info;
+    innerBundleInfo.innerBundleUserInfos_ = innerBundleUserInfos;
+    dataMgr->bundleInfos_.emplace(TEST_SHADER_CACHE_NAME_TWO, innerBundleInfo);
+    handler->CheckAllBundleEl1ShaderCacheLocal();
+    isExist = CheckShaderCachePathExist(TEST_SHADER_CACHE_NAME_TWO, Constants::INVALID_USERID);
+    EXPECT_FALSE(isExist) << "the shader cache path not exist: " << TEST_SHADER_CACHE_NAME_TWO;
+ 
+    // test CleanAllBundleEl1ShaderCacheLocal for invalid UID
+    handler->CleanAllBundleEl1ShaderCacheLocal();
+    isExist = CheckShaderCachePathExist(TEST_SHADER_CACHE_NAME_ONE, Constants::DEFAULT_USERID);
+    EXPECT_FALSE(isExist) << "the shader cache path exist: " << TEST_SHADER_CACHE_NAME_ONE;
+    
+    // test CleanAllBundleEl1ShaderCacheLocal for valid UID
+    setuid(Constants::FOUNDATION_UID);
+    handler->CleanAllBundleEl1ShaderCacheLocal();
+    isExist = CheckShaderCachePathExist(TEST_SHADER_CACHE_NAME_ONE, Constants::DEFAULT_USERID);
+    EXPECT_TRUE(isExist) << "the shader cache path not exist: " << TEST_SHADER_CACHE_NAME_ONE;
+ 
+    // test mkdir failed
+    setuid(Constants::ROOT_UID);
+    handler->CheckAllBundleEl1ShaderCacheLocal();
+    isExist = CheckShaderCachePathExist(TEST_SHADER_CACHE_NAME_ONE, Constants::DEFAULT_USERID);
+    EXPECT_FALSE(isExist) << "the shader cache path not exist: " << TEST_SHADER_CACHE_NAME_ONE;
+ 
+    dataMgr->bundleInfos_.erase(TEST_SHADER_CACHE_NAME_ONE);
+    dataMgr->bundleInfos_.erase(TEST_SHADER_CACHE_NAME_TWO);
 }
 
 /**
