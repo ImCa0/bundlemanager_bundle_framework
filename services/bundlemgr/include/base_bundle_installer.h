@@ -190,6 +190,8 @@ protected:
     ErrCode RollbackHmpUserInfo(const std::string &bundleName);
 
     ErrCode RollbackHmpCommonInfo(const std::string &bundleName);
+	
+    bool HasEntryAbility(const std::pair<std::string, AbilityInfo> &item);
 
     bool HasDriverExtensionAbility(const std::string &bundleName);
 
