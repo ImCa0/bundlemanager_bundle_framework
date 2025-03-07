@@ -1674,6 +1674,11 @@ void BundleMgrHostImpl::CleanBundleCacheTask(const std::string &bundleName,
         std::string shaderCachePath;
         shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleName);
         caches.push_back(shaderCachePath);
+        std::string newShaderCachePath =  std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+        newShaderCachePath = newShaderCachePath.replace(newShaderCachePath.find("%"), 1, std::to_string(userId));
+        newShaderCachePath = newShaderCachePath + bundleName +
+            ServiceConstants::PATH_SEPARATOR + ServiceConstants::SHADER_CACHE;
+        caches.push_back(newShaderCachePath);
         bool succeed = true;
         if (!caches.empty()) {
             for (const auto& cache : caches) {
