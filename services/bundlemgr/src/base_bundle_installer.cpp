@@ -6606,7 +6606,7 @@ ErrCode BaseBundleInstaller::MarkInstallFinish()
 bool BaseBundleInstaller::HasEntryAbility(const std::pair<std::string, AbilityInfo> &item)
 {
     auto ability = item.second;
-    for (auto skill : ability.skillInfos) {
+    for (auto skill : ability.skills) {
         bool flag1 = false;
         bool flag2 = false;
         for (auto& action : skill.actions) {
