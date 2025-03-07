@@ -451,4 +451,46 @@ HWTEST_F(BmsBundleCloneInstallerTest, GetDeveloperId_0100, Function | SmallTest 
     EXPECT_EQ(bundleCloneInstall_->GetDeveloperId(bundleName), "testDeveloperId");
     EXPECT_EQ(bundleCloneInstall_->GetDeveloperId(bundleName1), "");
 }
+
+/**
+ * @tc.number: RemoveEl5Dir_0100
+ * @tc.name: test RemoveEl5Dir
+ * @tc.desc: test RemoveEl5Dir of BundleCloneInstaller
+*/
+HWTEST_F(BmsBundleCloneInstallerTest, RemoveEl5Dir_0100, Function | SmallTest | Level1)
+{
+    InnerBundleUserInfo userInfo;
+    int32_t uid = 0;
+    int32_t userId = 0;
+    int32_t appIndex = 0;
+    ASSERT_NO_FATAL_FAILURE(bundleCloneInstall_->RemoveEl5Dir(userInfo, uid, userId, appIndex));
+}
+
+/**
+ * @tc.number: CreateEl5Dir_0100
+ * @tc.name: test CreateEl5Dir
+ * @tc.desc: test CreateEl5Dir of BundleCloneInstaller
+*/
+HWTEST_F(BmsBundleCloneInstallerTest, CreateEl5Dir_0100, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    int32_t uid = 0;
+    int32_t userId = 0;
+    int32_t appIndex = 0;
+    ASSERT_NO_FATAL_FAILURE(bundleCloneInstall_->CreateEl5Dir(info, uid, userId, appIndex));
+}
+
+/**
+ * @tc.number: UninstallDebugAppSandbox_0100
+ * @tc.name: test UninstallDebugAppSandbox
+ * @tc.desc: test UninstallDebugAppSandbox of BundleCloneInstaller
+*/
+HWTEST_F(BmsBundleCloneInstallerTest, UninstallDebugAppSandbox_0100, Function | SmallTest | Level1)
+{
+    std::string bundleName = "testBundleName";
+    int32_t uid = 0;
+    int32_t appIndex = 0;
+    InnerBundleInfo innerBundleInfo;
+    ASSERT_NO_FATAL_FAILURE(bundleCloneInstall_->UninstallDebugAppSandbox(bundleName, uid, appIndex, innerBundleInfo));
+}
 }
