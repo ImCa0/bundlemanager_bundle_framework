@@ -404,5 +404,10 @@ bool BundlePermissionMgr::InnerFilterRequestPermissions(
 {
     return true;
 }
+
+bool BundlePermissionMgr::VerifyBundleToolInUserMode()
+{
+    return true;
+}
 } // AppExecFwk
 } // OHOS
