@@ -6615,7 +6615,7 @@ bool BaseBundleInstaller::HasEntryAbility(const std::pair<std::string, AbilityIn
                 flag1 = true;
             }
         }
-        for (auto& entry : skill.entries) {
+        for (auto& entry : skill.entities) {
             if (entry.find("entry.system.home") != std::string::npos) {
                 flag2 = true;
             }
