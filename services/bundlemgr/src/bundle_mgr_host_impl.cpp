@@ -4271,6 +4271,10 @@ ErrCode BundleMgrHostImpl::GetRecoverableApplicationInfo(
             APP_LOGI("recover app %{public}s is in blocklist", bundleName.c_str());
             continue;
         }
+        if (recoverableBundleInfo.IsUninstalled()) {
+            APP_LOGI("app %{public}s is uninstalled", bundleName.c_str());
+            continue;
+        }
         RecoverableApplicationInfo recoverableApplication;
         recoverableApplication.bundleName = bundleName;
         recoverableApplication.labelId = recoverableBundleInfo.GetLabelId();
