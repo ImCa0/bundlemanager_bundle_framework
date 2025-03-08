@@ -14,10 +14,46 @@
 import("//build/ohos.gni")
 import("../../../../appexecfwk.gni")
 
+ohos_shared_library("bundle_res_common") {
+  sanitize = {
+    cfi = true
+    cfi_cross_dso = true
+    debug = false
+  }
+  sources = [ "resource_helper.cpp" ]
+
+  cflags = [ "-Os" ]
+  cflags_cc = [ "-Os" ]
+
+  deps = [
+    "${base_path}:appexecfwk_base",
+    "${common_path}:libappexecfwk_common",
+    "${core_path}:appexecfwk_core",
+  ]
+
+  defines = [
+    "APP_LOG_TAG = \"BMS\"",
+    "LOG_DOMAIN = 0xD001120",
+  ]
+
+  external_deps = [
+    "c_utils:utils",
+    "hilog:libhilog",
+    "runtime_core:ani",
+    "ipc:ipc_core",
+    "samgr:samgr_proxy",
+    "safwk:system_ability_fwk",
+  ]
+
+  subsystem_name = "bundlemanager"
+  part_name = "bundle_framework"
+}
+
 ohos_shared_library("bundleresourcemanager") {
   include_dirs = [
     "${inner_api_path}/bundlemgr_resource/include",
     "${kits_path}/js/common",
+    "${kits_path}/js/resource_comm"
   ]
   defines = [
     "APP_LOG_TAG = \"BMS\"",
@@ -30,6 +66,7 @@ ohos_shared_library("bundleresourcemanager") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "../common:bundle_napi_common",
+    ":bundle_res_common"
   ]
 
   cflags = [ "-Os" ]

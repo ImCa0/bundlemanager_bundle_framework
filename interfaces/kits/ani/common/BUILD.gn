@@ -15,7 +15,9 @@ import("//build/ohos.gni")
 import("../../../../appexecfwk.gni")
 
 config("bms_ani_common_config") {
-  include_dirs = [ "./" ]
+  include_dirs = [ 
+    "./"
+ ]
 }
 
 ohos_shared_library("bms_ani_common") {
@@ -25,12 +27,21 @@ ohos_shared_library("bms_ani_common") {
     cfi_cross_dso = true
     debug = false
   }
+
   sources = [ "common_fun_ani.cpp" ]
+
+  cflags = [ "-Os" ]
+  cflags_cc = [ "-Os" ]
 
   deps = [
     "${base_path}:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
+  ]
+
+  defines = [
+    "APP_LOG_TAG = \"BMS\"",
+    "LOG_DOMAIN = 0xD001120",
   ]
 
   public_configs = [ ":bms_ani_common_config" ]
@@ -40,7 +51,9 @@ ohos_shared_library("bms_ani_common") {
     "c_utils:utils",
     "hilog:libhilog",
     "runtime_core:ani",
+    "ipc:ipc_core",
     "samgr:samgr_proxy",
+    "safwk:system_ability_fwk",
   ]
 
   subsystem_name = "bundlemanager"

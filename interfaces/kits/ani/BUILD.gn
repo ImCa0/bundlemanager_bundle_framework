@@ -77,6 +77,8 @@ ohos_prebuilt_etc("bundleManager2abc_etc") {
 group("ani_package") {
   deps = [
     ":anibundlemanager",
+    "resource_manager:ani_bundle_res_manager",
     ":bundleManager2abc_etc",
+    "resource_manager:resourceManager2abc_etc"
   ]
 }
