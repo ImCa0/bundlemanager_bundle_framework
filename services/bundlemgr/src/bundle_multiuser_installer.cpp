@@ -17,6 +17,7 @@
 
 #include "ability_manager_helper.h"
 #include "account_helper.h"
+#include "app_log_wrapper.h"
 #include "bms_extension_data_mgr.h"
 #include "bundle_constants.h"
 #include "bundle_mgr_service.h"
@@ -142,6 +143,7 @@ ErrCode BundleMultiUserInstaller::ProcessBundleInstall(const std::string &bundle
     Security::AccessToken::AccessTokenIDEx newTokenIdEx;
     Security::AccessToken::HapInfoCheckResult checkResult;
     if (!RecoverHapToken(bundleName, userId, newTokenIdEx, info)) {
+        APP_LOGI("BundleMultiUserInstaller::RecoverHapToken false1");
         AppProvisionInfo appProvisionInfo;
         if (dataMgr_->GetAppProvisionInfo(bundleName, userId, appProvisionInfo) != ERR_OK) {
             APP_LOGE("GetAppProvisionInfo failed bundleName:%{public}s", bundleName.c_str());
@@ -286,6 +288,7 @@ void BundleMultiUserInstaller::ResetInstallProperties()
 bool BundleMultiUserInstaller::RecoverHapToken(const std::string &bundleName, const int32_t userId,
     Security::AccessToken::AccessTokenIDEx& accessTokenIdEx, const InnerBundleInfo &innerBundleInfo)
 {
+    APP_LOGI("BundleMultiUserInstaller::RecoverHapToken begin");
     UninstallBundleInfo uninstallBundleInfo;
     if (!dataMgr_->GetUninstallBundleInfo(bundleName, uninstallBundleInfo)) {
         return false;
@@ -304,8 +307,10 @@ bool BundleMultiUserInstaller::RecoverHapToken(const std::string &bundleName, co
         if (dataMgr_->GetAppProvisionInfo(bundleName, userId, appProvisionInfo) != ERR_OK) {
             APP_LOGE("GetAppProvisionInfo failed bundleName:%{public}s", bundleName.c_str());
         }
+        APP_LOGI("BundleMultiUserInstaller::UpdateHapToken begin1");
         if (BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, innerBundleInfo, userId, checkResult,
             appProvisionInfo.appServiceCapabilities) == ERR_OK) {
+            APP_LOGI("BundleMultiUserInstaller::UpdateHapToken begin2");
             return true;
         } else {
             auto result = BundlePermissionMgr::GetCheckResultMsg(checkResult);

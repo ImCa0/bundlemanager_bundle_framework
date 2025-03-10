@@ -608,6 +608,7 @@ HWTEST_F(BmsSandboxAppTest, BmsSandboxAppInstallTest_1200, Function | SmallTest 
     auto uninstallRes = UninstallBundle(BUNDLE_NAME);
     EXPECT_EQ(uninstallRes, ERR_OK);
 }
+//
 
 /**
  * @tc.number: BmsSandboxAppInstallTest_1300

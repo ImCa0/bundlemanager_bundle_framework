@@ -23,6 +23,7 @@
 #include "bundle_mgr_service.h"
 #define private public
 #include "bundle_multiuser_installer.h"
+#include "mock_status_receiver.h"
 
 using namespace testing::ext;
 using namespace OHOS::AppExecFwk;
@@ -36,8 +37,13 @@ constexpr int32_t TEST_INSTALLER_ID = 1024;
 constexpr int32_t DEFAULT_INSTALLER_ID = 0;
 constexpr int32_t TEST_INSTALLER_UID = 100;
 constexpr int32_t INVAILD_ID = -1;
+const int32_t USERID = 100;
+const int32_t MULTI_USERID = 101;
 
 constexpr const char* ILLEGAL_PATH_FIELD = "../";
+const std::string RESOURCE_ROOT_PATH = "/data/test/resource/bms/install_bundle/";
+const std::string RIGHT_BUNDLE_FIRST = "first_right.hap";
+const std::string BUNDLE_NAME = "com.example.l3jsdemo";
 }; // namespace
 class BmsBundleMultiuserInstallIPCTest : public testing::Test {
 public:
@@ -50,11 +56,17 @@ public:
     sptr<IBundleInstaller> GetInstallerProxy();
     void SetUp();
     void TearDown();
+    ErrCode InstallBundles(const std::vector<std::string> &filePaths, bool &&flag) const;
+    ErrCode UninstallBundle(const std::string &bundleName, const int32_t userId) const;
 
 private:
     sptr<BundleInstallerHost> installerHost_ = nullptr;
     sptr<BundleInstallerProxy> installerProxy_ = nullptr;
+    static std::shared_ptr<BundleMgrService> bundleMgrService_;
 };
+
+std::shared_ptr<BundleMgrService> BmsBundleMultiuserInstallIPCTest::bundleMgrService_ =
+    DelayedSingleton<BundleMgrService>::GetInstance();
 
 BmsBundleMultiuserInstallIPCTest::BmsBundleMultiuserInstallIPCTest()
 {}
@@ -110,6 +122,52 @@ sptr<IBundleInstaller> BmsBundleMultiuserInstallIPCTest::GetInstallerProxy()
 
     APP_LOGI("get bundle installer proxy success.");
     return installerProxy;
+}
+
+ErrCode BmsBundleMultiuserInstallIPCTest::InstallBundles(const std::vector<std::string> &filePaths,
+    bool &&flag) const
+{
+    bundleMgrService_->GetDataMgr()->AddUserId(USERID);
+    auto installer = bundleMgrService_->GetBundleInstaller();
+    if (!installer) {
+        EXPECT_FALSE(true) << "the installer is nullptr";
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    sptr<MockStatusReceiver> receiver = new (std::nothrow) MockStatusReceiver();
+    if (!receiver) {
+        EXPECT_FALSE(true) << "the receiver is nullptr";
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    InstallParam installParam;
+    installParam.userId = USERID;
+    installParam.installFlag = flag ? InstallFlag::NORMAL : InstallFlag::REPLACE_EXISTING;
+    installParam.withCopyHaps = true;
+    bool result = installer->Install(filePaths, installParam, receiver);
+    EXPECT_TRUE(result);
+    return receiver->GetResultCode();
+}
+
+ErrCode BmsBundleMultiuserInstallIPCTest::UninstallBundle(const std::string &bundleName, const int32_t userId) const
+{
+    if (!bundleMgrService_) {
+        return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
+    }
+    auto installer = bundleMgrService_->GetBundleInstaller();
+    if (!installer) {
+        EXPECT_FALSE(true) << "the installer is nullptr";
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    sptr<MockStatusReceiver> receiver = new (std::nothrow) MockStatusReceiver();
+    if (!receiver) {
+        EXPECT_FALSE(true) << "the receiver is nullptr";
+        return ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR;
+    }
+    InstallParam installParam;
+    installParam.userId = userId;
+    installParam.installFlag = InstallFlag::NORMAL;
+    bool result = installer->Uninstall(bundleName, installParam, receiver);
+    EXPECT_TRUE(result);
+    return receiver->GetResultCode();
 }
 
 class EmptyTestBundleInstaller : public IBundleInstaller {
@@ -257,6 +315,33 @@ HWTEST_F(BmsBundleMultiuserInstallIPCTest, ProcessBundleInstall_0100, Function |
     auto res = installer.ProcessBundleInstall(HSPNAME, TEST_INSTALLER_UID);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_INTERNAL_ERROR);
 }
+
+
+
+
+/**
+ * @tc.number: ProcessBundleInstall_0200
+ * @tc.name: ProcessBundleInstall by BundleMultiUserInstaller
+ * @tc.desc: test ProcessBundleInstall
+ */
+HWTEST_F(BmsBundleMultiuserInstallIPCTest, ProcessBundleInstall_0200, Function | SmallTest | Level0)
+{
+    std::vector<std::string> filePaths;
+    auto bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE_FIRST;
+    filePaths.emplace_back(bundleFile);
+    auto installRes = InstallBundles(filePaths, true);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    BundleMultiUserInstaller installer;
+    auto res = installer.ProcessBundleInstall(BUNDLE_NAME, MULTI_USERID);
+    EXPECT_EQ(installRes, ERR_OK);
+
+    auto uninstallRes = UninstallBundle(BUNDLE_NAME, USERID);
+    EXPECT_EQ(uninstallRes, ERR_OK);
+    uninstallRes = UninstallBundle(BUNDLE_NAME, MULTI_USERID);
+    EXPECT_EQ(uninstallRes, ERR_OK);
+}
+ 
 
 /**
  * @tc.number: CreateDataDir_0100
