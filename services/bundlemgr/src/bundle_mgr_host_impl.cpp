@@ -30,6 +30,8 @@
 #include "installd_client.h"
 #include "ipc_skeleton.h"
 #include "iservice_registry.h"
+#include "parameter.h"
+#include "parameters.h"
 #include "system_ability_helper.h"
 #include "inner_bundle_clone_common.h"
 #ifdef DEVICE_USAGE_STATISTICS_ENABLED
@@ -461,8 +463,18 @@ ErrCode BundleMgrHostImpl::GetBundleInfosV9(int32_t flags, std::vector<BundleInf
     }
     auto res = dataMgr->GetBundleInfosV9(flags, bundleInfos, userId);
     // menu profile is currently not supported in BrokerService
-    bool getMenu = ((static_cast<uint32_t>(flags) & BundleFlag::GET_BUNDLE_WITH_MENU)
-        == BundleFlag::GET_BUNDLE_WITH_MENU);
+    std::string appgalleryName = OHOS::system::GetParameter(ServiceConstants::CLOUD_SHADER_OWNER, "null");
+    std::string bundleName = "";
+    auto result = dataMgr->GetNameForUid(IPCSkeleton::GetCallingUid(), bundleName);
+    bool getMenu = false;
+    if (appgalleryName == bundleName) {
+        getMenu = ((static_cast<uint32_t>(flags) &
+            static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU))
+            == static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU));
+    } else {
+        getMenu = ((static_cast<uint32_t>(flags) & BundleFlag::GET_BUNDLE_WITH_MENU)
+            == BundleFlag::GET_BUNDLE_WITH_MENU);
+    }
     if (isBrokerServiceExisted_ && !getMenu) {
         auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
         if (bmsExtensionClient->GetBundleInfos(flags, bundleInfos, userId, true) == ERR_OK) {
