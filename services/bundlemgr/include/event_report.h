@@ -50,7 +50,8 @@ enum class BMSEventType : uint8_t {
     QUERY_OF_CONTINUE_TYPE,
     FREE_INSTALL_EVENT,
     BMS_DISK_SPACE,
-    APP_CONTROL_RULE
+    APP_CONTROL_RULE,
+    DB_ERROR
 };
 
 enum class BundleEventType : uint8_t {
@@ -143,6 +144,8 @@ struct EventInfo {
     int64_t costTimeSeconds = 0;
     int64_t timeStamp = 0;
     int64_t freeSize = 0;
+    int32_t rebuildCode = 0;
+    int32_t rebuildType = 0;
     std::string bundleName;
     std::string moduleName;
     std::string abilityName;
@@ -150,6 +153,7 @@ struct EventInfo {
     std::string applicationVersion;
     std::string callingAppId;
     std::string callingBundleName;
+    std::string dbName;
     // only for install
     std::string fingerprint;
     std::string appDistributionType;
@@ -211,6 +215,9 @@ struct EventInfo {
         callingName.clear();
         actionType = 0;
         rule.clear();
+        dbName.clear();
+        rebuildCode = 0;
+        rebuildType = 0;
     }
 };
 
@@ -315,6 +322,14 @@ public:
      * @param eventInfo report info.
      */
     static void SendAppControlRuleEvent(const EventInfo& eventInfo);
+
+    /**
+     * @brief Send system event when DB occur error.
+     * @param dbName DB name.
+     * @param rebuildCode DB rebuild code.
+     * @param rebuildType DB rebuild type.
+     */
+    static void SendDbErrorEvent(const std::string &dbName, int32_t rebuildCode, int32_t rebuildType);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
