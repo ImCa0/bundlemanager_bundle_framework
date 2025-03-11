@@ -35,9 +35,10 @@ enum class CreateDirFlag {
 struct CreateDirParam : public Parcelable {
     std::string bundleName;
     std::vector<std::string> extensionDirs;
-    int32_t userId;
-    int32_t uid;
-    int32_t gid;
+    int32_t userId = -1;
+    int32_t uid = -1;
+    int32_t gid = -1;
+    int32_t appIndex = 0;
     std::string apl;
     bool isPreInstallApp = false;
     bool debug = false;

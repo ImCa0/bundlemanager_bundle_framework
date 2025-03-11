@@ -81,7 +81,6 @@ constexpr const char* APP_INSTALL_SANDBOX_PATH = "/data/bms_app_install/";
 const int64_t FIVE_MB = 1024 * 1024 * 5; // 5MB
 constexpr const char* DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
 constexpr const char* SKILL_URI_SCHEME_HTTPS = "https";
-constexpr const char* PERMISSION_PROTECT_SCREEN_LOCK_DATA = "ohos.permission.PROTECT_SCREEN_LOCK_DATA";
 constexpr const char* LIBS_TMP = "libs_tmp";
 
 #ifdef STORAGE_SERVICE_ENABLE
@@ -1573,7 +1572,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         APP_LOGW("remove group dir failed for %{public}s", oldInfo.GetBundleName().c_str());
     }
 
-    DeleteEncryptionKeyId(oldInfo);
+    DeleteEncryptionKeyId(curInnerBundleUserInfo);
 
     if (isMultiUser) {
         LOG_D(BMS_TAG_INSTALLER, "only delete userinfo %{public}d", userId_);
@@ -2989,70 +2988,6 @@ std::vector<std::string> BaseBundleInstaller::GenerateScreenLockProtectionDir(co
     return dirs;
 }
 
-bool BaseBundleInstaller::SetEncryptionDirPolicy(InnerBundleInfo &info)
-{
-    InnerBundleUserInfo userInfo;
-    if (!InitDataMgr()) {
-        return false;
-    }
-    if (!info.GetInnerBundleUserInfo(userId_, userInfo)) {
-        LOG_E(BMS_TAG_INSTALLER, "%{public}s get user %{public}d failed", info.GetBundleName().c_str(), userId_);
-        return false;
-    }
-
-    if (!userInfo.keyId.empty()) {
-        LOG_I(BMS_TAG_INSTALLER, "keyId is not empty, bundleName: %{public}s", info.GetBundleName().c_str());
-        return true;
-    }
-
-    int32_t uid = userInfo.uid;
-    std::string bundleName = info.GetBundleName();
-    std::string keyId = "";
-    auto result = InstalldClient::GetInstance()->SetEncryptionPolicy(uid, bundleName, userId_, keyId);
-    if (result != ERR_OK) {
-        LOG_E(BMS_TAG_INSTALLER, "SetEncryptionPolicy failed");
-    }
-    LOG_D(BMS_TAG_INSTALLER, "%{public}s, keyId: %{public}s", bundleName.c_str(), keyId.c_str());
-    info.SetkeyId(userId_, keyId);
-    if (!dataMgr_->UpdateInnerBundleInfo(info, false)) {
-        LOG_E(BMS_TAG_INSTALLER, "save keyId failed");
-        return false;
-    }
-    return result == ERR_OK;
-}
-
-void BaseBundleInstaller::CreateScreenLockProtectionExistDirs(const InnerBundleInfo &info,
-    const std::string &dir)
-{
-    LOG_I(BMS_TAG_INSTALLER, "CreateScreenLockProtectionExistDirs start");
-    auto pos = dir.rfind(ServiceConstants::PATH_SEPARATOR);
-    if (pos == std::string::npos || !BundleUtil::IsExistDir(dir.substr(0, pos))) {
-        LOG_E(BMS_TAG_INSTALLER, "parent dir(%{public}s) missing: el5", dir.substr(0, pos).c_str());
-        return;
-    }
-    InnerBundleUserInfo newInnerBundleUserInfo;
-    if (!info.GetInnerBundleUserInfo(userId_, newInnerBundleUserInfo)) {
-        LOG_E(BMS_TAG_INSTALLER, "bundle(%{public}s) get user(%{public}d) failed",
-            info.GetBundleName().c_str(), userId_);
-        return;
-    }
-    int32_t mode = S_IRWXU;
-    int32_t gid = newInnerBundleUserInfo.uid;
-    if (dir.find(ServiceConstants::DATABASE) != std::string::npos) {
-        mode = S_IRWXU | S_IRWXG | S_ISGID;
-        gid = ServiceConstants::DATABASE_DIR_GID;
-    }
-    if (InstalldClient::GetInstance()->Mkdir(dir, mode, newInnerBundleUserInfo.uid, gid) != ERR_OK) {
-        LOG_W(BMS_TAG_INSTALLER, "create Screen Lock Protection dir %{public}s failed", dir.c_str());
-    }
-    ErrCode result = InstalldClient::GetInstance()->SetDirApl(
-        dir, info.GetBundleName(), info.GetAppPrivilegeLevel(), info.IsPreInstallApp(),
-        info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG);
-    if (result != ERR_OK) {
-        LOG_W(BMS_TAG_INSTALLER, "fail to SetDirApl dir %{public}s, error is %{public}d", dir.c_str(), result);
-    }
-}
-
 void BaseBundleInstaller::CreateScreenLockProtectionDir()
 {
     LOG_I(BMS_TAG_INSTALLER, "CreateScreenLockProtectionDir start");
@@ -3067,56 +3002,62 @@ void BaseBundleInstaller::CreateScreenLockProtectionDir()
     }
 
     std::vector<std::string> dirs = GenerateScreenLockProtectionDir(bundleName_);
-    bool hasPermission = false;
     std::vector<RequestPermission> reqPermissions = info.GetAllRequestPermissions();
     auto it = std::find_if(reqPermissions.begin(), reqPermissions.end(), [](const RequestPermission& permission) {
-        return permission.name == PERMISSION_PROTECT_SCREEN_LOCK_DATA;
+        return permission.name == ServiceConstants::PERMISSION_PROTECT_SCREEN_LOCK_DATA;
     });
     if (it != reqPermissions.end()) {
-        hasPermission = true;
-    }
-
-    if (!hasPermission) {
-        LOG_I(BMS_TAG_INSTALLER, "no protection permission found, remove dirs");
-        for (const std::string &dir : dirs) {
-            if (InstalldClient::GetInstance()->RemoveDir(dir) != ERR_OK) {
-                LOG_W(BMS_TAG_INSTALLER, "remove Screen Lock Protection dir %{public}s failed", dir.c_str());
-            }
-        }
-        return;
-    }
-    bool dirExist = false;
-    for (const std::string &dir : dirs) {
-        if (InstalldClient::GetInstance()->IsExistDir(dir, dirExist) != ERR_OK) {
-            LOG_E(BMS_TAG_INSTALLER, "check if dir existed failed");
-            return;
-        }
-        if (!dirExist) {
-            LOG_D(BMS_TAG_INSTALLER, "ScreenLockProtectionDir: %{public}s need to be created", dir.c_str());
-            CreateScreenLockProtectionExistDirs(info, dir);
-        }
-    }
-    if (!dirExist) {
-        if (!SetEncryptionDirPolicy(info)) {
-            LOG_E(BMS_TAG_INSTALLER, "Encryption failed dir");
-        }
+        CreateEl5AndSetPolicy(info);
     }
 }
 
-void BaseBundleInstaller::DeleteEncryptionKeyId(const InnerBundleInfo &oldInfo) const
+void BaseBundleInstaller::CreateEl5AndSetPolicy(const InnerBundleInfo &info)
 {
-    if (oldInfo.GetBundleName().empty()) {
+    if (!InitDataMgr()) {
+        LOG_E(BMS_TAG_INSTALLER, "init failed");
+        return;
+    }
+    std::vector<CreateDirParam> params;
+    CreateDirParam el5Param;
+    el5Param.bundleName = info.GetBundleName();
+    el5Param.userId = userId_;
+    el5Param.uid = info.GetUid(userId_);
+    el5Param.apl = info.GetAppPrivilegeLevel();
+    el5Param.isPreInstallApp = info.IsPreInstallApp();
+    el5Param.debug = info.GetBaseApplicationInfo().appProvisionType == Constants::APP_PROVISION_TYPE_DEBUG;
+    params.emplace_back(el5Param);
+    InnerBundleUserInfo userInfo;
+    if (!info.GetInnerBundleUserInfo(userId_, userInfo)) {
+        APP_LOGE("get user info failed");
+        return;
+    }
+    for (const auto &cloneInfo : userInfo.cloneInfos) {
+        CreateDirParam cloneParam = el5Param;
+        cloneParam.uid = cloneInfo.second.uid;
+        cloneParam.gid = cloneInfo.second.uid;
+        cloneParam.appIndex = cloneInfo.second.appIndex;
+        params.emplace_back(cloneParam);
+    }
+    dataMgr_->CreateEl5Dir(params);
+}
+
+void BaseBundleInstaller::DeleteEncryptionKeyId(const InnerBundleUserInfo &userInfo) const
+{
+    if (userInfo.bundleName.empty()) {
         LOG_W(BMS_TAG_INSTALLER, "bundleName is empty");
         return;
     }
-    std::vector<std::string> dirs = GenerateScreenLockProtectionDir(oldInfo.GetBundleName());
+    std::vector<std::string> dirs = GenerateScreenLockProtectionDir(userInfo.bundleName);
     for (const std::string &dir : dirs) {
         if (InstalldClient::GetInstance()->RemoveDir(dir) != ERR_OK) {
             LOG_W(BMS_TAG_INSTALLER, "remove Screen Lock Protection dir %{public}s failed", dir.c_str());
         }
     }
 
-    if (InstalldClient::GetInstance()->DeleteEncryptionKeyId(oldInfo.GetBundleName(), userId_) != ERR_OK) {
+    if (userInfo.keyId.empty()) {
+        return;
+    }
+    if (InstalldClient::GetInstance()->DeleteEncryptionKeyId(userInfo.bundleName, userId_) != ERR_OK) {
         LOG_W(BMS_TAG_INSTALLER, "delete encryption key id failed");
     }
 }

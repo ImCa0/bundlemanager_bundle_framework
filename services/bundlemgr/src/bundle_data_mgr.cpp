@@ -95,7 +95,6 @@ constexpr const char* PROFILE_PATH = "resources/base/profile/";
 constexpr const char* PROFILE_PREFIX = "$profile:";
 constexpr const char* JSON_SUFFIX = ".json";
 constexpr const char* SCHEME_HTTPS = "https";
-constexpr const char* PERMISSION_PROTECT_SCREEN_LOCK_DATA = "ohos.permission.PROTECT_SCREEN_LOCK_DATA";
 constexpr const char* META_DATA_SHORTCUTS_NAME = "ohos.ability.shortcuts";
 constexpr const char* BMS_EVENT_ADDITIONAL_INFO_CHANGED = "bms.event.ADDITIONAL_INFO_CHANGED";
 constexpr const char* ENTRY = "entry";
@@ -8198,7 +8197,7 @@ ErrCode BundleDataMgr::CreateBundleDataDir(int32_t userId)
 
         std::vector<RequestPermission> reqPermissions = info.GetAllRequestPermissions();
         auto it = std::find_if(reqPermissions.begin(), reqPermissions.end(), [](const RequestPermission& permission) {
-            return permission.name == PERMISSION_PROTECT_SCREEN_LOCK_DATA;
+            return permission.name == ServiceConstants::PERMISSION_PROTECT_SCREEN_LOCK_DATA;
         });
         if (it != reqPermissions.end()) {
             el5Params.emplace_back(createDirParam);
@@ -8208,7 +8207,7 @@ ErrCode BundleDataMgr::CreateBundleDataDir(int32_t userId)
     lock.unlock();
     auto res = InstalldClient::GetInstance()->CreateBundleDataDirWithVector(createDirParams);
     APP_LOGI("CreateBundleDataDir result: %{public}d", res);
-    CreateEl5Dir(el5Params);
+    CreateEl5Dir(el5Params, true);
     return res;
 }
 
@@ -8248,18 +8247,19 @@ ErrCode BundleDataMgr::CreateBundleDataDirWithEl(int32_t userId, DataDirEl dirEl
     if (dirEl != DataDirEl::EL5) {
         res = InstalldClient::GetInstance()->CreateBundleDataDirWithVector(createDirParams);
     } else {
-        CreateEl5Dir(createDirParams);
+        CreateEl5Dir(createDirParams, true);
     }
     APP_LOGI("with -u %{public}d -el %{public}d end", userId, static_cast<uint8_t>(dirEl));
     return res;
 }
 
-void BundleDataMgr::CreateEl5Dir(const std::vector<CreateDirParam> &el5Params)
+void BundleDataMgr::CreateEl5Dir(const std::vector<CreateDirParam> &el5Params, bool needSaveStorage)
 {
     for (const auto &el5Param : el5Params) {
-        APP_LOGI("-n %{public}s -u %{public}d", el5Param.bundleName.c_str(), el5Param.userId);
+        APP_LOGI("-n %{public}s -u %{public}d -i %{public}d",
+            el5Param.bundleName.c_str(), el5Param.userId, el5Param.appIndex);
         InnerCreateEl5Dir(el5Param);
-        SetEl5DirPolicy(el5Param);
+        SetEl5DirPolicy(el5Param, needSaveStorage);
     }
 }
 
@@ -8293,8 +8293,12 @@ void BundleDataMgr::InnerCreateEl5Dir(const CreateDirParam &el5Param)
         return;
     }
     std::vector<std::string> dirs;
-    dirs.emplace_back(parentDir + ServiceConstants::BASE + el5Param.bundleName);
-    dirs.emplace_back(parentDir + ServiceConstants::DATABASE + el5Param.bundleName);
+    std::string bundleNameDir = el5Param.bundleName;
+    if (el5Param.appIndex > 0) {
+        bundleNameDir = BundleCloneCommonHelper::GetCloneDataDir(el5Param.bundleName, el5Param.appIndex);
+    }
+    dirs.emplace_back(parentDir + ServiceConstants::BASE + bundleNameDir);
+    dirs.emplace_back(parentDir + ServiceConstants::DATABASE + bundleNameDir);
     for (const std::string &dir : dirs) {
         uint32_t mode = S_IRWXU;
         int32_t gid = el5Param.uid;
@@ -8313,28 +8317,26 @@ void BundleDataMgr::InnerCreateEl5Dir(const CreateDirParam &el5Param)
     }
 }
 
-void BundleDataMgr::SetEl5DirPolicy(const CreateDirParam &el5Param)
+void BundleDataMgr::SetEl5DirPolicy(const CreateDirParam &el5Param, bool needSaveStorage)
 {
     InnerBundleInfo info;
     if (!FetchInnerBundleInfo(el5Param.bundleName, info)) {
         LOG_E(BMS_TAG_INSTALLER, "get bundle %{public}s failed", el5Param.bundleName.c_str());
         return;
     }
-    InnerBundleUserInfo userInfo;
-    if (!info.GetInnerBundleUserInfo(el5Param.userId, userInfo)) {
-        LOG_E(BMS_TAG_INSTALLER, "%{public}s get user %{public}d failed",
-            info.GetBundleName().c_str(), el5Param.userId);
-        return;
-    }
-    int32_t uid = userInfo.uid;
+    int32_t uid = el5Param.uid;
+    std::string bundleName = info.GetBundleName();
     std::string keyId = "";
-    auto result = InstalldClient::GetInstance()->SetEncryptionPolicy(uid, info.GetBundleName(), el5Param.userId, keyId);
+    if (el5Param.appIndex > 0) {
+        bundleName = BundleCloneCommonHelper::GetCloneDataDir(bundleName, el5Param.appIndex);
+    }
+    auto result = InstalldClient::GetInstance()->SetEncryptionPolicy(uid, bundleName, el5Param.userId, keyId);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "SetEncryptionPolicy failed");
     }
-    LOG_D(BMS_TAG_INSTALLER, "%{public}s, keyId: %{public}s", info.GetBundleName().c_str(), keyId.c_str());
-    info.SetkeyId(el5Param.userId, keyId);
-    if (!UpdateInnerBundleInfo(info)) {
+    LOG_D(BMS_TAG_INSTALLER, "%{public}s, keyId: %{public}s", bundleName.c_str(), keyId.c_str());
+    info.SetkeyId(el5Param.userId, keyId, el5Param.appIndex);
+    if (!UpdateInnerBundleInfo(info, needSaveStorage)) {
         LOG_E(BMS_TAG_INSTALLER, "save keyId failed");
     }
 }
