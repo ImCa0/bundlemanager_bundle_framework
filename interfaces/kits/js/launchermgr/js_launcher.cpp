@@ -506,6 +506,44 @@ static bool InnerJSLauncherServiceOn(napi_env env, OHOS::sptr<BundleStatusCallba
     return true;
 }
 
+staic void JSLauncherServiceOnAsync(napi_env env,  AsyncHandleBundleContext *asyncCallbackInfo)
+{
+    if (!asyncCallbackInfo->err) {
+        asyncCallbackInfo->ret = InnerJSLauncherServiceOn(env, asyncCallbackInfo->bundleStatusCallback);
+    }
+    napi_value result[2] = { 0 };
+    // wrap result
+    if (asyncCallbackInfo->err) {
+        napi_create_uint32(env, asyncCallbackInfo->err, &result[0]);
+        napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(), NAPI_AUTO_LENGTH, &result[1]);
+    } else {
+        if (asyncCallbackInfo->ret) {
+            napi_create_uint32(env, OPERATION_SUCESS, &result[0]);
+            napi_create_string_utf8(env, "register success", NAPI_AUTO_LENGTH, &result[1]);
+        } else {
+            napi_create_uint32(env, OPERATION_FAILED, &result[0]);
+            napi_create_string_utf8(env, "register failed", NAPI_AUTO_LENGTH, &result[1]);
+        }
+    }
+    // callback or promise return
+    if (asyncCallbackInfo->deferred) {
+        if (asyncCallbackInfo->ret) {
+            napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]);
+        } else {
+            napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]);
+        }
+    } else {
+        napi_value callback = nullptr;
+        napi_value placeHolder = nullptr;
+        napi_get_reference_value(env, asyncCallbackInfo->callbackRef, &callback);
+        napi_call_function(env, nullptr, callback, sizeof(result) / sizeof(result[0]), result, &placeHolder);
+        napi_delete_reference(env, asyncCallbackInfo->callbackRef);
+    }
+    napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
+    delete asyncCallbackInfo;
+    asyncCallbackInfo = nullptr;
+}
+
 static napi_value JSLauncherServiceOn(napi_env env, napi_callback_info info)
 {
     size_t requireArgc = 2;
@@ -557,55 +595,12 @@ static napi_value JSLauncherServiceOn(napi_env env, napi_callback_info info)
     } else {
         napi_get_undefined(env,  &promise);
     }
-
-    napi_value resource = nullptr;
-    napi_create_string_utf8(env, "JSLauncherServiceOn", NAPI_AUTO_LENGTH, &resource);
-
-    napi_create_async_work(
-        env, nullptr, resource,
-        [](napi_env env, void* data) {
-            APP_LOGI("JSLauncherServiceOn asyn work done");
-        },
-        [](napi_env env, napi_status status, void* data) {
-            AsyncHandleBundleContext *asyncCallbackInfo = reinterpret_cast<AsyncHandleBundleContext *>(data);
-            if (!asyncCallbackInfo->err) {
-                asyncCallbackInfo->ret = InnerJSLauncherServiceOn(env, asyncCallbackInfo->bundleStatusCallback);
-            }
-            napi_value result[2] = { 0 };
-            // wrap result
-            if (asyncCallbackInfo->err) {
-                napi_create_uint32(env, asyncCallbackInfo->err, &result[0]);
-                napi_create_string_utf8(env, asyncCallbackInfo->message.c_str(), NAPI_AUTO_LENGTH, &result[1]);
-            } else {
-                if (asyncCallbackInfo->ret) {
-                    napi_create_uint32(env, OPERATION_SUCESS, &result[0]);
-                    napi_create_string_utf8(env, "register success", NAPI_AUTO_LENGTH, &result[1]);
-                } else {
-                    napi_create_uint32(env, OPERATION_FAILED, &result[0]);
-                    napi_create_string_utf8(env, "register failed", NAPI_AUTO_LENGTH, &result[1]);
-                }
-            }
-            // callback or promise return
-            if (asyncCallbackInfo->deferred) {
-                if (asyncCallbackInfo->ret) {
-                    napi_resolve_deferred(env, asyncCallbackInfo->deferred, result[1]);
-                } else {
-                    napi_reject_deferred(env, asyncCallbackInfo->deferred, result[0]);
-                }
-            } else {
-                napi_value callback = nullptr;
-                napi_value placeHolder = nullptr;
-                napi_get_reference_value(env, asyncCallbackInfo->callbackRef, &callback);
-                napi_call_function(env, nullptr, callback, sizeof(result) / sizeof(result[0]), result, &placeHolder);
-                napi_delete_reference(env, asyncCallbackInfo->callbackRef);
-            }
-            napi_delete_async_work(env, asyncCallbackInfo->asyncWork);
-            delete asyncCallbackInfo;
-            asyncCallbackInfo = nullptr;
-        },
-        reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork);
-    napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
-
+    auto res = napi_send_event(env,
+        [env, asyncCallbackInfo] () {JSLauncherServiceOnAsync(env, asyncCallbackInfo);},
+        napi_eprio_high);
+    if (res != napi_status::napi_ok) {
+        TAG_LOGE(AAFwkTag::JSNAPI, "napi_send_event failed");
+    }
     return promise;
 }
 
@@ -698,13 +693,12 @@ static napi_value JSLauncherServiceOff(napi_env env, napi_callback_info info)
     } else {
         napi_get_undefined(env,  &promise);
     }
-    napi_value resource = nullptr;
-    napi_create_string_utf8(env, "JSLauncherServiceOn", NAPI_AUTO_LENGTH, &resource);
-    napi_create_async_work(
-        env, nullptr, resource, [](napi_env env, void* data) {
-            APP_LOGI("JSLauncherServiceOn asyn work done");
-        }, LauncherServiceOffComplete, reinterpret_cast<void*>(asyncCallbackInfo), &asyncCallbackInfo->asyncWork);
-    napi_queue_async_work(env, asyncCallbackInfo->asyncWork);
+    auto res = napi_send_event(env,
+        [env, asyncCallbackInfo] () {LauncherServiceOffComplete(env, asyncCallbackInfo);},
+        napi_eprio_high);
+    if (res != napi_status::napi_ok) {
+        TAG_LOGE(AAFwkTag::JSNAPI, "napi_send_event failed");
+    }
     return promise;
 }
 
