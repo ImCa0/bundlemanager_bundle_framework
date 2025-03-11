@@ -169,6 +169,7 @@ public:
     void ClearBundleInfo();
     void ClearDataMgr();
     void ResetDataMgr();
+    bool CheckShaderCachePathExist(const std::string &bundleName, const int32_t &userId) const;
 
 private:
     std::shared_ptr<BundleInstallerManager> manager_ = nullptr;
@@ -502,6 +503,60 @@ void BmsBundleInstallerTest::ClearBundleInfo()
     EXPECT_TRUE(result) << "the bundle info in db clear fail: " << BUNDLE_NAME;
 }
 
+bool BmsBundleInstallerTest::CheckShaderCachePathExist(const std::string &bundleName, const int32_t &userId) const
+{
+    bool isExist = false;
+    std::string newShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    newShaderCachePath = newShaderCachePath.replace(newShaderCachePath.find("%"), 1, std::to_string(userId));
+    newShaderCachePath = newShaderCachePath + bundleName +
+        ServiceConstants::PATH_SEPARATOR + ServiceConstants::SHADER_CACHE;
+    if (access(newShaderCachePath.c_str(), F_OK) == 0) {
+        isExist = true;
+    }
+    return isExist;
+}
+
+/**
+ * @tc.number: ShaderCache_0010
+ * @tc.name: test the right system bundle file can be installed
+ * @tc.desc: 1.the system bundle shader cache path exist
+ */
+HWTEST_F(BmsBundleInstallerTest, ShaderCache_0010, Function | SmallTest | Level0)
+{
+    std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
+    bool result = InstallSystemBundle(bundleFile);
+    result = CheckShaderCachePathExist(BUNDLE_NAME, USERID);
+    EXPECT_TRUE(result) << "the shader cache path does not exist: " << bundleFile;
+    BaseBundleInstaller installer;
+    // test CleanEl1UserShaderCache
+    setuid(Constants::ROOT_UID);
+    ErrCode ret = installer.CleanEl1UserShaderCache(BUNDLE_NAME, USERID);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
+    setuid(Constants::FOUNDATION_UID);
+    ret = installer.CleanEl1UserShaderCache(BUNDLE_NAME, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+
+    // test DeleteShaderCache
+    setuid(Constants::ROOT_UID);
+    ret = installer.DeleteShaderCache(BUNDLE_NAME);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
+    setuid(Constants::FOUNDATION_UID);
+    ret = installer.DeleteShaderCache(BUNDLE_NAME);
+    EXPECT_EQ(ret, ERR_OK);
+
+    // test DeleteCloudShader
+    ret = installer.DeleteCloudShader("test");
+    EXPECT_EQ(ret, ERR_OK);
+    setuid(Constants::ROOT_UID);
+    ret = installer.DeleteCloudShader(BUNDLE_NAME);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
+    setuid(Constants::FOUNDATION_UID);
+    ret = installer.DeleteCloudShader(BUNDLE_NAME);
+    EXPECT_EQ(ret, ERR_OK);
+    CheckFileExist();
+    ClearBundleInfo();
+}
+
 /**
  * @tc.number: UninstallPreInstallBundle_0100
  * @tc.name: test unisntall  preinstall bundle
@@ -575,6 +630,34 @@ HWTEST_F(BmsBundleInstallerTest, SystemInstall_0100, Function | SmallTest | Leve
     std::string bundleFile = RESOURCE_ROOT_PATH + RIGHT_BUNDLE;
     bool result = InstallSystemBundle(bundleFile);
     EXPECT_TRUE(result) << "the bundle file install failed: " << bundleFile;
+    result = CheckShaderCachePathExist(BUNDLE_NAME, USERID);
+    EXPECT_TRUE(result) << "the shader cache path does not exist: " << bundleFile;
+
+    // test CleanShaderCache
+    BaseBundleInstaller installer;
+    ErrCode ret = installer.CleanEl1UserShaderCache(BUNDLE_NAME, USERID);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
+    setuid(Constants::FOUNDATION_UID);
+    ret = installer.CleanEl1UserShaderCache(BUNDLE_NAME, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+
+    // test DeleteShaderCache
+    setuid(Constants::ROOT_UID);
+    ret = installer.DeleteEl1UserShaderCache(BUNDLE_NAME, USERID);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
+    setuid(Constants::FOUNDATION_UID);
+    ret = installer.DeleteEl1UserShaderCache(BUNDLE_NAME, USERID);
+    EXPECT_EQ(ret, ERR_OK);
+
+    // test DeleteCloudShader
+    ret = installer.DeleteCloudShader("test");
+    EXPECT_EQ(ret, ERR_OK);
+    setuid(Constants::ROOT_UID);
+    ret = installer.DeleteCloudShader(BUNDLE_NAME);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
+    setuid(Constants::FOUNDATION_UID);
+    ret = installer.DeleteCloudShader(BUNDLE_NAME);
+    EXPECT_EQ(ret, ERR_OK);
     CheckFileExist();
     ClearBundleInfo();
 }
