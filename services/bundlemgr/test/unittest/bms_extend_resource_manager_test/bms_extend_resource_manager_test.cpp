@@ -830,20 +830,20 @@ HWTEST_F(BmsExtendResourceManagerTest, InnerSaveExtendResourceInfoTest_0100, Fun
 */
 HWTEST_F(BmsExtendResourceManagerTest, ExtResourceTest_1001, Function | SmallTest | Level1)
 {
-   ExtendResourceManagerHostImpl impl;
-   std::vector<std::string> oldFilePaths;
-   oldFilePaths.push_back(FILE_PATH);
-   std::vector<std::string> newFilePaths;
-   std::string buildResourcePath;
-   auto originalMkdirIfNotExist = [](const std::string &path) {
-       return ERR_OK;
-   };
-   auto originalMoveFile = [](const std::string &src, const std::string &dest) {
-       return ERR_OK;
-   };
-   auto ret = impl.CopyToTempDir(BUNDLE_NAME, oldFilePaths, newFilePaths);
-   std::vector<ExtendResourceInfo> extendResourceInfos;
-   ret = impl.UpateExtResourcesDb(BUNDLE_NAME, extendResourceInfos);
-   EXPECT_TRUE(ret);
+    ExtendResourceManagerHostImpl impl;
+    std::vector<std::string> oldFilePaths;
+    oldFilePaths.push_back(FILE_PATH);
+    std::vector<std::string> newFilePaths;
+    std::string buildResourcePath;
+    auto originalMkdirIfNotExist = [](const std::string &path) {
+        return ERR_OK;
+    };
+    auto originalMoveFile = [](const std::string &src, const std::string &dest) {
+        return ERR_OK;
+    };
+    auto ret = impl.CopyToTempDir(BUNDLE_NAME, oldFilePaths, newFilePaths);
+    std::vector<ExtendResourceInfo> extendResourceInfos;
+    ret = impl.UpateExtResourcesDb(BUNDLE_NAME, extendResourceInfos);
+    EXPECT_TRUE(ret);
 }
 } // OHOS
