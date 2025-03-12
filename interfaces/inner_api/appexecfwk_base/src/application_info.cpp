@@ -98,6 +98,8 @@ const char* APPLICATION_ARK_NATIVE_FILE_PATH = "arkNativeFilePath";
 const char* APPLICATION_ARK_NATIVE_FILE_ABI = "arkNativeFileAbi";
 const char* APPLICATION_IS_COMPRESS_NATIVE_LIBS = "isCompressNativeLibs";
 const char* APPLICATION_SIGNATURE_KEY = "signatureKey";
+const char* APPLICATION_ABILITY_SRC_ENTRY_DELEGATOR = "abilitySrcEntryDelegator";
+const char* APPLICATION_ABILITY_STAGE_SRC_ENTRY_DELEGATOR = "abilityStageSrcEntryDelegator";
 const char* APPLICATION_TARGETBUNDLELIST = "targetBundleList";
 const char* APPLICATION_APP_DISTRIBUTION_TYPE = "appDistributionType";
 const char* APPLICATION_APP_PROVISION_TYPE = "appProvisionType";
@@ -595,6 +597,8 @@ bool ApplicationInfo::ReadFromParcel(Parcel &parcel)
     ubsanEnabled = parcel.ReadBool();
     allowMultiProcess = parcel.ReadBool();
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(StringVector, parcel, &assetAccessGroups);
+    abilitySrcEntryDelegator = Str16ToStr8(parcel.ReadString16());
+    abilityStageSrcEntryDelegator = Str16ToStr8(parcel.ReadString16());
     return true;
 }
 
@@ -774,6 +778,8 @@ bool ApplicationInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, ubsanEnabled);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, allowMultiProcess);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(StringVector, parcel, assetAccessGroups);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(abilitySrcEntryDelegator));
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(abilityStageSrcEntryDelegator));
     return true;
 }
 
@@ -987,6 +993,8 @@ void to_json(nlohmann::json &jsonObject, const ApplicationInfo &applicationInfo)
         {APPLICATION_ARK_NATIVE_FILE_ABI, applicationInfo.arkNativeFileAbi},
         {APPLICATION_IS_COMPRESS_NATIVE_LIBS, applicationInfo.isCompressNativeLibs},
         {APPLICATION_SIGNATURE_KEY, applicationInfo.signatureKey},
+        {APPLICATION_ABILITY_SRC_ENTRY_DELEGATOR, applicationInfo.abilitySrcEntryDelegator},
+        {APPLICATION_ABILITY_STAGE_SRC_ENTRY_DELEGATOR, applicationInfo.abilityStageSrcEntryDelegator},
         {APPLICATION_TARGETBUNDLELIST, applicationInfo.targetBundleList},
         {APPLICATION_APP_DISTRIBUTION_TYPE, applicationInfo.appDistributionType},
         {APPLICATION_APP_PROVISION_TYPE, applicationInfo.appProvisionType},
@@ -1159,6 +1167,10 @@ void from_json(const nlohmann::json &jsonObject, ApplicationInfo &applicationInf
         applicationInfo.isCompressNativeLibs, false, parseResult);
     BMSJsonUtil::GetStrValueIfFindKey(jsonObject, jsonObjectEnd, APPLICATION_SIGNATURE_KEY,
         applicationInfo.signatureKey, false, parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject, jsonObjectEnd, APPLICATION_ABILITY_SRC_ENTRY_DELEGATOR,
+        applicationInfo.abilitySrcEntryDelegator, false, parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject, jsonObjectEnd, APPLICATION_ABILITY_STAGE_SRC_ENTRY_DELEGATOR,
+        applicationInfo.abilityStageSrcEntryDelegator, false, parseResult);
     GetValueIfFindKey<std::vector<std::string>>(jsonObject, jsonObjectEnd, APPLICATION_TARGETBUNDLELIST,
         applicationInfo.targetBundleList, JsonType::ARRAY, false, parseResult, ArrayType::STRING);
     BMSJsonUtil::GetStrValueIfFindKey(jsonObject, jsonObjectEnd, APPLICATION_APP_DISTRIBUTION_TYPE,
