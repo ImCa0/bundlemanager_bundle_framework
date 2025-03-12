@@ -530,7 +530,7 @@ bool BundleUserMgrHostImpl::InnerProcessSkipPreInstallBundles(
             continue;
         }
         if (!preInfo.GetBundlePaths().empty() && (preInfo.GetBundlePaths().front().find(PRELOAD_APP) == 0)) {
-            preInfo.SetIsUninstalled(true);
+            preInfo.SetIsUninstalled(UninstallType::NORMAL_UNINSTALL);
             if (!dataMgr->SavePreInstallBundleInfo(name, preInfo)) {
                 APP_LOGE("save pre bundle %{public}s failed", name.c_str());
                 ret = false;

@@ -580,7 +580,7 @@ private:
     void OnSingletonChange(bool killProcess);
     void RestoreHaps(const std::vector<std::string> &bundlePaths, const InstallParam &installParam);
     bool AllowSingletonChange(const std::string &bundleName);
-    void MarkPreInstallState(const std::string &bundleName, bool isUninstalled);
+    void MarkPreInstallState(const std::string &bundleName, UninstallType isUninstalled);
     ErrCode UninstallAllSandboxApps(const std::string &bundleName, int32_t userId = Constants::INVALID_USERID);
     ErrCode CheckAppLabel(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
     bool CheckReleaseTypeIsCompatible(const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo) const;
@@ -615,7 +615,7 @@ private:
     ErrCode CreateArkProfile(
         const std::string &bundleName, int32_t userId, int32_t uid, int32_t gid) const;
     ErrCode DeleteArkProfile(const std::string &bundleName, int32_t userId) const;
-    bool RemoveDataPreloadHapFiles(const std::string &bundleName, bool forceRemove = false) const;
+    bool RemoveDataPreloadHapFiles(const std::string &bundleName) const;
     bool IsDataPreloadHap(const std::string &path) const;
     ErrCode ExtractArkProfileFile(const std::string &modulePath, const std::string &bundleName,
         int32_t userId) const;

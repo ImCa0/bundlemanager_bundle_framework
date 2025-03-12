@@ -358,7 +358,7 @@ void AppServiceFwkInstaller::SavePreInstallBundleInfo(ErrCode installResult,
     dataMgr_->GetPreInstallBundleInfo(bundleName_, preInstallBundleInfo);
     preInstallBundleInfo.SetAppType(Constants::AppType::SYSTEM_APP);
     preInstallBundleInfo.SetVersionCode(versionCode_);
-    preInstallBundleInfo.SetIsUninstalled(false);
+    preInstallBundleInfo.SetIsUninstalled(UninstallType::NOT_UNINSTALL);
     for (const std::string &bundlePath : deleteBundlePath_) {
         APP_LOGI_NOFUNC("preInstallBundleInfo delete path %{public}s", bundlePath.c_str());
         preInstallBundleInfo.DeleteBundlePath(bundlePath);
