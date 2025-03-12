@@ -193,7 +193,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
     const std::vector<std::string> &bundlePaths, const InstallParam &installParam, const Constants::AppType appType)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "begin to process bundle install");
+    LOG_NOFUNC_I(BMS_TAG_INSTALLER, "senlin begin to process bundle install");
 
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
 
@@ -201,7 +201,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
     ErrCode result = ProcessBundleInstall(bundlePaths, installParam, appType, uid, false);
     if (result != ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON && result != ERR_OK &&
         installParam.isDataPreloadHap && GetUserId(installParam.userId) == Constants::DEFAULT_USERID) {
-        LOG_E(BMS_TAG_INSTALLER, "set parameter BMS_DATA_PRELOAD false");
+        LOG_E(BMS_TAG_INSTALLER, "senlin set parameter BMS_DATA_PRELOAD false");
         OHOS::system::SetParameter(ServiceConstants::BMS_DATA_PRELOAD, BMS_FALSE);
     }
     CheckPreBundleRecoverResult(result);
@@ -769,7 +769,7 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
     InnerBundleInfo &oldInfo, const InstallParam &installParam, int32_t &uid)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    LOG_I(BMS_TAG_INSTALLER, "-n %{public}s -u %{public}d -f %{public}hhd isAppExist:%{public}d",
+    LOG_I(BMS_TAG_INSTALLER, "senlin -n %{public}s -u %{public}d -f %{public}hhd isAppExist:%{public}d",
         bundleName_.c_str(), userId_, installParam.installFlag, isAppExist_);
     if (!InitDataMgr()) {
         return ERR_APPEXECFWK_NULL_PTR;
@@ -885,6 +885,11 @@ ErrCode BaseBundleInstaller::InnerProcessBundleInstall(std::unordered_map<std::s
         ErrCode res = CleanShaderCache(bundleName_);
         if (res != ERR_OK) {
             LOG_NOFUNC_I(BMS_TAG_INSTALLER, "%{public}s clean shader fail %{public}d", bundleName_.c_str(), res);
+        }
+
+        res = CleanEl1UserShaderCache(bundleName_, userId_);
+        if (res != ERR_OK) {
+            LOG_NOFUNC_I(BMS_TAG_INSTALLER, "%{public}s clean el1 shader fail %{public}d", bundleName_.c_str(), res);
         }
     }
 
@@ -1121,7 +1126,7 @@ ErrCode BaseBundleInstaller::CheckSingleton(const InnerBundleInfo &info, const i
 ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string> &inBundlePaths,
     const InstallParam &installParam, const Constants::AppType appType, int32_t &uid, bool isRecover)
 {
-    LOG_D(BMS_TAG_INSTALLER, "ProcessBundleInstall bundlePath install paths=%{private}s, hspPaths=%{private}s",
+    LOG_I(BMS_TAG_INSTALLER, "senlin ProcessBundleInstall bundlePath install paths=%{private}s, hspPaths=%{private}s",
         GetJsonStrFromInfo(inBundlePaths).c_str(), GetJsonStrFromInfo(installParam.sharedBundleDirPaths).c_str());
     if (!InitDataMgr()) {
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
@@ -1160,7 +1165,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     result = CheckSysCap(bundlePaths);
     bool isSysCapValid = (result == ERR_OK);
     if (!isSysCapValid) {
-        APP_LOGI("hap syscap check failed %{public}d", result);
+        APP_LOGI("senlin hap syscap check failed %{public}d", result);
     }
     UpdateInstallerState(InstallerState::INSTALL_SYSCAP_CHECKED);                  // ---- 10%
 
@@ -1716,6 +1721,12 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         return result;
     }
 
+    result = DeleteEl1UserShaderCache(bundleName, userId_);
+    if (result != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "fail to DeleteEl1UserShaderCache, error is %{public}d", result);
+        return result;
+    }
+
     if ((result = CleanAsanDirectory(oldInfo)) != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "fail to remove asan log path, error is %{public}d", result);
         return result;
@@ -1753,6 +1764,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
     if (!PatchDataMgr::GetInstance().DeleteInnerPatchInfo(bundleName)) {
         LOG_E(BMS_TAG_INSTALLER, "DeleteInnerPatchInfo failed, bundleName: %{public}s", bundleName.c_str());
     }
+    DeleteCloudShader(bundleName);
     return ERR_OK;
 }
 
@@ -3019,6 +3031,7 @@ void BaseBundleInstaller::PrepareBundleDirQuota(const std::string &bundleName, c
 
 ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
 {
+    LOG_I(BMS_TAG_INSTALLER, "senlin start");
     if (dataMgr_ == nullptr) {
         LOG_E(BMS_TAG_INSTALLER, "dataMgr_ is nullptr");
         return ERR_APPEXECFWK_NULL_PTR;
@@ -3075,7 +3088,12 @@ ErrCode BaseBundleInstaller::CreateBundleDataDir(InnerBundleInfo &info) const
 
     result = CreateShaderCache(info.GetBundleName(), createDirParam.uid, createDirParam.gid);
     if (result != ERR_OK) {
-        LOG_W(BMS_TAG_INSTALLER, "fail to create shader cache, error is %{public}d", result);
+        LOG_W(BMS_TAG_INSTALLER, "senlin fail to create shader cache, error is %{public}d", result);
+    }
+
+    result = CreateEl1UserShaderCache(createDirParam);
+    if (result != ERR_OK) {
+        LOG_W(BMS_TAG_INSTALLER, "senlin fail to create shader cache, error is %{public}d", result);
     }
 
     if (userId_ == Constants::START_USERID) {
@@ -6364,11 +6382,12 @@ bool BaseBundleInstaller::IsRdDevice() const
     return false;
 }
 
-ErrCode BaseBundleInstaller::CreateShaderCache(const std::string &bundleName, int32_t uid, int32_t gid) const
+ErrCode BaseBundleInstaller::CreateShaderCache(const std::string &bundleName,
+    int32_t uid, int32_t gid) const
 {
     std::string shaderCachePath;
     shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleName);
-    LOG_D(BMS_TAG_INSTALLER, "CreateShaderCache %{public}s", shaderCachePath.c_str());
+    LOG_I(BMS_TAG_INSTALLER, "senlin CreateShaderCache %{public}s", shaderCachePath.c_str());
     return InstalldClient::GetInstance()->Mkdir(shaderCachePath, S_IRWXU, uid, gid);
 }
 
@@ -6376,7 +6395,7 @@ ErrCode BaseBundleInstaller::DeleteShaderCache(const std::string &bundleName) co
 {
     std::string shaderCachePath;
     shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleName);
-    LOG_D(BMS_TAG_INSTALLER, "DeleteShaderCache %{public}s", shaderCachePath.c_str());
+    LOG_I(BMS_TAG_INSTALLER, "senlin DeleteShaderCache %{public}s", shaderCachePath.c_str());
     return InstalldClient::GetInstance()->RemoveDir(shaderCachePath);
 }
 
@@ -6384,8 +6403,52 @@ ErrCode BaseBundleInstaller::CleanShaderCache(const std::string &bundleName) con
 {
     std::string shaderCachePath;
     shaderCachePath.append(ServiceConstants::SHADER_CACHE_PATH).append(bundleName);
-    LOG_D(BMS_TAG_INSTALLER, "CleanShaderCache %{public}s", shaderCachePath.c_str());
+    LOG_I(BMS_TAG_INSTALLER, "senlin CleanShaderCache %{public}s", shaderCachePath.c_str());
     return InstalldClient::GetInstance()->CleanBundleDataDir(shaderCachePath);
+}
+
+ErrCode BaseBundleInstaller::CreateEl1UserShaderCache(const CreateDirParam &createDirParam) const
+{
+    std::string el1ShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    el1ShaderCachePath = el1ShaderCachePath.replace(el1ShaderCachePath.find("%"), 1,
+        std::to_string(createDirParam.userId));
+    el1ShaderCachePath = el1ShaderCachePath + createDirParam.bundleName +
+        ServiceConstants::PATH_SEPARATOR + ServiceConstants::SHADER_CACHE;
+    LOG_I(BMS_TAG_INSTALLER, "senlin CreateEl1UserShaderCache %{public}s", el1ShaderCachePath.c_str());
+    ErrCode ret = InstalldClient::GetInstance()->Mkdir(el1ShaderCachePath, ServiceConstants::NEW_SHADRE_CACHE_MODE,
+        createDirParam.uid, ServiceConstants::NEW_SHADRE_CACHE_GID);
+    if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "senlin fail to Mkdir el1ShaderCachePath, error is %{public}d", ret);
+        return ret;
+    }
+    ret = InstalldClient::GetInstance()->SetDirApl(el1ShaderCachePath, createDirParam.bundleName,
+        createDirParam.apl, createDirParam.isPreInstallApp,
+        createDirParam.debug);
+    if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "senlin fail to SetDirApl el1ShaderCachePath, error is %{public}d", ret);
+        return ret;
+    }
+    return ret;
+}
+
+ErrCode BaseBundleInstaller::DeleteEl1UserShaderCache(const std::string &bundleName, int32_t userId) const
+{
+    std::string el1ShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    el1ShaderCachePath = el1ShaderCachePath.replace(el1ShaderCachePath.find("%"), 1, std::to_string(userId));
+    el1ShaderCachePath = el1ShaderCachePath + bundleName + ServiceConstants::PATH_SEPARATOR +
+        ServiceConstants::SHADER_CACHE;
+    LOG_I(BMS_TAG_INSTALLER, "senlin DeleteEl1UserShaderCache %{public}s", el1ShaderCachePath.c_str());
+    return InstalldClient::GetInstance()->RemoveDir(el1ShaderCachePath);
+}
+
+ErrCode BaseBundleInstaller::CleanEl1UserShaderCache(const std::string &bundleName, int32_t userId) const
+{
+    std::string el1ShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    el1ShaderCachePath = el1ShaderCachePath.replace(el1ShaderCachePath.find("%"), 1, std::to_string(userId));
+    el1ShaderCachePath = el1ShaderCachePath + bundleName +
+        ServiceConstants::PATH_SEPARATOR + ServiceConstants::SHADER_CACHE;
+    LOG_I(BMS_TAG_INSTALLER, "senlin CleanEl1UserShaderCache %{public}s", el1ShaderCachePath.c_str());
+    return InstalldClient::GetInstance()->CleanBundleDataDir(el1ShaderCachePath);
 }
 
 void BaseBundleInstaller::CreateCloudShader(const std::string &bundleName, int32_t uid, int32_t gid) const
@@ -6411,6 +6474,18 @@ void BaseBundleInstaller::CreateCloudShader(const std::string &bundleName, int32
         return;
     }
     LOG_I(BMS_TAG_INSTALLER, "Create cloud shader cache result: %{public}d", result);
+}
+
+ErrCode BaseBundleInstaller::DeleteCloudShader(const std::string &bundleName) const
+{
+    if (dataMgr_->IsBundleExist(bundleName)) {
+        LOG_I(BMS_TAG_INSTALLER, "%{public}s has innerbundleinfos", bundleName.c_str());
+        return ERR_OK;
+    }
+    std::string newShaderCloudPath;
+    newShaderCloudPath.append(ServiceConstants::NEW_CLOUD_SHADER_PATH).append(bundleName);
+    LOG_I(BMS_TAG_INSTALLER, "senlin DeleteCloudShader %{public}s", newShaderCloudPath.c_str());
+    return InstalldClient::GetInstance()->RemoveDir(newShaderCloudPath);
 }
 
 std::string BaseBundleInstaller::GetCheckResultMsg() const
