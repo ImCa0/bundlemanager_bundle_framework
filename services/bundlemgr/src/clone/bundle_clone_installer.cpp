@@ -204,6 +204,7 @@ ErrCode BundleCloneInstaller::ProcessCloneBundleInstall(const std::string &bundl
     int32_t uid = tmpUserInfo.uid;
 
     // 4. generate the accesstoken id and inherit original permissions
+    APP_LOGE("4. generate the accesstoken id and inherit original permissions");
     info.SetAppIndex(appIndex);
     Security::AccessToken::AccessTokenIDEx newTokenIdEx;
     Security::AccessToken::HapInfoCheckResult checkResult;
