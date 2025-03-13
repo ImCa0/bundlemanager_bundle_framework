@@ -501,6 +501,7 @@ HWTEST_F(BmsBundleCloneInstallerTest, UninstallDebugAppSandbox_0100, Function | 
     std::string key = "debug";
     std::string value = "y";
     OHOS::system::SetParameter(key, value);
-    ASSERT_NO_FATAL_FAILURE(bundleCloneInstall_->UninstallDebugAppSandbox(bundleName, uid, appIndex, innerBundleInfo));
+    bundleCloneInstall_->UninstallDebugAppSandbox(bundleName, uid, appIndex, innerBundleInfo);
+    EXPECT_NE(innerBundleInfo.GetBaseApplicationInfo().appProvisionType, OHOS::AppExecFwk::Constants::APP_PROVISION_TYPE_DEBUG);
 }
 }
