@@ -211,6 +211,7 @@ HWTEST_F(BmsBundleCloneInstallerTest, BmsBundleCloneInstallerTest_001, TestSize.
 
     EXPECT_EQ(bundleCloneInstall_->ProcessCloneBundleUninstall(BUNDLE_NAME, installer, appIndex, true),
         ERR_APPEXECFWK_CLONE_UNINSTALL_APP_NOT_CLONED);
+    int32_t appIndex1 = 0;
 }
 
 /**
