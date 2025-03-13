@@ -667,6 +667,7 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
 
     CreateShareDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, createDirParam.gid);
     CreateCloudDir(createDirParam.bundleName, createDirParam.userId, createDirParam.uid, ServiceConstants::DFS_GID);
+    CreateEl1UserShaderCache(createDirParam, hapFlags);
     return ERR_OK;
 }
 
@@ -2259,6 +2260,10 @@ ErrCode InstalldHostImpl::InnerRemoveBundleDataDir(
         LOG_E(BMS_TAG_INSTALLD, "failed to remove distributed file dir");
         return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
     }
+    if (RemoveEl1UserShaderCache(bundleName, userId) != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLD, "failed to remove shader cahce dir");
+        return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+    }
     return ERR_OK;
 }
 
@@ -2466,6 +2471,39 @@ ErrCode InstalldHostImpl::BackUpFirstBootLog()
     }
 
     return ERR_OK;
+}
+
+ErrCode InstalldHostImpl::CreateEl1UserShaderCache(const CreateDirParam &createDirParam, unsigned int hapFlags)
+{
+    std::string el1ShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    el1ShaderCachePath = el1ShaderCachePath.replace(el1ShaderCachePath.find("%"), 1,
+        std::to_string(createDirParam.userId));
+    el1ShaderCachePath = el1ShaderCachePath + createDirParam.bundleName +
+        ServiceConstants::PATH_SEPARATOR + ServiceConstants::SHADER_CACHE;
+    LOG_I(BMS_TAG_INSTALLER, "CreateEl1UserShaderCache %{public}s", el1ShaderCachePath.c_str());
+    if (InstalldOperator::MkOwnerDir(el1ShaderCachePath, ServiceConstants::NEW_SHADRE_CACHE_MODE,
+        createDirParam.uid, ServiceConstants::NEW_SHADRE_CACHE_GID) != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "fail to Mkdir el1ShaderCachePath, error is %{public}d", ret);
+        return ERR_APPEXECFWK_INSTALLD_CREATE_DIR_FAILED;
+    }
+    ErrCode ret = SetDirApl(el1ShaderCachePath, createDirParam.bundleName,
+        createDirParam.apl, createDirParam.isPreInstallApp,
+        hapFlags);
+    if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLER, "fail to SetDirApl el1ShaderCachePath, error is %{public}d", ret);
+        return ret;
+    }
+    return ret;
+}
+
+ErrCode InstalldHostImpl::RemoveEl1UserShaderCache(const std::string &bundleName, int32_t userId)
+{
+    std::string el1ShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    el1ShaderCachePath = el1ShaderCachePath.replace(el1ShaderCachePath.find("%"), 1, std::to_string(userId));
+    el1ShaderCachePath = el1ShaderCachePath + bundleName + ServiceConstants::PATH_SEPARATOR +
+        ServiceConstants::SHADER_CACHE;
+    LOG_I(BMS_TAG_INSTALLER, "DeleteEl1UserShaderCache %{public}s", el1ShaderCachePath.c_str());
+    return RemoveDir(el1ShaderCachePath);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
