@@ -14163,7 +14163,7 @@ HWTEST_F(BmsBundleKitServiceTest, PluginModuleInfoTest_0200, Function | SmallTes
  */
 HWTEST_F(BmsBundleKitServiceTest, InitAgingRequest_0001, Function | SmallTest | Level0)
 {
-    const int64_t allBundleDataBytes =1;
+    const int64_t allBundleDataBytes = 1;
     BundleAgingMgr bundleAgingMgr;
     bundleAgingMgr.request_.SetTotalDataBytes(allBundleDataBytes);
     bool ret = bundleAgingMgr.InitAgingRequest();
