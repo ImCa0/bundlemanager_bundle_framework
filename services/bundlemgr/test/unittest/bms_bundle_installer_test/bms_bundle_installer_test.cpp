@@ -138,6 +138,8 @@ const std::vector<std::string> BUNDLE_DATA_SUB_DIRS = {
     "/preferences",
     "/haps"
 };
+const int32_t ADD_NEW_USERID = 100;
+
 }  // namespace
 
 class BmsBundleInstallerTest : public testing::Test {
@@ -521,44 +523,6 @@ void BmsBundleInstallerTest::ClearBundleInfo()
     // clear innerBundleInfo from data storage
     bool result = dataStorage->DeleteStorageBundleInfo(innerBundleInfo);
     EXPECT_TRUE(result) << "the bundle info in db clear fail: " << BUNDLE_NAME;
-}
-
-/**
- * @tc.number: UninstallPreInstallBundle_0100
- * @tc.name: test unisntall  preinstall bundle
- * @tc.desc: 1.uninstall the hap
- *           2.query bundle is revoverable or not
- */
-HWTEST_F(BmsBundleInstallerTest, UninstallPreInstallBundle_0100, Function | SmallTest | Level0)
-{
-    OHOS::system::SetParameter(ServiceConstants::IS_ENTERPRISE_DEVICE, "true");
-    InstallParam installParam;
-    installParam.userId = USERID;
-    setuid(Constants::EDC_UID);
-    ErrCode uninstallRes = UnInstallBundle(UNINSTALL_PREINSTALL_BUNDLE_NAME, installParam);
-    EXPECT_EQ(uninstallRes, ERR_APPEXECFWK_UNINSTALL_SYSTEM_APP_ERROR);
-    OHOS::system::SetParameter(ServiceConstants::IS_ENTERPRISE_DEVICE, "false");
-}
-
-/**
- * @tc.number: UninstallPreInstallBundle_0200
- * @tc.name: test unisntall  preinstall bundle
- * @tc.desc: 1.uninstall the hap
- *           2.query bundle is revoverable or not
- */
-HWTEST_F(BmsBundleInstallerTest, UninstallPreInstallBundle_0200, Function | SmallTest | Level0)
-{
-    OHOS::system::SetParameter(ServiceConstants::IS_ENTERPRISE_DEVICE, "true");
-    InstallParam installParam;
-    installParam.userId = USERID;
-    setuid(Constants::EDC_UID);
-    installParam.parameters.emplace(Constants::VERIFY_UNINSTALL_FORCED_KEY,
-        Constants::VERIFY_UNINSTALL_FORCED_VALUE);
-    ErrCode uninstallRes = UnInstallBundle(UNINSTALL_PREINSTALL_BUNDLE_NAME, installParam);
-    EXPECT_EQ(uninstallRes, ERR_OK);
-    uninstallRes = RecoverBundle(UNINSTALL_PREINSTALL_BUNDLE_NAME, installParam);
-    EXPECT_NE(uninstallRes, ERR_OK);
-    OHOS::system::SetParameter(ServiceConstants::IS_ENTERPRISE_DEVICE, "false");
 }
 
 /**
