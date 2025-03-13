@@ -78,6 +78,7 @@ group("ani_package") {
   deps = [
     ":anibundlemanager",
     ":bundleManager2abc_etc",
+    "launcher_bundle_manager:ani_luncher_bundle_manager_package",
     "resource_manager:ani_bundle_res_manager",
     "resource_manager:bundle_resource_info_etc",
     "resource_manager:bundle_resource_manager_etc",
