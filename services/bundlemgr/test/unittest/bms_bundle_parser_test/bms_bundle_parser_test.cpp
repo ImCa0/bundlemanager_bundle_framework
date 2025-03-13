@@ -3296,10 +3296,16 @@ HWTEST_F(BmsBundleParserTest, BundleParser_2600, Function | MediumTest | Level1)
 {
     BundleParser bundleParser;
 
-    std::string jsonString = R"({"name": "zhangsan"})";
+    std::string jsonString = R"({"name": "zhangsan", "age": 18})";
     std::map<std::string, std::string> aclExtendedMap = bundleParser.ParseAclExtendedMap(jsonString);
     EXPECT_EQ(aclExtendedMap.size(), 1);
     const auto &item = aclExtendedMap.find("name");
     EXPECT_FALSE(item == aclExtendedMap.end());
+    EXPECT_EQ(item->firstfirst, "name");
+    EXPECT_EQ(item->firstsecond, "zhangsan");
+    item = aclExtendedMap.find("age");
+    EXPECT_FALSE(item == aclExtendedMap.end());
+    EXPECT_EQ(item->first, "age");
+    EXPECT_EQ(item->firstsecond, "18");
 }
 } // OHOS
