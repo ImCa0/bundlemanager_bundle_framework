@@ -2121,7 +2121,7 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
             if (!RecoverHapToken(bundleName_, userId_, accessTokenIdEx, oldInfo)) {
                 if (BundlePermissionMgr::InitHapToken(oldInfo, userId_, 0, accessTokenIdEx, checkResult,
                     verifyRes_.GetProvisionInfo().appServiceCapabilities) != ERR_OK) {
-                    LOG_E(BMS_TAG_INSTALLER, "bundleName:%{public}s InitHapToken failed", bundleName_.c_str());
+                    LOG_E(BMS_TAG_INSTALLER, "bundleName is:%{public}s InitHapToken failed", bundleName_.c_str());
                     SetVerifyPermissionResult(checkResult);
                     return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
                 }
