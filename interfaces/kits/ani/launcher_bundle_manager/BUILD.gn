@@ -15,7 +15,7 @@ import("//build/config/components/ets_frontend/ets2abc_config.gni")
 import("//build/ohos.gni")
 import("//foundation/bundlemanager/bundle_framework/appexecfwk.gni")
 
-ohos_shared_library("ani_luncher_bundle_manager_lib") {
+ohos_shared_library("ani_launcher_bundle_manager") {
   sanitize = {
     cfi = true
     cfi_cross_dso = true
@@ -24,11 +24,9 @@ ohos_shared_library("ani_luncher_bundle_manager_lib") {
   include_dirs = [
     "${kits_path}/ani/common",
     "${kits_path}/ani/launcher_bundle_manager",
+    "${kits_path}/js/launcher_bundle_manager",
   ]
-  sources = [ 
-    "launcher_bundle_manager.cpp",
-    "js_launcher_service.cpp",
-  ]
+  sources = [ "ani_launcher_bundle_manager.cpp" ]
 
   defines = [
     "APP_LOG_TAG = \"BMS\"",
@@ -37,9 +35,10 @@ ohos_shared_library("ani_luncher_bundle_manager_lib") {
 
   deps = [
     "${base_path}:appexecfwk_base",
-    "${core_path}:appexecfwk_core",
     "${common_path}:libappexecfwk_common",
+    "${core_path}:appexecfwk_core",
     "${kits_path}/ani/common:bms_ani_common",
+    "${kits_path}/js/launcher_bundle_manager:launcherbundlemanager_common",
   ]
 
   external_deps = [
@@ -56,26 +55,17 @@ ohos_shared_library("ani_luncher_bundle_manager_lib") {
   part_name = "bundle_framework"
 }
 
-generate_static_abc("ani_luncher_bundle_manager") {
-  base_url = "../etc"
-  files = [
-    "../ets/@ohos.bundle.launcherBundleManager.ets"
-  ]
+generate_static_abc("launcher_bundle_manager") {
+  base_url = "./ets"
+  files = [ "./ets/@ohos.bundle.launcherBundleManager.ets" ]
   is_boot_abc = "True"
-  device_dst_file = "/system/framework/ani_luncher_bundle_manager.abc"
+  device_dst_file = "/system/framework/launcher_bundle_manager.abc"
 }
 
-ohos_prebuilt_etc("ani_luncher_bundle_manager_etc") {
-  source = "$target_out_dir/ani_luncher_bundle_manager.abc"
+ohos_prebuilt_etc("launcher_bundle_manager_etc") {
+  source = "$target_out_dir/launcher_bundle_manager.abc"
   module_install_dir = "framework"
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
-  deps = [ ":ani_luncher_bundle_manager" ]
-}
-
-group("ani_luncher_bundle_manager_package") {
-  deps = [
-    ":ani_luncher_bundle_manager_lib",
-    ":ani_luncher_bundle_manager_etc",
-  ]
+  deps = [ ":launcher_bundle_manager" ]
 }

@@ -13,13 +13,11 @@
  * limitations under the License.
  */
 
-import { AsyncCallback, BusinessError } from './@ohos.base';
-import { ShortcutInfo } from './ShortcutInfo';
+import { BusinessError } from '@ohos.base';
+import { ShortcutInfo } from 'bundleManager.ShortcutInfo';
 
-
-
-namespace launcherBundleManager {
-    loadLibrary("ani_luncher_bundle_manager_lib.z");
+export default namespace launcherBundleManager {
+    loadLibrary("ani_launcher_bundle_manager.z");
 
     export native function startShortcutSync(shortcutInfo: ShortcutInfo): void;
 
@@ -27,7 +25,7 @@ namespace launcherBundleManager {
 
     export function startShortcut(shortcutInfo: ShortcutInfo): Promise<void> {
       let p:Promise<void> = new Promise<void>((resolve:(v:undefined) =>void, reject: (error: Object) => void):void=> {
-          let cb = ():NullishType=>{ launcherBundleManager.startShortcutSync(shortcutInfo); return undefined; }
+          let cb = ():NullishType=>{ launcherBundleManager.startShortcutSync(shortcutInfo); }
           let p1 = taskpool.execute(cb);
           p1.then(():void =>  {
             resolve(undefined);
@@ -43,5 +41,3 @@ namespace launcherBundleManager {
         return launcherBundleManager.getShortcutInfoSync(bundleName, -500);
     }
 }
-
-export default launcherBundleManager;
