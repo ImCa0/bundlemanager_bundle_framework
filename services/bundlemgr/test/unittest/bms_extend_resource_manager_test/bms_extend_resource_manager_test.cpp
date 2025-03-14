@@ -861,7 +861,6 @@ HWTEST_F(BmsExtendResourceManagerTest, DisableDynamicIcon_0200, Function | Small
 
     ErrCode ret = impl.DisableDynamicIcon(bundleName);
     EXPECT_EQ(ret, ERR_EXT_RESOURCE_MANAGER_DISABLE_DYNAMIC_ICON_FAILED);
-
 }
 
 /**
