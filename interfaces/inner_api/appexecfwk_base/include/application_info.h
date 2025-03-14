@@ -297,6 +297,8 @@ struct ApplicationInfo : public Parcelable {
     std::string icon;
     std::string entryModuleName;
     std::string signatureKey;
+    std::string abilitySrcEntryDelegator;
+    std::string abilityStageSrcEntryDelegator;
 
     // overlay installation
     std::string targetBundleName;
