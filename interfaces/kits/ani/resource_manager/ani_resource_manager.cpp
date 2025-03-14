@@ -25,8 +25,9 @@ namespace OHOS {
 namespace AppExecFwk {
 
 namespace  {
-    constexpr int32_t INVALID_RES_FLAG = -500;
+    constexpr int32_t INVALID_INT = -500;
     constexpr int32_t DEFAULT_RES_FLAG = 1;
+    constexpr int32_t DEFAULT_IDX = 0;
     constexpr const char* BUNDLE_NAME = "bundleName";
     constexpr const char* TYPE_STRING = "string";
     constexpr const char* GET_BUNDLE_RESOURCE_INFO = "GetBundleResourceInfo";
@@ -48,8 +49,12 @@ static ani_object GetBundleResourceInfo([[maybe_unused]] ani_env* env, ani_strin
         return nullptr;
     }
 
-    if (resFlag == INVALID_RES_FLAG) {
+    if (resFlag == INVALID_INT) {
         resFlag = DEFAULT_RES_FLAG;
+    }
+
+    if (resFlag == INVALID_INT) {
+        appIdx = DEFAULT_IDX;
     }
 
     BundleResourceInfo bundleResInfo;
@@ -85,7 +90,8 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
         ani_native_function {
             "getBundleResourceInfo",
             "Lstd/core/String;II:LbundleManager/BundleResourceInfo/BundleResourceInfo;",
-            reinterpret_cast<void*>(GetBundleResourceInfo) }
+            reinterpret_cast<void*>(GetBundleResourceInfo)
+        }
     };
 
     if (env->Namespace_BindNativeFunctions(kitNs, methods.data(), methods.size()) != ANI_OK) {
