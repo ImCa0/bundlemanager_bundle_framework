@@ -163,6 +163,8 @@ struct HapModuleInfo : public Parcelable {
     bool isStageBasedModel = false;
     std::map<std::string, bool> isRemovable;
     ModuleType moduleType = ModuleType::UNKNOWN;
+    std::string abilitySrcEntryDelegator;
+    std::string abilityStageSrcEntryDelegator;
     std::vector<ExtensionAbilityInfo> extensionInfos;
     std::vector<Metadata> metadata;
     std::vector<ProxyData> proxyDatas;

@@ -107,6 +107,8 @@ struct InnerModuleInfo {
     bool isStageBasedModel = false;
     std::vector<DefinePermission> definePermissions;
     std::vector<RequestPermission> requestPermissions;
+    std::string abilitySrcEntryDelegator;
+    std::string abilityStageSrcEntryDelegator;
     std::vector<std::string> deviceTypes;
     std::vector<std::string> extensionKeys;
     std::vector<std::string> extensionSkillKeys;

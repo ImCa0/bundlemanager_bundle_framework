@@ -255,6 +255,8 @@ struct Module {
     std::string name;
     std::string type;
     std::string srcEntrance;
+    std::string abilitySrcEntryDelegator;
+    std::string abilityStageSrcEntryDelegator;
     std::string description;
     uint32_t descriptionId = 0;
     std::string process;
@@ -1435,6 +1437,22 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
     }
     GetValueIfFindKey<std::string>(jsonObject,
         jsonObjectEnd,
+        MODULE_ABILITY_SRC_ENTRY_DELEGATOR,
+        module.abilitySrcEntryDelegator,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
+        MODULE_ABILITY_STAGE_SRC_ENTRY_DELEGATOR,
+        module.abilityStageSrcEntryDelegator,
+        JsonType::STRING,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::string>(jsonObject,
+        jsonObjectEnd,
         DESCRIPTION,
         module.description,
         JsonType::STRING,
@@ -2477,6 +2495,8 @@ bool ToInnerModuleInfo(
     innerModuleInfo.appEnvironments = moduleJson.module.appEnvironments;
     innerModuleInfo.packageName = moduleJson.module.packageName;
     innerModuleInfo.appStartup = moduleJson.module.appStartup;
+    innerModuleInfo.abilitySrcEntryDelegator = moduleJson.module.abilitySrcEntryDelegator;
+    innerModuleInfo.abilityStageSrcEntryDelegator = moduleJson.module.abilityStageSrcEntryDelegator;
     return true;
 }
 
