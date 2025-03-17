@@ -1031,14 +1031,14 @@ bool InstalldOperator::MkOwnerDir(const std::string &path, int mode, const int u
     if (CheckPathIsSame(path, mode, uid, gid, isPathExist)) {
         return true;
     }
-    if (isPathExist) {
-        if (chown(path.c_str(), INSTALLS_UID, INSTALLS_UID) != 0) {
-            LOG_W(BMS_TAG_INSTALLD, "fail to change %{public}s ownership, errno:%{public}d", path.c_str(), errno);
-        }
-    }
     if (!OHOS::ForceCreateDirectory(path)) {
         LOG_E(BMS_TAG_INSTALLD, "mkdir failed, errno: %{public}d", errno);
         return false;
+    }
+    if (IsPathNeedChown(path, mode, isPathExist)) {
+        if (chown(path.c_str(), INSTALLS_UID, INSTALLS_UID) != 0) {
+            LOG_W(BMS_TAG_INSTALLD, "fail to change %{public}s ownership, errno:%{public}d", path.c_str(), errno);
+        }
     }
     // only modify parent dir mode
     if (chmod(path.c_str(), mode) != 0) {
