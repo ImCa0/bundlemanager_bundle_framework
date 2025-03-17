@@ -4893,6 +4893,7 @@ bool InnerBundleInfo::GetPluginBundleInfo(const std::string &bundleName,
     pluginBundleInfo.icon = baseApplicationInfo_->icon;
     pluginBundleInfo.labelId = baseApplicationInfo_->labelId;
     pluginBundleInfo.iconId = baseApplicationInfo_->iconId;
+    pluginBundleInfo.codePath = baseApplicationInfo_->codePath;
     for (const auto &info : innerModuleInfos_) {
         PluginModuleInfo pluginModuleInfo;
         pluginModuleInfo.moduleName = info.second.name;

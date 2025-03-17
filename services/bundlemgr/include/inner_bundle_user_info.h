@@ -49,6 +49,7 @@ struct InnerBundleUserInfo {
 
     // appIndex -> cloneInfo
     std::map<std::string, InnerBundleCloneInfo> cloneInfos;
+    // pluginBundleName -> PluginBundleInfo
     std::unordered_map<std::string, PluginBundleInfo> pluginBundleInfos;
     BundleUserInfo bundleUserInfo;
 

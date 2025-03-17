@@ -1693,6 +1693,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         }
         SaveUninstallBundleInfo(bundleName, installParam.isKeepData, uninstallBundleInfo);
         UninstallDebugAppSandbox(bundleName, uid, oldInfo);
+        RemovePluginOnlyInCurrentUser(oldInfo);
         return ERR_OK;
     }
     dataMgr_->DisableBundle(bundleName);
@@ -1810,6 +1811,25 @@ void BaseBundleInstaller::UninstallDebugAppSandbox(const std::string &bundleName
         }
     }
     LOG_D(BMS_TAG_INSTALLER, "call UninstallDebugAppSandbox end");
+}
+
+void BaseBundleInstaller::RemovePluginOnlyInCurrentUser(const InnerBundleInfo &info) const
+{
+    InnerBundleUserInfo userInfo;
+    if (!info.GetInnerBundleUserInfo(userId_, userInfo)) {
+        LOG_E(BMS_TAG_INSTALLER, "%{public}s get user %{public}d failed", info.GetBundleName().c_str(), userId_);
+        return;
+    }
+    for (auto item : userInfo.pluginBundleInfos) {
+        std::string pluginName = item.first;
+        if (info.HasMultiUserPlugin(pluginName)) {
+            continue;
+        }
+        LOG_I(BMS_TAG_INSTALLER, "remove plugin %{public}s", pluginName.c_str());
+        if ((InstalldClient::GetInstance()->RemoveDir(item.second.codePath)) != ERR_OK) {
+            LOG_E(BMS_TAG_INSTALLER, "delete dir %{public}s failed", item.second.codePath.c_str());
+        }
+    }
 }
 
 void BaseBundleInstaller::DeleteRouterInfo(const std::string &bundleName, const std::string &moduleName)
