@@ -1008,6 +1008,23 @@ bool InstalldOperator::CheckPathIsSame(const std::string &path, int32_t mode, co
     return false;
 }
 
+bool InstalldOperator::IsPathNeedChown(const std::string &path, int32_t mode, bool &isPathExist)
+{
+	if (isPathExist) {
+		return true;
+	}
+	struct stat s;
+	if (stat(path.c_str(), &s) != 0) {
+        LOG_D(BMS_TAG_INSTALLD, "path :%{public}s is not exist, not need, errno:%{public}d", path.c_str(), errno);
+        return false;
+    }
+	if (((mode & S_ISGID) == S_ISGID) && (static_cast<int32_t>(s.st_gid) != INSTALLS_UID)) {
+        LOG_W(BMS_TAG_INSTALLD, "path :%{public}s need chown when first create", path.c_str());
+        return true;
+    }
+	return false;
+}
+
 bool InstalldOperator::MkOwnerDir(const std::string &path, int mode, const int uid, const int gid)
 {
     bool isPathExist = false;
