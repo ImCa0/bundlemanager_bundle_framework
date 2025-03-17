@@ -235,14 +235,12 @@ static std::unordered_map<int32_t, const char*> ERR_MSG_MAP = {
     { ERROR_INSTALL_FAILED_INCONSISTENT_SIGNATURE, ERR_MSG_INSTALL_FAILED_INCONSISTENT_SIGNATURE }
 };
 constexpr const char* BUSINESS_ERROR_CLASS = "L@ohos/base/BusinessError;";
-
-constexpr const char* PROPERTYNAME_MESSAGE = "message";
 } // namespace
     
 void BusinessErrorAni::ThrowError(ani_env *env, int32_t err, const std::string &msg)
 {
     ani_object error = CreateError(env, err, msg);
-    env->ThrowError(static_cast<ani_error>(error));
+    ThrowError(env, error);
 }
 
 ani_object BusinessErrorAni::CreateError(ani_env *env, ani_int code, const std::string& msg)
@@ -253,28 +251,35 @@ ani_object BusinessErrorAni::CreateError(ani_env *env, ani_int code, const std::
     ani_object obj = nullptr;
     ani_status status = ANI_ERROR;
     if ((status = env->FindClass(BUSINESS_ERROR_CLASS, &cls)) != ANI_OK) {
-        APP_LOGE("status : %{public}d", status);
+        APP_LOGE("FindClass : %{public}d", status);
         return nullptr;
     }
-    if ((status = env->Class_FindMethod(cls, "<ctor>", nullptr, &method)) != ANI_OK) {
-        APP_LOGE("status : %{public}d", status);
+    if ((status = env->Class_FindMethod(cls, "<ctor>", ":V", &method)) != ANI_OK) {
+        APP_LOGE("Class_FindMethod : %{public}d", status);
         return nullptr;
     }
     if ((status = env->Object_New(cls, method, &obj)) != ANI_OK) {
-        APP_LOGE("status : %{public}d", status);
+        APP_LOGE("Object_New : %{public}d", status);
         return nullptr;
     }
     if ((status = env->Class_FindField(cls, "code", &field)) != ANI_OK) {
-        APP_LOGE("status : %{public}d", status);
+        APP_LOGE("Class_FindField : %{public}d", status);
         return nullptr;
     }
-    if ((status = env->Object_SetField_Int(obj, field, code)) != ANI_OK) {
-        APP_LOGE("status : %{public}d", status);
+    if ((status = env->Object_SetField_Double(obj, field, code)) != ANI_OK) {
+        APP_LOGE("Object_SetField_Double : %{public}d", status);
+        return nullptr;
+    }
+    if ((status = env->Class_FindField(cls, "message", &field)) != ANI_OK) {
+        APP_LOGE("Class_FindField : %{public}d", status);
         return nullptr;
     }
     ani_string string = nullptr;
     env->String_NewUTF8(msg.c_str(), msg.size(), &string);
-    CommonFunAni::CallSetter(env, cls, obj, PROPERTYNAME_MESSAGE, string);
+    if ((status = env->Object_SetField_Ref(obj, field, string)) != ANI_OK) {
+        APP_LOGE("Object_SetField_Ref : %{public}d", status);
+        return nullptr;
+    }
     return obj;
 }
 
@@ -283,7 +288,7 @@ void BusinessErrorAni::ThrowParameterTypeError(ani_env *env, int32_t err,
     const std::string &parameter, const std::string &type)
 {
     ani_object error = CreateCommonError(env, err, parameter, type);
-    env->ThrowError(static_cast<ani_error>(error));
+    ThrowError(env, error);
 }
 
 void BusinessErrorAni::ThrowTooFewParametersError(ani_env *env, int32_t err)
@@ -317,7 +322,7 @@ void BusinessErrorAni::ThrowEnumError(ani_env *env,
     const std::string &parameter, const std::string &type)
 {
     ani_object error = CreateEnumError(env, parameter, type);
-    env->ThrowError(static_cast<ani_error>(error));
+    ThrowError(env, error);
 }
 
 ani_object BusinessErrorAni::CreateEnumError(ani_env *env,
@@ -338,6 +343,14 @@ ani_object BusinessErrorAni::CreateEnumError(ani_env *env,
         }
     }
     return CreateError(env, ERROR_PARAM_CHECK_ERROR, errMessage);
+}
+
+void BusinessErrorAni::ThrowError(ani_env *env, ani_object err)
+{
+    if (err == nullptr) {
+        APP_LOGE("err is nullptr");
+    }
+    env->ThrowError(static_cast<ani_error>(err));
 }
 } // namespace AppExecFwk
 } // namespace OHOS
