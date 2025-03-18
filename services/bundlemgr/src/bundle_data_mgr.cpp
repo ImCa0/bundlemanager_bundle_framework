@@ -5638,7 +5638,7 @@ void BundleDataMgr::CreateAppInstallDir(int32_t userId)
         S_IRWXU | S_IRWXG | S_IXOTH | S_ISGID,
         Constants::FOUNDATION_UID, ServiceConstants::APP_INSTALL_GID);
     if (ret != ERR_OK) {
-        APP_LOGE("create app install %{public}d failed", userId);
+        APP_LOGE("create app install dir %{public}d failed", userId);
     }
 }
 
