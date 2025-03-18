@@ -148,6 +148,8 @@ constexpr const char* SCENE_BOARD_BUNDLE_NAME = "com.ohos.sceneboard";
 
 // clone application
 constexpr int32_t MAIN_APP_INDEX = 0;
+
+constexpr const char* CODE_LANGUAGE_DEFAULT = "1.1";
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS
