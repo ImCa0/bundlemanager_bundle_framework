@@ -1276,7 +1276,7 @@ ErrCode BundleMgrHostImpl::GetBundleArchiveInfoV9(
     }
     info.GetBundleInfoV9(flags, bundleInfo, ServiceConstants::NOT_EXIST_USERID);
     return ERR_OK;
-}services/bundlemgr/test/unittest/bms_bundle_kit_service_test/bms_bundle_data_mgr_test.cpp
+}
 
 ErrCode BundleMgrHostImpl::GetBundleArchiveInfoBySandBoxPath(const std::string &hapFilePath,
     int32_t flags, BundleInfo &bundleInfo, bool fromV9)
