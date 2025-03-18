@@ -1008,7 +1008,7 @@ bool InstalldOperator::CheckPathIsSame(const std::string &path, int32_t mode, co
     return false;
 }
 
-bool InstalldOperator::IsPathNeedChown(const std::string &path, int32_t mode, bool &isPathExist)
+bool InstalldOperator::IsPathNeedChown(const std::string &path, int32_t mode, bool isPathExist)
 {
 	if (isPathExist) {
 		return true;
