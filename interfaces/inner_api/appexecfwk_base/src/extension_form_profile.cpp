@@ -436,7 +436,7 @@ bool GetMetadata(const ExtensionFormProfileInfo &form, ExtensionFormInfo &info)
                 continue;
             }
         #endif
-
+        APP_LOGW("dimension test in wearable Device form %{public}d", dimensionItem);
         supportDimensionSet.emplace(dimensionItem);
     }
     for (i = 0; i < len; i++) {
