@@ -44,6 +44,8 @@ constexpr const char* PERMISSION_GET_BUNDLE_INFO_PRIVILEGED = "ohos.permission.G
 constexpr const char* ERROR_EMPTY_WANT = "want in ShortcutInfo cannot be empty";
 constexpr const char* ERROR_EMPTY_BUNDLE_NAME = "bundle name is empty";
 constexpr const char* PARSE_SHORTCUT_INFO = "parse ShortcutInfo failed";
+constexpr const char* USER_ID = "userId";
+constexpr const char* TYPE_INT32 = "int32";
 } // namespace
 
 static void StartShortcutSync([[maybe_unused]] ani_env *env, ani_object aniShortcutInfo)
@@ -84,7 +86,7 @@ static void StartShortcutSync([[maybe_unused]] ani_env *env, ani_object aniShort
     }
 }
 
-static ani_object GetShortcutInfoSync([[maybe_unused]] ani_env *env, ani_string aniBundleName, ani_int aniUserId)
+static ani_object GetShortcutInfoSync([[maybe_unused]] ani_env *env, ani_string aniBundleName, ani_double aniUserId)
 {
     std::string bundleName = CommonFunAni::AniStrToString(env, aniBundleName);
     if (bundleName.empty()) {
@@ -92,7 +94,12 @@ static ani_object GetShortcutInfoSync([[maybe_unused]] ani_env *env, ani_string 
         BusinessErrorAni::ThrowError(env, ERROR_PARAM_CHECK_ERROR, ERROR_EMPTY_BUNDLE_NAME);
         return nullptr;
     }
-    int32_t userId = aniUserId;
+    int32_t userId = 0;
+    if (!CommonFunAni::TryCastDoubleTo(userId, &aniUserId)) {
+        APP_LOGE("try cast userId failed");
+        BusinessErrorAni::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, USER_ID, TYPE_INT32);
+        return nullptr;
+    }
     if (userId == EMPTY_USER_ID) {
         userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
     }
@@ -148,7 +155,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     std::array methods = {
         ani_native_function {
             "StartShortcutSync",
-            "LShortcutInfo/ShortcutInfo;:V",
+            "LbundleManager/ShortcutInfo/ShortcutInfo;:V",
             reinterpret_cast<void*>(StartShortcutSync)
         },
         ani_native_function {
