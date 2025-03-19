@@ -2234,9 +2234,8 @@ bool ToAbilityInfo(
     abilityInfo.windowModes.assign(modesSet.begin(), modesSet.end());
 
     if (!ability.continueBundleNames.empty()) {
-        abilityInfo.continueBundleNames.insert(ability.continueBundleNames.begin(), ability.continueBundleNames.end());
+        abilityInfo.continueBundleNames = ability.continueBundleNames;
     }
-    
     abilityInfo.maxWindowRatio = ability.maxWindowRatio;
     abilityInfo.minWindowRatio = ability.minWindowRatio;
     abilityInfo.maxWindowWidth = ability.maxWindowWidth;

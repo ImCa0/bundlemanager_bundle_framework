@@ -320,7 +320,7 @@ bool AbilityInfo::ReadFromParcel(Parcel &parcel)
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, continueBundleNameSize);
     CONTAINER_SECURITY_VERIFY(parcel, continueBundleNameSize, &continueBundleNames);
     for (auto i = 0; i < continueBundleNameSize; ++i) {
-        continueBundleNames.emplace(Str16ToStr8(parcel.ReadString16()));
+        continueBundleNames.emplace_back(Str16ToStr8(parcel.ReadString16()));
     }
 
     linkType = static_cast<LinkType>(parcel.ReadInt32());
@@ -1314,7 +1314,7 @@ void from_json(const nlohmann::json &jsonObject, AbilityInfo &abilityInfo)
         false,
         parseResult,
         ArrayType::STRING);
-    GetValueIfFindKey<std::unordered_set<std::string>>(jsonObject,
+    GetValueIfFindKey<std::vector<std::string>>(jsonObject,
         jsonObjectEnd,
         JSON_KEY_CONTINUE_BUNDLE_NAME,
         abilityInfo.continueBundleNames,
