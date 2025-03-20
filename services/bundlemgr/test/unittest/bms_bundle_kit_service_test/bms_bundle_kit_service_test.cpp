@@ -14244,11 +14244,11 @@ HWTEST_F(BmsBundleKitServiceTest, Dump_0001, Function | SmallTest | Level0)
 }
 
 /**
- * @tc.number: InitAgingRequest_0001
+ * @tc.number: InitAgingRequest_0002
  * @tc.name: test BundleAgingMgr of Process
  * @tc.desc: InitAgingRequest is false
  */
-HWTEST_F(BmsBundleKitServiceTest, InitAgingRequest_0001, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleKitServiceTest, InitAgingRequest_0002, Function | SmallTest | Level0)
 {
     BundleAgingMgr bundleAgingMgr;
     bundleAgingMgr.request_.totalDataBytesThreshold_ = 0;
@@ -14258,11 +14258,11 @@ HWTEST_F(BmsBundleKitServiceTest, InitAgingRequest_0001, Function | SmallTest | 
 }
 
 /**
- * @tc.number: InitAgingRequest_0002
+ * @tc.number: InitAgingRequest_0003
  * @tc.name: test BundleAgingMgr of Process
  * @tc.desc: InitAgingRequest is true
  */
-HWTEST_F(BmsBundleKitServiceTest, InitAgingRequest_0002, Function | SmallTest | Level0)
+HWTEST_F(BmsBundleKitServiceTest, InitAgingRequest_0003, Function | SmallTest | Level0)
 {
     BundleAgingMgr bundleAgingMgr;
     const int64_t allBundleDataBytes = bundleAgingMgr.request_.GetTotalDataBytesThreshold() + 1;
