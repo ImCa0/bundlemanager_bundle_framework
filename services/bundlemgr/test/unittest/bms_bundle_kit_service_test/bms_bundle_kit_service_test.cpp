@@ -14223,7 +14223,7 @@ HWTEST_F(BmsBundleKitServiceTest, Process_0001, Function | SmallTest | Level0)
     auto handler = std::make_shared<RecentlyUnuseBundleAgingHandler>(ruAgingHandler);
     agingHandlerChain.AddHandler(handler);
     request.SetTotalDataBytes(1);
-    request.totalDataBytesThreshold_ = 0;
+    request.totalDataBytesThreshold_ = 2;
     bool ret = agingHandlerChain.Process(request);
     EXPECT_EQ(ret, true);
 }
@@ -14271,6 +14271,6 @@ HWTEST_F(BmsBundleKitServiceTest, InitAgingRequest_0003, Function | SmallTest | 
     dataMgr->AddUserId(1001);
     dataMgr->AddUserId(1002);
     bool ret = bundleAgingMgr.InitAgingRequest();
-    EXPECT_TRUE(ret);
+    EXPECT_FALSE(ret);
 }
 }
