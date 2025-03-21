@@ -15,6 +15,7 @@
 
 #include <gtest/gtest.h>
 
+#include "bundle_info.h"
 #include "bundle_mgr_proxy.h"
 
 #include <numeric>
@@ -537,6 +538,192 @@ HWTEST_F(BundleMgrProxyTest, Bundle_Mgr_Proxy_Test_3000, Function | SmallTest | 
     std::string bundleName;
     auto ret = bundleMgrProxy.GetBundleNameByAppId(appId, bundleName);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: CopyAp_0100
+ * @tc.name: test the CopyAp
+ * @tc.desc: 1. CopyAp
+ */
+HWTEST_F(BundleMgrProxyTest, CopyAp_0100, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrProxy bundleMgrProxy(impl);
+    std::string bundleName = "com.ohos.systemui";
+    bool isAllBundle = false;
+    std::vector<std::string> results;
+    auto ret = bundleMgrProxy.CopyAp(bundleName, isAllBundle, results);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
+}
+
+/**
+ * @tc.number: GetAllFormsInfo_0100
+ * @tc.name: test the GetAllFormsInfo
+ * @tc.desc: 1. GetAllFormsInfo
+ */
+HWTEST_F(BundleMgrProxyTest, GetAllFormsInfo_0100, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrProxy bundleMgrProxy(impl);
+    std::vector<FormInfo> formInfos;
+    FormInfo forminfo;
+    formInfos.push_back(forminfo);
+    auto ret = bundleMgrProxy.GetAllFormsInfo(formInfos);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: GetSharedBundleInfoBySelf_0100
+ * @tc.name: test the GetSharedBundleInfoBySelf
+ * @tc.desc: 1. GetSharedBundleInfoBySelf
+ */
+HWTEST_F(BundleMgrProxyTest, GetSharedBundleInfoBySelf_0100, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrProxy bundleMgrProxy(impl);
+    std::string bundleName = "com.ohos.systemui";
+    SharedBundleInfo sharedBundleInfo;
+    sharedBundleInfo.name = "sharedBundleInfo";
+    SharedModuleInfo sharedModuleInfo;
+    sharedBundleInfo.sharedModuleInfos.push_back(sharedModuleInfo);
+    auto ret = bundleMgrProxy.GetSharedBundleInfoBySelf(bundleName, sharedBundleInfo);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
+}
+
+/**
+ * @tc.number: GetSharedDependencies_0100
+ * @tc.name: test the GetSharedDependencies
+ * @tc.desc: 1. GetSharedDependencies
+ */
+HWTEST_F(BundleMgrProxyTest, GetSharedDependencies_0100, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrProxy bundleMgrProxy(impl);
+    std::string bundleName = "com.ohos.photos";
+    std::string moudleName = "module";
+    std::vector<Dependency> dependencies;
+    Dependency dependency;
+    dependency.bundleName = "com.ohos.systemui";
+    dependency.moduleName = "moudle1";
+    dependencies.push_back(dependency);
+    auto ret = bundleMgrProxy.GetSharedDependencies(bundleName, moudleName, dependencies);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
+}
+
+/**
+ * @tc.number: SetAdditionalInfo_0100
+ * @tc.name: test the SetAdditionalInfo
+ * @tc.desc: 1. SetAdditionalInfo
+ */
+HWTEST_F(BundleMgrProxyTest, SetAdditionalInfo_0100, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrProxy bundleMgrProxy(impl);
+    std::string bundleName = "com.ohos.photos";
+    std::string additionalInfo = "additionalInfo";
+    auto ret = bundleMgrProxy.SetAdditionalInfo(bundleName, additionalInfo);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
+}
+
+/**
+ * @tc.number: CreateBundleDataDirWithEl_0100
+ * @tc.name: test the CreateBundleDataDirWithEl
+ * @tc.desc: 1. CreateBundleDataDirWithEl
+ */
+HWTEST_F(BundleMgrProxyTest, CreateBundleDataDirWithEl_0100, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrProxy bundleMgrProxy(impl);
+    int32_t userId = 100;
+    DataDirEl dirEl = DataDirEl::EL1;
+    auto ret = bundleMgrProxy.CreateBundleDataDirWithEl(userId, dirEl);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
+}
+
+/**
+ * @tc.number: GetLaunchWant_0100
+ * @tc.name: test the GetLaunchWant
+ * @tc.desc: 1. GetLaunchWant
+ */
+HWTEST_F(BundleMgrProxyTest, GetLaunchWant_0100, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrProxy bundleMgrProxy(impl);
+    OHOS::AAFwk::Want want;
+    auto ret = bundleMgrProxy.GetLaunchWant(want);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
+}
+
+/**
+ * @tc.number: AddDesktopShortcutInfo_0100
+ * @tc.name: test the AddDesktopShortcutInfo
+ * @tc.desc: 1. AddDesktopShortcutInfo
+ */
+HWTEST_F(BundleMgrProxyTest, AddDesktopShortcutInfo_0100, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrProxy bundleMgrProxy(impl);
+    ShortcutInfo shortcutInfo;
+    shortcutInfo.bundleName = "com.ohos.photos";
+    shortcutInfo.moduleName = "moudle";
+    shortcutInfo.icon = "icon";
+    shortcutInfo.label = "shortCut";
+    int32_t userId = 100;
+    auto ret = bundleMgrProxy.AddDesktopShortcutInfo(shortcutInfo, userId);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_IPC_TRANSACTION);
+}
+
+/**
+ * @tc.number: DeleteDesktopShortcutInfo_0100
+ * @tc.name: test the DeleteDesktopShortcutInfo
+ * @tc.desc: 1. DeleteDesktopShortcutInfo
+ */
+HWTEST_F(BundleMgrProxyTest, DeleteDesktopShortcutInfo_0100, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrProxy bundleMgrProxy(impl);
+    ShortcutInfo shortcutInfo;
+    shortcutInfo.bundleName = "com.ohos.photos";
+    shortcutInfo.moduleName = "moudle";
+    shortcutInfo.icon = "icon";
+    shortcutInfo.label = "shortCut";
+    int32_t userId = 100;
+    auto ret = bundleMgrProxy.DeleteDesktopShortcutInfo(shortcutInfo, userId);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_IPC_TRANSACTION);
+}
+
+/**
+ * @tc.number: GetAllDesktopShortcutInfo_0100
+ * @tc.name: test the GetAllDesktopShortcutInfo
+ * @tc.desc: 1. GetAllDesktopShortcutInfo
+ */
+HWTEST_F(BundleMgrProxyTest, GetAllDesktopShortcutInfo_0100, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrProxy bundleMgrProxy(impl);
+    std::vector<ShortcutInfo> shortcutInfos;
+    ShortcutInfo shortcutInfo;
+    shortcutInfo.bundleName = "com.ohos.photos";
+    shortcutInfo.moduleName = "moudle";
+    shortcutInfo.icon = "icon";
+    shortcutInfo.label = "shortCut";
+    shortcutInfos.push_back(shortcutInfo);
+    int32_t userId = 100;
+    auto ret = bundleMgrProxy.GetAllDesktopShortcutInfo(userId, shortcutInfos);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_PARCEL_ERROR);
+}
+
+/**
+ * @tc.number: SimpleAppInfoUnmarshalling_0100
+ * @tc.name: test the SimpleAppInfoUnmarshalling
+ * @tc.desc: 1. SimpleAppInfoUnmarshalling
+ */
+HWTEST_F(BundleMgrProxyTest, SimpleAppInfoUnmarshalling_0100, Function | SmallTest | Level0)
+{
+    SimpleAppInfo info;
+    Parcel parcel;
+    auto ret = info.Unmarshalling(parcel);
+    EXPECT_NE(ret, nullptr);
 }
 } // AppExecFwk
 } // OHOS
