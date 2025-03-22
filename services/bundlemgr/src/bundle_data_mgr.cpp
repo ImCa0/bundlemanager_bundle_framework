@@ -118,6 +118,9 @@ const std::string CLONE_APP_DIR_PREFIX = "+clone-";
 const std::string PLUS = "+";
 constexpr const char* PARAM_URI_SEPARATOR = ":///";
 constexpr const char* URI_SEPARATOR = "://";
+constexpr const char* DATA_PRELOAD_APP = "/data/preload/app/";
+constexpr const char* PRELOAD_APP = "/preload/app/";
+constexpr const char* MULTIUSER_INSTALL_THIRD_PRELOAD_APP = "const.bms.multiUserInstallThirdPreloadApp";
 constexpr uint8_t PARAM_URI_SEPARATOR_LEN = 4;
 constexpr int8_t INVALID_BUNDLEID = -1;
 constexpr int32_t DATA_GROUP_UID_OFFSET = 100000;
@@ -3799,6 +3802,12 @@ const std::vector<PreInstallBundleInfo> BundleDataMgr::GetRecoverablePreInstallB
         APP_LOGW("userId %{public}d is invalid", userId);
         return recoverablePreInstallBundleInfos;
     }
+    bool isStartUser = userId == Constants::START_USERID;
+    bool multiUserInstallThirdPreloadApp = true;
+    if (!isStartUser) {
+        multiUserInstallThirdPreloadApp = OHOS::system::GetBoolParameter(MULTIUSER_INSTALL_THIRD_PRELOAD_APP, true);
+        APP_LOGI("multiUserInstallThirdPreloadApp: %{public}d", multiUserInstallThirdPreloadApp);
+    }
     std::vector<PreInstallBundleInfo> preInstallBundleInfos = GetAllPreInstallBundleInfos();
     for (auto preInstallBundleInfo: preInstallBundleInfos) {
         if (!preInstallBundleInfo.IsRemovable()) {
@@ -3809,6 +3818,18 @@ const std::vector<PreInstallBundleInfo> BundleDataMgr::GetRecoverablePreInstallB
                 preInstallBundleInfo.GetBundleName().c_str(), userId);
             continue;
         }
+        if (!isStartUser && !preInstallBundleInfo.GetBundlePaths().empty() &&
+            (preInstallBundleInfo.GetBundlePaths().front().find(DATA_PRELOAD_APP) == 0)) {
+            APP_LOGW("data preload app, bundleName: %{public}s", preInstallBundleInfo.GetBundleName().c_str());
+            continue;
+        }
+        if (!isStartUser && !preInstallBundleInfo.GetBundlePaths().empty() &&
+            (preInstallBundleInfo.GetBundlePaths().front().rfind(PRELOAD_APP, 0) == 0) && 
+            !multiUserInstallThirdPreloadApp) {
+            APP_LOGW("preload app -n %{public}s -u %{public}d preload app",
+                preInstallBundleInfo.GetBundleName().c_str(), userId);
+            continue;
+        }        
         std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
         auto infoItem = bundleInfos_.find(preInstallBundleInfo.GetBundleName());
         if (infoItem == bundleInfos_.end()) {
