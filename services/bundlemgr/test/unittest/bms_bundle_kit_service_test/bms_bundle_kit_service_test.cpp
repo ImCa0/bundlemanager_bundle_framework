@@ -14272,5 +14272,7 @@ HWTEST_F(BmsBundleKitServiceTest, InitAgingRequest_0003, Function | SmallTest | 
     dataMgr->AddUserId(1002);
     bool ret = bundleAgingMgr.InitAgingRequest();
     EXPECT_FALSE(ret);
+    dataMgr->RemoveUserId(1001);
+    dataMgr->RemoveUserId(1002);
 }
 }
