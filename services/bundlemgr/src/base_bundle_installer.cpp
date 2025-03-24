@@ -194,9 +194,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     LOG_NOFUNC_I(BMS_TAG_INSTALLER, "begin to process bundle install");
-
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
-
     int32_t uid = Constants::INVALID_UID;
     ErrCode result = ProcessBundleInstall(bundlePaths, installParam, appType, uid, false);
     if (result != ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON && result != ERR_OK &&
@@ -232,20 +230,16 @@ ErrCode BaseBundleInstaller::InstallBundle(
             LOG_W(BMS_TAG_INSTALLER, "notify status failed for installation");
         }
     }
-
     if (result == ERR_OK) {
         OnSingletonChange(installParam.GetKillProcess());
     } else {
         RestoreHaps(bundlePaths, installParam);
     }
-
     if (!bundlePaths.empty()) {
         SendBundleSystemEvent(
             bundleName_.empty() ? bundlePaths[0] : bundleName_,
             ((isAppExist_ && hasInstalledInUser_) ? BundleEventType::UPDATE : BundleEventType::INSTALL),
-            installParam,
-            sysEventInfo_.preBundleScene,
-            result);
+            installParam, sysEventInfo_.preBundleScene, result);
     }
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
     LOG_NOFUNC_I(BMS_TAG_INSTALLER, "InstallBundle finished -n %{public}s -u %{public}d",
@@ -529,42 +523,27 @@ ErrCode BaseBundleInstaller::UninstallHspVersion(std::string &uninstallDir, int3
     }
     if (!dataMgr_->UpdateBundleInstallState(info.GetBundleName(), InstallState::UNINSTALL_START)) {
         LOG_E(BMS_TAG_INSTALLER, "uninstall start failed");
-        SendBundleSystemEvent(
-            info.GetBundleName(),
-            BundleEventType::UNINSTALL,
-            installParam,
-            sysEventInfo_.preBundleScene,
-            errCode);
+        errCode = ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR;
+        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
+          sysEventInfo_.preBundleScene, errCode);
         return ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR;
     }
     if ((errCode = InstalldClient::GetInstance()->RemoveDir(uninstallDir)) != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "delete dir %{public}s failed", uninstallDir.c_str());
-        SendBundleSystemEvent(
-            info.GetBundleName(),
-            BundleEventType::UNINSTALL,
-            installParam,
-            sysEventInfo_.preBundleScene,
-            errCode);
+        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
+          sysEventInfo_.preBundleScene, errCode);
         return errCode;
     }
     if (!dataMgr_->RemoveHspModuleByVersionCode(versionCode, info)) {
         LOG_E(BMS_TAG_INSTALLER, "remove hsp module by versionCode failed");
-        SendBundleSystemEvent(
-            info.GetBundleName(),
-            BundleEventType::UNINSTALL,
-            installParam,
-            sysEventInfo_.preBundleScene,
-            errCode);
+        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
+          sysEventInfo_.preBundleScene, errCode);
         return ERR_APPEXECFWK_RMV_HSP_BY_VERSION_ERROR;
     }
     if (!dataMgr_->UpdateBundleInstallState(info.GetBundleName(), InstallState::INSTALL_SUCCESS)) {
         LOG_E(BMS_TAG_INSTALLER, "update install success failed");
-        SendBundleSystemEvent(
-            info.GetBundleName(),
-            BundleEventType::UNINSTALL,
-            installParam,
-            sysEventInfo_.preBundleScene,
-            errCode);
+        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
+          sysEventInfo_.preBundleScene, errCode);
         return ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR;
     }
 
