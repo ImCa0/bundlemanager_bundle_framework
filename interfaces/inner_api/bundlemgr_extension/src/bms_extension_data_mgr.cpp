@@ -43,7 +43,7 @@ ErrCode BmsExtensionDataMgr::Init()
         BmsExtensionProfile bmsExtensionProfile;
         auto res = bmsExtensionProfile.ParseBmsExtension(BMS_EXTENSION_PATH, bmsExtension_);
         if (res != ERR_OK) {
-            APP_LOGW("ParseBmsExtension failed %{public}d", res);
+            APP_LOGW("ParseBmsExtension failed res: %{public}d", res);
             return ERR_APPEXECFWK_PARSE_UNEXPECTED;
         }
         APP_LOGD("parse bms-extension.json success, which is: %{public}s", bmsExtension_.ToString().c_str());

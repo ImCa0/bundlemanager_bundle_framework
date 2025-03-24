@@ -33,6 +33,7 @@
 #include "installd/installd_service.h"
 #include "installd_client.h"
 #include "mock_status_receiver.h"
+#include "pre_install_bundle_info.h"
 #include "scope_guard.h"
 #include "shared/shared_bundle_installer.h"
 #include "system_bundle_installer.h"
@@ -1984,5 +1985,125 @@ HWTEST_F(BmsBundleAppServiceFwkInstallerTest, CheckAndParseFiles_0010, Function 
 
     auto res = installer.CheckAndParseFiles(hspPaths, installParam, newInfos);
     EXPECT_EQ(res, ERR_APPEXECFWK_INSTALL_FILE_PATH_INVALID);
+}
+
+/**
+ * @tc.number: Install_0001
+ * @tc.name: test Install
+ * @tc.desc: 1.Test the Install
+*/
+HWTEST_F(BmsBundleAppServiceFwkInstallerTest, Install_0001, Function | SmallTest | Level1)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    InitAppServiceFwkInstaller(appServiceFwkInstaller);
+    InstallParam installParam;
+    installParam.isPreInstallApp = true;
+    installParam.removable = false;
+    installParam.copyHapToInstallPath = true;
+    std::vector<std::string> hspPaths{ VERSION_ONE_LIBRARY_ONE_PATH };
+    auto res = appServiceFwkInstaller.Install(hspPaths, installParam);
+    EXPECT_EQ(res, false);
+}
+
+/**
+ * @tc.number: SavePreInstallBundleInfo_0001
+ * @tc.name: test SavePreInstallBundle
+ * @tc.desc: 1.Test the SavePreInstallBundle
+*/
+HWTEST_F(BmsBundleAppServiceFwkInstallerTest, SavePreInstallBundleInfo_0001, Function | SmallTest | Level1)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    InitAppServiceFwkInstaller(appServiceFwkInstaller);
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+    InnerBundleInfo newInfo;
+    InstallParam installParam;
+    installParam.isPreInstallApp = false;
+    installParam.needSavePreInstallInfo = true;
+    installParam.specifiedDistributionType = BUNDLE_NAME;
+    installParam.additionalInfo = BUNDLE_NAME;
+    infos[VERSION_ONE_LIBRARY_ONE_PATH] = newInfo;
+
+    appServiceFwkInstaller.SavePreInstallBundleInfo(ERR_OK, infos, installParam);
+    EXPECT_FALSE(infos.empty());
+}
+
+/**
+ * @tc.number: MarkInstallFinish_0001
+ * @tc.name: test MarkInstallFinish
+ * @tc.desc: 1.Test the MarkInstallFinish
+*/
+HWTEST_F(BmsBundleAppServiceFwkInstallerTest, MarkInstallFinish_0001, Function | SmallTest | Level1)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    auto res = appServiceFwkInstaller.MarkInstallFinish();
+    EXPECT_EQ(res, ERR_APPEXECFWK_NULL_PTR);
+
+    appServiceFwkInstaller.dataMgr_ = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    res = appServiceFwkInstaller.MarkInstallFinish();
+    EXPECT_EQ(res, ERR_APPEXECFWK_FETCH_BUNDLE_ERROR);
+}
+
+/**
+ * @tc.number: ProcessNewModuleInstall_0020
+ * @tc.name: test ProcessNewModuleInstall
+ * @tc.desc: 1.Test the ProcessNewModuleInstall
+*/
+HWTEST_F(BmsBundleAppServiceFwkInstallerTest, ProcessNewModuleInstall_0020, Function | SmallTest | Level1)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    InitAppServiceFwkInstaller(appServiceFwkInstaller);
+    appServiceFwkInstaller.bundleName_ = BUNDLE_NAME;
+
+    auto dataMgr = GetBundleDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    dataMgr->installStates_[BUNDLE_NAME] = InstallState::INSTALL_SUCCESS;
+    ApplicationInfo appInfo;
+    appInfo.bundleName = BUNDLE_NAME;
+
+    InnerBundleInfo newInfo;
+    newInfo.SetBaseApplicationInfo(appInfo);
+    newInfo.SetCurrentModulePackage(MODULE_NAME_LIBRARY_ONE);
+
+    InnerBundleInfo oldInfo;
+    oldInfo.SetBaseApplicationInfo(appInfo);
+    oldInfo.SetCurrentModulePackage(MODULE_NAME_LIBRARY_ONE);
+
+    std::string hspPath = VERSION_ONE_LIBRARY_ONE_PATH;
+    InstallParam installParam;
+    installParam.copyHapToInstallPath = false;
+    auto res = appServiceFwkInstaller.ProcessNewModuleInstall(newInfo, oldInfo, hspPath, installParam);
+    EXPECT_EQ(res, ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR);
+
+    DeleteBundleInfo(BUNDLE_NAME);
+    DeletePreBundleInfo(BUNDLE_NAME);
+    dataMgr->installStates_.erase(BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: ProcessNativeLibrary_0030
+ * @tc.name: test ProcessNativeLibrary
+ * @tc.desc: 1.Test the ProcessNativeLibrary
+*/
+HWTEST_F(BmsBundleAppServiceFwkInstallerTest, ProcessNativeLibrary_0030, Function | SmallTest | Level0)
+{
+    AppServiceFwkInstaller appServiceFwkInstaller;
+    InitAppServiceFwkInstaller(appServiceFwkInstaller);
+    InnerBundleInfo innerBundleInfo;
+    innerBundleInfo.currentPackage_ = MODULE_NAME_TEST;
+    appServiceFwkInstaller.MergeBundleInfos(innerBundleInfo);
+    appServiceFwkInstaller.newInnerBundleInfo_.baseBundleInfo_->name = BUNDLE_NAME;
+    appServiceFwkInstaller.MergeBundleInfos(innerBundleInfo);
+    auto res = appServiceFwkInstaller.ProcessNativeLibrary(
+        VERSION_ONE_LIBRARY_ONE_PATH, BUNDLE_DATA_DIR, MODULE_NAME_TEST, BUNDLE_DATA_DIR, innerBundleInfo, false);
+    EXPECT_EQ(res, ERR_OK);
+    innerBundleInfo.currentPackage_ = MODULE_NAME_TEST;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = MODULE_NAME_TEST;
+    innerModuleInfo.nativeLibraryPath = BUNDLE_DATA_DIR;
+    innerModuleInfo.compressNativeLibs = true;
+    innerBundleInfo.innerModuleInfos_.emplace(MODULE_NAME_TEST, innerModuleInfo);
+    res = appServiceFwkInstaller.ProcessNativeLibrary(
+        VERSION_ONE_LIBRARY_ONE_PATH, BUNDLE_DATA_DIR, MODULE_NAME_TEST, BUNDLE_DATA_DIR, innerBundleInfo, false);
+    EXPECT_EQ(res, ERR_OK);
 }
 }
