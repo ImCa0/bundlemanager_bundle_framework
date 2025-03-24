@@ -6743,6 +6743,7 @@ bool BaseBundleInstaller::IsEnterpriseForAllUser(const InstallParam &installPara
         return false;
     }
     if (!InitDataMgr()) {
+        LOG_W(BMS_TAG_INSTALLER, "init fail");
         return false;
     }
     InnerBundleInfo info;
