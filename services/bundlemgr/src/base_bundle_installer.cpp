@@ -202,6 +202,12 @@ ErrCode BaseBundleInstaller::InstallBundle(
     if (result != ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON && result != ERR_OK &&
         installParam.isDataPreloadHap && GetUserId(installParam.userId) == Constants::DEFAULT_USERID) {
         LOG_E(BMS_TAG_INSTALLER, "set parameter BMS_DATA_PRELOAD false");
+        SendBundleSystemEvent(
+            bundleName_.empty() ? bundlePaths[0] : bundleName_,
+            ((isAppExist_ && hasInstalledInUser_) ? BundleEventType::UPDATE : BundleEventType::INSTALL),
+            installParam,
+            sysEventInfo_.preBundleScene,
+            result);
         OHOS::system::SetParameter(ServiceConstants::BMS_DATA_PRELOAD, BMS_FALSE);
     }
     CheckPreBundleRecoverResult(result);
@@ -3800,6 +3806,13 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(
     }
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "fail to remove bundle extension dir, error is %{public}d", result);
+        SendBundleSystemEvent(
+            info.GetBundleName(),
+            BundleEventType::UNINSTALL,
+            installParam,
+            sysEventInfo_.preBundleScene,
+            ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED);
+    }
     }
     return ERR_OK;
 }
