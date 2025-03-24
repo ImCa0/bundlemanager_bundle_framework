@@ -2151,7 +2151,7 @@ bool BMSEventHandler::HotPatchAppProcessing(const std::string &bundleName, uint3
         LOG_I(BMS_TAG_DEFAULT, "hasInstallVersionCode: %{public}u, hapVersionCode: %{public}u",
             hasInstallVersionCode, hapVersionCode);
         // installed patch application version greater than or equal to OTA Preconfigured APP Version
-        if (hasInstallVersionCode >= hapVersionCode) {
+        if (hasInstallVersionCode > hapVersionCode) {
             LOG_I(BMS_TAG_DEFAULT, "get patch success, bundleName: %{public}s", bundleName.c_str());
             // uninstall the patch app
             SystemBundleInstaller installer;
@@ -2160,11 +2160,14 @@ bool BMSEventHandler::HotPatchAppProcessing(const std::string &bundleName, uint3
                 return false;
             }
         }
-        // delete patch data
-        if (!PatchDataMgr::GetInstance().DeleteInnerPatchInfo(bundleName)) {
-            LOG_W(BMS_TAG_DEFAULT, "DeleteInnerPatchInfo failed, bundleName: %{public}s", bundleName.c_str());
+        if (hasInstallVersionCode != hapVersionCode) {
+            // delete patch data
+            if (!PatchDataMgr::GetInstance().DeleteInnerPatchInfo(bundleName)) {
+                LOG_W(BMS_TAG_DEFAULT, "DeleteInnerPatchInfo failed, bundleName: %{public}s", bundleName.c_str());
+            }
+            return true;
         }
-        return true;
+        return false;
     }
     return false;
 }
