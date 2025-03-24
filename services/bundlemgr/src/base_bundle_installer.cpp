@@ -3787,9 +3787,9 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(
     ErrCode result =
         InstalldClient::GetInstance()->RemoveBundleDataDir(info.GetBundleName(), userId_,
             info.GetApplicationBundleType() == BundleType::ATOMIC_SERVICE, async);
+    InstallParam installParam;
     if (result == ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED) {
         LOG_W(BMS_TAG_INSTALLER, "RemoveBundleDataDir failed %{public}d", result);
-        InstallParam installParam;
         SendBundleSystemEvent(
             info.GetBundleName(),
             BundleEventType::UNINSTALL,
@@ -3812,7 +3812,6 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(
             installParam,
             sysEventInfo_.preBundleScene,
             ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED);
-    }
     }
     return ERR_OK;
 }
