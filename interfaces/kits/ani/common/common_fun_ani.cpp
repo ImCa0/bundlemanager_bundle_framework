@@ -286,7 +286,7 @@ ani_object CommonFunAni::ConvertBundleInfo(ani_env* env, const BundleInfo& bundl
     RETURN_NULL_IF_FALSE(StringToAniStr(env, bundleInfo.versionName, string));
     RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_VERSIONNAME, string));
 
-    // minCompatibleVersionCode: number
+    // minCompatibleVersionCode: numberTestTest
     RETURN_NULL_IF_FALSE(
         CallSetter(env, cls, object, PROPERTYNAME_MINCOMPATIBLEVERSIONCODE, bundleInfo.minCompatibleVersionCode));
 
