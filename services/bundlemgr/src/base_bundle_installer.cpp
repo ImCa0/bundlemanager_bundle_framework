@@ -512,7 +512,7 @@ ErrCode BaseBundleInstaller::UninstallHspVersion(std::string &uninstallDir, int3
     if (!dataMgr_->UpdateBundleInstallState(info.GetBundleName(), InstallState::UNINSTALL_START)) {
         LOG_E(BMS_TAG_INSTALLER, "uninstall start failed");
         SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
-          sysEventInfo_.preBundleScene, ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR);
+            sysEventInfo_.preBundleScene, ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR);
         return ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR;
     }
     if ((errCode = InstalldClient::GetInstance()->RemoveDir(uninstallDir)) != ERR_OK) {
