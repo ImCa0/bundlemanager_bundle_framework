@@ -2963,7 +2963,7 @@ std::string BundleMgrHostImpl::GetAppIdByBundleName(const std::string &bundleNam
     BundleInfo bundleInfo;
     bool ret = dataMgr->GetBundleInfo(bundleName, GET_BUNDLE_DEFAULT, bundleInfo, userId);
     if (!ret) {
-        APP_LOGD("get bundleInfo failed");
+        APP_LOGE("get bundleInfo failed");
         return Constants::EMPTY_STRING;
     }
     APP_LOGD("appId is %{private}s", bundleInfo.appId.c_str());
