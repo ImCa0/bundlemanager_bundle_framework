@@ -194,9 +194,7 @@ ErrCode BaseBundleInstaller::InstallBundle(
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     LOG_NOFUNC_I(BMS_TAG_INSTALLER, "begin to process bundle install");
-
     PerfProfile::GetInstance().SetBundleInstallStartTime(GetTickCount());
-
     int32_t uid = Constants::INVALID_UID;
     ErrCode result = ProcessBundleInstall(bundlePaths, installParam, appType, uid, false);
     if (result != ERR_APPEXECFWK_INSTALL_ZERO_USER_WITH_NO_SINGLETON && result != ERR_OK &&
@@ -226,20 +224,16 @@ ErrCode BaseBundleInstaller::InstallBundle(
             LOG_W(BMS_TAG_INSTALLER, "notify status failed for installation");
         }
     }
-
     if (result == ERR_OK) {
         OnSingletonChange(installParam.GetKillProcess());
     } else {
         RestoreHaps(bundlePaths, installParam);
     }
-
     if (!bundlePaths.empty()) {
         SendBundleSystemEvent(
             bundleName_.empty() ? bundlePaths[0] : bundleName_,
             ((isAppExist_ && hasInstalledInUser_) ? BundleEventType::UPDATE : BundleEventType::INSTALL),
-            installParam,
-            sysEventInfo_.preBundleScene,
-            result);
+            installParam, sysEventInfo_.preBundleScene, result);
     }
     PerfProfile::GetInstance().SetBundleInstallEndTime(GetTickCount());
     LOG_NOFUNC_I(BMS_TAG_INSTALLER, "InstallBundle finished -n %{public}s -u %{public}d",
@@ -463,6 +457,7 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
 
 ErrCode BaseBundleInstaller::UninstallHspBundle(std::string &uninstallDir, const std::string &bundleName)
 {
+    InstallParam installParam;
     LOG_D(BMS_TAG_INSTALLER, "begin to process hsp bundle %{public}s uninstall", bundleName.c_str());
     // remove bundle dir first, then delete data in bundle data manager
     ErrCode errCode;
@@ -472,20 +467,25 @@ ErrCode BaseBundleInstaller::UninstallHspBundle(std::string &uninstallDir, const
      // delete bundle bunlde in data
     if (!dataMgr_->UpdateBundleInstallState(bundleName, InstallState::UNINSTALL_START)) {
         LOG_E(BMS_TAG_INSTALLER, "uninstall start failed");
+        SendBundleSystemEvent(bundleName, BundleEventType::UNINSTALL, installParam,
+            sysEventInfo_.preBundleScene, ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR);
         return ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR;
     }
     if ((errCode = InstalldClient::GetInstance()->RemoveDir(uninstallDir)) != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "delete dir %{public}s failed", uninstallDir.c_str());
+        SendBundleSystemEvent(bundleName, BundleEventType::UNINSTALL, installParam,
+            sysEventInfo_.preBundleScene, errCode);
         return errCode;
     }
     if (!dataMgr_->UpdateBundleInstallState(bundleName, InstallState::UNINSTALL_SUCCESS)) {
         LOG_E(BMS_TAG_INSTALLER, "update uninstall success failed");
+        SendBundleSystemEvent(bundleName, BundleEventType::UNINSTALL, installParam,
+            sysEventInfo_.preBundleScene, errCode);
         return ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR;
     }
     if (!DelayedSingleton<AppProvisionInfoManager>::GetInstance()->DeleteAppProvisionInfo(bundleName)) {
         LOG_W(BMS_TAG_INSTALLER, "bundleName: %{public}s delete appProvisionInfo failed", bundleName.c_str());
     }
-    InstallParam installParam;
     versionCode_ = Constants::ALL_VERSIONCODE;
     userId_ = Constants::ALL_USERID;
     SendBundleSystemEvent(
@@ -505,26 +505,35 @@ ErrCode BaseBundleInstaller::UninstallHspVersion(std::string &uninstallDir, int3
     LOG_D(BMS_TAG_INSTALLER, "begin to process hsp bundle %{public}s uninstall", info.GetBundleName().c_str());
     // remove bundle dir first, then delete data in innerBundleInfo
     ErrCode errCode;
+    InstallParam installParam;
     if (!InitDataMgr()) {
         return ERR_APPEXECFWK_NULL_PTR;
     }
     if (!dataMgr_->UpdateBundleInstallState(info.GetBundleName(), InstallState::UNINSTALL_START)) {
         LOG_E(BMS_TAG_INSTALLER, "uninstall start failed");
+        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
+            sysEventInfo_.preBundleScene, ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR);
         return ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR;
     }
     if ((errCode = InstalldClient::GetInstance()->RemoveDir(uninstallDir)) != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "delete dir %{public}s failed", uninstallDir.c_str());
+        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
+            sysEventInfo_.preBundleScene, errCode);
         return errCode;
     }
     if (!dataMgr_->RemoveHspModuleByVersionCode(versionCode, info)) {
         LOG_E(BMS_TAG_INSTALLER, "remove hsp module by versionCode failed");
+        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
+            sysEventInfo_.preBundleScene, ERR_APPEXECFWK_RMV_HSP_BY_VERSION_ERROR);
         return ERR_APPEXECFWK_RMV_HSP_BY_VERSION_ERROR;
     }
     if (!dataMgr_->UpdateBundleInstallState(info.GetBundleName(), InstallState::INSTALL_SUCCESS)) {
         LOG_E(BMS_TAG_INSTALLER, "update install success failed");
+        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
+            sysEventInfo_.preBundleScene, ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR);
         return ERR_APPEXECFWK_UPDATE_BUNDLE_INSTALL_STATUS_ERROR;
     }
-    InstallParam installParam;
+
     versionCode_ = Constants::ALL_VERSIONCODE;
     userId_ = Constants::ALL_USERID;
     std::string bundleName = info.GetBundleName();
@@ -556,11 +565,12 @@ ErrCode BaseBundleInstaller::UninstallBundle(
         assetAccessGroups = GetAssetAccessGroups(bundleName);
     }
     // uninstall all sandbox app before
-    UninstallAllSandboxApps(bundleName, installParam.userId);
+    ErrCode result = UninstallAllSandboxApps(bundleName, installParam.userId);
+    SendBundleSystemEvent(bundleName, BundleEventType::UNINSTALL, installParam, sysEventInfo_.preBundleScene, result);
 
     int32_t uid = Constants::INVALID_UID;
     bool isUninstalledFromBmsExtension = false;
-    ErrCode result = ProcessBundleUninstall(bundleName, modulePackage, installParam, uid);
+    result = ProcessBundleUninstall(bundleName, modulePackage, installParam, uid);
     if ((result == ERR_APPEXECFWK_UNINSTALL_MISSING_INSTALLED_BUNDLE) &&
         (UninstallBundleFromBmsExtension(bundleName) == ERR_OK)) {
         isUninstalledFromBmsExtension = true;
@@ -3744,9 +3754,9 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(
     ErrCode result =
         InstalldClient::GetInstance()->RemoveBundleDataDir(info.GetBundleName(), userId_,
             info.GetApplicationBundleType() == BundleType::ATOMIC_SERVICE, async);
+    InstallParam installParam;
     if (result == ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED) {
         LOG_W(BMS_TAG_INSTALLER, "RemoveBundleDataDir failed %{public}d", result);
-        InstallParam installParam;
         SendBundleSystemEvent(
             info.GetBundleName(),
             BundleEventType::UNINSTALL,
@@ -3763,6 +3773,12 @@ ErrCode BaseBundleInstaller::RemoveBundleDataDir(
     }
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "fail to remove bundle extension dir, error is %{public}d", result);
+        SendBundleSystemEvent(
+            info.GetBundleName(),
+            BundleEventType::UNINSTALL,
+            installParam,
+            sysEventInfo_.preBundleScene,
+            ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED);
     }
     return ERR_OK;
 }
