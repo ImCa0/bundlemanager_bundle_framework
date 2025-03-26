@@ -36,6 +36,13 @@ config("bundle_all_dependent_config") {
   ]
 }
 
+config("bundle_base_dependent_config") {
+  include_dirs = [
+    "include",
+    "include/clone",
+  ]
+}
+
 ohos_shared_library("appexecfwk_base") {
   branch_protector_ret = "pac_ret"
 
@@ -105,9 +112,10 @@ ohos_shared_library("appexecfwk_base") {
     "src/skill.cpp",
   ]
 
-  public_configs = [ ":appexecfwk_base_sdk_config" ]
-
-  all_dependent_configs = [ ":bundle_all_dependent_config" ]
+  public_configs = [
+    ":appexecfwk_base_sdk_config",
+    ":bundle_base_dependent_config",
+  ]
 
   defines = [
     "APP_LOG_TAG = \"BMS\"",
