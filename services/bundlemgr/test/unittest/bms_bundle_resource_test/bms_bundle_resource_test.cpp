@@ -85,6 +85,7 @@ const std::string BUNDLE_NAME_NO_ICON = "com.third.hiworld.example1";
 const std::string BUNDLE_NAME_LAYERED_IMAGE = "com.example.thumbnailtest";
 const std::string LAYERED_IMAGE_HAP_PATH = "/data/test/resource/bms/accesstoken_bundle/thumbnail.hap";
 const std::string TEST_BUNDLE_NAME = "testBundleName";
+constexpr const char* OLD_USER_ID = "oldId";
 }  // namespace
 
 class BmsBundleResourceTest : public testing::Test {
@@ -4191,5 +4192,259 @@ HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0185, Function | SmallTest
 #else
     EXPECT_NE(ret, ERR_OK);
 #endif
+}
+/**
+ * @tc.number: BmsBundleResourceTest_0189
+ * @tc.name: GetSystemParam
+ * @tc.desc: test GetSystemParam Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0189, Function | SmallTest | Level0)
+{
+    std::string param = BundleResourceParam::GetSystemParam("invalid_key");
+    EXPECT_EQ(param, "");
+    param = BundleResourceParam::GetSystemParam("const.telephony.voice.capable");
+    EXPECT_EQ(param, "");
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0190
+ * @tc.name: GetAllLauncherAbilityResourceInfo
+ * @tc.desc: test GetAllLauncherAbilityResourceInfo
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0190, Function | SmallTest | Level0)
+{
+    ErrCode installResult = InstallBundle(HAP_FILE_PATH1);
+    std::shared_ptr<BundleResourceHostImpl> bundleResourceHostImpl = std::make_shared<BundleResourceHostImpl>();
+    std::vector<LauncherAbilityResourceInfo> infos;
+    auto ret = bundleResourceHostImpl->GetAllLauncherAbilityResourceInfo(0, infos);
+    EXPECT_EQ(ret, 0);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0191
+ * @tc.name: GetAllBundleResourceInfo
+ * @tc.desc: test GetAllBundleResourceInfo Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0191, Function | SmallTest | Level0)
+{
+    std::vector<BundleResourceInfo> infos;
+    auto manager = DelayedSingleton<BundleResourceManager>::GetInstance();
+    ASSERT_NE(manager, nullptr);
+    uint32_t flags = static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_SORTED_BY_LABEL);
+    std::shared_ptr<BundleResourceHostImpl> bundleResourceHostImpl = std::make_shared<BundleResourceHostImpl>();
+    ErrCode result = bundleResourceHostImpl->GetAllBundleResourceInfo(flags, infos);
+    EXPECT_EQ(result, 0);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0192
+ * @tc.name: AddResourceInfoByBundleName
+ * @tc.desc: test AddResourceInfoByBundleName Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0192, Function | SmallTest | Level0)
+{
+    std::shared_ptr<BundleResourceHostImpl> bundleResourceHostImpl = std::make_shared<BundleResourceHostImpl>();
+    ASSERT_NE(bundleResourceHostImpl, nullptr);
+    auto ret = bundleResourceHostImpl->AddResourceInfoByBundleName(BUNDLE_NAME, 0);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0193
+ * @tc.name: AddResourceInfoByBundleName
+ * @tc.desc: test AddResourceInfoByBundleName Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0193, Function | SmallTest | Level0)
+{
+    std::shared_ptr<BundleResourceHostImpl> bundleResourceHostImpl = std::make_shared<BundleResourceHostImpl>();
+    ASSERT_NE(bundleResourceHostImpl, nullptr);
+    auto ret = bundleResourceHostImpl->AddResourceInfoByBundleName(BUNDLE_NAME, -1);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0194
+ * @tc.name: GetIconResourceByHap
+ * @tc.desc: test GetIconResourceByHap Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0194, Function | SmallTest | Level0)
+{
+    BundleResourceDrawable drawable;
+    uint32_t iconId = 1;
+    int32_t density = 120;
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager = nullptr;
+    ResourceInfo resourceInfo;
+    resourceInfo.bundleName_ = "test_bundle";
+    bool result = drawable.GetIconResourceByHap(iconId, density, resourceManager, resourceInfo);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0195
+ * @tc.name: GetIconResourceByHap
+ * @tc.desc: test GetIconResourceByHap Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0195, Function | SmallTest | Level0)
+{
+    BundleResourceDrawable drawable;
+
+    uint32_t iconId = 1;
+    int32_t density = 120;
+    ResourceInfo resourceInfo;
+    resourceInfo.bundleName_ = "test_bundle";
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager(Global::Resource::CreateResourceManager());
+    bool result = drawable.GetIconResourceByHap(iconId, density, resourceManager, resourceInfo);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0196
+ * @tc.name: GetBadgedIconResource
+ * @tc.desc: test GetBadgedIconResource Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0196, Function | SmallTest | Level0)
+{
+    BundleResourceDrawable drawable;
+    std::shared_ptr<Media::PixelMap> layeredPixelMap = nullptr;
+    std::shared_ptr<Media::PixelMap> badgedPixelMap = std::make_shared<Media::PixelMap>();
+    ResourceInfo resourceInfo;
+    resourceInfo.bundleName_ = "test_bundle";
+    bool result = drawable.GetBadgedIconResource(layeredPixelMap, badgedPixelMap, resourceInfo);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0197
+ * @tc.name: GetBadgedIconResource
+ * @tc.desc: test GetBadgedIconResource Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0197, Function | SmallTest | Level0)
+{
+    BundleResourceDrawable drawable;
+    std::shared_ptr<Media::PixelMap> layeredPixelMap = std::make_shared<Media::PixelMap>();
+    std::shared_ptr<Media::PixelMap> badgedPixelMap = nullptr;
+    ResourceInfo resourceInfo;
+    resourceInfo.bundleName_ = "test_bundle";
+    bool result = drawable.GetBadgedIconResource(layeredPixelMap, badgedPixelMap, resourceInfo);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0198
+ * @tc.name: InitResourceGlobalConfig
+ * @tc.desc: test InitResourceGlobalConfig Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0198, Function | SmallTest | Level0)
+{
+    std::shared_ptr<Global::Resource::ResourceManager> resourceManager = nullptr;
+    bool needParseIcon = true;
+    bool needParseLabel = true;
+    std::vector<std::string> overlayHaps;
+    bool result = BundleResourceConfiguration::InitResourceGlobalConfig(HAP_FILE_PATH1,
+        overlayHaps, resourceManager, needParseIcon, needParseLabel);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0199
+ * @tc.name: AddResourceInfoByAbility
+ * @tc.desc: test AddResourceInfoByAbility Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0199, Function | SmallTest | Level0)
+{
+    std::shared_ptr<BundleResourceHostImpl> bundleResourceHostImpl = std::make_shared<BundleResourceHostImpl>();
+    ASSERT_NE(bundleResourceHostImpl, nullptr);
+    auto ret = bundleResourceHostImpl->AddResourceInfoByAbility(BUNDLE_NAME,
+        "", "com.example.bmsaccesstoken1.MainAbility", USERID);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_PARAMETER);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0200
+ * @tc.name: OnReceiveEvent
+ * @tc.desc: test OnReceiveEvent Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0200, Function | SmallTest | Level0)
+{
+    EventFwk::CommonEventData data;
+    Want want;
+    want.SetAction(OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED);
+    want.SetParam(OLD_USER_ID, std::string(""));
+    data.SetWant(want);
+    data.SetCode(100);
+
+    OHOS::EventFwk::MatchingSkills matchingSkills;
+    matchingSkills.AddEvent(OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED);
+    OHOS::EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
+    auto subscriberPtr = std::make_shared<BundleResourceEventSubscriber>(subscribeInfo);
+    EXPECT_NE(subscriberPtr, nullptr);
+    subscriberPtr->OnReceiveEvent(data);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0201
+ * @tc.name: OnReceiveEvent
+ * @tc.desc: test OnReceiveEvent Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0201, Function | SmallTest | Level0)
+{
+    EventFwk::CommonEventData data;
+    OHOS::AAFwk::Want want;
+    want.SetAction(OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED);
+    want.SetParam(OLD_USER_ID, std::string("0"));
+    data.SetWant(want);
+    data.SetCode(100);
+    OHOS::EventFwk::MatchingSkills matchingSkills;
+    matchingSkills.AddEvent(OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED);
+    OHOS::EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
+    auto subscriberPtr = std::make_shared<BundleResourceEventSubscriber>(subscribeInfo);
+    EXPECT_NE(subscriberPtr, nullptr);
+    subscriberPtr->OnReceiveEvent(data);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0202
+ * @tc.name: OnReceiveEvent
+ * @tc.desc: test OnReceiveEvent Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0202, Function | SmallTest | Level0)
+{
+    EventFwk::CommonEventData data;
+    OHOS::AAFwk::Want want;
+    want.SetAction(OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED);
+    want.SetParam(OLD_USER_ID, std::string("-1"));
+    data.SetWant(want);
+    data.SetCode(100);
+    OHOS::EventFwk::MatchingSkills matchingSkills;
+    matchingSkills.AddEvent(OHOS::EventFwk::CommonEventSupport::COMMON_EVENT_USER_SWITCHED);
+    OHOS::EventFwk::CommonEventSubscribeInfo subscribeInfo(matchingSkills);
+    auto subscriberPtr = std::make_shared<BundleResourceEventSubscriber>(subscribeInfo);
+    EXPECT_NE(subscriberPtr, nullptr);
+    subscriberPtr->OnReceiveEvent(data);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0203
+ * @tc.name: OnUserIdSwitched
+ * @tc.desc: test OnUserIdSwitched Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0203, Function | SmallTest | Level0)
+{
+    BundleResourceCallback callback;
+    bool ans = callback.OnUserIdSwitched(100, 100, 300);
+    EXPECT_FALSE(ans);
+}
+
+/**
+ * @tc.number: BmsBundleResourceTest_0204
+ * @tc.name: OnOverlayStatusChanged
+ * @tc.desc: test OnOverlayStatusChanged Return exception
+ */
+HWTEST_F(BmsBundleResourceTest, BmsBundleResourceTest_0204, Function | SmallTest | Level0)
+{
+    std::string bundleName = "";
+    BundleResourceCallback callback;
+    bool ans = callback.OnOverlayStatusChanged(bundleName, true, USERID);
+    EXPECT_FALSE(ans);
 }
 } // OHOS
