@@ -815,6 +815,8 @@ private:
     ErrCode CheckPreAppAllowHdcInstall(const InstallParam &installParam,
         const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
     void CheckPreBundleRecoverResult(ErrCode &result);
+    ErrCode UninstallBundleErrInfo(InnerBundleInfo &info, int32_t &versionCode,
+        const std::string &uninstallDir);
 
     bool IsAllowEnterPrise();
     void MarkIsForceUninstall(const std::string &bundleName, bool isForceUninstalled);
