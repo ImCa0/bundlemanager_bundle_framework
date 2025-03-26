@@ -814,7 +814,7 @@ private:
         const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
     void CheckPreBundleRecoverResult(ErrCode &result);
     ErrCode BaseBundleInstaller::UninstallBundleErrInfo(InnerBundleInfo &info, int32_t &versionCode,
-        std::string uninstallDir);
+        const std::string &uninstallDir);
 
     bool IsAllowEnterPrise();
 
