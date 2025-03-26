@@ -191,7 +191,6 @@ protected:
 
     ErrCode RollbackHmpCommonInfo(const std::string &bundleName);
 
-
     bool HasDriverExtensionAbility(const std::string &bundleName);
 
     bool IsEnterpriseForAllUser(const InstallParam &installParam, const std::string &bundleName);
@@ -813,7 +812,7 @@ private:
     ErrCode CheckPreAppAllowHdcInstall(const InstallParam &installParam,
         const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
     void CheckPreBundleRecoverResult(ErrCode &result);
-    ErrCode BaseBundleInstaller::UninstallBundleErrInfo(InnerBundleInfo &info, int32_t &versionCode,
+    ErrCode UninstallBundleErrInfo(InnerBundleInfo &info, int32_t &versionCode,
         const std::string &uninstallDir);
 
     bool IsAllowEnterPrise();
