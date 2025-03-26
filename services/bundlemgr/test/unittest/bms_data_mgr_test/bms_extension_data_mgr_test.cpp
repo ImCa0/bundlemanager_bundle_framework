@@ -1386,7 +1386,6 @@ HWTEST_F(BmsExtensionDataMgrTest, QueryAbilityInfosWithFlag_001, Function | Smal
     bmsExtensionDataMgrTest.handler_ = &handleTest;
     ErrCode res = bmsExtensionDataMgrTest.QueryAbilityInfosWithFlag(want, flags, userId,
         abilityInfos, isNewVersion);
-    EXPECT_EQ(res, ERR_APPEXECFWK_NULL_PTR);
     #ifdef USE_EXTENSION_DATA
     EXPECT_EQ(res, ERR_APPEXECFWK_FAILED_GET_REMOTE_PROXY);
     #else
@@ -1418,7 +1417,6 @@ HWTEST_F(BmsExtensionDataMgrTest, GetBundleInfos_001, Function | SmallTest | Lev
     int16_t handleTest = 1;
     bmsExtensionDataMgrTest.handler_ = &handleTest;
     ErrCode res = bmsExtensionDataMgrTest.GetBundleInfos(flags, bundleInfos, userId, isNewVersion);
-    EXPECT_EQ(res, ERR_APPEXECFWK_NULL_PTR);
     #ifdef USE_EXTENSION_DATA
     EXPECT_EQ(res, ERR_APPEXECFWK_FAILED_GET_REMOTE_PROXY);
     #else
@@ -1839,7 +1837,6 @@ HWTEST_F(BmsExtensionDataMgrTest, GetLauncherAbilityResourceInfo_001, Function |
     int32_t appIndex = 1;
     ErrCode res = bmsExtensionDataMgrTest.GetLauncherAbilityResourceInfo(bundleName, flags,
         launcherAbilityResourceInfo, appIndex);
-    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR);
     #ifdef USE_EXTENSION_DATA
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
     #else
@@ -1869,7 +1866,6 @@ HWTEST_F(BmsExtensionDataMgrTest, GetAllBundleResourceInfo_001, Function | Small
     int32_t flags = 0;
     std::vector<BundleResourceInfo> bundleResourceInfos;
     ErrCode res = bmsExtensionDataMgrTest.GetAllBundleResourceInfo(flags, bundleResourceInfos);
-    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_EXTENSION_INTERNAL_ERR);
     #ifdef USE_EXTENSION_DATA
     EXPECT_EQ(res, ERR_OK);
     #else
