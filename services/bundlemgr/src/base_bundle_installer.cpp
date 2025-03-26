@@ -442,7 +442,6 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
         LOG_E(BMS_TAG_INSTALLER, "uninstall shared library is relied");
         return ERR_APPEXECFWK_UNINSTALL_SHARE_APP_LIBRARY_IS_RELIED;
     }
-    // if uninstallParam do not contain versionCode, versionCode is ALL_VERSIONCODE
     std::vector<uint32_t> versionCodes = info.GetAllHspVersion();
     if (versionCode != Constants::ALL_VERSIONCODE &&
         std::find(versionCodes.begin(), versionCodes.end(), versionCode) == versionCodes.end()) {
@@ -453,16 +452,15 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
     InstallParam installParam;
     if ((versionCodes.size() > SINGLE_HSP_VERSION && versionCode == Constants::ALL_VERSIONCODE) ||
         versionCodes.size() == SINGLE_HSP_VERSION) {
-        ret = UninstallHspBundle(uninstallDir, info.GetBundleName());
         SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
-            sysEventInfo_.preBundleScene, ret);
-        return ret;
+            sysEventInfo_.preBundleScene, UninstallHspBundle(uninstallDir, info.GetBundleName()));
+        return UninstallHspBundle(uninstallDir, info.GetBundleName());
     } else {
-        uninstallDir += std::string(ServiceConstants::PATH_SEPARATOR) + HSP_VERSION_PREFIX + std::to_string(versionCode);
-        ret = UninstallHspVersion(uninstallDir, versionCode, info);
+        uninstallDir += std::string(ServiceConstants::PATH_SEPARATOR) +
+            HSP_VERSION_PREFIX + std::to_string(versionCode);
         SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
-            sysEventInfo_.preBundleScene, ret);
-        return ret;
+            sysEventInfo_.preBundleScene, UninstallHspVersion(uninstallDir, versionCode, info));
+        return UninstallHspVersion(uninstallDir, versionCode, info);
     }
 }
 
