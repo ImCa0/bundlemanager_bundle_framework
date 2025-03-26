@@ -442,6 +442,7 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
         LOG_E(BMS_TAG_INSTALLER, "uninstall shared library is relied");
         return ERR_APPEXECFWK_UNINSTALL_SHARE_APP_LIBRARY_IS_RELIED;
     }
+    // if uninstallParam do not contain versionCode, versionCode is ALL_VERSIONCODE
     std::vector<uint32_t> versionCodes = info.GetAllHspVersion();
     if (versionCode != Constants::ALL_VERSIONCODE &&
         std::find(versionCodes.begin(), versionCodes.end(), versionCode) == versionCodes.end()) {
@@ -449,19 +450,7 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
         return ERR_APPEXECFWK_UNINSTALL_SHARE_APP_LIBRARY_IS_NOT_EXIST;
     }
     std::string uninstallDir = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR + bundleName;
-    InstallParam installParam;
-    if ((versionCodes.size() > SINGLE_HSP_VERSION && versionCode == Constants::ALL_VERSIONCODE) ||
-        versionCodes.size() == SINGLE_HSP_VERSION) {
-        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
-            sysEventInfo_.preBundleScene, UninstallHspBundle(uninstallDir, info.GetBundleName()));
-        return UninstallHspBundle(uninstallDir, info.GetBundleName());
-    } else {
-        uninstallDir += std::string(ServiceConstants::PATH_SEPARATOR) +
-            HSP_VERSION_PREFIX + std::to_string(versionCode);
-        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
-            sysEventInfo_.preBundleScene, UninstallHspVersion(uninstallDir, versionCode, info));
-        return UninstallHspVersion(uninstallDir, versionCode, info);
-    }
+    return UninstallBundleErrInfo(info, versionCode);
 }
 
 ErrCode BaseBundleInstaller::UninstallHspBundle(std::string &uninstallDir, const std::string &bundleName)
@@ -6550,6 +6539,29 @@ ErrCode BaseBundleInstaller::RollbackHmpCommonInfo(const std::string &bundleName
     RemoveProfileFromCodeSign(oldInfo.GetBundleName());
     ClearDomainVerifyStatus(oldInfo.GetAppIdentifier(), oldInfo.GetBundleName());
     return ERR_OK;
+}
+
+ErrCode BaseBundleInstaller::UninstallBundleErrInfo(InnerBundleInfo &info, int32_t &versionCode,
+    std::string uninstallDir)
+{
+    std::vector<uint32_t> versionCodes = info.GetAllHspVersion();
+    InstallParam installParam;
+    ErrCode ret = ERR_OK;
+    if ((versionCodes.size() > SINGLE_HSP_VERSION && versionCode == Constants::ALL_VERSIONCODE) ||
+        versionCodes.size() == SINGLE_HSP_VERSION) {
+        ErrCode ret = UninstallHspBundle(uninstallDir, info.GetBundleName());
+        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
+            sysEventInfo_.preBundleScene, ret);
+        return ret;
+    } else {
+        uninstallDir += std::string(ServiceConstants::PATH_SEPARATOR) +
+            HSP_VERSION_PREFIX + std::to_string(versionCode);
+        ErrCode ret = UninstallHspVersion(uninstallDir, versionCode, info);
+        SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
+            sysEventInfo_.preBundleScene, ret);
+        return ret;
+    }
+    return ret;
 }
 
 bool BaseBundleInstaller::IsAppInBlocklist(const std::string &bundleName, const int32_t userId) const
