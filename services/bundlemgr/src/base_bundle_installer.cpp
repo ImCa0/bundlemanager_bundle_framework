@@ -421,7 +421,6 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
         LOG_E(BMS_TAG_INSTALLER, "uninstall bundle name or module name empty");
         return ERR_APPEXECFWK_UNINSTALL_SHARE_APP_LIBRARY_IS_NOT_EXIST;
     }
-
     if (!InitDataMgr()) {
         return ERR_APPEXECFWK_UNINSTALL_BUNDLE_MGR_SERVICE_ERROR;
     }
@@ -459,9 +458,8 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
             sysEventInfo_.preBundleScene, ret);
         return ret;
     } else {
-        uninstallDir += std::string(ServiceConstants::PATH_SEPARATOR) +
-            HSP_VERSION_PREFIX + std::to_string(versionCode);
-            ret = UninstallHspVersion(uninstallDir, versionCode, info);
+        uninstallDir += std::string(ServiceConstants::PATH_SEPARATOR) + HSP_VERSION_PREFIX + std::to_string(versionCode);
+        ret = UninstallHspVersion(uninstallDir, versionCode, info);
         SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
             sysEventInfo_.preBundleScene, ret);
         return ret;
