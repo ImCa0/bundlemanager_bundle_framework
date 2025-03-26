@@ -454,6 +454,7 @@ ErrCode BaseBundleInstaller::UninstallBundleByUninstallParam(const UninstallPara
     InstallParam installParam;
     if ((versionCodes.size() > SINGLE_HSP_VERSION && versionCode == Constants::ALL_VERSIONCODE) ||
         versionCodes.size() == SINGLE_HSP_VERSION) {
+        ret = UninstallHspBundle(uninstallDir, info.GetBundleName());
         SendBundleSystemEvent(info.GetBundleName(), BundleEventType::UNINSTALL, installParam,
             sysEventInfo_.preBundleScene, ret);
         return ret;
