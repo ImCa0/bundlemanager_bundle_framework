@@ -46,6 +46,7 @@ constexpr const char* CLASSNAME_BUNDLERESINFO = "LbundleManager/BundleResourceIn
 constexpr const char* CLASSNAME_SHORTCUTINFO = "LbundleManager/ShortcutInfo/ShortcutInfoInner;";
 constexpr const char* CLASSNAME_SHORTCUTWANT = "LbundleManager/ShortcutInfo/ShortcutWantInner;";
 constexpr const char* CLASSNAME_SHORTCUT_PARAMETERITEM = "LbundleManager/ShortcutInfo/ParameterItemInner;";
+constexpr const char* CLASSNAME_LAUNCHERABILITY = "LbundleManager/LauncherAbilityInfoInner/LauncherAbilityInfoInner;";
 
 constexpr const char* PROPERTYNAME_NAME = "name";
 constexpr const char* PROPERTYNAME_VENDOR = "vendor";
@@ -167,6 +168,8 @@ constexpr const char* PROPERTYNAME_TARGETBUNDLE = "targetBundle";
 constexpr const char* PROPERTYNAME_TARGETMODULE = "targetModule";
 constexpr const char* PROPERTYNAME_TARGETABILITY = "targetAbility";
 constexpr const char* PROPERTYNAME_PARAMETERS = "parameters";
+constexpr const char* PROPERTYNAME_ELEMENTNAME = "elementName";
+constexpr const char* PROPERTYNAME_USERID = "userId";
 
 constexpr const char* PATH_PREFIX = "/data/app/el1/bundle/public";
 constexpr const char* CODE_PATH_PREFIX = "/data/storage/el1/bundle/";
@@ -1412,6 +1415,42 @@ inline ani_object CommonFunAni::ConvertShortcutIntentParameter(
     ani_env* env, const std::pair<std::string, std::string>& item)
 {
     return ConvertKeyValuePair(env, item, CLASSNAME_SHORTCUT_PARAMETERITEM);
+}
+
+
+ani_object CommonFunAni::ConvertLauncherAbilityInfo(ani_env* env, const LauncherAbilityInfo &launcherAbility)
+{
+    RETURN_NULL_IF_NULL(env);
+
+    ani_class cls = CreateClassByName(env, CLASSNAME_LAUNCHERABILITY);
+    RETURN_NULL_IF_NULL(cls);
+
+    ani_object object = CreateNewObjectByClass(env, cls);
+    RETURN_NULL_IF_NULL(object);
+
+    // applicationInfo: ApplicationInfo;
+    ani_object aObject = ConvertApplicationInfo(env, launcherAbility.applicationInfo);
+    RETURN_NULL_IF_NULL(aObject);
+    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_APPLICATIONINFO, aObject));
+
+    // elementName: ElementName;
+    ani_object aElementNameObject = ConvertElementName(env, launcherAbility.elementName);
+    RETURN_NULL_IF_NULL(aElementNameObject);
+    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_ELEMENTNAME, aElementNameObject));
+
+    // labelId: number;
+    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_LABELID, launcherAbility.labelId));
+
+    // iconId: number;
+    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_ICONID, launcherAbility.iconId));
+
+    // userId: number;
+    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_USERID, launcherAbility.userId));
+
+    // installTime: number;
+    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_INSTALLTIME, launcherAbility.installTime));
+
+    return object;
 }
 
 bool CommonFunAni::ParseShortcutInfo(ani_env* env, ani_object object, ShortcutInfo& shortcutInfo)
