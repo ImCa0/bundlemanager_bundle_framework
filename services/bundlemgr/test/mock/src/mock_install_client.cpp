@@ -14,6 +14,7 @@
  */
 
 #include "installd_client.h"
+#include <string>
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -348,6 +349,11 @@ ErrCode InstalldClient::DeleteDataGroupDirs(const std::vector<std::string> &uuid
 }
 
 ErrCode InstalldClient::BackUpFirstBootLog()
+{
+    return ERR_OK;
+}
+
+ErrCode InstalldClient::AddBackUpDeleteDfx(const std::string &path)
 {
     return ERR_OK;
 }

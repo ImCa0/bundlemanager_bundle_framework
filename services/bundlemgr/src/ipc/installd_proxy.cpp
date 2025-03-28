@@ -18,6 +18,7 @@
 #include "app_log_tag_wrapper.h"
 #include "parcel_macro.h"
 #include "string_ex.h"
+#include <string>
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -1043,6 +1044,21 @@ ErrCode InstalldProxy::BackUpFirstBootLog()
     MessageParcel reply;
     MessageOption option;
     return TransactInstalldCmd(InstalldInterfaceCode::BACK_UP_FIRST_BOOT_LOG, data, reply, option);
+}
+
+ErrCode InstalldProxy::AddBackUpDeleteDfx(const std::string &path)
+{
+    MessageParcel data;
+    INSTALLD_PARCEL_WRITE_INTERFACE_TOKEN(data, (GetDescriptor()));
+    INSTALLD_PARCEL_WRITE(data, String16, Str8ToStr16(path));
+    MessageParcel reply;
+    MessageOption option(MessageOption::TF_SYNC);
+    auto ret = TransactInstalldCmd(InstalldInterfaceCode::ADD_BACK_UP_DELETE_DFX, data, reply, option);
+    if (ret != ERR_OK) {
+        APP_LOGE("TransactInstalldCmd failed");
+        return ret;
+    }
+    return ERR_OK;
 }
 
 ErrCode InstalldProxy::TransactInstalldCmd(InstalldInterfaceCode code, MessageParcel &data, MessageParcel &reply,

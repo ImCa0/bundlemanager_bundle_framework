@@ -257,6 +257,8 @@ public:
 
     ErrCode BackUpFirstBootLog();
 
+    ErrCode AddBackUpDeleteDfx(const std::string &path);
+
 private:
     sptr<IInstalld> GetInstalldProxy();
     bool LoadInstalldService();

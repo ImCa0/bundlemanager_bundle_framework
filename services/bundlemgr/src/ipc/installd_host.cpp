@@ -233,6 +233,9 @@ int InstalldHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePar
         case static_cast<uint32_t>(InstalldInterfaceCode::MIGRATE_DATA):
             result = HandleMigrateData(data, reply);
             break;
+        case static_cast<uint32_t>(InstalldInterfaceCode::ADD_BACK_UP_DELETE_DFX):
+            result = this->HandleAddBackUpDeleteDfx(data, reply);
+            break;
         default :
             LOG_W(BMS_TAG_INSTALLD, "installd host receives unknown code, code = %{public}u", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -1072,6 +1075,17 @@ void InstalldHost::AddCloseInstalldTask()
 bool InstalldHost::HandleBackUpFirstBootLog(MessageParcel &data, MessageParcel &reply)
 {
     ErrCode result = BackUpFirstBootLog();
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
+    if (result != ERR_OK) {
+        return false;
+    }
+    return true;
+}
+
+bool InstalldHost::HandleAddBackUpDeleteDfx(MessageParcel &data, MessageParcel &reply)
+{
+    std::string path = Str16ToStr8(data.ReadString16()); 
+    ErrCode result = AddBackUpDeleteDfx(path);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, reply, result);
     if (result != ERR_OK) {
         return false;
