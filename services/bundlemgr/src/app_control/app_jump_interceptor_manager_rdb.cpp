@@ -61,6 +61,10 @@ bool AppJumpInterceptorManagerRdb::SubscribeCommonEvent()
     }
     eventSubscriber_ = new (std::nothrow) AppJumpInterceptorEventSubscriber(shared_from_this());
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (!dataMgr) {
+        LOG_E(BMS_TAG_DEFAULT, "dataMgr is nullptr");
+        return false;
+    }
     if (!dataMgr->RegisterBundleEventCallback(eventSubscriber_)) {
         LOG_E(BMS_TAG_DEFAULT, "subscribeCommonEvent subscribed failure");
         return false;

@@ -188,6 +188,10 @@ ErrCode AppControlManagerHostImpl::DeleteAppRunningControlRule(
         LOG_E(BMS_TAG_DEFAULT, "callingName is invalid");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
+    if (!appControlManager_) {
+        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
     return appControlManager_->DeleteAppRunningControlRule(callingName, controlRules, userId);
 }
 
@@ -211,6 +215,10 @@ ErrCode AppControlManagerHostImpl::GetAppRunningControlRule(int32_t userId, std:
     if (callingName.empty()) {
         LOG_E(BMS_TAG_DEFAULT, "callingName is invalid");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    if (!appControlManager_) {
+        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        return ERR_APPEXECFWK_NULL_PTR;
     }
     return appControlManager_->GetAppRunningControlRule(callingName, userId, appIds);
 }
@@ -238,6 +246,10 @@ ErrCode AppControlManagerHostImpl::ConfirmAppJumpControlRule(const std::string &
     if (uid != AppControlConstants::FOUNDATION_UID) {
         LOG_E(BMS_TAG_DEFAULT, "callingName is invalid, uid : %{public}d", uid);
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    if (!appControlManager_) {
+        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        return ERR_APPEXECFWK_NULL_PTR;
     }
     return appControlManager_->ConfirmAppJumpControlRule(callerBundleName, targetBundleName, userId);
 }
@@ -292,6 +304,10 @@ ErrCode AppControlManagerHostImpl::DeleteRuleByTargetBundleName(const std::strin
     if (uid != AppControlConstants::FOUNDATION_UID) {
         LOG_E(BMS_TAG_DEFAULT, "callingName is invalid, uid : %{public}d", uid);
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    if (!appControlManager_) {
+        LOG_E(BMS_TAG_DEFAULT, "appControlManager_ is nullptr");
+        return ERR_APPEXECFWK_NULL_PTR;
     }
     return appControlManager_->DeleteRuleByTargetBundleName(targetBundleName, userId);
 }
@@ -436,6 +452,10 @@ void AppControlManagerHostImpl::UpdateAppControlledInfo(int32_t userId,
         LOG_W(BMS_TAG_DEFAULT, "not update GetAppInstallControlRule failed code:%{public}d", ret);
         return;
     }
+    if (!dataMgr_) {
+        LOG_E(BMS_TAG_DEFAULT, "dataMgr_ is nullptr");
+        return;
+    }
     auto bundleInfos = dataMgr_->GetAllInnerBundleInfos();
     for (const auto &info : bundleInfos) {
         InnerBundleUserInfo userInfo;
@@ -479,6 +499,10 @@ void AppControlManagerHostImpl::GetCallerByUid(const int32_t uid, std::string &c
     auto item = callingNameMap_.find(uid);
     if (item != callingNameMap_.end()) {
         callerName = item->second;
+        return;
+    }
+    if (!dataMgr_) {
+        LOG_E(BMS_TAG_DEFAULT, "dataMgr_ is nullptr");
         return;
     }
     auto ret = dataMgr_->GetNameForUid(uid, callerName);
