@@ -110,7 +110,7 @@ ErrCode AppControlManagerRdb::AddAppInstallControlRule(const std::string &callin
     info.actionType = static_cast<int32_t>(ACTION_TYPE_ENUM::ACTION_TYPE_OF_INSTALL);
     EventReport::SendAppControlRuleEvent(info);
     if (valuesBuckets.size() != static_cast<uint64_t>(insertNum)) {
-        LOG_E(BMS_TAG_DEFAULT, "BatchInsert size not expected");
+        LOG_E(BMS_TAG_DEFAULT, "BatchInsert size is not expected");
         return ERR_APPEXECFWK_DB_BATCH_INSERT_ERROR;
     }
     return ERR_OK;
