@@ -221,6 +221,18 @@ struct Window {
     bool autoDesignWidth = false;
 };
 
+struct FormFunInteractionParams {
+    std::string abilityName;
+    std::string targetBundleName;
+    int32_t keepStateDuration;
+}
+
+struct FormSceneAnimationParams {
+    std::string abilityName;
+    bool isAlwaysActive;
+    std::string disabledDesktopBehaviors;
+}
+
 struct Forms {
     bool isDefault = false;
     bool updateEnabled = false;
@@ -242,6 +254,8 @@ struct Forms {
     std::string formConfigAbility;
     std::string jsComponentName;
     FormsMetaData metaData;
+    FormFunInteractionParams funInteractionParams;
+    FormSceneAnimationParams sceneAnimationParams;
 };
 
 struct CustomizeData {
@@ -927,6 +941,56 @@ void from_json(const nlohmann::json &jsonObject, Window &window)
         g_parseResult);
 }
 
+void from_json(const nlohmann::json &jsonObject, FormFunInteractionParams &funInteractionParams)
+{
+    //these are not required fields.
+    const auto &jsonObjectEnd = jsonObject.end();
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_ABILITY_NAME,
+        funInteractionParams.abilityName,
+        false,
+        g_parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_TARGET_BUNDLE_NAME,
+        funInteractionParams.targetBundleName,
+        false,
+        g_parseResult);
+    GetValueIfFindKey<int32_t>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_KEEP_STATE_DURATION,
+        funInteractionParams.keepStateDuration,
+        JsonType::NUMBER,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+}
+
+void from_json(const nlohmann::json &jsonObject, FormSceneAnimationParams &sceneAnimationParams)
+{
+    //these are not required fields.
+    const auto &jsonObjectEnd = jsonObject.end();
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_ABILITY_NAME,
+        sceneAnimationParams.abilityName,
+        false,
+        g_parseResult);
+    BMSJsonUtil::GetBoolValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_IS_ALWAYS_ACTIVE,
+        sceneAnimationParams.isAlwaysActivegit ,
+        false,
+        g_parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_DISABLED_DESKTOP_BEHAVIORS,
+        sceneAnimationParams.disabledDesktopBehaviors,
+        false,
+        g_parseResult);
+}
+
 void from_json(const nlohmann::json &jsonObject, Forms &forms)
 {
     // these are required fields.
@@ -1062,6 +1126,22 @@ void from_json(const nlohmann::json &jsonObject, Forms &forms)
         jsonObjectEnd,
         BUNDLE_MODULE_PROFILE_KEY_META_DATA,
         forms.metaData,
+        JsonType::OBJECT,
+        false,
+        g_parseResult,
+        ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<FormFunInteractionParams>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_FUN_INTERACTION_PARAMS,
+        forms.funInteractionParams,
+        JsonType::OBJECT,
+        false,
+        g_parseResult,
+        ArrayTypeL::NOT_ARRAY);
+    GetValueIfFindKey<FormSceneAnimationParams>(jsonObject,
+        jsonObjectEnd,
+        BUNDLE_MODULE_PROFILE_KEY_SCENE_ANIMATION_PARAMS,
+        forms.sceneAnimationParams,
         JsonType::OBJECT,
         false,
         g_parseResult,
@@ -1868,6 +1948,12 @@ bool ConvertFormInfo(FormInfo &formInfo, const ProfileReader::Forms &form)
     formInfo.src = form.src;
     formInfo.window.autoDesignWidth = form.window.autoDesignWidth;
     formInfo.window.designWidth = form.window.designWidth;
+    formInfo.funInteractionParams.abilityName = form.funInteractionParams.abilityName;
+    formInfo.funInteractionParams.targetBundleName = form.funInteractionParams.targetBundleName;
+    formInfo.funInteractionParams.keepStateDuration = form.funInteractionParams.keepStateDuration;
+    formInfo.sceneAnimationParams.abilityName = form.sceneAnimationParams.abilityName;
+    formInfo.sceneAnimationParams.isAlwaysActive = form.sceneAnimationParams.isAlwaysActive;
+    formInfo.sceneAnimationParams.disabledDesktopBehaviors = form.sceneAnimationParams.disabledDesktopBehaviors;
     return true;
 }
 
