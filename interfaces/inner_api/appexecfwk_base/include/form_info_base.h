@@ -42,6 +42,18 @@ struct FormWindow {
     int32_t designWidth = 720;
 };
 
+struct FormFunInteractionParams {
+    std:string abilityName;
+    std::string targetBundleName;
+    int32_t keepStateDuration;
+}
+
+struct FormSceneAnimationParams {
+    std:string abilityName;
+    bool isAlwaysActive;
+    std:string disabledDesktopBehaviors;
+}
+
 enum class FormType {
     JAVA = 0,
     JS = 1,
