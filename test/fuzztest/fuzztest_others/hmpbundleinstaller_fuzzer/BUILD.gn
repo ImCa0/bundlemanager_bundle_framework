@@ -22,7 +22,7 @@ ohos_fuzztest("HmpBundleInstallerFuzzTest") {
       "../../../fuzztest/fuzztest_others/hmpbundleinstaller_fuzzer"
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [ "//third_party/jsoncpp/include" ]
+  include_dirs = []
   sources = bundle_mgr_source
   sources += bundle_install_sources
 
@@ -54,6 +54,7 @@ ohos_fuzztest("HmpBundleInstallerFuzzTest") {
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "init:libbegetutil",
+    "jsoncpp:jsoncpp",
     "safwk:system_ability_fwk",
     "samgr:samgr_proxy",
     "selinux_adapter:librestorecon",
