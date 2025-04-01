@@ -962,42 +962,6 @@ static void ConvertFormWindow(napi_env env, napi_value objWindowInfo, const Form
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objWindowInfo, "autoDesignWidth", nAutoDesignWidth));
 }
 
-static void ConvertFormFunInteractionParams(napi_env env, napi_value objFunInteractionParamsInfo,
-    const FormFunInteractionParams &funInteractionParams)
-{
-    napi_value nAbilityName;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, funInteractionParams.abilityName.c_str(),
-        NAPI_AUTO_LENGTH, &nAbilityName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objFunInteractionParamsInfo, "abilityName", nAbilityName));
-    napi_value nTargetBundleName;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, funInteractionParams.targetBundleName.c_str(),
-        NAPI_AUTO_LENGTH, &nTargetBundleName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objFunInteractionParamsInfo, "targetBundleName",
-        nTargetBundleName));
-    napi_value nKeepStateDuration;
-    NAPI_CALL_RETURN_VOID(env, napi_create_uint32(env, funInteractionParams.keepStateDuration, &nKeepStateDuration));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objFunInteractionParamsInfo, "keepStateDuration",
-        nKeepStateDuration));
-}
-
-static void ConvertFormSceneAnimationParams(napi_env env, napi_value objSceneAnimationParamsInfo,
-    const FormSceneAnimationParams &sceneAnimationParams)
-{
-    napi_value nAbilityName;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, sceneAnimationParams.abilityName.c_str(),
-        NAPI_AUTO_LENGTH, &nAbilityName));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objSceneAnimationParamsInfo, "abilityName", nAbilityName));
-    napi_value nIsAlwaysActive;
-    NAPI_CALL_RETURN_VOID(env, napi_get_boolean(env, sceneAnimationParams.isAlwaysActive, &nIsAlwaysActive));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objSceneAnimationParamsInfo, "isAlwaysActive",
-        nIsAlwaysActive));
-    napi_value nDisabledDesktopBehaviors;
-    NAPI_CALL_RETURN_VOID(env, napi_create_string_utf8(env, sceneAnimationParams.disabledDesktopBehaviors.c_str(),
-        NAPI_AUTO_LENGTH, &nDisabledDesktopBehaviors));
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objSceneAnimationParamsInfo, "disabledDesktopBehaviors",
-        nDisabledDesktopBehaviors));
-}
-
 static void ConvertFormInfo(napi_env env, napi_value objformInfo, const FormInfo &formInfo)
 {
     napi_value nName;
@@ -1098,18 +1062,6 @@ static void ConvertFormInfo(napi_env env, napi_value objformInfo, const FormInfo
     APP_LOGI("ConvertFormInfo window.designWidth=%{public}d", formInfo.window.designWidth);
     APP_LOGI("ConvertFormInfo window.autoDesignWidth=%{public}d", formInfo.window.autoDesignWidth);
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "window", nWindow));
-
-    napi_value nFunInteractionParams;
-    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nFunInteractionParams));
-    ConvertFormFunInteractionParams(env, nFunInteractionParams, formInfo.funInteractionParams);
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "funInteractionParams",
-        nFunInteractionParams));
-    
-    napi_value nSceneAnimationParams;
-    NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &nSceneAnimationParams));
-    ConvertFormSceneAnimationParams(env, nSceneAnimationParams, formInfo.sceneAnimationParams);
-    NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objformInfo, "sceneAnimationParams",
-        nSceneAnimationParams));
 }
 
 static std::string GetStringFromNAPI(napi_env env, napi_value value)

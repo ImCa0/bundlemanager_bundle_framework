@@ -242,14 +242,6 @@ constexpr const char* BUNDLE_INSTALL_MARK_STATUS = "installMarkStatus";
 constexpr const char* BUNDLE_SANDBOX_PERSISTENT_ACCESS_TOKEN_ID = "accessTokenId";
 constexpr const char* BUNDLE_SANDBOX_PERSISTENT_APP_INDEX = "appIndex";
 constexpr const char* BUNDLE_SANDBOX_PERSISTENT_USER_ID = "userId";
-// sub BUNDLE_MODULE_PROFILE_KEY_3D_LIVE_FORM
-constexpr const char* BUNDLE_MODULE_PROFILE_KEY_FUN_INTERACTION_PARAMS = "funInteractionParams";
-constexpr const char* BUNDLE_MODULE_PROFILE_KEY_SCENE_ANIMATION_PARAMS = "sceneAnimationParams";
-constexpr const char* BUNDLE_MODULE_PROFILE_KEY_ABILITY_NAME = "abilityName";
-constexpr const char* BUNDLE_MODULE_PROFILE_KEY_IS_ALWAYS_ACTIVE = "isAlwaysActive";
-constexpr const char* BUNDLE_MODULE_PROFILE_KEY_DISABLED_DESKTOP_BEHAVIORS = "disabledDesktopBehaviors";
-constexpr const char* BUNDLE_MODULE_PROFILE_KEY_TARGET_BUNDLE_NAME = "targetBundleName";
-constexpr const char* BUNDLE_MODULE_PROFILE_KEY_KEEP_STATE_DURATION = "keepStateDuration";
 // sub BUNDLE_MULTI_APP
 
 const uint32_t VALUE_HOME_SCREEN = 1 << 0;
