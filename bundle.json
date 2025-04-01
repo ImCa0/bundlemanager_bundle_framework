@@ -66,6 +66,7 @@
                 "init",
                 "ipc",
                 "image_framework",
+                "jsoncpp",
                 "kv_store",
                 "libpng",
                 "napi",
@@ -94,8 +95,7 @@
                 "user_auth_framework"
             ],
             "third_party": [
-                "libuv",
-                "jsoncpp"
+                "libuv"
             ]
         },
         "build": {

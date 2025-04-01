@@ -24,10 +24,7 @@ ohos_unittest("BmsBundleExceptionHandlerTest") {
   }
   use_exceptions = true
   module_out_path = module_output_path
-  include_dirs = [
-    "//third_party/jsoncpp/include",
-    "//third_party/json/include",
-  ]
+  include_dirs = []
   sources = [
     "${services_path}/bundlemgr/src/bundle_exception_handler.cpp",
     "${services_path}/bundlemgr/src/inner_bundle_info.cpp",
@@ -56,6 +53,8 @@ ohos_unittest("BmsBundleExceptionHandlerTest") {
     "eventhandler:libeventhandler",
     "hilog:libhilog",
     "init:libbegetutil",
+    "json:nlohmann_json_static",
+    "jsoncpp:jsoncpp",
     "safwk:system_ability_fwk",
   ]
   external_deps += bundle_install_external_deps
