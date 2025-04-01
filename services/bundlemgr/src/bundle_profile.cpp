@@ -224,12 +224,12 @@ struct Window {
 struct FormFunInteractionParams {
     std::string abilityName;
     std::string targetBundleName;
-    int32_t keepStateDuration;
+    int32_t keepStateDuration = 10000;
 };
 
 struct FormSceneAnimationParams {
     std::string abilityName;
-    bool isAlwaysActive;
+    bool isAlwaysActive = false;
     std::string disabledDesktopBehaviors;
 };
 
