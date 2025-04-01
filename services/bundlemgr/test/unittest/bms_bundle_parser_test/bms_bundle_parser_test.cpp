@@ -161,7 +161,7 @@ const nlohmann::json CONFIG_JSON = R"(
                         "funInteractionParams": {
                             "abilityName": "GameLoaderExtensionAbility",
                             "targetBundleName": "Game",
-                            "keepStateDuration": 10000 
+                            "keepStateDuration": 10000
                         },
                         "sceneAnimationParams": {
                             "abilityName": "GameLoaderExtensionAbility",
