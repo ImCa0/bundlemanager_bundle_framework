@@ -1429,6 +1429,7 @@ void BmsBundleKitServiceTest::CheckFormInfoTest(const std::vector<FormInfo> &for
         }
         EXPECT_EQ(formInfo.src, FORM_SRC);
         EXPECT_EQ(formInfo.window.designWidth, FORM_JS_WINDOW_DESIGNWIDTH);
+        EXPECT_EQ(formInfo.window.autoDesignWidth, true);
         EXPECT_EQ(formInfo.funInteractionParams.abilityName, FOMR_ABILITY_NAME);
         EXPECT_EQ(formInfo.funInteractionParams.targetBundleName, FORM_TARGET_BUNDLE_NAME);
         EXPECT_EQ(formInfo.funInteractionParams.keepStateDuration, FORM_KEEP_STATE_DURATION);
