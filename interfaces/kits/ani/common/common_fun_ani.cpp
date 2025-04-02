@@ -234,6 +234,28 @@ ani_object CommonFunAni::CreateNewObjectByClass(ani_env* env, ani_class cls)
     return object;
 }
 
+std::string CommonFunAni::GetStringOrUndefined(ani_env *env, ani_object param, const char *name)
+{
+    ani_ref obj = nullptr;
+    ani_boolean isUndefined = true;
+
+    ani_status status = env->Object_GetFieldByName_Ref(param, name, &obj);
+    if (status != ANI_OK) {
+        APP_LOGE("Object_GetFieldByName_Ref : %{public}d", status);
+        return "";
+    }
+    status = env->Reference_IsUndefined(obj, &isUndefined);
+    if (status != ANI_OK) {
+        APP_LOGE("Reference_IsUndefined : %{public}d", status);
+        return "";
+    }
+    if (isUndefined) {
+        APP_LOGE("%{public}s : undefined", name);
+        return "";
+    }
+    return AniStrToString(env, reinterpret_cast<ani_string>(obj));
+}
+
 ani_ref CommonFunAni::ConvertAniArrayString(ani_env* env, const std::vector<std::string>& cArray)
 {
     RETURN_NULL_IF_NULL(env);
