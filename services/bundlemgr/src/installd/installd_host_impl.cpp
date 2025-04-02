@@ -1814,10 +1814,12 @@ ErrCode InstalldHostImpl::VerifyCodeSignatureForHap(const CodeSignatureParam &co
             LOG_D(BMS_TAG_INSTALLD, "Verify code signature for enterprise bundle");
             ret = codeSignHelper->EnforceCodeSignForAppWithOwnerId(codeSignatureParam.appIdentifier,
                 codeSignatureParam.modulePath, entryMap, fileType, codeSignFlag);
+            return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED_EDM;
         } else if (codeSignatureParam.isInternaltestingBundle) {
             LOG_D(BMS_TAG_INSTALLD, "Verify code signature for internaltesting bundle");
             ret = codeSignHelper->EnforceCodeSignForAppWithOwnerId(codeSignatureParam.appIdentifier,
                 codeSignatureParam.modulePath, entryMap, fileType, codeSignFlag);
+            return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED_INTERNAL_TEST;
         } else {
             LOG_D(BMS_TAG_INSTALLD, "Verify code signature for non-enterprise bundle");
             ret = codeSignHelper->EnforceCodeSignForApp(

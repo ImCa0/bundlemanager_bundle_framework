@@ -5044,9 +5044,10 @@ ErrCode BaseBundleInstaller::SaveHapToInstallPath(const std::unordered_map<std::
                 LOG_E(BMS_TAG_INSTALLER, "Move hap to install path failed");
                 return ERR_APPEXECFWK_INSTALLD_MOVE_FILE_FAILED;
             }
-            if (VerifyCodeSignatureForHap(infos, hapPathRecord.first, hapPathRecord.second) != ERR_OK) {
+            ErrCode signRet = VerifyCodeSignatureForHap(infos, hapPathRecord.first, hapPathRecord.second);
+            if (signRet != ERR_OK) {
                 LOG_E(BMS_TAG_INSTALLER, "enable code signature failed");
-                return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
+                return signRet;
             }
         }
     }
