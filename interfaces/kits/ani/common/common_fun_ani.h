@@ -31,6 +31,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace CommonFunAniNS {
 constexpr const char* TYPE_INT = "int";
+constexpr const char* TYPE_NUMBER = "number";
 constexpr const char* TYPE_STRING = "string";
 } // namespace CommonFunAniNS
 
@@ -83,6 +84,7 @@ public:
         }
         return true;
     }
+    static std::string GetStringOrUndefined(ani_env *env, ani_object param, const char *name);
 
     // Convert from native to ets
     static ani_object ConvertMultiAppMode(ani_env* env, const MultiAppModeData& multiAppMode);

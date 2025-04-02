@@ -16,6 +16,9 @@
 import { BundleInfo } from 'bundleManager.BundleInfo';
 import { AsyncCallback, BusinessError } from '@ohos.base';
 import { ApplicationInfo } from 'bundleManager.ApplicationInfo';
+import { AbilityInfo } from 'bundleManager.AbilityInfo';
+import Want from '@ohos.app.ability.Want';
+import { BundleInfoInner } from './bundleManager/BundleInfoInner';
 
 namespace bundleManager {
 
@@ -179,6 +182,14 @@ namespace bundleManager {
 
   export native function getApplicationInfoSync(bundleName: string, applicationFlags: number, userId: number): ApplicationInfo;
 
+  export native function getAllBundleInfoSync(bundleFlags: number, userId: number): Array<BundleInfo>;
+
+  export native function getAllApplicationInfoSync(appFlags: number, userId: number): Array<ApplicationInfo>;
+
+  export native function isApplicationEnabledSync(bundleName: string, appIndex: number): boolean;
+
+  export native function queryAbilityInfoSync(want: Want, abilityFlags: number, userId?: number): Array<AbilityInfo>;
+
   function getBundleInfoForSelf(bundleFlags: number, callback: AsyncCallback<BundleInfo, void>):void {
     let execFun = (): BundleInfo => {
       return bundleManager.getBundleInfoForSelfSync(bundleFlags);
@@ -186,14 +197,16 @@ namespace bundleManager {
     let p1 = taskpool.execute(execFun);
     p1.then((e: NullishType) => {
       let resultBundleInfo: BundleInfo = e as BundleInfo;
-      let r: BusinessError = { code: 0, name: "error", message: "error", data: undefined };
+      let r = new BusinessError();
       callback(r, resultBundleInfo);
-    }, (err: Object): void => {
+    }, (err: BusinessError): void => {
+      let resultBundleInfo = new BundleInfoInner();
+      callback(err, resultBundleInfo);
     });
   }
 
   function getBundleInfoForSelf(bundleFlags: number):Promise<BundleInfo> {
-    let p = new Promise<BundleInfo>((resolve: (bundleInfo: BundleInfo) => void, reject: (error: Object) => void) => {
+    let p = new Promise<BundleInfo>((resolve: (bundleInfo: BundleInfo) => void, reject: (error: BusinessError) => void) => {
       let execFun = (): BundleInfo => {
         return bundleManager.getBundleInfoForSelfSync(bundleFlags);
       };
@@ -201,7 +214,8 @@ namespace bundleManager {
         p1.then((e: NullishType) => {
           let resultBundleInfo: BundleInfo = e as BundleInfo;
           resolve(resultBundleInfo);
-        }, (err: Object): void => {
+        }, (err: BusinessError): void => {
+          reject(err);
         });
     }
     );
@@ -213,7 +227,7 @@ namespace bundleManager {
   }
 
   function getBundleInfo(bundleName: string, bundleFlags: number, userId?: number): Promise<BundleInfo> {
-    let p = new Promise<BundleInfo>((resolve: (bundleInfo: BundleInfo) => void, reject: (error: Object) => void) => {
+    let p = new Promise<BundleInfo>((resolve: (bundleInfo: BundleInfo) => void, reject: (error: BusinessError) => void) => {
       let userIdInfo: number = userId ?? -500;
       let execFun = (): BundleInfo => {
         return bundleManager.getBundleInfoSync(bundleName, bundleFlags, userIdInfo);
@@ -222,7 +236,8 @@ namespace bundleManager {
       p1.then((e: NullishType) => {
         let resultBundleInfo: BundleInfo = e as BundleInfo;
         resolve(resultBundleInfo);
-      }, (err: Object): void => {
+      }, (err: BusinessError): void => {
+        reject(err);
       });
     }
     );
@@ -236,9 +251,11 @@ namespace bundleManager {
     let p1 = taskpool.execute(execFun);
     p1.then((e: NullishType) => {
       let resultBundleInfo: BundleInfo = e as BundleInfo;
-      let r: BusinessError = { code: 0, name: "error", message: "error", data: undefined };
+      let r = new BusinessError();
       callback(r, resultBundleInfo);
-    }, (err: Object): void => {
+    },(err: BusinessError): void => {
+      let resultBundleInfo = new BundleInfoInner();
+      callback(err, resultBundleInfo);
     });
   }
 
@@ -249,14 +266,212 @@ namespace bundleManager {
     let p1 = taskpool.execute(execFun);
     p1.then((e: NullishType) => {
       let resultBundleInfo: BundleInfo = e as BundleInfo;
-      let r: BusinessError = { code: 0, name: "error", message: "error", data: undefined };
+      let r = new BusinessError();
       callback(r, resultBundleInfo);
-    }, (err: Object): void => {
+    },(err: BusinessError): void => {
+      let resultBundleInfo = new BundleInfoInner();
+      callback(err, resultBundleInfo);
     });
   }
 
   function getApplicationInfoSync(bundleName: string, applicationFlags: number): ApplicationInfo {
     return bundleManager.getApplicationInfoSync(bundleName, applicationFlags, -500);
+  }
+
+  function getAllBundleInfo(bundleFlags: number, userId?: number): Promise<Array<BundleInfo>> {
+    let p = new Promise<Array<BundleInfo>>((resolve: (bundleInfos: Array<BundleInfo>)
+      => void, reject: (error: BusinessError) => void) => {
+      let userIdInfo: number = userId ?? -500;
+      let execFun = (): Array<BundleInfo> => {
+        return bundleManager.getAllBundleInfoSync(bundleFlags, userIdInfo);
+      };
+      let p1 = taskpool.execute(execFun);
+      p1.then((e: NullishType) => {
+        let resultBundleInfos: Array<BundleInfo> = e as Array<BundleInfo>;
+        resolve(resultBundleInfos);
+      }, (err: BusinessError): void => {
+        reject(err);
+      });
+    }
+    );
+    return p;
+  }
+
+  function getAllBundleInfo(bundleFlags: number, callback: AsyncCallback<Array<BundleInfo>>): void {
+    let execFun = (): Array<BundleInfo> => {
+      return bundleManager.getAllBundleInfoSync(bundleFlags, -500);
+    };
+    let p1 = taskpool.execute(execFun);
+    p1.then((e: NullishType) => {
+      let resultBundleInfos: Array<BundleInfo> = e as Array<BundleInfo>;
+      let r = new BusinessError();
+      callback(r, resultBundleInfos);
+    }, (err: BusinessError): void => {
+      let resultBundleInfos = new Array<BundleInfo>;
+      callback(err, resultBundleInfos);
+    });
+  }
+
+  function getAllBundleInfo(bundleFlags: number, userId: number, callback: AsyncCallback<Array<BundleInfo>>): void {
+    let execFun = (): Array<BundleInfo> => {
+      return bundleManager.getAllBundleInfoSync(bundleFlags, userId);
+    };
+    let p1 = taskpool.execute(execFun);
+    p1.then((e: NullishType) => {
+      let resultBundleInfos: Array<BundleInfo> = e as Array<BundleInfo>;
+      let r = new BusinessError();
+      callback(r, resultBundleInfos);
+    }, (err: BusinessError): void => {
+      let resultBundleInfos = new Array<BundleInfo>;
+      callback(err, resultBundleInfos);
+    });
+  }
+
+  function getAllApplicationInfo(appFlags: number, userId?: number): Promise<Array<ApplicationInfo>> {
+    let p = new Promise<Array<ApplicationInfo>>((resolve: (applicationInfos: Array<ApplicationInfo>)
+      => void, reject: (error: BusinessError) => void) => {
+      let userIdInfo: number = userId ?? -500;
+      let execFun = (): Array<ApplicationInfo> => {
+        return bundleManager.getAllApplicationInfoSync(appFlags, userIdInfo);
+      };
+      let p1 = taskpool.execute(execFun);
+      p1.then((e: NullishType) => {
+        let resultApplicationInfos: Array<ApplicationInfo> = e as Array<ApplicationInfo>;
+        resolve(resultApplicationInfos);
+      }, (err: BusinessError): void => {
+        reject(err);
+      });
+    }
+    );
+    return p;
+  }
+
+  function getAllApplicationInfo(appFlags: number, callback: AsyncCallback<Array<ApplicationInfo>>): void {
+    let execFun = (): Array<ApplicationInfo> => {
+      return bundleManager.getAllApplicationInfoSync(appFlags, -500);
+    };
+    let p1 = taskpool.execute(execFun);
+    p1.then((e: NullishType) => {
+      let resultApplicationInfos: Array<ApplicationInfo> = e as Array<ApplicationInfo>;
+      let r = new BusinessError();
+      callback(r, resultApplicationInfos);
+    }, (err: BusinessError): void => {
+      let resultApplicationInfos = new Array<ApplicationInfo>;
+      callback(err, resultApplicationInfos);
+    });
+  }
+
+  function getAllApplicationInfo(appFlags: number, userId: number,
+    callback: AsyncCallback<Array<ApplicationInfo>>): void {
+    let execFun = (): Array<ApplicationInfo> => {
+      return bundleManager.getAllApplicationInfoSync(appFlags, userId);
+    };
+    let p1 = taskpool.execute(execFun);
+    p1.then((e: NullishType) => {
+      let resultApplicationInfos: Array<ApplicationInfo> = e as Array<ApplicationInfo>;
+      let r = new BusinessError();
+      callback(r, resultApplicationInfos);
+    }, (err: BusinessError): void => {
+      let resultApplicationInfos = new Array<ApplicationInfo>;
+      callback(err, resultApplicationInfos);
+    });
+  }
+
+  function isApplicationEnabled(bundleName: string, appIndex: number): Promise<boolean> {
+    let p = new Promise<boolean>((resolve: (isEnabled: boolean) => void, reject: (error: BusinessError) => void) => {
+      let execFun = (): boolean => {
+        return bundleManager.isApplicationEnabledSync(bundleName, appIndex);
+      };
+      let p1 = taskpool.execute(execFun);
+      p1.then((e: NullishType) => {
+        let isEnabled: boolean = e as boolean;
+        resolve(isEnabled);
+      }, (err: BusinessError): void => {
+        reject(err);
+      });
+    }
+    );
+    return p;
+  }
+
+  function isApplicationEnabled(bundleName: string): Promise<boolean> {
+    let p = new Promise<boolean>((resolve: (isEnabled: boolean) => void, reject: (error: BusinessError) => void) => {
+      let execFun = (): boolean => {
+        return bundleManager.isApplicationEnabledSync(bundleName);
+      };
+      let p1 = taskpool.execute(execFun);
+      p1.then((e: NullishType) => {
+        let isEnabled: boolean = e as boolean;
+        resolve(isEnabled);
+      }, (err: BusinessError): void => {
+        reject(err);
+      });
+    }
+    );
+    return p;
+  }
+
+  function isApplicationEnabled(bundleName: string, callback: AsyncCallback<boolean>): void {
+    let execFun = (): boolean => {
+      return bundleManager.isApplicationEnabledSync(bundleName);
+    };
+    let p1 = taskpool.execute(execFun);
+    p1.then((e: NullishType) => {
+      let isEnabled: boolean = e as boolean;
+      let r = new BusinessError();
+      callback(r, isEnabled);
+    }, (err: BusinessError): void => {
+      callback(err, false);
+    });
+  }
+
+  function queryAbilityInfo(want: Want, abilityFlags: number, userId?: number): Promise<Array<AbilityInfo>> {
+    let p = new Promise<Array<AbilityInfo>>((resolve: (abilityInfos: Array<AbilityInfo>)
+      => void, reject: (error: BusinessError) => void) => {
+      let execFun = (): Array<AbilityInfo> => {
+        return bundleManager.queryAbilityInfoSync(want, abilityFlags, userId);
+      };
+      let p1 = taskpool.execute(execFun);
+      p1.then((e: NullishType) => {
+        let resultAbilityInfos: Array<AbilityInfo> = e as Array<AbilityInfo>;
+        resolve(resultAbilityInfos);
+      }, (err: BusinessError): void => {
+        reject(err);
+      });
+    }
+    );
+    return p;
+  }
+
+  function queryAbilityInfo(want: Want, abilityFlags: number, callback: AsyncCallback<Array<AbilityInfo>>): void {
+    let execFun = (): Array<AbilityInfo> => {
+      return bundleManager.queryAbilityInfoSync(want, abilityFlags);
+    };
+    let p1 = taskpool.execute(execFun);
+    p1.then((e: NullishType) => {
+      let resultAbilityInfos: Array<AbilityInfo> = e as Array<AbilityInfo>;
+      let r = new BusinessError();
+      callback(r, resultAbilityInfos);
+    }, (err: BusinessError): void => {
+      let resultAbilityInfos = new Array<AbilityInfo>;
+      callback(err, resultAbilityInfos);
+    });
+  }
+
+  function queryAbilityInfo(want: Want,
+    abilityFlags: number, userId: number, callback: AsyncCallback<Array<AbilityInfo>>): void {
+    let execFun = (): Array<AbilityInfo> => {
+      return bundleManager.queryAbilityInfoSync(want, abilityFlags, userId);
+    };
+    let p1 = taskpool.execute(execFun);
+    p1.then((e: NullishType) => {
+      let resultAbilityInfos: Array<AbilityInfo> = e as Array<AbilityInfo>;
+      let r = new BusinessError();
+      callback(r, resultAbilityInfos);
+    }, (err: BusinessError): void => {
+      let resultAbilityInfos = new Array<AbilityInfo>;
+      callback(err, resultAbilityInfos);
+    });
   }
 }
 

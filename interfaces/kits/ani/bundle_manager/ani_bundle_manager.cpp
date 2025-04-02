@@ -25,6 +25,7 @@
 #include <vector>
 
 #include "ani_bundle_manager.h"
+#include "ani_common_want.h"
 #include "app_log_wrapper.h"
 #include "bundle_errors.h"
 #include "bundle_mgr_client.h"
@@ -39,6 +40,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 constexpr const char* BUNDLE_FLAGS = "bundleFlags";
+constexpr const char* ABILITY_FLAGS = "abilityFlags";
 constexpr const char* APPLICATION_FLAGS = "applicationFlags";
 constexpr const char* ERR_MSG_BUNDLE_SERVICE_EXCEPTION = "Bundle manager service is excepted.";
 const std::string IS_APPLICATION_ENABLED_SYNC = "IsApplicationEnabledSync";
@@ -47,7 +49,15 @@ const std::string GET_BUNDLE_INFO_SYNC = "GetBundleInfoSync";
 const std::string GET_APPLICATION_INFO_SYNC = "GetApplicationInfoSync";
 const std::string BUNDLE_PERMISSIONS = "ohos.permission.GET_BUNDLE_INFO or ohos.permission.GET_BUNDLE_INFO_PRIVILEGED";
 const std::string GET_BUNDLE_INFO = "GetBundleInfo";
+const std::string GET_BUNDLE_INFOS = "GetBundleInfos";
+const std::string GET_APPLICATION_INFOS = "GetApplicationInfos";
+const std::string IS_APPLICATION_ENABLED = "IsApplicationEnabled";
+const std::string QUERY_ABILITY_INFOS_SYNC = "QueryAbilityInfosSync";
+const std::string INVALID_WANT_ERROR =
+    "implicit query condition, at least one query param(action, entities, uri, type, or linkFeature) non-empty.";
+const std::string PARAM_TYPE_CHECK_ERROR = "param type check error";
 constexpr const char* GET_APPLICATION_INFO = "GetApplicationInfo";
+const char* LINK_FEATURE = "linkFeature";
 static ani_vm* g_vm;
 static std::mutex g_aniClearCacheListenerMutex;
 static std::shared_ptr<ANIClearCacheListener> g_aniClearCacheListener;
@@ -71,7 +81,92 @@ static void CheckToCache(
     }
 }
 
-static ani_boolean isApplicationEnabledSync([[maybe_unused]] ani_env* env, ani_string aniBundleName)
+static void CheckAbilityInfoCache(ani_env* env, const ANIQuery& query,
+    const OHOS::AAFwk::Want &want, std::vector<AbilityInfo> abilityInfos, ani_object aniObject)
+{
+    ElementName element = want.GetElement();
+    if (element.GetBundleName().empty() || element.GetAbilityName().empty()) {
+        return;
+    }
+
+    uint32_t explicitQueryResultLen = 1;
+    if (abilityInfos.size() != explicitQueryResultLen ||
+        abilityInfos[0].uid != IPCSkeleton::GetCallingUid()) {
+        return;
+    }
+
+    ani_ref cacheAbilityInfo = nullptr;
+    ani_status status = env->GlobalReference_Create(aniObject, &cacheAbilityInfo);
+    if (status == ANI_OK) {
+        std::unique_lock<std::shared_mutex> lock(g_aniCacheMutex);
+        g_aniCache[query] = cacheAbilityInfo;
+    }
+}
+
+static bool ParseAniWant(ani_env* env, ani_object aniWant, OHOS::AAFwk::Want& want)
+{
+    std::string bundleName = CommonFunAni::GetStringOrUndefined(env, aniWant, "bundleName");
+    std::string abilityName = CommonFunAni::GetStringOrUndefined(env, aniWant, "abilityName");
+    std::string moduleName = CommonFunAni::GetStringOrUndefined(env, aniWant, "moduleName");
+    if (!bundleName.empty() && !abilityName.empty()) {
+        ElementName elementName("", bundleName, abilityName, moduleName);
+        want.SetElement(elementName);
+        return true;
+    }
+    if (!UnwrapWant(env, aniWant, want)) {
+        APP_LOGW("parse want failed");
+        return false;
+    }
+    bool isExplicit = !want.GetBundle().empty() && !want.GetElement().GetAbilityName().empty();
+    if (!isExplicit && want.GetAction().empty() && want.GetEntities().empty() &&
+        want.GetUriString().empty() && want.GetType().empty() && want.GetStringParam(LINK_FEATURE).empty()) {
+        APP_LOGW("implicit params all empty");
+        return false;
+    }
+    return true;
+}
+
+static ErrCode ParamsProcessQueryAbilityInfosSync(ani_env* env, ani_object aniWant, ani_double abilityFlags,
+    ani_object userIdObject, OHOS::AAFwk::Want& want, int32_t& abilityFlagsInt, int32_t& userIdInt)
+{
+    if (!ParseAniWant(env, aniWant, want)) {
+        APP_LOGE("ParseAniWant failed");
+        BusinessErrorAni::ThrowError(env, ERROR_PARAM_CHECK_ERROR, INVALID_WANT_ERROR);
+        return ERROR_PARAM_CHECK_ERROR;
+    }
+
+    if (!CommonFunAni::TryCastDoubleTo(abilityFlags, &abilityFlagsInt)) {
+        APP_LOGE("Cast abilityFlags failed");
+        BusinessErrorAni::ThrowParameterTypeError(
+            env, ERROR_PARAM_CHECK_ERROR, ABILITY_FLAGS, CommonFunAniNS::TYPE_NUMBER);
+        return ERROR_PARAM_CHECK_ERROR;
+    }
+    ani_boolean isUndefined;
+    env->Reference_IsUndefined(userIdObject, &isUndefined);
+    if (!isUndefined) {
+        ani_double userId;
+        ani_status status = env->Object_CallMethodByName_Double(userIdObject, "doubleValue", nullptr, &userId);
+        if (status != ANI_OK) {
+            APP_LOGE("Object_CallMethodByName_Double : %{public}d", status);
+            BusinessErrorAni::ThrowParameterTypeError(
+                env, ERROR_PARAM_CHECK_ERROR, Constants::USER_ID, CommonFunAniNS::TYPE_NUMBER);
+            return ERROR_PARAM_CHECK_ERROR;
+        }
+        if (!CommonFunAni::TryCastDoubleTo(userId, &userIdInt)) {
+            APP_LOGE("Cast userId failed");
+            BusinessErrorAni::ThrowParameterTypeError(
+                env, ERROR_PARAM_CHECK_ERROR, Constants::USER_ID, CommonFunAniNS::TYPE_NUMBER);
+            return ERROR_PARAM_CHECK_ERROR;
+        }
+    }
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    if (userIdInt == Constants::UNSPECIFIED_USERID) {
+        userIdInt = callingUid / Constants::BASE_USER_RANGE;
+    }
+    return ERR_OK;
+}
+
+static ani_boolean isApplicationEnabledSync(ani_env* env, ani_string aniBundleName)
 {
     bool isEnable = false;
     std::string bundleName = CommonFunAni::AniStrToString(env, aniBundleName);
@@ -87,7 +182,7 @@ static ani_boolean isApplicationEnabledSync([[maybe_unused]] ani_env* env, ani_s
         BusinessErrorAni::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
         return isEnable;
     }
-    int32_t ret = iBundleMgr->IsApplicationEnabled(bundleName, isEnable);
+    ErrCode ret = CommonFunc::ConvertErrCode(iBundleMgr->IsApplicationEnabled(bundleName, isEnable));
     if (ret != ERR_OK) {
         APP_LOGE("IsApplicationEnabled failed ret: %{public}d", ret);
         BusinessErrorAni::ThrowParameterTypeError(env, ret, IS_APPLICATION_ENABLED_SYNC, "");
@@ -95,13 +190,13 @@ static ani_boolean isApplicationEnabledSync([[maybe_unused]] ani_env* env, ani_s
     return isEnable;
 }
 
-static ani_object getBundleInfoForSelfSync([[maybe_unused]] ani_env* env, ani_double bundleFlags)
+static ani_object getBundleInfoForSelfSync(ani_env* env, ani_double bundleFlags)
 {
     int32_t bundleFlagsInt = 0;
     if (!CommonFunAni::TryCastDoubleTo(bundleFlags, &bundleFlagsInt)) {
         APP_LOGE("Cast bundleFlags failed");
         BusinessErrorAni::ThrowParameterTypeError(
-            env, ERROR_PARAM_CHECK_ERROR, BUNDLE_FLAGS, CommonFunAniNS::TYPE_INT);
+            env, ERROR_PARAM_CHECK_ERROR, BUNDLE_FLAGS, CommonFunAniNS::TYPE_NUMBER);
         return nullptr;
     }
     auto iBundleMgr = CommonFunc::GetBundleMgr();
@@ -123,7 +218,7 @@ static ani_object getBundleInfoForSelfSync([[maybe_unused]] ani_env* env, ani_do
     }
 
     BundleInfo bundleInfo;
-    int32_t ret = iBundleMgr->GetBundleInfoForSelf(bundleFlagsInt, bundleInfo);
+    ErrCode ret = CommonFunc::ConvertErrCode(iBundleMgr->GetBundleInfoForSelf(bundleFlagsInt, bundleInfo));
     if (ret != ERR_OK) {
         APP_LOGE("GetBundleInfoForSelf failed ret: %{public}d", ret);
         BusinessErrorAni::ThrowParameterTypeError(env, ret, GET_BUNDLE_INFO_FOR_SELF_SYNC, BUNDLE_PERMISSIONS);
@@ -138,21 +233,21 @@ static ani_object getBundleInfoForSelfSync([[maybe_unused]] ani_env* env, ani_do
     return objectBundleInfo;
 }
 
-static ani_object getBundleInfoSync([[maybe_unused]] ani_env* env,
+static ani_object getBundleInfoSync(ani_env* env,
     ani_string aniBundleName, ani_double bundleFlags, ani_double userId)
 {
     int32_t bundleFlagsInt = 0;
     if (!CommonFunAni::TryCastDoubleTo(bundleFlags, &bundleFlagsInt)) {
         APP_LOGE("Cast bundleFlags failed");
         BusinessErrorAni::ThrowParameterTypeError(
-            env, ERROR_PARAM_CHECK_ERROR, BUNDLE_FLAGS, CommonFunAniNS::TYPE_INT);
+            env, ERROR_PARAM_CHECK_ERROR, BUNDLE_FLAGS, CommonFunAniNS::TYPE_NUMBER);
         return nullptr;
     }
     int32_t userIdInt = 0;
     if (!CommonFunAni::TryCastDoubleTo(userId, &userIdInt)) {
         APP_LOGE("Cast userId failed");
         BusinessErrorAni::ThrowParameterTypeError(
-            env, ERROR_PARAM_CHECK_ERROR, Constants::USER_ID, CommonFunAniNS::TYPE_INT);
+            env, ERROR_PARAM_CHECK_ERROR, Constants::USER_ID, CommonFunAniNS::TYPE_NUMBER);
         return nullptr;
     }
     int32_t callingUid = IPCSkeleton::GetCallingUid();
@@ -184,7 +279,8 @@ static ani_object getBundleInfoSync([[maybe_unused]] ani_env* env,
         return nullptr;
     }
     BundleInfo bundleInfo;
-    ErrCode ret = iBundleMgr->GetBundleInfoV9(bundleName, bundleFlagsInt, bundleInfo, userIdInt);
+    ErrCode ret = CommonFunc::ConvertErrCode(
+        iBundleMgr->GetBundleInfoV9(bundleName, bundleFlagsInt, bundleInfo, userIdInt));
     if (ret != ERR_OK) {
         APP_LOGE("GetBundleInfoV9 failed ret: %{public}d", ret);
         BusinessErrorAni::ThrowParameterTypeError(env, ret, GET_BUNDLE_INFO_SYNC, BUNDLE_PERMISSIONS);
@@ -199,21 +295,21 @@ static ani_object getBundleInfoSync([[maybe_unused]] ani_env* env,
     return objectBundleInfo;
 }
 
-static ani_object getApplicationInfoSync([[maybe_unused]] ani_env* env,
+static ani_object getApplicationInfoSync(ani_env* env,
     ani_string aniBundleName, ani_double applicationFlags, ani_double userId)
 {
     int32_t applicationFlagsInt = 0;
     if (!CommonFunAni::TryCastDoubleTo(applicationFlags, &applicationFlagsInt)) {
         APP_LOGE("Cast applicationFlags failed");
         BusinessErrorAni::ThrowParameterTypeError(
-            env, ERROR_PARAM_CHECK_ERROR, APPLICATION_FLAGS, CommonFunAniNS::TYPE_INT);
+            env, ERROR_PARAM_CHECK_ERROR, APPLICATION_FLAGS, CommonFunAniNS::TYPE_NUMBER);
         return nullptr;
     }
     int32_t userIdInt = 0;
     if (!CommonFunAni::TryCastDoubleTo(userId, &userIdInt)) {
         APP_LOGE("Cast userId failed");
         BusinessErrorAni::ThrowParameterTypeError(
-            env, ERROR_PARAM_CHECK_ERROR, Constants::USER_ID, CommonFunAniNS::TYPE_INT);
+            env, ERROR_PARAM_CHECK_ERROR, Constants::USER_ID, CommonFunAniNS::TYPE_NUMBER);
         return nullptr;
     }
     std::string bundleName = CommonFunAni::AniStrToString(env, aniBundleName);
@@ -244,7 +340,8 @@ static ani_object getApplicationInfoSync([[maybe_unused]] ani_env* env,
         return nullptr;
     }
     ApplicationInfo appInfo;
-    ErrCode ret = iBundleMgr->GetApplicationInfoV9(bundleName, applicationFlagsInt, userIdInt, appInfo);
+    ErrCode ret = CommonFunc::ConvertErrCode(
+        iBundleMgr->GetApplicationInfoV9(bundleName, applicationFlagsInt, userIdInt, appInfo));
     if (ret != ERR_OK) {
         APP_LOGE("GetApplicationInfoV9 failed ret: %{public}d,userIdInt: %{public}d", ret, userIdInt);
         BusinessErrorAni::ThrowParameterTypeError(env, ret, GET_APPLICATION_INFO_SYNC, BUNDLE_PERMISSIONS);
@@ -255,6 +352,167 @@ static ani_object getApplicationInfoSync([[maybe_unused]] ani_env* env,
     CheckToCache(env, appInfo.uid, callingUid, query, objectApplicationInfo);
 
     return objectApplicationInfo;
+}
+
+static ani_object getAllBundleInfoSync(ani_env* env, ani_double bundleFlags, ani_double userId)
+{
+    int32_t bundleFlagsInt = 0;
+    if (!CommonFunAni::TryCastDoubleTo(bundleFlags, &bundleFlagsInt)) {
+        APP_LOGE("Cast bundleFlags failed");
+        BusinessErrorAni::ThrowParameterTypeError(
+            env, ERROR_PARAM_CHECK_ERROR, BUNDLE_FLAGS, CommonFunAniNS::TYPE_NUMBER);
+        return nullptr;
+    }
+    int32_t userIdInt = 0;
+    if (!CommonFunAni::TryCastDoubleTo(userId, &userIdInt)) {
+        APP_LOGE("Cast userId failed");
+        BusinessErrorAni::ThrowParameterTypeError(
+            env, ERROR_PARAM_CHECK_ERROR, Constants::USER_ID, CommonFunAniNS::TYPE_NUMBER);
+        return nullptr;
+    }
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    if (userIdInt == EMPTY_USER_ID) {
+        userIdInt = callingUid / Constants::BASE_USER_RANGE;
+    }
+
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("Get bundle mgr failed");
+        BusinessErrorAni::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
+        return nullptr;
+    }
+    std::vector<BundleInfo> bundleInfos;
+    ErrCode ret = CommonFunc::ConvertErrCode(
+        iBundleMgr->GetBundleInfosV9(bundleFlagsInt, bundleInfos, userIdInt));
+    if (ret != ERR_OK) {
+        APP_LOGE("GetBundleInfosV9 failed ret: %{public}d", ret);
+        BusinessErrorAni::ThrowParameterTypeError(env, ret, GET_BUNDLE_INFOS,
+            Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST);
+        return nullptr;
+    }
+    APP_LOGE("GetBundleInfosV9 ret: %{public}d, bundleInfo size: %{public}d", ret, bundleInfos.size());
+
+    return CommonFunAni::ConvertAniArray(env, bundleInfos, CommonFunAni::ConvertBundleInfo);
+}
+
+static ani_object getAllApplicationInfoSync(ani_env* env, ani_double applicationFlags, ani_double userId)
+{
+    int32_t applicationFlagsInt = 0;
+    if (!CommonFunAni::TryCastDoubleTo(applicationFlags, &applicationFlagsInt)) {
+        APP_LOGE("Cast applicationFlags failed");
+        BusinessErrorAni::ThrowParameterTypeError(
+            env, ERROR_PARAM_CHECK_ERROR, APPLICATION_FLAGS, CommonFunAniNS::TYPE_NUMBER);
+        return nullptr;
+    }
+    int32_t userIdInt = 0;
+    if (!CommonFunAni::TryCastDoubleTo(userId, &userIdInt)) {
+        APP_LOGE("Cast userId failed");
+        BusinessErrorAni::ThrowParameterTypeError(
+            env, ERROR_PARAM_CHECK_ERROR, Constants::USER_ID, CommonFunAniNS::TYPE_NUMBER);
+        return nullptr;
+    }
+
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    if (userIdInt == EMPTY_USER_ID) {
+        userIdInt = callingUid / Constants::BASE_USER_RANGE;
+    }
+
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("nullptr iBundleMgr");
+        BusinessErrorAni::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
+        return nullptr;
+    }
+    std::vector<ApplicationInfo> appInfos;
+    ErrCode ret = CommonFunc::ConvertErrCode(
+        iBundleMgr->GetApplicationInfosV9(applicationFlagsInt, userIdInt, appInfos));
+    if (ret != ERR_OK) {
+        APP_LOGE("GetApplicationInfosV9 failed ret: %{public}d", ret);
+        BusinessErrorAni::ThrowParameterTypeError(env, ret, GET_APPLICATION_INFOS,
+            Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST);
+        return nullptr;
+    }
+
+    return CommonFunAni::ConvertAniArray(env, appInfos, CommonFunAni::ConvertApplicationInfo);
+}
+
+static ani_boolean isApplicationEnabledWithAppIndexSync(ani_env* env,
+    ani_string aniBundleName, ani_double appIndex)
+{
+    bool isEnable = false;
+    std::string bundleName = CommonFunAni::AniStrToString(env, aniBundleName);
+    if (bundleName.empty()) {
+        APP_LOGE("BundleName is empty");
+        BusinessErrorAni::ThrowParameterTypeError(
+            env, ERROR_PARAM_CHECK_ERROR, Constants::BUNDLE_NAME, CommonFunAniNS::TYPE_STRING);
+        return isEnable;
+    }
+    int32_t appIndexInt = 0;
+    if (!CommonFunAni::TryCastDoubleTo(appIndex, &appIndexInt)) {
+        APP_LOGE("Cast appIndex failed");
+        BusinessErrorAni::ThrowParameterTypeError(
+            env, ERROR_PARAM_CHECK_ERROR, Constants::APP_INDEX, CommonFunAniNS::TYPE_NUMBER);
+        return false;
+    }
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("GetBundleMgr failed");
+        BusinessErrorAni::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
+        return isEnable;
+    }
+    ErrCode ret = ERR_OK;
+    if (appIndexInt != 0) {
+        ret = CommonFunc::ConvertErrCode(
+            iBundleMgr->IsCloneApplicationEnabled(bundleName, appIndexInt, isEnable));
+    } else {
+        ret = CommonFunc::ConvertErrCode(iBundleMgr->IsApplicationEnabled(bundleName, isEnable));
+    }
+    if (ret != ERR_OK) {
+        APP_LOGE("IsCloneApplicationEnabled failed ret: %{public}d", ret);
+        BusinessErrorAni::ThrowParameterTypeError(env, ret, IS_APPLICATION_ENABLED, "");
+    }
+    return isEnable;
+}
+
+static ani_object queryAbilityInfoSync(ani_env* env,
+    ani_object aniWant, ani_double abilityFlags, ani_object userIdObject)
+{
+    OHOS::AAFwk::Want want;
+    int32_t abilityFlagsInt = 0;
+    int32_t userIdInt = Constants::UNSPECIFIED_USERID;
+    if (ParamsProcessQueryAbilityInfosSync(
+        env, aniWant, abilityFlags, userIdObject, want, abilityFlagsInt, userIdInt) != ERR_OK) {
+        APP_LOGE("paramsProcess is invalid");
+        BusinessErrorAni::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
+        return nullptr;
+    }
+
+    const ANIQuery query(want.ToString(), QUERY_ABILITY_INFOS_SYNC, abilityFlagsInt, userIdInt);
+    {
+        std::shared_lock<std::shared_mutex> lock(g_aniCacheMutex);
+        auto item = g_aniCache.find(query);
+        if (item != g_aniCache.end()) {
+            return reinterpret_cast<ani_object>(item->second);
+        }
+    }
+
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("GetBundleMgr failed");
+        BusinessErrorAni::ThrowError(env, ERROR_BUNDLE_SERVICE_EXCEPTION, ERR_MSG_BUNDLE_SERVICE_EXCEPTION);
+        return nullptr;
+    }
+    std::vector<AbilityInfo> abilityInfos;
+    ErrCode ret = CommonFunc::ConvertErrCode(
+        iBundleMgr->QueryAbilityInfosV9(want, abilityFlagsInt, userIdInt, abilityInfos));
+    if (ret != ERR_OK) {
+        APP_LOGE("QueryAbilityInfosV9 failed ret: %{public}d", ret);
+        BusinessErrorAni::ThrowParameterTypeError(env, ret, QUERY_ABILITY_INFOS_SYNC, BUNDLE_PERMISSIONS);
+    }
+    ani_object aniAbilityInfos =
+        CommonFunAni::ConvertAniArray(env, abilityInfos, CommonFunAni::ConvertAbilityInfo);
+    CheckAbilityInfoCache(env, query, want, abilityInfos, aniAbilityInfos);
+    return aniAbilityInfos;
 }
 
 extern "C" {
@@ -284,6 +542,15 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
         ani_native_function { "getApplicationInfoSync",
             "Lstd/core/String;DD:LbundleManager/ApplicationInfo/ApplicationInfo;",
             reinterpret_cast<void*>(getApplicationInfoSync) },
+        ani_native_function { "getAllBundleInfoSync", "DD:Lescompat/Array;",
+            reinterpret_cast<void*>(getAllBundleInfoSync) },
+        ani_native_function { "getAllApplicationInfoSync", "DD:Lescompat/Array;",
+            reinterpret_cast<void*>(getAllApplicationInfoSync) },
+        ani_native_function { "isApplicationEnabledSync", "Lstd/core/String;D:Z",
+            reinterpret_cast<void*>(isApplicationEnabledWithAppIndexSync) },
+        ani_native_function { "queryAbilityInfoSync",
+            "L@ohos/app/ability/Want/Want;DLstd/core/Double;:Lescompat/Array;",
+            reinterpret_cast<void*>(queryAbilityInfoSync) },
     };
 
     if (env->Namespace_BindNativeFunctions(kitNs, methods.data(), methods.size()) != ANI_OK) {
