@@ -1032,8 +1032,8 @@ HWTEST_F(BmsBundleOverlayIpcTest, OverlayIpcTest_4000, Function | SmallTest | Le
 {
     auto overlayProxy = GetOverlayProxy();
     EXPECT_NE(overlayProxy, nullptr);
-    bool isEnabled = false;
     MessageParcel reply;
+    bool isEnabled = false;
     auto errCode = overlayProxy->SetOverlayEnabledForSelf("", isEnabled, TEST_USER_ID);
     EXPECT_EQ(errCode, ERR_BUNDLEMANAGER_OVERLAY_SET_OVERLAY_PARAM_ERROR);
 
