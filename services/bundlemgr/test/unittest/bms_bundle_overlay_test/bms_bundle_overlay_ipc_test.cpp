@@ -1060,8 +1060,8 @@ HWTEST_F(BmsBundleOverlayIpcTest, OverlayIpcTest_4010, Function | SmallTest | Le
     auto errCode = overlayProxy->SetOverlayEnabled("", TEST_TARGET_BUNDLE_NAME, isEnabled, TEST_USER_ID);
     EXPECT_EQ(errCode, ERR_BUNDLEMANAGER_OVERLAY_SET_OVERLAY_PARAM_ERROR);
 
-    std::string bundleName = TEST_TARGET_BUNDLE_NAME;
     std::string moduleName = TEST_TARGET_MODULE_NAME;
+    std::string bundleName = TEST_TARGET_BUNDLE_NAME;
     errCode = overlayProxy->SetOverlayEnabled(bundleName, moduleName, isEnabled, TEST_USER_ID);
     EXPECT_EQ(errCode, ERR_APPEXECFWK_PARCEL_ERROR);
     auto res = reply.ReadInt32();
