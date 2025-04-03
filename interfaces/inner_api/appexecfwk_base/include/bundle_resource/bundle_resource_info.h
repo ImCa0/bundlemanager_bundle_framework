@@ -33,6 +33,8 @@ enum class ResourceFlag {
     GET_RESOURCE_INFO_WITH_SORTED_BY_LABEL = 0x00000008,
     // Used to obtain the icon drawable object
     GET_RESOURCE_INFO_WITH_DRAWABLE_DESCRIPTOR = 0x00000010,
+    // Used to obtain the icon drawable object with decode size
+    GET_DRAWABLE_DESCRIPTOR_WITH_DECODE_SIZE = 0x00000040,
 };
 
 struct BundleResourceInfo : Parcelable {

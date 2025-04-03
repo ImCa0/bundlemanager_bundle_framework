@@ -15,8 +15,9 @@
 
 #include "bundle_resource_drawable_utils.h"
 
+#include "nlohmann/json.hpp"
+#include "bundle_resource_info.h"
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
-#include "drawable_descriptor.h"
 #include "js_drawable_descriptor.h"
 #include "resource_manager.h"
 #endif
@@ -24,7 +25,9 @@
 namespace OHOS {
 namespace AppExecFwk {
 constexpr const char* DRAWABLE_ICON_SIZE = "const.bms.drawableIconSize";
-constexpr int32_t DECODE_SIZE = 0;
+constexpr const char* DECODE_SIZE_CONFIG = "{\"decoderSize:\"0,\"filterSize\"0}";
+constexpr const char* DECODER_SIZE = "decoderSize";
+constexpr const char* FILTER_SIZE = "filterSize";
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
 std::shared_ptr<Global::Resource::ResourceManager> BundleResourceDrawableUtils::resourceManager_ = nullptr;
 std::mutex BundleResourceDrawableUtils::resMutex_;
@@ -45,7 +48,7 @@ void BundleResourceDrawableUtils::InitResourceManager()
 #endif
 
 napi_value BundleResourceDrawableUtils::ConvertToDrawableDescriptor(napi_env env,
-    const std::vector<uint8_t> &foreground, const std::vector<uint8_t> &background)
+    const std::vector<uint8_t> &foreground, const std::vector<uint8_t> &background, int32_t flags)
 {
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
     if (foreground.empty() && background.empty()) {
@@ -57,12 +60,14 @@ napi_value BundleResourceDrawableUtils::ConvertToDrawableDescriptor(napi_env env
     for (size_t index = 0; index < lenForeground; ++index) {
         foregroundPtr[index] = foreground[index];
     }
-    int32_t decodeSize = OHOS::system::GetIntParameter(DRAWABLE_ICON_SIZE, DECODE_SIZE);
+    Ace::Napi::DrawableDecodeConfig decodeConfig = GetDecodeConfig();
     if (background.empty()) {
         // base-icon
         std::unique_ptr<Ace::Napi::DrawableDescriptor> drawableDescriptor =
             std::make_unique<Ace::Napi::DrawableDescriptor>(std::move(foregroundPtr), lenForeground);
-        drawableDescriptor->SetDecodeSize(decodeSize, decodeSize);
+        if (CheckFlag(flags)) {
+            drawableDescriptor->SetDecodeSize(decodeConfig);
+        }
         return Ace::Napi::JsDrawableDescriptor::ToNapi(env, drawableDescriptor.release(),
             Ace::Napi::DrawableDescriptor::DrawableType::BASE);
     }
@@ -72,6 +77,7 @@ napi_value BundleResourceDrawableUtils::ConvertToDrawableDescriptor(napi_env env
     for (size_t index = 0; index < lenBackground; ++index) {
         backgroundPtr[index] = background[index];
     }
+    std::unique_ptr<uint8_t[]> jsonBuf;
     std::string themeMask = (resourceManager_ == nullptr) ? "" : resourceManager_->GetThemeMask();
 
     std::pair<std::unique_ptr<uint8_t[]>, size_t> foregroundPair;
@@ -80,17 +86,45 @@ napi_value BundleResourceDrawableUtils::ConvertToDrawableDescriptor(napi_env env
     std::pair<std::unique_ptr<uint8_t[]>, size_t> backgroundPair;
     backgroundPair.first = std::move(backgroundPtr);
     backgroundPair.second = lenBackground;
-    std::pair<int32_t, int32_t> decoderSize;
-    decoderSize.first = decodeSize;
-    decoderSize.second = decodeSize;
-    std::unique_ptr<Ace::Napi::DrawableDescriptor> drawableDescriptor =
-        std::make_unique<Ace::Napi::LayeredDrawableDescriptor>(0, themeMask, 1, foregroundPair, backgroundPair,
-        decoderSize);
+    std::unique_ptr<Ace::Napi::DrawableDescriptor> drawableDescriptor;
+    if (!CheckFlag(flags)) {
+        drawableDescriptor = std::make_unique<Ace::Napi::LayeredDrawableDescriptor>(std::move(jsonBuf), 0,
+            resourceManager_, themeMask, 1, foregroundPair, backgroundPair);
+    } else {
+        drawableDescriptor = std::make_unique<Ace::Napi::LayeredDrawableDescriptor>(std::move(jsonBuf), 0,
+            resourceManager_, themeMask, 1, foregroundPair, backgroundPair, decodeConfig);
+    }
+    
     return Ace::Napi::JsDrawableDescriptor::ToNapi(env, drawableDescriptor.release(),
         Ace::Napi::DrawableDescriptor::DrawableType::LAYERED);
 #else
     return nullptr;
 #endif
+}
+
+Ace::Napi::DrawableDecodeConfig BundleResourceDrawableUtils::GetDecodeConfig()
+{
+    std::string decodeSizeConfig = OHOS::system::GetIntParameter(DRAWABLE_ICON_SIZE, DECODE_SIZE_CONFIG);
+    auto jsonObject = nlohmann::json::parse(decodeSizeConfig);
+    int32_t decodeSize = jsonObject[DECODER_SIZE];
+    int32_t filter = jsonObject[FILTER_SIZE];
+    std::pair<int32_t, int32_t> decoderSize;
+    decoderSize.first = decodeSize;
+    decoderSize.second = decodeSize;
+    std::pair<int32_t, int32_t> filterSize;
+    filterSize.first = filter;
+    filterSize.second = filter;
+    Ace::Napi::DrawableDecodeConfig decodeConfig = Ace::Napi::DrawableDecodeConfig(decoderSize, filterSize);
+    return decodeConfig;
+}
+
+bool BundleResourceDrawableUtils::CheckFlag(int32_t flags)
+{
+    bool result = (static_cast<uint32_t>(flags) &
+        static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_WITH_DRAWABLE_DESCRIPTOR)) &&
+        (static_cast<uint32_t>(flags) &
+        static_cast<uint32_t>(ResourceFlag::GET_DRAWABLE_DESCRIPTOR_WITH_DECODE_SIZE));
+    return result;
 }
 }
 }

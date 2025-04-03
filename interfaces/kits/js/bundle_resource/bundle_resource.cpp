@@ -106,6 +106,7 @@ sptr<IBundleResource> ResourceHelper::GetBundleResourceMgr()
 static void ConvertBundleResourceInfo(
     napi_env env,
     const BundleResourceInfo &bundleResourceInfo,
+    int32_t flags,
     napi_value objBundleResourceInfo)
 {
     APP_LOGD("start");
@@ -127,7 +128,7 @@ static void ConvertBundleResourceInfo(
     NAPI_CALL_RETURN_VOID(env, napi_set_named_property(env, objBundleResourceInfo, ICON, nIcon));
 
     napi_value nDrawableDescriptor = BundleResourceDrawableUtils::ConvertToDrawableDescriptor(
-        env, bundleResourceInfo.foreground, bundleResourceInfo.background);
+        env, bundleResourceInfo.foreground, bundleResourceInfo.background, flags);
     if (nDrawableDescriptor == nullptr) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &nDrawableDescriptor));
     }
@@ -143,12 +144,13 @@ static void ConvertBundleResourceInfo(
 static void ConvertBundleResourceInfos(
     napi_env env,
     const std::vector<BundleResourceInfo> &bundleResourceInfos,
+    int32_t flags,
     napi_value objBundleResourceInfos)
 {
     for (size_t index = 0; index < bundleResourceInfos.size(); ++index) {
         napi_value objBundleResourceInfo = nullptr;
         napi_create_object(env, &objBundleResourceInfo);
-        ConvertBundleResourceInfo(env, bundleResourceInfos[index], objBundleResourceInfo);
+        ConvertBundleResourceInfo(env, bundleResourceInfos[index], flags, objBundleResourceInfo);
         napi_set_element(env, objBundleResourceInfos, index, objBundleResourceInfo);
     }
 }
@@ -156,6 +158,7 @@ static void ConvertBundleResourceInfos(
 static void ConvertLauncherAbilityResourceInfo(
     napi_env env,
     const LauncherAbilityResourceInfo &launcherAbilityResourceInfo,
+    int32_t flags,
     napi_value objLauncherAbilityResourceInfo)
 {
     APP_LOGD("start");
@@ -195,7 +198,7 @@ static void ConvertLauncherAbilityResourceInfo(
         ICON, nIcon));
 
     napi_value nDrawableDescriptor = BundleResourceDrawableUtils::ConvertToDrawableDescriptor(
-        env, launcherAbilityResourceInfo.foreground, launcherAbilityResourceInfo.background);
+        env, launcherAbilityResourceInfo.foreground, launcherAbilityResourceInfo.background, flags);
     if (nDrawableDescriptor == nullptr) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &nDrawableDescriptor));
     }
@@ -211,12 +214,14 @@ static void ConvertLauncherAbilityResourceInfo(
 static void ConvertLauncherAbilityResourceInfos(
     napi_env env,
     const std::vector<LauncherAbilityResourceInfo> &launcherAbilityResourceInfos,
+    int32_t flags,
     napi_value objLauncherAbilityResourceInfos)
 {
     for (size_t index = 0; index < launcherAbilityResourceInfos.size(); ++index) {
         napi_value objLauncherAbilityResourceInfo = nullptr;
         napi_create_object(env, &objLauncherAbilityResourceInfo);
-        ConvertLauncherAbilityResourceInfo(env, launcherAbilityResourceInfos[index], objLauncherAbilityResourceInfo);
+        ConvertLauncherAbilityResourceInfo(env, launcherAbilityResourceInfos[index], flags,
+            objLauncherAbilityResourceInfo);
         napi_set_element(env, objLauncherAbilityResourceInfos, index, objLauncherAbilityResourceInfo);
     }
 }
@@ -278,7 +283,7 @@ napi_value GetBundleResourceInfo(napi_env env, napi_callback_info info)
     }
     napi_value nBundleResourceInfo = nullptr;
     NAPI_CALL(env, napi_create_object(env, &nBundleResourceInfo));
-    ConvertBundleResourceInfo(env, resourceInfo, nBundleResourceInfo);
+    ConvertBundleResourceInfo(env, resourceInfo, flags, nBundleResourceInfo);
     APP_LOGI("NAPI end");
     return nBundleResourceInfo;
 }
@@ -342,7 +347,7 @@ napi_value GetLauncherAbilityResourceInfo(napi_env env, napi_callback_info info)
     }
     napi_value nLauncherAbilityResourceInfos = nullptr;
     NAPI_CALL(env, napi_create_array(env, &nLauncherAbilityResourceInfos));
-    ConvertLauncherAbilityResourceInfos(env, launcherAbilityResourceInfos, nLauncherAbilityResourceInfos);
+    ConvertLauncherAbilityResourceInfos(env, launcherAbilityResourceInfos, flags, nLauncherAbilityResourceInfos);
     APP_LOGD("NAPI end");
     return nLauncherAbilityResourceInfos;
 }
@@ -384,7 +389,8 @@ void GetAllBundleResourceInfoComplete(napi_env env, napi_status status, void *da
     if (asyncCallbackInfo->err == NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
         NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result[1]));
-        ConvertBundleResourceInfos(env, asyncCallbackInfo->bundleResourceInfos, result[1]);
+        ConvertBundleResourceInfos(env, asyncCallbackInfo->bundleResourceInfos,
+            asyncCallbackInfo->flags, result[1]);
     } else {
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_ALL_BUNDLE_RESOURCE_INFO, PERMISSION_GET_ALL_BUNDLE_RESOURCES);
@@ -473,7 +479,8 @@ void GetAllLauncherAbilityResourceInfoComplete(napi_env env, napi_status status,
     if (asyncCallbackInfo->err == NO_ERROR) {
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
         NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result[1]));
-        ConvertLauncherAbilityResourceInfos(env, asyncCallbackInfo->launcherAbilityResourceInfos, result[1]);
+        ConvertLauncherAbilityResourceInfos(env, asyncCallbackInfo->launcherAbilityResourceInfos,
+            asyncCallbackInfo->flags, result[1]);
     } else {
         result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
             GET_ALL_LAUNCHER_ABILITY_RESOURCE_INFO, PERMISSION_GET_ALL_BUNDLE_RESOURCES);
