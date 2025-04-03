@@ -10421,5 +10421,55 @@ ErrCode BundleDataMgr::RemovePluginFromUserInfo(const std::string &hostBundleNam
     bundleInfos_.at(hostBundleName) = newInfo;
     return ERR_OK;
 }
+
+ErrCode BundleDataMgr::RegisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback)
+{
+    if (pluginEventCallback == nullptr) {
+        APP_LOGW("pluginEventCallback is null");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+    std::lock_guard lock(pluginCallbackMutex_);
+    if (pluginCallbackList_.size() >= MAX_EVENT_CALL_BACK_SIZE) {
+        APP_LOGW("pluginCallbackList_ reach max size %{public}d", MAX_EVENT_CALL_BACK_SIZE);
+        return ERR_APPEXECFWK_PLUGIN_CALLBACK_LIST_FULL;
+    }
+    if (pluginEventCallback->AsObject() != nullptr) {
+        sptr<BundleEventCallbackDeathRecipient> deathRecipient =
+            new (std::nothrow) BundleEventCallbackDeathRecipient();
+        if (deathRecipient == nullptr) {
+            APP_LOGW("deathRecipient is null");
+            return ERR_APPEXECFWK_NULL_PTR;
+        }
+        pluginEventCallback->AsObject()->AddDeathRecipient(deathRecipient);
+    }
+    pluginCallbackList_.emplace_back(pluginEventCallback);
+    APP_LOGI("RegisterPluginEventCallback success");
+    return ERR_OK;
+}
+
+ErrCode BundleDataMgr::UnregisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback)
+{
+    if (pluginEventCallback == nullptr) {
+        APP_LOGW("pluginEventCallback is null");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+    std::lock_guard lock(pluginCallbackMutex_);
+    pluginCallbackList_.erase(std::remove_if(pluginCallbackList_.begin(), pluginCallbackList_.end(),
+        [&pluginEventCallback](const sptr<IBundleEventCallback> &callback) {
+            return callback->AsObject() == pluginEventCallback->AsObject();
+        }), pluginCallbackList_.end());
+    APP_LOGI("UnregisterPluginEventCallback success");
+    return ERR_OK;
+}
+
+void BundleDataMgr::NotifyPluginEventCallback(const EventFwk::CommonEventData &eventData)
+{
+    APP_LOGI("begin to NotifyPluginEventCallback");
+    std::lock_guard lock(pluginCallbackMutex_);
+    for (const auto &callback : pluginCallbackList_) {
+        callback->OnReceiveEvent(eventData);
+    }
+    APP_LOGI("finish to NotifyPluginEventCallback");
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
