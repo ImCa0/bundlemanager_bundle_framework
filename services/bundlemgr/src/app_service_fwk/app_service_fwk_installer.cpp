@@ -40,7 +40,7 @@ std::string ObtainTempSoPath(
 {
     std::string tempSoPath;
     if (nativeLibPath.empty()) {
-        APP_LOGE("invalid native libs path YKP");
+        APP_LOGE("invalid native libs path");
         return tempSoPath;
     }
     tempSoPath = nativeLibPath;
