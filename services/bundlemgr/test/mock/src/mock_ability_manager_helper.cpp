@@ -55,7 +55,7 @@ int32_t AbilityManagerHelper::IsRunning(const std::string &bundleName)
 {
     if (bundleName == "mock_NOT_RUNNING") {
         return NOT_RUNNING;
-    } 
+    }
 #ifdef BUNDLE_FRAMEWORK_FREE_INSTALL
     LOG_NOFUNC_I(BMS_TAG_DEFAULT, "IsRunning check %{public}s", bundleName.c_str());
     sptr<IAppMgr> appMgrProxy =
