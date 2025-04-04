@@ -62,6 +62,13 @@ constexpr const char* TYPE_STRING = "string";
             return false;                   \
         }                                   \
     } while (false)
+#define RETURN_ANI_STATUS_IF_NOT_OK(res, err) \
+    do {                                            \
+        if ((res) != ANI_OK) {                  \
+            APP_LOGE(err);                          \
+            return res;                       \
+        }                                           \
+    } while (false)
 class CommonFunAni {
 public:
     // Data conversion.
