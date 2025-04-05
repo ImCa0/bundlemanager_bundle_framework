@@ -17,19 +17,40 @@ import("//foundation/bundlemanager/bundle_framework/appexecfwk.gni")
 
 ohos_shared_library("ani_bundle_installer") {
   sanitize = {
+    boundary_sanitize = true
     cfi = true
     cfi_cross_dso = true
     debug = false
+    integer_overflow = true
+    ubsan = true
   }
   include_dirs = [
     "${kits_path}/ani/common",
     "${kits_path}/ani/bundle_installer",
+    "${kits_path}/js/bundlemgr",
+    "${kits_path}/js/installer",
   ]
-  sources = [ "ani_bundle_installer.cpp" ]
+
+  sources = [
+    "${kits_path}/js/bundlemgr/bundle_death_recipient.cpp",
+    "${kits_path}/js/bundlemgr/installer_callback.cpp",
+    "${kits_path}/js/installer/installer_helper.cpp",
+    "ani_bundle_installer.cpp",
+  ]
 
   defines = [
     "APP_LOG_TAG = \"BMS\"",
     "LOG_DOMAIN = 0xD001120",
+  ]
+
+  cflags = [
+    "-Os",
+    "-fstack-protector-strong",
+  ]
+
+  cflags_cc = [
+    "-Os",
+    "-fstack-protector-strong",
   ]
 
   deps = [
@@ -37,11 +58,12 @@ ohos_shared_library("ani_bundle_installer") {
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
     "${kits_path}/ani/common:bms_ani_common",
+    "${kits_path}/js/bundlemgr:bundle",
     "${kits_path}/js/common:bundle_napi_common",
+    "${kits_path}/js/installer:installer",
   ]
 
   external_deps = [
-    "ability_base:want",
     "c_utils:utils",
     "hilog:libhilog",
     "ipc:ipc_single",
@@ -55,7 +77,10 @@ ohos_shared_library("ani_bundle_installer") {
 
 generate_static_abc("bundle_installer") {
   base_url = "./ets"
-  files = [ "./ets/@ohos.bundle.installer.ets" ]
+  files = [
+    "./ets/@ohos.bundle.installer.ets",
+    "./ets/@ohos.bundle.installerInner.ets",
+  ]
   is_boot_abc = "True"
   device_dst_file = "/system/framework/bundle_installer.abc"
 }
@@ -66,4 +91,11 @@ ohos_prebuilt_etc("bundle_installer_etc") {
   subsystem_name = "bundlemanager"
   part_name = "bundle_framework"
   deps = [ ":bundle_installer" ]
+}
+
+ohos_copy("copy_bundle_installer_etc") {
+  sources = [ "./ets/@ohos.bundle.installerInner.ets" ]
+  outputs = [ "$ohos_ets_inner_path/bundleManager/{{source_file_part}}" ]
+  subsystem_name = "bundlemanager"
+  part_name = "bundle_framework"
 }

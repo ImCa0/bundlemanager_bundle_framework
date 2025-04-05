@@ -23,6 +23,8 @@
 #include <vector>
 
 #include "app_log_wrapper.h"
+#include "base_cb_info.h"
+#include "bundle_death_recipient.h"
 #include "bundle_errors.h"
 #include "bundle_mgr_client.h"
 #include "bundle_mgr_interface.h"
@@ -30,80 +32,216 @@
 #include "business_error_ani.h"
 #include "common_fun_ani.h"
 #include "common_func.h"
+#include "install_param.h"
+#include "installer_callback.h"
+#include "installer_helper.h"
 #include "ipc_skeleton.h"
 
 namespace OHOS {
 namespace AppExecFwk {
 namespace {
+constexpr uint8_t INSTALLER_METHOD_COUNTS = 11;
+constexpr int32_t SPECIFIED_DISTRIBUTION_TYPE_MAX_SIZE = 128;
+constexpr int32_t ADDITIONAL_INFO_MAX_SIZE = 3000;
 const char* RESOURCE_NAME_OF_GET_BUNDLE_INSTALLER_SYNC = "GetBundleInstallerSync";
+const char* RESOURCE_NAME_OF_INSTALL = "Install";
+const char* RESOURCE_NAME_OF_UNINSTALL = "Uninstall";
+const char* RESOURCE_NAME_OF_RECOVER = "Recover";
+const char* RESOURCE_NAME_OF_UPDATE_BUNDLE_FOR_SELF = "UpdateBundleForSelf";
+const char* RESOURCE_NAME_OF_UNINSTALL_AND_RECOVER = "UninstallAndRecover";
 constexpr const char* INSTALL_PERMISSION =
     "ohos.permission.INSTALL_BUNDLE or "
     "ohos.permission.INSTALL_ENTERPRISE_BUNDLE or "
     "ohos.permission.INSTALL_ENTERPRISE_MDM_BUNDLE or "
     "ohos.permission.INSTALL_ENTERPRISE_NORMAL_BUNDLE or "
     "ohos.permission.INSTALL_INTERNALTESTING_BUNDLE";
-constexpr uint8_t INSTALLER_METHOD_COUNTS = 11;
+constexpr const char* UNINSTALL_PERMISSION = "ohos.permission.INSTALL_BUNDLE or ohos.permission.UNINSTALL_BUNDLE";
+constexpr const char* RECOVER_PERMISSION = "ohos.permission.INSTALL_BUNDLE or ohos.permission.RECOVER_BUNDLE";
+constexpr const char* INSTALL_SELF_PERMISSION = "ohos.permission.INSTALL_SELF_BUNDLE";
+constexpr const char* PARAMETERS = "parameters";
+constexpr const char* CORRESPONDING_TYPE = "corresponding type";
+constexpr const char* HAPS_FILE_NEEDED =
+    "BusinessError 401: Parameter error. parameter hapFiles is needed for code signature";
 } // namespace
 static bool g_isSystemApp = false;
 
-static void Install([[maybe_unused]] ani_env* env, ani_object arrayObj, ani_object aniInstParam)
+static bool CheckInstallParam(ani_env* env, InstallParam &installParam)
 {
-    APP_LOGI("Install");
+    if (installParam.specifiedDistributionType.size() > SPECIFIED_DISTRIBUTION_TYPE_MAX_SIZE) {
+        APP_LOGE("Parse specifiedDistributionType size failed");
+        BusinessErrorAni::ThrowError(env, ERROR_PARAM_CHECK_ERROR,
+            "BusinessError 401: The size of specifiedDistributionType is greater than 128");
+        return false;
+    }
+    if (installParam.additionalInfo.size() > ADDITIONAL_INFO_MAX_SIZE) {
+        APP_LOGE("Parse additionalInfo size failed");
+        BusinessErrorAni::ThrowError(env, ERROR_PARAM_CHECK_ERROR,
+            "BusinessError 401: The size of additionalInfo is greater than 3000");
+        return false;
+    }
+    return true;
 }
 
-static void Uninstall([[maybe_unused]] ani_env* env, ani_string bundleName, ani_object aniInstParam)
+static void ExecuteInstall(const std::vector<std::string>& hapFiles, InstallParam& installParam,
+    InstallResult& installResult)
+{
+    if (hapFiles.empty() && installParam.sharedBundleDirPaths.empty()) {
+        installResult.resultCode = static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_FILE_PATH_INVALID);
+        return;
+    }
+    auto iBundleInstaller = CommonFunc::GetBundleInstaller();
+    if ((iBundleInstaller == nullptr) || (iBundleInstaller->AsObject() == nullptr)) {
+        APP_LOGE("can not get iBundleInstaller");
+        installResult.resultCode = static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INTERNAL_ERROR);
+        return;
+    }
+    sptr<InstallerCallback> callback = new (std::nothrow) InstallerCallback();
+    sptr<BundleDeathRecipient> recipient(new (std::nothrow) BundleDeathRecipient(callback));
+    if (callback == nullptr || recipient == nullptr) {
+        APP_LOGE("callback or death recipient is nullptr");
+        installResult.resultCode = static_cast<int32_t>(IStatusReceiver::ERR_INSTALL_INTERNAL_ERROR);
+        return;
+    }
+    iBundleInstaller->AsObject()->AddDeathRecipient(recipient);
+    ErrCode res = iBundleInstaller->StreamInstall(hapFiles, installParam, callback);
+    if (res == ERR_OK) {
+        installResult.resultCode = callback->GetResultCode();
+        APP_LOGD("InnerInstall resultCode %{public}d", installResult.resultCode);
+        installResult.resultMsg = callback->GetResultMsg();
+        APP_LOGD("InnerInstall resultMsg %{public}s", installResult.resultMsg.c_str());
+        return;
+    }
+    APP_LOGE("install failed due to %{public}d", res);
+    std::unordered_map<int32_t, int32_t> proxyErrCodeMap;
+    InstallerHelper::CreateProxyErrCode(proxyErrCodeMap);
+    if (proxyErrCodeMap.find(res) != proxyErrCodeMap.end()) {
+        installResult.resultCode = proxyErrCodeMap.at(res);
+    } else {
+        installResult.resultCode = IStatusReceiver::ERR_INSTALL_INTERNAL_ERROR;
+    }
+}
+
+static void ProcessResult(ani_env* env, InstallResult& result, const InstallOption& option)
+{
+    InstallerHelper::ConvertInstallResult(result);
+    if (result.resultCode != SUCCESS) {
+        switch (option) {
+            case InstallOption::INSTALL:
+                BusinessErrorAni::ThrowParameterTypeError(env, result.resultCode,
+                    RESOURCE_NAME_OF_INSTALL, INSTALL_PERMISSION);
+                break;
+            case InstallOption::RECOVER:
+                BusinessErrorAni::ThrowParameterTypeError(env, result.resultCode,
+                    RESOURCE_NAME_OF_RECOVER, RECOVER_PERMISSION);
+                break;
+            case InstallOption::UNINSTALL:
+                BusinessErrorAni::ThrowParameterTypeError(env, result.resultCode,
+                    RESOURCE_NAME_OF_UNINSTALL, UNINSTALL_PERMISSION);
+                break;
+            case InstallOption::UPDATE_BUNDLE_FOR_SELF:
+                BusinessErrorAni::ThrowParameterTypeError(env, result.resultCode,
+                    RESOURCE_NAME_OF_UPDATE_BUNDLE_FOR_SELF, INSTALL_SELF_PERMISSION);
+                break;
+            case InstallOption::UNINSTALL_AND_RECOVER:
+                BusinessErrorAni::ThrowParameterTypeError(env, result.resultCode,
+                    RESOURCE_NAME_OF_UNINSTALL_AND_RECOVER, UNINSTALL_PERMISSION);
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+static void AniInstall(ani_env* env, [[maybe_unused]] ani_object installerObj,
+    ani_array arrayObj, ani_object aniInstParam)
+{
+    APP_LOGI("Install");
+    std::vector<std::string> hapFiles;
+    if (!CommonFunAni::ParseStrArray(env, arrayObj, hapFiles)) {
+        APP_LOGE("hapFiles parse invalid");
+        BusinessErrorAni::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
+        return;
+    }
+    InstallParam installParam;
+    if (!CommonFunAni::ParseInstallParam(env, arrayObj, installParam)) {
+        APP_LOGE("InstallParam parse invalid");
+        BusinessErrorAni::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, PARAMETERS, CORRESPONDING_TYPE);
+        return;
+    }
+    if (!CheckInstallParam(env, installParam)) {
+        return;
+    }
+    if (hapFiles.empty() && !installParam.verifyCodeParams.empty()) {
+        BusinessErrorAni::ThrowError(env, ERROR_PARAM_CHECK_ERROR, HAPS_FILE_NEEDED);
+        return;
+    }
+    InstallResult result;
+    ExecuteInstall(hapFiles, installParam, result);
+    ProcessResult(env, result, InstallOption::INSTALL);
+}
+
+static void AniUninstall(ani_env* env, [[maybe_unused]] ani_object installerObj,
+    ani_string bundleName, ani_object aniInstParam)
 {
     APP_LOGI("Uninstall");
 }
 
-static void Recover([[maybe_unused]] ani_env* env, ani_string bundleName, ani_object aniInstParam)
+static void AniRecover(ani_env* env, [[maybe_unused]] ani_object installerObj,
+    ani_string bundleName, ani_object aniInstParam)
 {
     APP_LOGI("Recover");
 }
 
-static void UninstallByUninstallParam([[maybe_unused]] ani_env* env, ani_object aniUnInstParam)
+static void AniUninstallByUninstallParam(ani_env* env, [[maybe_unused]] ani_object installerObj,
+    ani_object aniUnInstParam)
 {
     APP_LOGI("UninstallByUninstallParam");
 }
 
-static void UpdateBundleForSelf([[maybe_unused]] ani_env* env, ani_object arrayObj, ani_object aniInstParam)
+static void AniUpdateBundleForSelf(ani_env* env, [[maybe_unused]] ani_object installerObj,
+    ani_array arrayObj, ani_object aniInstParam)
 {
     APP_LOGI("UpdateBundleForSelf");
 }
 
-static void UninstallUpdates([[maybe_unused]] ani_env* env, ani_string bundleName, ani_object aniInstParam)
+static void AniUninstallUpdates(ani_env* env, [[maybe_unused]] ani_object installerObj,
+    ani_string bundleName, ani_object aniInstParam)
 {
     APP_LOGI("UninstallUpdates");
 }
 
-static void AddExtResource([[maybe_unused]] ani_env* env, ani_string bundleName, ani_object filePaths)
+static void AniAddExtResource(ani_env* env, [[maybe_unused]] ani_object installerObj,
+    ani_string bundleName, ani_object filePaths)
 {
     APP_LOGI("AddExtResource");
 }
 
-static void RemoveExtResource([[maybe_unused]] ani_env* env, ani_string bundleName, ani_object moduleNames)
+static void AniRemoveExtResource(ani_env* env, [[maybe_unused]] ani_object installerObj,
+    ani_string bundleName, ani_object moduleNames)
 {
     APP_LOGI("RemoveExtResource");
 }
 
-static ani_double CreateAppClone([[maybe_unused]] ani_env* env, ani_string bundleName, ani_object aniCrtAppCloneParam)
+static ani_double AniCreateAppClone(ani_env* env, [[maybe_unused]] ani_object installerObj,
+    ani_string bundleName, ani_object aniCrtAppCloneParam)
 {
     APP_LOGI("CreateAppClone");
     return (ani_double)0;
 }
 
-static void DestroyAppClone([[maybe_unused]] ani_env* env, ani_string bundleName, ani_double appIndex,
-    ani_double userId)
+static void AniDestroyAppClone(ani_env* env, [[maybe_unused]] ani_object installerObj,
+    ani_string bundleName, ani_double appIndex, ani_double userId)
 {
     APP_LOGI("DestroyAppClone");
 }
 
-static void InstallPreexistingApp([[maybe_unused]] ani_env* env, ani_string bundleName, ani_double userId)
+static void AniInstallPreexistingApp(ani_env* env, [[maybe_unused]] ani_object installerObj,
+    ani_string bundleName, ani_double userId)
 {
     APP_LOGI("InstallPreexistingApp");
 }
 
-static ani_object GetBundleInstallerSync([[maybe_unused]] ani_env* env)
+static ani_object AniGetBundleInstallerSync(ani_env* env)
 {
     APP_LOGI("GetBundleInstallerSync");
     auto iBundleMgr = CommonFunc::GetBundleMgr();
@@ -129,37 +267,37 @@ static void GetInstallerMethods(std::array<ani_native_function, INSTALLER_METHOD
     installerMethods = {
         ani_native_function { "installNative",
             "Lescompat/Array;L@ohos/bundle/installer/installer/InstallParam;:V",
-            reinterpret_cast<void*>(Install) },
+            reinterpret_cast<void*>(AniInstall) },
         ani_native_function { "uninstallNative",
             "Lstd/core/String;L@ohos/bundle/installer/installer/InstallParam;:V",
-            reinterpret_cast<void*>(Uninstall) },
+            reinterpret_cast<void*>(AniUninstall) },
         ani_native_function { "recoverNative",
             "Lstd/core/String;L@ohos/bundle/installer/installer/InstallParam;:V",
-            reinterpret_cast<void*>(Recover) },
+            reinterpret_cast<void*>(AniRecover) },
         ani_native_function { "uninstallByOwnParam",
             "L@ohos/bundle/installer/installer/UninstallParam;:V",
-            reinterpret_cast<void*>(UninstallByUninstallParam) },
+            reinterpret_cast<void*>(AniUninstallByUninstallParam) },
         ani_native_function { "updateBundleForSelfNative",
             "Lescompat/Array;L@ohos/bundle/installer/installer/InstallParam;:V",
-            reinterpret_cast<void*>(UpdateBundleForSelf) },
+            reinterpret_cast<void*>(AniUpdateBundleForSelf) },
         ani_native_function { "uninstallUpdatesNative",
             "Lstd/core/String;L@ohos/bundle/installer/installer/InstallParam;:V",
-            reinterpret_cast<void*>(UninstallUpdates) },
+            reinterpret_cast<void*>(AniUninstallUpdates) },
         ani_native_function { "addExtResourceNative",
             "Lstd/core/String;Lescompat/Array;:V",
-            reinterpret_cast<void*>(AddExtResource) },
+            reinterpret_cast<void*>(AniAddExtResource) },
         ani_native_function { "removeExtResourceNative",
             "Lstd/core/String;Lescompat/Array;:V",
-            reinterpret_cast<void*>(RemoveExtResource) },
+            reinterpret_cast<void*>(AniRemoveExtResource) },
         ani_native_function { "createAppCloneNative",
             "Lstd/core/String;L@ohos/bundle/installer/installer/CreateAppCloneParam;:D",
-            reinterpret_cast<void*>(CreateAppClone) },
+            reinterpret_cast<void*>(AniCreateAppClone) },
         ani_native_function { "destroyAppCloneNative",
             "Lstd/core/String;DD:V",
-            reinterpret_cast<void*>(DestroyAppClone) },
+            reinterpret_cast<void*>(AniDestroyAppClone) },
         ani_native_function { "installPreexistingAppNative",
             "Lstd/core/String;D:V",
-            reinterpret_cast<void*>(InstallPreexistingApp) },
+            reinterpret_cast<void*>(AniInstallPreexistingApp) },
     };
 }
  
@@ -176,7 +314,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
     RETURN_ANI_STATUS_IF_NOT_OK(res, "Not found nameSpace L@ohos/bundle/installer/installer;");
     std::array methods = {
         ani_native_function { "getBundleInstallerSync", ":L@ohos/bundle/installer/installer/BundleInstaller;",
-            reinterpret_cast<void*>(GetBundleInstallerSync) },
+            reinterpret_cast<void*>(AniGetBundleInstallerSync) },
     };
     res = env->Namespace_BindNativeFunctions(kitNs, methods.data(), methods.size());
     RETURN_ANI_STATUS_IF_NOT_OK(res, "Cannot bind native methods");
