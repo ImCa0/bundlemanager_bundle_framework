@@ -5743,6 +5743,62 @@ ErrCode BundleMgrProxy::GetAllBundleDirs(int32_t userId, std::vector<BundleDir> 
         BundleMgrInterfaceCode::GET_ALL_BUNDLE_DIRS, data, bundleDirs);
 }
 
+ErrCode BundleMgrProxy::RegisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to RegisterPluginEventCallback");
+    if (!pluginEventCallback) {
+        APP_LOGE("pluginEventCallback is null");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to RegisterPluginEventCallback due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteRemoteObject(pluginEventCallback->AsObject())) {
+        APP_LOGE("fail to RegisterPluginEventCallback, for write parcel failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    ErrCode ret = SendTransactCmdWithErrCode(BundleMgrInterfaceCode::REGISTER_PLUGIN_EVENT_CALLBACK, data, reply);
+    if (ret != ERR_OK) {
+        APP_LOGE("SendTransactCmd fail %{public}d", ret);
+        return ret;
+    }
+    return reply.ReadInt32();
+}
+
+ErrCode BundleMgrProxy::UnregisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin to UnregisterPluginEventCallback");
+    if (!pluginEventCallback) {
+        APP_LOGE("pluginEventCallback is null");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to UnregisterPluginEventCallback due to write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteRemoteObject(pluginEventCallback->AsObject())) {
+        APP_LOGE("fail to UnregisterPluginEventCallback, for write parcel failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    ErrCode ret = SendTransactCmdWithErrCode(BundleMgrInterfaceCode::UNREGISTER_PLUGIN_EVENT_CALLBACK, data, reply);
+    if (ret != ERR_OK) {
+        APP_LOGE("SendTransactCmd fail %{public}d", ret);
+        return ret;
+    }
+    return reply.ReadInt32();
+}
+
 ErrCode BundleMgrProxy::GetParcelInfoFromAshMem(MessageParcel &reply, void *&data)
 {
     sptr<Ashmem> ashMem = reply.ReadAshmem();
