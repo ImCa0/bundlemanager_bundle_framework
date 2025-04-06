@@ -51,6 +51,7 @@ ohos_shared_library("anibundlemanager") {
     "ipc:ipc_core",
     "napi:ace_napi",
     "runtime_core:ani",
+    "runtime_core:ani_helpers",
     "samgr:samgr_proxy",
   ]
 

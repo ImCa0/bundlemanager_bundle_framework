@@ -206,6 +206,7 @@ ani_class CommonFunAni::CreateClassByName(ani_env* env, const std::string& class
     RETURN_NULL_IF_NULL(env);
 
     ani_class cls = nullptr;
+    // Pls replace manually
     ani_status status = env->FindClass(className.c_str(), &cls);
     if (status != ANI_OK) {
         APP_LOGE("FindClass failed %{public}d", status);
@@ -219,7 +220,10 @@ ani_object CommonFunAni::CreateNewObjectByClass(ani_env* env, ani_class cls)
     RETURN_NULL_IF_NULL(env);
 
     ani_method method = nullptr;
-    ani_status status = env->Class_FindMethod(cls, "<ctor>", ":V", &method);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+    auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+    ani_status status = env->Class_FindMethod(cls, methodCtor.c_str(), methodCtorSignature.c_str(), &method);
     if (status != ANI_OK) {
         APP_LOGE("Class_FindMethod failed %{public}d", status);
         return nullptr;
@@ -241,6 +245,7 @@ ani_ref CommonFunAni::ConvertAniArrayString(ani_env* env, const std::vector<std:
     ani_size length = cArray.size();
     ani_array_ref aArrayRef = nullptr;
     ani_class aStringcls = nullptr;
+    // Pls replace manually
     ani_status status = env->FindClass(CLASSNAME_STDSTRING, &aStringcls);
     if (status != ANI_OK) {
         APP_LOGE("FindClass failed %{public}d", status);
