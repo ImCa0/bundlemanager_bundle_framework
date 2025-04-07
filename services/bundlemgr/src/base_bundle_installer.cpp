@@ -7339,7 +7339,7 @@ ErrCode BaseBundleInstaller::ProcessBundleCodePath(
         // when someone failure occurs in the installation flow
         result = RenameAllTempDir(newInfos);
         CHECK_RESULT(result, "rename temp dirs failed with result %{public}d");
-        return reult;
+        return result;
     }
     LOG_W(BMS_TAG_INSTALLER, "wtt processBundleCodePath start");
     // rename real code path to +old- code path
