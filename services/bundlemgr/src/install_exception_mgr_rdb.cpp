@@ -110,7 +110,7 @@ void InstallExceptionMgrRdb::GetAllBundleExceptionInfo(
     for (const auto &item : datas) {
         InstallExceptionInfo installExceptionInfo;
         if (installExceptionInfo.FromString(item.second)) {
-           bundleExceptionInfos.emplace(item.first, installExceptionInfo);
+            bundleExceptionInfos.emplace(item.first, installExceptionInfo);
         }
     }
 }

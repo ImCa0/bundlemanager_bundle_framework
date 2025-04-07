@@ -1333,7 +1333,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     }
 
     result = ProcessBundleCodePath(newInfos, oldInfo, bundleName_,
-        isFeatureNeedUninstall_, installParam.copyHapToInstallPath);
+        isFeatureNeedUninstall_ && isAppExist_, installParam.copyHapToInstallPath);
     CHECK_RESULT_WITH_ROLLBACK(result, "final process code path failed %{public}d", newInfos, oldInfo);
 
     UpdateInstallerState(InstallerState::INSTALL_RENAMED);                         // ---- 90%
@@ -1409,7 +1409,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
         PatchDataMgr::GetInstance().DeleteInnerPatchInfo(bundleName_);
     }
     CHECK_RESULT_WITH_ROLLBACK(result, "mark install finish failed %{public}d", newInfos, oldInfo);
-    ProcessOldCodePath(bundleName_, isFeatureNeedUninstall_);
+    ProcessOldCodePath(bundleName_, isFeatureNeedUninstall_ && isAppExist_);
     // create data group dir
     ScopeGuard groupDirGuard([&] { DeleteGroupDirsForException(oldInfo); });
     CreateDataGroupDirs(hapVerifyResults, oldInfo);
@@ -2445,7 +2445,7 @@ ErrCode BaseBundleInstaller::ProcessNewModuleInstall(InnerBundleInfo &newInfo, I
     if (isAppExist_) {
         oldInfo.SetInstallMark(bundleName_, modulePackage_, InstallExceptionStatus::UPDATING_NEW_START);
     }
-    std::string modulePath = GetModulePath(newInfo, isFeatureNeedUninstall_, false);
+    std::string modulePath = GetModulePath(newInfo, isFeatureNeedUninstall_ && isAppExist_, false);
     result = ExtractModule(newInfo, modulePath);
     if (result != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLER, "extract module and rename failed");
@@ -2558,7 +2558,7 @@ ErrCode BaseBundleInstaller::ProcessModuleUpdate(InnerBundleInfo &newInfo,
     result = ProcessAsanDirectory(newInfo);
     CHECK_RESULT(result, "process asan log directory failed %{public}d");
 
-    result = ExtractModule(newInfo, GetModulePath(newInfo, isFeatureNeedUninstall_, true));
+    result = ExtractModule(newInfo, GetModulePath(newInfo, isFeatureNeedUninstall_ && isAppExist_, true));
     CHECK_RESULT(result, "extract module and rename failed %{public}d");
 
     result = ProcessBundleInstallNative(newInfo, userId_);
@@ -4522,7 +4522,7 @@ ErrCode BaseBundleInstaller::UninstallLowerVersionFeature(const std::vector<std:
     for (const auto &package : moduleVec) {
         if (find(packageVec.begin(), packageVec.end(), package) == packageVec.end()) {
             LOG_D(BMS_TAG_INSTALLER, "uninstall package %{public}s", package.c_str());
-            if (!isFeatureNeedUninstall_) {
+            if (!isFeatureNeedUninstall_ || !isAppExist_) {
                 ErrCode result = RemoveModuleAndDataDir(info, package, Constants::UNSPECIFIED_USERID, true);
                 if (result != ERR_OK) {
                     LOG_E(BMS_TAG_INSTALLER, "remove module dir failed");
@@ -5447,11 +5447,12 @@ ErrCode BaseBundleInstaller::InnerProcessNativeLibs(InnerBundleInfo &info, const
                     nativeLibraryPath = BuildTempNativeLibraryPath(nativeLibraryPath);
                 }
             } else {
-                nativeLibraryPath = isFeatureNeedUninstall_ ? nativeLibraryPath : (info.GetCurrentModulePackage() +
+                nativeLibraryPath = (isFeatureNeedUninstall_ && isAppExist_) ? nativeLibraryPath :
+                    (info.GetCurrentModulePackage() +
                     ServiceConstants::TMP_SUFFIX + ServiceConstants::PATH_SEPARATOR + nativeLibraryPath);
             }
             LOG_D(BMS_TAG_INSTALLER, "Need extract to temp dir: %{public}s", nativeLibraryPath.c_str());
-            if (isFeatureNeedUninstall_) {
+            if (isFeatureNeedUninstall_ && isAppExist_) {
                 targetSoPath.append(Constants::BUNDLE_CODE_DIR).append(ServiceConstants::PATH_SEPARATOR)
                     .append(ServiceConstants::BUNDLE_NEW_CODE_DIR).append(info.GetBundleName())
                     .append(ServiceConstants::PATH_SEPARATOR).append(nativeLibraryPath)
@@ -5590,7 +5591,7 @@ ErrCode BaseBundleInstaller::CheckSoEncryption(InnerBundleInfo &info, const std:
 void BaseBundleInstaller::ProcessOldNativeLibraryPath(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
     uint32_t oldVersionCode, const std::string &oldNativeLibraryPath) const
 {
-    if (isFeatureNeedUninstall_) {
+    if (isFeatureNeedUninstall_ && isAppExist_) {
         return;
     }
     if (((oldVersionCode >= versionCode_) && !otaInstall_) || oldNativeLibraryPath.empty()) {
@@ -5776,7 +5777,7 @@ std::string BaseBundleInstaller::GetTempHapPath(const InnerBundleInfo &info)
         return "";
     }
 
-    if (isFeatureNeedUninstall_) {
+    if (isFeatureNeedUninstall_ && isAppExist_) {
         return std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR +
             std::string(ServiceConstants::BUNDLE_NEW_CODE_DIR) + info.GetBundleName() +
             ServiceConstants::PATH_SEPARATOR + hapPath.substr(posOfPathSep);
