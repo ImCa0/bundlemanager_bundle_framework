@@ -17,6 +17,9 @@
 
 #include "app_log_wrapper.h"
 #include "appexecfwk_errors.h"
+#include "bundle_service_constants.h"
+#include "bundle_constants.h"
+#include "installd_client.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -49,14 +52,55 @@ ErrCode InstallExceptionMgr::DeleteBundleExceptionInfo(const std::string &bundle
     return installExceptionMgr_->DeleteBundleExceptionInfo(bundleName);
 }
 
-void InstallExceptionMgr::GetAllBundleExceptionInfo(
-    std::map<std::string, InstallExceptionInfo> &bundleExceptionInfos)
+void InstallExceptionMgr::HandleBundleExceptionInfo(
+    const std::string &bundleName, const InstallExceptionInfo &installExceptionInfo)
+{
+    APP_LOGI("wtt bundle %{public}s install exception status %{public}d", bundleName.c_str(),
+        static_cast<int32_t>(installExceptionInfo.status));
+    switch (installExceptionInfo.status) {
+        case InstallRenameExceptionStatus::RENAME_RELA_TO_OLD_PATH :
+        case InstallRenameExceptionStatus::RENAME_NEW_TO_RELA_PATH : {
+            std::string realPath = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR +
+                bundleName;
+            std::string oldPath = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR +
+                std::string(ServiceConstants::BUNDLE_OLD_CODE_DIR) + bundleName;
+            ErrCode result = InstalldClient::GetInstance()->RenameModuleDir(oldPath, realPath);
+            if (result == ERR_OK) {
+                (void)DeleteBundleExceptionInfo(bundleName);
+            } else {
+                APP_LOGE("rename module dir failed, error is %{public}d, errno %{public}d", result, errno);
+            }
+            break;
+        }
+        case InstallRenameExceptionStatus::DELETE_OLD_PATH : {
+            std::string oldPath = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR +
+                std::string(ServiceConstants::BUNDLE_OLD_CODE_DIR) + bundleName;
+            ErrCode result = InstalldClient::GetInstance()->RemoveDir(oldPath);
+            if (result == ERR_OK) {
+                (void)DeleteBundleExceptionInfo(bundleName);
+            } else {
+                APP_LOGE("rename module dir failed, error is %{public}d, errno %{public}d", result, errno);
+            }
+            break;
+        }
+        default :
+            (void)DeleteBundleExceptionInfo(bundleName);
+            APP_LOGE("bundle %{public}s install unknown exception status %{public}d",
+                bundleName.c_str(), static_cast<int32_t>(installExceptionInfo.status));
+    }
+}
+
+void InstallExceptionMgr::HandleAllBundleExceptionInfo()
 {
     if (installExceptionMgr_ == nullptr) {
         APP_LOGE("installExceptionMgr_ is null");
         return;
     }
+    std::map<std::string, InstallExceptionInfo> bundleExceptionInfos;
     installExceptionMgr_->GetAllBundleExceptionInfo(bundleExceptionInfos);
+    for (const auto &exceptionInfo : bundleExceptionInfos) {
+        HandleBundleExceptionInfo(exceptionInfo.first, exceptionInfo.second);
+    }
 }
 } // AppExecFwk
 } // OHOS

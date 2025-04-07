@@ -30,7 +30,8 @@ public:
     ~InstallExceptionMgr();
     ErrCode SaveBundleExceptionInfo(const std::string &bundleName, const InstallExceptionInfo &installExceptionInfo);
     ErrCode DeleteBundleExceptionInfo(const std::string &bundleName);
-    void GetAllBundleExceptionInfo(std::map<std::string, InstallExceptionInfo> &bundleExceptionInfos);
+    void HandleBundleExceptionInfo(const std::string &bundleName, const InstallExceptionInfo &installExceptionInfo);
+    void HandleAllBundleExceptionInfo();
 
 private:
     std::shared_ptr<InstallExceptionMgrRdb> installExceptionMgr_;

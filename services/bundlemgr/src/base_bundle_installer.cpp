@@ -1338,6 +1338,10 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
 
     UpdateInstallerState(InstallerState::INSTALL_RENAMED);                         // ---- 90%
 
+    LOG_W(BMS_TAG_INSTALLER, "wtt processBundleCodePath 003 sleep start");
+    std::this_thread::sleep_for(std::chrono::seconds(10));
+    LOG_W(BMS_TAG_INSTALLER, "wtt processBundleCodePath 003 sleep end");
+
     // delete low-version hap or hsp when higher-version hap or hsp installed
     if (!uninstallModuleVec_.empty()) {
         UninstallLowerVersionFeature(uninstallModuleVec_, installParam.GetKillProcess());
@@ -7344,6 +7348,10 @@ ErrCode BaseBundleInstaller::ProcessBundleCodePath(
     auto result = InstalldClient::GetInstance()->RenameModuleDir(realAppCodePath, oldAppCodePath);
     CHECK_RESULT(result, "rename module dir failed, error is %{public}d");
 
+    LOG_W(BMS_TAG_INSTALLER, "wtt processBundleCodePath 001 sleep start");
+    std::this_thread::sleep_for(std::chrono::seconds(10));
+    LOG_W(BMS_TAG_INSTALLER, "wtt processBundleCodePath 001 sleep end");
+
     InstallExceptionInfo exceptionInfo;
     exceptionInfo.status = InstallRenameExceptionStatus::RENAME_RELA_TO_OLD_PATH;
     result = DelayedSingleton<InstallExceptionMgr>::GetInstance()->SaveBundleExceptionInfo(bundleName,
@@ -7361,6 +7369,9 @@ ErrCode BaseBundleInstaller::ProcessBundleCodePath(
         DelayedSingleton<InstallExceptionMgr>::GetInstance()->DeleteBundleExceptionInfo(bundleName);
         return result;
     }
+    LOG_W(BMS_TAG_INSTALLER, "wtt processBundleCodePath 002 sleep start");
+    std::this_thread::sleep_for(std::chrono::seconds(10));
+    LOG_W(BMS_TAG_INSTALLER, "wtt processBundleCodePath 002 sleep end");
 
     exceptionInfo.status = InstallRenameExceptionStatus::RENAME_NEW_TO_RELA_PATH;
     result = DelayedSingleton<InstallExceptionMgr>::GetInstance()->SaveBundleExceptionInfo(bundleName,
@@ -7387,6 +7398,9 @@ void BaseBundleInstaller::ProcessOldCodePath(
     if (result != ERR_OK) {
         LOG_W(BMS_TAG_INSTALLER, "save bundle exception failed, error is %{public}d", result);
     }
+    LOG_W(BMS_TAG_INSTALLER, "wtt processBundleCodePath 004 sleep start");
+    std::this_thread::sleep_for(std::chrono::seconds(10));
+    LOG_W(BMS_TAG_INSTALLER, "wtt processBundleCodePath 004 sleep end");
     // delete +old- code path
     std::string oldAppCodePath = std::string(Constants::BUNDLE_CODE_DIR) + ServiceConstants::PATH_SEPARATOR +
         std::string(ServiceConstants::BUNDLE_OLD_CODE_DIR) + bundleName;
@@ -7400,6 +7414,9 @@ void BaseBundleInstaller::ProcessOldCodePath(
         LOG_W(BMS_TAG_INSTALLER, "delete bundle %{public}s exception error is %{public}d",
             bundleName.c_str(), result);
     }
+    LOG_W(BMS_TAG_INSTALLER, "wtt processBundleCodePath 005 sleep start");
+    std::this_thread::sleep_for(std::chrono::seconds(10));
+    LOG_W(BMS_TAG_INSTALLER, "wtt processBundleCodePath 005 sleep end");
     LOG_W(BMS_TAG_INSTALLER, "wtt ProcessOldCodePath start");
 }
 }  // namespace AppExecFwk
