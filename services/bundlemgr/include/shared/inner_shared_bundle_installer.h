@@ -142,6 +142,7 @@ private:
     std::string cpuAbi_;
     std::string tempSoPath_;
     bool isPreInstalledBundle_ = false;
+    bool isCompressNativeLibs_ = true;
 
     DISALLOW_COPY_AND_MOVE(InnerSharedBundleInstaller);
 

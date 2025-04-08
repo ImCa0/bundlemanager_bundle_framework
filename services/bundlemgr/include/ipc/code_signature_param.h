@@ -30,6 +30,7 @@ struct CodeSignatureParam : public Parcelable {
     std::string appIdentifier;
     bool isPreInstalledBundle = false;
     bool isCompileSdkOpenHarmony = false;
+    bool isCompressNativeLibrary = true;
 
     std::string ToString() const;
     bool ReadFromParcel(Parcel &parcel);
