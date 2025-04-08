@@ -60,7 +60,7 @@ int32_t RPCIDStreamDecodeToBuffer(
     contextBufferTail = contextBuffer + bufferLen;
     sysCapArrayPtr = contextBuffer + sizeof(RPCIDHead) + APP_SYSCAP_TYPE * sizeof(uint16_t);
     if (contextBufferTail <= sysCapArrayPtr) {
-        HILOG_ERROR(LOG_CORE, "format error:sysCapArray head over to buffer\n");
+        HILOG_ERROR(LOG_CORE, "format error: sysCapArray head over to buffer\n");
         return ERROR;
     }
 
