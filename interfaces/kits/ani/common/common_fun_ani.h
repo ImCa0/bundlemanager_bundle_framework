@@ -17,6 +17,7 @@
 #define BUNDLE_FRAMEWORK_INTERFACES_KITS_ANI_COMMON_FUN_ANI_H
 
 #include <ani.h>
+#include <ani_signature_builder.h>
 #include <cstring>
 #include <iostream>
 #include <string>
@@ -183,14 +184,19 @@ public:
         RETURN_NULL_IF_NULL(converter);
 
         ani_class arrayCls = nullptr;
-        ani_status status = env->FindClass("Lescompat/Array;", &arrayCls);
+        auto classTypeArray = arkts::ani_signature::Builder::BuildClass({"escompat", "Array"});
+        ani_status status = env->FindClass(classTypeArray.Descriptor().c_str(), &arrayCls);
         if (status != ANI_OK) {
             APP_LOGE("FindClass failed %{public}d", status);
             return nullptr;
         }
 
         ani_method arrayCtor;
-        status = env->Class_FindMethod(arrayCls, "<ctor>", "I:V", &arrayCtor);
+        auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+        arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+        methodCtorSigBuilder.AddInt();
+        auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+        status = env->Class_FindMethod(arrayCls, methodCtor.c_str(), methodCtorSignature.c_str(), &arrayCtor);
         if (status != ANI_OK) {
             APP_LOGE("Class_FindMethod failed %{public}d", status);
             return nullptr;
@@ -230,14 +236,19 @@ public:
         RETURN_NULL_IF_NULL(converter);
 
         ani_class arrayCls = nullptr;
-        ani_status status = env->FindClass("Lescompat/Array;", &arrayCls);
+        auto classTypeArray = arkts::ani_signature::Builder::BuildClass({"escompat", "Array"});
+        ani_status status = env->FindClass(classTypeArray.Descriptor().c_str(), &arrayCls);
         if (status != ANI_OK) {
             APP_LOGE("FindClass failed %{public}d", status);
             return nullptr;
         }
 
         ani_method arrayCtor;
-        status = env->Class_FindMethod(arrayCls, "<ctor>", "I:V", &arrayCtor);
+        auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+        arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+        methodCtorSigBuilder.AddInt();
+        auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+        status = env->Class_FindMethod(arrayCls, methodCtor.c_str(), methodCtorSignature.c_str(), &arrayCtor);
         if (status != ANI_OK) {
             APP_LOGE("Class_FindMethod failed %{public}d", status);
             return nullptr;
@@ -372,10 +383,12 @@ public:
         } else {
             status = ANI_ERROR;
             if constexpr (std::is_same_v<valueType, ani_boolean>) {
+                // Pls replace manually
                 status = env->Object_CallMethodByName_Boolean(
                     reinterpret_cast<ani_object>(ref), "booleanValue", nullptr, value);
             } else if constexpr (std::is_same_v<valueType, ani_char>) {
                 status =
+                    // Pls replace manually
                     env->Object_CallMethodByName_Char(reinterpret_cast<ani_object>(ref), "charValue", nullptr, value);
             } else if constexpr (std::is_same_v<valueType, ani_byte> || std::is_same_v<valueType, ani_short> ||
                                  std::is_same_v<valueType, ani_int> || std::is_same_v<valueType, uint32_t> ||
@@ -383,6 +396,7 @@ public:
                                  std::is_same_v<valueType, ani_float> || std::is_same_v<valueType, ani_double>) {
                 double d = 0;
                 status =
+                    // Pls replace manually
                     env->Object_CallMethodByName_Double(reinterpret_cast<ani_object>(ref), "doubleValue", nullptr, &d);
                 if (status != ANI_OK) {
                     APP_LOGE("Object_GetPropertyByName %{public}s failed %{public}d", propertyName, status);
@@ -417,6 +431,7 @@ public:
         std::string setterName("<set>");
         setterName.append(propertyName);
         ani_method setter;
+        // Pls replace manually
         ani_status status = env->Class_FindMethod(cls, setterName.c_str(), nullptr, &setter);
         if (status != ANI_OK) {
             APP_LOGE("Class_FindMethod %{public}s failed %{public}d", propertyName, status);
@@ -506,6 +521,7 @@ public:
         }
 
         ani_class valueClass = nullptr;
+        // Pls replace manually
         ani_status status = env->FindClass(valueClassName, &valueClass);
         if (status != ANI_OK) {
             APP_LOGE("FindClass %{public}s %{public}s failed %{public}d", propertyName, valueClassName, status);
@@ -513,7 +529,8 @@ public:
         }
 
         ani_method ctor = nullptr;
-        status = env->Class_FindMethod(valueClass, "<ctor>", ctorSig, &ctor);
+        auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+        status = env->Class_FindMethod(valueClass, methodCtor.c_str(), ctorSig, &ctor);
         if (status != ANI_OK) {
             APP_LOGE("Class_FindMethod <ctor> %{public}s failed %{public}d", propertyName, status);
             return false;

@@ -60,6 +60,7 @@ private:
         }
 
         ani_enum aniEnum = nullptr;
+        // Pls replace manually
         ani_status status = env->FindEnum(enumClassName, &aniEnum);
         if (status != ANI_OK) {
             APP_LOGE("FindEnum failed %{public}d", status);

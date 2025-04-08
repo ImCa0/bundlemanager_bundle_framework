@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 #include "app_log_wrapper.h"
+#include <ani_signature_builder.h>
 #include "bundle_errors.h"
 #include "business_error_ani.h"
 
@@ -42,17 +43,20 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
 
     static const char* nsName = "L@ohos/bundle/bundleResourceManager/bundleResourceManager;";
     ani_namespace kitNs;
+    // Pls replace manually
     if (env->FindNamespace(nsName, &kitNs) != ANI_OK) {
         APP_LOGE("Not found nameSpace name: %{public}s", nsName);
         return (ani_status)2;
     }
 
+    arkts::ani_signature::SignatureBuilder GetBundleResourceInfoSigBuilder;
+    GetBundleResourceInfoSigBuilder.AddClass({"std", "core", "String"});
+    GetBundleResourceInfoSigBuilder.AddDouble();
+    GetBundleResourceInfoSigBuilder.AddDouble();
+    GetBundleResourceInfoSigBuilder.SetReturnClass("bundleManager.BundleResourceInfo.BundleResourceInfo");
+    auto GetBundleResourceInfoSignature = GetBundleResourceInfoSigBuilder.BuildSignatureDescriptor();
     std::array methods = {
-        ani_native_function {
-            "getBundleResourceInfoNative",
-            "Lstd/core/String;DD:LbundleManager/BundleResourceInfo/BundleResourceInfo;",
-            reinterpret_cast<void*>(GetBundleResourceInfo)
-        }
+                ani_native_function{ "getBundleResourceInfoNative", GetBundleResourceInfoSignature.c_str(), reinterpret_cast<void*>(GetBundleResourceInfo) },
     };
 
     if (env->Namespace_BindNativeFunctions(kitNs, methods.data(), methods.size()) != ANI_OK) {

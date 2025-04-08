@@ -17,6 +17,7 @@
 
 #include "ability_manager_client.h"
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "app_log_wrapper.h"
 #include "business_error_ani.h"
 #include "common_fun_ani.h"
@@ -146,22 +147,23 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
     }
     static const char* nsName = "L@ohos/bundle/launcherBundleManager/launcherBundleManager;";
     ani_namespace kitNs;
+    // Pls replace manually
     if (env->FindNamespace(nsName, &kitNs) != ANI_OK) {
         APP_LOGE("Not found nameSpace name: %{public}s", nsName);
         return static_cast<ani_status>(ANI_CONSTRUCTOR_FIND_NAMESPACE_ERR);
     }
 
+    arkts::ani_signature::SignatureBuilder StartShortcutSyncSigBuilder;
+    StartShortcutSyncSigBuilder.AddClass({"bundleManager", "ShortcutInfo", "ShortcutInfo"});
+    auto StartShortcutSyncSignature = StartShortcutSyncSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder GetShortcutInfoSyncSigBuilder;
+    GetShortcutInfoSyncSigBuilder.AddClass({"std", "core", "String"});
+    GetShortcutInfoSyncSigBuilder.AddDouble();
+    GetShortcutInfoSyncSigBuilder.SetReturnClass("escompat.Array");
+    auto GetShortcutInfoSyncSignature = GetShortcutInfoSyncSigBuilder.BuildSignatureDescriptor();
     std::array methods = {
-        ani_native_function {
-            "StartShortcutSync",
-            "LbundleManager/ShortcutInfo/ShortcutInfo;:V",
-            reinterpret_cast<void*>(StartShortcutSync)
-        },
-        ani_native_function {
-            "GetShortcutInfoSync",
-            "Lstd/core/String;D:Lescompat/Array;",
-            reinterpret_cast<void*>(GetShortcutInfoSync)
-        },
+                ani_native_function{ "StartShortcutSync", StartShortcutSyncSignature.c_str(), reinterpret_cast<void*>(StartShortcutSync) },
+        ani_native_function{ "GetShortcutInfoSync", GetShortcutInfoSyncSignature.c_str(), reinterpret_cast<void*>(GetShortcutInfoSync) },
     };
 
     if (env->Namespace_BindNativeFunctions(kitNs, methods.data(), methods.size()) != ANI_OK) {

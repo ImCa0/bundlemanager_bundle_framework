@@ -13,6 +13,7 @@
 * limitations under the License.
 */
 #include <ani.h>
+#include <ani_signature_builder.h>
 #include <unordered_map>
 
 #include "app_log_wrapper.h"
@@ -265,12 +266,18 @@ ani_object BusinessErrorAni::WrapError(ani_env *env, const std::string &msg)
     ani_ref undefRef;
     env->GetUndefined(&undefRef);
 
-    ani_status status = env->FindClass("Lescompat/Error;", &cls);
+    auto classTypeError = arkts::ani_signature::Builder::BuildClass({"escompat", "Error"});
+    ani_status status = env->FindClass(classTypeError.Descriptor().c_str(), &cls);
     if (status != ANI_OK) {
         APP_LOGE("FindClass : %{public}d", status);
         return nullptr;
     }
-    status = env->Class_FindMethod(cls, "<ctor>", "Lstd/core/String;Lescompat/ErrorOptions;:V", &method);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+    methodCtorSigBuilder.AddClass({"std", "core", "String"});
+    methodCtorSigBuilder.AddClass({"escompat", "ErrorOptions"});
+    auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+    status = env->Class_FindMethod(cls, methodCtor.c_str(), methodCtorSignature.c_str(), &method);
     if (status != ANI_OK) {
         APP_LOGE("Class_FindMethod : %{public}d", status);
         return nullptr;
@@ -291,12 +298,18 @@ ani_object BusinessErrorAni::CreateError(ani_env *env, int32_t code, const std::
     ani_class cls = nullptr;
     ani_method method = nullptr;
     ani_object obj = nullptr;
+    // Pls replace manually
     ani_status status = env->FindClass(BUSINESS_ERROR_CLASS, &cls);
     if (status != ANI_OK) {
         APP_LOGE("FindClass : %{public}d", status);
         return nullptr;
     }
-    status = env->Class_FindMethod(cls, "<ctor>", "DLescompat/Error;:V", &method);
+    auto methodCtor = arkts::ani_signature::Builder::BuildConstructorName();
+    arkts::ani_signature::SignatureBuilder methodCtorSigBuilder;
+    methodCtorSigBuilder.AddDouble();
+    methodCtorSigBuilder.AddClass({"escompat", "Error"});
+    auto methodCtorSignature = methodCtorSigBuilder.BuildSignatureDescriptor();
+    status = env->Class_FindMethod(cls, methodCtor.c_str(), methodCtorSignature.c_str(), &method);
     if (status != ANI_OK) {
         APP_LOGE("Class_FindMethod : %{public}d", status);
         return nullptr;

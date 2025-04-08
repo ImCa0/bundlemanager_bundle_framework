@@ -25,6 +25,7 @@
 #include <vector>
 
 #include "ani_bundle_manager.h"
+#include <ani_signature_builder.h>
 #include "app_log_wrapper.h"
 #include "bundle_errors.h"
 #include "bundle_mgr_client.h"
@@ -269,21 +270,37 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
 
     static const char* nsName = "L@ohos/bundle/bundleManager/bundleManager;";
     ani_namespace kitNs;
+    // Pls replace manually
     if (env->FindNamespace(nsName, &kitNs) != ANI_OK) {
         APP_LOGE("Not found nameSpace name: %{public}s", nsName);
         return (ani_status)2;
     }
 
+    arkts::ani_signature::SignatureBuilder isApplicationEnabledSyncSigBuilder;
+    isApplicationEnabledSyncSigBuilder.AddClass({"std", "core", "String"});
+    isApplicationEnabledSyncSigBuilder.SetReturnBoolean();
+    auto isApplicationEnabledSyncSignature = isApplicationEnabledSyncSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder getBundleInfoForSelfSyncSigBuilder;
+    getBundleInfoForSelfSyncSigBuilder.AddDouble();
+    getBundleInfoForSelfSyncSigBuilder.SetReturnClass("bundleManager.BundleInfo.BundleInfo");
+    auto getBundleInfoForSelfSyncSignature = getBundleInfoForSelfSyncSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder getBundleInfoSyncSigBuilder;
+    getBundleInfoSyncSigBuilder.AddClass({"std", "core", "String"});
+    getBundleInfoSyncSigBuilder.AddDouble();
+    getBundleInfoSyncSigBuilder.AddDouble();
+    getBundleInfoSyncSigBuilder.SetReturnClass("bundleManager.BundleInfo.BundleInfo");
+    auto getBundleInfoSyncSignature = getBundleInfoSyncSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder getApplicationInfoSyncSigBuilder;
+    getApplicationInfoSyncSigBuilder.AddClass({"std", "core", "String"});
+    getApplicationInfoSyncSigBuilder.AddDouble();
+    getApplicationInfoSyncSigBuilder.AddDouble();
+    getApplicationInfoSyncSigBuilder.SetReturnClass("bundleManager.ApplicationInfo.ApplicationInfo");
+    auto getApplicationInfoSyncSignature = getApplicationInfoSyncSigBuilder.BuildSignatureDescriptor();
     std::array methods = {
-        ani_native_function { "isApplicationEnabledSync", "Lstd/core/String;:Z",
-            reinterpret_cast<void*>(isApplicationEnabledSync) },
-        ani_native_function { "getBundleInfoForSelfSync", "D:LbundleManager/BundleInfo/BundleInfo;",
-            reinterpret_cast<void*>(getBundleInfoForSelfSync) },
-        ani_native_function { "getBundleInfoSync", "Lstd/core/String;DD:LbundleManager/BundleInfo/BundleInfo;",
-            reinterpret_cast<void*>(getBundleInfoSync) },
-        ani_native_function { "getApplicationInfoSync",
-            "Lstd/core/String;DD:LbundleManager/ApplicationInfo/ApplicationInfo;",
-            reinterpret_cast<void*>(getApplicationInfoSync) },
+        ani_native_function{ "isApplicationEnabledSync", isApplicationEnabledSyncSignature.c_str(), reinterpret_cast<void*>(isApplicationEnabledSync) },
+        ani_native_function{ "getBundleInfoForSelfSync", getBundleInfoForSelfSyncSignature.c_str(), reinterpret_cast<void*>(getBundleInfoForSelfSync) },
+        ani_native_function{ "getBundleInfoSync", getBundleInfoSyncSignature.c_str(), reinterpret_cast<void*>(getBundleInfoSync) },
+        ani_native_function{ "getApplicationInfoSync", getApplicationInfoSyncSignature.c_str(), reinterpret_cast<void*>(getApplicationInfoSync) },
     };
 
     if (env->Namespace_BindNativeFunctions(kitNs, methods.data(), methods.size()) != ANI_OK) {

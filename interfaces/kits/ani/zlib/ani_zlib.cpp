@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 #include "ani_zip.h"
+#include <ani_signature_builder.h>
 #include "common_func.h"
 
 namespace OHOS {
@@ -69,18 +70,20 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
 
     static const char* nsName = "L@ohos/zlib/zlib;";
     ani_namespace kitNs;
+    // Pls replace manually
     status = env->FindNamespace(nsName, &kitNs);
     if (status != ANI_OK) {
         APP_LOGE("FindNamespace: %{public}s fail with %{public}d", nsName, status);
         return status;
     }
 
+    arkts::ani_signature::SignatureBuilder DecompressFileSigBuilder;
+    DecompressFileSigBuilder.AddClass({"std", "core", "String"});
+    DecompressFileSigBuilder.AddClass({"std", "core", "String"});
+    DecompressFileSigBuilder.AddClass({"@ohos", "zlib", "zlib", "Options"});
+    auto DecompressFileSignature = DecompressFileSigBuilder.BuildSignatureDescriptor();
     std::array methods = {
-        ani_native_function {
-            "DecompressFile",
-            "Lstd/core/String;Lstd/core/String;L@ohos/zlib/zlib/Options;:V",
-            reinterpret_cast<void*>(DecompressFile)
-        }
+        ani_native_function{ "DecompressFile", DecompressFileSignature.c_str(), reinterpret_cast<void*>(DecompressFile) },
     };
 
     status = env->Namespace_BindNativeFunctions(kitNs, methods.data(), methods.size());

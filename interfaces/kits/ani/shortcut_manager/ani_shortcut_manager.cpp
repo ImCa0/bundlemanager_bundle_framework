@@ -14,6 +14,7 @@
  */
 
 #include "app_log_wrapper.h"
+#include <ani_signature_builder.h>
 #include "bundle_errors.h"
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
@@ -141,27 +142,28 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
 
     static const char* nsName = "L@ohos/bundle/shortcutManager/shortcutManager;";
     ani_namespace kitNs;
+    // Pls replace manually
     if (env->FindNamespace(nsName, &kitNs) != ANI_OK) {
         APP_LOGE("Not found nameSpace name: %{public}s", nsName);
         return (ani_status)2;
     }
 
+    arkts::ani_signature::SignatureBuilder AddDesktopShortcutInfoSigBuilder;
+    AddDesktopShortcutInfoSigBuilder.AddClass({"bundleManager", "ShortcutInfo", "ShortcutInfo"});
+    AddDesktopShortcutInfoSigBuilder.AddDouble();
+    auto AddDesktopShortcutInfoSignature = AddDesktopShortcutInfoSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder DeleteDesktopShortcutInfoSigBuilder;
+    DeleteDesktopShortcutInfoSigBuilder.AddClass({"bundleManager", "ShortcutInfo", "ShortcutInfo"});
+    DeleteDesktopShortcutInfoSigBuilder.AddDouble();
+    auto DeleteDesktopShortcutInfoSignature = DeleteDesktopShortcutInfoSigBuilder.BuildSignatureDescriptor();
+    arkts::ani_signature::SignatureBuilder GetAllDesktopShortcutInfoSigBuilder;
+    GetAllDesktopShortcutInfoSigBuilder.AddDouble();
+    GetAllDesktopShortcutInfoSigBuilder.SetReturnClass("escompat.Array");
+    auto GetAllDesktopShortcutInfoSignature = GetAllDesktopShortcutInfoSigBuilder.BuildSignatureDescriptor();
     std::array methods = {
-        ani_native_function {
-            "AddDesktopShortcutInfo",
-            "LbundleManager/ShortcutInfo/ShortcutInfo;D:V",
-            reinterpret_cast<void*>(AddDesktopShortcutInfo)
-        },
-        ani_native_function {
-            "DeleteDesktopShortcutInfo",
-            "LbundleManager/ShortcutInfo/ShortcutInfo;D:V",
-            reinterpret_cast<void*>(DeleteDesktopShortcutInfo)
-        },
-        ani_native_function {
-            "GetAllDesktopShortcutInfo",
-            "D:Lescompat/Array;",
-            reinterpret_cast<void*>(GetAllDesktopShortcutInfo)
-        },
+                ani_native_function{ "AddDesktopShortcutInfo", AddDesktopShortcutInfoSignature.c_str(), reinterpret_cast<void*>(AddDesktopShortcutInfo) },
+        ani_native_function{ "DeleteDesktopShortcutInfo", DeleteDesktopShortcutInfoSignature.c_str(), reinterpret_cast<void*>(DeleteDesktopShortcutInfo) },
+        ani_native_function{ "GetAllDesktopShortcutInfo", GetAllDesktopShortcutInfoSignature.c_str(), reinterpret_cast<void*>(GetAllDesktopShortcutInfo) },
     };
 
     if (env->Namespace_BindNativeFunctions(kitNs, methods.data(), methods.size()) != ANI_OK) {
