@@ -1293,7 +1293,8 @@ protected:
                 "versionName": "1.0.0",
                 "oldAppIds":[],
                 "routerArray": [],
-                "isNewVersion": false
+                "isNewVersion": false,
+                "hasPlugin": false
             },
             "baseExtensionInfos_": {
             },
