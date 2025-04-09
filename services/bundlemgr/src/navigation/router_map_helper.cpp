@@ -84,11 +84,16 @@ void RouterMapHelper::MergeRouter(const std::vector<RouterItem>& routerArrayList
 
 int32_t RouterMapHelper::CompareIdentifiers(const std::string& a, const std::string& b)
 {
-    if (!std::regex_match(a, ALNUM_REGEX) || !std::regex_match(b, ALNUM_REGEX)) {
-        return 1;
+    try {
+        if (!std::regex_match(a, ALNUM_REGEX) || !std::regex_match(b, ALNUM_REGEX)) {
+            return 1;
+        }
+        bool anum = std::regex_match(a, NUM_REGEX);
+        bool bnum = std::regex_match(b, NUM_REGEX);
+        } catch(const std::regex_error& e) {
+            APP_LOGE("regex error");
     }
-    bool anum = std::regex_match(a, NUM_REGEX);
-    bool bnum = std::regex_match(b, NUM_REGEX);
+    
     if (anum && bnum) {
         auto diff = atoi(a.c_str()) - atoi(b.c_str());
         if (diff) {
