@@ -193,7 +193,7 @@ namespace bundleManager {
   }
 
   function getBundleInfoForSelf(bundleFlags: number):Promise<BundleInfo> {
-    let p = new Promise<BundleInfo>((resolve: (bundleInfo: BundleInfo) => void, reject: (error: Object) => void) => {
+    let p = new Promise<BundleInfo>((resolve: (bundleInfo: BundleInfo) => void, reject: (error: Error) => void) => {
       let execFun = (): BundleInfo => {
         return bundleManager.getBundleInfoForSelfSync(bundleFlags);
       };
@@ -213,7 +213,7 @@ namespace bundleManager {
   }
 
   function getBundleInfo(bundleName: string, bundleFlags: number, userId?: number): Promise<BundleInfo> {
-    let p = new Promise<BundleInfo>((resolve: (bundleInfo: BundleInfo) => void, reject: (error: Object) => void) => {
+    let p = new Promise<BundleInfo>((resolve: (bundleInfo: BundleInfo) => void, reject: (error: Error) => void) => {
       let userIdInfo: number = userId ?? -500;
       let execFun = (): BundleInfo => {
         return bundleManager.getBundleInfoSync(bundleName, bundleFlags, userIdInfo);
