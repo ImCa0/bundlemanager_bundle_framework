@@ -783,5 +783,20 @@ std::string BundlePermissionMgr::GetCheckResultMsg(const Security::AccessToken::
     }
     return result;
 }
+
+bool BundlePermissionMgr::CheckUserFromShell(int32_t userId)
+{
+    // check if from shell call, specified user must be same with current active user
+    if (!BundlePermissionMgr::IsShellTokenType()) {
+        return true;
+    }
+    auto curUser = AccountHelper::GetCurrentActiveUserId();
+    if (curUser != userId) {
+        LOG_E(BMS_TAG_INSTALLER, "specified user %{public}d is not same with current user %{public}d",
+            userId, curUser);
+        return false;
+    }
+    return true;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

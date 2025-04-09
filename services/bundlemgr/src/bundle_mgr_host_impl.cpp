@@ -1623,6 +1623,10 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
     const std::string &bundleName, const sptr<ICleanCacheCallback> cleanCacheCallback,
     int32_t userId, int32_t appIndex)
 {
+    if (!BundlePermissionMgr::CheckUserFromShell(userId)) {
+        LOG_E(BMS_TAG_INSTALLER, "check shell user fail");
+        return false;
+    }
     if (userId == Constants::UNSPECIFIED_USERID) {
         userId = BundleUtil::GetUserIdByCallingUid();
     }
@@ -1761,6 +1765,11 @@ bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, cons
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_REMOVECACHEFILE)) {
         APP_LOGE("ohos.permission.REMOVE_CACHE_FILES permission denied");
+        EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, false, true);
+        return false;
+    }
+    if (!BundlePermissionMgr::CheckUserFromShell(userId)) {
+        LOG_E(BMS_TAG_INSTALLER, "check shell user fail");
         EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, false, true);
         return false;
     }
@@ -1947,6 +1956,10 @@ ErrCode BundleMgrHostImpl::CopyAp(const std::string &bundleName, bool isAllBundl
 bool BundleMgrHostImpl::DumpInfos(
     const DumpFlag flag, const std::string &bundleName, int32_t userId, std::string &result)
 {
+    if (!BundlePermissionMgr::CheckUserFromShell(userId)) {
+        LOG_E(BMS_TAG_INSTALLER, "check shell user fail");
+        return false;
+    }
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
         APP_LOGE("verify permission failed");
         return false;
@@ -2253,6 +2266,10 @@ ErrCode BundleMgrHostImpl::IsCloneApplicationEnabled(const std::string &bundleNa
 
 ErrCode BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, bool isEnable, int32_t userId)
 {
+    if (!BundlePermissionMgr::CheckUserFromShell(userId)) {
+        LOG_E(BMS_TAG_INSTALLER, "check shell user fail");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
     std::string caller = GetCallerName();
     APP_LOGW_NOFUNC("SetApplicationEnabled %{public}s %{public}d %{public}d caller:%{public}s",
         bundleName.c_str(), isEnable, userId, caller.c_str());
@@ -2394,6 +2411,10 @@ ErrCode BundleMgrHostImpl::IsCloneAbilityEnabled(const AbilityInfo &abilityInfo,
 
 ErrCode BundleMgrHostImpl::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEnabled, int32_t userId)
 {
+    if (!BundlePermissionMgr::CheckUserFromShell(userId)) {
+        LOG_E(BMS_TAG_INSTALLER, "check shell user fail");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
     std::string caller = GetCallerName();
     APP_LOGW_NOFUNC("SetAbilityEnabled %{public}s %{public}d %{public}d caller:%{public}s",
         abilityInfo.name.c_str(), isEnabled, userId, caller.c_str());
