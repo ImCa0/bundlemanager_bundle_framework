@@ -87,11 +87,19 @@ int32_t RouterMapHelper::CompareIdentifiers(const std::string& a, const std::str
     try {
         if (!std::regex_match(a, ALNUM_REGEX) || !std::regex_match(b, ALNUM_REGEX)) {
             return 1;
-        }
-        bool anum = std::regex_match(a, NUM_REGEX);
-        bool bnum = std::regex_match(b, NUM_REGEX);
-        } catch(const std::regex_error& e) {
-            APP_LOGE("regex error");
+        } 
+    } catch (const std::regex_error& e) {
+        APP_LOGE("regex error");
+    }
+
+    bool anum, bnum;
+    try {
+        anum = std::regex_match(a, NUM_REGEX);
+        bnum = std::regex_match(b, NUM_REGEX);
+    } catch (const std::regex_error& e) {
+        APP_LOGE("regex error");
+    } catch (const std::exception& e) {
+        APP_LOGE("exception error");
     }
     
     if (anum && bnum) {

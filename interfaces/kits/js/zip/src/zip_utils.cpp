@@ -73,7 +73,7 @@ bool FilePathCheckValid(const std::string &str)
             return true;
         }
         return false;
-    } catch(const std::regex_error& e) {
+    } catch (const std::regex_error& e) {
         return false;
     }
 }
