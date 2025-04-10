@@ -26,7 +26,7 @@ namespace OHOS {
 namespace AppExecFwk {
 AppControlProxy::AppControlProxy(const sptr<IRemoteObject> &object) : IRemoteProxy<IAppControlMgr>(object)
 {
-    LOG_D(BMS_TAG_DEFAULT, "create AppControlProxy");
+    LOG_D(BMS_TAG_DEFAULT, "create AppControlProxy wxxxxxxx");
 }
 
 AppControlProxy::~AppControlProxy()
