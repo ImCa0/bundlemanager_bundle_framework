@@ -76,13 +76,13 @@ static void StartShortcutSync([[maybe_unused]] ani_env *env, ani_object aniShort
         return;
     }
     StartOptions startOptions;
-    auto result = abilityManagerClient->StartShortcut(want, startOptions);
-    auto iter = START_SHORTCUT_RES_MAP.find(result);
-    result = iter == START_SHORTCUT_RES_MAP.end() ? ERR_BUNDLE_MANAGER_START_SHORTCUT_FAILED : iter->second;
-    if (result != ERR_OK) {
-        APP_LOGE("StartShortcut failed, result: %{public}d", result);
+    auto errorCode = abilityManagerClient->StartShortcut(want, startOptions);
+    auto iter = START_SHORTCUT_RES_MAP.find(errorCode);
+    errorCode = iter == START_SHORTCUT_RES_MAP.end() ? ERR_BUNDLE_MANAGER_START_SHORTCUT_FAILED : iter->second;
+    if (errorCode != ERR_OK) {
+        APP_LOGE("StartShortcut failed, errorCode: %{public}d", errorCode);
         BusinessErrorAni::ThrowParameterTypeError(
-            env, CommonFunc::ConvertErrCode(result), START_SHORTCUT, Constants::PERMISSION_START_SHORTCUT);
+            env, CommonFunc::ConvertErrCode(errorCode), START_SHORTCUT, Constants::PERMISSION_START_SHORTCUT);
     }
 }
 

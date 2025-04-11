@@ -190,7 +190,7 @@ constexpr const char* CODE_PATH_PREFIX = "/data/storage/el1/bundle/";
 
 std::string CommonFunAni::AniStrToString(ani_env* env, ani_string aniStr)
 {
-    if (env == nullptr) {
+    if (env == nullptr || aniStr == nullptr) {
         return "";
     }
 
@@ -1491,8 +1491,8 @@ bool CommonFunAni::ParseShortcutInfo(ani_env* env, ani_object object, ShortcutIn
     }
 
     // labelId?: number
-    if (CallGetterOptional(env, object, PROPERTYNAME_LABELID, &intValue)) {
-        shortcutInfo.labelId = intValue;
+    if (CallGetterOptional(env, object, PROPERTYNAME_LABELID, &uintValue)) {
+        shortcutInfo.labelId = uintValue;
     }
 
     // wants?: Array<ShortcutWant>
@@ -1633,6 +1633,7 @@ bool CommonFunAni::ParseInstallParam(ani_env* env, ani_object object, InstallPar
     }
 
     ani_int intValue = 0;
+    ani_long longValue = 0;
     // userId?: number
     if (CallGetterOptional(env, object, PROPERTYNAME_USERID, &intValue)) {
         installParam.userId = intValue;
@@ -1661,8 +1662,8 @@ bool CommonFunAni::ParseInstallParam(ani_env* env, ani_object object, InstallPar
     }
 
     // crowdtestDeadline?: number
-    if (CallGetterOptional(env, object, PROPERTYNAME_CROWDTESTDEADLINE, &intValue)) {
-        installParam.crowdtestDeadline = intValue;
+    if (CallGetterOptional(env, object, PROPERTYNAME_CROWDTESTDEADLINE, &longValue)) {
+        installParam.crowdtestDeadline = longValue;
     } else {
         APP_LOGW("Parse crowdtestDeadline failed,using default value");
     }

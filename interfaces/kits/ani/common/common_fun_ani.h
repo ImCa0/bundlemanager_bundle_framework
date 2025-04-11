@@ -333,9 +333,8 @@ public:
             status = env->Object_GetPropertyByName_Char(object, propertyName, value);
         } else if constexpr (std::is_same_v<valueType, ani_byte> || std::is_same_v<valueType, ani_short> ||
                              std::is_same_v<valueType, ani_int> || std::is_same_v<valueType, uint32_t> ||
-                             std::is_same_v<valueType, ani_long> || std::is_same_v<valueType, uint64_t> ||
+                             std::is_same_v<valueType, ani_long> ||
                              std::is_same_v<valueType, ani_float> || std::is_same_v<valueType, ani_double>) {
-            // uint64_t -> BigInt later
             double d = 0;
             status = env->Object_GetPropertyByName_Double(object, propertyName, &d);
             if (status != ANI_OK) {
@@ -399,9 +398,9 @@ public:
                                  std::is_same_v<valueType, ani_float> || std::is_same_v<valueType, ani_double>) {
                 double d = 0;
                 status =
-                    env->Object_CallMethodByName_Double(reinterpret_cast<ani_object>(ref), "doubleValue", nullptr, &d);
+                    env->Object_CallMethodByName_Double(reinterpret_cast<ani_object>(ref), "unboxed", nullptr, &d);
                 if (status != ANI_OK) {
-                    APP_LOGE("Object_GetPropertyByName %{public}s failed %{public}d", propertyName, status);
+                    APP_LOGE("Object_CallMethodByName_Double %{public}s failed %{public}d", propertyName, status);
                     return false;
                 }
                 *value = static_cast<valueType>(d);
