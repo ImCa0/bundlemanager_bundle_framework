@@ -659,6 +659,19 @@ std::unordered_map<std::string, std::string> BundleUtil::ParseMapFromJson(const 
     std::unordered_map<std::string, std::string> result;
     return result;
 }
+
+void BundleUtil::SetBit(uint8_t &num, const uint8_t pos)
+{
+}
+
+void BundleUtil::ResetBit(uint8_t &num, const uint8_t pos)
+{
+}
+
+bool BundleUtil::GetBitValue(const uint8_t num, const uint8_t pos)
+{
+    return false;
+}
 #endif
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -8526,4 +8526,23 @@ HWTEST_F(BmsBundleDataMgrTest, GetPluginHapModuleInfo_0001, Function | MediumTes
         pluginBundleName, MODULE_NAME_TEST, USERID, hapInfo);
     EXPECT_EQ(result5, ERR_OK);
 }
+
+/**
+ * @tc.number: SetBit_0001
+ * @tc.name: SetBit_0001
+ * @tc.desc: test SetBit_0001
+ */
+HWTEST_F(BmsBundleDataMgrTest, SetBit_0001, Function | MediumTest | Level1)
+{
+    uint8_t num = 0;
+    uint8_t pos = 1;
+    BundleUtil::SetBit(num, pos);
+    EXPECT_EQ(num, 2);
+
+    auto ret1 = BundleUtil::GetBitValue(num, pos);
+    EXPECT_EQ(ret1, true);
+
+    BundleUtil::ResetBit(num, pos);
+    EXPECT_EQ(num, 0);
+}
 } // OHOS
