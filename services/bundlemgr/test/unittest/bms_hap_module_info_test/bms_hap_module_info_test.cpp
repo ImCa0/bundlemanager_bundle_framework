@@ -752,9 +752,9 @@ HWTEST_F(BmsHapModuleInfoTest, DeleteDir_0200, Function | SmallTest | Level0)
     EXPECT_TRUE(ret);
     std::string dirPath = "/tmp/testdir";
     mkdir(dirPath.c_str(), 0777);
-    errno = ENOENT;
-    ret = BundleFileUtil::DeleteDir(dirPath);
-    EXPECT_TRUE(ret);
+    errno = EACCES;
+    auto ret1 = BundleFileUtil::DeleteDir(dirPath);
+    EXPECT_TRUE(ret1);
 }
 }
 }
