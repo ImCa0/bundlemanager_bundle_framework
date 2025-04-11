@@ -59,7 +59,7 @@ ZipFile::~ZipFile()
 
 void ZipFile::SetContentLocation(const ZipPos start, const size_t length)
 {
-    APP_LOGD("set content location start position(%{public}llu), length(%{public}zu)", start, length);
+    APP_LOGD("set content location start position(%{public}llu),length(%{public}zu)", start, length);
     fileStartPos_ = start;
     fileLength_ = length;
 }
