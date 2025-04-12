@@ -17,6 +17,9 @@
 
 #include <mutex>
 #include <string>
+#include <memory>
+#include <vector>
+#include <cstring>
 
 #include "application_info.h"
 #include "bundle_info.h"
@@ -26,6 +29,49 @@
 #include "securec.h"
 namespace {
 const size_t CHAR_MAX_LENGTH = 10240;
+}
+
+static char* AllocateAndCopyString(const std::string& str)
+{
+    if (str.empty()) {
+        APP_LOGE("String is empty");
+        return nullptr;
+    }
+    size_t len = str.size() + 1;
+    char* result = static_cast<char*>(malloc(len));
+    if (result == nullptr) {
+        APP_LOGE("Failed to allocate memory for string");
+        return nullptr;
+    }
+    if (strcpy_s(result, len, str.c_str()) != EOK) {
+        APP_LOGE("Failed to copy string");
+        free(result);
+        return nullptr;
+    }
+    return result;
+}
+
+static bool AllocateMetadata(OH_NativeBundle_Metadata* metadata, const OHOS::AppExecFwk::Metadata& srcMetadata)
+{
+    metadata->name = AllocateAndCopyString(srcMetadata.name);
+    if (metadata->name == nullptr) {
+        return false;
+    }
+
+    metadata->value = AllocateAndCopyString(srcMetadata.value);
+    if (metadata->value == nullptr) {
+        free(metadata->name);
+        return false;
+    }
+
+    metadata->resource = AllocateAndCopyString(srcMetadata.resource);
+    if (metadata->resource == nullptr) {
+        free(metadata->name);
+        free(metadata->value);
+        return false;
+    }
+
+    return true;
 }
 
 // Helper function to release char* memory
@@ -273,4 +319,87 @@ char* OH_NativeBundle_GetCompatibleDeviceType()
     }
     APP_LOGI("OH_NativeBundle_GetCompatibleDeviceType success");
     return deviceTypeC;
+}
+
+bool OH_NativeBundle_IsDebugMode(bool* isDebugMode)
+{
+    OHOS::AppExecFwk::BundleMgrProxyNative bundleMgrProxyNative;
+    OHOS::AppExecFwk::BundleInfo bundleInfo;
+    *isDebugMode = false;
+    auto bundlInfoFlag =
+        static_cast<int32_t>(OHOS::AppExecFwk::GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION);
+    const std::string debugStr = "debug";
+
+    if (!bundleMgrProxyNative.GetBundleInfoForSelf(bundlInfoFlag, bundleInfo)) {
+        APP_LOGE("can not get bundleInfo for self");
+        return false;
+    }
+
+    *isDebugMode = (!bundleInfo.signatureInfo.appId.empty()) &&
+        (bundleInfo.signatureInfo.appId.find(debugStr) != std::string::npos);
+
+    APP_LOGI("OH_NativeBundle_IsDebugMode success");
+    return true;
+}
+
+OH_NativeBundle_ModuleMetadata *OH_NativeBundle_GetModuleMetadata(size_t* size)
+{
+    OHOS::AppExecFwk::BundleMgrProxyNative bundleMgrProxyNative;
+    OHOS::AppExecFwk::BundleInfo bundleInfo;
+    *size = 0;
+    auto bundlInfoFlag =
+        static_cast<int32_t>(OHOS::AppExecFwk::GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_METADATA) |
+        static_cast<int32_t>(OHOS::AppExecFwk::GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_APPLICATION);
+
+    if (!bundleMgrProxyNative.GetBundleInfoForSelf(bundlInfoFlag, bundleInfo)) {
+        APP_LOGE("Failed to get bundleInfo for self, flags: %{public}d", bundlInfoFlag);
+        return nullptr;
+    }
+
+    if (bundleInfo.hapModuleInfos.empty()) {
+        APP_LOGE("hapModuleInfos is empty");
+        return nullptr;
+    }
+
+    auto moduleCount = bundleInfo.hapModuleInfos.size();
+    std::vector<std::unique_ptr<OH_NativeBundle_ModuleMetadata>> moduleMetadataVector(moduleCount);
+    for (size_t i = 0; i < moduleCount; ++i) {
+        const auto &hapModuleInfo = bundleInfo.hapModuleInfos[i];
+        if (hapModuleInfo.moduleName.empty() || hapModuleInfo.metadata.size() <= 0) {
+            APP_LOGE("moduleName is empty at index %{public}zu or metadata size is 0", i);
+            return nullptr;
+        }
+
+        auto moduleMetadata = std::make_unique<OH_NativeBundle_ModuleMetadata>();
+        moduleMetadata->moduleName = AllocateAndCopyString(hapModuleInfo.moduleName);
+        if (moduleMetadata->moduleName == nullptr) {
+            return nullptr;
+        }
+
+        moduleMetadata->metadataArraySize = hapModuleInfo.metadata.size();
+        moduleMetadata->metadataArray = new OH_NativeBundle_Metadata[moduleMetadata->metadataArraySize];
+        for (size_t j = 0; j < moduleMetadata->metadataArraySize; ++j) {
+            if (!AllocateMetadata(&moduleMetadata->metadataArray[j], hapModuleInfo.metadata[j])) {
+                delete[] moduleMetadata->metadataArray;
+                return nullptr;
+            }
+        }
+        moduleMetadataVector[i].reset(moduleMetadata.release());
+    }
+
+    *size = moduleCount;
+    OH_NativeBundle_ModuleMetadata *result =
+        static_cast<OH_NativeBundle_ModuleMetadata *>(malloc(sizeof(OH_NativeBundle_ModuleMetadata) * moduleCount));
+    if (result == nullptr) {
+        APP_LOGE("Failed to allocate memory for moduleMetadata");
+        return nullptr;
+    }
+
+    for (size_t i = 0; i < moduleCount; ++i) {
+        memcpy_s(&result[i], sizeof(OH_NativeBundle_ModuleMetadata),
+            moduleMetadataVector[i].get(), sizeof(OH_NativeBundle_ModuleMetadata));
+    }
+
+    APP_LOGI("OH_NativeBundle_GetModuleMetadata success");
+    return result;
 }
