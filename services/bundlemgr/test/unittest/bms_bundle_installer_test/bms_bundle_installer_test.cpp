@@ -3838,7 +3838,7 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1400, Function | SmallTest | Lev
     InstallParam installParam;
     installParam.isCallByShell = true;
     std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes);
     EXPECT_EQ(ret, true);
 }
 
@@ -3853,13 +3853,13 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1500, Function | SmallTest | Lev
     InstallParam installParam;
     installParam.isCallByShell = false;
     std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes);
     EXPECT_EQ(ret, true);
     installParam.installBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes);
     EXPECT_EQ(ret, true);
     installParam.installEnterpriseBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes);
     EXPECT_EQ(ret, true);
 }
 
@@ -3879,7 +3879,7 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1600, Function | SmallTest | Lev
     info.distributionType = Security::Verify::AppDistType::ENTERPRISE;
     info.type = Security::Verify::ProvisionType::DEBUG;
     result.SetProvisionInfo(info);
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes);
     EXPECT_EQ(ret, true);
 }
 
@@ -3901,7 +3901,7 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1700, Function | SmallTest | Lev
     info.type = Security::Verify::ProvisionType::RELEASE;
     result.SetProvisionInfo(info);
     hapVerifyRes.emplace_back(result);
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes);
     EXPECT_EQ(ret, false);
 }
 
@@ -3918,7 +3918,7 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1800, Function | SmallTest | Lev
     std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
     Security::Verify::HapVerifyResult result;
     hapVerifyRes.emplace_back(result);
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes);
     EXPECT_EQ(ret, false);
 }
 
@@ -3938,7 +3938,7 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1900, Function | SmallTest | Lev
     info.distributionType = Security::Verify::AppDistType::ENTERPRISE;
     result.SetProvisionInfo(info);
     hapVerifyRes.emplace_back(result);
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes);
     EXPECT_EQ(ret, false);
 }
 

@@ -44,12 +44,6 @@ ErrCode SharedBundleInstaller::ParseFiles()
     checkParam.crowdtestDeadline = installParam_.crowdtestDeadline;
     checkParam.appType = appType_;
     checkParam.removable = installParam_.removable;
-    checkParam.installBundlePermissionStatus = installParam_.installBundlePermissionStatus;
-    checkParam.installEnterpriseBundlePermissionStatus = installParam_.installEnterpriseBundlePermissionStatus;
-    checkParam.installEtpNormalBundlePermissionStatus = installParam_.installEtpNormalBundlePermissionStatus;
-    checkParam.installEtpMdmBundlePermissionStatus = installParam_.installEtpMdmBundlePermissionStatus;
-    checkParam.installInternaltestingBundlePermissionStatus =
-        installParam_.installInternaltestingBundlePermissionStatus;
     checkParam.isCallByShell = installParam_.isCallByShell;
 
     for (const auto &path : installParam_.sharedBundleDirPaths) {
