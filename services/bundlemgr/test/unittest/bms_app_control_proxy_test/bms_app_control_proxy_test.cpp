@@ -16,6 +16,7 @@
 #include <fstream>
 #include <future>
 #include <gtest/gtest.h>
+#include <gmock/gmock.h>
 #define private public
 #include "app_control_proxy.h"
 #undef private
@@ -26,6 +27,27 @@ using namespace testing::ext;
 using OHOS::AAFwk::Want;
 
 namespace OHOS {
+
+    class MockRemoteObject : public IRemoteObject {
+        public:
+            explicit MockRemoteObject(const std::u16string& descriptor = u"MockDescriptor")
+                : IRemoteObject(descriptor) {}
+            MOCK_METHOD(int32_t, GetObjectRefCount, (), (override));
+            MOCK_METHOD(int, SendRequest,
+                (uint32_t code, MessageParcel& data, MessageParcel& reply, MessageOption& option),
+                (override));
+            MOCK_METHOD(bool, AddDeathRecipient, (const sptr<DeathRecipient>& recipient), (override));
+            MOCK_METHOD(bool, RemoveDeathRecipient, (const sptr<DeathRecipient>& recipient), (override));
+            MOCK_METHOD(int, Dump, (int fd, const std::vector<std::u16string>& args), (override));
+            MOCK_METHOD(bool, IsProxyObject, (), (const, override));
+            MOCK_METHOD(bool, IsObjectDead, (), (const, override));
+            MOCK_METHOD(std::u16string, GetInterfaceDescriptor, (), (override));
+            MOCK_METHOD(bool, CheckObjectLegality, (), (const, override));
+            MOCK_METHOD(bool, Marshalling, (Parcel& parcel), (const, override));
+            MOCK_METHOD(sptr<IRemoteBroker>, AsInterface, (), (override));
+            MOCK_METHOD(std::u16string, GetObjectDescriptor, (), (const));
+        };
+
 namespace AppExecFwk {
 
 class BmsAppControlProxyTest : public testing::Test {
@@ -577,6 +599,198 @@ HWTEST_F(BmsAppControlProxyTest, SendRequest_0100, Function | MediumTest | Level
     MessageParcel reply;
     auto res = appControlProxy.SendRequest(code, data, reply);
     EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: DeleteUninstallDisposedRule_0100
+ * @tc.name: test the DeleteUninstallDisposedRule
+ * @tc.desc: 1. system running normally
+ *           2. test DeleteUninstallDisposedRule
+ */
+HWTEST_F(BmsAppControlProxyTest, DeleteUninstallDisposedRule_0100, Function | MediumTest | Level1)
+{
+    AppControlProxy appControlProxy(nullptr);
+    std::string appId = "DeleteUninstallDisposedRule";
+    int32_t appIndex =  1234;
+    int32_t userId = 1234;
+    auto res = appControlProxy.DeleteUninstallDisposedRule(appId, appIndex, userId);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+}
+
+/**
+ * @tc.number: SetDisposedStatus_0200
+ * @tc.name: test the SetDisposedStatus
+ * @tc.desc: 1. system running normally
+ *           2. test SetDisposedStatus
+ */
+HWTEST_F(BmsAppControlProxyTest, SetDisposedStatus_0200, Function | MediumTest | Level1)
+{
+    sptr<MockRemoteObject> mockRemote = new MockRemoteObject();
+    AppControlProxy appControlProxy(mockRemote);
+    const std::string appId = "com.example.app";
+    Want want;
+    const int32_t userId = 100;
+
+    EXPECT_CALL(*mockRemote, SendRequest(
+        static_cast<uint32_t>(AppControlManagerInterfaceCode::SET_DISPOSED_STATUS),
+        testing::_,
+        testing::_,
+        testing::_
+    )).WillOnce(testing::Return(ERR_OK));
+
+    ErrCode result = appControlProxy.SetDisposedStatus(appId, want, userId);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: DeleteDisposedStatus_0200
+ * @tc.name: test the DeleteDisposedStatus
+ * @tc.desc: 1. system running normally
+ *           2. test DeleteDisposedStatus
+ */
+HWTEST_F(BmsAppControlProxyTest, DeleteDisposedStatus_0200, Function | MediumTest | Level1)
+{
+    sptr<MockRemoteObject> mockRemote = new MockRemoteObject();
+    AppControlProxy appControlProxy(mockRemote);
+    const std::string appId = "com.example.app";
+    const int32_t userId = 100;
+
+    EXPECT_CALL(*mockRemote, SendRequest(
+        static_cast<uint32_t>(AppControlManagerInterfaceCode::DELETE_DISPOSED_STATUS),
+        testing::_,
+        testing::_,
+        testing::_
+    )).WillOnce(testing::Return(ERR_OK));
+
+    ErrCode result = appControlProxy.DeleteDisposedStatus(appId, userId);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: SetDisposedRule_0200
+ * @tc.name: test the SetDisposedRule
+ * @tc.desc: 1. system running normally
+ *           2. test SetDisposedRule
+ */
+HWTEST_F(BmsAppControlProxyTest, SetDisposedRule_0200, Function | MediumTest | Level1)
+{
+    sptr<MockRemoteObject> mockRemote = new MockRemoteObject();
+    AppControlProxy appControlProxy(mockRemote);
+    const std::string appId = "com.example.app";
+    DisposedRule disposedRule;
+    const int32_t userId = 100;
+
+    EXPECT_CALL(*mockRemote, SendRequest(
+        static_cast<uint32_t>(AppControlManagerInterfaceCode::SET_DISPOSED_RULE),
+        testing::_,
+        testing::_,
+        testing::_
+    )).WillOnce(testing::Return(ERR_OK));
+
+    ErrCode result = appControlProxy.SetDisposedRule(appId, disposedRule, userId);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: SetDisposedRuleForCloneApp_0200
+ * @tc.name: test the SetDisposedRuleForCloneApp
+ * @tc.desc: 1. system running normally
+ *           2. test SetDisposedRuleForCloneApp
+ */
+HWTEST_F(BmsAppControlProxyTest, SetDisposedRuleForCloneApp_0200, Function | MediumTest | Level1)
+{
+    sptr<MockRemoteObject> mockRemote = new MockRemoteObject();
+    AppControlProxy appControlProxy(mockRemote);
+    const std::string appId = "com.example.app";
+    DisposedRule disposedRule;
+    const int32_t userId = 100;
+    int32_t appIndex = 0;
+
+    EXPECT_CALL(*mockRemote, SendRequest(
+        static_cast<uint32_t>(AppControlManagerInterfaceCode::SET_DISPOSED_RULE_FOR_CLONE_APP),
+        testing::_,
+        testing::_,
+        testing::_
+    )).WillOnce(testing::Return(ERR_OK));
+
+    ErrCode result = appControlProxy.SetDisposedRuleForCloneApp(appId, disposedRule, appIndex, userId);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: DeleteDisposedRuleForCloneApp_0200
+ * @tc.name: test the DeleteDisposedRuleForCloneApp
+ * @tc.desc: 1. system running normally
+ *           2. test DeleteDisposedRuleForCloneApp
+ */
+HWTEST_F(BmsAppControlProxyTest, DeleteDisposedRuleForCloneApp_0200, Function | MediumTest | Level1)
+{
+    sptr<MockRemoteObject> mockRemote = new MockRemoteObject();
+    AppControlProxy appControlProxy(mockRemote);
+    const std::string appId = "com.example.app";
+    const int32_t userId = 100;
+    int32_t appIndex = 0;
+
+    EXPECT_CALL(*mockRemote, SendRequest(
+        static_cast<uint32_t>(AppControlManagerInterfaceCode::DELETE_DISPOSED_RULE_FOR_CLONE_APP),
+        testing::_,
+        testing::_,
+        testing::_
+    )).WillOnce(testing::Return(ERR_OK));
+
+    ErrCode result = appControlProxy.DeleteDisposedRuleForCloneApp(appId, appIndex, userId);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: SetUninstallDisposedRule_0200
+ * @tc.name: test the SetUninstallDisposedRule
+ * @tc.desc: 1. system running normally
+ *           2. test SetUninstallDisposedRule
+ */
+HWTEST_F(BmsAppControlProxyTest, SetUninstallDisposedRule_0200, Function | MediumTest | Level1)
+{
+    sptr<MockRemoteObject> mockRemote = new MockRemoteObject();
+    AppControlProxy appControlProxy(mockRemote);
+    const std::string appId = "com.example.app";
+    UninstallDisposedRule rule;
+    const int32_t userId = 100;
+    int32_t appIndex = 0;
+
+    EXPECT_CALL(*mockRemote, SendRequest(
+        static_cast<uint32_t>(AppControlManagerInterfaceCode::SET_UNINSTALL_DISPOSED_RULE),
+        testing::_,
+        testing::_,
+        testing::_
+    )).WillOnce(testing::Return(ERR_OK));
+
+    ErrCode result = appControlProxy.SetUninstallDisposedRule(appId, rule, appIndex, userId);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: DeleteUninstallDisposedRule_0200
+ * @tc.name: test the DeleteUninstallDisposedRule
+ * @tc.desc: 1. system running normally
+ *           2. test DeleteUninstallDisposedRule
+ */
+HWTEST_F(BmsAppControlProxyTest, DeleteUninstallDisposedRule_0200, Function | MediumTest | Level1)
+{
+    sptr<MockRemoteObject> mockRemote = new MockRemoteObject();
+    AppControlProxy appControlProxy(mockRemote);
+    const std::string appId = "com.example.app";
+    const int32_t userId = 100;
+    int32_t appIndex = 0;
+
+    EXPECT_CALL(*mockRemote, SendRequest(
+        static_cast<uint32_t>(AppControlManagerInterfaceCode::DELETE_UNINSTALL_DISPOSED_RULE),
+        testing::_,
+        testing::_,
+        testing::_
+    )).WillOnce(testing::Return(ERR_OK));
+
+    ErrCode result = appControlProxy.DeleteUninstallDisposedRule(appId, appIndex, userId);
+    EXPECT_EQ(result, ERR_OK);
 }
 } // AppExecFwk
 } // OHOS

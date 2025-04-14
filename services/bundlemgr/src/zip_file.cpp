@@ -611,7 +611,7 @@ bool ZipFile::ExtractFile(const std::string &file, std::ostream &dest) const
 
     uint16_t extraSize = 0;
     if (!CheckCoherencyLocalHeader(zipEntry, extraSize)) {
-        APP_LOGE("check coherency local header failed");
+        APP_LOGE("check coherency local header failed ");
         return false;
     }
 
