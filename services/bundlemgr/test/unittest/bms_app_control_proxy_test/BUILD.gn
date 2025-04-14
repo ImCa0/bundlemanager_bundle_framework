@@ -35,7 +35,6 @@ ohos_unittest("BmsAppControlProxyTest") {
     "${base_path}:appexecfwk_base",
     "${common_path}:libappexecfwk_common",
     "${core_path}:appexecfwk_core",
-    "//third_party/googletest:gtest_main",
   ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrTool\"" ]
@@ -45,7 +44,7 @@ ohos_unittest("BmsAppControlProxyTest") {
     "ability_runtime:app_manager",
     "bundle_framework:appexecfwk_core",
     "c_utils:utils",
-    "googletest:gmock_main",
+    "googletest:gmock",
     "hilog:libhilog",
     "ipc:ipc_core",
     "samgr:samgr_proxy",

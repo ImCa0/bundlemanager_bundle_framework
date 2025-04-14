@@ -52,7 +52,7 @@ AppControlManagerHostImpl::~AppControlManagerHostImpl()
 ErrCode AppControlManagerHostImpl::AddAppInstallControlRule(const std::vector<std::string> &appIds,
     const AppInstallControlRuleType controlRuleType, int32_t userId)
 {
-    LOG_D(BMS_TAG_DEFAULT, "AddAppInstallControlRule startwxxxxxxxxx");
+    LOG_D(BMS_TAG_DEFAULT, "AddAppInstallControlRule startwxxxx");
     std::string callingName = GetCallingName();
     std::string ruleType = GetControlRuleType(controlRuleType);
     if (callingName.empty()) {
