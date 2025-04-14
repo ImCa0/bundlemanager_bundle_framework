@@ -45,13 +45,14 @@ ohos_unittest("BmsAppControlProxyTest") {
     "ability_runtime:app_manager",
     "bundle_framework:appexecfwk_core",
     "c_utils:utils",
-    "googletest:gmock",
-    "googletest:gmock_main",
-    "googletest:gtest",
-    "googletest:gtest_main",
     "hilog:libhilog",
     "ipc:ipc_core",
     "samgr:samgr_proxy",
+  ]
+
+  public_external_deps = [
+    "googletest:gmock_main",
+    "googletest:gtest_main",
   ]
 }
 
