@@ -278,6 +278,9 @@ void BundleInstaller::UninstallAndRecover(const std::string &bundleName, const I
         userIds = dataMgr->GetUserIds(bundleName);
     }
     for (auto userId : userIds) {
+        if (userId == Constants::U1) {
+            continue;
+        }
         userInstallParam.userId = userId;
         userInstallParam.SetIsUninstallAndRecover(true);
         resultCode = UninstallBundle(bundleName, userInstallParam);
@@ -285,6 +288,9 @@ void BundleInstaller::UninstallAndRecover(const std::string &bundleName, const I
         ResetInstallProperties();
     }
     for (auto userId : userIds) {
+        if (userId == Constants::U1) {
+            continue;
+        }
         userInstallParam.userId = userId;
         userInstallParam.installFlag = InstallFlag::REPLACE_EXISTING;
         resultCode = BaseBundleInstaller::Recover(bundleName, userInstallParam);
