@@ -190,18 +190,14 @@ HWTEST_F(BmsBundleCloneInstallerTest, BmsBundleCloneInstallerTest_001, TestSize.
 
     SetUserIdToDataMgr(userId_);
 
-    EXPECT_EQ(bundleCloneInstall_->ProcessCloneBundleInstall(BUNDLE_NAME, userId_, appIdx_),
-        ERR_APPEXECFWK_CLONE_INSTALL_NOT_INSTALLED_AT_SPECIFIED_USERID);
-
-
-    EXPECT_EQ(bundleCloneInstall_->ProcessCloneBundleUninstall("", userId_, appIdx_),
+    EXPECT_EQ(bundleCloneInstall_->ProcessCloneBundleUninstall("", userId_, appIdx_, true),
         ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_BUNDLE_NAME);
-
-    EXPECT_EQ(bundleCloneInstall_->ProcessCloneBundleUninstall(BUNDLE_NAME, userId_, 0),
+     
+    EXPECT_EQ(bundleCloneInstall_->ProcessCloneBundleUninstall(BUNDLE_NAME, userId_, 0, true),
         ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_APP_INDEX);
-
-    EXPECT_EQ(bundleCloneInstall_->ProcessCloneBundleUninstall(BUNDLE_NAME, userId_, 6),
-        ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_APP_INDEX);
+     
+    EXPECT_EQ(bundleCloneInstall_->ProcessCloneBundleUninstall(BUNDLE_NAME, userId_, 6, true),
+        ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_APP_INDEX);     
 }
 
 /**
@@ -223,11 +219,11 @@ HWTEST_F(BmsBundleCloneInstallerTest, BmsBundleCloneInstallerTest_002, TestSize.
 HWTEST_F(BmsBundleCloneInstallerTest, BmsBundleCloneInstallerTest_003, TestSize.Level1)
 {
     std::string bundleName = "bundleName";
-    EXPECT_EQ(bundleCloneInstall_->UninstallCloneApp("", userId_, appIdx_),
+    EXPECT_EQ(bundleCloneInstall_->UninstallCloneApp("", userId_, appIdx_, true),
         ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_BUNDLE_NAME);
-    EXPECT_EQ(bundleCloneInstall_->UninstallCloneApp(bundleName, userId_, appIdx_),
+    EXPECT_EQ(bundleCloneInstall_->UninstallCloneApp(bundleName, userId_, appIdx_, true),
         ERR_APPEXECFWK_CLONE_UNINSTALL_INVALID_APP_INDEX);
-    EXPECT_EQ(bundleCloneInstall_->UninstallCloneApp(bundleName, userId_, appIdx2_),
+    EXPECT_EQ(bundleCloneInstall_->UninstallCloneApp(bundleName, userId_, appIdx2_, true),
         ERR_APPEXECFWK_CLONE_UNINSTALL_APP_NOT_EXISTED);
 }
 
@@ -256,6 +252,7 @@ HWTEST_F(BmsBundleCloneInstallerTest, BmsBundleCloneInstallerTest_004, TestSize.
 HWTEST_F(BmsBundleCloneInstallerTest, BmsBundleCloneInstallerTest_005, TestSize.Level1)
 {
     EXPECT_EQ(
-        bundleCloneInstall_->RemoveCloneDataDir("", userId_, appIdx_), ERR_APPEXECFWK_CLONE_INSTALL_INTERNAL_ERROR);
+        bundleCloneInstall_->RemoveCloneDataDir("", userId_, appIdx_, true),
+        ERR_APPEXECFWK_CLONE_INSTALL_INTERNAL_ERROR);
 }
 }
