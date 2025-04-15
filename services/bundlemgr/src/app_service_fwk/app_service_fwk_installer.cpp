@@ -1009,6 +1009,12 @@ void AppServiceFwkInstaller::SendBundleSystemEvent(
 bool AppServiceFwkInstaller::CheckNeedInstall(const std::unordered_map<std::string, InnerBundleInfo> &infos,
     InnerBundleInfo &oldInfo, bool &isDowngrade)
 {
+    PreInstallBundleInfo preInstallBundleInfo;
+    if (dataMgr_->GetPreInstallBundleInfo(bundleName_, preInstallBundleInfo) &&
+        preInstallBundleInfo.GetU1Enable()) {
+        APP_LOGE("No install appservice in u1");
+        return false;
+    }
     if (infos.empty()) {
         APP_LOGW("innerbundleinfos is empty");
         return false;

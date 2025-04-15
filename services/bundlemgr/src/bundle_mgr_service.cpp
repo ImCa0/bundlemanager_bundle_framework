@@ -187,6 +187,7 @@ void BundleMgrService::InitBundleDataMgr()
         APP_LOGI("Create BundledataMgr");
         dataMgr_ = std::make_shared<BundleDataMgr>();
         dataMgr_->AddUserId(Constants::DEFAULT_USERID);
+        dataMgr_->AddUserId(Constants::U1);
     }
 }
 
@@ -364,6 +365,7 @@ void BundleMgrService::RegisterDataMgr(std::shared_ptr<BundleDataMgr> dataMgrImp
     dataMgr_ = dataMgrImpl;
     if (dataMgr_ != nullptr) {
         dataMgr_->AddUserId(Constants::DEFAULT_USERID);
+        dataMgr_->AddUserId(Constants::U1);
     }
 }
 
@@ -491,7 +493,7 @@ void BundleMgrService::CheckAllUser()
     APP_LOGI("Check all user start");
     std::set<int32_t> userIds = dataMgr_->GetAllUser();
     for (auto userId : userIds) {
-        if (userId == Constants::DEFAULT_USERID) {
+        if (userId == Constants::DEFAULT_USERID || userId == Constants::U1) {
             continue;
         }
 
