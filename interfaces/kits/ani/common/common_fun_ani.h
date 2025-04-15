@@ -27,6 +27,7 @@
 #include "bundle_mgr_interface.h"
 #include "bundle_resource_info.h"
 #include "install_param.h"
+#include "launcher_ability_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -148,6 +149,8 @@ public:
     static ani_object ConvertShortcutIntent(ani_env* env, const ShortcutIntent& shortcutIntent);
     static ani_object ConvertShortcutIntentParameter(ani_env* env, const std::pair<std::string, std::string>& item);
 
+    static ani_object ConvertLauncherAbilityInfo(ani_env* env, const LauncherAbilityInfo &launcherAbility);
+
     // Parse from ets to native
     static bool ParseShortcutInfo(ani_env* env, ani_object object, ShortcutInfo& shortcutInfo);
     static bool ParseShortcutIntent(ani_env* env, ani_object object, ShortcutIntent& shortcutIntent);
@@ -162,9 +165,9 @@ public:
     static bool ParseStrArray(ani_env* env, ani_object arrayObj, std::vector<std::string>& strings);
     static bool ParseInstallParam(ani_env* env, ani_object object, InstallParam& installParam);
     static bool ParseHashParams(ani_env* env, ani_object object, std::pair<std::string, std::string>& pair);
-    static bool ParseVerifyCodeParams(ani_env* env, ani_object object, std::pair<std::string, std::string>& pair);
     static bool ParsePgoParams(ani_env* env, ani_object object, std::pair<std::string, std::string>& pair);
-    
+    static bool ParseUninstallParam(ani_env* env, ani_object object, UninstallParam& uninstallParam);
+
     template<typename toType>
     static bool TryCastDoubleTo(const double fromValue, toType* toValue)
     {

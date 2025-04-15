@@ -50,6 +50,8 @@ constexpr const char* CLASSNAME_BUNDLERESINFO = "LbundleManager/BundleResourceIn
 constexpr const char* CLASSNAME_SHORTCUTINFO = "LbundleManager/ShortcutInfo/ShortcutInfoInner;";
 constexpr const char* CLASSNAME_SHORTCUTWANT = "LbundleManager/ShortcutInfo/ShortcutWantInner;";
 constexpr const char* CLASSNAME_SHORTCUT_PARAMETERITEM = "LbundleManager/ShortcutInfo/ParameterItemInner;";
+constexpr const char* CLASSNAME_LAUNCHER_ABILITY_INFO_INNER =
+    "LbundleManager/LauncherAbilityInfoInner/LauncherAbilityInfoInner;";
 
 constexpr const char* PROPERTYNAME_NAME = "name";
 constexpr const char* PROPERTYNAME_VENDOR = "vendor";
@@ -171,12 +173,11 @@ constexpr const char* PROPERTYNAME_TARGETBUNDLE = "targetBundle";
 constexpr const char* PROPERTYNAME_TARGETMODULE = "targetModule";
 constexpr const char* PROPERTYNAME_TARGETABILITY = "targetAbility";
 constexpr const char* PROPERTYNAME_PARAMETERS = "parameters";
+constexpr const char* PROPERTYNAME_ELEMENTNAME = "elementName";
+constexpr const char* PROPERTYNAME_USERID = "userId";
 constexpr const char* PROPERTYNAME_HASHPARAMS = "hashParams";
-constexpr const char* PROPERTYNAME_SIGNATUREFILEPATH = "signatureFilePath";
-constexpr const char* PROPERTYNAME_VERIFYCODEPARAMS = "verifyCodeParams";
 constexpr const char* PROPERTYNAME_PGOFILEPATH = "pgoFilePath";
 constexpr const char* PROPERTYNAME_PGOPARAMS = "pgoParams";
-constexpr const char* PROPERTYNAME_USERID = "userId";
 constexpr const char* PROPERTYNAME_SPECIFIEDDISTRIBUTIONTYPE = "specifiedDistributionType";
 constexpr const char* PROPERTYNAME_ISKEEPDATA = "isKeepData";
 constexpr const char* PROPERTYNAME_INSTALLFLAG = "installFlag";
@@ -621,10 +622,6 @@ ani_object CommonFunAni::ConvertAbilityInfo(ani_env* env, const AbilityInfo& abi
     // exported: boolean
     RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_EXPORTED, BoolToAniBoolean(abilityInfo.visible)));
 
-    // type: bundleManager.AbilityType
-    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_TYPE,
-        EnumUtils::EnumNativeToETS_BundleManager_AbilityType(env, static_cast<int32_t>(abilityInfo.type))));
-
     // orientation: bundleManager.DisplayOrientation
     RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_ORIENTATION,
         EnumUtils::EnumNativeToETS_BundleManager_DisplayOrientation(
@@ -638,18 +635,6 @@ ani_object CommonFunAni::ConvertAbilityInfo(ani_env* env, const AbilityInfo& abi
     ani_ref aPermissions = ConvertAniArrayString(env, abilityInfo.permissions);
     RETURN_NULL_IF_NULL(aPermissions);
     RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_PERMISSIONS, aPermissions));
-
-    // readPermission: string
-    RETURN_NULL_IF_FALSE(StringToAniStr(env, abilityInfo.readPermission, string));
-    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_READPERMISSION, string));
-
-    // writePermission: string
-    RETURN_NULL_IF_FALSE(StringToAniStr(env, abilityInfo.writePermission, string));
-    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_WRITEPERMISSION, string));
-
-    // uri: string
-    RETURN_NULL_IF_FALSE(StringToAniStr(env, abilityInfo.uri, string));
-    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_URI, string));
 
     // deviceTypes: Array<string>
     ani_ref aDeviceTypes = ConvertAniArrayString(env, abilityInfo.deviceTypes);
@@ -1448,6 +1433,42 @@ inline ani_object CommonFunAni::ConvertShortcutIntentParameter(
     return ConvertKeyValuePair(env, item, CLASSNAME_SHORTCUT_PARAMETERITEM);
 }
 
+
+ani_object CommonFunAni::ConvertLauncherAbilityInfo(ani_env* env, const LauncherAbilityInfo &launcherAbility)
+{
+    RETURN_NULL_IF_NULL(env);
+
+    ani_class cls = CreateClassByName(env, CLASSNAME_LAUNCHER_ABILITY_INFO_INNER);
+    RETURN_NULL_IF_NULL(cls);
+
+    ani_object object = CreateNewObjectByClass(env, cls);
+    RETURN_NULL_IF_NULL(object);
+
+    // applicationInfo: ApplicationInfo
+    ani_object aObject = ConvertApplicationInfo(env, launcherAbility.applicationInfo);
+    RETURN_NULL_IF_NULL(aObject);
+    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_APPLICATIONINFO, aObject));
+
+    // elementName: ElementName
+    ani_object aElementNameObject = ConvertElementName(env, launcherAbility.elementName);
+    RETURN_NULL_IF_NULL(aElementNameObject);
+    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_ELEMENTNAME, aElementNameObject));
+
+    // labelId: number
+    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_LABELID, launcherAbility.labelId));
+
+    // iconId: number
+    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_ICONID, launcherAbility.iconId));
+
+    // userId: number
+    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_USERID, launcherAbility.userId));
+
+    // installTime: number
+    RETURN_NULL_IF_FALSE(CallSetter(env, cls, object, PROPERTYNAME_INSTALLTIME, launcherAbility.installTime));
+
+    return object;
+}
+
 bool CommonFunAni::ParseShortcutInfo(ani_env* env, ani_object object, ShortcutInfo& shortcutInfo)
 {
     RETURN_FALSE_IF_NULL(env);
@@ -1591,11 +1612,6 @@ bool CommonFunAni::ParseHashParams(ani_env* env, ani_object object, std::pair<st
     return ParseKeyValuePairWithName(env, object, pair, PROPERTYNAME_MODULENAME, PROPERTYNAME_HASHVALUE);
 }
 
-bool CommonFunAni::ParseVerifyCodeParams(ani_env* env, ani_object object, std::pair<std::string, std::string>& pair)
-{
-    return ParseKeyValuePairWithName(env, object, pair, PROPERTYNAME_MODULENAME, PROPERTYNAME_SIGNATUREFILEPATH);
-}
-
 bool CommonFunAni::ParsePgoParams(ani_env* env, ani_object object, std::pair<std::string, std::string>& pair)
 {
     return ParseKeyValuePairWithName(env, object, pair, PROPERTYNAME_MODULENAME, PROPERTYNAME_PGOFILEPATH);
@@ -1613,14 +1629,6 @@ bool CommonFunAni::ParseInstallParam(ani_env* env, ani_object object, InstallPar
         RETURN_FALSE_IF_FALSE(ParseAniArray(env, array, hashParams, ParseHashParams));
         for (const auto& parameter : hashParams) {
             installParam.hashParams[parameter.first] = parameter.second;
-        }
-    }
-    // verifyCodeParams?
-    if (CallGetterOptional(env, object, PROPERTYNAME_VERIFYCODEPARAMS, &array)) {
-        std::vector<std::pair<std::string, std::string>> verifyCodeParams;
-        RETURN_FALSE_IF_FALSE(ParseAniArray(env, array, verifyCodeParams, ParseVerifyCodeParams));
-        for (const auto& parameter : verifyCodeParams) {
-            installParam.verifyCodeParams[parameter.first] = parameter.second;
         }
     }
     // pgoParams?
@@ -1668,7 +1676,7 @@ bool CommonFunAni::ParseInstallParam(ani_env* env, ani_object object, InstallPar
         APP_LOGW("Parse crowdtestDeadline failed,using default value");
     }
 
-    // sharedBundleDirPaths?: Array<String>
+    // sharedBundleDirPaths?: Array<string>
     if (CallGetterOptional(env, object, PROPERTYNAME_SHAREDBUNDLEDIRPATHS, &array)) {
         RETURN_FALSE_IF_FALSE(ParseStrArray(env, array, installParam.sharedBundleDirPaths));
     }
@@ -1687,6 +1695,24 @@ bool CommonFunAni::ParseInstallParam(ani_env* env, ani_object object, InstallPar
         installParam.specifiedDistributionType = AniStrToString(env, string);
     } else {
         APP_LOGW("Parse additionalInfo failed,using default value");
+    }
+    return true;
+}
+
+bool CommonFunAni::ParseUninstallParam(ani_env* env, ani_object object, UninstallParam& uninstallParam)
+{
+    RETURN_FALSE_IF_NULL(env);
+    RETURN_FALSE_IF_NULL(object);
+    ani_string string = nullptr;
+    // bundleName: string
+    RETURN_FALSE_IF_FALSE(CallGetter(env, object, PROPERTYNAME_BUNDLENAME, &string));
+    uninstallParam.bundleName = AniStrToString(env, string);
+    ani_int intValue = 0;
+    // versionCode?: number
+    if (CallGetterOptional(env, object, PROPERTYNAME_VERSIONCODE, &intValue)) {
+        uninstallParam.versionCode = intValue;
+    } else {
+        APP_LOGW("Parse crowdtestDeadline failed,using default value");
     }
     return true;
 }
