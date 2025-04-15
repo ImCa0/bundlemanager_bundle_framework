@@ -15,6 +15,7 @@
 
 #include "bundle_mgr_service_event_handler.h"
 
+#include <fstream>
 #include <sstream>
 #include <sys/stat.h>
 
@@ -218,6 +219,7 @@ void BMSEventHandler::BeforeBmsStart()
     if (!BundlePermissionMgr::Init()) {
         LOG_W(BMS_TAG_DEFAULT, "BundlePermissionMgr::Init failed");
     }
+    CreateUninstalledPreloadDir();
 
     EventReport::SendScanSysEvent(BMSEventType::BOOT_SCAN_START);
     if (SetParameter(BUNDLE_SCAN_PARAM, BUNDLE_SCAN_START) != 0) {
@@ -382,6 +384,7 @@ void BMSEventHandler::BundleRebootStartEvent()
         ProcessRebootQuickFixUnInstallAndRecover(QUICK_FIX_APP_RECOVER_FILE);
         CheckBundleProvisionInfo();
         CheckALLResourceInfo();
+        RemoveUninstalledPreloadFile();
     }
     // need process main bundle status
     BmsKeyEventMgr::ProcessMainBundleStatusFinally();
@@ -2997,11 +3000,14 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
         return;
     }
 
+    std::vector<BundleInfo> preloadBundleInfos;
     for (auto &loadIter : loadExistData_) {
         std::string bundleName = loadIter.first;
         BundleInfo hasInstalledInfo;
+        int32_t flag = static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE) |
+            static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_ABILITY);
         auto hasBundleInstalled = dataMgr->GetBundleInfo(
-            bundleName, static_cast<int32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_DISABLE),
+            bundleName, flag,
             hasInstalledInfo, Constants::ANY_USERID);
         auto listIter = hapParseInfoMap_.find(bundleName);
         if (listIter == hapParseInfoMap_.end()) {
@@ -3016,6 +3022,10 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
                 LOG_I(BMS_TAG_DEFAULT, "OTA uninstall preInstall bundleName:%{public}s succeed", bundleName.c_str());
                 std::string moduleName;
                 DeletePreInfoInDb(bundleName, moduleName, true);
+                if (hasBundleInstalled) {
+                   preloadBundleInfos.emplace_back(hasInstalledInfo); 
+                }
+                // SavePreloadAppUninstallInfo(loadIter.second, preloadBundleNames);
             }
 
             continue;
@@ -3048,8 +3058,56 @@ void BMSEventHandler::ProcessRebootBundleUninstall()
             DeletePreInfoInDb(bundleName, preBundlePath, false);
         }
     }
-
+    SaveUninstalledPreloadAppToFile(preloadBundleInfos);
     LOG_I(BMS_TAG_DEFAULT, "Reboot scan and OTA uninstall success");
+}
+
+void BMSEventHandler::SavePreloadAppUninstallInfo(const PreInstallBundleInfo &info,
+    std::vector<std::string> &preloadBundleNames)
+{
+    std::vector<std::string> bundlePaths = info.GetBundlePaths();
+    if (bundlePaths.empty()) {
+        LOG_W(BMS_TAG_DEFAULT, "bundleName:%{public}s bundle path is empty", info.GetBundleName().c_str());
+        return;
+    }
+    bool isPreloadApp = std::all_of(bundlePaths.begin(), bundlePaths.end(),
+        [] (const std::string &path) {
+            return path.find(ServiceConstants::PRELOAD_APP_DIR) == 0;
+        });
+    if (isPreloadApp) {
+        preloadBundleNames.emplace_back(info.GetBundleName());
+    }
+}
+
+void BMSEventHandler::SaveUninstalledPreloadAppToFile(const std::vector<BundleInfo> &preloadBundleInfos)
+{
+    if (preloadBundleInfos.empty()) {
+        return;
+    }
+    // LOG_I(BMS_TAG_DEFAULT, "save preload app:%{public}s", GetJsonStrFromInfo(preloadBundleNames).c_str());
+    std::string filePath = std::string(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH) +
+        ServiceConstants::UNINSTALLED_PRELOAD_PATH + ServiceConstants::UNINSTALLED_PRELOAD_FILE;
+    std::vector<nlohmann::json> jsonList;
+    for (const auto &bundleInfo : preloadBundleInfos) {
+        for (const auto &abilityInfo : bundleInfo.abilityInfos) {
+            nlohmann::json jsonData;
+            jsonData["bundleName"] = bundleInfo.name;
+            jsonData["moduleName"] = abilityInfo.moduleName;
+            jsonData["abilityName"] = abilityInfo.name;
+            jsonData["appIndex"] = abilityInfo.appIndex;
+            jsonList.emplace_back(jsonData);
+        }
+    }
+    nlohmann::json bundleListJson;
+    bundleListJson[ServiceConstants::UNINSTALL_PRELOAD_LIST] = jsonList;
+    
+    std::ofstream out(filePath, std::ios::trunc);
+    if (!out.is_open()) {
+        LOG_E(BMS_TAG_DEFAULT, "save uninstalled preload app failed, errno: %{public}d", errno);
+        return;
+    }
+    out << bundleListJson.dump();
+    out.close();
 }
 
 bool BMSEventHandler::InnerProcessUninstallModule(const BundleInfo &bundleInfo,
@@ -4606,6 +4664,33 @@ bool BMSEventHandler::SaveBmsSystemTimeForShortcut()
     }
     LOG_I(BMS_TAG_DEFAULT, "save BMS_SYSTEM_TIME_FOR_SHORTCUT succeed");
     return true;
+}
+
+void BMSEventHandler::CreateUninstalledPreloadDir()
+{
+    std::string path = std::string(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH) +
+        ServiceConstants::UNINSTALLED_PRELOAD_PATH;
+    bool isExist = false;
+    if (InstalldClient::GetInstance()->IsExistDir(path, isExist) != ERR_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "path:%{public}s IsExistDir failed", path.c_str());
+        return;
+    }
+    if (!isExist) {
+        ErrCode ret = InstalldClient::GetInstance()->CreateBundleDir(path);
+        if (ret != ERR_OK) {
+            LOG_E(BMS_TAG_DEFAULT, "create uninstalled preload dir %{public}d failed", ret);
+        }
+    }
+}
+
+void BMSEventHandler::RemoveUninstalledPreloadFile()
+{
+    std::string path = std::string(ServiceConstants::BUNDLE_MANAGER_SERVICE_PATH) +
+        ServiceConstants::UNINSTALLED_PRELOAD_PATH + ServiceConstants::UNINSTALLED_PRELOAD_FILE;
+    ErrCode ret = InstalldClient::GetInstance()->RemoveDir(path);
+    if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "remove uninstalled preload file %{public}d failed", ret);
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

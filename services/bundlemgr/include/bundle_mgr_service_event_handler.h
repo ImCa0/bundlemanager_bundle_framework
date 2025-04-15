@@ -673,6 +673,11 @@ private:
         int32_t userId);
     void CheckAllBundleEl1ShaderCacheLocal();
     void CleanAllBundleEl1ShaderCacheLocal();
+    void SavePreloadAppUninstallInfo(const PreInstallBundleInfo &info,
+        std::vector<std::string> &preloadBundleNames);
+    void SaveUninstalledPreloadAppToFile(const std::vector<BundleInfo> &preloadBundleInfos);
+    void CreateUninstalledPreloadDir();
+    void RemoveUninstalledPreloadFile();
     // Used to mark Whether trigger OTA check
     bool needRebootOta_ = false;
     // Used to notify bundle scan status
