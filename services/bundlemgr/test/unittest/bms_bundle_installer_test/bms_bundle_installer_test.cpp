@@ -556,7 +556,7 @@ bool BmsBundleInstallerTest::CheckShaderCachePathExist(const std::string &bundle
     if (access(newShaderCachePath.c_str(), F_OK) == 0) {
         isExist = true;
     } else {
-        LOG_E(BMS_TAG_INSTALLD, "senlin %{public}s can not access, errno: %{public}d",
+        LOG_E(BMS_TAG_INSTALLD, "%{public}s can not access, errno: %{public}d",
             newShaderCachePath.c_str(), errno);
     }
     return isExist;
