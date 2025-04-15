@@ -48,6 +48,7 @@ constexpr const char* ALLOW_MISSION_NOT_CLEARED = "allowMissionNotCleared";
 constexpr const char* ALLOW_APP_USE_PRIVILEGE_EXTENSION = "allowAppUsePrivilegeExtension";
 constexpr const char* ALLOW_FORM_VISIBLE_NOTIFY = "allowFormVisibleNotify";
 constexpr const char* ALLOW_APP_SHARE_LIBRARY = "allowAppShareLibrary";
+constexpr const char* ALLOW_U1_ENABLE = "allowU1Enable";
 constexpr const char* ALLOW_ENABLE_NOTIFICATION = "allowEnableNotification";
 constexpr const char* ALLOW_APP_RUN_WHEN_DEVICE_FIRST_LOCKED = "allowAppRunWhenDeviceFirstLocked";
 constexpr const char* RESOURCES_APPLY = "resourcesApply";
@@ -355,6 +356,12 @@ ErrCode PreBundleProfile::TransformTo(
             parseResult);
         BMSJsonUtil::GetBoolValueIfFindKey(array,
             jsonObjectEnd,
+            ALLOW_U1_ENABLE,
+            preBundleConfigInfo.u1Enable,
+            false,
+            parseResult);
+        BMSJsonUtil::GetBoolValueIfFindKey(array,
+            jsonObjectEnd,
             ALLOW_ENABLE_NOTIFICATION,
             preBundleConfigInfo.allowEnableNotification,
             false,
@@ -400,6 +407,9 @@ ErrCode PreBundleProfile::TransformTo(
         }
         if (array.find(ALLOW_APP_SHARE_LIBRARY) != jsonObjectEnd) {
             preBundleConfigInfo.existInJsonFile.push_back(ALLOW_APP_SHARE_LIBRARY);
+        }
+        if (array.find(ALLOW_U1_ENABLE) != jsonObjectEnd) {
+            preBundleConfigInfo.existInJsonFile.push_back(ALLOW_U1_ENABLE);
         }
         if (array.find(ALLOW_ENABLE_NOTIFICATION) != jsonObjectEnd) {
             preBundleConfigInfo.existInJsonFile.push_back(ALLOW_ENABLE_NOTIFICATION);

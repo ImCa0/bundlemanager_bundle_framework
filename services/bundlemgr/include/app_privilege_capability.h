@@ -31,6 +31,7 @@ struct AppPrivilegeCapability {
     bool formVisibleNotify = false;
     bool appShareLibrary = false;
     bool allowEnableNotification = false;
+    bool u1Enable = false;
 
     std::string ToString()
     {
@@ -43,6 +44,7 @@ struct AppPrivilegeCapability {
             + ", hideDesktopIcon = " + BundleUtil::GetBoolStrVal(hideDesktopIcon)
             + ", formVisibleNotify = " + BundleUtil::GetBoolStrVal(formVisibleNotify)
             + ", appShareLibrary = " + BundleUtil::GetBoolStrVal(appShareLibrary)
+            + ", u1Enable = " + BundleUtil::GetBoolStrVal(u1Enable)
             + ", allowEnableNotification = " + BundleUtil::GetBoolStrVal(allowEnableNotification) + "]";
     }
 };

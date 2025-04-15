@@ -88,6 +88,7 @@ constexpr const char* DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
 constexpr const char* SKILL_URI_SCHEME_HTTPS = "https";
 constexpr const char* LIBS_TMP = "libs_tmp";
 constexpr const char* PRIVILEGE_ALLOW_HDC_INSTALL = "AllowHdcInstall";
+constexpr const char* PRIVILEGE_ALLOW_U1_ENABLE = "AllowU1Enable";
 
 #ifdef STORAGE_SERVICE_ENABLE
 #ifdef QUOTA_PARAM_SET_ENABLE
@@ -1123,6 +1124,49 @@ ErrCode BaseBundleInstaller::CheckSingleton(const InnerBundleInfo &info, const i
     return ERR_OK;
 }
 
+ErrCode BaseBundleInstaller::CheckU1Enable(const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
+    const InnerBundleInfo &info, const int32_t userId)
+{
+    if (userId != Constants::U1) {
+        return ERR_OK;
+    }
+    std::string bundleName = info.GetBundleName();
+    
+    bool u1Enable = false;
+    PreInstallBundleInfo preInstallBundleInfo;
+    preInstallBundleInfo.SetBundleName(bundleName);
+    if (dataMgr_->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo)) {
+        u1Enable = preInstallBundleInfo.GetU1Enable();
+    } else {
+        if (hapVerifyRes.empty()) {
+            LOG_W(BMS_TAG_INSTALLER, "hapVerifyRes empty");
+            return ERR_APPEXECFWK_HAP_VERIFY_RES_EMPTY;
+        }
+        Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes.begin()->GetProvisionInfo();
+        auto privileges = provisionInfo.appPrivilegeCapabilities;
+        if (find(privileges.begin(), privileges.end(), PRIVILEGE_ALLOW_U1_ENABLE) != privileges.end()) {
+            u1Enable = true;
+        }
+        // save u1Enable in preinstallbundleinfo
+        preInstallBundleInfo.SetU1Enable(u1Enable);
+        if (!dataMgr_->SavePreInstallBundleInfo(bundleName, preInstallBundleInfo)) {
+            LOG_W(BMS_TAG_DEFAULT, "SetU1Enable, update preinstall DB fail -n %{public}s",
+                bundleName.c_str());
+        }
+    }
+
+    bool isSingleton = info.IsSingleton();
+    // u1enable app can only be installed in U1 and U1 can only install u1enable app.
+    if ((u1Enable && (userId != Constants::U1 || isSingleton)) ||
+        (!u1Enable && (userId == Constants::U1))) {
+        LOG_E(BMS_TAG_INSTALLER, "u1Enable:%{public}d singleton:%{public}d -s: %{public}s -u: %{public}d not matched",
+            u1Enable, isSingleton, bundleName.c_str(), userId);
+        return ERR_APPEXECFWK_INSTALL_U1_WITH_NO_ENABLE;
+    }
+    return ERR_OK;
+}
+
+
 ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string> &inBundlePaths,
     const InstallParam &installParam, const Constants::AppType appType, int32_t &uid, bool isRecover)
 {
@@ -1189,6 +1233,10 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     std::unordered_map<std::string, InnerBundleInfo> newInfos;
     result = ParseHapFiles(bundlePaths, installParam, appType, hapVerifyResults, newInfos);
     CHECK_RESULT(result, "parse haps file failed %{public}d");
+    
+    result = CheckU1Enable(hapVerifyResults, newInfos.begin()->second, userId_);
+    CHECK_RESULT(result, "CheckU1Enable failed %{public}d");
+    
     if (userId_ == Constants::DEFAULT_USERID && installParam.isDataPreloadHap &&
         installParam.appIdentifier != appIdentifier_) {
         result = ERR_APPEXECFWK_INSTALL_VERIFICATION_FAILED;

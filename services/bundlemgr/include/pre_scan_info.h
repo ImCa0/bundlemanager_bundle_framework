@@ -42,6 +42,7 @@ struct PreBundleConfigInfo {
     bool appShareLibrary = false;
     bool allowEnableNotification = false;
     bool allowAppRunWhenDeviceFirstLocked = false;
+    bool u1Enable = false;
     std::string bundleName;
     std::vector<std::string> allowCommonEvent;
     std::vector<std::string> appSignature;
@@ -69,6 +70,7 @@ struct PreBundleConfigInfo {
         userDataClearable = true;
         hideDesktopIcon = false;
         appShareLibrary = false;
+        u1Enable = false;
         allowEnableNotification = false;
         allowAppRunWhenDeviceFirstLocked = false;
         allowCommonEvent.clear();
@@ -93,6 +95,7 @@ struct PreBundleConfigInfo {
             + ", userDataClearable = " + GetBoolStrVal(userDataClearable)
             + ", hideDesktopIcon = " + GetBoolStrVal(hideDesktopIcon)
             + ", appShareLibrary = " + GetBoolStrVal(appShareLibrary)
+            + ", u1Enable = " + GetBoolStrVal(u1Enable)
             + ", allowAppRunWhenDeviceFirstLocked = " + GetBoolStrVal(allowAppRunWhenDeviceFirstLocked)
             + ", allowEnableNotification = " + GetBoolStrVal(allowEnableNotification) + "]";
     }
