@@ -41,7 +41,6 @@ constexpr const char* QUICK_FIX_APP_PATH = "/data/update/quickfix/app/temp/cold"
 constexpr const char* ACCESSTOKEN_PROCESS_NAME = "accesstoken_service";
 constexpr const char* PRELOAD_APP = "/preload/app/";
 constexpr const char* MULTIUSER_INSTALL_THIRD_PRELOAD_APP = "const.bms.multiUserInstallThirdPreloadApp";
-constexpr const char* LOG_PATH = "/log/";
 
 class UserReceiverImpl : public StatusReceiverHost {
 public:
@@ -146,9 +145,6 @@ ErrCode BundleUserMgrHostImpl::CreateNewUser(int32_t userId, const std::vector<s
         EventReport::SendUserSysEvent(UserEventType::CREATE_END, userId);
     }
     APP_LOGI("CreateNewUser end userId: (%{public}d)", userId);
-    if (userId == Constants::START_USERID) {
-        CheckBackUpFirstBootLog();
-    }
     return ERR_OK;
 }
 
@@ -225,6 +221,7 @@ void BundleUserMgrHostImpl::OnCreateNewUser(int32_t userId, bool needToSkipPreBu
         BMSEventHandler::ProcessRebootQuickFixBundleInstall(QUICK_FIX_APP_PATH, false);
     }
     IPCSkeleton::SetCallingIdentity(identity);
+    CheckSystemHspInstallPath();
 }
 
 bool BundleUserMgrHostImpl::GetAllPreInstallBundleInfos(
@@ -277,6 +274,34 @@ bool BundleUserMgrHostImpl::GetAllPreInstallBundleInfos(
     }
 
     return !preInstallBundleInfos.empty();
+}
+
+void BundleUserMgrHostImpl::CheckSystemHspInstallPath()
+{
+    LOG_I(BMS_TAG_DEFAULT, "start");
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return;
+    }
+    
+    std::map<std::string, InnerBundleInfo> infos = dataMgr->GetAllInnerBundleInfos();
+    for (auto &infoPair : infos) {
+        auto &info = infoPair.second;
+        std::string bundleName = info.GetBundleName();
+        BundleType type = info.GetApplicationBundleType();
+        if (type != BundleType::APP_SERVICE_FWK) {
+            continue;
+        }
+        std::string installPath = info.GetAppCodePath();
+        bool isExist = false;
+        ErrCode result = InstalldClient::GetInstance()->IsExistDir(installPath, isExist);
+        if (result != ERR_OK || !isExist) {
+            APP_LOGE("set parameter BOOT_FAIL_ERR false");
+            OHOS::system::SetParameter(ServiceConstants::BOOT_FAIL_ERR, "true");
+            return;
+        }
+    }
 }
 
 void BundleUserMgrHostImpl::GetAdditionalBundleInfos(std::set<PreInstallBundleInfo> &preInstallBundleInfos)
@@ -604,13 +629,6 @@ void BundleUserMgrHostImpl::SavePreInstallException(const std::string &bundleNam
     }
 
     preInstallExceptionMgr->SavePreInstallExceptionBundleName(bundleName);
-}
-
-void BundleUserMgrHostImpl::CheckBackUpFirstBootLog()
-{
-    APP_LOGI("start");
-    InstalldClient::GetInstance()->BackUpFirstBootLog();
-    return;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
