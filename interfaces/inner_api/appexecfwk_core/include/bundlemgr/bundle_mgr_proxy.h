@@ -402,6 +402,15 @@ public:
     virtual ErrCode QueryLauncherAbilityInfos(
         const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfo) override;
     /**
+     * @brief Public interface query the AbilityInfo of list by the given Wants.
+     * @param bundleName Indicates the bundle name.
+     * @param userId Indicates the user ID.
+     * @param abilityInfos Indicates the obtained AbilityInfos object.
+     * @return Returns ERR_OK if the AbilityInfos is successfully obtained; returns errCode otherwise.
+     */
+    virtual ErrCode GetLauncherAbilityInfoSync(
+        const std::string &bundleName, int32_t userId, std::vector<AbilityInfo> &abilityInfo) override;
+    /**
      * @brief Query the AbilityInfo of list for all service on launcher.
      * @param userId Indicates the information of the user.
      * @param abilityInfos Indicates the obtained AbilityInfos object.
@@ -485,16 +494,6 @@ public:
      */
     virtual ErrCode GetBundleArchiveInfoV9(
         const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo) override;
-    /**
-     * @brief Obtains information about an application bundle contained in an ohos Ability Package (HAP).
-     * @param hapFilePath Indicates the absolute file path of the HAP.
-     * @param fd Indicates the FileDescriptor.
-     * @param flags Indicates the information contained in the BundleInfo object to be returned.
-     * @param bundleInfo Indicates the obtained BundleInfo object.
-     * @return Returns ERR_OK if this function is successfully called; returns errCode otherwise.
-     */
-    virtual ErrCode GetBundleArchiveInfoExt(
-        const std::string &hapFilePath, int32_t fd, int32_t flags, BundleInfo &bundleInfo) override;
     /**
      * @brief Obtain the HAP module info of a specific ability through the proxy object.
      * @param abilityInfo Indicates the ability.
@@ -947,6 +946,9 @@ public:
 #ifdef BUNDLE_FRAMEWORK_APP_CONTROL
     virtual sptr<IAppControlMgr> GetAppControlProxy() override;
 #endif
+
+    virtual sptr<IBundleMgrExt> GetBundleMgrExtProxy() override;
+    
     virtual ErrCode SetDebugMode(bool isDebug) override;
 
     virtual bool VerifySystemApi(int32_t beginApiVersion = Constants::INVALID_API_VERSION) override;
@@ -973,6 +975,9 @@ public:
         std::string &specifiedDistributionType) override;
 
     virtual ErrCode GetAdditionalInfo(const std::string &bundleName,
+        std::string &additionalInfo) override;
+
+    virtual ErrCode GetAdditionalInfoForAllUser(const std::string &bundleName,
         std::string &additionalInfo) override;
 
     virtual ErrCode SetExtNameOrMIMEToApp(const std::string &bundleName, const std::string &moduleName,
@@ -1149,12 +1154,28 @@ public:
 
     virtual ErrCode GetBundleNameByAppId(const std::string &appId, std::string &bundleName) override;
 
+    virtual ErrCode GetAllPluginInfo(const std::string &hostBundleName, int32_t userId,
+        std::vector<PluginBundleInfo> &pluginBundleInfos) override;
+
+    virtual ErrCode GetPluginInfosForSelf(std::vector<PluginBundleInfo> &pluginBundleInfos) override;
+
+    virtual ErrCode RegisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback) override;
+
+    virtual ErrCode UnregisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback) override;
+
     virtual ErrCode GetDirByBundleNameAndAppIndex(const std::string &bundleName, const int32_t appIndex,
         std::string &dataDir) override;
 
     virtual ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) override;
 
     virtual ErrCode SetAppDistributionTypes(std::set<AppDistributionTypeEnum> &appDistributionTypeEnums) override;
+
+    virtual ErrCode GetPluginAbilityInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+        const std::string &pluginModuleName, const std::string &pluginAbilityName,
+        const int32_t userId, AbilityInfo &abilityInfo) override;
+    
+    virtual ErrCode GetPluginHapModuleInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+        const std::string &pluginModuleName, const int32_t userId, HapModuleInfo &hapModuleInfo) override;
 private:
     /**
      * @brief Send a command message from the proxy object.

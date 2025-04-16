@@ -185,7 +185,7 @@ ErrCode BundleParser::ParseSysCap(const std::string &pathName, std::vector<std::
     }
 
     if (!bundleExtractor.HasEntry(SYSCAP_NAME)) {
-        APP_LOGI("Rpcid.sc is not exist, and do not need verification sysCaps");
+        APP_LOGD("Rpcid.sc is not exist, and do not need verification sysCaps");
         return ERR_APPEXECFWK_PARSE_RPCID_FAILED;
     }
 
@@ -288,6 +288,29 @@ ErrCode BundleParser::ParseDefaultPermission(
 
     DefaultPermissionProfile profile;
     return profile.TransformTo(jsonBuf, defaultPermissions);
+}
+
+std::map<std::string, std::string> BundleParser::ParseAclExtendedMap(const std::string &appServiceCapabilities)
+{
+    std::map<std::string, std::string> aclExtendedMap;
+    if (appServiceCapabilities.empty()) {
+        APP_LOGD("appServiceCapabilities is empty");
+        return aclExtendedMap;
+    }
+    APP_LOGI("ParseAclExtendedMap from %{private}s", appServiceCapabilities.c_str());
+    nlohmann::json jsonBuf = nlohmann::json::parse(appServiceCapabilities, nullptr, false);
+    if (jsonBuf.is_discarded()) {
+        APP_LOGE("json file discarded");
+        return aclExtendedMap;
+    }
+    if (!jsonBuf.is_object()) {
+        APP_LOGE("jsonBuf is not object");
+        return aclExtendedMap;
+    }
+    for (const auto& [key, value] : jsonBuf.items()) {
+        aclExtendedMap[key] = value.is_string() ? value.get<std::string>() : value.dump();
+    }
+    return aclExtendedMap;
 }
 
 ErrCode BundleParser::ParseExtTypeConfig(

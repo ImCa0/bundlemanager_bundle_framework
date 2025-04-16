@@ -85,6 +85,7 @@ constexpr const char* MODULE_DEVICE_TYPES = "deviceTypes";
 constexpr const char* MODULE_VIRTUAL_MACHINE = "virtualMachine";
 constexpr const char* MODULE_UI_SYNTAX = "uiSyntax";
 constexpr const char* MODULE_PAGES = "pages";
+constexpr const char* MODULE_SYSTEM_THEME = "systemTheme";
 constexpr const char* MODULE_META_DATA = "metadata";
 constexpr const char* MODULE_REQUEST_PERMISSIONS = "requestPermissions";
 constexpr const char* MODULE_DEFINE_PERMISSIONS = "definePermissions";
@@ -130,6 +131,7 @@ constexpr const char* EXT_RESOURCE_FILE_PATH = "filePath";
 constexpr const char* DEVELOPER_ID = "developerId";
 constexpr const char* ODID = "odid";
 constexpr const char* UNINSTALL_STATE = "uninstallState";
+constexpr const char* PLUGIN_BUNDLE_INFOS = "pluginBundleInfos";
 constexpr int8_t SINGLE_HSP_VERSION = 1;
 const std::map<std::string, IsolationMode> ISOLATION_MODE_MAP = {
     {"isolationOnly", IsolationMode::ISOLATION_ONLY},
@@ -148,6 +150,8 @@ constexpr const char* MODULE_APP_STARTUP = "appStartup";
 constexpr const char* MODULE_HWASAN_ENABLED = "hwasanEnabled";
 constexpr const char* MODULE_UBSAN_ENABLED = "ubsanEnabled";
 constexpr const char* MODULE_DEBUG = "debug";
+constexpr const char* MODULE_ABILITY_SRC_ENTRY_DELEGATOR = "abilitySrcEntryDelegator";
+constexpr const char* MODULE_ABILITY_STAGE_SRC_ENTRY_DELEGATOR = "abilityStageSrcEntryDelegator";
 constexpr uint32_t PREINSTALL_SOURCE_CLEAN_MASK = ~0B1110;
 constexpr int32_t CPM_KEY_NOT_EXIST = 0x7A000005;
 
@@ -322,6 +326,7 @@ InnerBundleInfo &InnerBundleInfo::operator=(const InnerBundleInfo &info)
     this->developerId_ = info.developerId_;
     this->odid_ = info.odid_;
     this->uninstallState_ = info.uninstallState_;
+    this->pluginBundleInfos_ = info.pluginBundleInfos_;
     return *this;
 }
 
@@ -348,6 +353,8 @@ void to_json(nlohmann::json &jsonObject, const DefinePermission &definePermissio
         {Profile::DEFINEPERMISSION_AVAILABLE_LEVEL, definePermission.availableLevel},
         {Profile::DEFINEPERMISSION_PROVISION_ENABLE, definePermission.provisionEnable},
         {Profile::DEFINEPERMISSION_DISTRIBUTED_SCENE_ENABLE, definePermission.distributedSceneEnable},
+        {Profile::DEFINEPERMISSION_IS_KERNEL_EFFECT, definePermission.isKernelEffect},
+        {Profile::DEFINEPERMISSION_HAS_VALUE, definePermission.hasValue},
         {Profile::LABEL, definePermission.label},
         {Profile::LABEL_ID, definePermission.labelId},
         {Profile::DESCRIPTION, definePermission.description},
@@ -400,6 +407,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_VIRTUAL_MACHINE, info.virtualMachine},
         {MODULE_UI_SYNTAX, info.uiSyntax},
         {MODULE_PAGES, info.pages},
+        {MODULE_SYSTEM_THEME, info.systemTheme},
         {MODULE_META_DATA, info.metadata},
         {MODULE_HNP_PACKAGE, info.hnpPackages},
         {MODULE_REQUEST_PERMISSIONS, info.requestPermissions},
@@ -437,6 +445,8 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_TSAN_ENABLED, info.tsanEnabled},
         {MODULE_PACKAGE_NAME, info.packageName},
         {MODULE_APP_STARTUP, info.appStartup},
+        {MODULE_ABILITY_SRC_ENTRY_DELEGATOR, info.abilitySrcEntryDelegator},
+        {MODULE_ABILITY_STAGE_SRC_ENTRY_DELEGATOR, info.abilityStageSrcEntryDelegator},
         {MODULE_HWASAN_ENABLED, static_cast<bool>(info.innerModuleInfoFlag &
             InnerBundleInfo::GetSanitizerFlag(GetInnerModuleInfoFlag::GET_INNER_MODULE_INFO_WITH_HWASANENABLED))},
         {MODULE_UBSAN_ENABLED, static_cast<bool>(info.innerModuleInfoFlag &
@@ -485,6 +495,7 @@ void InnerBundleInfo::ToJson(nlohmann::json &jsonObject) const
     jsonObject[OVERLAY_TYPE] = overlayType_;
     jsonObject[APPLY_QUICK_FIX_FREQUENCY] = applyQuickFixFrequency_;
     jsonObject[DATA_GROUP_INFOS] = dataGroupInfos_;
+    jsonObject[PLUGIN_BUNDLE_INFOS] = pluginBundleInfos_;
     jsonObject[DEVELOPER_ID] = developerId_;
     jsonObject[ODID] = odid_;
     jsonObject[UNINSTALL_STATE] = uninstallState_;
@@ -719,6 +730,12 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         jsonObjectEnd,
         MODULE_PAGES,
         info.pages,
+        false,
+        parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        MODULE_SYSTEM_THEME,
+        info.systemTheme,
         false,
         parseResult);
     GetValueIfFindKey<std::vector<Metadata>>(jsonObject,
@@ -971,6 +988,18 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         info.appStartup,
         false,
         parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        MODULE_ABILITY_SRC_ENTRY_DELEGATOR,
+        info.abilitySrcEntryDelegator,
+        false,
+        parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        MODULE_ABILITY_STAGE_SRC_ENTRY_DELEGATOR,
+        info.abilityStageSrcEntryDelegator,
+        false,
+        parseResult);
     BMSJsonUtil::GetBoolValueIfFindKey(jsonObject,
         jsonObjectEnd,
         MODULE_HWASAN_ENABLED,
@@ -1096,6 +1125,18 @@ void from_json(const nlohmann::json &jsonObject, DefinePermission &definePermiss
         jsonObjectEnd,
         Profile::DEFINEPERMISSION_DISTRIBUTED_SCENE_ENABLE,
         definePermission.distributedSceneEnable,
+        false,
+        parseResult);
+    BMSJsonUtil::GetBoolValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        Profile::DEFINEPERMISSION_IS_KERNEL_EFFECT,
+        definePermission.isKernelEffect,
+        false,
+        parseResult);
+    BMSJsonUtil::GetBoolValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        Profile::DEFINEPERMISSION_HAS_VALUE,
+        definePermission.hasValue,
         false,
         parseResult);
     BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
@@ -1401,6 +1442,14 @@ int32_t InnerBundleInfo::FromJson(const nlohmann::json &jsonObject)
         false,
         parseResult,
         ArrayType::NOT_ARRAY);
+    GetValueIfFindKey<std::unordered_map<std::string, PluginBundleInfo>>(jsonObject,
+        jsonObjectEnd,
+        PLUGIN_BUNDLE_INFOS,
+        pluginBundleInfos_,
+        JsonType::OBJECT,
+        false,
+        parseResult,
+        ArrayType::NOT_ARRAY);
     BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
         jsonObjectEnd,
         DEVELOPER_ID,
@@ -1474,6 +1523,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(
     hapInfo.bundleName = baseApplicationInfo_->bundleName;
     hapInfo.mainElementName = it->second.mainAbility;
     hapInfo.pages = it->second.pages;
+    hapInfo.systemTheme = it->second.systemTheme;
     hapInfo.process = it->second.process;
     hapInfo.resourcePath = it->second.moduleResPath;
     hapInfo.srcEntrance = it->second.srcEntrance;
@@ -1539,6 +1589,8 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(
     hapInfo.routerMap = it->second.routerMap;
     hapInfo.appEnvironments = it->second.appEnvironments;
     hapInfo.packageName = it->second.packageName;
+    hapInfo.abilitySrcEntryDelegator = it->second.abilitySrcEntryDelegator;
+    hapInfo.abilityStageSrcEntryDelegator = it->second.abilityStageSrcEntryDelegator;
     return hapInfo;
 }
 
@@ -2238,6 +2290,7 @@ void InnerBundleInfo::GetApplicationInfo(int32_t flags, int32_t userId, Applicat
         RemoveDuplicateName(appInfo.permissions);
     }
     appInfo.appIndex = appIndex;
+    appInfo.hasPlugin = innerBundleUserInfo.installedPluginSet.empty() ? false : true;
     // The label and icon are first used under main ability
     AdaptMainLauncherResourceInfo(appInfo);
 
@@ -2296,6 +2349,7 @@ ErrCode InnerBundleInfo::GetApplicationInfoV9(int32_t flags, int32_t userId, App
     if (!appInfo.permissions.empty()) {
         RemoveDuplicateName(appInfo.permissions);
     }
+    appInfo.hasPlugin = innerBundleUserInfo.installedPluginSet.empty() ? false : true;
     // The label and icon are first used under main ability
     AdaptMainLauncherResourceInfo(appInfo);
 
@@ -4865,6 +4919,227 @@ void InnerBundleInfo::SetDFXParamStatus()
     SetTsanEnabled(IsTsanEnabled());
     SetHwasanEnabled(IsHwasanEnabled());
     SetUbsanEnabled(IsUbsanEnabled());
+}
+
+bool InnerBundleInfo::ConvertPluginBundleInfo(const std::string &bundleName,
+    PluginBundleInfo &pluginBundleInfo) const
+{
+    pluginBundleInfo.pluginBundleName = GetBundleName();
+    pluginBundleInfo.versionCode = baseBundleInfo_->versionCode;
+    pluginBundleInfo.versionName = baseBundleInfo_->versionName;
+    pluginBundleInfo.label = baseApplicationInfo_->label;
+    pluginBundleInfo.appIdentifier = GetAppIdentifier();
+    pluginBundleInfo.appId = baseBundleInfo_->appId;
+    pluginBundleInfo.icon = baseApplicationInfo_->icon;
+    pluginBundleInfo.labelId = baseApplicationInfo_->labelId;
+    pluginBundleInfo.iconId = baseApplicationInfo_->iconId;
+    pluginBundleInfo.codePath = baseApplicationInfo_->codePath;
+    pluginBundleInfo.nativeLibraryPath = bundleName + ServiceConstants::PATH_SEPARATOR +
+        baseApplicationInfo_->nativeLibraryPath;
+    pluginBundleInfo.abilityInfos.insert(baseAbilityInfos_.begin(), baseAbilityInfos_.end());
+    pluginBundleInfo.appInfo = *baseApplicationInfo_;
+    for (const auto &info : innerModuleInfos_) {
+        PluginModuleInfo pluginModuleInfo;
+        pluginModuleInfo.moduleName = info.second.name;
+        pluginModuleInfo.hapPath = info.second.hapPath;
+        pluginModuleInfo.cpuAbi = info.second.cpuAbi;
+        pluginModuleInfo.nativeLibraryPath = bundleName + ServiceConstants::PATH_SEPARATOR +
+            info.second.nativeLibraryPath;
+        pluginModuleInfo.nativeLibraryFileNames = info.second.nativeLibraryFileNames;
+        pluginModuleInfo.descriptionId = info.second.descriptionId;
+        pluginModuleInfo.description = info.second.description;
+        pluginModuleInfo.compressNativeLibs = info.second.compressNativeLibs;
+        pluginModuleInfo.isLibIsolated =  info.second.isLibIsolated;
+        pluginModuleInfo.packageName = info.second.packageName;
+        pluginBundleInfo.pluginModuleInfos.emplace_back(pluginModuleInfo);
+    }
+    return true;
+}
+
+bool InnerBundleInfo::AddPluginBundleInfo(const PluginBundleInfo &pluginBundleInfo, const int32_t userId)
+{
+    auto &key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        APP_LOGE("add pluginBundleInfo:%{public}s failed, userId: %{public}d not found in bundleName:%{public}s",
+            pluginBundleInfo.pluginBundleName.c_str(), userId, GetBundleName().c_str());
+        return false;
+    }
+    auto &pluginSet = infoItem->second.installedPluginSet;
+    pluginSet.insert(pluginBundleInfo.pluginBundleName);
+    pluginBundleInfos_[pluginBundleInfo.pluginBundleName] = pluginBundleInfo;
+    APP_LOGD("bundleName: %{public}s add plugin info, userId: %{public}d, plugin:%{public}s",
+        GetBundleName().c_str(), userId, pluginBundleInfo.pluginBundleName.c_str());
+    return true;
+}
+
+bool InnerBundleInfo::RemovePluginBundleInfo(const std::string &pluginBundleName, const int32_t userId)
+{
+    auto &key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        APP_LOGE("remove pluginBundleInfo:%{public}s failed, userId: %{public}d not found in bundleName:%{public}s",
+            pluginBundleName.c_str(), userId, GetBundleName().c_str());
+        return false;
+    }
+    auto &pluginSet = infoItem->second.installedPluginSet;
+    pluginSet.erase(pluginBundleName);
+    pluginBundleInfos_.erase(pluginBundleName);
+    APP_LOGD("bundleName: %{public}s remove plugin info, userId: %{public}d, plugin:%{public}s",
+        GetBundleName().c_str(), userId, pluginBundleName.c_str());
+    return true;
+}
+
+bool InnerBundleInfo::HasMultiUserPlugin(const std::string &pluginBundleName) const
+{
+    if (innerBundleUserInfos_.size() <= 1) {
+        return false;
+    }
+    int32_t cnt = 0;
+    for (auto &info : innerBundleUserInfos_) {
+        if (info.second.IsPluginInstalled(pluginBundleName)) {
+            cnt++;
+        }
+    }
+    return cnt > 1;
+}
+
+bool InnerBundleInfo::UpdatePluginBundleInfo(const PluginBundleInfo &pluginBundleInfo)
+{
+    auto it = pluginBundleInfos_.find(pluginBundleInfo.pluginBundleName);
+    if (it == pluginBundleInfos_.end()) {
+        APP_LOGW("bundleName: %{public}s can not find plugin:%{public}s",
+            GetBundleName().c_str(), pluginBundleInfo.pluginBundleName.c_str());
+        return false;
+    }
+    it->second = pluginBundleInfo;
+    return true;
+}
+
+bool InnerBundleInfo::RemovePluginFromUserInfo(const std::string &pluginBundleName, const int32_t userId)
+{
+    auto key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        APP_LOGE("remove plugin:%{public}s from userInfo failed, userId: %{public}d not found in bundleName:%{public}s",
+            pluginBundleName.c_str(), userId, GetBundleName().c_str());
+        return false;
+    }
+    auto &pluginSet = infoItem->second.installedPluginSet;
+    pluginSet.erase(pluginBundleName);
+    APP_LOGD("bundleName: %{public}s remove plugin from userInfo, userId: %{public}d, plugin:%{public}s",
+        GetBundleName().c_str(), userId, pluginBundleName.c_str());
+    return true;
+}
+
+bool InnerBundleInfo::GetPluginBundleInfos(const int32_t userId,
+    std::unordered_map<std::string, PluginBundleInfo> &pluginBundleInfos) const
+{
+    InnerBundleUserInfo innerBundleUserInfo;
+    if (!GetInnerBundleUserInfo(userId, innerBundleUserInfo)) {
+        APP_LOGD("can not find userId %{public}d when GetPluginBundleInfos", userId);
+        return false;
+    }
+    for (const auto &pluginName : innerBundleUserInfo.installedPluginSet) {
+        auto it = pluginBundleInfos_.find(pluginName);
+        if (it != pluginBundleInfos_.end()) {
+            pluginBundleInfos.emplace(it->first, it->second);
+        }
+    }
+    return true;
+}
+
+const std::string InnerBundleInfo::GetCurDynamicIconModule() const
+{
+    return curDynamicIconModule_;
+}
+
+void InnerBundleInfo::SetCurDynamicIconModule(const std::string &curDynamicIconModule)
+{
+    curDynamicIconModule_ = curDynamicIconModule;
+    for (auto &item : innerBundleUserInfos_) {
+        item.second.curDynamicIconModule = curDynamicIconModule_;
+        for (auto &cloneInfo : item.second.cloneInfos) {
+            cloneInfo.second.curDynamicIconModule = curDynamicIconModule_;
+        }
+    }
+}
+
+const std::string InnerBundleInfo::GetCurDynamicIconModule(const int32_t userId, const int32_t appIndex) const
+{
+    if ((userId == Constants::UNSPECIFIED_USERID) && (appIndex == Constants::DEFAULT_APP_INDEX)) {
+        return GetCurDynamicIconModule();
+    }
+    std::string key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        APP_LOGE("can not find bundleUserInfo in userId: %{public}d", userId);
+        return "";
+    }
+    if (appIndex == 0) {
+        return infoItem->second.curDynamicIconModule;
+    }
+    
+    std::string cloneInfoKey = InnerBundleUserInfo::AppIndexToKey(appIndex);
+    auto cloneInfoItem = infoItem->second.cloneInfos.find(cloneInfoKey);
+    if (cloneInfoItem == infoItem->second.cloneInfos.end()) {
+        APP_LOGE("can not find cloneInfo in userId: %{public}d appIndex: %{public}d", userId, appIndex);
+        return "";
+    }
+    return cloneInfoItem->second.curDynamicIconModule;
+}
+
+bool InnerBundleInfo::SetCurDynamicIconModule(
+    const std::string &curDynamicIconModule, const int32_t userId, const int32_t appIndex)
+{
+    if ((userId == Constants::UNSPECIFIED_USERID) && (appIndex == Constants::DEFAULT_APP_INDEX)) {
+        SetCurDynamicIconModule(curDynamicIconModule);
+        return true;
+    }
+    std::string key = NameAndUserIdToKey(GetBundleName(), userId);
+    auto infoItem = innerBundleUserInfos_.find(key);
+    if (infoItem == innerBundleUserInfos_.end()) {
+        APP_LOGE("can not find bundleUserInfo in userId: %{public}d", userId);
+        return false;
+    }
+    if (appIndex == 0) {
+        infoItem->second.curDynamicIconModule = curDynamicIconModule;
+        return true;
+    }
+
+    std::string cloneInfoKey = InnerBundleUserInfo::AppIndexToKey(appIndex);
+    auto cloneInfoItem = infoItem->second.cloneInfos.find(cloneInfoKey);
+    if (cloneInfoItem == infoItem->second.cloneInfos.end()) {
+        APP_LOGE("can not find cloneInfo in userId: %{public}d appIndex: %{public}d", userId, appIndex);
+        return false;
+    }
+    cloneInfoItem->second.curDynamicIconModule = curDynamicIconModule;
+    return true;
+}
+
+void InnerBundleInfo::GetAllDynamicIconInfo(const int32_t userId, std::vector<DynamicIconInfo> &dynamicIconInfos) const
+{
+    for (const auto &item : innerBundleUserInfos_) {
+        if ((userId != Constants::UNSPECIFIED_USERID) && (userId != item.second.bundleUserInfo.userId)) {
+            continue;
+        }
+        DynamicIconInfo dynamicIconInfo;
+        dynamicIconInfo.bundleName = GetBundleName();
+        if (!item.second.curDynamicIconModule.empty()) {
+            dynamicIconInfo.moduleName = item.second.curDynamicIconModule;
+            dynamicIconInfo.userId = item.second.bundleUserInfo.userId;
+            dynamicIconInfo.appIndex = 0;
+            dynamicIconInfos.emplace_back(dynamicIconInfo);
+        }
+        for (const auto &clone : item.second.cloneInfos) {
+            if (!clone.second.curDynamicIconModule.empty()) {
+                dynamicIconInfo.moduleName = clone.second.curDynamicIconModule;
+                dynamicIconInfo.userId = clone.second.userId;
+                dynamicIconInfo.appIndex = clone.second.appIndex;
+                dynamicIconInfos.emplace_back(dynamicIconInfo);
+            }
+        }
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

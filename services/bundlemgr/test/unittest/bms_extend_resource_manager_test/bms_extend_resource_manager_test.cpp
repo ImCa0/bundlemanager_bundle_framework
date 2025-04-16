@@ -22,10 +22,13 @@
 
 #include "bundle_installer_host.h"
 #include "bundle_mgr_service.h"
+#include "dynamic_icon_info.h"
 #include "extend_resource_manager_host_impl.h"
 #include "installd/installd_service.h"
 #include "installd_client.h"
 #include "mock_status_receiver.h"
+#include "parcel_macro.h"
+#include "string_ex.h"
 
 using namespace testing::ext;
 using namespace OHOS;
@@ -726,6 +729,209 @@ HWTEST_F(BmsExtendResourceManagerTest, GetExtendResourceInfo_0400, Function | Sm
 }
 
 /**
+ * @tc.number: GetExtendResourceInfo_0500
+ * @tc.name: Test GetExtendResourceInfo
+ * @tc.desc: 1.GetExtendResourceInfo
+ */
+HWTEST_F(BmsExtendResourceManagerTest, GetExtendResourceInfo_0500, Function | SmallTest | Level1)
+{
+    ExtendResourceManagerHostImpl impl;
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    InnerBundleInfo info;
+    ExtendResourceInfo extendResourceInfo;
+    info.extendResourceInfos_.emplace(TEST_MODULE, extendResourceInfo);
+    dataMgr->bundleInfos_.clear();
+    dataMgr->bundleInfos_.emplace(BUNDLE_NAME, info);
+    dataMgr->AddUserId(USER_ID);
+    auto res = impl.GetExtendResourceInfo(BUNDLE_NAME, TEST_MODULE, extendResourceInfo, -10, 0);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+    res = impl.GetExtendResourceInfo(BUNDLE_NAME, TEST_MODULE, extendResourceInfo, USER_ID, 0);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    InnerBundleCloneInfo cloneInfo;
+    cloneInfo.appIndex = 1;
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USER_ID;
+    userInfo.cloneInfos["1"] = cloneInfo;
+    info.AddInnerBundleUserInfo(userInfo);
+    dataMgr->bundleInfos_[BUNDLE_NAME] = info;
+
+    res = impl.GetExtendResourceInfo(BUNDLE_NAME, TEST_MODULE, extendResourceInfo, USER_ID, 0);
+    EXPECT_EQ(res, ERR_OK);
+
+    res = impl.GetExtendResourceInfo(BUNDLE_NAME, TEST_MODULE, extendResourceInfo, USER_ID, USER_ID);
+    EXPECT_EQ(res, ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE);
+
+    res = impl.GetExtendResourceInfo(BUNDLE_NAME, TEST_MODULE, extendResourceInfo, USER_ID, 1);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: CheckParamInvalid_0100
+ * @tc.name: Test CheckParamInvalid
+ * @tc.desc: 1.CheckParamInvalid
+ */
+HWTEST_F(BmsExtendResourceManagerTest, CheckParamInvalid_0100, Function | SmallTest | Level1)
+{
+    ExtendResourceManagerHostImpl impl;
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    InnerBundleInfo info;
+    ExtendResourceInfo extendResourceInfo;
+    info.extendResourceInfos_.emplace(TEST_MODULE, extendResourceInfo);
+    dataMgr->bundleInfos_.clear();
+    dataMgr->bundleInfos_.emplace(BUNDLE_NAME, info);
+    dataMgr->AddUserId(USER_ID);
+
+    auto res = impl.CheckParamInvalid(info, -2, 0);
+    EXPECT_EQ(res, ERR_OK);
+
+    res = impl.CheckParamInvalid(info, -100, 0);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+
+    res = impl.CheckParamInvalid(info, USER_ID, 0);
+    EXPECT_EQ(res, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+
+    InnerBundleCloneInfo cloneInfo;
+    cloneInfo.appIndex = 1;
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USER_ID;
+    userInfo.cloneInfos["1"] = cloneInfo;
+    info.AddInnerBundleUserInfo(userInfo);
+    dataMgr->bundleInfos_[BUNDLE_NAME] = info;
+
+    res = impl.CheckParamInvalid(info, USER_ID, 0);
+    EXPECT_EQ(res, ERR_OK);
+
+    res = impl.CheckParamInvalid(info, USER_ID, USER_ID);
+    EXPECT_EQ(res, ERR_APPEXECFWK_APP_INDEX_OUT_OF_RANGE);
+
+    res = impl.CheckParamInvalid(info, USER_ID, 1);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: GetCurDynamicIconModule_0010
+ * @tc.name: test GetCurDynamicIconModule
+ * @tc.desc: 1.GetCurDynamicIconModule
+ */
+HWTEST_F(BmsExtendResourceManagerTest, GetCurDynamicIconModule_0010, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    std::string name = info.GetCurDynamicIconModule();
+    EXPECT_TRUE(name.empty());
+    name = info.GetCurDynamicIconModule(Constants::ALL_USERID, Constants::ALL_USERID);
+    EXPECT_TRUE(name.empty());
+    name = info.GetCurDynamicIconModule(Constants::ALL_USERID, 0);
+    EXPECT_TRUE(name.empty());
+}
+
+/**
+ * @tc.number: SetCurDynamicIconModule_0010
+ * @tc.name: test SetCurDynamicIconModule
+ * @tc.desc: 1.SetCurDynamicIconModule
+ */
+HWTEST_F(BmsExtendResourceManagerTest, SetCurDynamicIconModule_0010, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    info.SetCurDynamicIconModule(BUNDLE_NAME);
+    std::string name = info.GetCurDynamicIconModule();
+    EXPECT_EQ(name, BUNDLE_NAME);
+    name = info.GetCurDynamicIconModule(USER_ID, 0);
+    EXPECT_TRUE(name.empty());
+}
+
+/**
+ * @tc.number: SetCurDynamicIconModule_0020
+ * @tc.name: test SetCurDynamicIconModule
+ * @tc.desc: 1.SetCurDynamicIconModule
+ */
+HWTEST_F(BmsExtendResourceManagerTest, SetCurDynamicIconModule_0020, Function | SmallTest | Level1)
+{
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USER_ID;
+    InnerBundleInfo info;
+    info.AddInnerBundleUserInfo(userInfo);
+
+    info.SetCurDynamicIconModule(BUNDLE_NAME);
+    std::string name = info.GetCurDynamicIconModule(USER_ID, 0);
+    EXPECT_EQ(name, BUNDLE_NAME);
+
+    name = info.GetCurDynamicIconModule(101, 0);
+    EXPECT_TRUE(name.empty());
+
+    name = info.GetCurDynamicIconModule(USER_ID, 1);
+    EXPECT_TRUE(name.empty());
+}
+
+/**
+ * @tc.number: SetCurDynamicIconModule_0030
+ * @tc.name: test SetCurDynamicIconModule
+ * @tc.desc: 1.SetCurDynamicIconModule
+ */
+HWTEST_F(BmsExtendResourceManagerTest, SetCurDynamicIconModule_0030, Function | SmallTest | Level1)
+{
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USER_ID;
+    InnerBundleCloneInfo cloneInfo;
+    cloneInfo.appIndex = 1;
+    userInfo.cloneInfos["1"] = cloneInfo;
+    InnerBundleInfo info;
+    info.AddInnerBundleUserInfo(userInfo);
+
+    info.SetCurDynamicIconModule(BUNDLE_NAME);
+
+    std::string name = info.GetCurDynamicIconModule();
+    EXPECT_EQ(name, BUNDLE_NAME);
+
+    name = info.GetCurDynamicIconModule(USER_ID, 0);
+    EXPECT_EQ(name, BUNDLE_NAME);
+
+    name = info.GetCurDynamicIconModule(USER_ID, 1);
+    EXPECT_EQ(name, BUNDLE_NAME);
+}
+
+/**
+ * @tc.number: SetCurDynamicIconModule_0040
+ * @tc.name: test SetCurDynamicIconModule
+ * @tc.desc: 1.SetCurDynamicIconModule
+ */
+HWTEST_F(BmsExtendResourceManagerTest, SetCurDynamicIconModule_0040, Function | SmallTest | Level1)
+{
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USER_ID;
+    InnerBundleCloneInfo cloneInfo;
+    cloneInfo.appIndex = 1;
+    userInfo.cloneInfos["1"] = cloneInfo;
+    InnerBundleInfo info;
+    info.AddInnerBundleUserInfo(userInfo);
+
+    bool ret = info.SetCurDynamicIconModule(BUNDLE_NAME, 0, 2);
+    EXPECT_FALSE(ret);
+
+    ret = info.SetCurDynamicIconModule(BUNDLE_NAME, USER_ID, 2);
+    EXPECT_FALSE(ret);
+
+    ret = info.SetCurDynamicIconModule(BUNDLE_NAME, USER_ID, 1);
+    EXPECT_TRUE(ret);
+
+    std::string name = info.GetCurDynamicIconModule();
+    EXPECT_TRUE(name.empty());
+
+    name = info.GetCurDynamicIconModule(0, 0);
+    EXPECT_TRUE(name.empty());
+
+    name = info.GetCurDynamicIconModule(USER_ID, USER_ID);
+    EXPECT_TRUE(name.empty());
+
+    name = info.GetCurDynamicIconModule(USER_ID, 0);
+    EXPECT_TRUE(name.empty());
+
+    name = info.GetCurDynamicIconModule(USER_ID, 1);
+    EXPECT_EQ(name, BUNDLE_NAME);
+}
+
+/**
  * @tc.number: DisableDynamicIcon_0100
  * @tc.name: Test DisableDynamicIcon
  * @tc.desc: 1.DisableDynamicIcon
@@ -761,6 +967,182 @@ HWTEST_F(BmsExtendResourceManagerTest, GetDynamicIcon_0100, Function | SmallTest
 }
 
 /**
+ * @tc.number: DynamicIconInfo_0001
+ * @tc.name: Test DynamicIconInfo
+ * @tc.desc: 1.DynamicIconInfo
+ */
+HWTEST_F(BmsExtendResourceManagerTest, DynamicIconInfo_0001, Function | SmallTest | Level1)
+{
+    DynamicIconInfo info;
+    info.bundleName = BUNDLE_NAME;
+    info.moduleName = BUNDLE_NAME2;
+    info.userId = USER_ID;
+    info.appIndex = 1;
+
+    Parcel parcel;
+    bool ret = info.Marshalling(parcel);
+    EXPECT_TRUE(ret);
+
+    DynamicIconInfo newInfo;
+    ret = newInfo.ReadFromParcel(parcel);
+    EXPECT_TRUE(ret);
+    EXPECT_EQ(newInfo.bundleName, info.bundleName);
+    EXPECT_EQ(newInfo.moduleName, info.moduleName);
+    EXPECT_EQ(newInfo.userId, info.userId);
+    EXPECT_EQ(newInfo.appIndex, info.appIndex);
+}
+
+/**
+ * @tc.number: DynamicIconInfo_0002
+ * @tc.name: Test DynamicIconInfo
+ * @tc.desc: 1.DynamicIconInfo
+ */
+HWTEST_F(BmsExtendResourceManagerTest, DynamicIconInfo_0002, Function | SmallTest | Level1)
+{
+    Parcel parcel;
+    DynamicIconInfo newInfo;
+    bool ret = newInfo.ReadFromParcel(parcel);
+    EXPECT_FALSE(ret);
+
+    parcel.WriteString16(Str8ToStr16(newInfo.bundleName));
+    ret = newInfo.ReadFromParcel(parcel);
+    EXPECT_FALSE(ret);
+
+    parcel.WriteString16(Str8ToStr16(newInfo.bundleName));
+    parcel.WriteString16(Str8ToStr16(newInfo.moduleName));
+    ret = newInfo.ReadFromParcel(parcel);
+    EXPECT_FALSE(ret);
+
+    parcel.WriteString16(Str8ToStr16(newInfo.bundleName));
+    parcel.WriteString16(Str8ToStr16(newInfo.moduleName));
+    parcel.WriteInt32(newInfo.userId);
+    ret = newInfo.ReadFromParcel(parcel);
+    EXPECT_FALSE(ret);
+
+    parcel.WriteString16(Str8ToStr16(newInfo.bundleName));
+    parcel.WriteString16(Str8ToStr16(newInfo.moduleName));
+    parcel.WriteInt32(newInfo.userId);
+    parcel.WriteInt32(newInfo.appIndex);
+    ret = newInfo.ReadFromParcel(parcel);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: DynamicIconInfo_0003
+ * @tc.name: Test DynamicIconInfo
+ * @tc.desc: 1.DynamicIconInfo
+ */
+HWTEST_F(BmsExtendResourceManagerTest, DynamicIconInfo_0003, Function | SmallTest | Level1)
+{
+    Parcel parcel;
+    DynamicIconInfo *infoPtr = DynamicIconInfo::Unmarshalling(parcel);
+    EXPECT_EQ(infoPtr, nullptr);
+
+    DynamicIconInfo info;
+    info.bundleName = BUNDLE_NAME;
+    info.moduleName = BUNDLE_NAME2;
+    info.userId = USER_ID;
+    info.appIndex = 1;
+    bool ret = info.Marshalling(parcel);
+    EXPECT_TRUE(ret);
+
+    DynamicIconInfo *newInfoPtr = DynamicIconInfo::Unmarshalling(parcel);
+    ASSERT_NE(newInfoPtr, nullptr);
+    EXPECT_EQ(newInfoPtr->bundleName, info.bundleName);
+    EXPECT_EQ(newInfoPtr->moduleName, info.moduleName);
+    EXPECT_EQ(newInfoPtr->userId, info.userId);
+    EXPECT_EQ(newInfoPtr->appIndex, info.appIndex);
+    delete newInfoPtr;
+}
+
+/**
+ * @tc.number: GetAllDynamicIconInfo_0001
+ * @tc.name: Test GetAllDynamicIconInfo
+ * @tc.desc: 1.GetAllDynamicIconInfo
+ */
+HWTEST_F(BmsExtendResourceManagerTest, GetAllDynamicIconInfo_0001, Function | SmallTest | Level1)
+{
+    ExtendResourceManagerHostImpl impl;
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    InnerBundleCloneInfo cloneInfo;
+    cloneInfo.curDynamicIconModule = BUNDLE_NAME;
+    cloneInfo.appIndex = 1;
+    InnerBundleUserInfo userInfo;
+    userInfo.curDynamicIconModule = BUNDLE_NAME2;
+    userInfo.bundleUserInfo.userId = USER_ID;
+    userInfo.cloneInfos["1"] = cloneInfo;
+    InnerBundleInfo info;
+    info.AddInnerBundleUserInfo(userInfo);
+    dataMgr->bundleInfos_[BUNDLE_NAME] = info;
+
+    std::vector<DynamicIconInfo> dynamicInfos;
+    ErrCode ret = impl.GetAllDynamicIconInfo(-2, dynamicInfos);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_FALSE(dynamicInfos.empty());
+
+    std::vector<DynamicIconInfo> dynamicInfos2;
+    ret = impl.GetAllDynamicIconInfo(-100, dynamicInfos2);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+    EXPECT_TRUE(dynamicInfos2.empty());
+
+    std::vector<DynamicIconInfo> dynamicInfos3;
+    ret = impl.GetAllDynamicIconInfo(USER_ID, dynamicInfos3);
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_FALSE(dynamicInfos3.empty());
+}
+
+/**
+ * @tc.number: GetAllDynamicIconInfo_0002
+ * @tc.name: Test GetAllDynamicIconInfo
+ * @tc.desc: 1.GetAllDynamicIconInfo
+ */
+HWTEST_F(BmsExtendResourceManagerTest, GetAllDynamicIconInfo_0002, Function | SmallTest | Level1)
+{
+    InnerBundleInfo info;
+    std::vector<DynamicIconInfo> dynamicInfos;
+    info.GetAllDynamicIconInfo(USER_ID, dynamicInfos);
+    EXPECT_TRUE(dynamicInfos.empty());
+
+    InnerBundleCloneInfo cloneInfo;
+    cloneInfo.curDynamicIconModule = BUNDLE_NAME;
+    cloneInfo.appIndex = 1;
+    InnerBundleUserInfo userInfo;
+    userInfo.curDynamicIconModule = BUNDLE_NAME2;
+    userInfo.bundleUserInfo.userId = USER_ID;
+    userInfo.cloneInfos["1"] = cloneInfo;
+    InnerBundleCloneInfo cloneInfo2;
+    cloneInfo2.curDynamicIconModule = "";
+    cloneInfo2.appIndex = 2;
+    userInfo.cloneInfos["2"] = cloneInfo2;
+    info.AddInnerBundleUserInfo(userInfo);
+
+    InnerBundleUserInfo userInfo2;
+    userInfo2.curDynamicIconModule = "";
+    userInfo2.bundleUserInfo.userId = 200;
+    userInfo2.cloneInfos["1"] = cloneInfo;
+    info.AddInnerBundleUserInfo(userInfo2);
+
+    info.GetAllDynamicIconInfo(USER_ID, dynamicInfos);
+    EXPECT_FALSE(dynamicInfos.empty());
+    EXPECT_EQ(dynamicInfos.size(), 2);
+
+    std::vector<DynamicIconInfo> dynamicInfos2;
+    info.GetAllDynamicIconInfo(-2, dynamicInfos2);
+    EXPECT_FALSE(dynamicInfos2.empty());
+    EXPECT_EQ(dynamicInfos2.size(), 3);
+
+    std::vector<DynamicIconInfo> dynamicInfos3;
+    info.GetAllDynamicIconInfo(-100, dynamicInfos3);
+    EXPECT_TRUE(dynamicInfos3.empty());
+
+    std::vector<DynamicIconInfo> dynamicInfos4;
+    info.GetAllDynamicIconInfo(200, dynamicInfos4);
+    EXPECT_FALSE(dynamicInfos4.empty());
+    EXPECT_EQ(dynamicInfos4.size(), 1);
+}
+
+/**
  * @tc.number: CreateFd_0100
  * @tc.name: Test CreateFd
  * @tc.desc: 1.CreateFd
@@ -788,5 +1170,187 @@ HWTEST_F(BmsExtendResourceManagerTest, GCreateFd_0200, Function | SmallTest | Le
     std::string path;
     auto res = impl.CreateFd(fileName, fd, path);
     EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: ExtResourceTest_0700
+ * @tc.name: test ExtResourceTest_0700
+ * @tc.desc: 1.BeforeAddExtResource test
+ */
+HWTEST_F(BmsExtendResourceManagerTest, ExtResourceTest_1002, Function | SmallTest | Level1)
+{
+    ExtendResourceManagerHostImpl impl;
+    std::vector<std::string> filePaths;
+    filePaths.emplace_back(FILE_PATH);
+    std::vector<ExtendResourceInfo> extendResourceInfos;
+    auto ret = impl.ParseExtendResourceFile(BUNDLE_NAME, filePaths, extendResourceInfos);
+    EXPECT_TRUE(ret);
+}
+
+/**
+* @tc.number: ExtResourceTest_0700
+* @tc.name:  test ExtResourceTest_0700
+* @tc.desc: Verify the function behavior when all MoveFile operations succeed.
+*/
+HWTEST_F(BmsExtendResourceManagerTest, InnerSaveExtendResourceInfoTest_0100, Function | SmallTest | Level1)
+{
+    ExtendResourceManagerHostImpl impl;
+    std::vector<std::string> filePaths;
+    std::vector<ExtendResourceInfo> extendResourceInfos;
+    std::vector<std::string> moduleNames;
+    moduleNames.push_back(TEST_MODULE);
+    auto ret = impl.RemoveExtResource(TEST_BUNDLE, moduleNames);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    impl.InnerSaveExtendResourceInfo(BUNDLE_NAME, filePaths, extendResourceInfos);
+    EXPECT_TRUE(ret);
+}
+
+/**
+* @tc.number: ExtResourceTest_0700
+* @tc.name: test ExtResourceTest_0700
+* @tc.desc: 1.BeforeAddExtResource test
+*/
+HWTEST_F(BmsExtendResourceManagerTest, ExtResourceTest_1001, Function | SmallTest | Level1)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    ASSERT_NE(dataMgr, nullptr);
+    InnerBundleInfo info;
+    dataMgr->bundleInfos_[BUNDLE_NAME] = info;
+
+    ExtendResourceManagerHostImpl impl;
+    std::vector<std::string> oldFilePaths;
+    oldFilePaths.push_back(FILE_PATH);
+    std::vector<std::string> newFilePaths;
+    std::string buildResourcePath;
+    auto originalMkdirIfNotExist = [](const std::string &path) {
+        return ERR_OK;
+    };
+    auto originalMoveFile = [](const std::string &src, const std::string &dest) {
+        return ERR_OK;
+    };
+    auto ret = impl.CopyToTempDir(BUNDLE_NAME, oldFilePaths, newFilePaths);
+    std::vector<ExtendResourceInfo> extendResourceInfos;
+    ret = impl.UpateExtResourcesDb(BUNDLE_NAME, extendResourceInfos);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: DisableDynamicIcon_0200
+ * @tc.name: Test DisableDynamicIcon
+ * @tc.desc: 1.DisableDynamicIcon
+ */
+HWTEST_F(BmsExtendResourceManagerTest, DisableDynamicIcon_0200, Function | SmallTest | Level1)
+{
+    ExtendResourceManagerHostImpl impl;
+    const std::string bundleName = BUNDLE_NAME;
+    ErrCode ret = impl.DisableDynamicIcon(bundleName);
+    EXPECT_EQ(ret, ERR_EXT_RESOURCE_MANAGER_DISABLE_DYNAMIC_ICON_FAILED);
+}
+
+/**
+ * @tc.number: ExtResourceTest_1003
+ * @tc.name: test ExtResourceTest_1003
+ * @tc.desc: 1. BeforeAddExtResource test
+ */
+HWTEST_F(BmsExtendResourceManagerTest, ExtResourceTest_1003, Function | SmallTest | Level1)
+{
+    ExtendResourceManagerHostImpl impl;
+    const std::string bundleName = BUNDLE_NAME;
+    std::vector<std::string> filePaths;
+    filePaths.emplace_back(INVALID_PATH);
+    auto ret = impl.BeforeAddExtResource(bundleName, filePaths);
+    EXPECT_TRUE(ret);
+
+    ret = impl.BeforeAddExtResource(EMPTY_STRING, filePaths);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+
+    filePaths.emplace_back(INVALID_PATH);
+    ret = impl.BeforeAddExtResource(bundleName, filePaths);
+    EXPECT_EQ(ret, ERR_EXT_RESOURCE_MANAGER_INVALID_PATH_FAILED);
+}
+
+/**
+ * @tc.number: ResetBundleResourceIcon_0200
+ * @tc.name: test ResetBundleResourceIcon
+ * @tc.desc: 1.reset bundle resource icon
+ */
+HWTEST_F(BmsExtendResourceManagerTest, ResetBundleResourceIcon_0200, Function | SmallTest | Level1)
+{
+    ExtendResourceManagerHostImpl impl;
+    DelayedSingleton<BundleResourceInfo>::GetInstance();
+    auto manager = DelayedSingleton<BundleResourceInfo>::GetInstance();
+    ASSERT_NE(manager, nullptr);
+    bool ret = impl.ResetBundleResourceIcon(BUNDLE_NAME);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: ResetBundleResourceIcon_0300
+ * @tc.name: test ResetBundleResourceIcon
+ * @tc.desc: 1.reset bundle resource icon
+ */
+HWTEST_F(BmsExtendResourceManagerTest, ResetBundleResourceIcon_0300, Function | SmallTest | Level1)
+{
+    ExtendResourceManagerHostImpl impl;
+    DelayedSingleton<BundleResourceInfo>::GetInstance();
+    auto manager = DelayedSingleton<BundleResourceInfo>::GetInstance();
+    ASSERT_NE(manager, nullptr);
+    bool ret = impl.ResetBundleResourceIcon("");
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: ParseBundleResource_0200
+ * @tc.name: test ParseBundleResource
+ * @tc.desc: 1.analyze bundled package resources
+ */
+HWTEST_F(BmsExtendResourceManagerTest, ParseBundleResource_0200, Function | SmallTest | Level1)
+{
+    ExtendResourceManagerHostImpl impl;
+    std::string bundleName = BUNDLE_NAME;
+    std::vector<std::string> iconId;
+    ExtendResourceInfo extendResourceInfo;
+    extendResourceInfo.filePath = "";
+    extendResourceInfo.iconId = 0;
+    bool ret = impl.ParseBundleResource(bundleName, extendResourceInfo);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: ResetBundleResourceIcon_0500
+ * @tc.name: Test invalid path case
+ * @tc.desc: Verify function fails with invalid resource path
+ */
+HWTEST_F(BmsExtendResourceManagerTest, ResetBundleResourceIcon_0500, Function | SmallTest | Level1)
+{
+    ExtendResourceManagerHostImpl impl;
+    bool ret = impl.ResetBundleResourceIcon(EMPTY_STRING);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: ResetBundleResourceIcon_0700
+ * @tc.name: Test path security check
+ * @tc.desc: Verify function rejects path traversal attempts
+ */
+HWTEST_F(BmsExtendResourceManagerTest, ResetBundleResourceIcon_0700, Function | SmallTest | Level1)
+{
+    ExtendResourceManagerHostImpl impl;
+    bool ret = impl.ResetBundleResourceIcon(INVALID_PATH);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: ResetBundleResourceIcon_DeleteFail_1000
+ * @tc.name: Test delete resource failure (path not exist)
+ * @tc.desc: Verify function returns false when resource path not exist
+ */
+HWTEST_F(BmsExtendResourceManagerTest, ResetBundleResourceIcon_1000, Function | SmallTest | Level1) {
+    std::string cmd = "rm -rf /data/service/el1/public/bms/bundle_resource/" + BUNDLE_NAME;
+    system(cmd.c_str());
+    ExtendResourceManagerHostImpl impl;
+    bool ret = impl.ResetBundleResourceIcon(BUNDLE_NAME);
+    
+    EXPECT_FALSE(ret);
 }
 } // OHOS

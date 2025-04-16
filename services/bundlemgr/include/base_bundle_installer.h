@@ -617,7 +617,7 @@ private:
     ErrCode CreateArkProfile(
         const std::string &bundleName, int32_t userId, int32_t uid, int32_t gid) const;
     ErrCode DeleteArkProfile(const std::string &bundleName, int32_t userId) const;
-    bool RemoveDataPreloadHapFiles(const std::string &bundleName, bool forceRemove = false) const;
+    bool RemoveDataPreloadHapFiles(const std::string &bundleName) const;
     bool IsDataPreloadHap(const std::string &path) const;
     ErrCode ExtractArkProfileFile(const std::string &modulePath, const std::string &bundleName,
         int32_t userId) const;
@@ -645,6 +645,8 @@ private:
     void DeleteRouterInfo(const std::string &bundleName, const std::string &moduleName = "");
     ErrCode UninstallHspBundle(std::string &uninstallDir, const std::string &bundleName);
     ErrCode UninstallHspVersion(std::string &uninstallDir, int32_t versionCode, InnerBundleInfo &info);
+    ErrCode UninstallHspAndBundle(InnerBundleInfo &info, int32_t &versionCode,
+        std::string &uninstallDir);
     ErrCode CheckProxyDatas(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
     bool CheckDuplicateProxyData(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
     bool CheckDuplicateProxyData(const InnerBundleInfo &newInfo, const InnerBundleInfo &oldInfo);
@@ -668,10 +670,9 @@ private:
     ErrCode SaveHapToInstallPath(const std::unordered_map<std::string, InnerBundleInfo> &infos,
         const InnerBundleInfo &oldInfo);
     ErrCode CheckHapEncryption(const std::unordered_map<std::string, InnerBundleInfo> &infos,
-        const InnerBundleInfo &oldInfo);
+        const InnerBundleInfo &oldInfo, bool isHapCopied = true);
     void UpdateEncryptionStatus(const std::unordered_map<std::string, InnerBundleInfo> &infos,
         const InnerBundleInfo &oldInfo, InnerBundleInfo &newInfo);
-    void ClearEncryptionStatus();
     bool IsBundleEncrypted(const std::unordered_map<std::string, InnerBundleInfo> &infos,
         const InnerBundleInfo &oldInfo, const InnerBundleInfo &newInfo);
     void UpdateAppInstallControlled(int32_t userId);
@@ -726,8 +727,11 @@ private:
     void SetAppDistributionType(const std::unordered_map<std::string, InnerBundleInfo> &infos);
     ErrCode CreateShaderCache(const std::string &bundleName, int32_t uid, int32_t gid) const;
     ErrCode DeleteShaderCache(const std::string &bundleName) const;
-    ErrCode CleanShaderCache(const std::string &bundleName) const;
+    ErrCode CleanShaderCache(const InnerBundleInfo &oldInfo, const std::string &bundleName, int32_t userId) const;
+    ErrCode CleanBundleClonesShaderCache(const std::vector<int32_t> allAppIndexes,
+        const std::string &bundleName, int32_t userId) const;
     void CreateCloudShader(const std::string &bundleName, int32_t uid, int32_t gid) const;
+    ErrCode DeleteCloudShader(const std::string &bundleName) const;
     bool VerifyActivationLock() const;
     bool VerifyActivationLockToken() const;
     std::vector<std::string> GenerateScreenLockProtectionDir(const std::string &bundleName) const;
@@ -803,6 +807,7 @@ private:
     void CheckPreBundle(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
         const InstallParam &installParam, bool isRecover);
     ErrCode CheckShellCanInstallPreApp(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
+    bool DeleteUninstallBundleInfoFromDb(const std::string &bundleName);
 
     bool RecoverHapToken(const std::string &bundleName, const int32_t userId,
         Security::AccessToken::AccessTokenIDEx& accessTokenIdEx, const InnerBundleInfo &innerBundleInfo);
@@ -815,11 +820,22 @@ private:
     void CheckPreBundleRecoverResult(ErrCode &result);
 
     bool IsAllowEnterPrise();
+    void MarkIsForceUninstall(const std::string &bundleName, bool isForceUninstalled);
+    bool CheckCanInstallPreBundle(const std::string &bundleName, const int32_t userId);
+    void RemovePluginOnlyInCurrentUser(const InnerBundleInfo &info);
+    std::string GetModulePath(const InnerBundleInfo &info, const bool isBundleUpdate, const bool isModuleUpdate);
+    ErrCode ProcessBundleCodePath(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,
+        const InnerBundleInfo &oldInfo, const std::string &bundleName,
+        const bool isBundleUpdate, const bool needCopyHap);
+    void ProcessOldCodePath(const std::string &bundleName, const bool isBundleUpdate);
+    void RollbackCodePath(const std::string &bundleName, bool isBundleUpdate);
+    void InnerProcessTargetSoPath(const InnerBundleInfo &info, const bool isBundleUpdate,
+        const std::string &modulePath, std::string &nativeLibraryPath, std::string &targetSoPath);
 
     bool isAppExist_ = false;
     bool isContainEntry_ = false;
     bool isAppService_ = false;
-    // value is packageName for uninstalling
+    // used for bundle update
     bool isFeatureNeedUninstall_ = false;
     // for quick fix
     bool needDeleteQuickFixInfo_ = false;
@@ -844,7 +860,6 @@ private:
     SingletonState singletonState_ = SingletonState::DEFAULT;
     BundleType bundleType_ = BundleType::APP;
     std::string bundleName_;
-    std::string moduleTmpDir_;
     std::string modulePath_;
     std::string baseDataPath_;
     std::string modulePackage_;

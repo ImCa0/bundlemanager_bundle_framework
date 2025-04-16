@@ -45,6 +45,8 @@ constexpr const char* RESULT_CODE = "resultCode";
 constexpr const char* PERMISSION_GET_DISPOSED_STATUS = "ohos.permission.GET_DISPOSED_APP_STATUS";
 constexpr const char* ASSET_ACCESS_GROUPS = "assetAccessGroups";
 constexpr const char* DEVELOPERID = "developerId";
+constexpr const char* CHANGE_DEFAULT_APPLICATION = "ohos.permission.CHANGE_DEFAULT_APPLICATION";
+constexpr const char* UTD_IDS = "utdIds";
 }
 
 BundleCommonEventMgr::BundleCommonEventMgr()
@@ -267,7 +269,7 @@ void BundleCommonEventMgr::NotifyDeleteDiposedRule(const std::string &appId, int
 }
 
 void BundleCommonEventMgr::NotifyDynamicIconEvent(
-    const std::string &bundleName, bool isEnableDynamicIcon)
+    const std::string &bundleName, bool isEnableDynamicIcon, int32_t userId, int32_t appIndex)
 {
     APP_LOGI("NotifyDynamicIconEvent bundleName: %{public}s, %{public}d",
         bundleName.c_str(), isEnableDynamicIcon);
@@ -277,6 +279,10 @@ void BundleCommonEventMgr::NotifyDynamicIconEvent(
     element.SetBundleName(bundleName);
     want.SetElement(element);
     want.SetParam(IS_ENABLE_DYNAMIC_ICON, isEnableDynamicIcon);
+    if ((userId != Constants::UNSPECIFIED_USERID) || (appIndex != Constants::DEFAULT_APP_INDEX)) {
+        want.SetParam(Constants::USER_ID, userId);
+        want.SetParam(Constants::APP_INDEX, appIndex);
+    }
     EventFwk::CommonEventData commonData { want };
     EventFwk::CommonEventPublishInfo publishInfo;
     std::string identity = IPCSkeleton::ResetCallingIdentity();
@@ -301,6 +307,44 @@ void BundleCommonEventMgr::NotifyBundleResourcesChanged(const int32_t userId, co
         APP_LOGE("PublishCommonEvent failed");
     }
     IPCSkeleton::SetCallingIdentity(identity);
+}
+
+void BundleCommonEventMgr::NotifyDefaultAppChanged(const int32_t userId, std::vector<std::string> &utdIdVec)
+{
+    OHOS::AAFwk::Want want;
+    want.SetAction(DEFAULT_APPLICATION_CHANGED);
+    want.SetParam(Constants::USER_ID, userId);
+    want.SetParam(UTD_IDS, utdIdVec);
+    EventFwk::CommonEventData commonData { want };
+    EventFwk::CommonEventPublishInfo publishInfo;
+    std::vector<std::string> permissionVec { CHANGE_DEFAULT_APPLICATION };
+    publishInfo.SetSubscriberPermissions(permissionVec);
+    std::string identity = IPCSkeleton::ResetCallingIdentity();
+    if (!EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo)) {
+        APP_LOGE("Publish defaultApp changed event failed");
+    }
+    IPCSkeleton::SetCallingIdentity(identity);
+}
+
+void BundleCommonEventMgr::NotifyPluginEvents(const NotifyBundleEvents &event,
+    const std::shared_ptr<BundleDataMgr> &dataMgr)
+{
+    OHOS::AAFwk::Want want;
+    std::string eventData = GetCommonEventData(event.type);
+    want.SetAction(eventData);
+    ElementName element;
+    element.SetBundleName(event.bundleName);
+    element.SetModuleName(event.modulePackage);
+    want.SetElement(element);
+    want.SetParam(Constants::BUNDLE_NAME, event.bundleName);
+    want.SetParam(BUNDLE_TYPE, event.bundleType);
+    want.SetParam(Constants::UID, event.uid);
+    EventFwk::CommonEventData commonData { want };
+    if (dataMgr != nullptr) {
+        LOG_I(BMS_TAG_DEFAULT, "pluginEventBack begin");
+        dataMgr->NotifyPluginEventCallback(commonData);
+        LOG_I(BMS_TAG_DEFAULT, "pluginEventBack end");
+    }
 }
 } // AppExecFwk
 } // OHOS

@@ -27,12 +27,11 @@ const char* const BUNDLE_NAME = "BUNDLE_NAME";
 const char* const MODULE_NAME = "MODULE_NAME";
 const char* const ROUTER_MAP_INFO = "ROUTER_MAP_INFO";
 const int8_t BUNDLE_NAME_INDEX = 0;
-const int8_t MODULE_NAME_INDEX = 1;
 const int8_t ROUTER_INFO_INDEX = 2;
 }
 RouterDataStorageRdb::RouterDataStorageRdb()
 {
-    APP_LOGI("RouterDataStorageRdb instance is created");
+    APP_LOGI("instance is created");
     BmsRdbConfig bmsRdbConfig;
     bmsRdbConfig.dbName = ServiceConstants::BUNDLE_RDB_NAME;
     bmsRdbConfig.tableName = ROUTER_RDB_TABLE_NAME;

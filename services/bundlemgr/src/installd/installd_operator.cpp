@@ -92,7 +92,9 @@ constexpr const char* HILOG_LOG = "/data/log/hilog/";
 const std::vector<std::string> HILOG_FILE_HEAD = {"hilog."};
 constexpr const char* LOG_PATH = "/log/";
 const std::vector<std::string> DRIVER_EXECUTE_DIR {
-    "/print_service/cups/serverbin/filter", "/print_service/cups/datadir/model", "/print_service/sane/backend"
+    "/print_service/cups/serverbin/filter",
+    "/print_service/sane/backend",
+    "/print_service/cups/serverbin/backend"
 };
 #if defined(CODE_SIGNATURE_ENABLE)
 using namespace OHOS::Security::CodeSign;
@@ -1006,20 +1008,37 @@ bool InstalldOperator::CheckPathIsSame(const std::string &path, int32_t mode, co
     return false;
 }
 
+bool InstalldOperator::IsPathNeedChown(const std::string &path, int32_t mode, bool isPathExist)
+{
+    if (isPathExist) {
+        return true;
+    }
+    struct stat s;
+    if (stat(path.c_str(), &s) != 0) {
+        LOG_D(BMS_TAG_INSTALLD, "path :%{public}s is not exist, not need, errno:%{public}d", path.c_str(), errno);
+        return false;
+    }
+    if (((mode & S_ISGID) == S_ISGID) && (static_cast<int32_t>(s.st_gid) != INSTALLS_UID)) {
+        LOG_W(BMS_TAG_INSTALLD, "path :%{public}s need chown when first create", path.c_str());
+        return true;
+    }
+    return false;
+}
+
 bool InstalldOperator::MkOwnerDir(const std::string &path, int mode, const int uid, const int gid)
 {
     bool isPathExist = false;
     if (CheckPathIsSame(path, mode, uid, gid, isPathExist)) {
         return true;
     }
-    if (isPathExist) {
-        if (chown(path.c_str(), INSTALLS_UID, INSTALLS_UID) != 0) {
-            LOG_W(BMS_TAG_INSTALLD, "fail to change %{public}s ownership, errno:%{public}d", path.c_str(), errno);
-        }
-    }
     if (!OHOS::ForceCreateDirectory(path)) {
         LOG_E(BMS_TAG_INSTALLD, "mkdir failed, errno: %{public}d", errno);
         return false;
+    }
+    if (IsPathNeedChown(path, mode, isPathExist)) {
+        if (chown(path.c_str(), INSTALLS_UID, INSTALLS_UID) != 0) {
+            LOG_W(BMS_TAG_INSTALLD, "fail to change %{public}s ownership, errno:%{public}d", path.c_str(), errno);
+        }
     }
     // only modify parent dir mode
     if (chmod(path.c_str(), mode) != 0) {
@@ -1542,36 +1561,39 @@ ErrCode InstalldOperator::PerformCodeSignatureCheck(const CodeSignatureParam &co
 }
 #endif
 
-bool InstalldOperator::VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam)
+ErrCode InstalldOperator::VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam)
 {
     BundleExtractor extractor(codeSignatureParam.modulePath);
     if (!extractor.Init()) {
-        return false;
+        return ERR_APPEXECFWK_INSTALL_ENCRYPTION_EXTRACTOR_INIT_FAILED;
     }
-
+ 
     std::vector<std::string> soEntryFiles;
     if (!ObtainNativeSoFile(extractor, codeSignatureParam.cpuAbi, soEntryFiles)) {
-        return false;
+        return ERR_APPEXECFWK_INSTALL_ENCRYPTION_OBTAIN_SO_FAILED;
     }
 
     if (soEntryFiles.empty()) {
         LOG_D(BMS_TAG_INSTALLD, "soEntryFiles is empty");
-        return true;
+        return ERR_OK;
     }
-
+ 
 #if defined(CODE_SIGNATURE_ENABLE)
     Security::CodeSign::EntryMap entryMap;
     if (!PrepareEntryMap(codeSignatureParam, soEntryFiles, entryMap)) {
-        return false;
+        return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-
+ 
     ErrCode ret = PerformCodeSignatureCheck(codeSignatureParam, entryMap);
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "VerifyCode failed due to %{public}d", ret);
-        return false;
+        if (CODE_SIGNATURE_ERR_MAP.find(ret) != CODE_SIGNATURE_ERR_MAP.end()) {
+            return CODE_SIGNATURE_ERR_MAP.at(ret);
+        }
+        return ret;
     }
 #endif
-    return true;
+    return ERR_OK;
 }
 
 ErrCode InstalldOperator::CheckEncryption(const CheckEncryptionParam &checkEncryptionParam, bool &isEncryption)
@@ -2135,6 +2157,8 @@ int32_t InstalldOperator::CallIoctl(int32_t flag, int32_t associatedFlag, int32_
     if (ret != 0) {
         LOG_E(BMS_TAG_INSTALLD, "call ioctl failed errno:%{public}d", errno);
         close(fd);
+        fd = INVALID_FILE_DESCRIPTOR;
+        return ret;
     }
 
     struct code_decrypt_arg secondArg;
@@ -2148,6 +2172,7 @@ int32_t InstalldOperator::CallIoctl(int32_t flag, int32_t associatedFlag, int32_
     if (ret != 0) {
         LOG_E(BMS_TAG_INSTALLD, "call ioctl failed errno:%{public}d", errno);
         close(fd);
+        fd = INVALID_FILE_DESCRIPTOR;
     }
     return ret;
 }
@@ -2357,7 +2382,7 @@ void InstalldOperator::RmvDeleteDfx(const std::string &path)
 
 int32_t InstalldOperator::MigrateData(const std::vector<std::string> &sourcePaths, const std::string &destinationPath)
 {
-    LOG_D(BMS_TAG_INSTALLD, "migrate data start");
+    LOG_I(BMS_TAG_INSTALLD, "MigrateData start");
     std::vector<std::string> realSourcePaths;
     std::for_each(sourcePaths.begin(), sourcePaths.end(), [&realSourcePaths](const std::string &path) {
         std::string realPath;
@@ -2376,7 +2401,8 @@ int32_t InstalldOperator::MigrateData(const std::vector<std::string> &sourcePath
         LOG_E(BMS_TAG_INSTALLD, "file(%{private}s) is not real path", destinationPath.c_str());
         return ERR_BUNDLE_MANAGER_MIGRATE_DATA_DESTINATION_PATH_INVALID;
     }
-    auto result = MigrateDataCheckPrmissions(realSourcePaths, destPath);
+    OwnershipInfo info;
+    auto result = MigrateDataCheckPrmissions(realSourcePaths, destPath, info);
     if (result != RESULT_OK) {
         LOG_E(BMS_TAG_INSTALLD, "migrate data check permissions failed, result:%{public}d", result);
         if (realSourcePaths.empty() || result != ERR_BUNDLE_MANAGER_MIGRATE_DATA_SOURCE_PATH_ACCESS_FAILED_FAILED) {
@@ -2385,16 +2411,18 @@ int32_t InstalldOperator::MigrateData(const std::vector<std::string> &sourcePath
     }
     auto ret = RESULT_OK;
     for (const auto &sourcePath : realSourcePaths) {
-        ret = InnerMigrateData(sourcePath, destPath);
+        ret = InnerMigrateData(sourcePath, destPath, info);
         if (ret != RESULT_OK) {
             LOG_W(BMS_TAG_INSTALLD, "inner migrate data failed, errno:%{public}d", errno);
             result = ret;
         }
     }
+    LOG_I(BMS_TAG_INSTALLD, "MigrateData end");
     return result;
 }
 
-int32_t InstalldOperator::InnerMigrateData(const std::string &sourcePaths, const std::string &destinationPath)
+int32_t InstalldOperator::InnerMigrateData(
+    const std::string &sourcePaths, const std::string &destinationPath, const OwnershipInfo &info)
 {
     struct stat buf = {};
     if (stat(sourcePaths.c_str(), &buf) != 0) {
@@ -2406,22 +2434,27 @@ int32_t InstalldOperator::InnerMigrateData(const std::string &sourcePaths, const
         return ERR_BUNDLE_MANAGER_MIGRATE_DATA_SOURCE_PATH_ACCESS_FAILED_FAILED;
     }
     auto result = RESULT_OK;
+    std::string targetPath = destinationPath;
+    result = MigrateDataCreateAhead(sourcePaths, targetPath, info);
+    if (result != RESULT_OK) {
+        LOG_E(BMS_TAG_INSTALLD, "migrate data create ahead failed");
+        return result;
+    }
     if (!S_ISDIR(buf.st_mode)) {
         std::string fileName = sourcePaths;
         auto pos = sourcePaths.rfind(ServiceConstants::PATH_SEPARATOR);
         if (pos != std::string::npos) {
             fileName = sourcePaths.substr(pos + 1);
         }
-        std::string destPath = OHOS::IncludeTrailingPathDelimiter(destinationPath) + fileName;
-        result = MigrateDataCopyFile(sourcePaths, destPath);
+        std::string destPath = OHOS::IncludeTrailingPathDelimiter(targetPath) + fileName;
+        result = MigrateDataCopyFile(sourcePaths, destPath, info);
         if (result != RESULT_OK) {
             LOG_E(BMS_TAG_INSTALLD, "migrate data source:%{private}s to destination %{public}s failed",
                 sourcePaths.c_str(), destPath.c_str());
         }
         return result;
     }
-
-    result = MigrateDataCopyDir(sourcePaths, destinationPath);
+    result = MigrateDataCopyDir(sourcePaths, targetPath, info);
     if (result != RESULT_OK) {
         LOG_E(BMS_TAG_INSTALLD, "migrate data copy dir failed, source:%{private}s to destination %{public}s",
             sourcePaths.c_str(), destinationPath.c_str());
@@ -2429,7 +2462,8 @@ int32_t InstalldOperator::InnerMigrateData(const std::string &sourcePaths, const
     return result;
 }
 
-int32_t InstalldOperator::MigrateDataCopyFile(const std::string &sourceFile, const std::string &destinationFile)
+int32_t InstalldOperator::MigrateDataCopyFile(
+    const std::string &sourceFile, const std::string &destinationFile, const OwnershipInfo &info)
 {
     std::ifstream in(sourceFile);
     if (!in.is_open()) {
@@ -2448,13 +2482,21 @@ int32_t InstalldOperator::MigrateDataCopyFile(const std::string &sourceFile, con
     out << in.rdbuf();
     in.close();
     out.close();
+    auto result = UpdateFileProperties(destinationFile, info);
+    if (result != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLD, "fail to update file properties");
+        return result;
+    }
     return ERR_OK;
 }
 
-int32_t InstalldOperator::MigrateDataCopyDir(const std::string &sourcePath, const std::string &destinationPath)
+int32_t InstalldOperator::MigrateDataCopyDir(
+    const std::string &sourcePath, const std::string &destinationPath, const OwnershipInfo &info)
 {
     // create dir if not exist
-    if (!IsExistDir(destinationPath) && !MkRecursiveDir(destinationPath, true)) {
+    auto result = RESULT_OK;
+    result = ForceCreateDirectory(destinationPath, info);
+    if (result != RESULT_OK) {
         LOG_E(BMS_TAG_INSTALLD, "create targetPath %{public}s failed", destinationPath.c_str());
         return ERR_BUNDLE_MANAGER_MIGRATE_DATA_OTHER_REASON_FAILED;
     }
@@ -2465,7 +2507,6 @@ int32_t InstalldOperator::MigrateDataCopyDir(const std::string &sourcePath, cons
                                           : ERR_BUNDLE_MANAGER_MIGRATE_DATA_OTHER_REASON_FAILED;
     }
 
-    auto result = RESULT_OK;
     struct dirent *ptr = nullptr;
     while ((ptr = readdir(dir)) != nullptr) {
         if (strcmp(ptr->d_name, ".") == 0 || strcmp(ptr->d_name, "..") == 0) {
@@ -2474,13 +2515,13 @@ int32_t InstalldOperator::MigrateDataCopyDir(const std::string &sourcePath, cons
         std::string subPath = OHOS::IncludeTrailingPathDelimiter(sourcePath) + std::string(ptr->d_name);
         std::string destPath = OHOS::IncludeTrailingPathDelimiter(destinationPath) + std::string(ptr->d_name);
         if (ptr->d_type == DT_DIR) {
-            result = InnerMigrateData(subPath, destPath);
+            result = MigrateDataCopyDir(subPath, destPath, info);
             if (result != RESULT_OK) {
                 LOG_E(BMS_TAG_INSTALLD, "migrate data failed, result:%{public}d", result);
             }
             continue;
         }
-        result = MigrateDataCopyFile(subPath, destPath);
+        result = MigrateDataCopyFile(subPath, destPath, info);
         if (result != RESULT_OK) {
             LOG_E(BMS_TAG_INSTALLD,
                 "migrate data source:%{private}s to destination %{public}s failed, result:%{public}d", subPath.c_str(),
@@ -2492,7 +2533,7 @@ int32_t InstalldOperator::MigrateDataCopyDir(const std::string &sourcePath, cons
 }
 
 int32_t InstalldOperator::MigrateDataCheckPrmissions(
-    std::vector<std::string> &realSourcePaths, const std::string &destPath)
+    std::vector<std::string> &realSourcePaths, const std::string &destPath, OwnershipInfo &info)
 {
     auto result = RESULT_OK;
     std::vector<std::string> unablePath;
@@ -2524,7 +2565,95 @@ int32_t InstalldOperator::MigrateDataCheckPrmissions(
         LOG_E(BMS_TAG_INSTALLD, "dest path[%{public}s] not a directory", destPath.c_str());
         return ERR_BUNDLE_MANAGER_MIGRATE_DATA_DESTINATION_PATH_INVALID;
     }
+    struct stat destPathStat = {};
+    if (stat(destPath.c_str(), &destPathStat) != 0) {
+        LOG_E(BMS_TAG_INSTALLD, "fail to get dest path stat stat errno:%{public}d", errno);
+        return ERR_BUNDLE_MANAGER_MIGRATE_DATA_DESTINATION_PATH_ACCESS_FAILED_FAILED;
+    }
+    info.uid = static_cast<int32_t>(destPathStat.st_uid);
+    info.gid = static_cast<int32_t>(destPathStat.st_gid);
+    info.mode = static_cast<int32_t>(destPathStat.st_mode);
     return result;
+}
+
+
+int32_t InstalldOperator::UpdateFileProperties(const std::string &newFile, const OwnershipInfo &info)
+{
+    int32_t result = ERR_BUNDLE_MANAGER_MIGRATE_DATA_OTHER_REASON_FAILED;
+    if (access(newFile.c_str(), F_OK) != 0) {
+        LOG_E(BMS_TAG_INSTALLD, "new file not existence.");
+        return result;
+    }
+    if (chmod(newFile.c_str(), info.mode) != 0) {
+        LOG_E(BMS_TAG_INSTALLD, "failed to set mode for new file: %{public}s", newFile.c_str());
+        return result;
+    }
+    if (chown(newFile.c_str(), info.uid, info.gid) != 0) {
+        LOG_E(BMS_TAG_INSTALLD, "failed to set uid and gid for new file: %{public}s", newFile.c_str());
+        return result;
+    }
+    return ERR_OK;
+}
+
+int32_t InstalldOperator::ForceCreateDirectory(const std::string &path, const OwnershipInfo &info)
+{
+    auto result = ERR_BUNDLE_MANAGER_MIGRATE_DATA_OTHER_REASON_FAILED;
+    if (IsExistDir(path)) {
+        LOG_D(BMS_TAG_INSTALLD, "path already exists");
+        return RESULT_OK;
+    }
+    LOG_D(BMS_TAG_INSTALLD, "need crate dir: %{public}s", path.c_str());
+    if (!OHOS::ForceCreateDirectory(path)) {
+        LOG_E(BMS_TAG_INSTALLD, "mkdir failed");
+        return result;
+    }
+    if (!OHOS::ChangeModeDirectory(path, info.mode)) {
+        LOG_E(BMS_TAG_INSTALLD, "failed to set mod for path: %{public}s", path.c_str());
+        return result;
+    }
+    if (chown(path.c_str(), info.uid, info.gid) != 0) {
+        LOG_E(BMS_TAG_INSTALLD, "failed to set uid and gid for new file: %{public}s", path.c_str());
+        return result;
+    }
+    return RESULT_OK;
+}
+
+int32_t InstalldOperator::MigrateDataCreateAhead(
+    const std::string &sourcePaths, std::string &destinationPath, const OwnershipInfo &info)
+{
+    if (sourcePaths.empty() || destinationPath.empty()) {
+        LOG_E(BMS_TAG_INSTALLD, "incoming path exception");
+        return sourcePaths.empty() ? ERR_BUNDLE_MANAGER_MIGRATE_DATA_SOURCE_PATH_INVALID
+                                   : ERR_BUNDLE_MANAGER_MIGRATE_DATA_DESTINATION_PATH_INVALID;
+    }
+    // to set the directory properties correctly
+    std::vector<std::string> parts;
+    size_t pos = 0;
+    size_t nextPos = 0;
+    while ((nextPos = sourcePaths.find('/', pos + 1)) != std::string::npos) {
+        parts.push_back(sourcePaths.substr(pos, nextPos - pos));
+        pos = nextPos;
+    }
+    if (std::filesystem::is_directory(sourcePaths) && pos < sourcePaths.length()) {
+        parts.push_back(sourcePaths.substr(pos));
+    }
+    if (parts.empty()) {
+        LOG_E(BMS_TAG_INSTALLD, "parts is empty");
+        return ERR_BUNDLE_MANAGER_MIGRATE_DATA_OTHER_REASON_FAILED;
+    }
+    std::string destPath = OHOS::ExcludeTrailingPathDelimiter(destinationPath);
+    for (const auto &dir : parts) {
+        destPath += dir;
+        LOG_D(BMS_TAG_INSTALLD, "will be destPath(%{public}s)", destPath.c_str());
+        auto resutl = ForceCreateDirectory(destPath, info);
+        if (resutl != RESULT_OK) {
+            LOG_E(BMS_TAG_INSTALLD, "create destPath failed");
+            return resutl;
+        }
+    }
+    // new target path
+    destinationPath = destPath;
+    return RESULT_OK;
 }
 
 #if defined(CODE_ENCRYPTION_ENABLE)

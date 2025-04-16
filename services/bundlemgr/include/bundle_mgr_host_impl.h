@@ -384,6 +384,15 @@ public:
     virtual ErrCode QueryLauncherAbilityInfos(const Want &want,
         int32_t userId, std::vector<AbilityInfo> &abilityInfos) override;
     /**
+     * @brief Public interface query the launcher AbilityInfo of list by the given Want.
+     * @param bundleName Indicates the bundle name.
+     * @param userId Indicates the user ID.
+     * @param abilityInfos Indicates the obtained AbilityInfos object.
+     * @return Returns ERR_OK if the AbilityInfos is successfully obtained; returns errCode otherwise.
+     */
+    virtual ErrCode GetLauncherAbilityInfoSync(const std::string &bundleName,
+        int32_t userId, std::vector<AbilityInfo> &abilityInfos) override;
+    /**
      * @brief Query the AbilityInfo of list of all service on launcher.
      * @param userId Indicates the information of the user.
      * @param abilityInfos Indicates the obtained AbilityInfos object.
@@ -880,6 +889,8 @@ public:
     virtual sptr<IAppControlMgr> GetAppControlProxy() override;
 #endif
 
+    virtual sptr<IBundleMgrExt> GetBundleMgrExtProxy() override;
+
     virtual ErrCode GetSandboxAbilityInfo(const Want &want, int32_t appIndex, int32_t flags, int32_t userId,
         AbilityInfo &info) override;
     virtual ErrCode GetSandboxExtAbilityInfos(const Want &want, int32_t appIndex, int32_t flags, int32_t userId,
@@ -918,6 +929,8 @@ public:
     virtual ErrCode GetSpecifiedDistributionType(const std::string &bundleName,
         std::string &specifiedDistributionType) override;
     virtual ErrCode GetAdditionalInfo(const std::string &bundleName,
+        std::string &additionalInfo) override;
+    virtual ErrCode GetAdditionalInfoForAllUser(const std::string &bundleName,
         std::string &additionalInfo) override;
     virtual ErrCode SetExtNameOrMIMEToApp(const std::string &bundleName, const std::string &moduleName,
         const std::string &abilityName, const std::string &extName, const std::string &mimeType) override;
@@ -1059,12 +1072,20 @@ public:
     virtual ErrCode GetCompatibleDeviceTypeNative(std::string &deviceType) override;
     virtual ErrCode GetCompatibleDeviceType(const std::string &bundleName, std::string &deviceType) override;
     virtual ErrCode GetBundleNameByAppId(const std::string &appId, std::string &bundleName) override;
+    virtual ErrCode GetAllPluginInfo(const std::string &hostBundleName, int32_t userId,
+        std::vector<PluginBundleInfo> &pluginBundleInfos) override;
+    virtual ErrCode GetPluginInfosForSelf(std::vector<PluginBundleInfo> &pluginBundleInfos) override;
     virtual ErrCode GetDirByBundleNameAndAppIndex(const std::string &bundleName, const int32_t appIndex,
         std::string &dataDir) override;
     virtual ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) override;
     virtual ErrCode SetAppDistributionTypes(std::set<AppDistributionTypeEnum> &appDistributionTypeEnums) override;
-    virtual ErrCode GetBundleArchiveInfoExt(const std::string &hapFilePath, int32_t fd,
-        int32_t flags, BundleInfo &bundleInfo) override;
+    virtual ErrCode GetPluginAbilityInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+        const std::string &pluginModuleName, const std::string &pluginAbilityName,
+        const int32_t userId, AbilityInfo &abilityInfo) override;
+    virtual ErrCode GetPluginHapModuleInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+        const std::string &pluginModuleName, const int32_t userId, HapModuleInfo &hapModuleInfo) override;
+    virtual ErrCode RegisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback) override;
+    virtual ErrCode UnregisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback) override;
 
 private:
     ErrCode MigrateDataUserAuthentication();
@@ -1113,6 +1134,8 @@ private:
     bool IsAppLinking(int32_t flags) const;
     std::string GetCallerName();
     void CallAbilityManager(int32_t resultCode, const Want &want, int32_t userId, const sptr<IRemoteObject> &callBack);
+    bool GetPluginBundleInfo(const std::string &bundleName, const int32_t userId,
+        std::unordered_map<std::string, PluginBundleInfo> &pluginBundleInfos);
 
     std::atomic<bool> isBrokerServiceExisted_ = false;
 };

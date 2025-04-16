@@ -2516,6 +2516,23 @@ HWTEST_F(BmsBundleManagerTest, MatchUri_0900, Function | SmallTest | Level1)
 }
 
 /**
+ * @tc.number: MatchUri_1000
+ * @tc.name: test MatchUri
+ * @tc.desc: 1.system run normally
+ *           2.test scheme and host case-sensitivity match.
+*/
+HWTEST_F(BmsBundleManagerTest, MatchUri_1000, Function | SmallTest | Level1)
+{
+    SkillUri skillUri;
+    skillUri.scheme = "myscheme";
+    skillUri.host = "www.test.com/testPath";
+    std::string uriString = "myscheme://www.test.com/testPath";
+    struct Skill skill;
+    bool ret = skill.MatchUri(uriString, skillUri);
+    EXPECT_EQ(true, ret);
+}
+
+/**
  * @tc.number: InnerBundleInfoFalse_0001
  * @tc.name: test InnerBundleInfo
  * @tc.desc: 1.system run normally
@@ -3010,6 +3027,7 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1200, Function | MediumTest | L
     AAFwk::Want want;
     AbilityInfo abilityInfo;
     SharedBundleInfo sharedBundleInfo;
+    std::vector<PluginBundleInfo> pluginBundleInfos;
 
     ClearDataMgr();
     ScopeGuard stateGuard([&] { ResetDataMgr(); });
@@ -3051,6 +3069,15 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1200, Function | MediumTest | L
 
     retCode = hostImpl->QueryLauncherAbilityInfos(want, USERID, abilityInfos);
     EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    retCode = hostImpl->GetLauncherAbilityInfoSync("", USERID, abilityInfos);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
+
+    retCode = hostImpl->GetAllPluginInfo("", USERID, pluginBundleInfos);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_NULL_PTR);
+
+    retCode = hostImpl->GetPluginInfosForSelf(pluginBundleInfos);
+    EXPECT_EQ(retCode, ERR_APPEXECFWK_NULL_PTR);
 
     retBool = hostImpl->IsPreInstallApp("");
     EXPECT_EQ(retBool, false);
@@ -4064,6 +4091,33 @@ HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0001, Function | SmallTest 
 }
 
 /**
+ * @tc.number: GetAllPluginInfo_0001
+ * @tc.name: test GetAllPluginInfo
+ * @tc.desc: 1.system run normally
+ *           2.bundle not exist
+ */
+HWTEST_F(BmsBundleManagerTest, GetAllPluginInfo_0001, Function | SmallTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::vector<PluginBundleInfo> pluginBundleInfos;
+    ErrCode retCode = hostImpl->GetAllPluginInfo("", USERID, pluginBundleInfos);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetPluginInfosForSelf_0001
+ * @tc.name: test GetPluginInfosForSelf
+ * @tc.desc: 1.system run normally
+ */
+HWTEST_F(BmsBundleManagerTest, GetPluginInfosForSelf_0001, Function | SmallTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::vector<PluginBundleInfo> pluginBundleInfos;
+    ErrCode retCode = hostImpl->GetPluginInfosForSelf(pluginBundleInfos);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INVALID_UID);
+}
+
+/**
  * @tc.number: GetMgrFalseByNoBundle_0002
  * @tc.name: test GetHapModuleInfo
  * @tc.desc: 1.system run normally
@@ -4275,6 +4329,22 @@ HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0018, Function | SmallTest 
     bool testRet = GetBundleDataMgr()->FetchInnerBundleInfo(
         TEST_BUNDLE_NAME, innerBundleInfo);
     EXPECT_EQ(testRet, false);
+}
+
+/**
+ * @tc.number: GetMgrFalseByNoBundle_0020
+ * @tc.name: test GetLauncherAbilityInfoSync
+ * @tc.desc: 1.system run normally
+ *           2.bundle is empty
+*/
+HWTEST_F(BmsBundleManagerTest, GetMgrFalseByNoBundle_0020, Function | SmallTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    std::string bundleName = "action.system.home";
+    std::vector<AbilityInfo> abilityInfos;
+    ErrCode testRet = hostImpl->GetLauncherAbilityInfoSync(
+        bundleName, USERID, abilityInfos);
+    EXPECT_EQ(testRet, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 }
 
 /**

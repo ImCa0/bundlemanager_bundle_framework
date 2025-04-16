@@ -26,6 +26,7 @@
 
 #include "app_log_wrapper.h"
 #include "app_log_tag_wrapper.h"
+#include "appexecfwk_core_constants.h"
 #include "appexecfwk_errors.h"
 #include "bundle_constants.h"
 #ifdef BUNDLE_FRAMEWORK_DEFAULT_APP
@@ -43,11 +44,6 @@ namespace AppExecFwk {
 namespace {
 constexpr size_t MAX_PARCEL_CAPACITY = 1024 * 1024 * 1024; // allow max 1GB resource size
 constexpr size_t MAX_IPC_REWDATA_SIZE = 120 * 1024 * 1024; // max ipc size 120MB
-const std::unordered_map<int32_t, int32_t> IPC_ERR_MAP = {
-    {29201, ERR_APPEXECFWK_IPC_REPLY_ERROR},
-    {29202, ERR_APPEXECFWK_IPC_REMOTE_FROZEN_ERROR},
-    {29189, ERR_APPEXECFWK_IPC_REMOTE_DEAD_ERROR}
-};
 
 bool GetData(void *&buffer, size_t size, const void *data)
 {
@@ -248,7 +244,7 @@ ErrCode BundleMgrProxy::GetApplicationInfosV9(
     int32_t flags, int32_t userId, std::vector<ApplicationInfo> &appInfos)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    LOG_D(BMS_TAG_QUERY, "begin to get GetApplicationInfosV9 of specific userId id %{private}d", userId);
+    LOG_D(BMS_TAG_QUERY, "begin to get GetApplicationInfosV9 of specific userId id is %{private}d", userId);
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         LOG_E(BMS_TAG_QUERY, "fail to GetApplicationInfosV9 due to write MessageParcel fail");
@@ -327,7 +323,8 @@ bool BundleMgrProxy::GetBundleInfo(
     }
     if (GetParcelInfoIntelligent<BundleInfo>(
         BundleMgrInterfaceCode::GET_BUNDLE_INFO_WITH_INT_FLAGS, data, bundleInfo)!= ERR_OK) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfo from server");
+        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfo fail -n %{public}s -u %{public}d -f %{public}d",
+            bundleName.c_str(), userId, flags);
         return false;
     }
     return true;
@@ -339,7 +336,7 @@ ErrCode BundleMgrProxy::GetBundleInfoV9(
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     LOG_D(BMS_TAG_QUERY, "begin to get bundle info of %{public}s", bundleName.c_str());
     if (bundleName.empty()) {
-        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfoV9 fail params empty");
+        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfoV9 fail bundleName empty");
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
 
@@ -364,7 +361,8 @@ ErrCode BundleMgrProxy::GetBundleInfoV9(
     auto res = GetParcelInfoIntelligent<BundleInfo>(
         BundleMgrInterfaceCode::GET_BUNDLE_INFO_WITH_INT_FLAGS_V9, data, bundleInfo);
     if (res != ERR_OK) {
-        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfoV9 fail error: %{public}d", res);
+        LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfoV9 fail -n %{public}s -u %{public}d -f %{public}d error: %{public}d",
+            bundleName.c_str(), userId, flags, res);
         return res;
     }
     return ERR_OK;
@@ -1263,6 +1261,27 @@ ErrCode BundleMgrProxy::QueryLauncherAbilityInfos(
         BundleMgrInterfaceCode::QUERY_LAUNCHER_ABILITY_INFO, data, abilityInfo);
 }
 
+ErrCode BundleMgrProxy::GetLauncherAbilityInfoSync(
+    const std::string &bundleName, int32_t userId, std::vector<AbilityInfo> &abilityInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        LOG_E(BMS_TAG_QUERY, "write interfaceToken failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        LOG_E(BMS_TAG_QUERY, "write bundleName failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        LOG_E(BMS_TAG_QUERY, "write userId failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return GetVectorFromParcelIntelligentWithErrCode<AbilityInfo>(
+        BundleMgrInterfaceCode::GET_LAUNCHER_ABILITY_INFO_SYNC, data, abilityInfo);
+}
+
 bool BundleMgrProxy::QueryAllAbilityInfos(const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -1444,26 +1463,26 @@ bool BundleMgrProxy::GetBundleArchiveInfo(const std::string &hapFilePath, const 
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("begin to GetBundleArchiveInfo of %{private}s", hapFilePath.c_str());
     if (hapFilePath.empty()) {
-        APP_LOGE("fail to GetBundleArchiveInfo due to params empty");
+        APP_LOGE("params empty");
         return false;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetBundleArchiveInfo due to write InterfaceToken fail");
+        APP_LOGE("write InterfaceToken fail");
         return false;
     }
     if (!data.WriteString(hapFilePath)) {
-        APP_LOGE("fail to GetBundleArchiveInfo due to write hapFilePath fail");
+        APP_LOGE("write hapFilePath fail");
         return false;
     }
     if (!data.WriteInt32(static_cast<int>(flag))) {
-        APP_LOGE("fail to GetBundleArchiveInfo due to write flag fail");
+        APP_LOGE("write flag fail");
         return false;
     }
 
     if (!GetParcelableInfo<BundleInfo>(BundleMgrInterfaceCode::GET_BUNDLE_ARCHIVE_INFO, data, bundleInfo)) {
-        APP_LOGE("fail to GetBundleArchiveInfo from server");
+        APP_LOGE("fail from server");
         return false;
     }
     return true;
@@ -1524,37 +1543,6 @@ ErrCode BundleMgrProxy::GetBundleArchiveInfoV9(const std::string &hapFilePath, i
     }
     return GetParcelableInfoWithErrCode<BundleInfo>(
         BundleMgrInterfaceCode::GET_BUNDLE_ARCHIVE_INFO_WITH_INT_FLAGS_V9, data, bundleInfo);
-}
-
-ErrCode BundleMgrProxy::GetBundleArchiveInfoExt(
-    const std::string &hapFilePath, int32_t fd, int32_t flags, BundleInfo &bundleInfo)
-{
-    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to GetBundleArchiveInfoV9 with int flags of %{private}s", hapFilePath.c_str());
-    if (hapFilePath.empty()) {
-        APP_LOGE("fail to GetBundleArchiveInfoV9 due to params empty");
-        return ERR_BUNDLE_MANAGER_INVALID_HAP_PATH;
-    }
-
-    MessageParcel data;
-    if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to GetBundleArchiveInfoV9 due to write InterfaceToken fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WriteString(hapFilePath)) {
-        APP_LOGE("fail to GetBundleArchiveInfoV9 due to write hapFilePath fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WriteFileDescriptor(fd)) {
-        APP_LOGE("fail to GetBundleArchiveInfo due to write FileDescriptor fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    if (!data.WriteInt32(flags)) {
-        APP_LOGE("fail to GetBundleArchiveInfoV9 due to write flags fail");
-        return ERR_APPEXECFWK_PARCEL_ERROR;
-    }
-    return GetParcelableInfoWithErrCode<BundleInfo>(
-        BundleMgrInterfaceCode::GET_BUNDLE_ARCHIVE_INFO_EXT, data, bundleInfo);
 }
 
 bool BundleMgrProxy::GetHapModuleInfo(const AbilityInfo &abilityInfo, HapModuleInfo &hapModuleInfo)
@@ -3398,6 +3386,34 @@ sptr<IAppControlMgr> BundleMgrProxy::GetAppControlProxy()
 }
 #endif
 
+sptr<IBundleMgrExt> BundleMgrProxy::GetBundleMgrExtProxy()
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    MessageParcel reply;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("write InterfaceToken failed");
+        return nullptr;
+    }
+    ErrCode ret = SendTransactCmdWithErrCode(BundleMgrInterfaceCode::GET_BUNDLE_MGR_EXT_PROXY, data, reply);
+    if (ret != ERR_OK) {
+        APP_LOGE("SendTransactCmd fail %{public}d", ret);
+        return nullptr;
+    }
+
+    sptr<IRemoteObject> object = reply.ReadRemoteObject();
+    if (object == nullptr) {
+        APP_LOGE("reply failed");
+        return nullptr;
+    }
+    sptr<IBundleMgrExt> bundleMgrExtProxy = iface_cast<IBundleMgrExt>(object);
+    if (bundleMgrExtProxy == nullptr) {
+        APP_LOGE("bundleMgrExtProxy is nullptr");
+    }
+
+    return bundleMgrExtProxy;
+}
+
 ErrCode BundleMgrProxy::GetSandboxAbilityInfo(const Want &want, int32_t appIndex, int32_t flags, int32_t userId,
     AbilityInfo &info)
 {
@@ -3927,6 +3943,33 @@ ErrCode BundleMgrProxy::GetAdditionalInfo(const std::string &bundleName,
     return ret;
 }
 
+ErrCode BundleMgrProxy::GetAdditionalInfoForAllUser(const std::string &bundleName,
+    std::string &additionalInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    if (bundleName.empty()) {
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("fail to GetAdditionalInfo due to write InterfaceToken failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(bundleName)) {
+        APP_LOGE("fail to GetAdditionalInfo due to write bundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::GET_ADDITIONAL_INFO_FOR_ALL_USER, data, reply)) {
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    auto ret = reply.ReadInt32();
+    if (ret == ERR_OK) {
+        additionalInfo = reply.ReadString();
+    }
+    return ret;
+}
+
 ErrCode BundleMgrProxy::SetExtNameOrMIMEToApp(const std::string &bundleName, const std::string &moduleName,
     const std::string &abilityName, const std::string &extName, const std::string &mimeType)
 {
@@ -4380,6 +4423,14 @@ ErrCode BundleMgrProxy::MigrateData(const std::vector<std::string> &sourcePaths,
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     APP_LOGD("MigrateData Called");
+    if (sourcePaths.empty()) {
+        APP_LOGE("source paths empty!");
+        return ERR_BUNDLE_MANAGER_MIGRATE_DATA_SOURCE_PATH_INVALID;
+    }
+    if (destinationPath.empty()) {
+        APP_LOGE("destination path empty!");
+        return ERR_BUNDLE_MANAGER_MIGRATE_DATA_DESTINATION_PATH_INVALID;
+    }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
         APP_LOGE("Write interfaceToken failed");
@@ -4597,7 +4648,7 @@ ErrCode BundleMgrProxy::GetParcelInfoIntelligent(
     }
     ret = reply.ReadInt32();
     if (ret != ERR_OK) {
-        APP_LOGE_NOFUNC("reply ErrCode: %{public}d", ret);
+        APP_LOGD("reply ErrCode: %{public}d", ret);
         return ret;
     }
     size_t dataSize = reply.ReadUint32();
@@ -4737,8 +4788,8 @@ ErrCode BundleMgrProxy::SendTransactCmdWithErrCode(BundleMgrInterfaceCode code, 
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);
     if (result != NO_ERROR) {
         APP_LOGE("receive error transact code %{public}d in transact cmd %{public}d", result, code);
-        if (IPC_ERR_MAP.find(result) != IPC_ERR_MAP.end()) {
-            return IPC_ERR_MAP.at(result);
+        if (CoreConstants::IPC_ERR_MAP.find(result) != CoreConstants::IPC_ERR_MAP.end()) {
+            return CoreConstants::IPC_ERR_MAP.at(result);
         }
         return result;
     }
@@ -4764,8 +4815,8 @@ ErrCode BundleMgrProxy::SendTransactCmdWithLogErrCode(BundleMgrInterfaceCode cod
     int32_t result = remote->SendRequest(static_cast<uint32_t>(code), data, reply, option);
     if (result != NO_ERROR) {
         APP_LOGE("receive error transact code %{public}d in transact cmd %{public}d", result, code);
-        if (IPC_ERR_MAP.find(result) != IPC_ERR_MAP.end()) {
-            return IPC_ERR_MAP.at(result);
+        if (CoreConstants::IPC_ERR_MAP.find(result) != CoreConstants::IPC_ERR_MAP.end()) {
+            return CoreConstants::IPC_ERR_MAP.at(result);
         }
         return result;
     }
@@ -5335,16 +5386,16 @@ ErrCode BundleMgrProxy::DeleteDesktopShortcutInfo(const ShortcutInfo &shortcutIn
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("DeleteDesktopShortcutInfo write InterfaceToken fail");
+        APP_LOGE("write InterfaceToken fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     auto ret = WriteParcelInfoIntelligent(shortcutInfo, data);
     if (ret != ERR_OK) {
-        APP_LOGE("DeleteDesktopShortcutInfo write ParcelInfo fail");
+        APP_LOGE("write ParcelInfo fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("DeleteDesktopShortcutInfo write userId fail");
+        APP_LOGE("write userId fail");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     MessageParcel reply;
@@ -5598,7 +5649,7 @@ ErrCode BundleMgrProxy::GetAllBundleCacheStat(const sptr<IProcessCacheCallback> 
         APP_LOGE("fail to GetAllBundleCacheStat, for write parcel failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    
+
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::GET_ALL_BUNDLE_CACHE, data, reply)) {
         APP_LOGE("fail to GetAllBundleCacheStat from server");
@@ -5629,7 +5680,7 @@ ErrCode BundleMgrProxy::CleanAllBundleCache(const sptr<IProcessCacheCallback> pr
         APP_LOGE("fail to CleanAllBundleCache, for write parcel failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
-    
+
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::CLEAN_ALL_BUNDLE_CACHE, data, reply)) {
         APP_LOGE("fail to CleanAllBundleCache from server");
@@ -5680,6 +5731,39 @@ ErrCode BundleMgrProxy::SetAppDistributionTypes(std::set<AppDistributionTypeEnum
     return ERR_OK;
 }
 
+ErrCode BundleMgrProxy::GetAllPluginInfo(const std::string &hostBundleName, int32_t userId,
+    std::vector<PluginBundleInfo> &pluginBundleInfos)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("Write interface token fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(hostBundleName)) {
+        APP_LOGE("Write host bundle name fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        APP_LOGE("Write user id fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return GetVectorFromParcelIntelligentWithErrCode<PluginBundleInfo>(
+        BundleMgrInterfaceCode::GET_ALL_PLUGIN_INFO, data, pluginBundleInfos);
+}
+
+ErrCode BundleMgrProxy::GetPluginInfosForSelf(std::vector<PluginBundleInfo> &pluginBundleInfos)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("Write interface token fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    return GetVectorFromParcelIntelligentWithErrCode<PluginBundleInfo>(
+        BundleMgrInterfaceCode::GET_PLUGIN_INFOS_FOR_SELF, data, pluginBundleInfos);
+}
+
 ErrCode BundleMgrProxy::GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
@@ -5694,6 +5778,62 @@ ErrCode BundleMgrProxy::GetAllBundleDirs(int32_t userId, std::vector<BundleDir> 
     }
     return GetVectorFromParcelIntelligentWithErrCode<BundleDir>(
         BundleMgrInterfaceCode::GET_ALL_BUNDLE_DIRS, data, bundleDirs);
+}
+
+ErrCode BundleMgrProxy::RegisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin");
+    if (!pluginEventCallback) {
+        APP_LOGE("pluginEventCallback is null");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteRemoteObject(pluginEventCallback->AsObject())) {
+        APP_LOGE("for write parcel failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    ErrCode ret = SendTransactCmdWithErrCode(BundleMgrInterfaceCode::REGISTER_PLUGIN_EVENT_CALLBACK, data, reply);
+    if (ret != ERR_OK) {
+        APP_LOGE("SendTransactCmd fail %{public}d", ret);
+        return ret;
+    }
+    return reply.ReadInt32();
+}
+
+ErrCode BundleMgrProxy::UnregisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    APP_LOGD("begin");
+    if (!pluginEventCallback) {
+        APP_LOGE("pluginEventCallback is null");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("write InterfaceToken fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteRemoteObject(pluginEventCallback->AsObject())) {
+        APP_LOGE("write parcel failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    MessageParcel reply;
+    ErrCode ret = SendTransactCmdWithErrCode(BundleMgrInterfaceCode::UNREGISTER_PLUGIN_EVENT_CALLBACK, data, reply);
+    if (ret != ERR_OK) {
+        APP_LOGE("SendTransactCmd fail %{public}d", ret);
+        return ret;
+    }
+    return reply.ReadInt32();
 }
 
 ErrCode BundleMgrProxy::GetParcelInfoFromAshMem(MessageParcel &reply, void *&data)
@@ -5731,5 +5871,85 @@ ErrCode BundleMgrProxy::GetParcelInfoFromAshMem(MessageParcel &reply, void *&dat
     }
     return ERR_OK;
 }
+
+ErrCode BundleMgrProxy::GetPluginAbilityInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+    const std::string &pluginModuleName, const std::string &pluginAbilityName,
+    const int32_t userId, AbilityInfo &abilityInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "GetPluginAbilityInfo bundleName:%{public}s pluginName:%{public}s abilityName:%{public}s",
+        hostBundleName.c_str(), pluginBundleName.c_str(), pluginAbilityName.c_str());
+    if (hostBundleName.empty() || pluginBundleName.empty() || pluginAbilityName.empty()) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginAbilityInfo failed params empty");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginAbilityInfo write MessageParcel fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(hostBundleName)) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginAbilityInfo write hostBundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(pluginBundleName)) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginAbilityInfo write pluginBundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(pluginModuleName)) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginAbilityInfo write pluginModuleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(pluginAbilityName)) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginAbilityInfo write pluginAbilityName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginAbilityInfo write userId fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    return GetParcelableInfoWithErrCode<AbilityInfo>(
+        BundleMgrInterfaceCode::GET_PLUGIN_ABILITY_INFO, data, abilityInfo);
+}
+
+ErrCode BundleMgrProxy::GetPluginHapModuleInfo(const std::string &hostBundleName,
+    const std::string &pluginBundleName, const std::string &pluginModuleName,
+    const int32_t userId, HapModuleInfo &hapModuleInfo)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "GetPluginHapModuleInfo bundleName:%{public}s pluginName:%{public}s moduleName:%{public}s",
+        hostBundleName.c_str(), pluginBundleName.c_str(), pluginModuleName.c_str());
+    if (hostBundleName.empty() || pluginBundleName.empty() || pluginModuleName.empty()) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginHapModuleInfo failed params empty");
+        return ERR_BUNDLE_MANAGER_PARAM_ERROR;
+    }
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginHapModuleInfo write MessageParcel fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(hostBundleName)) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginHapModuleInfo write hostBundleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(pluginBundleName)) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginHapModuleInfo write pluginName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteString(pluginModuleName)) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginHapModuleInfo write moduleName fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+    if (!data.WriteInt32(userId)) {
+        LOG_E(BMS_TAG_QUERY, "GetPluginHapModuleInfo write userId fail");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
+    }
+
+    return GetParcelableInfoWithErrCode<HapModuleInfo>(
+        BundleMgrInterfaceCode::GET_PLUGIN_HAP_MODULE_INFO, data, hapModuleInfo);
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS

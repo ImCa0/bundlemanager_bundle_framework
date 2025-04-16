@@ -148,7 +148,7 @@ ErrCode InstalldHostImpl::ExtractModuleFiles(const std::string &srcModulePath, c
         LOG_E(BMS_TAG_INSTALLD, "extract %{public}s to %{public}s failed errno:%{public}d",
             srcModulePath.c_str(), targetPath.c_str(), errno);
         InstalldOperator::DeleteDir(targetPath);
-        return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
+        return ERR_APPEXECFWK_INSTALLD_EXTRACT_FAILED;
     }
     return ERR_OK;
 }
@@ -168,7 +168,7 @@ ErrCode InstalldHostImpl::ExtractFiles(const ExtractParam &extractParam)
 
     if (!InstalldOperator::ExtractFiles(extractParam)) {
         LOG_E(BMS_TAG_INSTALLD, "extract failed errno:%{public}d", errno);
-        return ERR_APPEXECFWK_INSTALL_DISK_MEM_INSUFFICIENT;
+        return ERR_APPEXECFWK_INSTALLD_EXTRACT_FAILED;
     }
 
     return ERR_OK;
@@ -568,6 +568,18 @@ ErrCode InstalldHostImpl::CreateBundleDataDir(const CreateDirParam &createDirPar
         }
         AclSetDir(createDirParam.debug, bundleDataDir, true, true);
         InstalldOperator::RmvDeleteDfx(bundleDataDir);
+        if (el == ServiceConstants::BUNDLE_EL[0]) {
+            std::string el1ShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+            el1ShaderCachePath = el1ShaderCachePath.replace(el1ShaderCachePath.find("%"), 1,
+                std::to_string(createDirParam.userId));
+            if (access(el1ShaderCachePath.c_str(), F_OK) == 0) {
+                el1ShaderCachePath = el1ShaderCachePath + createDirParam.bundleName;
+                if (!InstalldOperator::MkOwnerDir(el1ShaderCachePath, ServiceConstants::NEW_SHADRE_CACHE_MODE,
+                    createDirParam.uid, ServiceConstants::NEW_SHADRE_CACHE_GID)) {
+                        LOG_W(BMS_TAG_INSTALLER, "fail to Mkdir el1ShaderCachePath, errno: %{public}d", errno);
+                }
+            }
+        }
         if (el == ServiceConstants::BUNDLE_EL[1]) {
             for (const auto &dir : BUNDLE_DATA_DIR) {
                 if (!InstalldOperator::MkOwnerDir(bundleDataDir + dir, mode,
@@ -1639,9 +1651,10 @@ ErrCode InstalldHostImpl::VerifyCodeSignature(const CodeSignatureParam &codeSign
         LOG_E(BMS_TAG_INSTALLD, "Calling the function VerifyCodeSignature with invalid param");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-    if (!InstalldOperator::VerifyCodeSignature(codeSignatureParam)) {
-        LOG_E(BMS_TAG_INSTALLD, "verify code signature failed");
-        return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
+    ErrCode ret = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
+    if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_INSTALLD, "verify code signature failed: %{public}d", ret);
+        return ret;
     }
     return ERR_OK;
 }
@@ -1818,6 +1831,9 @@ ErrCode InstalldHostImpl::VerifyCodeSignatureForHap(const CodeSignatureParam &co
     }
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_INSTALLD, "hap or hsp code signature failed due to %{public}d", ret);
+        if (CODE_SIGNATURE_ERR_MAP.find(ret) != CODE_SIGNATURE_ERR_MAP.end()) {
+            return CODE_SIGNATURE_ERR_MAP.at(ret);
+        }
         return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
     }
 #else
@@ -2221,6 +2237,17 @@ ErrCode InstalldHostImpl::InnerRemoveBundleDataDir(
         if (!InstalldOperator::DeleteDirFlexible(databaseDir, async)) {
             LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed errno:%{public}d", databaseDir.c_str(), errno);
             return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+        }
+        if (el == ServiceConstants::BUNDLE_EL[0]) {
+            std::string el1ShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+            el1ShaderCachePath = el1ShaderCachePath.replace(el1ShaderCachePath.find("%"), 1,
+                std::to_string(userId));
+            el1ShaderCachePath = el1ShaderCachePath + bundleName;
+            if (!InstalldOperator::DeleteDir(el1ShaderCachePath)) {
+                LOG_E(BMS_TAG_INSTALLD, "remove dir %{public}s failed errno:%{public}d",
+                    el1ShaderCachePath.c_str(), errno);
+                return ERR_APPEXECFWK_INSTALLD_REMOVE_DIR_FAILED;
+            }
         }
         if (el == ServiceConstants::BUNDLE_EL[1]) {
             std::string logDir = dataDir + ServiceConstants::LOG + bundleName;

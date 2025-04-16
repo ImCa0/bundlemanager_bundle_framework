@@ -261,7 +261,7 @@ public:
         const Security::CodeSign::EntryMap &entryMap);
 #endif
 
-    static bool VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam);
+    static ErrCode VerifyCodeSignature(const CodeSignatureParam &codeSignatureParam);
 
 #if defined(CODE_ENCRYPTION_ENABLE)
     static ErrCode EnforceEncryption(std::unordered_map<std::string, std::string> &entryMap,
@@ -333,6 +333,7 @@ private:
     static bool ExtractResourceFiles(const ExtractParam &extractParam, const BundleExtractor &extractor);
     static bool CheckPathIsSame(const std::string &path, int32_t mode, const int32_t uid, const int32_t gid,
         bool &isPathExist);
+    static bool IsPathNeedChown(const std::string &path, int32_t mode, bool isPathExist);
     static bool SetKeyIdPolicy(const EncryptionParam &encryptionParam, const std::string &keyId);
     static bool GenerateKeyId(const EncryptionParam &encryptionParam, std::string &keyId);
 #if defined(CODE_ENCRYPTION_ENABLE)
@@ -344,11 +345,23 @@ private:
     static void FsyncFile(const std::string &path);
     static std::string GetSameLevelTmpPath(const std::string &path);
 
-    static int32_t InnerMigrateData(const std::string &sourcePaths, const std::string &destinationPath);
-    static int32_t MigrateDataCopyFile(const std::string &sourceFile, const std::string &destinationFile);
-    static int32_t MigrateDataCopyDir(const std::string &sourcePaths, const std::string &destinationPath);
+    struct OwnershipInfo {
+        int32_t uid { 0 };
+        int32_t gid { 0 };
+        int32_t mode { 0 };
+    };
+    static int32_t InnerMigrateData(
+        const std::string &sourcePaths, const std::string &destinationPath, const OwnershipInfo &info);
+    static int32_t MigrateDataCopyFile(
+        const std::string &sourceFile, const std::string &destinationFile, const OwnershipInfo &info);
+    static int32_t MigrateDataCopyDir(
+        const std::string &sourcePaths, const std::string &destinationPath, const OwnershipInfo &info);
     static int32_t MigrateDataCheckPrmissions(
-        std::vector<std::string> &realSourcePaths, const std::string &destinationPath);
+        std::vector<std::string> &realSourcePaths, const std::string &destinationPath, OwnershipInfo &info);
+    static int32_t UpdateFileProperties(const std::string &newFile, const OwnershipInfo &info);
+    static int32_t ForceCreateDirectory(const std::string &path, const OwnershipInfo &info);
+    static int32_t MigrateDataCreateAhead(
+        const std::string &sourcePaths, std::string &destinationPath, const OwnershipInfo &info);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

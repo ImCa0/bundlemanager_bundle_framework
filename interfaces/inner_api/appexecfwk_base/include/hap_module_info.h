@@ -149,6 +149,7 @@ struct HapModuleInfo : public Parcelable {
     std::string bundleName;
     std::string mainElementName;
     std::string pages;
+    std::string systemTheme;
     std::string process;
     std::string resourcePath;
     std::string srcEntrance;
@@ -159,6 +160,8 @@ struct HapModuleInfo : public Parcelable {
     std::string fileContextMenu;
     std::string routerMap;
     std::string packageName;
+    std::string abilitySrcEntryDelegator;
+    std::string abilityStageSrcEntryDelegator;
     std::string appStartup;
 
     // quick fix hqf info

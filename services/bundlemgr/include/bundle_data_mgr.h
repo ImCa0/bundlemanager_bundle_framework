@@ -44,6 +44,7 @@
 #include "bundle_state_storage.h"
 #include "bundle_status_callback_interface.h"
 #include "common_event_data.h"
+#include "dynamic_icon_info.h"
 #include "ffrt.h"
 #include "first_install_data_mgr_storage_rdb.h"
 #include "inner_bundle_clone_info.h"
@@ -205,6 +206,15 @@ public:
      * @return Returns ERR_OK if the AbilityInfo is successfully obtained; returns errCode otherwise.
      */
     ErrCode QueryLauncherAbilityInfos(
+        const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
+    /**
+     * @brief Query Launcher AbilityInfo of list by the given Want.
+     * @param bundleName Indicates the information of the ability.
+     * @param userId Indicates the user ID.
+     * @param abilityInfos Indicates the obtained AbilityInfo of list.
+     * @return Returns ERR_OK if the AbilityInfo is successfully obtained; returns errCode otherwise.
+     */
+    ErrCode GetLauncherAbilityInfoSync(
         const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfos) const;
     /**
      * @brief Query all match launcher ability infos by given wants.
@@ -760,7 +770,8 @@ public:
     bool RemoveExtResources(const std::string &bundleName,
         const std::vector<std::string> &moduleNames);
     bool UpateCurDynamicIconModule(
-        const std::string &bundleName, const std::string &moduleName);
+        const std::string &bundleName, const std::string &moduleName,
+        const int32_t userId = Constants::UNSPECIFIED_USERID, const int32_t appIndex = Constants::DEFAULT_APP_INDEX);
     void CreateAppInstallDir(int32_t userId);
     void RemoveAppInstallDir(int32_t userId);
     bool IsObtainAbilityInfo(const Want &want, int32_t userId, AbilityInfo &abilityInfo);
@@ -919,6 +930,7 @@ public:
     ErrCode GetSharedBundleInfo(const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo);
     ErrCode GetSpecifiedDistributionType(const std::string &bundleName, std::string &specifiedDistributionType);
     ErrCode GetAdditionalInfo(const std::string &bundleName, std::string &additionalInfo);
+    ErrCode GetAdditionalInfoForAllUser(const std::string &bundleName, std::string &additionalInfo);
 
     ErrCode GetProxyDataInfos(const std::string &bundleName, const std::string &moduleName, int32_t userId,
         std::vector<ProxyData> &proxyDatas) const;
@@ -1074,6 +1086,8 @@ public:
     void CreateEl5DirNoCache(const std::vector<CreateDirParam> &el5Params, InnerBundleInfo &info);
     int32_t GetUidByBundleName(const std::string &bundleName, int32_t userId, int32_t appIndex) const;
     ErrCode GetBundleNameByAppId(const std::string &appId, std::string &bundleName);
+    ErrCode GetAllPluginInfo(const std::string &hostBundleName, int32_t userId,
+        std::vector<PluginBundleInfo> &pluginBundleInfos) const;
     ErrCode GetDirForAtomicService(const std::string &bundleName, std::string &dataDir) const;
     ErrCode GetDirForAtomicServiceByUserId(const std::string &bundleName, int32_t userId,
         AccountSA::OhosAccountInfo &accountInfo, std::string &dataDir) const;
@@ -1087,6 +1101,26 @@ public:
     ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) const;
     ErrCode GetAssetAccessGroups(const std::string &bundleName, std::vector<std::string> &assetAccessGroups) const;
     ErrCode GetDeveloperId(const std::string &bundleName, std::string &developerId) const;
+    ErrCode AddPluginInfo(const std::string &bundleName, const PluginBundleInfo &pluginBundleInfo,
+        const int32_t userId);
+    ErrCode RemovePluginInfo(const std::string &bundleName, const std::string &pluginBundleName,
+        const int32_t userId);
+    bool GetPluginBundleInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+        const int32_t userId, PluginBundleInfo &pluginBundleInfo);
+    bool FetchPluginBundleInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+        PluginBundleInfo &pluginBundleInfo);
+    ErrCode UpdatePluginBundleInfo(const std::string &hostBundleName, const PluginBundleInfo &pluginBundleInfo);
+    ErrCode RemovePluginFromUserInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+        const int32_t userId);
+    ErrCode GetPluginAbilityInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+        const std::string &pluginModuleName, const std::string &pluginAbilityName,
+        const int32_t userId, AbilityInfo &abilityInfo);
+    ErrCode GetPluginHapModuleInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+        const std::string &pluginModuleName, const int32_t userId, HapModuleInfo &hapModuleInfo);
+    ErrCode RegisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback);
+    ErrCode UnregisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback);
+    void NotifyPluginEventCallback(const EventFwk::CommonEventData &eventData);
+    ErrCode GetAllDynamicInfo(const int32_t userId, std::vector<DynamicIconInfo> &dynamicIconInfos);
 
 private:
     /**
@@ -1168,6 +1202,7 @@ private:
 #ifdef GLOBAL_RESMGR_ENABLE
     std::shared_ptr<Global::Resource::ResourceManager> GetResourceManager(const std::string &bundleName,
         const std::string &moduleName, int32_t userId, const std::string &localeInfo = Constants::EMPTY_STRING) const;
+    std::shared_ptr<Global::Resource::ResourceManager> GetResourceManager(const std::string &hapPath) const;
 #endif
 
     void FilterAbilityInfosByModuleName(const std::string &moduleName, std::vector<AbilityInfo> &abilityInfos) const;
@@ -1296,12 +1331,17 @@ private:
         const AbilityInfo &abilityInfo) const;
     void RestoreUidAndGidFromUninstallInfo();
     ErrCode IsSystemApp(const std::string &bundleName, bool &isSystemApp);
+    bool CheckUpdateTimeWithBmsParam(const int64_t updateTime) const;
+    bool InnerProcessShortcutId(const int64_t updateTime, const std::string &hapPath,
+        std::vector<ShortcutInfo> &shortcutInfos) const;
+
 private:
     bool initialUserFlag_ = false;
     int32_t baseAppUid_ = Constants::BASE_APP_UID;
     mutable std::mutex stateMutex_;
     mutable std::mutex multiUserIdSetMutex_;
     mutable std::mutex hspBundleNameMutex_;
+    mutable std::mutex pluginCallbackMutex_;
     mutable ffrt::mutex eventCallbackMutex_;
     mutable std::shared_mutex bundleInfoMutex_;
     mutable std::shared_mutex bundleIdMapMutex_;
@@ -1337,6 +1377,8 @@ private:
     // save all created users.
     std::set<int32_t> multiUserIdsSet_;
     std::set<std::string> appServiceHspBundleName_;
+    // using for plugin event callback
+    std::vector<sptr<IBundleEventCallback>> pluginCallbackList_;
 
     static bool HasAppLinkingFlag(uint32_t flags);
 };

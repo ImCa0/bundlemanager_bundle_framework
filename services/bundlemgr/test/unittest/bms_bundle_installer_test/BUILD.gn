@@ -15,7 +15,7 @@ import("//build/test.gni")
 import("../../../../../appexecfwk.gni")
 import("../../../../../services/bundlemgr/appexecfwk_bundlemgr.gni")
 
-module_output_path = "bundle_framework/bundlemgrservice"
+module_output_path = "bundle_framework/bundle_framework"
 
 ohos_unittest("BmsBundleInstallerTest") {
   sanitize = {
@@ -59,6 +59,7 @@ ohos_unittest("BmsBundleInstallerTest") {
     cflags += [ "-DBINDER_IPC_32BIT" ]
   }
   deps = [
+    "${bundle_framework_path}/test/sceneProject/unittest/bundle_hsp/hsp_A:hsp_A",
     "${bundle_framework_path}/test/sceneProject/unittest/ohos_test:copy_ohos_test",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/backupTest:backupTest",
     "${bundle_framework_path}/test/sceneProject/unittest/test_bundle/devicetype_error:devicetype_error",
@@ -101,6 +102,8 @@ ohos_unittest("BmsBundleInstallerTest") {
     "bounds_checking_function:libsec_shared",
     "common_event_service:cesfwk_innerkits",
     "eventhandler:libeventhandler",
+    "googletest:gmock_main",
+    "googletest:gtest_main",
     "hilog:libhilog",
     "hitrace:hitrace_meter",
     "init:libbegetutil",
@@ -123,6 +126,9 @@ ohos_unittest("BmsBundleInstallerTest") {
       "ets_runtime:libcompiler_service",
     ]
     defines += [ "CODE_SIGNATURE_ENABLE" ]
+  }
+  if (current_cpu == "arm64") {
+    defines += [ "USE_EXTENSION_DATA" ]
   }
 
   if (configpolicy_enable) {
@@ -1677,6 +1683,7 @@ ohos_unittest("BmsBundleInstallerPermissionTest") {
   module_out_path = module_output_path
   include_dirs = [ "//third_party/jsoncpp/include" ]
   sources = bundle_mgr_source
+  sources += sandbox_app
   sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/bms_param.cpp" ]
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
@@ -1700,6 +1707,9 @@ ohos_unittest("BmsBundleInstallerPermissionTest") {
   sources += bundle_install_sources
   sources -= [ "${services_path}/bundlemgr/src/installd_client.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/installd_client.cpp" ]
+  sources -= [ "${services_path}/bundlemgr/src/bundle_permission_mgr.cpp" ]
+  sources +=
+      [ "${services_path}/bundlemgr/test/mock/src/bundle_permission_mgr.cpp" ]
 
   sources += [ "bms_bundle_installer_permission_test.cpp" ]
 
@@ -1753,6 +1763,7 @@ ohos_unittest("BmsBundleInstallerPermissionTest") {
   ]
   external_deps += bundle_install_external_deps
   defines = [ "BUNDLE_FRAMEWORK_RETURN_FALSE" ]
+  defines += [ "BUNDLE_FRAMEWORK_PERMISSION_RETURN_FALSE" ]
   if (code_signature_enable) {
     sources += [
       "${services_path}/bundlemgr/src/aot/aot_sign_data_cache_mgr.cpp",
@@ -1765,6 +1776,10 @@ ohos_unittest("BmsBundleInstallerPermissionTest") {
       "ets_runtime:libcompiler_service",
     ]
     defines += [ "CODE_SIGNATURE_ENABLE" ]
+
+    if (bundle_framework_sandbox_app) {
+      defines += [ "BUNDLE_FRAMEWORK_SANDBOX_APP" ]
+    }
   }
 
   if (configpolicy_enable) {

@@ -19,7 +19,7 @@
 #include "bundle_user_info.h"
 #include "inner_bundle_clone_info.h"
 #include "json_util.h"
-#include "plugin_bundle_info.h"
+#include "plugin/plugin_bundle_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -47,9 +47,14 @@ struct InnerBundleUserInfo {
     std::string keyId;
     std::vector<int32_t> gids;
 
+    // dynamic icon
+    std::string curDynamicIconModule;
+
     // appIndex -> cloneInfo
     std::map<std::string, InnerBundleCloneInfo> cloneInfos;
-    std::unordered_map<std::string, PluginBundleInfo> pluginBundleInfos;
+
+    // use to record plugin that exist in current user
+    std::unordered_set<std::string> installedPluginSet;
     BundleUserInfo bundleUserInfo;
 
     bool operator() (const InnerBundleUserInfo& info) const
@@ -66,15 +71,9 @@ struct InnerBundleUserInfo {
         return std::to_string(appIndex);
     }
 
-    bool GetPluginBundleInfo(const std::string &pluginBundleName, PluginBundleInfo &pluginBundleInfo) const
+    bool IsPluginInstalled(const std::string &pluginBundleName) const
     {
-        for (auto &item : pluginBundleInfos) {
-            if (item.first == pluginBundleName) {
-                pluginBundleInfo = item.second;
-                return true;
-            }
-        }
-        return false;
+        return installedPluginSet.find(pluginBundleName) != installedPluginSet.end();
     }
 };
 

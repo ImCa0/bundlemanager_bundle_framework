@@ -204,6 +204,11 @@ bool BundlePermissionMgr::VerifyCallingBundleSdkVersion(int32_t beginApiVersion)
 {
     return false;
 }
+
+bool BundlePermissionMgr::CheckUserFromShell(int32_t userId)
+{
+    return false;
+}
 #else
 bool BundlePermissionMgr::VerifySystemApp(int32_t beginApiVersion)
 {
@@ -211,6 +216,11 @@ bool BundlePermissionMgr::VerifySystemApp(int32_t beginApiVersion)
 }
 
 bool BundlePermissionMgr::IsSystemApp()
+{
+    return true;
+}
+
+bool BundlePermissionMgr::CheckUserFromShell(int32_t userId)
 {
     return true;
 }
@@ -247,7 +257,7 @@ Security::AccessToken::ATokenAplEnum BundlePermissionMgr::GetTokenApl(const std:
 }
 
 Security::AccessToken::HapPolicyParams BundlePermissionMgr::CreateHapPolicyParam(
-    const InnerBundleInfo &innerBundleInfo)
+    const InnerBundleInfo &innerBundleInfo, const std::string &appServiceCapabilities)
 {
     Security::AccessToken::HapPolicyParams policy;
     return policy;
@@ -300,19 +310,35 @@ Security::AccessToken::HapInfoParams CreateHapInfoParams(const InnerBundleInfo &
     return params;
 }
 
+#ifdef BUNDLE_FRAMEWORK_PERMISSION_RETURN_FALSE
 int32_t BundlePermissionMgr::InitHapToken(const InnerBundleInfo &innerBundleInfo, const int32_t userId,
     const int32_t dlpType, Security::AccessToken::AccessTokenIDEx &tokenIdeEx,
-    Security::AccessToken::HapInfoCheckResult &checkResult)
+    Security::AccessToken::HapInfoCheckResult &checkResult, const std::string &appServiceCapabilities)
+{
+    return -1;
+}
+
+int32_t BundlePermissionMgr::UpdateHapToken(Security::AccessToken::AccessTokenIDEx &tokenIdeEx,
+    const InnerBundleInfo &innerBundleInfo, int32_t userId, Security::AccessToken::HapInfoCheckResult &checkResult,
+    const std::string &appServiceCapabilities)
+{
+    return -1;
+}
+#else
+int32_t BundlePermissionMgr::InitHapToken(const InnerBundleInfo &innerBundleInfo, const int32_t userId,
+    const int32_t dlpType, Security::AccessToken::AccessTokenIDEx &tokenIdeEx,
+    Security::AccessToken::HapInfoCheckResult &checkResult, const std::string &appServiceCapabilities)
 {
     return 0;
 }
 
 int32_t BundlePermissionMgr::UpdateHapToken(Security::AccessToken::AccessTokenIDEx &tokenIdeEx,
-    const InnerBundleInfo &innerBundleInfo, int32_t userId, Security::AccessToken::HapInfoCheckResult &checkResult)
+    const InnerBundleInfo &innerBundleInfo, int32_t userId, Security::AccessToken::HapInfoCheckResult &checkResult,
+    const std::string &appServiceCapabilities)
 {
     return 0;
 }
-
+#endif
 std::string BundlePermissionMgr::GetCheckResultMsg(const Security::AccessToken::HapInfoCheckResult &checkResult)
 {
     return "";

@@ -87,6 +87,7 @@ constexpr const char* SECURITY_QUICK_FIX_PATH = "security_quick_fix";
 constexpr const char* BUNDLE_ASAN_LOG_DIR = "/data/local/app-logs";
 constexpr const char* SCREEN_LOCK_FILE_DATA_PATH = "/data/app/el5";
 constexpr const char* GALLERY_DOWNLOAD_PATH = "/app_install/";
+constexpr const char* GALLERY_CLONE_PATH = "/app_clone/";
 constexpr int NOT_EXIST_USERID = -5;
 constexpr int PATH_MAX_SIZE = 256;
 constexpr int32_t API_VERSION_NINE = 9;
@@ -134,6 +135,7 @@ constexpr const char* PERMISSION_INSTALL_QUICK_FIX_BUNDLE = "ohos.permission.INS
 constexpr const char* PERMISSION_UNINSTALL_QUICK_FIX_BUNDLE = "ohos.permission.UNINSTALL_QUICK_FIX_BUNDLE";
 constexpr const char* PERMISSION_CHANGE_BUNDLE_UNINSTALL_STATE = "ohos.permission.CHANGE_BUNDLE_UNINSTALL_STATE";
 constexpr const char* PERMISSION_PROTECT_SCREEN_LOCK_DATA = "ohos.permission.PROTECT_SCREEN_LOCK_DATA";
+constexpr const char* PERMISSION_SUPPORT_PLUGIN = "ohos.permission.kernel.SUPPORT_PLUGIN";
 
 constexpr const char* FLAG_HOME_INTENT_FROM_SYSTEM = "flag.home.intent.from.system";
 // max number of haps under one direction
@@ -166,6 +168,7 @@ constexpr const char* ALLOW_ENTERPRISE_BUNDLE = "const.bms.allowenterprisebundle
 constexpr const char* IS_ENTERPRISE_DEVICE = "const.edm.is_enterprise_device";
 constexpr const char* DEVELOPERMODE_STATE = "const.security.developermode.state";
 constexpr const char* BMS_DATA_PRELOAD = "persist.bms.data.preload";
+constexpr const char* IS_SUPPORT_PLUGIN = "const.bms.support_plugin";
 //extResource
 constexpr const char* EXT_RESOURCE_FILE_PATH = "ext_resource";
 // hmdfs and sharefs config
@@ -183,6 +186,11 @@ constexpr const char* SHADER_CACHE_PATH = "/data/local/shader_cache/local/";
 constexpr const char* CLOUD_SHADER_PATH = "/data/local/shader_cache/cloud/";
 constexpr const char* CLOUD_SHADER_COMMON_PATH = "/data/local/shader_cache/cloud/common";
 constexpr const char* CLOUD_SHADER_OWNER = "const.appgallery.shaderowner.bundlename";
+// new shader
+constexpr int16_t NEW_SHADRE_CACHE_MODE = 02771;
+constexpr int16_t NEW_SHADRE_CACHE_GID = 3099;
+constexpr const char* NEW_SHADER_CACHE_PATH = "/data/app/el1/%/shader_cache/";
+constexpr const char* NEW_CLOUD_SHADER_PATH = "/data/app/el1/public/shader_cache/cloud/";
 // apiReleaseType
 constexpr const char* API_RELEASE_TYPE_RELEASE = "Release";
 constexpr const char* API_RELEASE_TYPE_BETA = "Beta";
@@ -207,6 +215,10 @@ constexpr const char* INSTALL_SOURCE_PREINSTALL = "pre-installed";
 constexpr const char* INSTALL_SOURCE_OTA = "ota";
 constexpr const char* INSTALL_SOURCE_RECOVERY = "recovery";
 
+// bundle update
+constexpr const char* BUNDLE_NEW_CODE_DIR = "+new-";
+constexpr const char* BUNDLE_OLD_CODE_DIR = "+old-";
+
 //ability start window
 constexpr const char* PROFILE_PATH = "resources/base/profile/";
 constexpr const char* PROFILE_PREFIX = "$profile:";
@@ -214,6 +226,9 @@ constexpr const char* JSON_SUFFIX = ".json";
 
 // app temp path
 constexpr const char* BMS_APP_TEMP_PATH = "/data/service/el1/public/bms/bundle_manager_service/app_temp";
+
+// time
+constexpr const char* BMS_SYSTEM_TIME_FOR_SHORTCUT = "SystemTimeForShortcut";
 }  // namespace ServiceConstants
 }  // namespace AppExecFwk
 }  // namespace OHOS

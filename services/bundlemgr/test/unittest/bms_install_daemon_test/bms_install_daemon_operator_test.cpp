@@ -62,6 +62,10 @@ const std::string HAP_FILE_PATH = "/data/app/el1/bundle/public/com.example.test/
 const std::string HAP_FILE_PATH_BACKUP = "/data/app/el1/bundle/public/com.example.test/patch_1000002/entry.hqf";
 const std::string HAP_PATH = "/data/app/el1/bundle/public/com.example.test";
 const std::string OVER_MAX_PATH_SIZE(300, 'x');
+const std::string TEST_MODULE_PATH = "/system/app/ShellAssistant/ShellAssistant_Feature_Anco.hap";
+const std::string TEST_V8A_CPU_ABI = "arm64-v8a";
+const std::string TEST_TARGET_SO_PATH = "/data/app/el1/bundle/public/libs/arm64/";
+const std::string TEST_APP_IDENTIFIER = "5765880207854632823";
 }; // namespace
 class BmsInstallDaemonOperatorTest : public testing::Test {
 public:
@@ -982,8 +986,8 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_5900, Function | Sma
     codeSignatureParam.signatureFileDir = "";
     codeSignatureParam.isEnterpriseBundle = false;
     codeSignatureParam.appIdentifier = TEST_STRING;
-    auto ret = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
-    EXPECT_FALSE(ret);
+    ErrCode ret = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
+    EXPECT_NE(ret, ERR_OK);
 }
 
 /**
@@ -1113,8 +1117,8 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_6800, Function | Sma
 HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_6900, Function | SmallTest | Level0)
 {
     CodeSignatureParam codeSignatureParam;
-    bool res = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
-    EXPECT_FALSE(res);
+    ErrCode ret = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
+    EXPECT_NE(ret, ERR_OK);
 }
 
 /**
@@ -1126,8 +1130,8 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_7000, Function | Sma
 {
     CodeSignatureParam codeSignatureParam;
     codeSignatureParam.signatureFileDir = "/";
-    bool res = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
-    EXPECT_EQ(res, false);
+    ErrCode ret = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
+    EXPECT_NE(ret, ERR_OK);
 }
 
 /**
@@ -1559,8 +1563,8 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_9700, Function | Sma
     codeSignatureParam.signatureFileDir = "";
     codeSignatureParam.isEnterpriseBundle = false;
     codeSignatureParam.appIdentifier = TEST_STRING;
-    auto ret = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
-    EXPECT_FALSE(ret);
+    ErrCode ret = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
+    EXPECT_NE(ret, ERR_OK);
 }
 
 /**
@@ -1851,7 +1855,7 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_11500, Function | Sm
     codeSignatureParam.isEnterpriseBundle = true;
     codeSignatureParam.isPreInstalledBundle = true;
     ErrCode ret = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
-    EXPECT_FALSE(ret);
+    EXPECT_NE(ret, ERR_OK);
 }
 
 /**
@@ -1871,9 +1875,26 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_11600, Function | Sm
     codeSignatureParam.isPreInstalledBundle = false;
     ErrCode ret = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
 #ifdef USE_ARM64
-    EXPECT_FALSE(ret);
+    EXPECT_NE(ret, ERR_OK);
 #else
-    EXPECT_TRUE(ret);
+    EXPECT_EQ(ret, ERR_OK);
+#endif
+
+    codeSignatureParam.modulePath = TEST_MODULE_PATH;
+    codeSignatureParam.cpuAbi = TEST_V8A_CPU_ABI;
+    codeSignatureParam.targetSoPath = TEST_TARGET_SO_PATH;
+    codeSignatureParam.appIdentifier = TEST_APP_IDENTIFIER;
+    codeSignatureParam.signatureFileDir = "";
+    codeSignatureParam.isCompileSdkOpenHarmony = true;
+    codeSignatureParam.isEnterpriseBundle = false;
+    codeSignatureParam.isPreInstalledBundle = true;
+    codeSignatureParam.isInternaltestingBundle = false;
+    codeSignatureParam.isCompressNativeLibrary = true;
+    ret = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
+#ifdef USE_ARM64
+    EXPECT_NE(ret, ERR_OK);
+#else
+    EXPECT_NE(ret, ERR_OK);
 #endif
 }
 
@@ -1895,9 +1916,9 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_11700, Function | Sm
     codeSignatureParam.isPreInstalledBundle = true;
     ErrCode ret = InstalldOperator::VerifyCodeSignature(codeSignatureParam);
 #ifdef USE_ARM64
-    EXPECT_FALSE(ret);
+    EXPECT_NE(ret, ERR_OK);
 #else
-    EXPECT_TRUE(ret);
+    EXPECT_EQ(ret, ERR_OK);
 #endif
 }
 
@@ -2015,5 +2036,220 @@ HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_12400, Function | Sm
     std::string path;
     auto ret = InstalldOperator::CheckAndDeleteLinkFile(path);
     EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_12500
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling UpdateFileProperties of InstalldOperator
+ */
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_12500, Function | SmallTest | Level0)
+{
+    std::string path;
+    AppExecFwk::InstalldOperator::OwnershipInfo info;
+    auto ret = InstalldOperator::UpdateFileProperties(path, info);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MIGRATE_DATA_OTHER_REASON_FAILED);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_12600
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling UpdateFileProperties of InstalldOperator
+ */
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_12600, Function | SmallTest | Level0)
+{
+    std::string path = "/data/xxxxxx";
+    AppExecFwk::InstalldOperator::OwnershipInfo info;
+    auto ret = InstalldOperator::UpdateFileProperties(path, info);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MIGRATE_DATA_OTHER_REASON_FAILED);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_12700
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling UpdateFileProperties of InstalldOperator
+ */
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_12700, Function | SmallTest | Level0)
+{
+    std::string path = "/data/test/InstalldOperatorTest_12700";
+    OHOS::ForceCreateDirectory(path);
+    AppExecFwk::InstalldOperator::OwnershipInfo info;
+    info.mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IXOTH;
+    info.uid = 1010;
+    info.gid = 1010;
+    auto ret = InstalldOperator::UpdateFileProperties(path, info);
+    EXPECT_EQ(ret, ERR_OK);
+    OHOS::ForceRemoveDirectory(path);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_12800
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling UpdateFileProperties of InstalldOperator
+ */
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_12800, Function | SmallTest | Level0)
+{
+    std::string path = "/data/test/InstalldOperatorTest_12800";
+    OHOS::ForceCreateDirectory(path);
+    AppExecFwk::InstalldOperator::OwnershipInfo info;
+    struct stat buf = {};
+    if (stat("/data/test/", &buf) != 0) {
+        info.uid = static_cast<int32_t>(buf.st_uid);
+        info.gid = static_cast<int32_t>(buf.st_gid);
+        info.mode = static_cast<int32_t>(buf.st_mode);
+    }
+    auto ret = InstalldOperator::UpdateFileProperties(path, info);
+    EXPECT_EQ(ret, ERR_OK);
+    OHOS::ForceRemoveDirectory(path);
+}
+
+/**
+ * @tc.number: vs
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling ForceCreateDirectory of InstalldOperator
+ */
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_12900, Function | SmallTest | Level0)
+{
+    std::string path = "/data";
+    AppExecFwk::InstalldOperator::OwnershipInfo info;
+    auto ret = InstalldOperator::ForceCreateDirectory(path, info);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_13000
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling ForceCreateDirectory of InstalldOperator
+ */
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_13000, Function | SmallTest | Level0)
+{
+    std::string path = "/data/test/InstalldOperatorTest_13000";
+    AppExecFwk::InstalldOperator::OwnershipInfo info;
+    info.mode = S_ISUID | S_ISGID;
+    auto ret = InstalldOperator::ForceCreateDirectory(path, info);
+    EXPECT_EQ(ret, ERR_OK);
+    OHOS::ForceRemoveDirectory(path);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_13100
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling UpdateFileProperties of InstalldOperator
+ */
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_13100, Function | SmallTest | Level0)
+{
+    std::string path = "/data/test/InstalldOperatorTest_13100";
+    AppExecFwk::InstalldOperator::OwnershipInfo info;
+    info.mode = S_IRWXU | S_IRGRP | S_IXGRP | S_IXOTH;
+    info.uid = 1010;
+    info.gid = 1010;
+    auto ret = InstalldOperator::ForceCreateDirectory(path, info);
+
+    struct stat buf = {};
+    if (stat(path.c_str(), &buf) != 0) {
+        EXPECT_EQ(info.uid, static_cast<int32_t>(buf.st_uid));
+        EXPECT_EQ(info.gid, static_cast<int32_t>(buf.st_gid));
+        EXPECT_EQ(info.mode, static_cast<int32_t>(buf.st_mode));
+    }
+    OHOS::ForceRemoveDirectory(path);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_13200
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling UpdateFileProperties of InstalldOperator
+ */
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_13200, Function | SmallTest | Level0)
+{
+    std::string path = "/data/test/InstalldOperatorTest_13200";
+    AppExecFwk::InstalldOperator::OwnershipInfo info;
+    struct stat buf = {};
+    if (stat("/tmp", &buf) != 0) {
+        info.uid = static_cast<int32_t>(buf.st_uid);
+        info.gid = static_cast<int32_t>(buf.st_gid);
+        info.mode = static_cast<int32_t>(buf.st_mode);
+    }
+    auto ret = InstalldOperator::ForceCreateDirectory(path, info);
+    EXPECT_EQ(ret, ERR_OK);
+    OHOS::ForceRemoveDirectory(path);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_13300
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling MigrateDataCreateAhead of InstalldOperator
+ */
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_13300, Function | SmallTest | Level0)
+{
+    std::string sourcePath;
+    std::string destPath{ "/tmp" };
+    AppExecFwk::InstalldOperator::OwnershipInfo info;
+
+    auto ret = InstalldOperator::MigrateDataCreateAhead(sourcePath, destPath, info);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MIGRATE_DATA_SOURCE_PATH_INVALID);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_13400
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling MigrateDataCreateAhead of InstalldOperator
+ */
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_13400, Function | SmallTest | Level0)
+{
+    std::string sourcePath { "/data/test/InstalldOperatorTest_13400" };
+    std::string destPath;
+    AppExecFwk::InstalldOperator::OwnershipInfo info;
+
+    auto ret = InstalldOperator::MigrateDataCreateAhead(sourcePath, destPath, info);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MIGRATE_DATA_DESTINATION_PATH_INVALID);
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_13500
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling MigrateDataCreateAhead of InstalldOperator
+ */
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_13500, Function | SmallTest | Level0)
+{
+    std::string sourcePath { "/data/test/sourcePath/test.txt" };
+    std::string destPath { "/data/test/InstalldOperatorTest_13500"};
+    AppExecFwk::InstalldOperator::OwnershipInfo info;
+    struct stat buf = {};
+    if (stat(destPath.c_str(), &buf) != 0) {
+        info.uid = static_cast<int32_t>(buf.st_uid);
+        info.gid = static_cast<int32_t>(buf.st_gid);
+        info.mode = static_cast<int32_t>(buf.st_mode);
+    }
+
+    auto ret = InstalldOperator::MigrateDataCreateAhead(sourcePath, destPath, info);
+    std::string desiredValue { "/data/test/InstalldOperatorTest_13500/data/test/sourcePath" };
+    EXPECT_EQ(destPath, desiredValue);
+    EXPECT_EQ(ret, ERR_OK);
+    OHOS::ForceRemoveDirectory("/data/test/InstalldOperatorTest_13500");
+}
+
+/**
+ * @tc.number: InstalldOperatorTest_13600
+ * @tc.name: test function of InstalldOperator
+ * @tc.desc: 1. calling MigrateDataCreateAhead of InstalldOperator
+ */
+HWTEST_F(BmsInstallDaemonOperatorTest, InstalldOperatorTest_13600, Function | SmallTest | Level0)
+{
+    std::string sourcePath { "/data/test/sourcePath///test.txt" };
+    std::string destPath { "/data/test/InstalldOperatorTest_13600"};
+    std::ofstream out(sourcePath);
+    AppExecFwk::InstalldOperator::OwnershipInfo info;
+    struct stat buf = {};
+    if (stat(destPath.c_str(), &buf) != 0) {
+        info.uid = static_cast<int32_t>(buf.st_uid);
+        info.gid = static_cast<int32_t>(buf.st_gid);
+        info.mode = static_cast<int32_t>(buf.st_mode);
+    }
+
+    auto ret = InstalldOperator::MigrateDataCreateAhead(sourcePath, destPath, info);
+    std::string desiredValue { "/data/test/InstalldOperatorTest_13600/data/test/sourcePath//" };
+    EXPECT_EQ(ret, ERR_OK);
+    EXPECT_EQ(destPath, desiredValue);
+    OHOS::ForceRemoveDirectory("/data/test/InstalldOperatorTest_13600");
 }
 } // OHOS

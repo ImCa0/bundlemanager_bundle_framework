@@ -20,6 +20,7 @@
 #include <string>
 
 #include "appexecfwk_errors.h"
+#include "dynamic_icon_info.h"
 #include "iremote_broker.h"
 
 namespace OHOS {
@@ -47,7 +48,13 @@ public:
     }
 
     virtual ErrCode EnableDynamicIcon(
-        const std::string &bundleName, const std::string &moudleName)
+        const std::string &bundleName, const std::string &moduleName)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode EnableDynamicIcon(
+        const std::string &bundleName, const std::string &moduleName, const int32_t userId, const int32_t appIndex)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
@@ -57,7 +64,18 @@ public:
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 
-    virtual ErrCode GetDynamicIcon(const std::string &bundleName, std::string &moudleName)
+    virtual ErrCode DisableDynamicIcon(const std::string &bundleName, const int32_t userId, const int32_t appIndex)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetDynamicIcon(const std::string &bundleName, std::string &moduleName)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetDynamicIcon(const std::string &bundleName, const int32_t userId,
+        const int32_t appIndex, std::string &moduleName)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
@@ -71,6 +89,16 @@ public:
         const std::vector<std::string> &sourceFiles, std::vector<std::string> &destFiles)
     {
         return ERR_BUNDLEMANAGER_QUICK_FIX_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetAllDynamicIconInfo(std::vector<DynamicIconInfo> &dynamicInfos)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetAllDynamicIconInfo(const int32_t userId, std::vector<DynamicIconInfo> &dynamicInfos)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 };
 } // AppExecFwk

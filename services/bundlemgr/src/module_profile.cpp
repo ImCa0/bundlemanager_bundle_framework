@@ -300,12 +300,15 @@ struct Module {
     std::string name;
     std::string type;
     std::string srcEntrance;
+    std::string abilitySrcEntryDelegator;
+    std::string abilityStageSrcEntryDelegator;
     std::string description;
     std::string process;
     std::string mainElement;
     std::vector<std::string> deviceTypes;
     std::string virtualMachine = MODULE_VIRTUAL_MACHINE_DEFAULT_VALUE;
     std::string pages;
+    std::string systemTheme;
     std::vector<Metadata> metadata;
     std::vector<HnpPackage> hnpPackages;
     std::vector<Ability> abilities;
@@ -1340,6 +1343,12 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
         module.pages,
         false,
         g_parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        MODULE_APP_SYSTEM_THEME,
+        module.systemTheme,
+        false,
+        g_parseResult);
     // both srcEntry and srcEntrance can be configured, but srcEntry has higher priority
     if (jsonObject.find(SRC_ENTRY) != jsonObject.end()) {
         BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
@@ -1356,6 +1365,18 @@ void from_json(const nlohmann::json &jsonObject, Module &module)
             false,
             g_parseResult);
     }
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        MODULE_ABILITY_SRC_ENTRY_DELEGATOR,
+        module.abilitySrcEntryDelegator,
+        false,
+        g_parseResult);
+    BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        MODULE_ABILITY_STAGE_SRC_ENTRY_DELEGATOR,
+        module.abilityStageSrcEntryDelegator,
+        false,
+        g_parseResult);
     BMSJsonUtil::GetStrValueIfFindKey(jsonObject,
         jsonObjectEnd,
         DESCRIPTION,
@@ -1816,6 +1837,8 @@ bool ParserAtomicConfig(const nlohmann::json &jsonObject, InnerBundleInfo &inner
             bundleType = BundleType::SHARED;
         } else if (appJson.at(Profile::BUNDLE_TYPE) == Profile::BUNDLE_TYPE_APP_SERVICE_FWK) {
             bundleType = BundleType::APP_SERVICE_FWK;
+        } else if (appJson.at(Profile::BUNDLE_TYPE) == Profile::BUNDLE_TYPE_PLUGIN) {
+            bundleType = BundleType::APP_PLUGIN;
         }
     }
 
@@ -2382,6 +2405,7 @@ bool ToInnerModuleInfo(
 
     innerModuleInfo.uiSyntax = Profile::MODULE_UI_SYNTAX_DEFAULT_VALUE;
     innerModuleInfo.pages = moduleJson.module.pages;
+    innerModuleInfo.systemTheme = moduleJson.module.systemTheme;
     if (!GetPermissions(moduleJson, transformParam, innerModuleInfo)) {
         APP_LOGE("GetPermissions failed");
         return false;
@@ -2421,6 +2445,8 @@ bool ToInnerModuleInfo(
     innerModuleInfo.packageName = moduleJson.module.packageName;
     innerModuleInfo.appStartup = moduleJson.module.appStartup;
     innerModuleInfo.debug = moduleJson.app.debug;
+    innerModuleInfo.abilitySrcEntryDelegator = moduleJson.module.abilitySrcEntryDelegator;
+    innerModuleInfo.abilityStageSrcEntryDelegator = moduleJson.module.abilityStageSrcEntryDelegator;
     return true;
 }
 

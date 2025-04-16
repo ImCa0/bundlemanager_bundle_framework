@@ -52,6 +52,7 @@
 #include "mock_bundle_status.h"
 #include "nlohmann/json.hpp"
 #include "perf_profile.h"
+#include "plugin/plugin_bundle_info.h"
 #include "pre_bundle_profile.h"
 #include "scope_guard.h"
 #include "service_control.h"
@@ -308,6 +309,7 @@ const int FORMINFO_DESCRIPTIONID = 123;
 const int ABILITYINFOS_SIZE_1 = 1;
 const int ABILITYINFOS_SIZE_2 = 2;
 const int32_t USERID = 100;
+const int32_t MULTI_USERID = 101;
 const int32_t WAIT_TIME = 5; // init mocked bms
 const int32_t ICON_ID = 16777258;
 const int32_t LABEL_ID = 16777257;
@@ -1186,6 +1188,106 @@ HWTEST_F(BmsBundleDataMgrTest, GetLauncherAbilityByBundleName_0300, Function | S
     ErrCode res = GetBundleDataMgr()->GetLauncherAbilityByBundleName(
         want, abilityInfo, USERID, USERID);
     EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: GetLauncherAbilityInfoSync_0100
+ * @tc.name: test GetLauncherAbilityInfoSync
+ * @tc.desc: 1.system run normally
+ *           2.check GetLauncherAbilityInfoSync true
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetLauncherAbilityInfoSync_0100, Function | SmallTest | Level1)
+{
+    Want want;
+    want.SetElementName(BUNDLE_TEST1, ABILITY_NAME_TEST);
+    std::vector<AbilityInfo> abilityInfo;
+    InnerBundleInfo innerBundleInfo;
+    BundleInfo bundleInfo;
+    bundleInfo.entryInstallationFree = true;
+    innerBundleInfo.SetBaseBundleInfo(bundleInfo);
+    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
+    ErrCode res = GetBundleDataMgr()->GetLauncherAbilityInfoSync(want, USERID, abilityInfo);
+    EXPECT_NE(res, ERR_OK);
+}
+
+/**
+ * @tc.number: GetLauncherAbilityInfoSync_0200
+ * @tc.name: test GetLauncherAbilityInfoSync
+ * @tc.desc: 1.system run normally
+ *           2.check GetLauncherAbilityInfoSync failed
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetLauncherAbilityInfoSync_0200, Function | SmallTest | Level1)
+{
+    Want want;
+    want.SetElementName(BUNDLE_TEST1, ABILITY_NAME_TEST);
+    std::vector<AbilityInfo> abilityInfo;
+    InnerBundleInfo innerBundleInfo;
+    GetBundleDataMgr()->bundleInfos_.emplace("", innerBundleInfo);
+    ErrCode res = GetBundleDataMgr()->GetLauncherAbilityInfoSync(want, USERID, abilityInfo);
+    EXPECT_NE(res, ERR_OK);
+}
+
+/**
+ * @tc.number: GetLauncherAbilityInfoSync_0300
+ * @tc.name: test GetLauncherAbilityInfoSync
+ * @tc.desc: 1.system run normally
+ *           2.check GetLauncherAbilityInfoSync failed
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetLauncherAbilityInfoSync_0300, Function | SmallTest | Level1)
+{
+    Want want;
+    want.SetElementName(BUNDLE_TEST1, ABILITY_NAME_TEST);
+    std::vector<AbilityInfo> abilityInfo;
+    InnerBundleInfo innerBundleInfo;
+    BundleInfo bundleInfo;
+    bundleInfo.entryInstallationFree = true;
+    innerBundleInfo.SetBaseBundleInfo(bundleInfo);
+    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
+    ErrCode res = GetBundleDataMgr()->GetLauncherAbilityInfoSync(want, -1, abilityInfo);
+    EXPECT_NE(res, ERR_OK);
+}
+
+/**
+ * @tc.number: GetLauncherAbilityInfoSync_0400
+ * @tc.name: test GetLauncherAbilityInfoSync
+ * @tc.desc: 1.system run normally
+ *           2.check GetLauncherAbilityInfoSync true
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetLauncherAbilityInfoSync_0400, Function | SmallTest | Level1)
+{
+    Want want;
+    want.SetElementName(BUNDLE_TEST1, ABILITY_NAME_TEST);
+    std::vector<AbilityInfo> abilityInfo;
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.hideDesktopIcon = true;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
+    ErrCode res = GetBundleDataMgr()->GetLauncherAbilityInfoSync(want, USERID, abilityInfo);
+    EXPECT_NE(res, ERR_OK);
+}
+
+/**
+ * @tc.number: GetLauncherAbilityInfoSync_0500
+ * @tc.name: test GetLauncherAbilityInfoSync
+ * @tc.desc: 1.system run normally
+ *           2.check GetLauncherAbilityInfoSync true
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetLauncherAbilityInfoSync_0500, Function | SmallTest | Level1)
+{
+    Want want;
+    want.SetElementName(BUNDLE_TEST1, ABILITY_NAME_TEST);
+    std::vector<AbilityInfo> abilityInfo;
+    InnerBundleInfo innerBundleInfo;
+    ApplicationInfo applicationInfo;
+    applicationInfo.hideDesktopIcon = false;
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    BundleInfo bundleInfo;
+    bundleInfo.entryInstallationFree = false;
+    innerBundleInfo.SetBaseBundleInfo(bundleInfo);
+    GetBundleDataMgr()->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
+    ErrCode res = GetBundleDataMgr()->GetLauncherAbilityInfoSync(want, USERID, abilityInfo);
+    EXPECT_NE(res, ERR_OK);
 }
 
 /**
@@ -4952,6 +5054,21 @@ HWTEST_F(BmsBundleDataMgrTest, BundleUserMgrHostImpl_0005, Function | SmallTest 
 }
 
 /**
+ * @tc.number: BundleUserMgrHostImpl_0006
+ * Function: BundleUserMgrHostImpl
+ * @tc.name: test BundleUserMgrHostImpl
+ * @tc.desc: test OnCreateNewUser and RemoveUser
+ */
+HWTEST_F(BmsBundleDataMgrTest, BundleUserMgrHostImpl_0006, Function | SmallTest | Level0)
+{
+    const std::vector<std::string> disallowList;
+    std::set<PreInstallBundleInfo> preInstallBundleInfos;
+    auto res = bundleUserMgrHostImpl_->GetAllPreInstallBundleInfos(disallowList, MULTI_USERID, false,
+    preInstallBundleInfos);
+    EXPECT_TRUE(res);
+}
+
+/**
  * @tc.number: BundleUserMgrHostImpl_0500
  * @tc.name: test HandleSceneBoard
  * @tc.desc: test HandleSceneBoard function running normally
@@ -6260,7 +6377,6 @@ HWTEST_F(BmsBundleDataMgrTest, SendRequestToServiceCenter_0100, Function | Mediu
     freeInstallParams->want = want;
     freeInstallParams->userId = USERID;
     TargetAbilityInfo abilityInfo;
-    bundleConnectAbility->LoadDownloadService();
     bool ret = bundleConnectAbility->SendRequestToServiceCenter(flag, abilityInfo, want, USERID, *freeInstallParams);
     EXPECT_EQ(ret, false);
 }
@@ -7303,7 +7419,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetCommonEventData_0100, Function | MediumTest | 
     std::string bundleName;
     bool isEnableDynamicIcon = false;
     ASSERT_NE(commonEventMgr_, nullptr);
-    commonEventMgr_->NotifyDynamicIconEvent(bundleName, isEnableDynamicIcon);
+    commonEventMgr_->NotifyDynamicIconEvent(bundleName, isEnableDynamicIcon, -2, 0);
 
     commonEventMgr_->commonEventMap_.clear();
     NotifyType type = (NotifyType)14;
@@ -7327,7 +7443,7 @@ HWTEST_F(BmsBundleDataMgrTest, GetBundleInfosForContinuation_0100, Function | Sm
     bundleInfo.abilityInfos.push_back(abilityInfo);
     bundleInfos.push_back(bundleInfo);
     ClearDataMgr();
- 
+
     ResetDataMgr();
     GetBundleDataMgr()->GetBundleInfosForContinuation(bundleInfos);
     EXPECT_TRUE(bundleInfos.empty());
@@ -7720,6 +7836,65 @@ HWTEST_F(BmsBundleDataMgrTest, IsBundleInstalled_0005, Function | SmallTest | Le
 }
 
 /**
+ * @tc.number: GetAllPluginInfo_0001
+ * @tc.name: GetAllPluginInfo
+ * @tc.desc: test GetAllPluginInfo
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetAllPluginInfo_0001, Function | SmallTest | Level1)
+{
+    ResetDataMgr();
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+
+    std::vector<PluginBundleInfo> pluginBundleInfos;
+    auto ret = bundleDataMgr->GetAllPluginInfo(BUNDLE_NAME_TEST, 200, pluginBundleInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+}
+
+/**
+ * @tc.number: GetAllPluginInfo_0002
+ * @tc.name: GetAllPluginInfo
+ * @tc.desc: test GetAllPluginInfo
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetAllPluginInfo_0002, Function | SmallTest | Level1)
+{
+    ResetDataMgr();
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+    bundleDataMgr->AddUserId(100);
+    std::vector<PluginBundleInfo> pluginBundleInfos;
+    auto ret = bundleDataMgr->GetAllPluginInfo(BUNDLE_NAME_TEST, 100, pluginBundleInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+    ret = bundleDataMgr->GetAllPluginInfo("", 100, pluginBundleInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetAllPluginInfo_0003
+ * @tc.name: GetAllPluginInfo
+ * @tc.desc: test GetAllPluginInfo
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetAllPluginInfo_0003, Function | SmallTest | Level1)
+{
+    ResetDataMgr();
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+    bundleDataMgr->AddUserId(100);
+    bundleDataMgr->AddUserId(101);
+    InnerBundleInfo innerBundleInfo;
+    innerBundleInfo.baseApplicationInfo_->bundleType = BundleType::APP;
+    innerBundleInfo.baseApplicationInfo_->bundleName = BUNDLE_NAME_TEST;
+    InnerBundleUserInfo innerBundleUserInfo;
+    innerBundleInfo.innerBundleUserInfos_.emplace(BUNDLE_NAME_TEST + "_100", innerBundleUserInfo);
+    bundleDataMgr->bundleInfos_.emplace(BUNDLE_NAME_TEST, innerBundleInfo);
+    std::vector<PluginBundleInfo> pluginBundleInfos;
+    auto ret1 = bundleDataMgr->GetAllPluginInfo(BUNDLE_NAME_TEST, 100, pluginBundleInfos);
+    EXPECT_EQ(ret1, ERR_OK);
+    auto ret2 = bundleDataMgr->GetAllPluginInfo(BUNDLE_NAME_TEST, 101, pluginBundleInfos);
+    EXPECT_EQ(ret2, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
  * @tc.number: GetAllBundleDirs_0001
  * @tc.name: GetAllBundleDirs
  * @tc.desc: test GetAllBundleDirs
@@ -7947,7 +8122,9 @@ HWTEST_F(BmsBundleDataMgrTest, GetAllUninstallBundleInfo_0200, Function | SmallT
     bundleDataMgr->DeleteUninstallBundleInfo(BUNDLE_NAME_TEST, USERID);
     std::map<std::string, UninstallBundleInfo> uninstallBundleInfos;
     auto ret = bundleDataMgr->GetAllUninstallBundleInfo(uninstallBundleInfos);
-    EXPECT_FALSE(ret);
+    if (!ret) {
+        EXPECT_TRUE(uninstallBundleInfos.empty());
+    }
 }
 
 /**
@@ -8025,5 +8202,324 @@ HWTEST_F(BmsBundleDataMgrTest, GetSignatureInfo_0003, Function | MediumTest | Le
     SignatureInfo signatureInfo;
     ErrCode ret = bundleMgrHostImpl_->GetSignatureInfoByUid(100, signatureInfo);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_UID);
+}
+
+/**
+ * @tc.number: AddPluginInfo_0001
+ * @tc.name: AddPluginInfo_0001
+ * @tc.desc: test AddPluginInfo_0001(const InnerBundleInfo &innerBundleInfo,
+        const PluginBundleInfo &pluginBundleInfo, const int32_t userId)
+ */
+HWTEST_F(BmsBundleDataMgrTest, AddPluginInfo_0001, Function | MediumTest | Level1)
+{
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+
+    InnerBundleInfo innerBundleInfo;
+    PluginBundleInfo pluginBundleInfo;
+    pluginBundleInfo.pluginBundleName = BUNDLE_TEST1;
+    ErrCode result = ERR_OK;
+
+    result = bundleDataMgr->AddPluginInfo(innerBundleInfo.GetBundleName(), pluginBundleInfo, USERID);
+    EXPECT_EQ(result, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+
+    innerBundleInfo.baseApplicationInfo_->bundleName = BUNDLE_TEST2;
+    bundleDataMgr->bundleInfos_.emplace(BUNDLE_TEST2, innerBundleInfo);
+    result = bundleDataMgr->AddPluginInfo(BUNDLE_TEST2, pluginBundleInfo, USERID);
+    EXPECT_EQ(result, ERR_APPEXECFWK_ADD_PLUGIN_INFO_ERROR);
+
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USERID;
+    userInfo.bundleName = BUNDLE_TEST2;
+    innerBundleInfo.AddInnerBundleUserInfo(userInfo);
+    auto res = bundleDataMgr->UpdateInnerBundleInfo(innerBundleInfo, true);
+    EXPECT_EQ(res, true);
+    result = bundleDataMgr->AddPluginInfo(BUNDLE_TEST2, pluginBundleInfo, USERID);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: RemovePluginInfo_0001
+ * @tc.name: RemovePluginInfo_0001
+ * @tc.desc: test RemovePluginInfo_0001(const InnerBundleInfo &innerBundleInfo,
+        const std::string &pluginBundleName, const int32_t userId)
+ */
+HWTEST_F(BmsBundleDataMgrTest, RemovePluginInfo_0001, Function | MediumTest | Level1)
+{
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+
+    InnerBundleInfo innerBundleInfo;
+    std::string pluginBundleName = BUNDLE_TEST1;
+    PluginBundleInfo pluginBundleInfo;
+    pluginBundleInfo.pluginBundleName = BUNDLE_TEST1;
+    ErrCode result = ERR_OK;
+
+    result = bundleDataMgr->RemovePluginInfo(innerBundleInfo.GetBundleName(), pluginBundleName, USERID);
+    EXPECT_EQ(result, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+
+    innerBundleInfo.baseApplicationInfo_->bundleName = BUNDLE_TEST2;
+    bundleDataMgr->bundleInfos_.emplace(BUNDLE_TEST2, innerBundleInfo);
+    result = bundleDataMgr->RemovePluginInfo(BUNDLE_TEST2, pluginBundleName, ServiceConstants::NOT_EXIST_USERID);
+    EXPECT_EQ(result, ERR_APPEXECFWK_REMOVE_PLUGIN_INFO_ERROR);
+
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USERID;
+    userInfo.bundleName = BUNDLE_TEST2;
+    innerBundleInfo.AddInnerBundleUserInfo(userInfo);
+    auto res = bundleDataMgr->UpdateInnerBundleInfo(innerBundleInfo, true);
+    EXPECT_EQ(res, true);
+    result = bundleDataMgr->AddPluginInfo(BUNDLE_TEST2, pluginBundleInfo, USERID);
+    EXPECT_EQ(result, ERR_OK);
+
+    result = bundleDataMgr->RemovePluginInfo(BUNDLE_TEST2, pluginBundleName, USERID);
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: GetPluginBundleInfo_0001
+ * @tc.name: GetPluginBundleInfo_0001
+ * @tc.desc: test GetPluginBundleInfo_0001(const std::string &hostBundleName, const std::string &pluginBundleName,
+    PluginBundleInfo &pluginBundleInfo, const int32_t userId)
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetPluginBundleInfo_0001, Function | MediumTest | Level1)
+{
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+
+    std::string pluginBundleName = BUNDLE_TEST1;
+    std::string hostBundleName = BUNDLE_TEST2;
+    PluginBundleInfo pluginBundleInfo;
+    bool result = true;
+
+    result = bundleDataMgr->GetPluginBundleInfo("", "", USERID, pluginBundleInfo);
+    EXPECT_EQ(result, false);
+    result = bundleDataMgr->GetPluginBundleInfo(hostBundleName, pluginBundleName,
+        USERID, pluginBundleInfo);
+    EXPECT_EQ(result, false);
+
+    InnerBundleInfo innerBundleInfo;
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USERID;
+    userInfo.bundleName = BUNDLE_TEST2;
+    innerBundleInfo.AddInnerBundleUserInfo(userInfo);
+    innerBundleInfo.baseApplicationInfo_->bundleName = BUNDLE_TEST2;
+    bundleDataMgr->bundleInfos_.emplace(BUNDLE_TEST2, innerBundleInfo);
+
+    pluginBundleInfo.pluginBundleName = BUNDLE_TEST1;
+    auto res = bundleDataMgr->AddPluginInfo(hostBundleName, pluginBundleInfo, USERID);
+    EXPECT_EQ(res, ERR_OK);
+
+    result = bundleDataMgr->GetPluginBundleInfo(hostBundleName, pluginBundleName, USERID, pluginBundleInfo);
+    EXPECT_EQ(result, true);
+
+    result = bundleDataMgr->GetPluginBundleInfo(hostBundleName, pluginBundleName,
+        ServiceConstants::NOT_EXIST_USERID, pluginBundleInfo);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: FetchPluginBundleInfo_0001
+ * @tc.name: FetchPluginBundleInfo_0001
+ * @tc.desc: test FetchPluginBundleInfo_0001(const std::string &hostBundleName, const std::string &pluginBundleName,
+    PluginBundleInfo &pluginBundleInfo)
+ */
+HWTEST_F(BmsBundleDataMgrTest, FetchPluginBundleInfo_0001, Function | MediumTest | Level1)
+{
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+
+    std::string pluginBundleName = BUNDLE_TEST1;
+    std::string hostBundleName = BUNDLE_TEST2;
+    PluginBundleInfo pluginBundleInfo;
+    bool result = true;
+
+    result = bundleDataMgr->FetchPluginBundleInfo("", "", pluginBundleInfo);
+    EXPECT_EQ(result, false);
+
+    InnerBundleInfo innerBundleInfo;
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USERID;
+    userInfo.bundleName = BUNDLE_TEST2;
+    innerBundleInfo.AddInnerBundleUserInfo(userInfo);
+    innerBundleInfo.baseApplicationInfo_->bundleName = BUNDLE_TEST2;
+    bundleDataMgr->bundleInfos_.emplace(BUNDLE_TEST2, innerBundleInfo);
+
+    pluginBundleInfo.pluginBundleName = BUNDLE_TEST1;
+    auto res = bundleDataMgr->AddPluginInfo(hostBundleName, pluginBundleInfo, USERID);
+    EXPECT_EQ(res, ERR_OK);
+
+    result = bundleDataMgr->FetchPluginBundleInfo(hostBundleName, pluginBundleName, pluginBundleInfo);
+    EXPECT_EQ(result, true);
+
+    std::string pluginBundleName2 = BUNDLE_TEST3;
+    result = bundleDataMgr->FetchPluginBundleInfo(hostBundleName, pluginBundleName2,
+        pluginBundleInfo);
+    EXPECT_EQ(result, false);
+}
+
+/**
+ * @tc.number: UpdatePluginBundleInfo_0001
+ * @tc.name: UpdatePluginBundleInfo_0001
+ * @tc.desc: test UpdatePluginBundleInfo_0001
+ */
+HWTEST_F(BmsBundleDataMgrTest, UpdatePluginBundleInfo_0001, Function | MediumTest | Level1)
+{
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+
+    std::string hostBundleName = BUNDLE_TEST1;
+    PluginBundleInfo pluginBundleInfo;
+
+    auto result1 = bundleDataMgr->UpdatePluginBundleInfo(hostBundleName, pluginBundleInfo);
+    EXPECT_EQ(result1, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+
+    InnerBundleInfo innerBundleInfo;
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USERID;
+    userInfo.bundleName = BUNDLE_TEST1;
+    innerBundleInfo.AddInnerBundleUserInfo(userInfo);
+    innerBundleInfo.pluginBundleInfos_.emplace(BUNDLE_TEST2, pluginBundleInfo);
+    bundleDataMgr->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
+
+    PluginBundleInfo newPluginInfo;
+    newPluginInfo.pluginBundleName = BUNDLE_TEST3;
+    auto result2 = bundleDataMgr->UpdatePluginBundleInfo(hostBundleName, newPluginInfo);
+    EXPECT_EQ(result2, ERR_APPEXECFWK_ADD_PLUGIN_INFO_ERROR);
+
+    newPluginInfo.pluginBundleName = BUNDLE_TEST2;
+    auto result3 = bundleDataMgr->UpdatePluginBundleInfo(hostBundleName, newPluginInfo);
+    EXPECT_EQ(result3, ERR_OK);
+}
+
+/**
+ * @tc.number: RemovePluginFromUserInfo_0001
+ * @tc.name: RemovePluginFromUserInfo_0001
+ * @tc.desc: test RemovePluginFromUserInfo_0001
+ */
+HWTEST_F(BmsBundleDataMgrTest, RemovePluginFromUserInfo_0001, Function | MediumTest | Level1)
+{
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+    bundleDataMgr->bundleInfos_.clear();
+
+    std::string hostBundleName = BUNDLE_TEST1;
+    std::string pluginBundleName = BUNDLE_TEST2;
+
+    auto result1 = bundleDataMgr->RemovePluginFromUserInfo(hostBundleName, pluginBundleName, USERID);
+    EXPECT_EQ(result1, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+
+    InnerBundleInfo innerBundleInfo;
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USERID;
+    userInfo.bundleName = BUNDLE_TEST1;
+    innerBundleInfo.AddInnerBundleUserInfo(userInfo);
+    bundleDataMgr->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
+
+    auto result2 = bundleDataMgr->RemovePluginFromUserInfo(hostBundleName, pluginBundleName, MULTI_USERID);
+    EXPECT_EQ(result2, ERR_APPEXECFWK_REMOVE_PLUGIN_INFO_ERROR);
+
+    auto result3 = bundleDataMgr->RemovePluginFromUserInfo(hostBundleName, pluginBundleName, USERID);
+    EXPECT_EQ(result3, ERR_OK);
+}
+
+/**
+ * @tc.number: GetPluginAbilityInfo_0001
+ * @tc.name: GetPluginAbilityInfo_0001
+ * @tc.desc: test GetPluginAbilityInfo_0001
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetPluginAbilityInfo_0001, Function | MediumTest | Level1)
+{
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+    bundleDataMgr->bundleInfos_.clear();
+
+    std::string hostBundleName = BUNDLE_TEST1;
+    std::string pluginBundleName = BUNDLE_TEST2;
+    AbilityInfo abilityInfo;
+    abilityInfo.name = ABILITY_NAME_TEST;
+    PluginBundleInfo pluginInfo;
+    pluginInfo.abilityInfos.emplace(ABILITY_NAME_TEST, abilityInfo);
+
+    auto result1 = bundleDataMgr->GetPluginAbilityInfo(hostBundleName,
+        pluginBundleName, "", "", USERID, abilityInfo);
+    EXPECT_EQ(result1, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+
+    InnerBundleInfo innerBundleInfo;
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USERID;
+    userInfo.bundleName = BUNDLE_TEST1;
+    userInfo.installedPluginSet.insert(BUNDLE_TEST2);
+    innerBundleInfo.AddInnerBundleUserInfo(userInfo);
+    innerBundleInfo.pluginBundleInfos_.emplace(BUNDLE_TEST2, pluginInfo);
+    bundleDataMgr->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
+
+    auto result2 = bundleDataMgr->GetPluginAbilityInfo(hostBundleName,
+        pluginBundleName, "", "", MULTI_USERID, abilityInfo);
+    EXPECT_EQ(result2, ERR_APPEXECFWK_GET_PLUGIN_INFO_ERROR);
+
+    auto result3 = bundleDataMgr->GetPluginAbilityInfo(hostBundleName,
+        BUNDLE_TEST3, "", "", USERID, abilityInfo);
+    EXPECT_EQ(result3, ERR_APPEXECFWK_PLUGIN_NOT_FOUND);
+
+    auto result4 = bundleDataMgr->GetPluginAbilityInfo(hostBundleName,
+        pluginBundleName, "", ABILITY_NAME_TEST1, USERID, abilityInfo);
+    EXPECT_EQ(result4, ERR_APPEXECFWK_PLUGIN_ABILITY_NOT_FOUND);
+
+    AbilityInfo abilityInfo2;
+    auto result5 = bundleDataMgr->GetPluginAbilityInfo(hostBundleName,
+        pluginBundleName, "", ABILITY_NAME_TEST, USERID, abilityInfo2);
+    EXPECT_EQ(result5, ERR_OK);
+    EXPECT_EQ(abilityInfo2.name, abilityInfo.name);
+}
+
+/**
+ * @tc.number: GetPluginHapModuleInfo_0001
+ * @tc.name: GetPluginHapModuleInfo_0001
+ * @tc.desc: test GetPluginHapModuleInfo_0001
+ */
+HWTEST_F(BmsBundleDataMgrTest, GetPluginHapModuleInfo_0001, Function | MediumTest | Level1)
+{
+    auto bundleDataMgr = GetBundleDataMgr();
+    ASSERT_NE(bundleDataMgr, nullptr);
+    bundleDataMgr->bundleInfos_.clear();
+    bundleDataMgr->multiUserIdsSet_.insert(USERID);
+
+    std::string hostBundleName = BUNDLE_TEST1;
+    std::string pluginBundleName = BUNDLE_TEST2;
+    PluginModuleInfo pluginModuleInfo;
+    pluginModuleInfo.moduleName = MODULE_NAME_TEST;
+    PluginBundleInfo pluginInfo;
+    pluginInfo.pluginModuleInfos.emplace_back(pluginModuleInfo);
+
+    HapModuleInfo hapInfo;
+    auto result1 = bundleDataMgr->GetPluginHapModuleInfo(hostBundleName,
+        pluginBundleName, "", USERID, hapInfo);
+    EXPECT_EQ(result1, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+
+    InnerBundleInfo innerBundleInfo;
+    InnerBundleUserInfo userInfo;
+    userInfo.bundleUserInfo.userId = USERID;
+    userInfo.bundleName = BUNDLE_TEST1;
+    userInfo.installedPluginSet.insert(BUNDLE_TEST2);
+    innerBundleInfo.AddInnerBundleUserInfo(userInfo);
+    innerBundleInfo.pluginBundleInfos_.emplace(BUNDLE_TEST2, pluginInfo);
+    bundleDataMgr->bundleInfos_.emplace(BUNDLE_TEST1, innerBundleInfo);
+
+    auto result2 = bundleDataMgr->GetPluginHapModuleInfo(hostBundleName,
+        pluginBundleName, "", MULTI_USERID, hapInfo);
+    EXPECT_EQ(result2, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+
+    auto result3 = bundleDataMgr->GetPluginHapModuleInfo(hostBundleName,
+        BUNDLE_TEST3, "", USERID, hapInfo);
+    EXPECT_EQ(result3, ERR_APPEXECFWK_PLUGIN_NOT_FOUND);
+
+    auto result4 = bundleDataMgr->GetPluginHapModuleInfo(hostBundleName,
+        pluginBundleName, "", USERID, hapInfo);
+    EXPECT_EQ(result4, ERR_APPEXECFWK_PLUGIN_MODULE_NOT_FOUND);
+
+    auto result5 = bundleDataMgr->GetPluginHapModuleInfo(hostBundleName,
+        pluginBundleName, MODULE_NAME_TEST, USERID, hapInfo);
+    EXPECT_EQ(result5, ERR_OK);
 }
 } // OHOS

@@ -57,13 +57,6 @@ private:
      */
     ErrCode HandleGetApplicationInfoWithIntFlagsV9(MessageParcel &data, MessageParcel &reply);
     /**
-     * @brief Handles the GetApplicationInfoV9 function called from a IBundleMgr proxy object.
-     * @param data Indicates the data to be read.
-     * @param reply Indicates the reply to be sent;
-     * @return Returns ERR_OK if called successfully; returns error code otherwise.
-     */
-    ErrCode HandleGetBundleArchiveInfoExt(MessageParcel &data, MessageParcel &reply);
-    /**
      * @brief Handles the GetApplicationInfos function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
      * @param reply Indicates the reply to be sent;
@@ -305,6 +298,13 @@ private:
      * @return Returns ERR_OK if called successfully; returns error code otherwise.
      */
     ErrCode HandleQueryLauncherAbilityInfos(MessageParcel &data, MessageParcel &reply);
+    /**
+     * @brief Handles the HandleGetLauncherAbilityInfoSync function called from a IBundleMgr proxy object.
+     * @param data Indicates the data to be read.
+     * @param reply Indicates the reply to be sent;
+     * @return Returns ERR_OK if called successfully; returns error code otherwise.
+     */
+    ErrCode HandleGetLauncherAbilityInfoSync(MessageParcel &data, MessageParcel &reply);
     /**
      * @brief Handles the HandleQueryAllAbilityInfos function called from a IBundleMgr proxy object.
      * @param data Indicates the data to be read.
@@ -721,6 +721,8 @@ private:
     ErrCode HandleGetAppControlProxy(MessageParcel &data, MessageParcel &reply);
 #endif
 
+    ErrCode HandleGetBundleMgrExtProxy(MessageParcel &data, MessageParcel &reply);
+
     ErrCode HandleGetQuickFixManagerProxy(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleSetDebugMode(MessageParcel &data, MessageParcel &reply);
@@ -752,6 +754,8 @@ private:
     ErrCode HandleGetSpecifiedDistributionType(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleGetAdditionalInfo(MessageParcel &data, MessageParcel &reply);
+
+    ErrCode HandleGetAdditionalInfoForAllUser(MessageParcel &data, MessageParcel &reply);
 
     ErrCode HandleSetExtNameOrMIMEToApp(MessageParcel &data, MessageParcel &reply);
 
@@ -868,9 +872,15 @@ private:
 
     ErrCode HandleGetBundleNameByAppId(MessageParcel &data, MessageParcel &reply);
 
+    ErrCode HandleGetAllPluginInfo(MessageParcel &data, MessageParcel &reply);
+    ErrCode HandleGetPluginInfosForSelf(MessageParcel &data, MessageParcel &reply);
     ErrCode HandleGetDirByBundleNameAndAppIndex(MessageParcel &data, MessageParcel &reply);
     ErrCode HandleGetAllBundleDirs(MessageParcel &data, MessageParcel &reply);
+    ErrCode HandleRegisterPluginEventCallback(MessageParcel &data, MessageParcel &reply);
+    ErrCode HandleUnregisterPluginEventCallback(MessageParcel &data, MessageParcel &reply);
     ErrCode HandleSetAppDistributionTypes(MessageParcel &data, MessageParcel &reply);
+    ErrCode HandleGetPluginAbilityInfo(MessageParcel &data, MessageParcel &reply);
+    ErrCode HandleGetPluginHapModuleInfo(MessageParcel &data, MessageParcel &reply);
 private:
     /**
      * @brief Write a parcelabe vector objects to the proxy node.

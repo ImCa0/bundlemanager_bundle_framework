@@ -133,6 +133,8 @@ public:
     static bool CheckOtaFlag(OTAFlag flag, bool &result);
 
     static bool UpdateOtaFlag(OTAFlag flag);
+
+    static bool SaveBmsSystemTimeForShortcut();
 private:
     /**
      * @brief Before Bms start.
@@ -591,6 +593,7 @@ private:
         std::vector<int32_t> &userIds);
     static bool GetValueFromJson(nlohmann::json &jsonObject);
     static void PatchSystemHspInstall(const std::string &path, bool isOta);
+    static void PatchSharedHspInstall(const std::string &path);
     static void PatchSystemBundleInstall(const std::string &path, bool isOta);
     void HandleOTACodeEncryption();
     void SaveCodeProtectFlag();
@@ -628,18 +631,11 @@ private:
         std::map<std::string, std::vector<std::string>> &moduleUpdateMap, bool isAppService);
     std::string GetBundleNameByPreInstallPath(const std::string& path);
     bool GetRemovableInfo(const std::string& bundleDir);
-    bool GetRevertHmpList(std::vector<std::string> &hmpList,
-        std::map<std::string, std::vector<std::string>> &moduleUpdateAppServiceMap,
-        std::map<std::string, std::vector<std::string>> &moduleUpdateNotAppServiceMap);
     void GetHmpList(std::vector<std::string> &hmpList,
         std::map<std::string, std::vector<std::string>> &moduleUpdateAppServiceMap,
         std::map<std::string, std::vector<std::string>> &moduleUpdateNotAppServiceMap);
-    void HandleInstallHmpResult();
     void ModuleUpdateRollBack();
     void ProcessModuleUpdateSystemParameters();
-    void ProcessRevertAppPath(
-        std::map<std::string, std::vector<std::string>> &moduleUpdateAppServiceMap,
-        std::map<std::string, std::vector<std::string>> &moduleUpdateNotAppServiceMap);
     void HandleHmpUninstall();
     void SaveHmpBundlePathInfo(const std::string &hmpName,
         const std::string &bundleName, const std::string bundlePath, bool isAppService);
@@ -656,6 +652,7 @@ private:
     void ProcessAllBundleDataGroupInfo();
     // Used to send update failed event
     void SendBundleUpdateFailedEvent(const BundleInfo &bundleInfo);
+    void SendBundleUpdateFailedEvent(const BundleInfo &bundleInfo, const int32_t errorCode);
     void ProcessAppTmpPath();
     void UpdatePreinstallDB(const std::unordered_map<std::string, std::pair<std::string, bool>> &needInstallMap);
     void UpdatePreinstallDBForNotUpdatedBundle(const std::string &bundleName,
@@ -670,6 +667,12 @@ private:
     void CleanTempDir() const;
     bool CheckIsBundleUpdatedByHapPath(const BundleInfo &bundleInfo);
     void CheckBundleProvisionInfo();
+    void CheckBundleCloneEl1ShaderCacheLocal(const std::string &bundleName, int32_t appIndex,
+        int32_t userId, int32_t uid);
+    void CleanBundleCloneEl1ShaderCacheLocal(const std::string &bundleName, int32_t appIndex,
+        int32_t userId);
+    void CheckAllBundleEl1ShaderCacheLocal();
+    void CleanAllBundleEl1ShaderCacheLocal();
     // Used to mark Whether trigger OTA check
     bool needRebootOta_ = false;
     // Used to notify bundle scan status

@@ -14,6 +14,14 @@
  * limitations under the License.
  -->
 <configuration ver="2.0">
+  <target name="zip_test">
+    <preparer>
+      <option name="push"
+        value="test_bundle/resourceManagerTest.hap -> /data/test/resource/bms/test_zip/"
+        src="res" />
+      <option name="push" value="ohos_test.xml -> /data/test/resource/bms/test_zip/" src="res" />
+    </preparer>
+  </target>
   <target name="BmsBundleAppControlTest">
   <preparer>
       <option name="push" value="test_bundle/bmsThirdBundle1.hap -> /data/test/resource/bms/app_control/"
@@ -87,6 +95,7 @@
   </target>
   <target name="BmsBundleInstallerTest">
     <preparer>
+      <option name="push" value="bundle_hsp/hsp_A.hsp -> /data/test/resource/bms/install_bundle/" src="res" />
       <option name="push" value="test_bundle/first_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/fifth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
       <option name="push" value="test_bundle/fourth_right.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
@@ -163,22 +172,6 @@
               src="res"/>
       <option name="push" value="test_bundle/second_right.hap -> /data/test/resource/bms/install_bundle/test/"
               src="res"/>
-    </preparer>
-  </target>
-    <target name="BmsBundleUpdateDebugTest">
-    <preparer>
-      <option name="push" value="bundle_update_debug/entry_v1debug.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="bundle_update_debug/entry_v2debug.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="bundle_update_debug/entry_v1release.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="bundle_update_debug/entry_v2release.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="bundle_update_debug/feature_v1debug.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="bundle_update_debug/feature_v2debug.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="bundle_update_debug/feature_v1release.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="bundle_update_debug/feature_v2release.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="bundle_update_debug/library_v1debug.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="bundle_update_debug/library_v2debug.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="bundle_update_debug/library_v1release.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
-      <option name="push" value="bundle_update_debug/library_v2release.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
     </preparer>
   </target>
   <target name="BmsBundleUpdaterTest">
@@ -470,6 +463,47 @@
         src="res" />
       <option name="push" value="bundle_app_service/appService_v1_library1.hsp -> /data/test/resource/bms/app_service_test/"
         src="res" />
+    </preparer>
+  </target>
+  <target name="BmsDataMgrTest">
+    <preparer>
+      <option name="push" value="test_bundle/bmsAccessTokentest1.hap -> /data/test/resource/bms/accesstoken_bundle/"
+        src="res" />
+    </preparer>
+  </target>
+  <target name="BmsBundlePermissionTest">
+    <preparer>
+      <option name="push" value="bundle_permission_test/entry_hap.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_permission_test/entry2_hap.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_permission_test/feature_hap.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_permission_test/feature2_hap.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+    </preparer>
+  </target>
+  <target name="BmsBundleUpdateDebugTest">
+    <preparer>
+      <option name="push" value="bundle_update_debug/entry_v1debug.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_update_debug/entry_v2debug.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_update_debug/entry_v1release.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_update_debug/entry_v2release.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_update_debug/feature_v1debug.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_update_debug/feature_v2debug.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_update_debug/feature_v1release.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_update_debug/feature_v2release.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_update_debug/library_v1debug.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_update_debug/library_v2debug.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_update_debug/library_v1release.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+      <option name="push" value="bundle_update_debug/library_v2release.hap -> /data/test/resource/bms/install_bundle/" src="res"/>
+    </preparer>
+  </target>
+  <target name="BmsPluginInstallerTest">
+    <preparer>
+      <option name="push" value="plugin_installer_test/hostBundleTest1.hap -> /data/test/resource/bms/plugin_installer/" src="res" />
+      <option name="push" value="plugin_installer_test/hostBundleTest2.hap -> /data/test/resource/bms/plugin_installer/" src="res" />
+      <option name="push" value="plugin_installer_test/plugin.hsp -> /data/test/resource/bms/plugin_installer/" src="res" />
+      <option name="push" value="plugin_installer_test/pluginV2.hsp -> /data/test/resource/bms/plugin_installer/" src="res" />
+      <option name="push" value="plugin_installer_test/pluginWithWrongId.hsp -> /data/test/resource/bms/plugin_installer/" src="res" />
+      <option name="push" value="plugin_installer_test/pluginWithWrongProf.hsp -> /data/test/resource/bms/plugin_installer/" src="res" />
+      <option name="push" value="test_bundle/resourceManagerTest.hap -> /data/test/resource/bms/resource_manager/" src="res" />
     </preparer>
   </target>
 </configuration>

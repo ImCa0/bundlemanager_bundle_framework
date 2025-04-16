@@ -28,6 +28,7 @@
 #include "bundle_constants.h"
 #include "common_func.h"
 #include "hap_module_info.h"
+#include "plugin/plugin_bundle_info.h"
 #ifdef BUNDLE_FRAMEWORK_GET_ABILITY_ICON_ENABLED
 #include "image_source.h"
 #include "pixel_map_napi.h"
@@ -66,7 +67,8 @@ constexpr const char* LABEL_ID = "labelId";
 constexpr const char* STATE = "state";
 constexpr const char* APP_INDEX = "appIndex";
 constexpr const char* SOURCE_PATHS = "sourcePaths";
-constexpr const char* DESTINATION_PATHS = "destinationPath";
+constexpr const char* DESTINATION_PATH = "destinationPath";
+constexpr const char* HOST_BUNDLE_NAME = "hostBundleName";
 const std::string GET_BUNDLE_ARCHIVE_INFO = "GetBundleArchiveInfo";
 const std::string GET_BUNDLE_NAME_BY_UID = "GetBundleNameByUid";
 const std::string GET_APP_CLONE_IDENTITY = "getAppCloneIdentity";
@@ -110,6 +112,7 @@ const std::string GET_DEVELOPER_IDS = "GetDeveloperIds";
 const std::string SWITCH_UNINSTALL_STATE = "SwitchUninstallState";
 const std::string GET_APP_CLONE_BUNDLE_INFO = "GetAppCloneBundleInfo";
 const std::string GET_ALL_APP_CLONE_BUNDLE_INFO = "GetAllAppCloneBundleInfo";
+const std::string GET_ALL_PLUGIN_INFO = "GetAllPluginInfo";
 const std::string MIGRATE_DATA = "MigrateData";
 const std::string CLONE_BUNDLE_PREFIX = "clone_";
 constexpr int32_t ENUM_ONE = 1;
@@ -184,17 +187,6 @@ static ErrCode InnerGetBundleArchiveInfo(std::string &hapFilePath, int32_t flags
         return ERROR_BUNDLE_SERVICE_EXCEPTION;
     }
     ErrCode ret = iBundleMgr->GetBundleArchiveInfoV9(hapFilePath, flags, bundleInfo);
-    if (!(ret == SUCCESS || ret == ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED ||
-        ret == ERR_BUNDLE_MANAGER_PERMISSION_DENIED)) {
-        int32_t fd = open(hapFilePath.c_str(), O_RDONLY);
-        if (fd >= 0) {
-            ErrCode retExt = iBundleMgr->GetBundleArchiveInfoExt(hapFilePath, fd, flags, bundleInfo);
-            close(fd);
-            if (retExt == SUCCESS) {
-                ret = retExt;
-            }
-        }
-    }
     APP_LOGD("GetBundleArchiveInfoV9 ErrCode : %{public}d", ret);
     return CommonFunc::ConvertErrCode(ret);
 }
@@ -1214,6 +1206,109 @@ napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
         env, asyncCallbackInfo, QUERY_ABILITY_INFOS, QueryAbilityInfosExec, QueryAbilityInfosComplete);
     callbackPtr.release();
     APP_LOGI_NOFUNC("napi QueryAbilityInfos end");
+    return promise;
+}
+
+static ErrCode InnerGetAllPluginInfo(std::string &hostBundleName, int32_t userId,
+    std::vector<PluginBundleInfo> &pluginBundleInfos)
+{
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("iBundleMgr is null");
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
+    }
+    ErrCode ret = iBundleMgr->GetAllPluginInfo(hostBundleName, userId, pluginBundleInfos);
+    return CommonFunc::ConvertErrCode(ret);
+}
+
+void GetAllPluginInfoExec(napi_env env, void *data)
+{
+    PluginCallbackInfo *asyncCallbackInfo = reinterpret_cast<PluginCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    asyncCallbackInfo->err = InnerGetAllPluginInfo(asyncCallbackInfo->hostBundleName,
+        asyncCallbackInfo->userId, asyncCallbackInfo->pluginBundleInfos);
+}
+
+static void ProcessPluginInfos(
+    napi_env env, napi_value result, const std::vector<PluginBundleInfo> &pluginBundleInfos)
+{
+    if (pluginBundleInfos.empty()) {
+        APP_LOGD("pluginBundleInfos is null");
+        return;
+    }
+    size_t index = 0;
+    for (const auto &item : pluginBundleInfos) {
+        napi_value objPluginInfo;
+        NAPI_CALL_RETURN_VOID(env, napi_create_object(env, &objPluginInfo));
+        CommonFunc::ConvertPluginBundleInfo(env, item, objPluginInfo);
+        NAPI_CALL_RETURN_VOID(env, napi_set_element(env, result, index, objPluginInfo));
+        index++;
+    }
+}
+
+void GetAllPluginInfoComplete(napi_env env, napi_status status, void *data)
+{
+    APP_LOGI("GetAllPluginInfoComplete begin");
+    PluginCallbackInfo *asyncCallbackInfo = reinterpret_cast<PluginCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    std::unique_ptr<PluginCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[CALLBACK_PARAM_SIZE] = {0};
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[ARGS_POS_ZERO]));
+        NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result[ARGS_POS_ONE]));
+        ProcessPluginInfos(env, result[ARGS_POS_ONE], asyncCallbackInfo->pluginBundleInfos);
+    } else {
+        result[ARGS_POS_ZERO] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
+            GET_ALL_PLUGIN_INFO, Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED);
+    }
+    CommonFunc::NapiReturnDeferred<PluginCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+}
+
+napi_value GetAllPluginInfo(napi_env env, napi_callback_info info)
+{
+    APP_LOGI("napi GetAllPluginInfo begin");
+    NapiArg args(env, info);
+    PluginCallbackInfo *asyncCallbackInfo = new (std::nothrow) PluginCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return nullptr;
+    }
+    std::unique_ptr<PluginCallbackInfo> callbackPtr {asyncCallbackInfo};
+    if (!args.Init(ARGS_SIZE_ONE, ARGS_SIZE_TWO)) {
+        APP_LOGE("param count invalid");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if (i == ARGS_POS_ZERO) {
+            if (!CommonFunc::ParseString(env, args[i], asyncCallbackInfo->hostBundleName)) {
+                APP_LOGE("parse hostBundleName failed");
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, HOST_BUNDLE_NAME, TYPE_STRING);
+                return nullptr;
+            }
+        } else if (i == ARGS_SIZE_ONE) {
+            if (!CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->userId)) {
+                APP_LOGW("Parse userId failed, set this parameter to the caller userId");
+            }
+        } else {
+            APP_LOGE("param check error");
+            BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, PARAM_TYPE_CHECK_ERROR);
+            return nullptr;
+        }
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod<PluginCallbackInfo>(
+        env, asyncCallbackInfo, GET_ALL_PLUGIN_INFO, GetAllPluginInfoExec, GetAllPluginInfoComplete);
+    callbackPtr.release();
+    APP_LOGI_NOFUNC("napi GetAllPluginInfo end");
     return promise;
 }
 
@@ -3834,7 +3929,7 @@ napi_value GetBundleInfoSync(napi_env env, napi_callback_info info)
     BundleInfo bundleInfo;
     ErrCode ret = CommonFunc::ConvertErrCode(iBundleMgr->GetBundleInfoV9(bundleName, flags, bundleInfo, userId));
     if (ret != NO_ERROR) {
-        APP_LOGE_NOFUNC("GetBundleInfoV9 failed -n %{public}s -f %{public}d -u %{public}d",
+        APP_LOGD("GetBundleInfoV9 failed -n %{public}s -f %{public}d -u %{public}d",
             bundleName.c_str(), flags, userId);
         napi_value businessError = BusinessError::CreateCommonError(
             env, ret, GET_BUNDLE_INFO_SYNC, BUNDLE_PERMISSIONS);
@@ -5674,25 +5769,25 @@ void MigrateDataComplete(napi_env env, napi_status status, void *data)
         NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
     } else {
         APP_LOGE("MigrateData err! code :%{public}d", asyncCallbackInfo->err);
-        result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err, "", "");
+        result[0] = BusinessError::CreateCommonError(
+            env, asyncCallbackInfo->err, MIGRATE_DATA, Constants::PERMISSION_MIGRATE_DATA);
     }
     CommonFunc::NapiReturnDeferred<MigrateDataCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_ONE);
 }
 
 napi_value MigrateData(napi_env env, napi_callback_info info)
 {
-    APP_LOGD("begin to MigrateData");
+    APP_LOGI("begin to MigrateData");
     NapiArg args(env, info);
-    MigrateDataCallbackInfo *asyncCallbackInfo = new (std::nothrow) MigrateDataCallbackInfo(env);
-    if (asyncCallbackInfo == nullptr) {
-        APP_LOGE("VerifyCallbackInfo asyncCallbackInfo is null");
-        return nullptr;
-    }
-
-    std::unique_ptr<MigrateDataCallbackInfo> callbackPtr{ asyncCallbackInfo };
     if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_TWO)) {
         APP_LOGE("MigrateData napi func init failed");
         BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+
+    std::unique_ptr<MigrateDataCallbackInfo> asyncCallbackInfo = std::make_unique<MigrateDataCallbackInfo>(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("VerifyCallbackInfo asyncCallbackInfo is null");
         return nullptr;
     }
 
@@ -5704,14 +5799,14 @@ napi_value MigrateData(napi_env env, napi_callback_info info)
 
     if (!CommonFunc::ParseString(env, args[ARGS_POS_ONE], asyncCallbackInfo->destinationPath)) {
         APP_LOGE("ParseString invalid");
-        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, DESTINATION_PATHS, TYPE_STRING);
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, DESTINATION_PATH, TYPE_STRING);
         return nullptr;
     }
 
     auto promise = CommonFunc::AsyncCallNativeMethod<MigrateDataCallbackInfo>(
-        env, asyncCallbackInfo, MIGRATE_DATA, MigrateDataExec, MigrateDataComplete);
-    callbackPtr.release();
-    APP_LOGD("call MigrateData done");
+        env, asyncCallbackInfo.get(), MIGRATE_DATA, MigrateDataExec, MigrateDataComplete);
+    asyncCallbackInfo.release();
+    APP_LOGI("call MigrateData done");
     return promise;
 }
 } // namespace AppExecFwk

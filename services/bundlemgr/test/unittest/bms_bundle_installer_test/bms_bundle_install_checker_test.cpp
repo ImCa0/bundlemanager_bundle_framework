@@ -14,6 +14,7 @@
  */
 
 #define private public
+#define protected public
 
 #include <cstdio>
 #include <gtest/gtest.h>
@@ -53,8 +54,11 @@ const std::string ENTRY = "entry";
 const std::string PROXY_DATAS = "2";
 const std::string NONISOLATION_ONLY_VALUE = "nonisolationOnly";
 const std::string ISOLATION_ONLY_VALUE = "isolationOnly";
+const std::string MULTIUSER_INSTALL_THIRD_PRELOAD_APP = "const.bms.multiUserInstallThirdPreloadApp";
 const int32_t PRIORITY_ONE = 1;
 const int32_t PRIORITY_TWO = 2;
+const int32_t USERID = 100;
+const int32_t MULTI_USERID = 101;
 const int32_t TEST_UID = 20013999;
 const int32_t TEST_BUNDLE_ID = 13999;
 }  // namespace
@@ -67,6 +71,7 @@ public:
     static void TearDownTestCase();
     void SetUp();
     void TearDown();
+    std::shared_ptr<BundleUserMgrHostImpl> bundleUserMgrHostImpl_ = std::make_shared<BundleUserMgrHostImpl>();
 private:
     static std::shared_ptr<BundleMgrService> bundleMgrService_;
 };
@@ -2459,6 +2464,66 @@ HWTEST_F(BmsBundleInstallCheckerTest, ParseBundleInfo_0100, Function | SmallTest
 }
 
 /**
+ * @tc.number: BundleUserMgrHostImpl_0001
+ * @tc.name: test BundleUserMgrHostImpl
+ * @tc.desc: test OnCreateNewUser
+ */
+HWTEST_F(BmsBundleInstallCheckerTest, BundleUserMgrHostImpl_0001, Function | SmallTest | Level0)
+{
+    const std::vector<std::string> disallowList;
+    std::set<PreInstallBundleInfo> preInstallBundleInfos;
+    OHOS::system::SetParameter(MULTIUSER_INSTALL_THIRD_PRELOAD_APP, "false");
+    auto res = bundleUserMgrHostImpl_->GetAllPreInstallBundleInfos(disallowList, MULTI_USERID, false,
+        preInstallBundleInfos);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: BundleUserMgrHostImpl_0002
+ * @tc.name: test BundleUserMgrHostImpl
+ * @tc.desc: test OnCreateNewUser
+ */
+HWTEST_F(BmsBundleInstallCheckerTest, BundleUserMgrHostImpl_0002, Function | SmallTest | Level0)
+{
+    const std::vector<std::string> disallowList;
+    std::set<PreInstallBundleInfo> preInstallBundleInfos;
+    OHOS::system::SetParameter(MULTIUSER_INSTALL_THIRD_PRELOAD_APP, "true");
+    auto res = bundleUserMgrHostImpl_->GetAllPreInstallBundleInfos(disallowList, MULTI_USERID, false,
+        preInstallBundleInfos);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: BundleUserMgrHostImpl_0003
+ * @tc.name: test BundleUserMgrHostImpl
+ * @tc.desc: test OnCreateNewUser
+ */
+HWTEST_F(BmsBundleInstallCheckerTest, BundleUserMgrHostImpl_0003, Function | SmallTest | Level0)
+{
+    const std::vector<std::string> disallowList;
+    std::set<PreInstallBundleInfo> preInstallBundleInfos;
+    OHOS::system::SetParameter(MULTIUSER_INSTALL_THIRD_PRELOAD_APP, "false");
+    auto res = bundleUserMgrHostImpl_->GetAllPreInstallBundleInfos(disallowList, USERID, false,
+        preInstallBundleInfos);
+    EXPECT_TRUE(res);
+}
+
+/**
+ * @tc.number: BundleUserMgrHostImpl_0004
+ * @tc.name: test BundleUserMgrHostImpl
+ * @tc.desc: test OnCreateNewUser
+ */
+HWTEST_F(BmsBundleInstallCheckerTest, BundleUserMgrHostImpl_0004, Function | SmallTest | Level0)
+{
+    const std::vector<std::string> disallowList;
+    std::set<PreInstallBundleInfo> preInstallBundleInfos;
+    OHOS::system::SetParameter(MULTIUSER_INSTALL_THIRD_PRELOAD_APP, "true");
+    auto res = bundleUserMgrHostImpl_->GetAllPreInstallBundleInfos(disallowList, USERID, false,
+        preInstallBundleInfos);
+    EXPECT_TRUE(res);
+}
+
+/**
  * @tc.number: FindModuleInInstallingPackage_0100
  * @tc.name: test FindModuleInInstallingPackage
  * @tc.desc: 1.test find module in installing package
@@ -2530,5 +2595,43 @@ HWTEST_F(BmsBundleInstallCheckerTest, CheckEnterpriseForAllUser_0100, Function |
     OHOS::system::SetParameter(ServiceConstants::IS_ENTERPRISE_DEVICE, "true");
     ret = installChecker.CheckEnterpriseForAllUser(infos, checkParam, distributionType);
     EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: BaseBundleInstaller_0100
+ * @tc.name: Test CheckMDMUpdateBundleForSelf
+ * @tc.desc: 1.Test CheckMDMUpdateBundleForSelf
+ */
+HWTEST_F(BmsBundleInstallCheckerTest, BaseBundleInstaller_0100, Function | SmallTest | Level1)
+{
+    EXPECT_TRUE(system::SetParameter(ServiceConstants::ALLOW_ENTERPRISE_BUNDLE, "false"));
+    EXPECT_TRUE(system::SetParameter(ServiceConstants::IS_ENTERPRISE_DEVICE, "false"));
+    EXPECT_TRUE(system::SetParameter(ServiceConstants::DEVELOPERMODE_STATE, "false"));
+
+    BaseBundleInstaller baseBundleInstaller;
+    InstallParam installParam;
+    installParam.isSelfUpdate = true;
+    InnerBundleInfo oldInfo;
+    std::unordered_map<std::string, InnerBundleInfo> newInfos;
+
+    auto ret = baseBundleInstaller.CheckMDMUpdateBundleForSelf(installParam, oldInfo, newInfos, false);
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_ENTERPRISE_BUNDLE_NOT_ALLOWED);
+}
+
+/**
+ * @tc.number: BaseBundleInstaller_0200
+ * @tc.name: Test IsEnterpriseForAllUser
+ * @tc.desc: 1.Test IsEnterpriseForAllUser
+ */
+HWTEST_F(BmsBundleInstallCheckerTest, BaseBundleInstaller_0200, Function | SmallTest | Level1)
+{
+    EXPECT_TRUE(system::SetParameter(ServiceConstants::IS_ENTERPRISE_DEVICE, "false"));
+
+    BaseBundleInstaller baseBundleInstaller;
+    InstallParam installParam;
+    installParam.parameters["ohos.bms.param.enterpriseForAllUser"] = "true";
+
+    auto ret = baseBundleInstaller.IsEnterpriseForAllUser(installParam, "");
+    EXPECT_EQ(ret, false);
 }
 } // OHOS

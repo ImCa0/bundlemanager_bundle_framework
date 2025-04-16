@@ -28,6 +28,7 @@
 #include "bundle_installer_interface.h"
 #include "bundle_status_callback_interface.h"
 #include "bundle_user_mgr_interface.h"
+#include "bundle_mgr_ext_interface.h"
 #include "clean_cache_callback_interface.h"
 #include "common_event_info.h"
 #include "data_group_info.h"
@@ -36,6 +37,7 @@
 #include "default_app_interface.h"
 #include "extend_resource_manager_interface.h"
 #include "overlay_manager_interface.h"
+#include "plugin/plugin_bundle_info.h"
 #include "quick_fix_manager_interface.h"
 #include "verify_manager_interface.h"
 #include "distributed_bundle_info.h"
@@ -551,6 +553,19 @@ public:
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
     /**
+     * @brief Public interface query the AbilityInfo of list by the given Wants.
+     * @param bundleName Indicates the bundle name.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param userId Indicates the user ID.
+     * @param abilityInfos Indicates the obtained AbilityInfos object.
+     * @return Returns ERR_OK if the AbilityInfos is successfully obtained; returns errCode otherwise.
+     */
+    virtual ErrCode GetLauncherAbilityInfoSync(
+        const std::string &bundleName, int32_t userId, std::vector<AbilityInfo> &abilityInfo)
+    {
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    /**
      * @brief Query the AllAbilityInfos of list by the given userId.
      * @param userId Indicates the information of the user.
      * @param abilityInfos Indicates the obtained AbilityInfos object.
@@ -656,19 +671,6 @@ public:
      */
     virtual ErrCode GetBundleArchiveInfoV9(
         const std::string &hapFilePath, int32_t flags, BundleInfo &bundleInfo)
-    {
-        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
-    }
-    /**
-     * @brief Obtains information about an application bundle contained in an ohos Ability Package (HAP).
-     * @param hapFilePath Indicates the absolute file path of the HAP.
-     * @param fd Indicates the FileDescriptor.
-     * @param flags Indicates the information contained in the BundleInfo object to be returned.
-     * @param bundleInfo Indicates the obtained BundleInfo object.
-     * @return Returns ERR_OK if this function is successfully called; returns errCode otherwise.
-     */
-    virtual ErrCode GetBundleArchiveInfoExt(
-        const std::string &hapFilePath, int32_t fd, int32_t flags, BundleInfo &bundleInfo)
     {
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
@@ -1254,6 +1256,11 @@ public:
         return nullptr;
     }
 
+    virtual sptr<IBundleMgrExt> GetBundleMgrExtProxy()
+    {
+        return nullptr;
+    }
+
     virtual bool GetBundleStats(const std::string &bundleName, int32_t userId, std::vector<int64_t> &bundleStats,
         int32_t appIndex = 0, uint32_t statFlag = 0)
     {
@@ -1396,6 +1403,11 @@ public:
     }
 
     virtual ErrCode GetAdditionalInfo(const std::string &bundleName, std::string &additionalInfo)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetAdditionalInfoForAllUser(const std::string &bundleName, std::string &additionalInfo)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
@@ -1667,6 +1679,17 @@ public:
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }
 
+    virtual ErrCode GetAllPluginInfo(const std::string &hostBundleName, int32_t userId,
+        std::vector<PluginBundleInfo> &pluginBundleInfos)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetPluginInfosForSelf(std::vector<PluginBundleInfo> &pluginBundleInfos)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
     virtual ErrCode GetDirByBundleNameAndAppIndex(const std::string &bundleName, const int32_t appIndex,
         std::string &dataDir)
     {
@@ -1679,6 +1702,29 @@ public:
     }
 
     virtual ErrCode SetAppDistributionTypes(std::set<AppDistributionTypeEnum> &appDistributionTypeEnums)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetPluginAbilityInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+        const std::string &pluginModuleName, const std::string &pluginAbilityName,
+        const int32_t userId, AbilityInfo &abilityInfo)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode GetPluginHapModuleInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+        const std::string &pluginModuleName, const int32_t userId, HapModuleInfo &hapModuleInfo)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode RegisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback)
+    {
+        return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
+    }
+
+    virtual ErrCode UnregisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback)
     {
         return ERR_APPEXECFWK_SERVICE_INTERNAL_ERROR;
     }

@@ -1343,6 +1343,19 @@ HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_8500
 }
 
 /**
+ * @tc.number: BmsBundleSyetemAppFalseTest_8600
+ * @tc.name: test GetLauncherAbilityInfoSync
+ * @tc.desc: 1.system run normally
+ *           2.bundleInfos is empty
+*/
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, BmsBundleSyetemAppFalseTest_8600, Function | SmallTest | Level1)
+{
+    std::vector<AbilityInfo> abilityInfos;
+    ErrCode testRet = bundleMgrHostImpl_->GetLauncherAbilityInfoSync("", USERID, abilityInfos);
+    EXPECT_NE(testRet, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+}
+
+/**
  * @tc.number: InstallByBundleNameTest
  * @tc.name: test InstallByBundleName of IBundleInstaller
  * @tc.desc: system running normally
@@ -1397,6 +1410,20 @@ HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, QueryLauncherAbilityInfosTest, F
     want.SetElementName(BUNDLE_NAME, ABILITY_NAME);
     std::vector<AbilityInfo> abilityInfos;
     auto result = bundleMgrProxy->QueryLauncherAbilityInfos(want, USERID, abilityInfos);
+    EXPECT_NE(result, ERR_OK);
+}
+
+/**
+ * @tc.number: GetLauncherAbilityInfoSyncTest
+ * @tc.name: test GetLauncherAbilityInfoSync of BundleMgrProxy
+ * @tc.desc: system running normally
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, GetLauncherAbilityInfoSyncTest, Function | SmallTest | Level0)
+{
+    auto bundleMgrProxy = GetBundleMgrProxy();
+    ASSERT_NE(bundleMgrProxy, nullptr);
+    std::vector<AbilityInfo> abilityInfos;
+    auto result = bundleMgrProxy->GetLauncherAbilityInfoSync(BUNDLE_NAME, USERID, abilityInfos);
     EXPECT_NE(result, ERR_OK);
 }
 
@@ -1469,6 +1496,19 @@ HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, MigrateData_0100, Function | Sma
     std::vector<std::string> sourcePaths;
     std::string destPath;
     ErrCode ret = bundleMgrHostImpl_->MigrateData(sourcePaths, destPath);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
+}
+
+/**
+ * @tc.number: GetAllPluginInfo_0001
+ * @tc.name: test GetAllPluginInfo
+ * @tc.desc: 1. system running normally
+ *           2. GetAllPluginInfo false by not system api.
+ */
+HWTEST_F(BmsBundlePermissionSyetemAppFalseTest, GetAllPluginInfo_0001, Function | SmallTest | Level1)
+{
+    std::vector<PluginBundleInfo> pluginBundleInfos;
+    ErrCode ret = bundleMgrHostImpl_->GetAllPluginInfo("", 100, pluginBundleInfos);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED);
 }
 

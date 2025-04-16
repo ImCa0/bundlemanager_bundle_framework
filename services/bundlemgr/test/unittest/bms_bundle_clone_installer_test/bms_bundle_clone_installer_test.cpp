@@ -24,6 +24,7 @@
 #include "bundle_installer.h"
 #include "bundle_constants.h"
 #include "bundle_mgr_service.h"
+#include "parameters.h"
 #include "scope_guard.h"
 
 using namespace testing;
@@ -450,5 +451,79 @@ HWTEST_F(BmsBundleCloneInstallerTest, GetDeveloperId_0100, Function | SmallTest 
     ASSERT_NE(bundleCloneInstall_, nullptr);
     EXPECT_EQ(bundleCloneInstall_->GetDeveloperId(bundleName), "testDeveloperId");
     EXPECT_EQ(bundleCloneInstall_->GetDeveloperId(bundleName1), "");
+}
+
+/**
+ * @tc.number: RemoveEl5Dir_0100
+ * @tc.name: test RemoveEl5Dir
+ * @tc.desc: test RemoveEl5Dir of BundleCloneInstaller
+*/
+HWTEST_F(BmsBundleCloneInstallerTest, RemoveEl5Dir_0100, Function | SmallTest | Level1)
+{
+    InnerBundleUserInfo userInfo;
+    int32_t uid = 1;
+    int32_t appIndex = 1;
+    int32_t userId = 1;
+    bundleCloneInstall_->RemoveEl5Dir(userInfo, uid, userId, appIndex);
+    EXPECT_EQ(userInfo.cloneInfos.find(std::to_string(appIndex)), userInfo.cloneInfos.end());
+
+    InnerBundleCloneInfo InnerBundleCloneInfotest;
+    appIndex = 100;
+    std::string key = std::to_string(appIndex);
+    userInfo.cloneInfos.insert({key, InnerBundleCloneInfotest});
+    bundleCloneInstall_->RemoveEl5Dir(userInfo, uid, userId, appIndex);
+    EXPECT_NE(userInfo.cloneInfos.find(std::to_string(appIndex)), userInfo.cloneInfos.end());
+
+    userInfo.cloneInfos[key].keyId = "test_key";
+    bundleCloneInstall_->RemoveEl5Dir(userInfo, uid, userId, appIndex);
+    auto it = userInfo.cloneInfos.find(std::to_string(appIndex));
+    EXPECT_FALSE(it->second.keyId.empty());
+    userInfo.cloneInfos.clear();
+}
+
+/**
+ * @tc.number: CreateEl5Dir_0100
+ * @tc.name: test CreateEl5Dir
+ * @tc.desc: test CreateEl5Dir of BundleCloneInstaller
+*/
+HWTEST_F(BmsBundleCloneInstallerTest, CreateEl5Dir_0100, Function | SmallTest | Level1)
+{
+    InnerBundleInfo innerBundleInfo;
+    int32_t uid = 0;
+    int32_t userId = 0;
+    int32_t appIndex = 0;
+    bundleCloneInstall_->CreateEl5Dir(innerBundleInfo, uid, userId, appIndex);
+    EXPECT_EQ(innerBundleInfo.GetBundleName(), "");
+
+    RequestPermission requestPermission;
+    requestPermission.name = ServiceConstants::PERMISSION_PROTECT_SCREEN_LOCK_DATA;
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = "testname";
+    innerModuleInfo.requestPermissions.emplace_back(requestPermission);
+    innerBundleInfo.innerModuleInfos_.try_emplace("test", innerModuleInfo);
+    bundleCloneInstall_->CreateEl5Dir(innerBundleInfo, uid, userId, appIndex);
+    EXPECT_EQ(bundleCloneInstall_->GetDataMgr(), ERR_OK);
+}
+
+/**
+ * @tc.number: UninstallDebugAppSandbox_0100
+ * @tc.name: test UninstallDebugAppSandbox
+ * @tc.desc: test UninstallDebugAppSandbox of BundleCloneInstaller
+*/
+HWTEST_F(BmsBundleCloneInstallerTest, UninstallDebugAppSandbox_0100, Function | SmallTest | Level1)
+{
+    std::string bundleName = "testBundleName";
+    int32_t uid = 0;
+    int32_t appIndex = 0;
+    InnerBundleInfo innerBundleInfo;
+    OHOS::AppExecFwk::ApplicationInfo ApplicationInfo_;
+    ApplicationInfo_.appProvisionType = OHOS::AppExecFwk::Constants::APP_PROVISION_TYPE_DEBUG;
+    innerBundleInfo.SetBaseApplicationInfo(ApplicationInfo_);
+    std::string key = "debug";
+    std::string value = "y";
+    OHOS::system::SetParameter(key, value);
+    bundleCloneInstall_->UninstallDebugAppSandbox(bundleName, uid, appIndex, innerBundleInfo);
+    EXPECT_EQ(innerBundleInfo.GetBaseApplicationInfo().appProvisionType,
+        OHOS::AppExecFwk::Constants::APP_PROVISION_TYPE_DEBUG);
 }
 }

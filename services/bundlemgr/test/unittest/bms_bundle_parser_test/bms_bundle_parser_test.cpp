@@ -3250,4 +3250,62 @@ HWTEST_F(BmsBundleParserTest, BundleParser_2300, Function | MediumTest | Level1)
     ErrCode ret = bundleParser.ParsePreAppListConfig(configFile, scanInfos);
     EXPECT_EQ(ret, ERR_APPEXECFWK_PARSE_FILE_FAILED);
 }
+
+/**
+ * @tc.number: BundleParser_2400
+ * @tc.name: Test ParseAclExtendedMap
+ * @tc.desc: test the interface of BundleParser
+ */
+HWTEST_F(BmsBundleParserTest, BundleParser_2400, Function | MediumTest | Level1)
+{
+    BundleParser bundleParser;
+
+    std::string jsonString;
+    std::map<std::string, std::string> aclExtendedMap = bundleParser.ParseAclExtendedMap(jsonString);
+    EXPECT_EQ(aclExtendedMap.empty(), true);
+
+    jsonString = R"({"name": "zhangsan")";
+    aclExtendedMap = bundleParser.ParseAclExtendedMap(jsonString);
+    EXPECT_EQ(aclExtendedMap.empty(), true);
+}
+
+/**
+ * @tc.number: BundleParser_2500
+ * @tc.name: Test ParseAclExtendedMap
+ * @tc.desc: test the interface of BundleParser
+ */
+ HWTEST_F(BmsBundleParserTest, BundleParser_2500, Function | MediumTest | Level1)
+ {
+    BundleParser bundleParser;
+
+    std::string jsonString = R"(["one", "two"])";
+    std::map<std::string, std::string> aclExtendedMap = bundleParser.ParseAclExtendedMap(jsonString);
+    EXPECT_EQ(aclExtendedMap.empty(), true);
+
+    jsonString = "a";
+    aclExtendedMap = bundleParser.ParseAclExtendedMap(jsonString);
+    EXPECT_EQ(aclExtendedMap.empty(), true);
+ }
+
+/**
+ * @tc.number: BundleParser_2600
+ * @tc.name: Test ParseAclExtendedMap
+ * @tc.desc: test the interface of BundleParser
+ */
+HWTEST_F(BmsBundleParserTest, BundleParser_2600, Function | MediumTest | Level1)
+{
+    BundleParser bundleParser;
+
+    std::string jsonString = R"({"name": "zhangsan", "age": 18})";
+    std::map<std::string, std::string> aclExtendedMap = bundleParser.ParseAclExtendedMap(jsonString);
+    EXPECT_EQ(aclExtendedMap.size(), 2);
+
+    for (auto it = aclExtendedMap.begin(); it != aclExtendedMap.end(); ++it) {
+        if (it->first == "name") {
+            EXPECT_EQ(it->second, "zhangsan");
+        } else if (it->first == "age") {
+            EXPECT_EQ(it->second, "18");
+        }
+    }
+}
 } // OHOS

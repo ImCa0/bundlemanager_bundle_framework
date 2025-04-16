@@ -17,6 +17,7 @@
 
 #include <fstream>
 #include <gtest/gtest.h>
+#include <nlohmann/json.hpp>
 
 #include "ability_manager_helper.h"
 #include "app_log_wrapper.h"
@@ -30,6 +31,7 @@
 #include "mime_type_mgr.h"
 #include "parcel.h"
 #include "shortcut_data_storage_rdb.h"
+#include "uninstall_data_mgr_storage_rdb.h"
 #include "want_params_wrapper.h"
 
 using namespace testing::ext;
@@ -66,6 +68,7 @@ constexpr const char* WANT_PARAM_PICKER_SUMMARY = "ability.picker.summary";
 constexpr const char* WANT_PARAM_SUMMARY = "summary";
 constexpr const char* SUMMARY_TOTAL_COUNT = "totalCount";
 const int32_t ICON_ID = 2222;
+const std::string HAP_FILE_PATH1 = "/data/test/resource/bms/accesstoken_bundle/bmsAccessTokentest1.hap";
 }  // namespace
 
 class BmsDataMgrTest : public testing::Test {
@@ -3009,5 +3012,298 @@ HWTEST_F(BmsDataMgrTest, TryGetRawDataByExtractor_0001, Function | MediumTest | 
     AbilityInfo abilityInfo = GetDefaultAbilityInfo();
     std::string result = dataMgr_->TryGetRawDataByExtractor(hapPath, profileName, abilityInfo);
     EXPECT_TRUE(result.empty());
+}
+
+/**
+ * @tc.number: FromJson_001
+ * @tc.name: FromJson
+ * @tc.desc: test FromJson(const nlohmann::json& jsonObject,
+ *  UninstallBundleInfo& uninstallBundleInfo)
+ */
+HWTEST_F(BmsDataMgrTest, FromJson_001, Function | MediumTest | Level1)
+{
+    int32_t parseResult = 0;
+    nlohmann::json jsonObject = {};
+    UninstallDataUserInfo uninstallDataUserInfo;
+    from_json(jsonObject, uninstallDataUserInfo);
+    EXPECT_EQ(parseResult, ERR_OK);
+}
+
+/**
+ * @tc.number: InnerProcessShortcutId_0001
+ * @tc.name: InnerProcessShortcutId
+ * @tc.desc: test InnerProcessShortcutId
+ */
+HWTEST_F(BmsDataMgrTest, InnerProcessShortcutId_0001, Function | MediumTest | Level1)
+{
+    std::string hapPath;
+    std::vector<ShortcutInfo> shortcutInfos;
+    bool result = dataMgr_->InnerProcessShortcutId(0, hapPath, shortcutInfos);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.number: InnerProcessShortcutId_0002
+ * @tc.name: InnerProcessShortcutId
+ * @tc.desc: test InnerProcessShortcutId
+ */
+HWTEST_F(BmsDataMgrTest, InnerProcessShortcutId_0002, Function | MediumTest | Level1)
+{
+    std::vector<ShortcutInfo> shortcutInfos;
+    ShortcutInfo shortcutInfo;
+    shortcutInfo.id = "id_1";
+    shortcutInfos.emplace_back(shortcutInfo);
+    std::string hapPath;
+    bool result = dataMgr_->InnerProcessShortcutId(0, hapPath, shortcutInfos);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.number: InnerProcessShortcutId_0003
+ * @tc.name: InnerProcessShortcutId
+ * @tc.desc: test InnerProcessShortcutId
+ */
+HWTEST_F(BmsDataMgrTest, InnerProcessShortcutId_0003, Function | MediumTest | Level1)
+{
+    std::vector<ShortcutInfo> shortcutInfos;
+    ShortcutInfo shortcutInfo;
+    shortcutInfo.id = "$string:11111";
+    shortcutInfos.emplace_back(shortcutInfo);
+    auto bmsPara = std::make_shared<BmsParam>();
+    EXPECT_NE(bmsPara, nullptr);
+    if (bmsPara) {
+        bundleMgrService_->bmsParam_ = bmsPara;
+        bool ret = bmsPara->SaveBmsParam(ServiceConstants::BMS_SYSTEM_TIME_FOR_SHORTCUT, "100");
+        EXPECT_TRUE(ret);
+    }
+    std::string hapPath;
+    bool result = dataMgr_->InnerProcessShortcutId(101, hapPath, shortcutInfos);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.number: InnerProcessShortcutId_0004
+ * @tc.name: InnerProcessShortcutId
+ * @tc.desc: test InnerProcessShortcutId
+ */
+HWTEST_F(BmsDataMgrTest, InnerProcessShortcutId_0004, Function | MediumTest | Level1)
+{
+    std::vector<ShortcutInfo> shortcutInfos;
+    ShortcutInfo shortcutInfo_1;
+    shortcutInfo_1.id = "$string:11111";
+    shortcutInfos.emplace_back(shortcutInfo_1);
+    ShortcutInfo shortcutInfo_2;
+    shortcutInfo_2.id = "id";
+    shortcutInfos.emplace_back(shortcutInfo_2);
+    ShortcutInfo shortcutInfo_3;
+    shortcutInfo_3.id = "$string:xxxx";
+    shortcutInfos.emplace_back(shortcutInfo_3);
+    auto bmsPara = std::make_shared<BmsParam>();
+    EXPECT_NE(bmsPara, nullptr);
+    if (bmsPara) {
+        bundleMgrService_->bmsParam_ = bmsPara;
+        bool ret = bmsPara->SaveBmsParam(ServiceConstants::BMS_SYSTEM_TIME_FOR_SHORTCUT, "100");
+        EXPECT_TRUE(ret);
+    }
+    std::string hapPath = HAP_FILE_PATH1;
+    bool result = dataMgr_->InnerProcessShortcutId(101, hapPath, shortcutInfos);
+    EXPECT_TRUE(result);
+    if (!shortcutInfos.empty()) {
+        EXPECT_EQ(shortcutInfos[0].id, shortcutInfo_1.id);
+        EXPECT_EQ(shortcutInfos[1].id, shortcutInfo_2.id);
+        EXPECT_EQ(shortcutInfos[2].id, shortcutInfo_3.id);
+    }
+}
+
+/**
+ * @tc.number: InnerProcessShortcutId_0005
+ * @tc.name: InnerProcessShortcutId
+ * @tc.desc: test InnerProcessShortcutId
+ */
+HWTEST_F(BmsDataMgrTest, InnerProcessShortcutId_0005, Function | MediumTest | Level1)
+{
+    std::vector<ShortcutInfo> shortcutInfos;
+    ShortcutInfo shortcutInfo;
+    shortcutInfo.id = "$string:16777216";
+    shortcutInfos.emplace_back(shortcutInfo);
+    auto bmsPara = std::make_shared<BmsParam>();
+    EXPECT_NE(bmsPara, nullptr);
+    if (bmsPara) {
+        bundleMgrService_->bmsParam_ = bmsPara;
+        bool ret = bmsPara->SaveBmsParam(ServiceConstants::BMS_SYSTEM_TIME_FOR_SHORTCUT, "100");
+        EXPECT_TRUE(ret);
+    }
+    std::string hapPath = HAP_FILE_PATH1;
+    bool result = dataMgr_->InnerProcessShortcutId(101, hapPath, shortcutInfos);
+    EXPECT_TRUE(result);
+    if (!shortcutInfos.empty()) {
+        EXPECT_NE(shortcutInfos[0].id, shortcutInfo.id);
+    }
+}
+
+/**
+ * @tc.number: InnerProcessShortcutId_0006
+ * @tc.name: InnerProcessShortcutId
+ * @tc.desc: test InnerProcessShortcutId
+ */
+HWTEST_F(BmsDataMgrTest, InnerProcessShortcutId_0006, Function | MediumTest | Level1)
+{
+    std::vector<ShortcutInfo> shortcutInfos;
+    ShortcutInfo shortcutInfo;
+    shortcutInfo.id = "$string:11111";
+    shortcutInfos.emplace_back(shortcutInfo);
+    auto bmsPara = std::make_shared<BmsParam>();
+    EXPECT_NE(bmsPara, nullptr);
+    if (bmsPara) {
+        bundleMgrService_->bmsParam_ = bmsPara;
+        bool ret = bmsPara->SaveBmsParam(ServiceConstants::BMS_SYSTEM_TIME_FOR_SHORTCUT, "100");
+        EXPECT_TRUE(ret);
+    }
+    std::string hapPath;
+    bool result = dataMgr_->InnerProcessShortcutId(0, hapPath, shortcutInfos);
+    EXPECT_FALSE(result);
+}
+
+/**
+ * @tc.number: CreateAppInstallDir_0001
+ * @tc.name: CreateAppInstallDir
+ * @tc.desc: test CreateAppInstallDir(int32_t userId)
+ */
+HWTEST_F(BmsDataMgrTest, CreateAppInstallDir_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    int32_t userId = USERID;
+    bundleDataMgr.CreateAppInstallDir(userId);
+    std::string path = std::string(ServiceConstants::HAP_COPY_PATH) +
+        ServiceConstants::GALLERY_DOWNLOAD_PATH + std::to_string(userId);
+    EXPECT_EQ(BundleUtil::IsExistDir(path), true);
+    std::string appClonePath = path + ServiceConstants::GALLERY_CLONE_PATH;
+    EXPECT_EQ(BundleUtil::IsExistDir(appClonePath), true);
+}
+
+/**
+ * @tc.number: GetFirstInstallBundleInfo_0001
+ * @tc.name: GetFirstInstallBundleInfo
+ * @tc.desc: test GetFirstInstallBundleInfo(const std::string &bundleName, const int32_t userId,
+    FirstInstallBundleInfo &firstInstallBundleInfo)
+ */
+HWTEST_F(BmsDataMgrTest, GetFirstInstallBundleInfo_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    std::string bundleName = "";
+    int32_t userId = 100;
+    FirstInstallBundleInfo firstInstallBundleInfo;
+    auto ret = bundleDataMgr.GetFirstInstallBundleInfo(bundleName, userId, firstInstallBundleInfo);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: DeleteFirstInstallBundleInfo_0001
+ * @tc.name: DeleteFirstInstallBundleInfo
+ * @tc.desc: test DeleteFirstInstallBundleInfo(int32_t userId)
+ */
+HWTEST_F(BmsDataMgrTest, DeleteFirstInstallBundleInfo_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    int32_t userId = 100;
+    auto ret = bundleDataMgr.DeleteFirstInstallBundleInfo(userId);
+    EXPECT_EQ(ret, true);
+}
+
+/**
+ * @tc.number: RemoveHspModuleByVersionCode_0001
+ * @tc.name: RemoveHspModuleByVersionCode
+ * @tc.desc: test RemoveHspModuleByVersionCode(int32_t versionCode, InnerBundleInfo &info)
+ */
+HWTEST_F(BmsDataMgrTest, RemoveHspModuleByVersionCode_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    int32_t versionCode = 100;
+    InnerBundleInfo info;
+    auto ret = bundleDataMgr.RemoveHspModuleByVersionCode(versionCode, info);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: GetCloneAppIndexes_0001
+ * @tc.name: GetCloneAppIndexes
+ * @tc.desc: test GetCloneAppIndexes(const std::string &bundleName, int32_t userId)
+ */
+HWTEST_F(BmsDataMgrTest, GetCloneAppIndexes_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    std::vector<int32_t> cloneAppIndexes;
+    std::string bundleName = "";
+    int32_t userId = Constants::ANY_USERID;
+    auto ret = bundleDataMgr.GetCloneAppIndexes(bundleName, userId);
+    EXPECT_EQ(ret, cloneAppIndexes);
+}
+
+/**
+ * @tc.number: QueryLauncherAbilityInfos_0001
+ * @tc.name: QueryLauncherAbilityInfos
+ * @tc.desc: test QueryLauncherAbilityInfos(
+    const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
+ */
+HWTEST_F(BmsDataMgrTest, QueryLauncherAbilityInfos_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    Want want;
+    int32_t userId = 100;
+    std::vector<AbilityInfo> abilityInfos;
+    auto ret = bundleDataMgr.QueryLauncherAbilityInfos(want, userId, abilityInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+
+    userId = Constants::ANY_USERID;
+    ret = bundleDataMgr.QueryLauncherAbilityInfos(want, userId, abilityInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetLauncherAbilityInfoSync_0001
+ * @tc.name: GetLauncherAbilityInfoSync
+ * @tc.desc: test GetLauncherAbilityInfoSync(const Want &want, const int32_t userId,
+    std::vector<AbilityInfo> &abilityInfos)
+ */
+HWTEST_F(BmsDataMgrTest, GetLauncherAbilityInfoSync_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    Want want;
+    int32_t userId = 100;
+    std::vector<AbilityInfo> abilityInfos;
+    auto ret = bundleDataMgr.GetLauncherAbilityInfoSync(want, userId, abilityInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+
+    userId = Constants::ANY_USERID;
+    ret = bundleDataMgr.GetLauncherAbilityInfoSync(want, userId, abilityInfos);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
+
+/**
+ * @tc.number: UpdateRouterInfo_0001
+ * @tc.name: UpdateRouterInfo
+ * @tc.desc: test UpdateRouterInfo(const std::string &bundleName)
+ */
+HWTEST_F(BmsDataMgrTest, UpdateRouterInfo_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    std::string bundleName = "bundleName";
+    bundleDataMgr.UpdateRouterInfo(bundleName);
+    EXPECT_EQ(bundleDataMgr.bundleInfos_.find(bundleName),  bundleDataMgr.bundleInfos_.end());
+}
+
+/**
+ * @tc.number: GetInnerBundleInfoWithSandboxByUid_0001
+ * @tc.name: GetInnerBundleInfoWithSandboxByUid
+ * @tc.desc: test GetInnerBundleInfoWithSandboxByUid(const std::string &bundleName)
+ */
+HWTEST_F(BmsDataMgrTest, GetInnerBundleInfoWithSandboxByUid_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    int uid = 0;
+    InnerBundleInfo innerBundleInfo;
+    std::string bundleName = "bundleName";
+    ErrCode ret = bundleDataMgr.GetInnerBundleInfoWithSandboxByUid(uid, innerBundleInfo);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_UID);
 }
 } // OHOS

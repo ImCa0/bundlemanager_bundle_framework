@@ -60,7 +60,7 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
     // 1. check whether original application installed or not
     InnerBundleInfo info;
     bool isExist = false;
-    if (!GetInnerBundleInfoWithDisable(info, isExist) || !isExist) {
+    if (!FetchInnerBundleInfo(info, isExist) || !isExist) {
         APP_LOGE("the bundle is not installed");
         return ERR_APPEXECFWK_SANDBOX_INSTALL_APP_NOT_EXISTED;
     }
@@ -101,7 +101,12 @@ ErrCode BundleSandboxInstaller::InstallSandboxApp(const std::string &bundleName,
 
     Security::AccessToken::AccessTokenIDEx newTokenIdEx;
     Security::AccessToken::HapInfoCheckResult checkResult;
-    if (BundlePermissionMgr::InitHapToken(info, userId_, dlpType, newTokenIdEx, checkResult) != ERR_OK) {
+    AppProvisionInfo appProvisionInfo;
+    if (dataMgr_->GetAppProvisionInfo(bundleName, userId, appProvisionInfo) != ERR_OK) {
+        APP_LOGE("GetAppProvisionInfo failed bundleName:%{public}s", bundleName.c_str());
+    }
+    if (BundlePermissionMgr::InitHapToken(info, userId_, dlpType, newTokenIdEx, checkResult,
+        appProvisionInfo.appServiceCapabilities) != ERR_OK) {
         auto result = BundlePermissionMgr::GetCheckResultMsg(checkResult);
         APP_LOGE("bundleName:%{public}s InitHapToken failed, %{public}s", bundleName_.c_str(), result.c_str());
         return ERR_APPEXECFWK_INSTALL_GRANT_REQUEST_PERMISSIONS_FAILED;
@@ -347,13 +352,13 @@ ErrCode BundleSandboxInstaller::UninstallAllSandboxApps(const std::string &bundl
     return ERR_OK;
 }
 
-bool BundleSandboxInstaller::GetInnerBundleInfoWithDisable(InnerBundleInfo &info, bool &isAppExist)
+bool BundleSandboxInstaller::FetchInnerBundleInfo(InnerBundleInfo &info, bool &isAppExist)
 {
     if (GetDataMgr() != ERR_OK) {
         APP_LOGE("Get dataMgr shared_ptr failed");
         return false;
     }
-    isAppExist = dataMgr_->GetInnerBundleInfoWithDisable(bundleName_, info);
+    isAppExist = dataMgr_->FetchInnerBundleInfo(bundleName_, info);
     return true;
 }
 

@@ -28,6 +28,7 @@
 #include "common_profile.h"
 #include "data_group_info.h"
 #include "distributed_bundle_info.h"
+#include "dynamic_icon_info.h"
 #include "extension_ability_info.h"
 #include "form_info.h"
 #include "hap_module_info.h"
@@ -36,6 +37,7 @@
 #include "inner_bundle_user_info.h"
 #include "ipc/check_encryption_param.h"
 #include "json_util.h"
+#include "plugin/plugin_bundle_info.h"
 #include "preinstalled_application_info.h"
 #include "quick_fix/app_quick_fix.h"
 #include "quick_fix/hqf_info.h"
@@ -56,6 +58,8 @@ struct Distro {
 struct DefinePermission {
     bool provisionEnable = true;
     bool distributedSceneEnable = false;
+    bool isKernelEffect = false;
+    bool hasValue = false;
     uint32_t labelId = 0;
     uint32_t descriptionId = 0;
     std::string name;
@@ -105,6 +109,7 @@ struct InnerModuleInfo {
     std::string srcPath;
     std::string hashValue;
     std::string pages;
+    std::string systemTheme;
     std::string process;
     std::string srcEntrance;
     std::string uiSyntax;
@@ -120,6 +125,8 @@ struct InnerModuleInfo {
     std::string routerMap;
     std::string packageName;
     std::string appStartup;
+    std::string abilitySrcEntryDelegator;
+    std::string abilityStageSrcEntryDelegator;
     Distro distro;
     // all user's value of isRemovable
     // key:userId
@@ -1238,15 +1245,14 @@ public:
         return extendResourceInfos_;
     }
 
-    const std::string &GetCurDynamicIconModule() const
-    {
-        return curDynamicIconModule_;
-    }
+    const std::string GetCurDynamicIconModule() const;
 
-    void SetCurDynamicIconModule(const std::string &curDynamicIconModule)
-    {
-        curDynamicIconModule_ = curDynamicIconModule;
-    }
+    void SetCurDynamicIconModule(const std::string &curDynamicIconModule);
+
+    const std::string GetCurDynamicIconModule(const int32_t userId, const int32_t appIndex) const;
+
+    bool SetCurDynamicIconModule(const std::string &curDynamicIconModule,
+        const int32_t userId, const int32_t appIndex);
 
     uint32_t GetIconId() const
     {
@@ -2137,6 +2143,14 @@ public:
         baseApplicationInfo_->installedForAllUser = installedForAllUser;
     }
 
+    std::unordered_map<std::string, PluginBundleInfo> GetAllPluginBundleInfo() const
+    {
+        APP_LOGI("pluginBundleInfos size: %{public}zu", pluginBundleInfos_.size());
+        return pluginBundleInfos_;
+    }
+
+    bool GetPluginBundleInfos(const int32_t userId,
+        std::unordered_map<std::string, PluginBundleInfo> &pluginBundleInfos) const;
     void SetApplicationFlags(ApplicationInfoFlag flag);
 
     void UpdateExtensionSandboxInfo(const std::vector<std::string> &typeList);
@@ -2285,6 +2299,13 @@ public:
     {
         return baseApplicationInfo_->applicationFlags;
     }
+    bool ConvertPluginBundleInfo(const std::string &bundleName, PluginBundleInfo &pluginBundleInfo) const;
+    bool AddPluginBundleInfo(const PluginBundleInfo &pluginBundleInfo, const int32_t userId);
+    bool RemovePluginBundleInfo(const std::string &pluginBundleName, const int32_t userId);
+    bool HasMultiUserPlugin(const std::string &pluginBundleName) const;
+    bool UpdatePluginBundleInfo(const PluginBundleInfo &pluginBundleInfo);
+    bool RemovePluginFromUserInfo(const std::string &pluginBundleName, const int32_t userId);
+    void GetAllDynamicIconInfo(const int32_t userId, std::vector<DynamicIconInfo> &dynamicIconInfos) const;
 
 private:
     bool IsExistLauncherAbility() const;
@@ -2381,6 +2402,9 @@ private:
 
     // data group info
     std::unordered_map<std::string, std::vector<DataGroupInfo>> dataGroupInfos_;
+
+    // pluginBundleName -> pluginBundleInfo
+    std::unordered_map<std::string, PluginBundleInfo> pluginBundleInfos_;
 };
 
 void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info);

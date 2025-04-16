@@ -23,6 +23,7 @@
 #include "bms_extension_data_mgr.h"
 #include "bundle_parser.h"
 #include "bundle_permission_mgr.h"
+#include "bundle_service_constants.h"
 #ifdef DISTRIBUTED_BUNDLE_FRAMEWORK
 #include "distributed_bms_proxy.h"
 #endif
@@ -40,6 +41,7 @@
 #ifdef BMS_USER_AUTH_FRAMEWORK_ENABLED
 #include "migrate_data_user_auth_callback.h"
 #endif
+#include "parameters.h"
 #include "system_ability_definition.h"
 #include "scope_guard.h"
 #ifdef BMS_USER_AUTH_FRAMEWORK_ENABLED
@@ -454,6 +456,7 @@ bool BundleMgrHostImpl::GetBundleInfos(int32_t flags, std::vector<BundleInfo> &b
         auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
         bmsExtensionClient->GetBundleInfos(flags, bundleInfos, userId);
     }
+    APP_LOGI_NOFUNC("GetBundleInfos size:%{public}zu", bundleInfos.size());
     return !bundleInfos.empty();
 }
 
@@ -478,13 +481,15 @@ ErrCode BundleMgrHostImpl::GetBundleInfosV9(int32_t flags, std::vector<BundleInf
     }
     auto res = dataMgr->GetBundleInfosV9(flags, bundleInfos, userId);
     // menu profile is currently not supported in BrokerService
-    bool getMenu = ((static_cast<uint32_t>(flags) & BundleFlag::GET_BUNDLE_WITH_MENU)
-        == BundleFlag::GET_BUNDLE_WITH_MENU);
+    bool getMenu = ((static_cast<uint32_t>(flags) &
+        static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU))
+        == static_cast<uint32_t>(GetBundleInfoFlag::GET_BUNDLE_INFO_WITH_MENU));
     if (isBrokerServiceExisted_ && !getMenu) {
         auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
         if (bmsExtensionClient->GetBundleInfos(flags, bundleInfos, userId, true) == ERR_OK) {
             LOG_D(BMS_TAG_QUERY, "query bundle infos from bms extension successfully");
             BundlePermissionMgr::AddPermissionUsedRecord(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST, 1, 0);
+            APP_LOGI_NOFUNC("GetBundleInfosV9 size:%{public}zu", bundleInfos.size());
             return ERR_OK;
         }
     }
@@ -493,6 +498,7 @@ ErrCode BundleMgrHostImpl::GetBundleInfosV9(int32_t flags, std::vector<BundleInf
     } else {
         BundlePermissionMgr::AddPermissionUsedRecord(Constants::PERMISSION_GET_INSTALLED_BUNDLE_LIST, 0, 1);
     }
+    APP_LOGI_NOFUNC("GetBundleInfosV9 size:%{public}zu", bundleInfos.size());
     return res;
 }
 
@@ -993,6 +999,42 @@ ErrCode BundleMgrHostImpl::QueryLauncherAbilityInfos(
     return ret;
 }
 
+ErrCode BundleMgrHostImpl::GetLauncherAbilityInfoSync(
+    const std::string &bundleName, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "start GetLauncherAbilityInfoSync, userId : %{public}d", userId);
+
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        LOG_E(BMS_TAG_QUERY, "verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    APP_LOGD("verify permission success, begin to GetLauncherAbilityInfoSync");
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    if (bundleName.empty()) {
+        LOG_E(BMS_TAG_QUERY, "no bundleName %{public}s found", bundleName.c_str());
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
+    Want want;
+    want.SetAction(Want::ACTION_HOME);
+    want.AddEntity(Want::ENTITY_HOME);
+    ElementName elementName;
+    elementName.SetBundleName(bundleName);
+    want.SetElement(elementName);
+
+    auto ret = dataMgr->GetLauncherAbilityInfoSync(want, userId, abilityInfos);
+    auto bmsExtensionClient = std::make_shared<BmsExtensionClient>();
+    if (bmsExtensionClient->QueryLauncherAbility(want, userId, abilityInfos) == ERR_OK) {
+        LOG_D(BMS_TAG_QUERY, "query launcher ability infos from bms extension successfully");
+        return ERR_OK;
+    }
+    return ret;
+}
+
 bool BundleMgrHostImpl::QueryAllAbilityInfos(const Want &want, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
 {
     LOG_D(BMS_TAG_QUERY, "start QueryAllAbilityInfos, userId : %{public}d", userId);
@@ -1236,23 +1278,6 @@ ErrCode BundleMgrHostImpl::GetBundleArchiveInfoV9(
     }
     info.GetBundleInfoV9(flags, bundleInfo, ServiceConstants::NOT_EXIST_USERID);
     return ERR_OK;
-}
-
-ErrCode BundleMgrHostImpl::GetBundleArchiveInfoExt(
-    const std::string &hapFilePath, int32_t fd, int32_t flags, BundleInfo &bundleInfo)
-{
-    APP_LOGD("start GetBundleArchiveInfoV9, hapFilePath : %{private}s, flags : %{public}d",
-        hapFilePath.c_str(), flags);
-    if (!BundlePermissionMgr::IsSystemApp()) {
-        APP_LOGE("non-system app calling system api");
-        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
-    }
-    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
-        APP_LOGE("verify permission failed");
-        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
-    }
-    BmsExtensionDataMgr bmsExtensionDataMgr;
-    return bmsExtensionDataMgr.GetBundleArchiveInfoExt(hapFilePath, fd, bundleInfo);
 }
 
 ErrCode BundleMgrHostImpl::GetBundleArchiveInfoBySandBoxPath(const std::string &hapFilePath,
@@ -1612,6 +1637,10 @@ ErrCode BundleMgrHostImpl::CleanBundleCacheFiles(
         EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, true, true);
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
+    if (!BundlePermissionMgr::CheckUserFromShell(userId)) {
+        LOG_E(BMS_TAG_INSTALLER, "check shell user fail");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
     if (userId < 0) {
         APP_LOGE("userId is invalid");
         EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, true, true);
@@ -1736,6 +1765,11 @@ bool BundleMgrHostImpl::CleanBundleDataFiles(const std::string &bundleName, cons
     }
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_REMOVECACHEFILE)) {
         APP_LOGE("ohos.permission.REMOVE_CACHE_FILES permission denied");
+        EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, false, true);
+        return false;
+    }
+    if (!BundlePermissionMgr::CheckUserFromShell(userId)) {
+        LOG_E(BMS_TAG_INSTALLER, "check shell user fail");
         EventReport::SendCleanCacheSysEventWithIndex(bundleName, userId, appIndex, false, true);
         return false;
     }
@@ -1922,6 +1956,10 @@ ErrCode BundleMgrHostImpl::CopyAp(const std::string &bundleName, bool isAllBundl
 bool BundleMgrHostImpl::DumpInfos(
     const DumpFlag flag, const std::string &bundleName, int32_t userId, std::string &result)
 {
+    if (!BundlePermissionMgr::CheckUserFromShell(userId)) {
+        LOG_E(BMS_TAG_INSTALLER, "check shell user fail");
+        return false;
+    }
     if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
         APP_LOGE("verify permission failed");
         return false;
@@ -2049,7 +2087,11 @@ bool BundleMgrHostImpl::DumpBundleInfo(
         return false;
     }
     innerBundleUserInfos.emplace_back(innerBundleUserInfo);
-
+    std::unordered_map<std::string, PluginBundleInfo> pluginBundleInfos;
+    if (!GetPluginBundleInfo(bundleName, userId, pluginBundleInfos) &&
+        !GetPluginBundleInfo(bundleName, Constants::DEFAULT_USERID, pluginBundleInfos)) {
+        APP_LOGE("get plugin info in bundle(%{public}s) failed", bundleName.c_str());
+    }
     BundleInfo bundleInfo;
     if (!GetBundleInfo(bundleName,
         BundleFlag::GET_BUNDLE_WITH_ABILITIES |
@@ -2071,6 +2113,7 @@ bool BundleMgrHostImpl::DumpBundleInfo(
     jsonObject["applicationInfo"] = bundleInfo.applicationInfo;
     jsonObject["userInfo"] = innerBundleUserInfos;
     jsonObject["appIdentifier"] = bundleInfo.signatureInfo.appIdentifier;
+    jsonObject["pluginBundleInfos"] = pluginBundleInfos;
     try {
         result.append(jsonObject.dump(Constants::DUMP_INDENT));
     } catch (const nlohmann::json::type_error &e) {
@@ -2238,6 +2281,10 @@ ErrCode BundleMgrHostImpl::SetApplicationEnabled(const std::string &bundleName, 
         EventReport::SendComponentStateSysEventForException(bundleName, "", userId, isEnable, 0, caller);
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
+    if (!BundlePermissionMgr::CheckUserFromShell(userId)) {
+        LOG_E(BMS_TAG_INSTALLER, "check shell user fail");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
     if (!CheckCanSetEnable(bundleName)) {
         APP_LOGE("bundle in white-list");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
@@ -2378,6 +2425,10 @@ ErrCode BundleMgrHostImpl::SetAbilityEnabled(const AbilityInfo &abilityInfo, boo
         APP_LOGE("verify permission failed");
         EventReport::SendComponentStateSysEventForException(abilityInfo.bundleName, abilityInfo.name,
             userId, isEnabled, 0, caller);
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    if (!BundlePermissionMgr::CheckUserFromShell(userId)) {
+        LOG_E(BMS_TAG_INSTALLER, "check shell user fail");
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
     if (!CheckCanSetEnable(abilityInfo.bundleName)) {
@@ -3347,6 +3398,11 @@ sptr<IAppControlMgr> BundleMgrHostImpl::GetAppControlProxy()
 }
 #endif
 
+sptr<IBundleMgrExt> BundleMgrHostImpl::GetBundleMgrExtProxy()
+{
+    return DelayedSingleton<BundleMgrService>::GetInstance()->GetBundleMgrExtProxy();
+}
+
 sptr<IQuickFixManager> BundleMgrHostImpl::GetQuickFixManagerProxy()
 {
 #ifdef BUNDLE_FRAMEWORK_QUICK_FIX
@@ -3750,6 +3806,27 @@ ErrCode BundleMgrHostImpl::GetAdditionalInfo(const std::string &bundleName,
     return dataMgr->GetAdditionalInfo(bundleName, additionalInfo);
 }
 
+ErrCode BundleMgrHostImpl::GetAdditionalInfoForAllUser(const std::string &bundleName,
+    std::string &additionalInfo)
+{
+    APP_LOGD("GetAdditionalInfo bundleName: %{public}s", bundleName.c_str());
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("dataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    return dataMgr->GetAdditionalInfoForAllUser(bundleName, additionalInfo);
+}
+
 ErrCode BundleMgrHostImpl::SetExtNameOrMIMEToApp(const std::string &bundleName, const std::string &moduleName,
     const std::string &abilityName, const std::string &extName, const std::string &mimeType)
 {
@@ -3822,15 +3899,9 @@ void BundleMgrHostImpl::SetBrokerServiceStatus(bool isServiceExisted)
 bool BundleMgrHostImpl::QueryAppGalleryBundleName(std::string &bundleName)
 {
     APP_LOGD("QueryAppGalleryBundleName in bundle host impl start");
-    auto dataMgr = GetDataMgrFromService();
-    if (dataMgr == nullptr) {
-        APP_LOGE("DataMgr is nullptr");
-        return false;
-    }
-    std::string abilityName;
-    bool ret = dataMgr->QueryAppGalleryAbilityName(bundleName, abilityName);
-    if (!ret) {
-        APP_LOGE("get bundleName failed");
+    bundleName = OHOS::system::GetParameter(ServiceConstants::CLOUD_SHADER_OWNER, "");
+    if (bundleName.empty()) {
+        APP_LOGW("AppGallery GetParameter is empty");
         return false;
     }
     APP_LOGD("bundleName is %{public}s", bundleName.c_str());
@@ -4055,7 +4126,7 @@ ErrCode BundleMgrHostImpl::UpdateAppEncryptedStatus(const std::string &bundleNam
 
 ErrCode BundleMgrHostImpl::MigrateData(const std::vector<std::string> &sourcePaths, const std::string &destinationPath)
 {
-    APP_LOGD("MigrateData start");
+    APP_LOGI("MigrateData start");
     if (!BundlePermissionMgr::IsSystemApp()) {
         APP_LOGE("Non-system app calling system api");
         return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
@@ -4066,9 +4137,9 @@ ErrCode BundleMgrHostImpl::MigrateData(const std::vector<std::string> &sourcePat
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
 
-    std::vector<std::string> inspectionPassedSourcePaths = sourcePaths;
-    std::string inspectionPassedDestPath = destinationPath;
-    auto result = MigrateDataParameterCheck(inspectionPassedSourcePaths, inspectionPassedDestPath);
+    std::vector<std::string> filteredSourcePaths = sourcePaths;
+    std::string filteredDestPath = destinationPath;
+    auto result = MigrateDataParameterCheck(filteredSourcePaths, filteredDestPath);
     if (result != ERR_OK) {
         APP_LOGE("migrate data parameter check err:%{public}d", result);
         return result;
@@ -4086,10 +4157,11 @@ ErrCode BundleMgrHostImpl::MigrateData(const std::vector<std::string> &sourcePat
         return ERR_BUNDLE_MANAGER_MIGRATE_DATA_OTHER_REASON_FAILED;
     }
 
-    result = installdClient->MigrateData(inspectionPassedSourcePaths, inspectionPassedDestPath);
+    result = installdClient->MigrateData(filteredSourcePaths, filteredDestPath);
     if (result != ERR_OK) {
         APP_LOGE("migrate data filesd, errcode:%{public}d", result);
     }
+    APP_LOGI("MigrateData end");
     return result;
 }
 
@@ -4918,6 +4990,44 @@ ErrCode BundleMgrHostImpl::GetCompatibleDeviceType(const std::string &bundleName
     return ERR_OK;
 }
 
+ErrCode BundleMgrHostImpl::GetAllPluginInfo(const std::string &hostBundleName, int32_t userId,
+    std::vector<PluginBundleInfo> &pluginBundleInfos)
+{
+    APP_LOGD("start GetAllPluginInfo");
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("Verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+    return dataMgr->GetAllPluginInfo(hostBundleName, userId, pluginBundleInfos);
+}
+
+ErrCode BundleMgrHostImpl::GetPluginInfosForSelf(std::vector<PluginBundleInfo> &pluginBundleInfos)
+{
+    APP_LOGD("start GetPluginInfosForSelf");
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+    std::string callingBundleName;
+    int32_t uid = IPCSkeleton::GetCallingUid();
+    ErrCode ret = dataMgr->GetNameForUid(uid, callingBundleName);
+    if (ret != ERR_OK) {
+        APP_LOGE("get bundleName failed %{public}d %{public}d", ret, uid);
+        return ERR_BUNDLE_MANAGER_INVALID_UID;
+    }
+    return dataMgr->GetAllPluginInfo(callingBundleName, BundleUtil::GetUserIdByUid(uid), pluginBundleInfos);
+}
+
 ErrCode BundleMgrHostImpl::GetBundleNameByAppId(const std::string &appId, std::string &bundleName)
 {
     APP_LOGD("start GetBundleNameByAppId");
@@ -5075,6 +5185,109 @@ void BundleMgrHostImpl::CallAbilityManager(
     if (callBack->SendRequest(ERR_OK, data, reply, option) != ERR_OK) {
         APP_LOGE("SendRequest failed");
     }
+}
+
+bool BundleMgrHostImpl::GetPluginBundleInfo(const std::string &bundleName, const int32_t userId,
+    std::unordered_map<std::string, PluginBundleInfo> &pluginBundleInfos)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    InnerBundleInfo info;
+    if (!dataMgr->FetchInnerBundleInfo(bundleName, info)) {
+        APP_LOGE("can not get bundleinfo of %{public}s", bundleName.c_str());
+        return false;
+    }
+    return info.GetPluginBundleInfos(userId, pluginBundleInfos);
+}
+
+ErrCode BundleMgrHostImpl::GetPluginAbilityInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
+    const std::string &pluginModuleName, const std::string &pluginAbilityName,
+    const int32_t userId, AbilityInfo &abilityInfo)
+{
+    LOG_D(BMS_TAG_QUERY,
+        "start GetPluginAbilityInfo bundleName:%{public}s pluginName:%{public}s abilityName:%{public}s",
+        hostBundleName.c_str(), pluginBundleName.c_str(), pluginAbilityName.c_str());
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("Verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+    return dataMgr->GetPluginAbilityInfo(hostBundleName,
+        pluginBundleName, pluginModuleName, pluginAbilityName, userId, abilityInfo);
+}
+
+ErrCode BundleMgrHostImpl::GetPluginHapModuleInfo(const std::string &hostBundleName,
+    const std::string &pluginBundleName, const std::string &pluginModuleName,
+    const int32_t userId, HapModuleInfo &hapModuleInfo)
+{
+    LOG_D(BMS_TAG_QUERY,
+        "start GetPluginHapModuleInfo bundleName:%{public}s pluginName:%{public}s moduleName:%{public}s",
+        hostBundleName.c_str(), pluginBundleName.c_str(), pluginModuleName.c_str());
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("Verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+    return dataMgr->GetPluginHapModuleInfo(hostBundleName, pluginBundleName, pluginModuleName, userId, hapModuleInfo);
+}
+
+ErrCode BundleMgrHostImpl::RegisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback)
+{
+    APP_LOGD("begin");
+    if (pluginEventCallback == nullptr) {
+        APP_LOGE("pluginEventCallback is null");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+    auto uid = IPCSkeleton::GetCallingUid();
+    if (uid != Constants::FOUNDATION_UID) {
+        APP_LOGE("verify calling uid failed, uid : %{public}d", uid);
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+    return dataMgr->RegisterPluginEventCallback(pluginEventCallback);
+}
+
+ErrCode BundleMgrHostImpl::UnregisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback)
+{
+    APP_LOGD("begin");
+    if (pluginEventCallback == nullptr) {
+        APP_LOGE("pluginEventCallback is null");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+    auto uid = IPCSkeleton::GetCallingUid();
+    if (uid != Constants::FOUNDATION_UID) {
+        APP_LOGE("verify calling uid failed, uid : %{public}d", uid);
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_APPEXECFWK_NULL_PTR;
+    }
+    return dataMgr->UnregisterPluginEventCallback(pluginEventCallback);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

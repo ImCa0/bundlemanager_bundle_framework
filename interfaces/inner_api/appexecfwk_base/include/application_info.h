@@ -59,6 +59,7 @@ enum class BundleType {
     ATOMIC_SERVICE = 1,
     SHARED = 2,
     APP_SERVICE_FWK = 3,
+    APP_PLUGIN = 4,
 };
 
 enum class CompatiblePolicy {
@@ -218,6 +219,7 @@ struct ApplicationInfo : public Parcelable {
     bool allowMultiProcess = false;
     bool gwpAsanEnabled = false;
     bool enabled = false;
+    bool hasPlugin = false;
 
     // switch
     bool multiProjects = false;

@@ -218,6 +218,10 @@ ErrCode AppControlManagerHostImpl::GetAppRunningControlRule(int32_t userId, std:
 ErrCode AppControlManagerHostImpl::GetAppRunningControlRule(
     const std::string &bundleName, int32_t userId, AppRunningControlRuleResult &controlRuleResult)
 {
+    if (bundleName.empty()) {
+        LOG_NOFUNC_E(BMS_TAG_DEFAULT, "GetAppRunningControlRule bundleName is empty");
+        return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
+    }
     int32_t uid = OHOS::IPCSkeleton::GetCallingUid();
     if (uid != AppControlConstants::FOUNDATION_UID) {
         LOG_W(BMS_TAG_DEFAULT, "calling permission denied, uid : %{public}d, pid : %{public}d",
@@ -483,7 +487,7 @@ void AppControlManagerHostImpl::GetCallerByUid(const int32_t uid, std::string &c
     }
     auto ret = dataMgr_->GetNameForUid(uid, callerName);
     if (ret != ERR_OK) {
-        LOG_W(BMS_TAG_DEFAULT, "caller not recognized");
+        LOG_D(BMS_TAG_DEFAULT, "caller not recognized");
         callerName = std::to_string(uid);
     }
 }
@@ -733,7 +737,7 @@ ErrCode AppControlManagerHostImpl::SetUninstallDisposedRule(const std::string &a
         LOG_E(BMS_TAG_DEFAULT, "null want");
         return ERR_BUNDLE_MANAGER_INVALID_UNINSTALL_RULE;
     }
-    if (callerName != rule.want->GetBundle()) {
+    if (!BundlePermissionMgr::IsNativeTokenType() && callerName != rule.want->GetBundle()) {
         LOG_E(BMS_TAG_DEFAULT, "callerName is not equal to bundleName in want");
         return ERR_BUNDLE_MANAGER_INVALID_UNINSTALL_RULE;
     }

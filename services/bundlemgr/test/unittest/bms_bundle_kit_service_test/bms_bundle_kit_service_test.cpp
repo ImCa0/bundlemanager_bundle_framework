@@ -57,11 +57,16 @@
 #include "shortcut_info.h"
 #include "system_ability_helper.h"
 #include "want.h"
+#include "display_power_mgr_client.h"
+#include "display_power_info.h"
+#include "battery_srv_client.h"
 
 using namespace testing::ext;
 using namespace OHOS;
 using namespace OHOS::AppExecFwk;
 using OHOS::AAFwk::Want;
+using namespace OHOS::DisplayPowerMgr;
+using namespace OHOS::PowerMgr;
 
 namespace OHOS {
 namespace {
@@ -10676,6 +10681,8 @@ HWTEST_F(BmsBundleKitServiceTest, PermissionDefBranchCover_0001, Function | Smal
     EXPECT_EQ(param1.availableLevel, ret2->availableLevel);
     EXPECT_EQ(param1.provisionEnable, ret2->provisionEnable);
     EXPECT_EQ(param1.distributedSceneEnable, ret2->distributedSceneEnable);
+    EXPECT_EQ(param1.isKernelEffect, ret2->isKernelEffect);
+    EXPECT_EQ(param1.hasValue, ret2->hasValue);
     EXPECT_EQ(param1.label, ret2->label);
     EXPECT_EQ(param1.labelId, ret2->labelId);
     EXPECT_EQ(param1.description, ret2->description);
@@ -14008,5 +14015,357 @@ HWTEST_F(BmsBundleKitServiceTest, CleanBundleCacheTaskGetCleanSize_0100, Functio
     uint64_t cacheSize = 1;
     hostImpl->CleanBundleCacheTaskGetCleanSize(BUNDLE_NAME_TEST, DEFAULT_USERID, cacheSize);
     EXPECT_FALSE(DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr()->bundleInfos_.empty());
+}
+
+/**
+* @tc.number: AginTest_0018
+* @tc.name: test RecentlyUnuseBundleAgingHandler of ProcessBundle
+* @tc.desc: ProcessBundle is false
+*/
+HWTEST_F(BmsBundleKitServiceTest, AginTest_0018, Function | SmallTest | Level0)
+{
+    RecentlyUnuseBundleAgingHandler bundleAgingMgr;
+    AgingRequest request;
+    bool ret = bundleAgingMgr.ProcessBundle(request);
+    EXPECT_FALSE(ret);
+}
+
+/**
+* @tc.number: AginTest_0019
+* @tc.name: test RecentlyUnuseBundleAgingHandler of ProcessBundle
+* @tc.desc: ProcessBundle is false
+*/
+HWTEST_F(BmsBundleKitServiceTest, AginTest_0019, Function | SmallTest | Level0)
+{
+    RecentlyUnuseBundleAgingHandler bundleAgingMgr;
+
+    AgingRequest request;
+    std::vector<AgingBundleInfo> agingBundles = {
+        AgingBundleInfo("com.example.app1", 1000, 5),
+        AgingBundleInfo("com.example.app2", 2000, 3)
+    };
+    request.AddAgingBundle(agingBundles[0]);
+    request.AddAgingBundle(agingBundles[1]);
+    bool ret = bundleAgingMgr.ProcessBundle(request);
+    EXPECT_FALSE(ret);
+}
+
+/**
+* @tc.number: AginTest_0024
+* @tc.name: test RecentlyUnuseBundleAgingHandler of Process
+* @tc.desc: CleanCache is hasCleanCache
+*/
+HWTEST_F(BmsBundleKitServiceTest, AginTest_0024, Function | SmallTest | Level0)
+{
+    RecentlyUnuseBundleAgingHandler bundleAgingMgr;
+    AgingBundleInfo agingBundle("com.example.app2", 2000, 3);
+    bool ret = bundleAgingMgr.CleanCache(agingBundle);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: PluginBundleInfoTest
+ * @tc.name: PluginBundleInfoTest to_json and from_json branch cover
+ * @tc.desc: 1.Test to_json and from_json
+ */
+HWTEST_F(BmsBundleKitServiceTest, PluginBundleInfoTest_0100, Function | SmallTest | Level1)
+{
+    PluginBundleInfo pluginBundleInfo;
+    pluginBundleInfo.pluginBundleName = BUNDLE_NAME_TEST;
+    pluginBundleInfo.versionCode = BUNDLE_VERSION_CODE;
+    pluginBundleInfo.versionName = BUNDLE_VERSION_NAME;
+    pluginBundleInfo.iconId = ICON_ID;
+    pluginBundleInfo.labelId = LABEL_ID;
+    nlohmann::json jsonObj;
+    to_json(jsonObj, pluginBundleInfo);
+    PluginBundleInfo result;
+    from_json(jsonObj, result);
+    EXPECT_EQ(result.pluginBundleName, BUNDLE_NAME_TEST);
+    EXPECT_EQ(result.versionCode, BUNDLE_VERSION_CODE);
+    EXPECT_EQ(result.versionName, BUNDLE_VERSION_NAME);
+    EXPECT_EQ(result.iconId, ICON_ID);
+    EXPECT_EQ(result.labelId, LABEL_ID);
+}
+
+/**
+ * @tc.number: PluginBundleInfoTest
+ * @tc.name: PluginBundleInfo Marshalling and Unmarshalling
+ * @tc.desc: 1.Test Marshalling and Unmarshalling
+ */
+HWTEST_F(BmsBundleKitServiceTest, PluginBundleInfoTest_0200, Function | SmallTest | Level1)
+{
+    PluginBundleInfo info1;
+    info1.pluginBundleName = BUNDLE_NAME_TEST;
+    info1.versionCode = BUNDLE_VERSION_CODE;
+    info1.iconId = ICON_ID;
+    info1.labelId = LABEL_ID;
+
+    Parcel parcel;
+    auto ret1 = info1.Marshalling(parcel);
+    EXPECT_EQ(ret1, true);
+
+    PluginBundleInfo info2;
+    auto ret2 = info2.Unmarshalling(parcel);
+    EXPECT_NE(ret2, nullptr);
+    EXPECT_EQ(info1.pluginBundleName, ret2->pluginBundleName);
+    EXPECT_EQ(info1.versionCode, ret2->versionCode);
+    EXPECT_EQ(info1.iconId, ret2->iconId);
+    EXPECT_EQ(info1.labelId, ret2->labelId);
+}
+
+/**
+ * @tc.number: PluginModuleInfoTest
+ * @tc.name: PluginModuleInfo to_json and from_json branch cover
+ * @tc.desc: 1.Test to_json and from_json
+ */
+HWTEST_F(BmsBundleKitServiceTest, PluginModuleInfoTest_0100, Function | SmallTest | Level1)
+{
+    PluginModuleInfo pluginModuleInfo;
+    pluginModuleInfo.moduleName = MODULE_NAME;
+    pluginModuleInfo.hapPath = HAP_FILE_PATH;
+    pluginModuleInfo.description = DESCRIPTION;
+    nlohmann::json jsonObj;
+    to_json(jsonObj, pluginModuleInfo);
+    PluginModuleInfo result;
+    from_json(jsonObj, result);
+    EXPECT_EQ(result.moduleName, MODULE_NAME);
+    EXPECT_EQ(result.hapPath, HAP_FILE_PATH);
+    EXPECT_EQ(result.description, DESCRIPTION);
+}
+
+/**
+ * @tc.number: PluginModuleInfoTest
+ * @tc.name: PluginModuleInfo Marshalling and Unmarshalling
+ * @tc.desc: 1.Test Marshalling and Unmarshalling
+ */
+HWTEST_F(BmsBundleKitServiceTest, PluginModuleInfoTest_0200, Function | SmallTest | Level1)
+{
+    PluginModuleInfo info1;
+    info1.moduleName = MODULE_NAME;
+    info1.hapPath = HAP_FILE_PATH;
+    info1.description = DESCRIPTION;
+    Parcel parcel;
+    auto ret1 = info1.Marshalling(parcel);
+    EXPECT_EQ(ret1, true);
+
+    PluginModuleInfo info2;
+    auto ret2 = info2.Unmarshalling(parcel);
+    EXPECT_NE(ret2, nullptr);
+    EXPECT_EQ(info1.moduleName, ret2->moduleName);
+    EXPECT_EQ(info1.hapPath, ret2->hapPath);
+}
+
+/**
+ * @tc.number: InitAgingRequest_0001
+ * @tc.name: test BundleAgingMgr of Process
+ * @tc.desc: InitAgingRequest is true(uncord)
+ */
+HWTEST_F(BmsBundleKitServiceTest, InitAgingRequest_0001, Function | SmallTest | Level0)
+{
+    const int64_t allBundleDataBytes = 1;
+    BundleAgingMgr bundleAgingMgr;
+    bundleAgingMgr.request_.SetTotalDataBytes(allBundleDataBytes);
+    bool ret = bundleAgingMgr.InitAgingRequest();
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: CheckPrerequisite_0001
+ * @tc.name: test BundleAgingMgr of Process
+ * @tc.desc: CheckPrerequisite is true
+ */
+HWTEST_F(BmsBundleKitServiceTest, CheckPrerequisite_0001, Function | SmallTest | Level0)
+{
+    BundleAgingMgr bundleAgingMgr;
+    AppExecFwk::BundleAgingMgr::AgingTriggertype type = AppExecFwk::BundleAgingMgr::AgingTriggertype::FREE_INSTALL;
+    bool ret = bundleAgingMgr.CheckPrerequisite(type);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: CheckPrerequisite_0002
+ * @tc.name: test BundleAgingMgr of Process
+ * @tc.desc: CheckPrerequisite is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, CheckPrerequisite_0002, Function | SmallTest | Level0)
+{
+    BundleAgingMgr bundleAgingMgr;
+    AppExecFwk::BundleAgingMgr::AgingTriggertype type = AppExecFwk::BundleAgingMgr::AgingTriggertype::PREIOD;
+    DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().SetDisplayState(DisplayPowerMgr::DisplayState::DISPLAY_ON);
+    bool ret = bundleAgingMgr.CheckPrerequisite(type);
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: CheckPrerequisite_0003
+ * @tc.name: test BundleAgingMgr of Process
+ * @tc.desc: CheckPrerequisite is true
+ */
+HWTEST_F(BmsBundleKitServiceTest, CheckPrerequisite_0003, Function | SmallTest | Level0)
+{
+    BundleAgingMgr bundleAgingMgr;
+    AppExecFwk::BundleAgingMgr::AgingTriggertype type = AppExecFwk::BundleAgingMgr::AgingTriggertype::PREIOD;
+    DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().SetDisplayState(DisplayPowerMgr::DisplayState::DISPLAY_OFF);
+    bool ret = bundleAgingMgr.CheckPrerequisite(type);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: Process_0001
+ * @tc.name: test AgingHandlerChain of Process
+ * @tc.desc: Process is isPassed
+ */
+HWTEST_F(BmsBundleKitServiceTest, Process_0001, Function | SmallTest | Level0)
+{
+    AgingHandlerChain agingHandlerChain;
+    AgingRequest request;
+    RecentlyUnuseBundleAgingHandler ruAgingHandler;
+    auto handler = std::make_shared<RecentlyUnuseBundleAgingHandler>(ruAgingHandler);
+    agingHandlerChain.AddHandler(handler);
+    request.SetTotalDataBytes(1);
+    request.totalDataBytesThreshold_ = 0;
+    bool ret = agingHandlerChain.Process(request);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: Dump_0001
+ * @tc.name: test aging_request of Process
+ * @tc.desc: Dump is void
+ */
+HWTEST_F(BmsBundleKitServiceTest, Dump_0001, Function | SmallTest | Level0)
+{
+    DeviceUsageStats::BundleActiveClient::GetInstance();
+    AppExecFwk::AgingRequest agingRequest;
+    AppExecFwk::AgingBundleInfo bundleInfo("com.example.app1", 1, 2);
+    agingRequest.AddAgingBundle(bundleInfo);
+    agingRequest.Dump();
+    EXPECT_EQ(agingRequest.agingBundles_[0].GetStartCount(), 2);
+}
+
+/**
+ * @tc.number: InitAgingRequest_0002
+ * @tc.name: test BundleAgingMgr of Process
+ * @tc.desc: InitAgingRequest is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, InitAgingRequest_0002, Function | SmallTest | Level0)
+{
+    BundleAgingMgr bundleAgingMgr;
+    bundleAgingMgr.request_.totalDataBytesThreshold_ = 0;
+    bundleAgingMgr.request_.SetTotalDataBytes(1);
+    bool ret = bundleAgingMgr.InitAgingRequest();
+    EXPECT_FALSE(ret);
+}
+
+/**
+ * @tc.number: InitAgingRequest_0003
+ * @tc.name: test BundleAgingMgr of Process
+ * @tc.desc: InitAgingRequest is true
+ */
+HWTEST_F(BmsBundleKitServiceTest, InitAgingRequest_0003, Function | SmallTest | Level0)
+{
+    BundleAgingMgr bundleAgingMgr;
+    InnerBundleInfo innerBundleInfoOne;
+    InnerBundleInfo innerBundleInfoTwo;
+    const int64_t allBundleDataBytes = bundleAgingMgr.request_.GetTotalDataBytesThreshold() + 1;
+    bundleAgingMgr.request_.SetTotalDataBytes(allBundleDataBytes);
+    auto dataMgr = OHOS::DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    int32_t bundleidone = 1001;
+    int32_t bundleidtwo = 1001;
+    dataMgr->AddUserId(1001);
+    dataMgr->AddUserId(1002);
+    dataMgr->GenerateBundleId("app1", bundleidone);
+    dataMgr->GenerateBundleId("app2", bundleidtwo);
+    dataMgr->AddInnerBundleInfo("app1", innerBundleInfoOne, false);
+    dataMgr->AddInnerBundleInfo("app2", innerBundleInfoTwo, false);
+    dataMgr->UpdateBundleInstallState("app1", InstallState::INSTALL_SUCCESS, false);
+    dataMgr->UpdateBundleInstallState("app2", InstallState::INSTALL_SUCCESS, false);
+
+    bool ret = bundleAgingMgr.InitAgingRequest();
+    EXPECT_FALSE(ret);
+    dataMgr->RemoveUserId(1001);
+    dataMgr->RemoveUserId(1002);
+}
+
+/**
+ * @tc.number: AgingClean_0001
+ * @tc.name: test BundleAgingMgr of AgingClean
+ * @tc.desc: AgingClean is true
+ */
+HWTEST_F(BmsBundleKitServiceTest, AgingClean_0001, Function | SmallTest | Level0)
+{
+    RecentlyUnuseBundleAgingHandler ruBundleAgingHandler;
+    const AgingBundleInfo agingBundleInfo;
+    AgingRequest request;
+    request.SetAgingCleanType(AgingCleanType::CLEAN_OTHERS);
+    bool ret = ruBundleAgingHandler.AgingClean(agingBundleInfo, request);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: Start_0001
+ * @tc.name: test BundleAgingMgr of Start
+ * @tc.desc: Start is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, Start_0001, Function | SmallTest | Level0)
+{
+    BundleAgingMgr bundleAgingMgr;
+    AppExecFwk::BundleAgingMgr::AgingTriggertype type = AppExecFwk::BundleAgingMgr::AgingTriggertype::PREIOD;
+    DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().SetDisplayState(DisplayPowerMgr::DisplayState::DISPLAY_ON);
+    bundleAgingMgr.Start(type);
+    EXPECT_EQ(DisplayPowerMgr::DisplayPowerMgrClient::GetInstance().GetDisplayState(), DisplayPowerMgr::DisplayState::DISPLAY_ON);
+}
+
+/**
+ * @tc.number: Start_0002
+ * @tc.name: test BundleAgingMgr of Start
+ * @tc.desc: Start is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, Start_0002, Function | SmallTest | Level0)
+{
+    BundleAgingMgr bundleAgingMgr;
+    AppExecFwk::BundleAgingMgr::AgingTriggertype type = AppExecFwk::BundleAgingMgr::AgingTriggertype::FREE_INSTALL;
+    bundleAgingMgr.Start(type);
+    EXPECT_TRUE(bundleAgingMgr.running_);
+    bundleAgingMgr.Start(type);
+    EXPECT_TRUE(bundleAgingMgr.running_);
+}
+/**
+ * @tc.number: ProcessBundle_0001
+ * @tc.name: test RecentlyUnuseBundleAgingHandler of ProcessBundle
+ * @tc.desc: ProcessBundle is true
+ */
+HWTEST_F(BmsBundleKitServiceTest, ProcessBundle_0001, Function | SmallTest | Level0)
+{
+    AgingHandlerChain agingHandlerChain;
+    AgingRequest request;
+    RecentlyUnuseBundleAgingHandler ruAgingHandler;
+    AgingBundleInfo agingBundleInfoFirst("mock_NOT_RUNNING", 1000, 5);
+    request.AddAgingBundle(agingBundleInfoFirst);
+    auto handler = std::make_shared<RecentlyUnuseBundleAgingHandler>(ruAgingHandler);
+    agingHandlerChain.AddHandler(handler);
+    bool ret = ruAgingHandler.ProcessBundle(request);
+    EXPECT_TRUE(ret);
+}
+
+/**
+ * @tc.number: ProcessBundle_0002
+ * @tc.name: test RecentlyUnuseBundleAgingHandler of ProcessBundle
+ * @tc.desc: ProcessBundle is false
+ */
+HWTEST_F(BmsBundleKitServiceTest, ProcessBundle_0002, Function | SmallTest | Level0)
+{
+    AgingHandlerChain agingHandlerChain;
+    AgingRequest request;
+    RecentlyUnuseBundleAgingHandler ruAgingHandler;
+    AgingBundleInfo agingBundleInfoFirst("mock_NOT_RUNNING", 1000, 5);
+    request.AddAgingBundle(agingBundleInfoFirst);
+    request.SetAgingCleanType(AgingCleanType::CLEAN_OTHERS);
+    request.totalDataBytesThreshold_ = 2;
+    auto handler = std::make_shared<RecentlyUnuseBundleAgingHandler>(ruAgingHandler);
+    agingHandlerChain.AddHandler(handler);
+    bool ret = ruAgingHandler.ProcessBundle(request);
+    EXPECT_FALSE(ret);
+    request.totalDataBytesThreshold_ = 0;
 }
 }
