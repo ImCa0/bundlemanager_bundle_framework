@@ -10760,7 +10760,7 @@ HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDirWithEl_0100, Function | Smal
 {
     InstalldHostImpl impl;
     CreateDirParam createDirParam;
-    constexpr int32_t FOUNDATION_UID = 55238;
+    constexpr int32_t foundationUid = 55238;
     ErrCode ret = impl.CreateBundleDataDirWithEl(createDirParam);
     EXPECT_NE(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
 }
@@ -10858,9 +10858,9 @@ HWTEST_F(BmsBundleInstallerTest, BackUpFirstBootLog_3000, Function | MediumTest 
     ASSERT_NE(installdHostImpl, nullptr);
     uid_t foundationUid = Constants::FOUNDATION_UID;
     setuid(foundationUid);
-    constexpr const char* LOG_PATH = "/log/";
-    std::filesystem::remove_all(LOG_PATH);
-    std::filesystem::create_directories(LOG_PATH);
+    constexpr const char* logPath = "/log/";
+    std::filesystem::remove_all(logPath);
+    std::filesystem::create_directories(logPath);
     ErrCode ret = installdHostImpl->BackUpFirstBootLog();
     EXPECT_EQ(ret, ERR_OK);
 }
@@ -10902,8 +10902,8 @@ HWTEST_F(BmsBundleInstallerTest, MigrateData_1000, Function | MediumTest | Level
 HWTEST_F(BmsBundleInstallerTest, MigrateData_2000, Function | MediumTest | Level1)
 {
     InstalldHostImpl impl;
-    constexpr uint64_t VECTOR_SIZE_MAX = 200; 
-    std::vector<std::string> sourcePaths(VECTOR_SIZE_MAX + 1, "/valid/path");
+    constexpr uint64_t VectorSizeMax = 200; 
+    std::vector<std::string> sourcePaths(VectorSizeMax + 1, "/valid/path");
     ErrCode ret = impl.MigrateData(sourcePaths, "/destination/path");
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MIGRATE_DATA_SOURCE_PATH_INVALID);
 }
@@ -10942,9 +10942,9 @@ HWTEST_F(BmsBundleInstallerTest, MigrateData_4000, Function | MediumTest | Level
 HWTEST_F(BmsBundleInstallerTest, InnerRemoveBundleDataDir_2000, Function | MediumTest | Level1)
 {
     InstalldHostImpl impl;
-    const int32_t USERID = 100;
-    const std::string BUNDLE_NAME = "com.example.l3jsdemo";
-    const std::string BUNDLE_DATA_DIR = "/data/app/el2/100/base/com.example.l3jsdemo";
+    const int32_t userId = 100;
+    const std::string bundleName = "com.example.l3jsdemo";
+    const std::string bundleDataDir = "/data/app/el2/100/base/com.example.l3jsdemo";
     ErrCode ret = impl.InnerRemoveBundleDataDir("com.example.l3jsdemo", 100, false);
     EXPECT_EQ(ret, ERR_OK);
 }
