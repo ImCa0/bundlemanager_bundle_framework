@@ -10717,4 +10717,153 @@ HWTEST_F(BmsBundleInstallerTest, PluginInstaller_0059, Function | MediumTest | L
     auto ret = installer.GetModuleNames();
     EXPECT_EQ(ret, Constants::EMPTY_STRING);
 }
+/**
+ * @tc.number: DeleteEl5DataGroupDirs_1000
+ * @tc.name: test DeleteEl5DataGroupDirs
+ * @tc.desc: 1.create install temp dir failed
+ */
+HWTEST_F(BmsBundleInstallerTest, DeleteEl5DataGroupDirs_1000, Function | MediumTest | Level1)
+{
+    InstalldHostImpl impl;
+    auto installdHostImpl = std::make_shared<InstalldHostImpl>();
+    ASSERT_NE(installdHostImpl, nullptr);
+    std::vector<std::string> uuidList = {"uuid1", "uuid2"};
+    int32_t userId = 1000;
+    ErrCode ret = installdHostImpl->DeleteEl5DataGroupDirs(uuidList, userId);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: DeleteEl5DataGroupDirs_2000
+ * @tc.name: test DeleteEl5DataGroupDirs
+ * @tc.desc: 1.create install temp dir failed
+ */
+HWTEST_F(BmsBundleInstallerTest, DeleteEl5DataGroupDirs_2000, Function | MediumTest | Level1)
+{
+    InstalldHostImpl impl;
+    auto installdHostImpl = std::make_shared<InstalldHostImpl>();
+    ASSERT_NE(installdHostImpl, nullptr);
+    std::vector<std::string> uuidList = {"uuid1", "uuid2"};
+    int32_t userId = 1000;
+    std::string groupDir = AppExecFwk::InstalldHostImpl::GetGroupDirPath(ServiceConstants::DIR_EL5, userId, uuidList[0]);
+    EXPECT_EQ(access(groupDir.c_str(), F_OK), -1);
+    ErrCode ret = installdHostImpl->DeleteEl5DataGroupDirs(uuidList, userId);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: BackUpFirstBootLog_3000
+ * @tc.name: test BackUpFirstBootLog
+ * @tc.desc: 1.create install temp dir failed
+ */
+HWTEST_F(BmsBundleInstallerTest, BackUpFirstBootLog_3000, Function | MediumTest | Level1)
+{
+    auto installdHostImpl = std::make_shared<InstalldHostImpl>();
+    ASSERT_NE(installdHostImpl, nullptr);
+    uid_t foundationUid = Constants::FOUNDATION_UID;
+    setuid(foundationUid);
+    constexpr const char* LOG_PATH = "/log/";
+    std::filesystem::remove_all(LOG_PATH);
+    std::filesystem::create_directories(LOG_PATH);
+    ErrCode ret = installdHostImpl->BackUpFirstBootLog();
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: BackUpFirstBootLog_4000
+ * @tc.name: test BackUpFirstBootLog
+ * @tc.desc: 1.create install temp dir failed
+ */
+HWTEST_F(BmsBundleInstallerTest, BackUpFirstBootLog_4000, Function | MediumTest | Level1)
+{
+    auto installdHostImpl = std::make_shared<InstalldHostImpl>();
+    ASSERT_NE(installdHostImpl, nullptr);
+    chmod("/tmp/log/first_boot_log_1.log", 000);
+
+    ErrCode ret = installdHostImpl->BackUpFirstBootLog();
+    EXPECT_EQ(ret, ERR_OK);
+    chmod("/tmp/log/first_boot_log_1.log", 0644);
+}
+
+/**
+ * @tc.number: MigrateData_1000
+ * @tc.name: test MigrateData
+ * @tc.desc: 1.create install temp dir failed
+ */
+HWTEST_F(BmsBundleInstallerTest, MigrateData_1000, Function | MediumTest | Level1)
+{
+    InstalldHostImpl impl;
+    std::vector<std::string> sourcePaths = {"/valid/path", ServiceConstants::RELATIVE_PATH};
+    ErrCode ret = impl.MigrateData(sourcePaths, "/destination/path");
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MIGRATE_DATA_SOURCE_PATH_INVALID);
+}
+
+/**
+ * @tc.number: MigrateData_2000
+ * @tc.name: test MigrateData
+ * @tc.desc: 1.create install temp dir failed
+ */
+HWTEST_F(BmsBundleInstallerTest, MigrateData_2000, Function | MediumTest | Level1)
+{
+    InstalldHostImpl impl;
+    constexpr uint64_t VECTOR_SIZE_MAX = 200; 
+    std::vector<std::string> sourcePaths(VECTOR_SIZE_MAX + 1, "/valid/path");
+    ErrCode ret = impl.MigrateData(sourcePaths, "/destination/path");
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MIGRATE_DATA_SOURCE_PATH_INVALID);
+}
+
+/**
+ * @tc.number: MigrateData_3000
+ * @tc.name: test MigrateData
+ * @tc.desc: 1.create install temp dir failed
+ */
+HWTEST_F(BmsBundleInstallerTest, MigrateData_3000, Function | MediumTest | Level1)
+{
+    InstalldHostImpl impl;
+    std::vector<std::string> sourcePaths = {"/valid/path1", "/valid/path2"};
+    ErrCode ret = impl.MigrateData(sourcePaths, "");
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MIGRATE_DATA_DESTINATION_PATH_INVALID);
+}
+
+/**
+ * @tc.number: MigrateData_4000
+ * @tc.name: test MigrateData
+ * @tc.desc: 1.create install temp dir failed
+ */
+HWTEST_F(BmsBundleInstallerTest, MigrateData_4000, Function | MediumTest | Level1)
+{
+    InstalldHostImpl impl;
+    std::vector<std::string> sourcePaths = {"/valid/path1", "/valid/path2"};
+    ErrCode ret = impl.MigrateData(sourcePaths, ServiceConstants::RELATIVE_PATH);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_MIGRATE_DATA_DESTINATION_PATH_INVALID);
+}
+
+/**
+ * @tc.number: InnerRemoveBundleDataDir_2000
+ * @tc.name: test InnerRemoveBundleDataDir
+ * @tc.desc: 1.create install temp dir failed
+ */
+HWTEST_F(BmsBundleInstallerTest, InnerRemoveBundleDataDir_2000, Function | MediumTest | Level1)
+{
+    InstalldHostImpl impl;
+    const int32_t USERID = 100;
+    const std::string BUNDLE_NAME = "com.example.l3jsdemo";
+    const std::string BUNDLE_DATA_DIR = "/data/app/el2/100/base/com.example.l3jsdemo";
+    ErrCode ret = impl.InnerRemoveBundleDataDir("com.example.l3jsdemo", 100, false);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: RemoveExtensionDir_1000
+ * @tc.name: test RemoveExtensionDir
+ * @tc.desc: 1.create install temp dir failed
+ */
+HWTEST_F(BmsBundleInstallerTest, RemoveExtensionDir_1000, Function | MediumTest | Level1)
+{
+    InstalldHostImpl impl;
+    int32_t userId = 1000;
+    std::string extensionBundleDir = "/test/extension";
+    ErrCode result = impl.RemoveExtensionDir(userId, extensionBundleDir);
+    EXPECT_EQ(result, ERR_OK);
+}
 } // OHOS
