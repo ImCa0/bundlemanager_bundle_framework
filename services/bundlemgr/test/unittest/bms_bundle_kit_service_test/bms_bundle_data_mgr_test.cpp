@@ -8522,4 +8522,190 @@ HWTEST_F(BmsBundleDataMgrTest, GetPluginHapModuleInfo_0001, Function | MediumTes
         pluginBundleName, MODULE_NAME_TEST, USERID, hapInfo);
     EXPECT_EQ(result5, ERR_OK);
 }
+
+/**
+ * @tc.number: QueryLauncherAbility_0002
+ * @tc.name: test BmsExtensionClient::QueryLauncherAbility
+ * @tc.desc: 1. system run normally
+ *           2. enter if (res != ERR_OK)
+ */
+HWTEST_F(BmsBundleDataMgrTest, QueryLauncherAbility_0002, Function | MediumTest | Level1)
+{
+    Want want;
+    int32_t userId = 0;
+    std::vector<AbilityInfo> abilityInfos;
+    AbilityInfo ability1;
+    ApplicationInfo appInfo;
+    appInfo.labelId = 1001;
+    appInfo.label = "Default App Label";
+    appInfo.iconId = 1001;
+    ability1.applicationInfo = appInfo;
+    abilityInfos.push_back(ability1);
+
+    BmsExtensionClient client;
+    for (auto& ability : abilityInfos) {
+        client.ModifyLauncherAbilityInfo(ability);
+    }
+    EXPECT_EQ(abilityInfos[0].labelId, 1001);
+    EXPECT_EQ(abilityInfos[0].label, "Default App Label");
+    EXPECT_EQ(abilityInfos[0].iconId, 1001);
+}
+
+/**
+ * @tc.number: QueryLauncherAbility_0003
+ * @tc.name: test BmsExtensionClient::QueryLauncherAbility
+ * @tc.desc: 1. system run normally
+ *           2. enter if (res != ERR_OK)
+ */
+HWTEST_F(BmsBundleDataMgrTest, QueryLauncherAbility_0003, Function | MediumTest | Level1)
+{
+    Want want;
+    int32_t userId = 0;
+    std::vector<AbilityInfo> abilityInfos;
+
+    AbilityInfo ability2;
+    ability2.labelId = 2001;
+    ApplicationInfo appInfo;
+    appInfo.labelId = 1001;
+    appInfo.label = "Default App Label";
+    appInfo.iconId = 1001;
+    ability2.applicationInfo = appInfo;
+    abilityInfos.push_back(ability2);
+
+    BmsExtensionClient client;
+    for (auto& ability : abilityInfos) {
+        client.ModifyLauncherAbilityInfo(ability);
+    }
+
+    EXPECT_EQ(abilityInfos[0].labelId, 2001); 
+    EXPECT_EQ(abilityInfos[0].label, "Default App Label");
+    EXPECT_EQ(abilityInfos[0].iconId, 1001);
+}
+
+/**
+ * @tc.number: QueryLauncherAbility_0004
+ * @tc.name: test BmsExtensionClient::QueryLauncherAbility
+ * @tc.desc: 1. system run normally
+ *           2. enter if (res != ERR_OK)
+ */
+HWTEST_F(BmsBundleDataMgrTest, QueryLauncherAbility_0004, Function | MediumTest | Level1)
+{
+    Want want;
+    int32_t userId = 0;
+    std::vector<AbilityInfo> abilityInfos;
+
+    AbilityInfo ability3;
+    ability3.labelId = 3001;
+    ability3.label = "Custom Label";
+    ability3.iconId = 3001;
+    ApplicationInfo appInfo;
+    appInfo.labelId = 1001;
+    appInfo.label = "Default App Label";
+    appInfo.iconId = 1001;
+    ability3.applicationInfo = appInfo;
+    abilityInfos.push_back(ability3);
+    BmsExtensionClient client;
+    for (auto& ability : abilityInfos) {
+        client.ModifyLauncherAbilityInfo(ability);
+    }
+    EXPECT_EQ(abilityInfos[0].labelId, 3001);
+    EXPECT_EQ(abilityInfos[0].label, "Custom Label");
+    EXPECT_EQ(abilityInfos[0].iconId, 3001);
+}
+
+
+/**
+ * @tc.number: CreateBundleDataDirWithVector_0100
+ * @tc.name: test CreateBundleDataDir
+ * @tc.desc: test CreateBundleDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDir_0100, Function | SmallTest | Level1)
+{
+    InstalldHostImpl hostImpl;
+    std::vector<CreateDirParam> createDirParams;
+    CreateDirParam param;
+    param.dataDirEl = DataDirEl::EL1;
+    createDirParams.push_back(param);
+    auto ret = hostImpl.CreateBundleDataDirWithVector(createDirParams);
+    EXPECT_NE(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: CreateBundleDataDir_0200
+ * @tc.name: test CreateBundleDataDir
+ * @tc.desc: test CreateBundleDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDir_0200, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    std::string bundleDataDir;
+    int mode = createDirParam.debug ? (S_IRWXU | S_IRWXG | S_IRWXO) : S_IRWXU;
+    createDirParam.gid = -1;
+    ErrCode ret = impl.CreateExtensionDir(createDirParam, bundleDataDir, mode, createDirParam.gid);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: CreateBundleDataDirWithEl_0100
+ * @tc.name: test CreateBundleDataDirWithEl
+ * @tc.desc: test CreateBundleDataDirWithEl of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDirWithEl_0100, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    constexpr int32_t FOUNDATION_UID = 55238;
+    ErrCode ret = impl.CreateBundleDataDirWithEl(createDirParam);
+    EXPECT_NE(ret, ERR_APPEXECFWK_INSTALLD_PERMISSION_DENIED);
+}
+
+/**
+ * @tc.number: CreateBundleDataDirWithEl_0200
+ * @tc.name: test CreateBundleDataDirWithEl
+ * @tc.desc: 1.Test the CreateBundleDataDirWithEl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDirWithEl_0200, Function | SmallTest | Level0)
+{
+    InstalldHostImpl hostImpl;
+    CreateDirParam createDirParam2;
+    createDirParam2.bundleName = TEST_SHARE_FILES;
+    createDirParam2.userId = 100;
+    createDirParam2.uid = INVAILD_CODE;
+    createDirParam2.gid = ZERO_CODE;
+    createDirParam2.apl = TEST_APL_INVALID;
+    createDirParam2.isPreInstallApp = false;
+    ErrCode res = hostImpl.CreateBundleDataDirWithEl(createDirParam2);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: CreateBundleDataDirWithEl_0300
+ * @tc.name: test CreateBundleDataDirWithEl
+ * @tc.desc: 1.Test the CreateBundleDataDirWithEl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDirWithEl_0300, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    createDirParam.dataDirEl = DataDirEl::EL5;
+    createDirParam.bundleName = "";
+    ErrCode res = impl.CreateBundleDataDirWithEl(createDirParam);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: CreateBundleDataDirWithEl_0400
+ * @tc.name: test CreateBundleDataDirWithEl
+ * @tc.desc: 1.Test the CreateBundleDataDirWithEl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDirWithEl_0400, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    createDirParam.dataDirEl = DataDirEl::NONE;
+    uint32_t index = static_cast<uint32_t>(createDirParam.dataDirEl) - 1;
+    ErrCode res = impl.CreateBundleDataDirWithEl(createDirParam);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
 } // OHOS
