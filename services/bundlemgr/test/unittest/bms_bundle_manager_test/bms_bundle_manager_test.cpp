@@ -3082,6 +3082,8 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_1200, Function | MediumTest | L
     retBool = hostImpl->IsPreInstallApp("");
     EXPECT_EQ(retBool, false);
 
+    retCode = hostImpl->GetAbilityInfos("", flags, USERID, abilityInfos);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
 }
 
 /**
@@ -6883,4 +6885,49 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_4900, Function | MediumTest | L
     ErrCode retCode = hostImpl->SetAppDistributionTypes(appDistributionTypeEnums);
     EXPECT_EQ(retCode, ERR_OK);
 }
+
+/**
+ * @tc.number: GetAbilityInfos_0100
+ * @tc.name: test GetAbilityInfos proxy
+ * @tc.desc: 1.query ability infos success
+ */
+HWTEST_F(BmsBundleManagerTest, GetAbilityInfos_0100, Function | MediumTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = 0;
+    std::string uri = "https://";
+    std::vector<AbilityInfo> abilityInfos;
+    bool ret = hostImpl->GetAbilityInfos(uri, flags, USERID, abilityInfos);
+    EXPECT_EQ(ret, true);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+/**
+ * @tc.number: GetAbilityInfos_0200
+ * @tc.name: test GetAbilityInfos proxy
+ * @tc.desc: 1.query ability infos with invalid uri
+ */
+HWTEST_F(BmsBundleManagerTest, GetAbilityInfos_0200, Function | MediumTest | Level1)
+{
+    std::string bundlePath = RESOURCE_ROOT_PATH + BUNDLE_BACKUP_TEST;
+    ErrCode installResult = InstallThirdPartyBundle(bundlePath);
+    EXPECT_EQ(installResult, ERR_OK);
+
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = 0;
+    std::string uri = "invalid uri";
+    std::vector<AbilityInfo> abilityInfos;
+    bool ret = hostImpl->GetAbilityInfos(uri, flags, USERID, abilityInfos);
+    EXPECT_EQ(ret, true);
+
+    UnInstallBundle(BUNDLE_BACKUP_NAME);
+}
+
+
+
 } // OHOS
