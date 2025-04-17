@@ -5289,5 +5289,15 @@ ErrCode BundleMgrHostImpl::UnregisterPluginEventCallback(const sptr<IBundleEvent
     }
     return dataMgr->UnregisterPluginEventCallback(pluginEventCallback);
 }
+
+bool BundleMgrHostImpl::SetShortcutIsVisible(const std::string &id, bool visible)
+{
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->SetShortcutIsVisible(id, visible);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

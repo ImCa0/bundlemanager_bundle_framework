@@ -5951,5 +5951,28 @@ ErrCode BundleMgrProxy::GetPluginHapModuleInfo(const std::string &hostBundleName
         BundleMgrInterfaceCode::GET_PLUGIN_HAP_MODULE_INFO, data, hapModuleInfo);
 }
 
+bool BundleMgrProxy::SetShortcutIsVisible(const std::string &id, bool visible)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("GetAllDesktopShortcutInfo write InterfaceToken fail");
+        return false;
+    }
+    if (!data.WriteString(id)) {
+        APP_LOGE("GetAllDesktopShortcutInfo write shortcutId fail");
+        return false;
+    }
+    if (!data.WriteBool(visible)) {
+        APP_LOGE("GetAllDesktopShortcutInfo write visible fail");
+        return false;
+    }
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::SET_SHORTCUT_IS_VISIBLE, data, reply)) {
+        APP_LOGE("fail to GetModuleUpgradeFlag from server");
+        return false;
+    }
+    return reply.ReadBool();
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
