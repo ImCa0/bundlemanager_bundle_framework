@@ -4358,6 +4358,7 @@ void BMSEventHandler::InnerProcessRebootUninstallWrongBundle()
             continue;
         }
         InnerCheckSingletonBundleUserInfo(bundleInfo);
+        InnerCheckU1EnableBundleUserInfo(bundleInfo);
     }
 }
 
@@ -4392,6 +4393,63 @@ bool BMSEventHandler::InnerCheckSingletonBundleUserInfo(const InnerBundleInfo &b
     }
     for (const auto &userId : userIds) {
         if (userId == Constants::DEFAULT_USERID) {
+            continue;
+        }
+        LOG_I(BMS_TAG_DEFAULT, "-n %{public}s delete %{public}d userInfo", bundleName.c_str(), userId);
+        installParam.userId = userId;
+        SystemBundleInstaller installer;
+        if (!installer.UninstallSystemBundle(bundleName, installParam)) {
+            LOG_W(BMS_TAG_DEFAULT, "OTA uninstall bundle %{public}s userId %{public}d error", bundleName.c_str(),
+                installParam.userId);
+            return false;
+        }
+    }
+    return true;
+}
+
+bool BMSEventHandler::InnerCheckU1EnableBundleUserInfo(const InnerBundleInfo &bundleInfo)
+{
+    LOG_D(BMS_TAG_DEFAULT, "begin");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_W(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return;
+    }
+
+    const std::string bundleName = bundleInfo.GetBundleName();
+    PreInstallBundleInfo preInfo;
+    preInfo.SetBundleName(bundleName);
+    if (!dataMgr->GetPreInstallBundleInfo(bundleName, preInfo)) {
+        APP_LOGI("no pre bundleInfo %{public}s in db", bundleName.c_str());
+        return true;
+    }
+    bool u1Enable = preInfo.GetU1Enable();
+    const auto bundleUserInfos = bundleInfo.GetInnerBundleUserInfos();
+    std::set<int32_t> userIds;
+    for (const auto &item : bundleUserInfos) {
+        userIds.insert(item.second.bundleUserInfo.userId);
+    }
+    if (userIds.find(Constants::U1) == userIds.end()) {
+        return true;
+    }
+    
+    LOG_I(BMS_TAG_DEFAULT, "-n %{public}s is exist different user info", bundleName.c_str());
+    InstallParam installParam;
+    installParam.userId = Constants::U1;
+    installParam.SetKillProcess(false);
+    installParam.needSendEvent = false;
+    if (!u1Enable) {
+        LOG_I(BMS_TAG_DEFAULT, "-n %{public}s delete u1 userInfo", bundleName.c_str());
+        SystemBundleInstaller installer;
+        if (!installer.UninstallSystemBundle(bundleName, installParam)) {
+            LOG_W(BMS_TAG_DEFAULT, "OTA uninstall bundle %{public}s userId %{public}d error", bundleName.c_str(),
+                installParam.userId);
+            return false;
+        }
+        return true;
+    }
+    for (const auto &userId : userIds) {
+        if (userId == Constants::U1) {
             continue;
         }
         LOG_I(BMS_TAG_DEFAULT, "-n %{public}s delete %{public}d userInfo", bundleName.c_str(), userId);

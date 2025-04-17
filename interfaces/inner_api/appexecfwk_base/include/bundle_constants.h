@@ -30,6 +30,7 @@ constexpr const char* BUNDLE_CODE_DIR = "/data/app/el1/bundle/public";
 constexpr const char* CACHE_DIR = "cache";
 constexpr int8_t START_USERID = 100;
 constexpr int8_t DEFAULT_USERID = 0;
+constexpr int8_t U1 = 1;
 constexpr int8_t INVALID_USERID = -1;
 constexpr int8_t UNSPECIFIED_USERID = -2;
 constexpr int8_t ALL_USERID = -3;
