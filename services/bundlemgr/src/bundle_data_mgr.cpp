@@ -5276,6 +5276,14 @@ bool BundleDataMgr::GetShortcutInfos(
         return false;
     }
     GetShortcutInfosByInnerBundleInfo(innerBundleInfo, shortcutInfos);
+
+    // get shortcut visible status
+    ShortcutDataStorageRdb shortcutInfoRdb;
+    auto appIndex = innerBundleInfo.GetAppIndex();
+    std::for_each(shortcutInfos.begin(), shortcutInfos.end(), [shortcutInfoRdb, requestUserId, appIndex](auto &info) {
+        info.visible = shortcutInfoRdb.GetShortcutVisibleStatus(info.id, info.bundleName, requestUserId, appIndex)
+                           .value_or(info.visible);
+    });
     return true;
 }
 
@@ -5462,6 +5470,14 @@ ErrCode BundleDataMgr::GetShortcutInfoV9(
     }
 
     GetShortcutInfosByInnerBundleInfo(innerBundleInfo, shortcutInfos);
+
+    // get shortcut visible status
+    ShortcutDataStorageRdb shortcutInfoRdb;
+    auto appIndex = innerBundleInfo.GetAppIndex();
+    std::for_each(shortcutInfos.begin(), shortcutInfos.end(), [shortcutInfoRdb, requestUserId, appIndex](auto &info) {
+        info.visible = shortcutInfoRdb.GetShortcutVisibleStatus(info.id, info.bundleName, requestUserId, appIndex)
+                           .value_or(info.visible);
+    });
     return ERR_OK;
 }
 

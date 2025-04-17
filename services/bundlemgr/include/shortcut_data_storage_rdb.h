@@ -16,6 +16,8 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_SHORTCUT_DATA_STORAGE_RDB_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_SHORTCUT_DATA_STORAGE_RDB_H
 
+#include <optional>
+
 #include "bundle_constants.h"
 #include "rdb_data_manager.h"
 #include "shortcut_data_storage_interface.h"
@@ -32,6 +34,8 @@ public:
     void GetAllDesktopShortcutInfo(int32_t userId, std::vector<ShortcutInfo> &shortcutInfos);
     bool DeleteDesktopShortcutInfo(const std::string &bundleName);
     bool DeleteDesktopShortcutInfo(const std::string &bundleName, int32_t userId, int32_t appIndex);
+    std::optional<bool> GetShortcutVisibleStatus(
+        const std::string &bundleName, const std::string &shortcutId, int32_t userId, int32_t appIndex) const;
 
 private:
     bool ShortcutIdVerification(const ShortcutInfo &shortcutInfo, int32_t userId);
