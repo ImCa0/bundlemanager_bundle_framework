@@ -54,6 +54,7 @@
 #include "parameters.h"
 #include "perf_profile.h"
 #include "scope_guard.h"
+#include "user_unlocked_event_subscriber.h"
 #include "utd_handler.h"
 #ifdef BUNDLE_FRAMEWORK_OVERLAY_INSTALLATION
 #include "bundle_overlay_data_manager.h"
@@ -6907,11 +6908,20 @@ bool BaseBundleInstaller::DeleteAppGalleryHapFromTempPath()
 void BaseBundleInstaller::ProcessAddResourceInfo(const InstallParam &installParam,
     const std::string &bundleName, int32_t userId)
 {
-    if ((installParam.isOTA || otaInstall_) && userId != Constants::START_USERID &&
-        dataMgr_->HasUserInstallInBundle(bundleName, Constants::START_USERID)) {
+    if (!isAppExist_ || (userId == Constants::DEFAULT_USERID)) {
+        BundleResourceHelper::AddResourceInfoByBundleName(bundleName, userId);
         return;
     }
-    BundleResourceHelper::AddResourceInfoByBundleName(bundleName, userId);
+    int32_t currentUserId = UserUnlockedEventSubscriber::GetCurrentActiveUserId();
+    if (currentUserId == Constants::INVALID_USERID) {
+        if ((installParam.isOTA || otaInstall_) && userId != Constants::START_USERID &&
+            dataMgr_->HasUserInstallInBundle(bundleName, Constants::START_USERID)) {
+            return;
+        }
+    }
+    if (userId == currentUserId) {
+        BundleResourceHelper::AddResourceInfoByBundleName(bundleName, userId);
+    }
 }
 
 void BaseBundleInstaller::CheckPreBundle(const std::unordered_map<std::string, InnerBundleInfo> &newInfos,

@@ -53,6 +53,11 @@ inline void ReturnIfNewTask(Func func, uint32_t tempTask, Args&&... args)
     func(std::forward<Args>(args)...);
 }
 }
+
+std::mutex UserUnlockedEventSubscriber::mutex_;
+int32_t UserUnlockedEventSubscriber::userId_ = 0;
+int32_t UserUnlockedEventSubscriber::activeUserId_ = Constants::INVALID_USERID;
+
 UserUnlockedEventSubscriber::UserUnlockedEventSubscriber(
     const EventFwk::CommonEventSubscribeInfo &subscribeInfo) : EventFwk::CommonEventSubscriber(subscribeInfo)
 {}
@@ -96,6 +101,24 @@ void UserUnlockedEventSubscriber::OnReceiveEvent(const EventFwk::CommonEventData
         DelayedSingleton<AppControlManager>::GetInstance()->SetAppInstallControlStatus();
 #endif
     }
+}
+
+int32_t UserUnlockedEventSubscriber::GetCurrentActiveUserId()
+{
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (userId_ > 0) {
+        activeUserId_ = userId_;
+        return activeUserId_;
+    }
+    if (activeUserId_ <= 0) {
+        // first get activated userId, for account is start
+        activeUserId_ = AccountHelper::GetCurrentActiveUserId();
+        if (activeUserId_ <= 0) {
+            // second get default activated userId, for account is not start
+            activeUserId_ = AccountHelper::GetDefaultActivatedOsAccountWithRetry();
+        }
+    }
+    return activeUserId_;
 }
 
 void UpdateAppDataMgr::CheckPathAttribute(const std::string &path, const BundleInfo &bundleInfo, bool &isExist)

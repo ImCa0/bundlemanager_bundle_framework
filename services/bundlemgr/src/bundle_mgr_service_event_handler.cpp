@@ -368,7 +368,8 @@ void BMSEventHandler::BundleRebootStartEvent()
         UpdateAllPrivilegeCapability();
     }
 #endif
-
+    int32_t userId = UserUnlockedEventSubscriber::GetCurrentActiveUserId();
+    LOG_I(BMS_TAG_DEFAULT, "bms query active userId %{public}d", userId);
     if (IsSystemUpgrade()) {
         EventReport::SendCpuSceneEvent(FOUNDATION_PROCESS_NAME, SCENE_ID_OTA_INSTALL);
         OnBundleRebootStart();
