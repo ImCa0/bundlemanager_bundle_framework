@@ -30,10 +30,12 @@ public:
     explicit UserUnlockedEventSubscriber(const EventFwk::CommonEventSubscribeInfo &subscribeInfo);
     virtual ~UserUnlockedEventSubscriber();
     void OnReceiveEvent(const EventFwk::CommonEventData &data) override;
+    static int32_t GetCurrentActiveUserId();
 
 private:
-    std::mutex mutex_;
-    int32_t userId_ = 0;
+    static std::mutex mutex_;
+    static int32_t userId_;
+    static int32_t activeUserId_;
 };
 
 class UpdateAppDataMgr {
