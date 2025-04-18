@@ -77,6 +77,7 @@ struct InnerModuleInfo {
     bool isStageBasedModel = false;
     bool isLibIsolated = false;
     bool compressNativeLibs = true;
+    bool extractNativeLibs = true;
     bool isEncrypted = false;
     bool asanEnabled = false;
     bool gwpAsanEnabled = false;
@@ -2225,6 +2226,7 @@ public:
     ErrCode GetProxyDataInfos(const std::string &moduleName, std::vector<ProxyData> &proxyDatas) const;
     void GetAllProxyDataInfos(std::vector<ProxyData> &proxyDatas) const;
     bool IsCompressNativeLibs(const std::string &moduleName) const;
+    bool IsExtractNativeLibs(const std::string &moduleName) const;
     void SetNativeLibraryFileNames(const std::string &moduleName, const std::vector<std::string> &fileNames);
     void UpdateSharedModuleInfo();
     AOTCompileStatus GetAOTCompileStatus(const std::string &moduleName) const;

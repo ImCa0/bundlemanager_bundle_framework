@@ -117,6 +117,7 @@ struct AppEnvironment : public Parcelable {
 // configuration information about an module
 struct HapModuleInfo : public Parcelable {
     bool compressNativeLibs = true;
+    bool extractNativeLibs = true;
     bool isLibIsolated = false;
     bool deliveryWithInstall = false;
     bool installationFree = false;

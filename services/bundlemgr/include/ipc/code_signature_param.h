@@ -26,6 +26,7 @@ struct CodeSignatureParam : public Parcelable {
     bool isCompileSdkOpenHarmony = false;
     bool isInternaltestingBundle = false;
     bool isCompressNativeLibrary = true;
+    bool isExtractNativeLibrary = true;
     std::string modulePath;
     std::string cpuAbi;
     std::string targetSoPath;

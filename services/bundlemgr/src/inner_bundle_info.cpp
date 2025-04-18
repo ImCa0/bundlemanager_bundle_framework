@@ -119,6 +119,7 @@ constexpr const char* MODULE_PROXY_DATAS = "proxyDatas";
 constexpr const char* MODULE_BUILD_HASH = "buildHash";
 constexpr const char* MODULE_ISOLATION_MODE = "isolationMode";
 constexpr const char* MODULE_COMPRESS_NATIVE_LIBS = "compressNativeLibs";
+constexpr const char* MODULE_EXTRACT_NATIVE_LIBS = "extractNativeLibs";
 constexpr const char* MODULE_NATIVE_LIBRARY_FILE_NAMES = "nativeLibraryFileNames";
 constexpr const char* MODULE_AOT_COMPILE_STATUS = "aotCompileStatus";
 constexpr const char* DATA_GROUP_INFOS = "dataGroupInfos";
@@ -433,6 +434,7 @@ void to_json(nlohmann::json &jsonObject, const InnerModuleInfo &info)
         {MODULE_BUILD_HASH, info.buildHash},
         {MODULE_ISOLATION_MODE, info.isolationMode},
         {MODULE_COMPRESS_NATIVE_LIBS, info.compressNativeLibs},
+        {MODULE_EXTRACT_NATIVE_LIBS, info.extractNativeLibs},
         {MODULE_NATIVE_LIBRARY_FILE_NAMES, info.nativeLibraryFileNames},
         {MODULE_AOT_COMPILE_STATUS, info.aotCompileStatus},
         {MODULE_FILE_CONTEXT_MENU, info.fileContextMenu},
@@ -906,6 +908,12 @@ void from_json(const nlohmann::json &jsonObject, InnerModuleInfo &info)
         jsonObjectEnd,
         MODULE_COMPRESS_NATIVE_LIBS,
         info.compressNativeLibs,
+        false,
+        parseResult);
+    BMSJsonUtil::GetBoolValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        MODULE_EXTRACT_NATIVE_LIBS,
+        info.extractNativeLibs,
         false,
         parseResult);
     GetValueIfFindKey<std::vector<std::string>>(jsonObject,
@@ -1583,6 +1591,7 @@ std::optional<HapModuleInfo> InnerBundleInfo::FindHapModuleInfo(
     hapInfo.buildHash = it->second.buildHash;
     hapInfo.isolationMode = GetIsolationMode(it->second.isolationMode);
     hapInfo.compressNativeLibs = it->second.compressNativeLibs;
+    hapInfo.extractNativeLibs = it->second.extractNativeLibs;
     hapInfo.nativeLibraryFileNames = it->second.nativeLibraryFileNames;
     hapInfo.aotCompileStatus = it->second.aotCompileStatus;
     hapInfo.fileContextMenu = it->second.fileContextMenu;
@@ -1991,6 +2000,7 @@ bool InnerBundleInfo::GetMaxVerBaseSharedBundleInfo(const std::string &moduleNam
     baseSharedBundleInfo.nativeLibraryPath = innerModuleInfo.nativeLibraryPath;
     baseSharedBundleInfo.hapPath = innerModuleInfo.hapPath;
     baseSharedBundleInfo.compressNativeLibs = innerModuleInfo.compressNativeLibs;
+    baseSharedBundleInfo.extractNativeLibs = innerModuleInfo.extractNativeLibs;
     baseSharedBundleInfo.nativeLibraryFileNames = innerModuleInfo.nativeLibraryFileNames;
     return true;
 }
@@ -2020,6 +2030,7 @@ bool InnerBundleInfo::GetBaseSharedBundleInfo(const std::string &moduleName, uin
             baseSharedBundleInfo.nativeLibraryPath = item.nativeLibraryPath;
             baseSharedBundleInfo.hapPath = item.hapPath;
             baseSharedBundleInfo.compressNativeLibs = item.compressNativeLibs;
+            baseSharedBundleInfo.extractNativeLibs = item.extractNativeLibs;
             baseSharedBundleInfo.nativeLibraryFileNames = item.nativeLibraryFileNames;
             return true;
         }
@@ -2095,6 +2106,7 @@ bool InnerBundleInfo::GetSharedBundleInfo(SharedBundleInfo &sharedBundleInfo) co
             sharedModuleInfo.description = info.description;
             sharedModuleInfo.descriptionId = info.descriptionId;
             sharedModuleInfo.compressNativeLibs = info.compressNativeLibs;
+            sharedModuleInfo.extractNativeLibs = info.extractNativeLibs;
             sharedModuleInfo.hapPath = info.hapPath;
             sharedModuleInfo.cpuAbi = info.cpuAbi;
             sharedModuleInfo.nativeLibraryPath = info.nativeLibraryPath;
@@ -3843,7 +3855,7 @@ bool InnerBundleInfo::FetchNativeSoAttrs(
     }
 
     auto &moduleInfo = moduleIter->second;
-    if (!moduleInfo.compressNativeLibs) {
+    if (!moduleInfo.compressNativeLibs && !moduleInfo.extractNativeLibs) {
         cpuAbi = moduleInfo.cpuAbi;
         nativeLibraryPath = moduleInfo.nativeLibraryPath;
         return !nativeLibraryPath.empty();
@@ -3978,6 +3990,7 @@ void InnerBundleInfo::SetModuleHapPath(const std::string &hapPath)
             extensionInfo.second.hapPath = hapPath;
         }
         if (!innerModuleInfos_.at(currentPackage_).compressNativeLibs &&
+            !innerModuleInfos_.at(currentPackage_).extractNativeLibs &&
             !innerModuleInfos_.at(currentPackage_).nativeLibraryPath.empty()) {
             auto pos = hapPath.rfind(ServiceConstants::PATH_SEPARATOR);
             if (pos != std::string::npos) {
@@ -4001,6 +4014,17 @@ bool InnerBundleInfo::IsCompressNativeLibs(const std::string &moduleName) const
     }
 
     return moduleInfo->compressNativeLibs;
+}
+
+bool InnerBundleInfo::IsExtractNativeLibs(const std::string &moduleName) const
+{
+    auto moduleInfo = GetInnerModuleInfoByModuleName(moduleName);
+    if (!moduleInfo) {
+        APP_LOGE("Get moduleInfo(%{public}s) failed", moduleName.c_str());
+        return true; // extractNativeLibs default true
+    }
+
+    return moduleInfo->extractNativeLibs;
 }
 
 void InnerBundleInfo::SetNativeLibraryFileNames(const std::string &moduleName,
@@ -4027,6 +4051,7 @@ void InnerBundleInfo::UpdateSharedModuleInfo()
         if (iter->versionCode == moduleInfoIter->second.versionCode) {
             iter->hapPath = moduleInfoIter->second.hapPath;
             iter->compressNativeLibs = moduleInfoIter->second.compressNativeLibs;
+            iter->extractNativeLibs = moduleInfoIter->second.extractNativeLibs;
             iter->cpuAbi = moduleInfoIter->second.cpuAbi;
             iter->nativeLibraryPath = moduleInfoIter->second.nativeLibraryPath;
             iter->nativeLibraryFileNames = moduleInfoIter->second.nativeLibraryFileNames;
@@ -4196,6 +4221,7 @@ void InnerBundleInfo::CheckHapEncryption(const CheckEncryptionParam &checkEncryp
     CheckEncryptionParam param { checkEncryptionParam };
     param.modulePath = moduleInfo.hapPath;
     param.isCompressNativeLibrary = moduleInfo.compressNativeLibs;
+    param.isExtractNativeLibrary = moduleInfo.extractNativeLibs;
     param.installBundleType =
         moduleInfo.distro.moduleType == Profile::MODULE_TYPE_SHARED ?
         InstallBundleType::INTER_APP_HSP : InstallBundleType::HAP;
@@ -4210,7 +4236,8 @@ void InnerBundleInfo::CheckSoEncryption(const CheckEncryptionParam &checkEncrypt
     const std::string &requestPackage, const InnerModuleInfo &moduleInfo) const
 {
     bool isCompressNativeLibrary = moduleInfo.compressNativeLibs;
-    if (!isCompressNativeLibrary) {
+    bool isExtractNativeLibrary = moduleInfo.extractNativeLibs;
+    if (!isCompressNativeLibrary && !isExtractNativeLibrary) {
         return;
     }
     std::string cpuAbi;
@@ -4226,6 +4253,7 @@ void InnerBundleInfo::CheckSoEncryption(const CheckEncryptionParam &checkEncrypt
     param.modulePath = moduleInfo.hapPath;
     param.cpuAbi = cpuAbi;
     param.isCompressNativeLibrary = isCompressNativeLibrary;
+    param.isExtractNativeLibrary = isExtractNativeLibrary;
     param.installBundleType =
         moduleInfo.distro.moduleType == Profile::MODULE_TYPE_SHARED ?
         InstallBundleType::INTER_APP_HSP : InstallBundleType::HAP;
@@ -4949,6 +4977,7 @@ bool InnerBundleInfo::ConvertPluginBundleInfo(const std::string &bundleName,
         pluginModuleInfo.descriptionId = info.second.descriptionId;
         pluginModuleInfo.description = info.second.description;
         pluginModuleInfo.compressNativeLibs = info.second.compressNativeLibs;
+        pluginModuleInfo.extractNativeLibs = info.second.extractNativeLibs;
         pluginModuleInfo.isLibIsolated =  info.second.isLibIsolated;
         pluginModuleInfo.packageName = info.second.packageName;
         pluginBundleInfo.pluginModuleInfos.emplace_back(pluginModuleInfo);

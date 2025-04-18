@@ -25,6 +25,7 @@ namespace OHOS {
 namespace AppExecFwk {
 struct PluginModuleInfo : public Parcelable {
     bool compressNativeLibs = true;
+    bool extractNativeLibs = true;
     bool isLibIsolated = false;
     
     uint32_t descriptionId = 0;

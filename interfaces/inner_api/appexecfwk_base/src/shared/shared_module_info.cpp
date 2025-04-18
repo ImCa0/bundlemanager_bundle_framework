@@ -30,6 +30,7 @@ const char* SHARED_MODULE_INFO_VERSION_NAME = "versionName";
 const char* SHARED_MODULE_INFO_DESCRIPTION = "description";
 const char* SHARED_MODULE_INFO_DESCRIPTION_ID = "descriptionId";
 const char* SHARED_MODULE_INFO_COMPRESS_NATIVE_LIBS = "compressNativeLibs";
+const char* SHARED_MODULE_INFO_EXTRACT_NATIVE_LIBS = "extractNativeLibs";
 const char* SHARED_MODULE_INFO_HAP_PATH = "hapPath";
 const char* SHARED_MODULE_INFO_CPU_ABI = "cpuAbi";
 const char* SHARED_MODULE_INFO_NATIVE_LIBRARY_PATH = "nativeLibraryPath";
@@ -44,6 +45,7 @@ bool SharedModuleInfo::ReadFromParcel(Parcel &parcel)
     description = Str16ToStr8(parcel.ReadString16());
     descriptionId = parcel.ReadUint32();
     compressNativeLibs = parcel.ReadBool();
+    extractNativeLibs = parcel.ReadBool();
     hapPath = Str16ToStr8(parcel.ReadString16());
     cpuAbi = Str16ToStr8(parcel.ReadString16());
     nativeLibraryPath = Str16ToStr8(parcel.ReadString16());
@@ -64,6 +66,7 @@ bool SharedModuleInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(description));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Uint32, parcel, descriptionId);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, compressNativeLibs);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, extractNativeLibs);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(hapPath));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(cpuAbi));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(nativeLibraryPath));
@@ -94,6 +97,7 @@ void to_json(nlohmann::json &jsonObject, const SharedModuleInfo &sharedModuleInf
         {SHARED_MODULE_INFO_DESCRIPTION, sharedModuleInfo.description},
         {SHARED_MODULE_INFO_DESCRIPTION_ID, sharedModuleInfo.descriptionId},
         {SHARED_MODULE_INFO_COMPRESS_NATIVE_LIBS, sharedModuleInfo.compressNativeLibs},
+        {SHARED_MODULE_INFO_EXTRACT_NATIVE_LIBS, sharedModuleInfo.extractNativeLibs},
         {SHARED_MODULE_INFO_HAP_PATH, sharedModuleInfo.hapPath},
         {SHARED_MODULE_INFO_CPU_ABI, sharedModuleInfo.cpuAbi},
         {SHARED_MODULE_INFO_NATIVE_LIBRARY_PATH, sharedModuleInfo.nativeLibraryPath},
@@ -125,6 +129,9 @@ void from_json(const nlohmann::json &jsonObject, SharedModuleInfo &sharedModuleI
     BMSJsonUtil::GetBoolValueIfFindKey(jsonObject, jsonObjectEnd,
         SHARED_MODULE_INFO_COMPRESS_NATIVE_LIBS,
         sharedModuleInfo.compressNativeLibs, false, parseResult);
+    BMSJsonUtil::GetBoolValueIfFindKey(jsonObject, jsonObjectEnd,
+        SHARED_MODULE_INFO_EXTRACT_NATIVE_LIBS,
+        sharedModuleInfo.extractNativeLibs, false, parseResult);
     BMSJsonUtil::GetStrValueIfFindKey(jsonObject, jsonObjectEnd,
         SHARED_MODULE_INFO_HAP_PATH,
         sharedModuleInfo.hapPath, false, parseResult);

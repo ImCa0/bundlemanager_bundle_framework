@@ -2815,7 +2815,7 @@ bool BaseBundleInstaller::ExtractEncryptedSoFiles(const InnerBundleInfo &info,
         return true;
     }
     std::string realSoFilesPath;
-    if (info.IsCompressNativeLibs(info.GetCurModuleName())) {
+    if (info.IsCompressNativeLibs(info.GetCurModuleName()) || info.IsExtractNativeLibs(info.GetCurModuleName())) {
         realSoFilesPath.append(Constants::BUNDLE_CODE_DIR).append(ServiceConstants::PATH_SEPARATOR)
             .append(bundleName_).append(ServiceConstants::PATH_SEPARATOR).append(nativeLibraryPath);
         if (realSoFilesPath.back() != ServiceConstants::PATH_SEPARATOR[0]) {
@@ -5429,22 +5429,23 @@ ErrCode BaseBundleInstaller::InnerProcessNativeLibs(InnerBundleInfo &info, const
     std::string cpuAbi;
     std::string nativeLibraryPath;
     bool isCompressNativeLibrary = info.IsCompressNativeLibs(info.GetCurModuleName());
+    bool isExtractNativeLibrary = info.IsExtractNativeLibs(info.GetCurModuleName());
     if (info.FetchNativeSoAttrs(modulePackage_, cpuAbi, nativeLibraryPath)) {
-        if (isCompressNativeLibrary) {
+        if (isCompressNativeLibrary || isExtractNativeLibrary) {
             InnerProcessTargetSoPath(info, isFeatureNeedUninstall_, modulePath, nativeLibraryPath, targetSoPath);
             // for code signature
             targetSoPathMap_.emplace(info.GetCurModuleName(), targetSoPath);
         }
     }
 
-    LOG_I(BMS_TAG_INSTALLER, "extract module %{public}s targetSo %{public}s abi:%{public}s compress %{public}d",
-        modulePath.c_str(), targetSoPath.c_str(), cpuAbi.c_str(), isCompressNativeLibrary);
+    LOG_I(BMS_TAG_INSTALLER, "extract module %{public}s targetSo %{public}s abi:%{public}s compress %{public}d extract %{public}d",
+        modulePath.c_str(), targetSoPath.c_str(), cpuAbi.c_str(), isCompressNativeLibrary, isExtractNativeLibrary);
     std::string signatureFileDir = "";
     auto ret = FindSignatureFileDir(info.GetCurModuleName(), signatureFileDir);
     if (ret != ERR_OK) {
         return ret;
     }
-    if (isCompressNativeLibrary) {
+    if (isCompressNativeLibrary || isExtractNativeLibrary) {
         auto result = ExtractModuleFiles(info, modulePath, targetSoPath, cpuAbi);
         CHECK_RESULT(result, "fail to extract module dir, error is %{public}d");
         // verify hap or hsp code signature for compressed so files
@@ -5519,6 +5520,7 @@ ErrCode BaseBundleInstaller::VerifyCodeSignatureForHap(const std::unordered_map<
     codeSignatureParam.isCompileSdkOpenHarmony = (compileSdkType == COMPILE_SDK_TYPE_OPEN_HARMONY);
     codeSignatureParam.isPreInstalledBundle = IsDataPreloadHap(realHapPath) ? false : info.IsPreInstallApp();
     codeSignatureParam.isCompressNativeLibrary = info.IsCompressNativeLibs(info.GetCurModuleName());
+    codeSignatureParam.isExtractNativeLibrary = info.IsExtractNativeLibs(info.GetCurModuleName());
     return InstalldClient::GetInstance()->VerifyCodeSignatureForHap(codeSignatureParam);
 }
 
@@ -5533,6 +5535,7 @@ ErrCode BaseBundleInstaller::CheckSoEncryption(InnerBundleInfo &info, const std:
     int uid = info.GetUid(userId_);
     param.bundleId = uid - userId_ * Constants::BASE_USER_RANGE;
     param.isCompressNativeLibrary = info.IsCompressNativeLibs(info.GetCurModuleName());
+    param.isExtractNativeLibrary = info.IsExtractNativeLibs(info.GetCurModuleName());
     param.appIdentifier = info.GetAppIdentifier();
     param.versionCode = info.GetVersionCode();
     if (info.GetModuleTypeByPackage(modulePackage_) == Profile::MODULE_TYPE_SHARED) {
@@ -5571,7 +5574,7 @@ void BaseBundleInstaller::ProcessOldNativeLibraryPath(const std::unordered_map<s
     for (const auto &item : newInfos) {
         const auto &moduleInfos = item.second.GetInnerModuleInfos();
         for (const auto &moduleItem: moduleInfos) {
-            if (moduleItem.second.compressNativeLibs) {
+            if (moduleItem.second.compressNativeLibs || moduleItem.second.extractNativeLibs) {
                 // no need to delete library path
                 return;
             }
@@ -5783,6 +5786,7 @@ ErrCode BaseBundleInstaller::CheckHapEncryption(const std::unordered_map<std::st
         int uid = info.second.GetUid(userId_);
         param.bundleId = uid - userId_ * Constants::BASE_USER_RANGE;
         param.isCompressNativeLibrary = info.second.IsCompressNativeLibs(info.second.GetCurModuleName());
+        param.isExtractNativeLibrary = info.second.IsExtractNativeLibs(info.second.GetCurModuleName());
         param.appIdentifier = info.second.GetAppIdentifier();
         param.versionCode = info.second.GetVersionCode();
         if (info.second.GetModuleTypeByPackage(modulePackage_) == Profile::MODULE_TYPE_SHARED) {
@@ -5940,7 +5944,8 @@ ErrCode BaseBundleInstaller::FinalProcessHapAndSoForBundleUpdate(
         for (const auto &info : infos) {
             if (info.second.GetNativeLibraryPath().empty() ||
                 info.second.IsLibIsolated(info.second.GetCurModuleName()) ||
-                !info.second.IsCompressNativeLibs(info.second.GetCurModuleName())) {
+                (!info.second.IsCompressNativeLibs(info.second.GetCurModuleName()) &&
+                !info.second.IsExtractNativeLibs(info.second.GetCurModuleName()))) {
                 continue;
             }
             // multi-hap application nativeLiraryPath is same, CheckMultiNativeSo
@@ -5983,7 +5988,8 @@ ErrCode BaseBundleInstaller::MoveSoFileToRealInstallationDir(
     }
     for (const auto &info : infos) {
         if (info.second.IsLibIsolated(info.second.GetCurModuleName()) ||
-            !info.second.IsCompressNativeLibs(info.second.GetCurModuleName())) {
+            (!info.second.IsCompressNativeLibs(info.second.GetCurModuleName()) &&
+            !info.second.IsExtractNativeLibs(info.second.GetCurModuleName()))) {
             LOG_NOFUNC_I(BMS_TAG_INSTALLER, "-n %{public}s so files are isolated or decompressed no necessary to move",
                 bundleName.c_str());
             continue;

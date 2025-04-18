@@ -1536,7 +1536,7 @@ ErrCode InstalldOperator::PerformCodeSignatureCheck(const CodeSignatureParam &co
         return ret;
     }
     uint32_t codeSignFlag = 0;
-    if (!codeSignatureParam.isCompressNativeLibrary) {
+    if (!codeSignatureParam.isCompressNativeLibrary && !codeSignatureParam.isExtractNativeLibrary) {
         codeSignFlag |= Security::CodeSign::CodeSignInfoFlag::IS_UNCOMPRESSED_NATIVE_LIBS;
     }
     if (codeSignatureParam.signatureFileDir.empty()) {
@@ -1605,6 +1605,7 @@ ErrCode InstalldOperator::CheckEncryption(const CheckEncryptionParam &checkEncry
     const int32_t bundleId = checkEncryptionParam.bundleId;
     InstallBundleType installBundleType = checkEncryptionParam.installBundleType;
     const bool isCompressNativeLibrary = checkEncryptionParam.isCompressNativeLibrary;
+    const bool isExtractNativeLibrary = checkEncryptionParam.isExtractNativeLibrary;
     LOG_D(BMS_TAG_INSTALLD, "a %{public}s, t %{public}d, p %{public}s", checkEncryptionParam.appIdentifier.c_str(),
         static_cast<int32_t>(installBundleType), checkEncryptionParam.modulePath.c_str());
     BundleExtractor extractor(checkEncryptionParam.modulePath);
@@ -1640,7 +1641,7 @@ ErrCode InstalldOperator::CheckEncryption(const CheckEncryptionParam &checkEncry
     hapInfo.appIdentifier = checkEncryptionParam.appIdentifier;
     hapInfo.versionCode = checkEncryptionParam.versionCode;
     hapInfo.type = installBundleType;
-    hapInfo.libCompressed = isCompressNativeLibrary;
+    hapInfo.libCompressed = isCompressNativeLibrary || isExtractNativeLibrary;
     if (auto ret = EnforceEncryption(entryMap, hapInfo, isEncryption) != ERR_OK) {
         return ret;
     }
@@ -1654,9 +1655,11 @@ ErrCode InstalldOperator::CheckHapEncryption(const CheckEncryptionParam &checkEn
     const int32_t bundleId = checkEncryptionParam.bundleId;
     InstallBundleType installBundleType = checkEncryptionParam.installBundleType;
     const bool isCompressNativeLibrary = checkEncryptionParam.isCompressNativeLibrary;
+    const bool isExtractNativeLibrary = checkEncryptionParam.isExtractNativeLibrary;
     LOG_D(BMS_TAG_INSTALLD, "p %{public}s, t %{public}d, "
-        "a %{public}s, c is %{public}d", hapPath.c_str(),
-        static_cast<int32_t>(installBundleType), checkEncryptionParam.appIdentifier.c_str(), isCompressNativeLibrary);
+        "a %{public}s, c is %{public}d, %{public}d", hapPath.c_str(),
+        static_cast<int32_t>(installBundleType), checkEncryptionParam.appIdentifier.c_str(),
+        isCompressNativeLibrary, isExtractNativeLibrary);
 #if defined(CODE_ENCRYPTION_ENABLE)
     std::unordered_map<std::string, std::string> entryMap;
     entryMap.emplace(ServiceConstants::CODE_SIGNATURE_HAP, hapPath);
@@ -1664,7 +1667,7 @@ ErrCode InstalldOperator::CheckHapEncryption(const CheckEncryptionParam &checkEn
     hapInfo.appIdentifier = checkEncryptionParam.appIdentifier;
     hapInfo.versionCode = checkEncryptionParam.versionCode;
     hapInfo.type = installBundleType;
-    hapInfo.libCompressed = isCompressNativeLibrary;
+    hapInfo.libCompressed = isCompressNativeLibrary || isExtractNativeLibrary;
     auto ret = EnforceEncryption(entryMap, hapInfo, isEncryption);
     if (ret != ERR_OK) {
         return ret;
