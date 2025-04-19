@@ -40,7 +40,7 @@ int32_t BundleResourceHost::OnRemoteRequest(uint32_t code, MessageParcel &data,
     MessageParcel &reply, MessageOption &option)
 {
     BundleMemoryGuard memoryGuard;
-    APP_LOGD("bundle resource host onReceived message, the message code is %{public}u", code);
+    APP_LOGD("bundle resource host onReceived message, the message code is %{public}u.", code);
     std::u16string descriptor = BundleResourceHost::GetDescriptor();
     std::u16string remoteDescriptor = data.ReadInterfaceToken();
     if (descriptor != remoteDescriptor) {
