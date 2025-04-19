@@ -22,6 +22,7 @@ module_output_path = fuzz_test_path
 ohos_fuzztest("ZipFuzzTest") {
   include_dirs = [ "${kits_path}/js/zip/include" ]
   module_out_path = module_output_path
+  use_exceptions = true
   fuzz_config_file = "../../../fuzztest/fuzztest_others/zip_fuzzer"
 
   cflags = [
