@@ -1634,7 +1634,7 @@ HWTEST_F(BmsBundleAppControlTest, GetAbilityRunningControlRule_0100, Function | 
     int32_t userId = 100;
     std::vector<DisposedRule> disposedRules;
     ASSERT_NE(appControlManagerDb_, nullptr);
-    ErrCode result = appControlManagerDb_->GetAbilityRunningControlRule(appId, appIndex, userId, disposedRules);
+    ErrCode result = appControlManagerDb_->GetAbilityRunningControlRule({ appId }, appIndex, userId, disposedRules);
     EXPECT_EQ(result, ERR_OK);
 }
 
