@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2023-2024 Huawei Device Co., Ltd.
+ * Copyright (c) 2023-2025 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,6 +17,8 @@
 
 #include <dlfcn.h>
 #include <filesystem>
+#include <fstream>
+#include <iostream>
 #include <sys/stat.h>
 #include <tuple>
 
@@ -88,6 +90,9 @@ constexpr const char* ARK_SO_NAME = "libark_jsruntime.so";
 constexpr const char* AOT_VERSION_FUNC_NAME = "GetAOTVersion";
 constexpr const char* BM_AOT_TEST = "bm.aot.test";
 const std::string AOT_VERSION = "aot_version";
+
+constexpr const char* SYS_COMP_AN_DIR = "/data/service/el1/public/framework_ark_cache/";
+constexpr const char* SYS_COMP_CONFIG_PATH = "/system/etc/ark/system_aot.conf";
 
 constexpr const char* DEPRECATED_ARK_CACHE_PATH = "/data/local/ark-cache";
 constexpr const char* DEPRECATED_ARK_PROFILE_PATH = "/data/local/ark-profile";
@@ -240,7 +245,7 @@ ErrCode AOTHandler::AOTInternal(const std::optional<AOTArgs> &aotArgs, uint32_t 
     }
     APP_LOGI("ExecuteAOT ret : %{public}d", ret);
 #ifdef CODE_SIGNATURE_ENABLE
-    AOTSignDataCacheMgr::GetInstance().AddPendSignData(*aotArgs, versionCode, pendSignData, ret);
+    AOTSignDataCacheMgr::GetInstance().AddSignDataForHap(*aotArgs, versionCode, pendSignData, ret);
 #endif
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
@@ -301,6 +306,8 @@ void AOTHandler::HandleInstall(const std::unordered_map<std::string, InnerBundle
 
 void AOTHandler::ClearArkCacheDir() const
 {
+    // to do, keep dir, only del files
+    (void)InstalldClient::GetInstance()->RemoveDir(SYS_COMP_AN_DIR);
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
         APP_LOGE("dataMgr is null");
@@ -724,6 +731,28 @@ void AOTHandler::ReportSysEvent(const std::map<std::string, EventInfo> &sysEvent
     std::thread(task).detach();
 }
 
+void HandleIdleWithSingleSysComp(const std::string &abcPath) const
+{
+    AOTArgs aotArgs;
+    aotArgs.isSystemComponent = true;
+    aotArgs.systemComponentAbcPath = abcPath;
+    std::string abcNameNoSuffix = std::filesystem::path(abcPath).stem().string();
+    std::filesystem::path tmpAnFileName = std::filesystem::path(SYS_COMP_AN_DIR) / (abcNameNoSuffix + ServiceConstants::AN_SUFFIX);
+    aotArgs.anFileName = tmpAnFileName.string();
+    aotArgs.outputPath = anFileName;
+
+    ErrCode ret = ERR_OK;
+    std::vector<uint8_t> signData;
+    {
+        std::lock_guard<std::mutex> lock(executeMutex_);
+        ret = InstalldClient::GetInstance()->ExecuteAOT(aotArgs, signData);
+    }
+    APP_LOGI_NOFUNC("ExecuteAOT ret : %{public}d", ret);
+#ifdef CODE_SIGNATURE_ENABLE
+    AOTSignDataCacheMgr::GetInstance().AddSignDataForSysComp(aotArgs, signData, ret);
+#endif
+}
+
 void AOTHandler::HandleIdleWithSingleHap(
     const InnerBundleInfo &info, const std::string &moduleName, const std::string &compileMode) const
 {
@@ -791,21 +820,40 @@ void AOTHandler::HandleIdle() const
         APP_LOGI("device state is not suitable");
         return;
     }
+    IdleForSysComp();
+    IdleForHap();
+    APP_LOGI("HandleIdle end");
+}
+
+void AOTHandler::IdleForSysComp() const
+{
+    APP_LOGI_NOFUNC("IdleForSysComp begin");
+    std::vector<std::string> sysCompList = GetSysCompList();
+    APP_LOGI_NOFUNC("sysCompList size : %{public}zu", sysCompList.size());
+    for (const std::string &abcPath : sysCompList) {
+        HandleIdleWithSingleSysComp(abcPath);
+    }
+    APP_LOGI_NOFUNC("IdleForSysComp end");
+}
+
+void AOTHandler::IdleForHap(const std::string &compileMode) const
+{
+    APP_LOGI_NOFUNC("IdleForHap begin");
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
-        APP_LOGE("dataMgr is null");
+        APP_LOGE_NOFUNC("dataMgr is null");
         return;
     }
     std::vector<std::string> bundleNames = dataMgr->GetAllBundleName();
     std::for_each(bundleNames.cbegin(), bundleNames.cend(), [this, dataMgr, &compileMode](const auto &bundleName) {
-        APP_LOGD("HandleIdle bundleName : %{public}s", bundleName.c_str());
+        APP_LOGD_NOFUNC("HandleIdle bundleName : %{public}s", bundleName.c_str());
         InnerBundleInfo info;
         if (!dataMgr->QueryInnerBundleInfo(bundleName, info)) {
-            APP_LOGE("QueryInnerBundleInfo failed");
+            APP_LOGE_NOFUNC("QueryInnerBundleInfo failed");
             return;
         }
         if (!info.GetIsNewVersion()) {
-            APP_LOGD("not stage model, no need to AOT");
+            APP_LOGD_NOFUNC("not stage model, no need to AOT");
             return;
         }
         std::vector<std::string> moduleNames;
@@ -814,7 +862,7 @@ void AOTHandler::HandleIdle() const
             HandleIdleWithSingleHap(info, moduleName, compileMode);
         });
     });
-    APP_LOGI("HandleIdle end");
+    APP_LOGI_NOFUNC("IdleForHap end");
 }
 
 ErrCode AOTHandler::HandleCompile(const std::string &bundleName, const std::string &compileMode, bool isAllBundle,
@@ -1031,6 +1079,23 @@ void AOTHandler::CreateArkProfilePaths() const
             (void)InstalldClient::GetInstance()->Mkdir(arkProfilePath, S_IRWXU, uid, gid);
         }
     }
+}
+
+std::vector<std::string> AOTHandler::GetSysCompList() const
+{
+    std::ifstream configFile(SYS_COMP_CONFIG_PATH);
+    if (!configFile.is_open()) {
+        APP_LOGE_NOFUNC("open %{public}s failed", SYS_COMP_CONFIG_PATH);
+        return;
+    }
+    std::vector<std::string> sysCompList;
+    std::string line;
+    while (std::getline(configFile, line)) {
+        if (!line.empty()) {
+            sysCompList.emplace_back(line);
+        }
+    }
+    return sysCompList;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
