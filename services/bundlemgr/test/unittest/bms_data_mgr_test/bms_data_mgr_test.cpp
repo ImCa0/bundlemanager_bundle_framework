@@ -4026,10 +4026,10 @@ HWTEST_F(BmsDataMgrTest, GetJsonProfile_0001, Function | MediumTest | Level1)
     BundleDataMgr bundleDataMgr;
     std::string bundleName = "bundleName";
     std::string moduleName = "moduleName_test";
-    std::string profile = "profile_test";
+    std::string profileTest = "profile_test";
     int32_t userId = Constants::INVALID_USERID;
     ErrCode ret = bundleDataMgr.GetJsonProfile(ProfileType::INTENT_PROFILE, bundleName,
-        moduleName, profile, userId);
+        moduleName, profileTest, userId);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
 
     InnerBundleInfo innerBundleInfo;
@@ -4047,7 +4047,7 @@ HWTEST_F(BmsDataMgrTest, GetJsonProfile_0001, Function | MediumTest | Level1)
 
     userId = Constants::ANY_USERID;
     ret = bundleDataMgr.GetJsonProfile(ProfileType::INTENT_PROFILE, bundleName,
-        moduleName, profile, userId);
+        moduleName, profileTest, userId);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
 }
 } // OHOS
