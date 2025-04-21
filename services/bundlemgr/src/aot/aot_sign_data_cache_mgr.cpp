@@ -15,15 +15,13 @@
 
 #include "aot/aot_sign_data_cache_mgr.h"
 
+#include <thread>
+#include <chrono>
+
 #include "installd_client.h"
 
 namespace OHOS {
 namespace AppExecFwk {
-namespace {
-constexpr int8_t SLEEP_TIME_FOR_WAIT_SIGN_ENABLE = 1; // 1 s
-constexpr int8_t LOOP_TIMES_FOR_WAIT_SIGN_ENABLE = 5;
-}
-
 AOTSignDataCacheMgr& AOTSignDataCacheMgr::GetInstance()
 {
     static AOTSignDataCacheMgr signDataCacheMgr;
@@ -98,20 +96,22 @@ void AOTSignDataCacheMgr::UnlockEventSubscriber::OnReceiveEvent(const EventFwk::
 
 void AOTSignDataCacheMgr::HandleUnlockEvent()
 {
-    APP_LOGI_NOFUNC("pending sign thread is wake up");
+    APP_LOGI_NOFUNC("begin to sign data");
+    isLocked_ = false;
     UnregisterScreenUnlockEvent();
 
-    sleep(SLEEP_TIME_FOR_WAIT_SIGN_ENABLE);
-    isLocked_ = false;
-    int32_t loopTimes = 0;
-    while (!EnforceCodeSign()) {
-        if (++loopTimes > LOOP_TIMES_FOR_WAIT_SIGN_ENABLE) {
-            APP_LOGE_NOFUNC("wait for enforce sign enable time out");
+    uint8_t maxRetry = 5;
+    for (uint8_t i = 1; i <= maxRetry; ++i) {
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+        if (EnforceCodeSign()) {
+            APP_LOGI_NOFUNC("sign data success");
             return;
         }
-        sleep(SLEEP_TIME_FOR_WAIT_SIGN_ENABLE);
     }
-    APP_LOGI_NOFUNC("pending enforce sign success");
+    std::lock_guard<std::mutex> lock(mutex_);
+    std::unordered_map<std::string, std::vector<uint8_t>>().swap(sysCompSignDataMap_);
+    hapSignDataVector_.clear();
+    APP_LOGE_NOFUNC("sign data failed");
 }
 
 bool AOTSignDataCacheMgr::EnforceCodeSign()
