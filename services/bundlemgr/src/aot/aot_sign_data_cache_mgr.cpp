@@ -52,7 +52,7 @@ void AOTSignDataCacheMgr::AddSignDataForSysComp(const AOTArgs &aotArgs, const st
         return;
     }
     std::lock_guard<std::mutex> lock(mutex_);
-    sysCompSignData_[aotArgs.anFileName] = signData;
+    sysCompSignDataMap_[aotArgs.anFileName] = signData;
 }
 
 void AOTSignDataCacheMgr::AddSignDataForHap(const AOTArgs &aotArgs, const uint32_t versionCode,
@@ -66,7 +66,7 @@ void AOTSignDataCacheMgr::AddSignDataForHap(const AOTArgs &aotArgs, const uint32
         return;
     }
     std::lock_guard<std::mutex> lock(mutex_);
-    hapSignData_.emplace_back(HapSignData{versionCode, aotArgs.bundleName, aotArgs.moduleName, signData});
+    hapSignDataVector_.emplace_back(HapSignData{versionCode, aotArgs.bundleName, aotArgs.moduleName, signData});
 }
 
 void AOTSignDataCacheMgr::UnregisterScreenUnlockEvent()
@@ -118,21 +118,21 @@ bool AOTSignDataCacheMgr::EnforceCodeSign()
 bool AOTSignDataCacheMgr::EnforceCodeSignForSysComp()
 {
     std::lock_guard<std::mutex> lock(mutex_);
-    for (const auto &[anFileName, signData] : sysCompSignData_) {
+    for (const auto &[anFileName, signData] : sysCompSignDataMap_) {
         ErrCode signRet = InstalldClient::GetInstance()->PendSignAOT(anFileName, signData);
         if (signRet == ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE) {
             APP_LOGE_NOFUNC("enforce sign service is disable");
             return false;
         }
     }
-    std::unordered_map<std::string, std::vector<uint8_t>>().swap(sysCompSignData_);
+    std::unordered_map<std::string, std::vector<uint8_t>>().swap(sysCompSignDataMap_);
     return true;
 }
 
 bool AOTSignDataCacheMgr::EnforceCodeSignForHap()
 {
     std::lock_guard<std::mutex> lock(mutex_);
-    for (const auto &it : hapSignData_) {
+    for (const auto &it : hapSignDataVector_) {
         std::filesystem::path anFileName(ServiceConstants::ARK_CACHE_PATH);
         anFileName /= it.bundleName;
         anFileName /= ServiceConstants::ARM64;
@@ -150,7 +150,7 @@ bool AOTSignDataCacheMgr::EnforceCodeSignForHap()
             }
         }
     }
-    hapSignData_.clear();
+    hapSignDataVector_.clear();
     return true;
 }
 }  // namespace AppExecFwk

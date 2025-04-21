@@ -66,9 +66,9 @@ private:
     std::atomic<bool> isLocked_ { true };
     mutable std::mutex mutex_;
     std::shared_ptr<UnlockEventSubscriber> unlockEventSubscriber_;
-    std::vector<HapSignData> hapSignData_;
+    std::vector<HapSignData> hapSignDataVector_;
     // key: anFileName, value: signData
-    std::unordered_map<std::string, std::vector<uint8_t>> sysCompSignData_;
+    std::unordered_map<std::string, std::vector<uint8_t>> sysCompSignDataMap_;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
