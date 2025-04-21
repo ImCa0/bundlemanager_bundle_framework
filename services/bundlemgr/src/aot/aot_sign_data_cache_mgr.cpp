@@ -44,8 +44,8 @@ void AOTSignDataCacheMgr::AddSignDataForHap(const AOTArgs &aotArgs, const uint32
     hapSignData_.emplace_back(HapSignData{versionCode, aotArgs.bundleName, aotArgs.moduleName, signData});
 }
 
-void AOTSignDataCacheMgr::AddSignDataForSysComp(const AOTArgs &aotArgs, const uint32_t versionCode,
-    const std::vector<uint8_t> &signData, const ErrCode ret)
+void AOTSignDataCacheMgr::AddSignDataForSysComp(const AOTArgs &aotArgs, const std::vector<uint8_t> &signData,
+    const ErrCode ret)
 {
     if (!isLocked_ || ret != ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE || signData.empty()) {
         return;
