@@ -1012,7 +1012,7 @@ bool InstalldOperator::IsPathNeedChown(const std::string &path, int32_t mode, bo
         return false;
     }
     if (((mode & S_ISGID) == S_ISGID) && (static_cast<int32_t>(s.st_gid) != INSTALLS_UID)) {
-        LOG_W(BMS_TAG_INSTALLD, "path:%{public}s need chown when first create", path.c_str());
+        LOG_W(BMS_TAG_INSTALLD, "path :%{public}s need chown when first create", path.c_str());
         return true;
     }
     return false;
