@@ -183,7 +183,7 @@ nlohmann::json AOTExecutor::GetSubjectInfo(const AOTArgs &aotArgs) const
 
 void AOTExecutor::MapSysCompArgs(const AOTArgs &aotArgs, std::unordered_map<std::string, std::string> &argsMap)
 {
-    APP_LOGI("MapSysCompArgs, args %{public}s", aotArgs.ToString().c_str());
+    APP_LOGI_NOFUNC("MapSysCompArgs : %{public}s", aotArgs.ToString().c_str());
     argsMap.emplace(IS_SYS_COMP, IS_SYS_COMP_TRUE);
     argsMap.emplace(ABC_PATH, aotArgs.sysCompPath);
     argsMap.emplace(AN_FILE_NAME, aotArgs.anFileName);
@@ -197,7 +197,7 @@ void AOTExecutor::MapSysCompArgs(const AOTArgs &aotArgs, std::unordered_map<std:
 
 void AOTExecutor::MapHapArgs(const AOTArgs &aotArgs, std::unordered_map<std::string, std::string> &argsMap)
 {
-    APP_LOGI("ExecuteInCompilerServiceProcess, args %{public}s", aotArgs.ToString().c_str());
+    APP_LOGI_NOFUNC("MapHapArgs : %{public}s", aotArgs.ToString().c_str());
     nlohmann::json subject = GetSubjectInfo(aotArgs);
 
     nlohmann::json objectArray = nlohmann::json::array();

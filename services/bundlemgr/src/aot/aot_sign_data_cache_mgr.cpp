@@ -41,7 +41,7 @@ void AOTSignDataCacheMgr::AddSignDataForHap(const AOTArgs &aotArgs, const uint32
         return;
     }
     std::lock_guard<std::mutex> lock(mutex_);
-    hapSignData_.emplace_back(versionCode, aotArgs.bundleName, aotArgs.moduleName, signData);
+    hapSignData_.emplace_back(HapSignData{versionCode, aotArgs.bundleName, aotArgs.moduleName, signData});
 }
 
 void AOTSignDataCacheMgr::AddSignDataForSysComp(const AOTArgs &aotArgs, const uint32_t versionCode,
@@ -134,9 +134,9 @@ bool AOTSignDataCacheMgr::EnforceCodeSignForHap()
     std::lock_guard<std::mutex> lock(mutex_);
     for (const auto &it : hapSignData_) {
         std::filesystem::path anFileName(ServiceConstants::ARK_CACHE_PATH);
-        path /= it.bundleName;
-        path /= ServiceConstants::ARM64;
-        path /= it.moduleName + ServiceConstants::AN_SUFFIX;
+        anFileName /= it.bundleName;
+        anFileName /= ServiceConstants::ARM64;
+        anFileName /= it.moduleName + ServiceConstants::AN_SUFFIX;
         ErrCode signRet = InstalldClient::GetInstance()->PendSignAOT(anFileName.string(), it.signData);
         if (signRet == ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE) {
             APP_LOGE_NOFUNC("enforce sign service is disable");
