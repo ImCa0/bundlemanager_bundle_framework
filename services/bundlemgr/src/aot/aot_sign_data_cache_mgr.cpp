@@ -125,7 +125,7 @@ bool AOTSignDataCacheMgr::EnforceCodeSignForSysComp()
     for (const auto &[anFileName, signData] : sysCompSignDataMap_) {
         ErrCode signRet = InstalldClient::GetInstance()->PendSignAOT(anFileName, signData);
         if (signRet == ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE) {
-            APP_LOGE_NOFUNC("enforce sign service is disable");
+            APP_LOGE_NOFUNC("sign service disabled");
             return false;
         }
     }
@@ -136,21 +136,21 @@ bool AOTSignDataCacheMgr::EnforceCodeSignForSysComp()
 bool AOTSignDataCacheMgr::EnforceCodeSignForHap()
 {
     std::lock_guard<std::mutex> lock(mutex_);
-    for (const auto &it : hapSignDataVector_) {
+    for (const HapSignData &hapSignData : hapSignDataVector_) {
         std::filesystem::path anFileName(ServiceConstants::ARK_CACHE_PATH);
-        anFileName /= it.bundleName;
+        anFileName /= hapSignData.bundleName;
         anFileName /= ServiceConstants::ARM64;
-        anFileName /= it.moduleName + ServiceConstants::AN_SUFFIX;
-        ErrCode signRet = InstalldClient::GetInstance()->PendSignAOT(anFileName.string(), it.signData);
+        anFileName /= hapSignData.moduleName + ServiceConstants::AN_SUFFIX;
+        ErrCode signRet = InstalldClient::GetInstance()->PendSignAOT(anFileName.string(), hapSignData.signData);
         if (signRet == ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE) {
-            APP_LOGE_NOFUNC("enforce sign service is disable");
+            APP_LOGE_NOFUNC("sign service disabled");
             return false;
         }
         if (signRet == ERR_OK) {
             auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
             if (dataMgr != nullptr) {
-                dataMgr->SetAOTCompileStatus(
-                    it.bundleName, it.moduleName, AOTCompileStatus::COMPILE_SUCCESS, it.versionCode);
+                dataMgr->SetAOTCompileStatus(hapSignData.bundleName, hapSignData.moduleName,
+                    AOTCompileStatus::COMPILE_SUCCESS, hapSignData.versionCode);
             }
         }
     }
