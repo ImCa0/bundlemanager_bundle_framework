@@ -751,7 +751,7 @@ void AOTHandler::HandleIdleWithSingleSysComp(const std::string &abcPath) const
     }
     APP_LOGI_NOFUNC("ExecuteAOT ret : %{public}d", ret);
 #ifdef CODE_SIGNATURE_ENABLE
-    AOTSignDataCacheMgr::GetInstance().AddSignDataForSysComp(aotArgs, signData, ret);
+    AOTSignDataCacheMgr::GetInstance().AddSignDataForSysComp(aotArgs.anFileName, signData, ret);
 #endif
 }
 

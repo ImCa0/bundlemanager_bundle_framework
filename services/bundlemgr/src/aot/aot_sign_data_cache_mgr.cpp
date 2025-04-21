@@ -45,24 +45,28 @@ void AOTSignDataCacheMgr::RegisterScreenUnlockListener()
     APP_LOGI_NOFUNC("AOT register screen unlock event success");
 }
 
-void AOTSignDataCacheMgr::AddSignDataForSysComp(const AOTArgs &aotArgs, const std::vector<uint8_t> &signData,
+void AOTSignDataCacheMgr::AddSignDataForSysComp(const std::string &anFileName, const std::vector<uint8_t> &signData,
     const ErrCode ret)
 {
-    if (!isLocked_ || ret != ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE || signData.empty()) {
+    if (anFileName.empty() || signData.empty()) {
+        APP_LOGE_NOFUNC("empty anFileName or signData");
+        return;
+    }
+    if (!isLocked_ || ret != ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE) {
         return;
     }
     std::lock_guard<std::mutex> lock(mutex_);
-    sysCompSignDataMap_[aotArgs.anFileName] = signData;
+    sysCompSignDataMap_[anFileName] = signData;
 }
 
 void AOTSignDataCacheMgr::AddSignDataForHap(const AOTArgs &aotArgs, const uint32_t versionCode,
     const std::vector<uint8_t> &signData, const ErrCode ret)
 {
-    if (!isLocked_ || ret != ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE || signData.empty()) {
+    if (aotArgs.bundleName.empty() || aotArgs.moduleName.empty() || signData.empty()) {
+        APP_LOGE_NOFUNC("empty bundleName or moduleName or signData");
         return;
     }
-    if (aotArgs.bundleName.empty() || aotArgs.moduleName.empty()) {
-        APP_LOGE("empty bundle or/and module name");
+    if (!isLocked_ || ret != ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE) {
         return;
     }
     std::lock_guard<std::mutex> lock(mutex_);
