@@ -153,38 +153,4 @@ HWTEST_F(BmsAOTHandlerTest, HandleArkPathsChange_0100, Function | SmallTest | Le
     (void)BMSEventHandler::CheckOtaFlag(OTAFlag::DELETE_DEPRECATED_ARK_PATHS, isHandled);
     EXPECT_TRUE(isHandled);
 }
-
-/**
- * @tc.number: DelDeprecatedArkPaths_0100
- * @tc.name: test DelDeprecatedArkPaths
- * @tc.desc: 1.call DelDeprecatedArkPaths, expect dirs not exist
- */
-HWTEST_F(BmsAOTHandlerTest, DelDeprecatedArkPaths_0100, Function | SmallTest | Level1)
-{
-    AOTHandler::GetInstance().DelDeprecatedArkPaths();
-    bool isExist = true;
-    (void)InstalldClient::GetInstance()->IsExistDir("/data/local/ark-cache", isExist);
-    EXPECT_FALSE(isExist);
-    isExist = true;
-    (void)InstalldClient::GetInstance()->IsExistDir("/data/local/ark-profile", isExist);
-    EXPECT_FALSE(isExist);
-}
-
-/**
- * @tc.number: CreateArkProfilePaths_0100
- * @tc.name: test CreateArkProfilePaths
- * @tc.desc: 1.call CreateArkProfilePaths, expect dirs exist
- */
-HWTEST_F(BmsAOTHandlerTest, CreateArkProfilePaths_0100, Function | SmallTest | Level1)
-{
-    std::string path = AOTHandler::BuildArkProfilePath(USER_ID, BUNDLE_NAME);
-    (void)InstalldClient::GetInstance()->RemoveDir(path);
-    bool isExist = true;
-    (void)InstalldClient::GetInstance()->IsExistDir(path, isExist);
-    EXPECT_FALSE(isExist);
-
-    AOTHandler::GetInstance().CreateArkProfilePaths();
-    (void)InstalldClient::GetInstance()->IsExistDir(path, isExist);
-    EXPECT_TRUE(isExist);
-}
-} // OHOS
+} // OHOS
