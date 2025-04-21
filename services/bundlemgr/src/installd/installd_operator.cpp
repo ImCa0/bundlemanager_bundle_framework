@@ -1008,7 +1008,7 @@ bool InstalldOperator::IsPathNeedChown(const std::string &path, int32_t mode, bo
     }
     struct stat s;
     if (stat(path.c_str(), &s) != 0) {
-        LOG_D(BMS_TAG_INSTALLD, "path:%{public}s is not exist, not need, errno:%{public}d", path.c_str(), errno);
+        LOG_D(BMS_TAG_INSTALLD, "path :%{public}s is not exist, not need, errno:%{public}d", path.c_str(), errno);
         return false;
     }
     if (((mode & S_ISGID) == S_ISGID) && (static_cast<int32_t>(s.st_gid) != INSTALLS_UID)) {
