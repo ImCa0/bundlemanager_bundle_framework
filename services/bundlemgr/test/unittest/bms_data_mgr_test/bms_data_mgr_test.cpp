@@ -3877,4 +3877,176 @@ HWTEST_F(BmsDataMgrTest, GetAllProxyDataInfos_0001, Function | MediumTest | Leve
     ErrCode ret = bundleDataMgr.GetAllProxyDataInfos(userId, proxyDatas);
     EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
 }
+
+/**
+ * @tc.number: GetBundleNamesForNewUser_0001
+ * @tc.name: GetBundleNamesForNewUser
+ * @tc.desc: test GetBundleNamesForNewUser()
+ */
+HWTEST_F(BmsDataMgrTest, GetBundleNamesForNewUser_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    std::vector<std::string> result = bundleDataMgr.GetBundleNamesForNewUser();
+    EXPECT_EQ(result.empty(), true);
+}
+
+/**
+ * @tc.number: CreateAppEl5GroupDir_0001
+ * @tc.name: CreateAppEl5GroupDir
+ * @tc.desc: test CreateAppEl5GroupDir(const std::string &bundleName, int32_t userId)
+ */
+HWTEST_F(BmsDataMgrTest, CreateAppEl5GroupDir_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    int32_t userId = Constants::INVALID_USERID;
+    bundleDataMgr.CreateAppEl5GroupDir(BUNDLE_NAME, userId);
+    EXPECT_EQ(bundleDataMgr.bundleInfos_.find(BUNDLE_NAME), bundleDataMgr.bundleInfos_.end());
+
+    InnerBundleInfo innerBundleInfo;
+    BundleInfo bundleInfo;
+    bundleInfo.name = BUNDLE_NAME;
+    bundleInfo.applicationInfo.name = APP_NAME;
+    ApplicationInfo applicationInfo;
+    applicationInfo.name = BUNDLE_NAME;
+    applicationInfo.bundleName = BUNDLE_NAME;
+    applicationInfo.needAppDetail = false;
+    innerBundleInfo.SetBaseBundleInfo(bundleInfo);
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    bundleDataMgr.UpdateBundleInstallState(BUNDLE_NAME, InstallState::INSTALL_START);
+    bundleDataMgr.AddInnerBundleInfo(BUNDLE_NAME, innerBundleInfo);
+    bundleDataMgr.CreateAppEl5GroupDir(BUNDLE_NAME, userId);
+    EXPECT_NE(bundleDataMgr.bundleInfos_.find(BUNDLE_NAME),  bundleDataMgr.bundleInfos_.end());
+    bundleDataMgr.UpdateBundleInstallState(BUNDLE_NAME, InstallState::UNINSTALL_START);
+}
+
+/**
+ * @tc.number: SetExtNameOrMIMEToApp_0001
+ * @tc.name: SetExtNameOrMIMEToApp
+ * @tc.desc: test SetExtNameOrMIMEToApp(const std::string &bundleName, const std::string &moduleName,
+    const std::string &abilityName, const std::string &extName, const std::string &mimeType)
+ */
+HWTEST_F(BmsDataMgrTest, SetExtNameOrMIMEToApp_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    std::string moduleName = "moduleName";
+    std::string abilityName = "abilityName";
+    std::string extName = "";
+    std::string mimeType = "";
+    ErrCode ret = bundleDataMgr.SetExtNameOrMIMEToApp(BUNDLE_NAME, moduleName, abilityName, extName, mimeType);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+
+    InnerBundleInfo innerBundleInfo;
+    BundleInfo bundleInfo;
+    bundleInfo.name = BUNDLE_NAME;
+    bundleInfo.applicationInfo.name = APP_NAME;
+    ApplicationInfo applicationInfo;
+    applicationInfo.name = BUNDLE_NAME;
+    applicationInfo.bundleName = BUNDLE_NAME;
+    applicationInfo.needAppDetail = false;
+    innerBundleInfo.SetBaseBundleInfo(bundleInfo);
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    bundleDataMgr.UpdateBundleInstallState(BUNDLE_NAME, InstallState::INSTALL_START);
+    bundleDataMgr.AddInnerBundleInfo(BUNDLE_NAME, innerBundleInfo);
+    ret = bundleDataMgr.SetExtNameOrMIMEToApp(BUNDLE_NAME, moduleName, abilityName, extName, mimeType);
+    EXPECT_EQ(ret, ERR_OK);
+
+    extName = "extName";
+    ret = bundleDataMgr.SetExtNameOrMIMEToApp(BUNDLE_NAME, moduleName, abilityName, extName, mimeType);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+
+    extName = "";
+    mimeType = "mimeType";
+    ret = bundleDataMgr.SetExtNameOrMIMEToApp(BUNDLE_NAME, moduleName, abilityName, extName, mimeType);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+}
+
+/**
+ * @tc.number: DelExtNameOrMIMEToApp_0001
+ * @tc.name: DelExtNameOrMIMEToApp
+ * @tc.desc: test DelExtNameOrMIMEToApp(const std::string &bundleName, const std::string &moduleName,
+    const std::string &abilityName, const std::string &extName, const std::string &mimeType)
+ */
+HWTEST_F(BmsDataMgrTest, DelExtNameOrMIMEToApp_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    std::string moduleName = "moduleName";
+    std::string abilityName = "abilityName";
+    std::string extName = "";
+    std::string mimeType = "";
+    ErrCode ret = bundleDataMgr.DelExtNameOrMIMEToApp(BUNDLE_NAME, moduleName, abilityName, extName, mimeType);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+
+    InnerBundleInfo innerBundleInfo;
+    BundleInfo bundleInfo;
+    bundleInfo.name = BUNDLE_NAME;
+    bundleInfo.applicationInfo.name = APP_NAME;
+    ApplicationInfo applicationInfo;
+    applicationInfo.name = BUNDLE_NAME;
+    applicationInfo.bundleName = BUNDLE_NAME;
+    applicationInfo.needAppDetail = false;
+    innerBundleInfo.SetBaseBundleInfo(bundleInfo);
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    bundleDataMgr.UpdateBundleInstallState(BUNDLE_NAME, InstallState::INSTALL_START);
+    bundleDataMgr.AddInnerBundleInfo(BUNDLE_NAME, innerBundleInfo);
+    ret = bundleDataMgr.DelExtNameOrMIMEToApp(BUNDLE_NAME, moduleName, abilityName, extName, mimeType);
+    EXPECT_EQ(ret, ERR_OK);
+
+    extName = "extName";
+    ret = bundleDataMgr.DelExtNameOrMIMEToApp(BUNDLE_NAME, moduleName, abilityName, extName, mimeType);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+
+    extName = "";
+    mimeType = "mimeType";
+    ret = bundleDataMgr.DelExtNameOrMIMEToApp(BUNDLE_NAME, moduleName, abilityName, extName, mimeType);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+}
+
+/**
+ * @tc.number: QueryAppGalleryAbilityName_0001
+ * @tc.name: QueryAppGalleryAbilityName
+ * @tc.desc: test QueryAppGalleryAbilityName(std::string &bundleName, std::string &abilityName)
+ */
+HWTEST_F(BmsDataMgrTest, QueryAppGalleryAbilityName_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    std::string bundleName = "bundleName";
+    std::string abilityName = "abilityName";
+    bool ret = bundleDataMgr.QueryAppGalleryAbilityName(bundleName, abilityName);
+    EXPECT_EQ(ret, false);
+}
+
+/**
+ * @tc.number: GetJsonProfile_0001
+ * @tc.name: GetJsonProfile
+ * @tc.desc: test GetJsonProfile(ProfileType profileType, const std::string &bundleName,
+    const std::string &moduleName, std::string &profile, int32_t userId)
+ */
+HWTEST_F(BmsDataMgrTest, GetJsonProfile_0001, Function | MediumTest | Level1)
+{
+    BundleDataMgr bundleDataMgr;
+    std::string bundleName = "bundleName";
+    std::string moduleName = "moduleName_test";
+    int32_t userId = Constants::INVALID_USERID;
+    ErrCode ret = bundleDataMgr.GetJsonProfile(ProfileType::INTENT_PROFILE, bundleName,
+        moduleName, "test", userId);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
+
+    InnerBundleInfo innerBundleInfo;
+    BundleInfo bundleInfo;
+    bundleInfo.name = bundleName;
+    bundleInfo.applicationInfo.name = APP_NAME;
+    ApplicationInfo applicationInfo;
+    applicationInfo.name = bundleName;
+    applicationInfo.bundleName = bundleName;
+    applicationInfo.needAppDetail = false;
+    innerBundleInfo.SetBaseBundleInfo(bundleInfo);
+    innerBundleInfo.SetBaseApplicationInfo(applicationInfo);
+    bundleDataMgr.UpdateBundleInstallState(bundleName, InstallState::INSTALL_START);
+    bundleDataMgr.AddInnerBundleInfo(bundleName, innerBundleInfo);
+
+    userId = Constants::ANY_USERID;
+    ret = bundleDataMgr.GetJsonProfile(ProfileType::INTENT_PROFILE, bundleName,
+        moduleName, "test", userId);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
+}
 } // OHOS

@@ -125,7 +125,7 @@ ErrCode AOTExecutor::PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) 
     for (auto &hspInfo : completeArgs.hspVector) {
         (void)GetAbcFileInfo(hspInfo.hapPath, hspInfo.offset, hspInfo.length);
     }
-    APP_LOGD("PrepareArgs success");
+    APP_LOGD("PrepareArgs successwxwxwx");
     return ERR_OK;
 }
 
