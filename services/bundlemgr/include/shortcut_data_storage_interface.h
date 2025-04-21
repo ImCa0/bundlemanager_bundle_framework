@@ -29,6 +29,10 @@ public:
     virtual void GetAllDesktopShortcutInfo(int32_t userId, std::vector<ShortcutInfo> &shortcutInfos) = 0;
     virtual bool DeleteDesktopShortcutInfo(const std::string &bundleName) = 0;
     virtual bool DeleteDesktopShortcutInfo(const std::string &bundleName, int32_t userId, int32_t appIndex) = 0;
+    virtual bool UpdateShortcutIsVisible(
+        const std::string &id, bool visible, int32_t appIndex, const std::string &bundleName, int32_t userId) = 0;
+    virtual bool IsShortcutVisibleInfoExist(const std::string &id, int32_t appIndex) = 0;
+    virtual bool SaveStorageShortcutVisibleInfo(const ShortcutInfo &shortcutInfo, int32_t userId, bool visible) = 0;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

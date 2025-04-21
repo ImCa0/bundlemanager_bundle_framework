@@ -58,6 +58,7 @@ struct ShortcutInfo : public Parcelable {
     uint32_t labelId = 0;
     int32_t appIndex = 0;
     int32_t sourceType = 0;
+    bool visible = true;
     std::string id;
     std::string bundleName;
     std::string moduleName;
