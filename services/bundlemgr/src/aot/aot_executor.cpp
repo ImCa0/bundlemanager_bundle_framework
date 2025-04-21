@@ -189,7 +189,7 @@ void AOTExecutor::MapSysCompArgs(const AOTArgs &aotArgs, std::unordered_map<std:
     argsMap.emplace(AN_FILE_NAME, aotArgs.anFileName);
     uid_t uid = getuid();
     if (uid < 0 || uid > UINT32_MAX) {
-        APP_LOGE("inlaid uid");
+        APP_LOGE_NOFUNC("invalid uid");
         return;
     }
     argsMap.emplace(PROCESS_UID, DecToHex(uid));

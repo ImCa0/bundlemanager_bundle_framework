@@ -737,7 +737,8 @@ void AOTHandler::HandleIdleWithSingleSysComp(const std::string &abcPath) const
     aotArgs.isSysComp = true;
     aotArgs.sysCompPath = abcPath;
     std::string abcNameNoSuffix = std::filesystem::path(abcPath).stem().string();
-    std::filesystem::path tmpAnFileName = std::filesystem::path(SYS_COMP_AN_DIR) / (abcNameNoSuffix + ServiceConstants::AN_SUFFIX);
+    std::filesystem::path tmpAnFileName =
+        std::filesystem::path(SYS_COMP_AN_DIR) / (abcNameNoSuffix + ServiceConstants::AN_SUFFIX);
     aotArgs.anFileName = tmpAnFileName.string();
     aotArgs.outputPath = aotArgs.anFileName;
 
@@ -823,50 +824,6 @@ void AOTHandler::HandleIdle() const
     IdleForSysComp();
     IdleForHap(compileMode);
     APP_LOGI("HandleIdle end");
-}
-
-void AOTHandler::IdleForSysComp() const
-{
-    APP_LOGI_NOFUNC("IdleForSysComp begin");
-    std::vector<std::string> sysCompList = GetSysCompList();
-    if (sysCompList.empty()) {
-        APP_LOGI_NOFUNC("sysCompList empty");
-        return;
-    }
-    APP_LOGI_NOFUNC("sysCompList size : %{public}zu", sysCompList.size());
-    for (const std::string &abcPath : sysCompList) {
-        HandleIdleWithSingleSysComp(abcPath);
-    }
-    APP_LOGI_NOFUNC("IdleForSysComp end");
-}
-
-void AOTHandler::IdleForHap(const std::string &compileMode) const
-{
-    APP_LOGI_NOFUNC("IdleForHap begin");
-    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
-    if (!dataMgr) {
-        APP_LOGE_NOFUNC("dataMgr is null");
-        return;
-    }
-    std::vector<std::string> bundleNames = dataMgr->GetAllBundleName();
-    std::for_each(bundleNames.cbegin(), bundleNames.cend(), [this, dataMgr, &compileMode](const auto &bundleName) {
-        APP_LOGD("HandleIdle bundleName : %{public}s", bundleName.c_str());
-        InnerBundleInfo info;
-        if (!dataMgr->QueryInnerBundleInfo(bundleName, info)) {
-            APP_LOGE_NOFUNC("QueryInnerBundleInfo failed");
-            return;
-        }
-        if (!info.GetIsNewVersion()) {
-            APP_LOGD("not stage model, no need to AOT");
-            return;
-        }
-        std::vector<std::string> moduleNames;
-        info.GetModuleNames(moduleNames);
-        std::for_each(moduleNames.cbegin(), moduleNames.cend(), [this, &info, &compileMode](const auto &moduleName) {
-            HandleIdleWithSingleHap(info, moduleName, compileMode);
-        });
-    });
-    APP_LOGI_NOFUNC("IdleForHap end");
 }
 
 ErrCode AOTHandler::HandleCompile(const std::string &bundleName, const std::string &compileMode, bool isAllBundle,
@@ -1100,6 +1057,50 @@ std::vector<std::string> AOTHandler::GetSysCompList() const
         }
     }
     return sysCompList;
+}
+
+void AOTHandler::IdleForSysComp() const
+{
+    APP_LOGI_NOFUNC("IdleForSysComp begin");
+    std::vector<std::string> sysCompList = GetSysCompList();
+    if (sysCompList.empty()) {
+        APP_LOGI_NOFUNC("sysCompList empty");
+        return;
+    }
+    APP_LOGI_NOFUNC("sysCompList size : %{public}zu", sysCompList.size());
+    for (const std::string &abcPath : sysCompList) {
+        HandleIdleWithSingleSysComp(abcPath);
+    }
+    APP_LOGI_NOFUNC("IdleForSysComp end");
+}
+
+void AOTHandler::IdleForHap(const std::string &compileMode) const
+{
+    APP_LOGI_NOFUNC("IdleForHap begin");
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (!dataMgr) {
+        APP_LOGE_NOFUNC("dataMgr is null");
+        return;
+    }
+    std::vector<std::string> bundleNames = dataMgr->GetAllBundleName();
+    std::for_each(bundleNames.cbegin(), bundleNames.cend(), [this, dataMgr, &compileMode](const auto &bundleName) {
+        APP_LOGD("HandleIdle bundleName : %{public}s", bundleName.c_str());
+        InnerBundleInfo info;
+        if (!dataMgr->QueryInnerBundleInfo(bundleName, info)) {
+            APP_LOGE_NOFUNC("QueryInnerBundleInfo failed");
+            return;
+        }
+        if (!info.GetIsNewVersion()) {
+            APP_LOGD("not stage model, no need to AOT");
+            return;
+        }
+        std::vector<std::string> moduleNames;
+        info.GetModuleNames(moduleNames);
+        std::for_each(moduleNames.cbegin(), moduleNames.cend(), [this, &info, &compileMode](const auto &moduleName) {
+            HandleIdleWithSingleHap(info, moduleName, compileMode);
+        });
+    });
+    APP_LOGI_NOFUNC("IdleForHap end");
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
