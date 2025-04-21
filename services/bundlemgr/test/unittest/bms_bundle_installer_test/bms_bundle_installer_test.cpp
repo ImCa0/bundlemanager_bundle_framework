@@ -10875,4 +10875,224 @@ HWTEST_F(BmsBundleInstallerTest, RemoveExtensionDir_1000, Function | MediumTest 
     ErrCode result = impl.RemoveExtensionDir(userId, extensionBundleDir);
     EXPECT_EQ(result, ERR_OK);
 }
+
+/**
+ * @tc.number: CreateCommonDataDir_0100
+ * @tc.name: test CreateCommonDataDir_0100
+ * @tc.desc: test CreateCommonDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateCommonDataDir_0100, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    createDirParam.dataDirEl = DataDirEl::NONE;
+    std::string el;
+    ErrCode res = impl.CreateCommonDataDir(createDirParam, el);
+    EXPECT_EQ(res, ERR_OK);
+}
+
+/**
+ * @tc.number: CreateBundleDataDir_0300
+ * @tc.name: test CreateBundleDataDir_0300
+ * @tc.desc: test CreateCommonDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDir_0300, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    std::string bundleDataDir;
+    std::string el;
+    createDirParam.dataDirEl = DataDirEl::EL1;
+    int mode = createDirParam.debug ? (S_IRWXU | S_IRWXG | S_IRWXO) : S_IRWXU;
+    createDirParam.gid = -1;
+    createDirParam.uid = 0;
+    std::string el1ShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    el1ShaderCachePath = el1ShaderCachePath.replace(el1ShaderCachePath.find("%"), 1,
+        std::to_string(USERID));
+    ErrCode ret = InstalldOperator::MkOwnerDir(el1ShaderCachePath, 0, 0, 0);
+    EXPECT_TRUE(ret);
+    ErrCode res = impl.CreateCommonDataDir(createDirParam, el);
+    EXPECT_EQ(res, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: CreateBundleDataDir_0400
+ * @tc.name: test CreateBundleDataDir_0400
+ * @tc.desc: test CreateCommonDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateBundleDataDir_0400, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    createDirParam.dataDirEl = DataDirEl::EL1;
+    createDirParam.userId = 100;
+    createDirParam.bundleName = "com.example.test";
+    createDirParam.uid = -1;
+    createDirParam.gid = -1;
+    createDirParam.apl = "normal";
+    
+    auto result = impl.CreateCommonDataDir(createDirParam, "el1");
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: CreateCommonDataDir_0101
+ * @tc.name: test CreateCommonDataDir_0101
+ * @tc.desc: test CreateCommonDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateCommonDataDir_0101, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    createDirParam.dataDirEl = DataDirEl::NONE;
+    auto result = impl.CreateCommonDataDir(createDirParam, "el1");
+    EXPECT_EQ(result, ERR_OK);
+    
+    createDirParam.dataDirEl = DataDirEl::EL5;
+    result = impl.CreateCommonDataDir(createDirParam, "el5");
+    EXPECT_EQ(result, ERR_OK);
+}
+
+/**
+ * @tc.number: CreateCommonDataDir_0200
+ * @tc.name: test CreateCommonDataDir_0200
+ * @tc.desc: test CreateCommonDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateCommonDataDir_0200, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    std::string bundleDataDir;
+    int mode = createDirParam.debug ? (S_IRWXU | S_IRWXG | S_IRWXO) : S_IRWXU;
+    createDirParam.gid = -1;
+    createDirParam.dataDirEl = DataDirEl::EL1;
+    ErrCode ret = impl.CreateCommonDataDir(createDirParam, "el1");
+    EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
+}
+
+/**
+ * @tc.number: CreateCommonDataDir_0300
+ * @tc.name: test CreateCommonDataDir_0300
+ * @tc.desc: test CreateCommonDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateCommonDataDir_0300, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    std::string bundleDataDir;
+    std::string el;
+    createDirParam.dataDirEl = DataDirEl::EL1;
+    int mode = createDirParam.debug ? (S_IRWXU | S_IRWXG | S_IRWXO) : S_IRWXU;
+    createDirParam.gid = -1;
+    createDirParam.uid = 0;
+    createDirParam.isPreInstallApp = false;
+    createDirParam.debug = false;
+    std::string el1ShaderCachePath = std::string(ServiceConstants::NEW_SHADER_CACHE_PATH);
+    el1ShaderCachePath = el1ShaderCachePath.replace(el1ShaderCachePath.find("%"), 1,
+        std::to_string(USERID));
+    auto ret = InstalldOperator::MkOwnerDir(el1ShaderCachePath, 0, 0, 0);
+    EXPECT_NE(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: CreateCommonDataDir_0400
+ * @tc.name: test CreateCommonDataDir_0400
+ * @tc.desc: test CreateCommonDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateCommonDataDir_0400, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    std::string bundleBackupDir;
+    createDirParam.bundleName = "test1";
+    createDirParam.userId = -1;
+    createDirParam.uid = -1;
+    ErrCode ret = impl.CreateCommonDataDir(createDirParam, "el1");
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: CreateCommonDataDir_0500
+ * @tc.name: test CreateCommonDataDir_0500
+ * @tc.desc: test CreateCommonDataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateCommonDataDir_0500, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    std::string newBundleBackupDir;
+    createDirParam.bundleName = "test2";
+    createDirParam.userId = 0;
+    createDirParam.uid = 0;
+    ErrCode ret = impl.CreateCommonDataDir(createDirParam, "el2");
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: CreateEl2DataDir_0100
+ * @tc.name: test CreateEl2DataDir_0100
+ * @tc.desc: test CreateEl2DataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateEl2DataDir_0100, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    std::string newBundleBackupDir;
+    createDirParam.bundleName = "test3";
+    createDirParam.userId = -1;
+    createDirParam.uid = -1;
+    std::string bundleDataDir;
+    std::string baseDir = "/data/app/el2/101/base/com.example.debug";
+    std::string dir = "/data";
+    auto res = InstalldOperator::MkOwnerDir(bundleDataDir + dir, 0, 0, 0);
+    EXPECT_TRUE(res);
+    ErrCode ret = impl.CreateEl2DataDir(createDirParam);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: CreateEl2DataDir_0200
+ * @tc.name: test CreateEl2DataDir_0200
+ * @tc.desc: test CreateEl2DataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateEl2DataDir_0200, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    std::string newBundleBackupDir;
+    createDirParam.bundleName = "test4";
+    createDirParam.userId = 0;
+    createDirParam.uid = 0;
+    std::string bundleDataDir;
+    std::string el;
+    std::string logParentDir = impl.GetBundleDataDir(el, createDirParam.userId) + ServiceConstants::LOG;
+    std::string logDir = logParentDir + createDirParam.bundleName;
+    auto res = InstalldOperator::MkOwnerDir(logDir, 0, 0, 0);
+    EXPECT_TRUE(res);
+    ErrCode ret = impl.CreateEl2DataDir(createDirParam);
+    EXPECT_EQ(ret, ERR_OK);
+}
+
+/**
+ * @tc.number: CreateEl2DataDir_0300
+ * @tc.name: test CreateEl2DataDir_0300
+ * @tc.desc: test CreateEl2DataDir of InstalldHostImpl
+*/
+HWTEST_F(BmsBundleInstallerTest, CreateEl2DataDir_0300, Function | SmallTest | Level0)
+{
+    InstalldHostImpl impl;
+    CreateDirParam createDirParam;
+    std::string newBundleBackupDir;
+    createDirParam.bundleName = "test5";
+    createDirParam.userId = 0;
+    createDirParam.uid = 0;
+    std::string bundleDataDir;
+    std::string el;
+    std::string logParentDir = impl.GetBundleDataDir(el, createDirParam.userId) + ServiceConstants::LOG;
+    std::string logDir = logParentDir + createDirParam.bundleName;
+    auto res = InstalldOperator::MkOwnerDir(logDir, 1, 1, 1);
+    EXPECT_TRUE(res);
+    ErrCode ret = impl.CreateEl2DataDir(createDirParam);
+    EXPECT_EQ(ret, ERR_OK);
+}
 } // OHOS
