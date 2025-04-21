@@ -1801,4 +1801,32 @@ HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_1000, Function | SmallTest | Level1)
     InstalldClient::GetInstance()->installdProxy_ = nullptr;
     InstalldClient::GetInstance()->GetInstalldProxy();
 }
+
+/**
+ * @tc.number: AOTSignDataCacheMgr_0301
+ * @tc.name: test UnregisterScreenUnlockEvent
+ * @tc.desc: test UnregisterScreenUnlockEvent function running normally
+ */
+HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0301, Function | SmallTest | Level0)
+{
+    AOTSignDataCacheMgr& signDataCacheMgr = AOTSignDataCacheMgr::GetInstance();
+    signDataCacheMgr.RegisterScreenUnlockListener();
+    EXPECT_NE(signDataCacheMgr.unlockEventSubscriber_, nullptr);
+
+    signDataCacheMgr.UnregisterScreenUnlockEvent();
+    EXPECT_NE(signDataCacheMgr.unlockEventSubscriber_, nullptr);
+}
+
+
+/**
+ * @tc.number: AOTSignDataCacheMgr_0304
+ * @tc.name: test UnregisterScreenUnlockEvent
+ * @tc.desc: test UnregisterScreenUnlockEvent function running normally
+ */
+HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0303, Function | SmallTest | Level0)
+{
+    AOTSignDataCacheMgr signDataCacheMgr;
+    ErrCode result = signDataCacheMgr.ExecutePendSign();
+    EXPECT_EQ(result, ERR_OK) << "ExecutePendSign should return ERR_OK";
+}
 } // OHOS
