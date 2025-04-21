@@ -16,6 +16,8 @@
 #ifndef FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_SHORTCUT_DATA_STORAGE_RDB_H
 #define FOUNDATION_APPEXECFWK_SERVICES_BUNDLEMGR_INCLUDE_SHORTCUT_DATA_STORAGE_RDB_H
 
+#include <optional>
+
 #include "bundle_constants.h"
 #include "rdb_data_manager.h"
 #include "shortcut_data_storage_interface.h"
@@ -32,11 +34,18 @@ public:
     void GetAllDesktopShortcutInfo(int32_t userId, std::vector<ShortcutInfo> &shortcutInfos);
     bool DeleteDesktopShortcutInfo(const std::string &bundleName);
     bool DeleteDesktopShortcutInfo(const std::string &bundleName, int32_t userId, int32_t appIndex);
+    std::optional<bool> GetShortcutVisibleStatus(
+        const std::string &bundleName, const std::string &shortcutId, int32_t userId, int32_t appIndex) const;
+    bool IsShortcutExist(const std::string &id, int32_t appIndex);
+    bool SetShortcutIsVisible(
+        const std::string &id, bool visible, int32_t appIndex, const std::string &bundleName, int32_t userId);
+    bool SaveStorageShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId, bool visible);
 
 private:
     bool ShortcutIdVerification(const ShortcutInfo &shortcutInfo, int32_t userId);
     void GetDesktopShortcutInfosByDefaultUserId(std::vector<ShortcutInfo> &shortcutInfos);
     std::shared_ptr<RdbDataManager> rdbDataManager_ = nullptr;
+    std::shared_ptr<RdbDataManager> visibleRdbDataManager_ = nullptr;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS

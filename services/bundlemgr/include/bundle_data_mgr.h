@@ -1122,6 +1122,7 @@ public:
     ErrCode UnregisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback);
     void NotifyPluginEventCallback(const EventFwk::CommonEventData &eventData);
     ErrCode GetAllDynamicInfo(const int32_t userId, std::vector<DynamicIconInfo> &dynamicIconInfos);
+    bool SetShortcutIsVisible(const std::string &id, bool visible);
 
 private:
     /**

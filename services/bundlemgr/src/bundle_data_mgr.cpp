@@ -27,6 +27,7 @@
 #include "app_log_tag_wrapper.h"
 #include "app_provision_info_manager.h"
 #include "bms_extension_client.h"
+#include "bundle_common_event_mgr.h"
 #include "bundle_data_storage_rdb.h"
 #include "preinstall_data_storage_rdb.h"
 #include "bundle_event_callback_death_recipient.h"
@@ -5272,6 +5273,14 @@ bool BundleDataMgr::GetShortcutInfos(
         return false;
     }
     GetShortcutInfosByInnerBundleInfo(innerBundleInfo, shortcutInfos);
+
+    // get shortcut visible status
+    ShortcutDataStorageRdb shortcutInfoRdb;
+    auto appIndex = innerBundleInfo.GetAppIndex();
+    std::for_each(shortcutInfos.begin(), shortcutInfos.end(), [shortcutInfoRdb, requestUserId, appIndex](auto &info) {
+        info.visible = shortcutInfoRdb.GetShortcutVisibleStatus(info.id, info.bundleName, requestUserId, appIndex)
+                           .value_or(info.visible);
+    });
     return true;
 }
 
@@ -5458,6 +5467,14 @@ ErrCode BundleDataMgr::GetShortcutInfoV9(
     }
 
     GetShortcutInfosByInnerBundleInfo(innerBundleInfo, shortcutInfos);
+
+    // get shortcut visible status
+    ShortcutDataStorageRdb shortcutInfoRdb;
+    auto appIndex = innerBundleInfo.GetAppIndex();
+    std::for_each(shortcutInfos.begin(), shortcutInfos.end(), [shortcutInfoRdb, requestUserId, appIndex](auto &info) {
+        info.visible = shortcutInfoRdb.GetShortcutVisibleStatus(info.id, info.bundleName, requestUserId, appIndex)
+                           .value_or(info.visible);
+    });
     return ERR_OK;
 }
 
@@ -10581,6 +10598,50 @@ ErrCode BundleDataMgr::GetAllDynamicInfo(const int32_t userId, std::vector<Dynam
         item.second.GetAllDynamicIconInfo(userId, dynamicIconInfos);
     }
     return ERR_OK;
+}
+
+bool BundleDataMgr::SetShortcutIsVisible(const std::string &id, bool visible)
+{
+    int32_t uid = IPCSkeleton::GetCallingUid();
+    int32_t appIndex = 0;
+    InnerBundleInfo innerBundleInfo;
+    if (GetInnerBundleInfoAndIndexByUid(uid, innerBundleInfo, appIndex) != ERR_OK) {
+        APP_LOGE("get inner bundle info failed");
+        return false;
+    }
+    if (!(shortcutStorage_->IsShortcutExist(id, appIndex))) {
+        std::vector<ShortcutInfo> shortcutInfos;
+        GetShortcutInfosByInnerBundleInfo(innerBundleInfo, shortcutInfos);
+        for (auto &shortcutInfo : shortcutInfos) {
+            if (shortcutInfo.id == id && shortcutInfo.appIndex == appIndex) {
+                shortcutInfo.visible = visible;
+                bool result = 
+                    shortcutStorage_->SaveStorageShortcutInfo(shortcutInfo, innerBundleInfo.GetUserId(), visible);
+                if (!result) {
+                    APP_LOGE("save storage shortcut info failed");
+                    return false;
+                } else {
+                    std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
+                    commonEventMgr->NotifyShortcutVisibleChanged(
+                        innerBundleInfo.GetBundleName(), appIndex, innerBundleInfo.GetUserId());
+                    return true;
+                }
+            } else {
+                APP_LOGE("shortcut info not exist");
+                return false;
+            }
+        }
+    }
+    if (!(shortcutStorage_->SetShortcutIsVisible(
+        id, visible, appIndex, innerBundleInfo.GetBundleName(), innerBundleInfo.GetUserId()))) {
+        APP_LOGE("set shortcut is visible failed");
+        return false;
+    } else {
+        std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
+        commonEventMgr->NotifyShortcutVisibleChanged(
+            innerBundleInfo.GetBundleName(), appIndex, innerBundleInfo.GetUserId());
+        return true;
+    }
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

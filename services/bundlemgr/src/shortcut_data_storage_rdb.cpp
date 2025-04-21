@@ -28,7 +28,9 @@ const std::string SHORTCUT_ID = "SHORTCUT_ID";
 const std::string USER_ID = "USER_ID";
 const std::string APP_INDEX = "APP_INDEX";
 const std::string SHORTCUT_INFO = "SHORTCUT_INFO";
+const std::string VISIBLE = "VISIBLE";
 const int32_t SHORTCUT_INFO_INDEX = 5;
+const std::string SHORTCUT_VISIBLE_RDB_TABLE_NAME = "shortcut_visible";
 }
 ShortcutDataStorageRdb::ShortcutDataStorageRdb()
 {
@@ -44,6 +46,17 @@ ShortcutDataStorageRdb::ShortcutDataStorageRdb()
         + "APP_INDEX INTEGER, SHORTCUT_INFO TEXT NOT NULL);");
     rdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
     rdbDataManager_->CreateTable();
+
+    BmsRdbConfig bmsVisibleRdbConfig;
+    bmsVisibleRdbConfig.dbName = ServiceConstants::BUNDLE_RDB_NAME;
+    bmsVisibleRdbConfig.tableName = SHORTCUT_VISIBLE_RDB_TABLE_NAME;
+    bmsVisibleRdbConfig.createTableSql = std::string(
+        "CREATE TABLE IF NOT EXISTS "
+        + SHORTCUT_VISIBLE_RDB_TABLE_NAME
+        + "SHORTCUT_ID TEXT NOT NULL, USER_ID INTEGER, "
+        + "APP_INDEX INTEGER, VISIBLE BOOL NOT NULL);");
+    visibleRdbDataManager_ = std::make_shared<RdbDataManager>(bmsRdbConfig);
+    visibleRdbDataManager_->CreateTable();
 }
 
 ShortcutDataStorageRdb::~ShortcutDataStorageRdb()
@@ -226,6 +239,105 @@ void ShortcutDataStorageRdb::GetDesktopShortcutInfosByDefaultUserId(std::vector<
         from_json(jsonObject, shortcutInfo);
         shortcutInfos.emplace_back(shortcutInfo);
     } while (absSharedResultSet->GoToNextRow() == NativeRdb::E_OK);
+}
+
+std::optional<bool> ShortcutDataStorageRdb::GetShortcutVisibleStatus(
+    const std::string &bundleName, const std::string &shortcutId, int32_t userId, int32_t appIndex) const
+{
+    if (bundleName.empty() || shortcutId.empty()) {
+        APP_LOGE("bundleName or shortcutId is empty");
+        return std::nullopt;
+    }
+    NativeRdb::AbsRdbPredicates absRdbPredicates(SHORTCUT_RDB_TABLE_NAME);
+    absRdbPredicates.EqualTo(BUNDLE_NAME, bundleName);
+    absRdbPredicates.EqualTo(SHORTCUT_ID, shortcutId);
+    absRdbPredicates.EqualTo(USER_ID, std::to_string(userId));
+    absRdbPredicates.EqualTo(APP_INDEX, std::to_string(appIndex));
+    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    if (absSharedResultSet == nullptr) {
+        APP_LOGE("absSharedResultSet is null");
+        return std::nullopt;
+    }
+    ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
+    auto ret = absSharedResultSet->GoToFirstRow();
+    if (ret != NativeRdb::E_OK) {
+        APP_LOGE("GoToFirstRow failed, ret: %{public}d", ret);
+        return std::nullopt;;
+    }
+    std::string value;
+    ret = absSharedResultSet->GetString(SHORTCUT_INFO_INDEX, value);
+    if (ret != NativeRdb::E_OK) {
+        APP_LOGE("GetString shortcutInfo failed, ret: %{public}d", ret);
+        return std::nullopt;
+    }
+    nlohmann::json jsonObject = nlohmann::json::parse(value, nullptr, false);
+    if (jsonObject.is_discarded()) {
+        APP_LOGE("Shortcut jsonObject is discarded");
+        return std::nullopt;
+    }
+    bool isVisible = true;
+    if (jsonObject.contains("visible") && jsonObject.at("visible").is_boolean()) {
+        return jsonObject.at("visible").get<bool>();
+    }
+    APP_LOGE("jsonObject not contains visible.");
+    return std::nullopt;
+}
+
+bool ShortcutDataStorageRdb::IsShortcutExist(const std::string &id, int32_t appIndex)
+{
+    if (rdbDataManager_ == nullptr) {
+        APP_LOGE("rdbDataManager is null");
+        return false;
+    }
+    NativeRdb::AbsRdbPredicates absRdbPredicates(SHORTCUT_VISIBLE_RDB_TABLE_NAME);
+    absRdbPredicates.EqualTo(SHORTCUT_ID, id);
+    absRdbPredicates.EqualTo(APP_INDEX, appIndex);
+    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    if (absSharedResultSet == nullptr) {
+        APP_LOGE("absSharedResultSet is null.");
+        return false;
+    }
+    return true;
+}
+
+bool ShortcutDataStorageRdb::SetShortcutIsVisible(
+    const std::string &id, bool visible, int32_t appIndex, const std::string &bundleName, int32_t userId)
+{
+    if (visibleRdbDataManager_ == nullptr) {
+        APP_LOGE("visibleRdbDataManager_ is null");
+        return false;
+    }
+    NativeRdb::AbsRdbPredicates absRdbPredicates(SHORTCUT_VISIBLE_RDB_TABLE_NAME);
+    absRdbPredicates.EqualTo(SHORTCUT_ID, id);
+    absRdbPredicates.EqualTo(APP_INDEX, appIndex);
+    absRdbPredicates.EqualTo(BUNDLE_NAME, bundleName);
+    absRdbPredicates.EqualTo(USER_ID, userId);
+    auto absSharedResultSet = visibleRdbDataManager_->QueryData(absRdbPredicates);
+    if (absSharedResultSet->GoToFirstRow() == NativeRdb::E_OK) {
+        NativeRdb::ValuesBucket updateValues;
+        updateValues.PutBool(VISIBLE, visible);
+        return visibleRdbDataManager_->UpdateData(updateValues, absRdbPredicates);
+    } else {
+        return false;
+    }
+}
+
+bool ShortcutDataStorageRdb::SaveStorageShortcutInfo(const ShortcutInfo &shortcutInfo, int32_t userId, bool visible)
+{
+    if (visibleRdbDataManager_ == nullptr) {
+        APP_LOGE("visibleRdbDataManager_ is null");
+        return false;
+    }
+    
+    NativeRdb::ValuesBucket valuesBucket;
+    valuesBucket.PutString(BUNDLE_NAME, shortcutInfo.bundleName);
+    valuesBucket.PutString(SHORTCUT_ID, shortcutInfo.id);
+    valuesBucket.PutInt(USER_ID, userId);
+    valuesBucket.PutInt(APP_INDEX, shortcutInfo.appIndex);
+    valuesBucket.PutBool(VISIBLE, visible);
+    bool ret = visibleRdbDataManager_->InsertData(valuesBucket);
+    APP_LOGD("SaveStorageShortcutInfo %{public}d", ret);
+    return ret;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

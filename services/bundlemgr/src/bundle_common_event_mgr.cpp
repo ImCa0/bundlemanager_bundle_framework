@@ -49,6 +49,8 @@ constexpr const char* ASSET_ACCESS_GROUPS = "assetAccessGroups";
 constexpr const char* DEVELOPERID = "developerId";
 constexpr const char* CHANGE_DEFAULT_APPLICATION = "ohos.permission.CHANGE_DEFAULT_APPLICATION";
 constexpr const char* UTD_IDS = "utdIds";
+constexpr const char* BUNDLE_NAME = "bundleName";
+constexpr const char* USER_ID = "userId";
 }
 
 BundleCommonEventMgr::BundleCommonEventMgr()
@@ -349,6 +351,22 @@ void BundleCommonEventMgr::NotifyPluginEvents(const NotifyBundleEvents &event,
         dataMgr->NotifyPluginEventCallback(commonData);
         LOG_I(BMS_TAG_DEFAULT, "pluginEventBack end");
     }
+}
+
+void BundleCommonEventMgr::NotifyShortcutVisibleChanged(const std::string &bundlename, int32_t userId, int32_t appIndex)
+{
+    OHOS::AAFwk::Want want;
+    want.SetAction(BUNDLE_RESOURCES_CHANGED);
+    want.SetParam(BUNDLE_NAME, bundlename);
+    want.SetParam(USER_ID, userId);
+    want.SetParam(APP_INDEX, appIndex);
+    EventFwk::CommonEventData commonData { want };
+    EventFwk::CommonEventPublishInfo publishInfo;
+    std::string identity = IPCSkeleton::ResetCallingIdentity();
+    if (!EventFwk::CommonEventManager::PublishCommonEvent(commonData, publishInfo)) {
+        APP_LOGE("PublishCommonEvent failed");
+    }
+    IPCSkeleton::SetCallingIdentity(identity);
 }
 } // AppExecFwk
 } // OHOS

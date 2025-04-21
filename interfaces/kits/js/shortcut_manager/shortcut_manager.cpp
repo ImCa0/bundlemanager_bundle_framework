@@ -278,5 +278,45 @@ napi_value GetAllDesktopShortcutInfo(napi_env env, napi_callback_info info)
     APP_LOGD("Call GetAllDesktopShortcutInfo done");
     return promise;
 }
+
+bool InnerSetShortcutIsVisible(const std::string &id, bool visible)
+{
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("Can not get iBundleMgr");
+        return ERR_APPEXECFWK_SERVICE_NOT_READY;
+    }
+    return iBundleMgr->SetShortcutIsVisible(id, visible);
+}
+
+napi_value SetShortcutIsVisible(napi_env env, napi_value value)
+{
+    APP_LOGD("Napi begin SetShortcutIsVisible");
+    NapiArg args(env, value);
+    if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_TWO)) {
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+
+    std::string id;
+    bool visible = true;
+
+    if (!CommonFunc::ParseString(env, args[ARGS_POS_ZERO], id)) {
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, "id", TYPE_STRING);
+        return nullptr;
+    }
+
+    if (!CommonFunc::ParseBool(env, args[ARGS_POS_ONE], visible)) {
+        BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, "visible", TYPE_BOOLEAN);
+        return nullptr;
+    }
+
+    bool result = InnerSetShortcutIsVisible(id, visible);
+
+    napi_value returnValue;
+    napi_get_value_bool(env, result, &returnValue);
+    return returnValue;
+}
+
 } // AppExecFwk
 } // OHOS
