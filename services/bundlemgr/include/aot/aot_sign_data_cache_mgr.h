@@ -38,7 +38,7 @@ public:
     void AddSignDataForSysComp(const AOTArgs &aotArgs, const std::vector<uint8_t> &signData,
         const ErrCode ret);
     void AddSignDataForHap(const AOTArgs &aotArgs, const uint32_t versionCode,
-        const std::vector<uint8_t> &pendSignData, const ErrCode ret);
+        const std::vector<uint8_t> &signData, const ErrCode ret);
 private:
     AOTSignDataCacheMgr() = default;
     ~AOTSignDataCacheMgr() = default;

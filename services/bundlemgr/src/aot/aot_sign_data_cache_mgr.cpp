@@ -30,30 +30,6 @@ AOTSignDataCacheMgr& AOTSignDataCacheMgr::GetInstance()
     return signDataCacheMgr;
 }
 
-void AOTSignDataCacheMgr::AddSignDataForHap(const AOTArgs &aotArgs, const uint32_t versionCode,
-    const std::vector<uint8_t> &signData, const ErrCode ret)
-{
-    if (!isLocked_ || ret != ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE || signData.empty()) {
-        return;
-    }
-    if (aotArgs.bundleName.empty() || aotArgs.moduleName.empty()) {
-        APP_LOGE("empty bundle or/and module name");
-        return;
-    }
-    std::lock_guard<std::mutex> lock(mutex_);
-    hapSignData_.emplace_back(HapSignData{versionCode, aotArgs.bundleName, aotArgs.moduleName, signData});
-}
-
-void AOTSignDataCacheMgr::AddSignDataForSysComp(const AOTArgs &aotArgs, const std::vector<uint8_t> &signData,
-    const ErrCode ret)
-{
-    if (!isLocked_ || ret != ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE || signData.empty()) {
-        return;
-    }
-    std::lock_guard<std::mutex> lock(mutex_);
-    sysCompSignData_[aotArgs.anFileName] = signData;
-}
-
 void AOTSignDataCacheMgr::RegisterScreenUnlockListener()
 {
     EventFwk::MatchingSkills matchingSkill;
@@ -67,6 +43,30 @@ void AOTSignDataCacheMgr::RegisterScreenUnlockListener()
         return;
     }
     APP_LOGI_NOFUNC("AOT register screen unlock event success");
+}
+
+void AOTSignDataCacheMgr::AddSignDataForSysComp(const AOTArgs &aotArgs, const std::vector<uint8_t> &signData,
+    const ErrCode ret)
+{
+    if (!isLocked_ || ret != ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE || signData.empty()) {
+        return;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    sysCompSignData_[aotArgs.anFileName] = signData;
+}
+
+void AOTSignDataCacheMgr::AddSignDataForHap(const AOTArgs &aotArgs, const uint32_t versionCode,
+    const std::vector<uint8_t> &signData, const ErrCode ret)
+{
+    if (!isLocked_ || ret != ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE || signData.empty()) {
+        return;
+    }
+    if (aotArgs.bundleName.empty() || aotArgs.moduleName.empty()) {
+        APP_LOGE("empty bundle or/and module name");
+        return;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    hapSignData_.emplace_back(HapSignData{versionCode, aotArgs.bundleName, aotArgs.moduleName, signData});
 }
 
 void AOTSignDataCacheMgr::UnregisterScreenUnlockEvent()

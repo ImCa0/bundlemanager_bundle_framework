@@ -308,6 +308,7 @@ void AOTHandler::ClearArkCacheDir() const
 {
     // to do, keep dir, only del files
     (void)InstalldClient::GetInstance()->RemoveDir(SYS_COMP_AN_DIR);
+
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
         APP_LOGE("dataMgr is null");

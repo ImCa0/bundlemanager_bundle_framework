@@ -188,7 +188,7 @@ void AOTExecutor::MapSysCompArgs(const AOTArgs &aotArgs, std::unordered_map<std:
     argsMap.emplace(ABC_PATH, aotArgs.sysCompPath);
     argsMap.emplace(AN_FILE_NAME, aotArgs.anFileName);
     uid_t uid = getuid();
-    if (uid < 0 || uid > UINT32_MAX) {
+    if (uid > UINT32_MAX) {
         APP_LOGE_NOFUNC("invalid uid");
         return;
     }
@@ -273,7 +273,7 @@ ErrCode AOTExecutor::StartAOTCompiler(const AOTArgs &aotArgs, std::vector<uint8_
     } else {
         MapHapArgs(aotArgs, argsMap);
         std::string aotFilePath = ServiceConstants::ARK_CACHE_PATH + aotArgs.bundleName;
-        int32_t ret = InstalldHostImpl().Mkdir(aotFilePath, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH,
+        ErrCode ret = InstalldHostImpl().Mkdir(aotFilePath, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH,
             aotArgs.bundleUid, aotArgs.bundleGid);
         if (ret != ERR_OK) {
             APP_LOGE("make aot file output directory fail");
