@@ -191,7 +191,7 @@ std::string AOTArgs::ToString() const
         + ", isScreenOff = " + std::to_string(isScreenOff)
         + ", isEnableBaselinePgo = " + std::to_string(isEnableBaselinePgo)
         + ", codeLanguage = " + codeLanguage
-        + ", isSysComp = " + std::to_string(isSysComp)
+        + ", isSysComp = " + (isSysComp ? "true" : "false")
         + ", sysCompPath = " + sysCompPath + "]";
     ret.append(" hspVector = ");
     for (const auto &hspInfo : hspVector) {

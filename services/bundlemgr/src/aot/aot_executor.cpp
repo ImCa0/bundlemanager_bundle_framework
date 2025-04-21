@@ -181,6 +181,20 @@ nlohmann::json AOTExecutor::GetSubjectInfo(const AOTArgs &aotArgs) const
     return subject;
 }
 
+void AOTExecutor::MapSysCompArgs(const AOTArgs &aotArgs, std::unordered_map<std::string, std::string> &argsMap)
+{
+    APP_LOGI("MapSysCompArgs, args %{public}s", aotArgs.ToString().c_str());
+    argsMap.emplace(IS_SYS_COMP, IS_SYS_COMP_TRUE);
+    argsMap.emplace(ABC_PATH, aotArgs.sysCompPath);
+    argsMap.emplace(AN_FILE_NAME, aotArgs.anFileName);
+    uid_t uid = getuid();
+    if (uid < 0 || uid > UINT32_MAX) {
+        APP_LOGE("inlaid uid");
+        return;
+    }
+    argsMap.emplace(PROCESS_UID, DecToHex(uid));
+}
+
 void AOTExecutor::MapHapArgs(const AOTArgs &aotArgs, std::unordered_map<std::string, std::string> &argsMap)
 {
     APP_LOGI("ExecuteInCompilerServiceProcess, args %{public}s", aotArgs.ToString().c_str());
@@ -217,20 +231,6 @@ void AOTExecutor::MapHapArgs(const AOTArgs &aotArgs, std::unordered_map<std::str
     for (const auto &arg : argsMap) {
         APP_LOGI("%{public}s: %{public}s", arg.first.c_str(), arg.second.c_str());
     }
-}
-
-void MapSysCompArgs(const AOTArgs &aotArgs, std::unordered_map<std::string, std::string> &argsMap)
-{
-    APP_LOGI("MapSysCompArgs, args %{public}s", aotArgs.ToString().c_str());
-    argsMap.emplace(IS_SYS_COMP, IS_SYS_COMP_TRUE);
-    argsMap.emplace(ABC_PATH, aotArgs.sysCompPath);
-    argsMap.emplace(AN_FILE_NAME, aotArgs.anFileName);
-    uid_t uid = getuid();
-    if (uid < 0 || uid > UINT32_MAX) {
-        APP_LOGE("inlaid uid");
-        return;
-    }
-    argsMap.emplace(PROCESS_UID, DecToHex(uid));
 }
 
 ErrCode AOTExecutor::PendSignAOT(const std::string &anFileName, const std::vector<uint8_t> &signData) const

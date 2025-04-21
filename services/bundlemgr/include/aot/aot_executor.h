@@ -49,8 +49,8 @@ private:
         uint32_t &offset, uint32_t &length) const;
     ErrCode PrepareArgs(const AOTArgs &aotArgs, AOTArgs &completeArgs) const;
     nlohmann::json GetSubjectInfo(const AOTArgs &aotArgs) const;
-    void MapHapArgs(const AOTArgs &aotArgs, std::unordered_map<std::string, std::string> &argsMap);
     void MapSysCompArgs(const AOTArgs &aotArgs, std::unordered_map<std::string, std::string> &argsMap);
+    void MapHapArgs(const AOTArgs &aotArgs, std::unordered_map<std::string, std::string> &argsMap);
     ErrCode EnforceCodeSign(const std::string &anFileName, const std::vector<uint8_t> &signData) const;
     ErrCode StartAOTCompiler(const AOTArgs &aotArgs, std::vector<uint8_t> &signData);
     void InitState(const AOTArgs &aotArgs);
