@@ -323,6 +323,11 @@ bool BundleUserMgrHostImpl::GetAllPreInstallBundleInfos(
     std::unordered_set<std::string> disallowSet= disallowList.empty() ? std::unordered_set<std::string>() :
         std::unordered_set<std::string>(disallowList.begin(), disallowList.end());
     for (auto &preInfo : allPreInstallBundleInfos) {
+        bool u1Enable = preInfo.GetU1Enable();
+        if (u1Enable && userId != Constants::U1) {
+            APP_LOGI("BundleName is u1enable %{public}s", preInfo.GetBundleName().c_str());
+            continue;
+        }
         InnerBundleInfo innerBundleInfo;
         if (dataMgr->FetchInnerBundleInfo(preInfo.GetBundleName(), innerBundleInfo)
             && innerBundleInfo.IsSingleton()) {
