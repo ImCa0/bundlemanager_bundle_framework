@@ -683,6 +683,20 @@ bool BundleResourceManager::DeleteNotExistResourceInfo()
     return bundleResourceRdb_->DeleteNotExistResourceInfo();
 }
 
+bool BundleResourceManager::GetExtensionAbilityResourceInfo(const std::string &bundleName,
+    const ExtensionAbilityType extensionAbilityType, const uint32_t flags,
+    std::vector<LauncherAbilityResourceInfo> &extensionAbilityResourceInfo, const int32_t appIndex)
+{
+    APP_LOGD("start, bundleName:%{public}s", bundleName.c_str());
+    uint32_t resourceFlags = CheckResourceFlags(flags);
+    if (bundleResourceRdb_->GetExtensionAbilityResourceInfo(bundleName, extensionAbilityType, resourceFlags,
+        extensionAbilityResourceInfo, appIndex)) {
+        return true;
+    }
+    APP_LOGE_NOFUNC("%{public}s not exist in resource rdb", bundleName.c_str());
+    return false;
+}
+
 void BundleResourceManager::ProcessResourceInfoNoNeedToParseOtherIcon(std::vector<ResourceInfo> &resourceInfos)
 {
     size_t size = resourceInfos.size();
