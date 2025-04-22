@@ -938,6 +938,40 @@ ErrCode BundleMgrHostImpl::QueryAbilityInfosV9(
     return res;
 }
 
+ErrCode BundleMgrHostImpl::GetAbilityInfos(
+    const std::string &uri, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "start GetAbilityInfos, uri : %{public}s, flags : %{public}d, userId : %{public}d",
+        uri.c_str(), flags, userId);
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    Want want;
+    want.SetUri(uri);
+    auto res = dataMgr->QueryAbilityInfosV9(want, flags, userId, abilityInfos);
+    for (auto &abilityInfo : abilityInfos) {
+        if (!abilityInfo.applicationInfo.name.empty() &&
+            abilityInfo.applicationInfo.labelId > 0) {
+            APP_LOGI("Setting label for bundle: %{public}s, module: %{public}s, labelId: %{public}d",
+                abilityInfo.bundleName.c_str(),
+                abilityInfo.moduleName.c_str(),
+                abilityInfo.applicationInfo.labelId);
+            abilityInfo.applicationInfo.label = GetStringById(abilityInfo.bundleName,
+                abilityInfo.moduleName,
+                abilityInfo.applicationInfo.labelId,
+                userId,
+                Constants::EMPTY_STRING);
+        } else {
+            APP_LOGW("Skip setting label - applicationInfo is empty or invalid for bundle: %{public}s",
+                abilityInfo.bundleName.c_str());
+        }
+    }
+    return res;
+}
+
 ErrCode BundleMgrHostImpl::BatchQueryAbilityInfos(
     const std::vector<Want> &wants, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
 {

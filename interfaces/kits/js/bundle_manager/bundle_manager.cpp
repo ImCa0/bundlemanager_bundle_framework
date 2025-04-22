@@ -69,6 +69,7 @@ constexpr const char* APP_INDEX = "appIndex";
 constexpr const char* SOURCE_PATHS = "sourcePaths";
 constexpr const char* DESTINATION_PATH = "destinationPath";
 constexpr const char* HOST_BUNDLE_NAME = "hostBundleName";
+constexpr const char* URI = "uri";
 const std::string GET_BUNDLE_ARCHIVE_INFO = "GetBundleArchiveInfo";
 const std::string GET_BUNDLE_NAME_BY_UID = "GetBundleNameByUid";
 const std::string GET_APP_CLONE_IDENTITY = "getAppCloneIdentity";
@@ -115,6 +116,8 @@ const std::string GET_ALL_APP_CLONE_BUNDLE_INFO = "GetAllAppCloneBundleInfo";
 const std::string GET_ALL_PLUGIN_INFO = "GetAllPluginInfo";
 const std::string MIGRATE_DATA = "MigrateData";
 const std::string CLONE_BUNDLE_PREFIX = "clone_";
+const std::string GET_ABILITY_INFOS = "GetAbilityInfos";
+const std::string GET_ABILITYINFO_PERMISSIONS = "ohos.permission.GET_ABILITY_INFO";
 constexpr int32_t ENUM_ONE = 1;
 constexpr int32_t ENUM_TWO = 2;
 constexpr int32_t ENUM_THREE = 3;
@@ -980,6 +983,21 @@ static ErrCode InnerGetAbilityLabel(const std::string &bundleName, const std::st
     return CommonFunc::ConvertErrCode(ret);
 }
 
+static ErrCode InnerGetAbilityInfos(const std::string &uri,
+    int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
+{
+    APP_LOGE_NOFUNC("begin InnerGetAbilityInfos");
+    auto iBundleMgr = CommonFunc::GetBundleMgr();
+    if (iBundleMgr == nullptr) {
+        APP_LOGE("iBundleMgr is null");
+        return ERROR_BUNDLE_SERVICE_EXCEPTION;
+    }
+    ErrCode ret = iBundleMgr->GetAbilityInfos(uri, flags, userId, abilityInfos);
+    APP_LOGD("GetAbilityInfos ErrCode : %{public}d", ret);
+    APP_LOGE_NOFUNC("end InnerGetAbilityInfos");
+    return CommonFunc::ConvertErrCode(ret);
+}
+
 #ifdef BUNDLE_FRAMEWORK_GET_ABILITY_ICON_ENABLED
 static std::shared_ptr<Media::PixelMap> LoadImageFile(const uint8_t *data, size_t len)
 {
@@ -1149,6 +1167,58 @@ void QueryAbilityInfosComplete(napi_env env, napi_status status, void *data)
     }
     APP_LOGI_NOFUNC("QueryAbilityInfosComplete before return");
     CommonFunc::NapiReturnDeferred<AbilityCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
+}
+
+void GetAbilityInfosExec(napi_env env, void *data)
+{
+    GetAbilityCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetAbilityCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    {
+        std::shared_lock<std::shared_mutex> lock(g_cacheMutex);
+        auto item = cache.find(Query(asyncCallbackInfo->uri,
+            GET_ABILITY_INFOS, asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
+        if (item != cache.end()) {
+            asyncCallbackInfo->isSavedInCache = true;
+            APP_LOGD("has cache, no need to query from host");
+            return;
+        }
+    }
+    asyncCallbackInfo->err = InnerGetAbilityInfos(asyncCallbackInfo->uri, asyncCallbackInfo->flags,
+        asyncCallbackInfo->userId, asyncCallbackInfo->abilityInfos);
+}
+
+void GetAbilityInfosComplete(napi_env env, napi_status status, void *data)
+{
+    GetAbilityCallbackInfo *asyncCallbackInfo = reinterpret_cast<GetAbilityCallbackInfo *>(data);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return;
+    }
+    std::unique_ptr<GetAbilityCallbackInfo> callbackPtr {asyncCallbackInfo};
+    napi_value result[2] = {0};
+    if (asyncCallbackInfo->err == NO_ERROR) {
+        NAPI_CALL_RETURN_VOID(env, napi_get_null(env, &result[0]));
+        if (asyncCallbackInfo->isSavedInCache) {
+            std::shared_lock<std::shared_mutex> lock(g_cacheMutex);
+            auto item = cache.find(Query(asyncCallbackInfo->uri,
+                GET_ABILITY_INFOS, asyncCallbackInfo->flags, asyncCallbackInfo->userId, env));
+            if (item == cache.end()) {
+                APP_LOGE("cannot find result in cache");
+                return;
+            }
+            NAPI_CALL_RETURN_VOID(env, napi_get_reference_value(env, item->second, &result[1]));
+        } else {
+            NAPI_CALL_RETURN_VOID(env, napi_create_array(env, &result[1]));
+            CommonFunc::ConvertAbilityInfos(env, asyncCallbackInfo->abilityInfos, result[1]);
+        }
+    } else {
+        result[0] = BusinessError::CreateCommonError(env, asyncCallbackInfo->err,
+            GET_ABILITY_INFOS, GET_ABILITYINFO_PERMISSIONS);
+    }
+    CommonFunc::NapiReturnDeferred<GetAbilityCallbackInfo>(env, asyncCallbackInfo, result, ARGS_SIZE_TWO);
 }
 
 napi_value QueryAbilityInfos(napi_env env, napi_callback_info info)
@@ -5816,6 +5886,61 @@ napi_value MigrateData(napi_env env, napi_callback_info info)
         env, asyncCallbackInfo.get(), MIGRATE_DATA, MigrateDataExec, MigrateDataComplete);
     asyncCallbackInfo.release();
     APP_LOGI("call MigrateData done");
+    return promise;
+}
+
+napi_value GetAbilityInfos(napi_env env, napi_callback_info info)
+{
+    APP_LOGI_NOFUNC("napi GetAbilityInfos");
+    NapiArg args(env, info);
+    if (!args.Init(ARGS_SIZE_TWO, ARGS_SIZE_FOUR)) {
+        APP_LOGE("param count invalid");
+        BusinessError::ThrowTooFewParametersError(env, ERROR_PARAM_CHECK_ERROR);
+        return nullptr;
+    }
+    GetAbilityCallbackInfo *asyncCallbackInfo = new (std::nothrow) GetAbilityCallbackInfo(env);
+    if (asyncCallbackInfo == nullptr) {
+        APP_LOGE("asyncCallbackInfo is null");
+        return nullptr;
+    }
+    asyncCallbackInfo->userId = IPCSkeleton::GetCallingUid() / Constants::BASE_USER_RANGE;
+    std::unique_ptr<GetAbilityCallbackInfo> callbackPtr {asyncCallbackInfo};
+    for (size_t i = 0; i < args.GetMaxArgc(); ++i) {
+        napi_valuetype valueType = napi_undefined;
+        napi_typeof(env, args[i], &valueType);
+        if ((i == ARGS_POS_ZERO) && (valueType == napi_string)) {
+            // parse uri with parameter
+            if (!CommonFunc::ParseString(env, args[i], asyncCallbackInfo->uri)) {
+                APP_LOGE("uri %{public}s invalid", asyncCallbackInfo->uri.c_str());
+                BusinessError::ThrowParameterTypeError(env, ERROR_PARAM_CHECK_ERROR, URI, TYPE_STRING);
+                return nullptr;
+            }
+        } else if ((i == ARGS_POS_ONE) && (valueType == napi_number)) {
+            CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->flags);
+        } else if (i == ARGS_POS_TWO) {
+            if (valueType == napi_function) {
+                NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+                break;
+            }
+            if (!CommonFunc::ParseInt(env, args[i], asyncCallbackInfo->userId)) {
+                APP_LOGW("Parse userId failed, set this parameter to the caller userId");
+            }
+        } else if (i == ARGS_POS_THREE) {
+            if (valueType == napi_function) {
+                NAPI_CALL(env, napi_create_reference(env, args[i], NAPI_RETURN_ONE, &asyncCallbackInfo->callback));
+            }
+            break;
+        } else {
+            APP_LOGE("param check error");
+            std::string errMsg = PARAM_TYPE_CHECK_ERROR_WITH_POS + std::to_string(i + 1);
+            BusinessError::ThrowError(env, ERROR_PARAM_CHECK_ERROR, errMsg);
+            return nullptr;
+        }
+    }
+    auto promise = CommonFunc::AsyncCallNativeMethod<GetAbilityCallbackInfo>(
+        env, asyncCallbackInfo, GET_ABILITY_INFOS, GetAbilityInfosExec, GetAbilityInfosComplete);
+    callbackPtr.release();
+    APP_LOGI_NOFUNC("napi GetAbilityInfos end");
     return promise;
 }
 } // namespace AppExecFwk
