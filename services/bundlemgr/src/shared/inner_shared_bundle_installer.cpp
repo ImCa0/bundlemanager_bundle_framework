@@ -36,7 +36,7 @@ constexpr const char* DEBUG_APP_IDENTIFIER = "DEBUG_LIB_ID";
 InnerSharedBundleInstaller::InnerSharedBundleInstaller(const std::string &path)
     : sharedBundlePath_(path), bundleInstallChecker_(std::make_unique<BundleInstallChecker>())
 {
-    APP_LOGI("inner shared bundle installer instance is created");
+    APP_LOGI("inner shared bundle installer instance is created.");
 }
 
 InnerSharedBundleInstaller::~InnerSharedBundleInstaller()
