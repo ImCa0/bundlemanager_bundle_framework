@@ -3466,7 +3466,7 @@ HWTEST_F(BmsDataMgrTest, AddNewModuleInfo_0001, Function | SmallTest | Level0)
     InnerBundleInfo newInfo;
     InnerBundleInfo oldInfo;
     auto dataMgr = GetDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
+    ASSERT_NE(dataMgr, nullptr);
     auto ret = dataMgr->AddNewModuleInfo(bundleName, newInfo, oldInfo);
     EXPECT_FALSE(ret);
 
@@ -3512,7 +3512,7 @@ HWTEST_F(BmsDataMgrTest, RemoveModuleInfo_0002, Function | SmallTest | Level0)
     std::string modulePackage = "";
     std::string bundleName = "test";
     auto dataMgr = GetDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
+    ASSERT_NE(dataMgr, nullptr);
 
     InnerBundleInfo info;
     BundleInfo bundleInfo;
@@ -3540,7 +3540,7 @@ HWTEST_F(BmsDataMgrTest, RemoveHspModuleByVersionCode_0002, Function | SmallTest
     int32_t versionCode = 10;
     std::string bundleName = "test";
     auto dataMgr = GetDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
+    ASSERT_NE(dataMgr, nullptr);
     BundleInfo bundleInfo;
     ApplicationInfo applicationInfo;
     applicationInfo.name = bundleName;
@@ -3653,7 +3653,7 @@ HWTEST_F(BmsDataMgrTest, DeleteSharedBundleInfo_0001, Function | SmallTest | Lev
     info.SetBaseBundleInfo(bundleInfo);
     info.SetBaseApplicationInfo(applicationInfo);
     auto dataMgr = GetDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
+    ASSERT_NE(dataMgr, nullptr);
     dataMgr->UpdateBundleInstallState(bundleName, InstallState::INSTALL_START);
     dataMgr->AddInnerBundleInfo(bundleName, info);
     auto ret = dataMgr->DeleteSharedBundleInfo(bundleName);
@@ -3671,7 +3671,7 @@ HWTEST_F(BmsDataMgrTest, GetModuleUpgradeFlag_0001, Function | SmallTest | Level
     std::string bundleName = "";
     std::string moduleName = "";
     auto dataMgr = GetDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
+    ASSERT_NE(dataMgr, nullptr);
     auto ret = dataMgr->GetModuleUpgradeFlag(bundleName, moduleName);
     EXPECT_FALSE(ret);
 
@@ -3703,7 +3703,7 @@ HWTEST_F(BmsDataMgrTest, GetBundleStats_0001, Function | SmallTest | Level0)
     int32_t appIndex = 10;
     uint32_t statFlag = 20;
     auto dataMgr = GetDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
+    ASSERT_NE(dataMgr, nullptr);
 
     InnerBundleInfo info;
     dataMgr->UpdateBundleInstallState(bundleName, InstallState::INSTALL_START);
@@ -3729,7 +3729,7 @@ HWTEST_F(BmsDataMgrTest, SetAbilityEnabled_0001, Function | SmallTest | Level0)
     info.SetBaseBundleInfo(bundleInfo);
     info.SetBaseApplicationInfo(applicationInfo);
     auto dataMgr = GetDataMgr();
-    EXPECT_NE(dataMgr, nullptr);
+    ASSERT_NE(dataMgr, nullptr);
 
     AbilityInfo abilityInfo;
     abilityInfo.bundleName = bundleName;
