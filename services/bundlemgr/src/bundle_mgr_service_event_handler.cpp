@@ -31,6 +31,7 @@
 #include "bundle_scanner.h"
 #ifdef CONFIG_POLOCY_ENABLE
 #include "config_policy_utils.h"
+
 #endif
 #include "directory_ex.h"
 #if defined (BUNDLE_FRAMEWORK_SANDBOX_APP) && defined (DLP_PERMISSION_ENABLE)

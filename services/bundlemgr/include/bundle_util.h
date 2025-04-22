@@ -226,6 +226,9 @@ public:
     static bool StrToUint32(const std::string &str, uint32_t &value);
     static std::string ExtractStringFromJson(nlohmann::json &jsonObject, const std::string &key);
     static std::unordered_map<std::string, std::string> ParseMapFromJson(const std::string &jsonStr);
+    static void SetBit(uint8_t &num, const uint8_t pos);
+    static void ResetBit(uint8_t &num, const uint8_t pos);
+    static bool GetBitValue(const uint8_t num, const uint8_t pos);
 private:
     static std::mutex g_mutex;
 };
