@@ -306,8 +306,7 @@ void AOTHandler::HandleInstall(const std::unordered_map<std::string, InnerBundle
 
 void AOTHandler::ClearArkCacheDir() const
 {
-    // to do, keep dir, only del files
-    (void)InstalldClient::GetInstance()->RemoveDir(SYS_COMP_AN_DIR);
+    (void)InstalldClient::GetInstance()->ClearDir(SYS_COMP_AN_DIR);
 
     auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
     if (!dataMgr) {
