@@ -273,16 +273,16 @@ ErrCode AOTExecutor::StartAOTCompiler(const AOTArgs &aotArgs, std::vector<uint8_
     } else {
         MapHapArgs(aotArgs, argsMap);
         std::string aotFilePath = ServiceConstants::ARK_CACHE_PATH + aotArgs.bundleName;
-        ErrCode ret = InstalldHostImpl().Mkdir(aotFilePath, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH,
+        ErrCode result = InstalldHostImpl().Mkdir(aotFilePath, S_IRWXU | S_IRGRP | S_IXGRP | S_IROTH | S_IXOTH,
             aotArgs.bundleUid, aotArgs.bundleGid);
-        if (ret != ERR_OK) {
+        if (result != ERR_OK) {
             APP_LOGE("make aot file output directory fail");
             return ERR_APPEXECFWK_INSTALLD_AOT_EXECUTE_FAILED;
         }
     }
     APP_LOGI("start to aot compiler");
     std::vector<int16_t> fileData;
-    ret = ArkCompiler::AotCompilerClient::GetInstance().AotCompiler(argsMap, fileData);
+    ErrCode ret = ArkCompiler::AotCompilerClient::GetInstance().AotCompiler(argsMap, fileData);
     if (ret == ERR_AOT_COMPILER_SIGN_FAILED) {
         APP_LOGE("aot compiler local signature fail");
         return ERR_APPEXECFWK_INSTALLD_SIGN_AOT_FAILED;

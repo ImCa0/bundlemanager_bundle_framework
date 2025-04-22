@@ -2490,7 +2490,6 @@ ErrCode InstalldHostImpl::ClearDir(const std::string &dir)
         LOG_E(BMS_TAG_INSTALLD, "empty dir");
         return ERR_APPEXECFWK_INSTALLD_PARAM_ERROR;
     }
-
     if (!InstalldOperator::ClearDir(dir)) {
         LOG_E(BMS_TAG_INSTALLD, "ClearDir failed");
         return ERR_APPEXECFWK_INSTALLD_CLEAN_DIR_FAILED;
