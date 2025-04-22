@@ -938,6 +938,51 @@ ErrCode BundleMgrHostImpl::QueryAbilityInfosV9(
     return res;
 }
 
+ErrCode BundleMgrHostImpl::GetAbilityInfos(
+    const std::string &uri, uint32_t flags, std::vector<AbilityInfo> &abilityInfos)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    LOG_D(BMS_TAG_QUERY, "start GetAbilityInfos, uri : %{public}s, flags : %{public}d",
+        uri.c_str(), flags);
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_ABILITY_INFO)) {
+        LOG_E(BMS_TAG_QUERY, "verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_QUERY, "DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    Want want;
+    want.SetUri(uri);
+    auto uid = IPCSkeleton::GetCallingUid();
+    auto res = dataMgr->QueryAbilityInfosV9(want, flags, BundleUtil::GetUserIdByUid(uid), abilityInfos);
+    for (auto &abilityInfo : abilityInfos) {
+        if (!abilityInfo.applicationInfo.name.empty() &&
+            abilityInfo.applicationInfo.labelId > 0) {
+            APP_LOGI("Setting label for bundle: %{public}s, module: %{public}s, labelId: %{public}d",
+                abilityInfo.bundleName.c_str(), abilityInfo.moduleName.c_str(), abilityInfo.applicationInfo.labelId);
+            BundleResourceInfo bundleResourceInfo;
+            auto bundleResourceProxy = GetBundleResourceProxy();
+            if (bundleResourceProxy != nullptr) {
+                bundleResourceProxy->GetBundleResourceInfo(abilityInfo.applicationInfo.bundleName, static_cast<uint32_t>(ResourceFlag::GET_RESOURCE_INFO_ALL),
+                    bundleResourceInfo, abilityInfo.applicationInfo.appIndex);
+                abilityInfo.applicationInfo.label = bundleResourceInfo.label;
+            } else {
+                APP_LOGE("GetBundleResourceProxy failed");
+            }
+        } else {
+            APP_LOGW("Skip setting label - applicationInfo is empty or invalid for bundle: %{public}s",
+                abilityInfo.bundleName.c_str());
+        }
+    }
+    if (res != ERR_OK) {
+        APP_LOGE("GetAbilityInfos failed %{public}d", res);
+        res = ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST;
+    }
+    return res;
+}
+
 ErrCode BundleMgrHostImpl::BatchQueryAbilityInfos(
     const std::vector<Want> &wants, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos)
 {
