@@ -3207,8 +3207,6 @@ void BMSEventHandler::HandlePreInstallException()
     }
     HandlePreInstallAppServiceBundleNamesException(preInstallExceptionMgr, exceptionAppServiceBundleNames);
     HandlePreInstallBundleNamesException(preInstallExceptionMgr, exceptionBundleNames);
-
-    preInstallExceptionMgr->ClearAll();
     LOG_NOFUNC_I(BMS_TAG_DEFAULT, "Pre-install exception information cleared successfully");
 }
 
@@ -3225,9 +3223,9 @@ void BMSEventHandler::HandlePreInstallAppServicePathsException(
         std::vector<std::string> filePaths { pathIter };
         if (OTAInstallSystemHsp(filePaths) != ERR_OK) {
             LOG_NOFUNC_W(BMS_TAG_DEFAULT, "ota install fwk path(%{public}s) error", pathIter.c_str());
+        } else {
+            preInstallExceptionMgr->DeletePreInstallExceptionPath(pathIter);
         }
-
-        preInstallExceptionMgr->DeletePreInstallExceptionPath(pathIter);
     }
 }
 
@@ -3269,9 +3267,9 @@ void BMSEventHandler::HandlePreInstallAppServiceBundleNamesException(
         const auto &preInstallBundleInfo = iter->second;
         if (OTAInstallSystemHsp(preInstallBundleInfo.GetBundlePaths()) != ERR_OK) {
             LOG_NOFUNC_W(BMS_TAG_DEFAULT, "ota install fwk(%{public}s) error", bundleNameIter.c_str());
+        } else {
+            preInstallExceptionMgr->DeletePreInstallExceptionBundleName(bundleNameIter);
         }
-
-        preInstallExceptionMgr->DeletePreInstallExceptionBundleName(bundleNameIter);
     }
 }
 
