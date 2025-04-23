@@ -1759,9 +1759,8 @@ HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0700, Function | SmallTest | Level1)
 HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0800, Function | SmallTest | Level1)
 {
     AOTSignDataCacheMgr &signDataCacheMgr = AOTSignDataCacheMgr::GetInstance();
-    std::string key = "key";
     AppExecFwk::AOTSignDataCacheMgr::HapSignData data;
-    signDataCacheMgr.hapSignDataVector_.emplace_back(key, data);
+    signDataCacheMgr.hapSignDataVector_.emplace_back(data);
     SetPendSignAOTCode(ERR_OK);
     InstalldClient::GetInstance()->installdProxy_ = new (std::nothrow) MockInstalldProxy(nullptr);
     auto ret = signDataCacheMgr.EnforceCodeSign();
@@ -1776,9 +1775,8 @@ HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0800, Function | SmallTest | Level1)
 HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0900, Function | SmallTest | Level1)
 {
     AOTSignDataCacheMgr &signDataCacheMgr = AOTSignDataCacheMgr::GetInstance();
-    std::string key = "key";
     AppExecFwk::AOTSignDataCacheMgr::HapSignData data;
-    signDataCacheMgr.hapSignDataVector_.emplace_back(key, data);
+    signDataCacheMgr.hapSignDataVector_.emplace_back(data);
     SetPendSignAOTCode(ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE);
     InstalldClient::GetInstance()->installdProxy_ = new (std::nothrow) MockInstalldProxy(nullptr);
     auto ret = signDataCacheMgr.EnforceCodeSign();
@@ -1793,9 +1791,8 @@ HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0900, Function | SmallTest | Level1)
 HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_1000, Function | SmallTest | Level1)
 {
     AOTSignDataCacheMgr &signDataCacheMgr = AOTSignDataCacheMgr::GetInstance();
-    std::string key = "key";
     AppExecFwk::AOTSignDataCacheMgr::HapSignData data;
-    signDataCacheMgr.hapSignDataVector_.emplace_back(key, data);
+    signDataCacheMgr.hapSignDataVector_.emplace_back(data);
     SetPendSignAOTCode(ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
     InstalldClient::GetInstance()->installdProxy_ = new (std::nothrow) MockInstalldProxy(nullptr);
     auto ret = signDataCacheMgr.EnforceCodeSign();
