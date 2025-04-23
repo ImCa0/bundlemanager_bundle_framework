@@ -80,6 +80,7 @@ const char* HAP_MODULE_INFO_BUILD_HASH = "buildHash";
 const char* HAP_MODULE_INFO_ISOLATION_MODE = "isolationMode";
 const char* HAP_MODULE_INFO_AOT_COMPILE_STATUS = "aotCompileStatus";
 const char* HAP_MODULE_INFO_COMPRESS_NATIVE_LIBS = "compressNativeLibs";
+const char* HAP_MODULE_INFO_EXTRACT_NATIVE_LIBS = "extractNativeLibs";
 const char* HAP_MODULE_INFO_NATIVE_LIBRARY_FILE_NAMES = "nativeLibraryFileNames";
 const char* HAP_MODULE_INFO_FILE_CONTEXT_MENU = "fileContextMenu";
 const char* HAP_MODULE_INFO_ROUTER_MAP = "routerMap";
@@ -618,6 +619,7 @@ bool HapModuleInfo::ReadFromParcel(Parcel &parcel)
     isolationMode = static_cast<IsolationMode>(parcel.ReadInt32());
     aotCompileStatus = static_cast<AOTCompileStatus>(parcel.ReadInt32());
     compressNativeLibs = parcel.ReadBool();
+    extractNativeLibs = parcel.ReadBool();
     int32_t nativeLibraryFileNamesSize;
     READ_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, nativeLibraryFileNamesSize);
     CONTAINER_SECURITY_VERIFY(parcel, nativeLibraryFileNamesSize, &nativeLibraryFileNames);
@@ -763,6 +765,7 @@ bool HapModuleInfo::Marshalling(Parcel &parcel) const
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(isolationMode));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, static_cast<int32_t>(aotCompileStatus));
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, compressNativeLibs);
+    WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Bool, parcel, extractNativeLibs);
     WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(Int32, parcel, nativeLibraryFileNames.size());
     for (auto &fileName : nativeLibraryFileNames) {
         WRITE_PARCEL_AND_RETURN_FALSE_IF_FAIL(String16, parcel, Str8ToStr16(fileName));
@@ -837,6 +840,7 @@ void to_json(nlohmann::json &jsonObject, const HapModuleInfo &hapModuleInfo)
         {HAP_MODULE_INFO_ISOLATION_MODE, hapModuleInfo.isolationMode},
         {HAP_MODULE_INFO_AOT_COMPILE_STATUS, hapModuleInfo.aotCompileStatus},
         {HAP_MODULE_INFO_COMPRESS_NATIVE_LIBS, hapModuleInfo.compressNativeLibs},
+        {HAP_MODULE_INFO_EXTRACT_NATIVE_LIBS, hapModuleInfo.extractNativeLibs},
         {HAP_MODULE_INFO_NATIVE_LIBRARY_FILE_NAMES, hapModuleInfo.nativeLibraryFileNames},
         {HAP_MODULE_INFO_FILE_CONTEXT_MENU, hapModuleInfo.fileContextMenu},
         {HAP_MODULE_INFO_ROUTER_MAP, hapModuleInfo.routerMap},
@@ -1199,6 +1203,12 @@ void from_json(const nlohmann::json &jsonObject, HapModuleInfo &hapModuleInfo)
         jsonObjectEnd,
         HAP_MODULE_INFO_COMPRESS_NATIVE_LIBS,
         hapModuleInfo.compressNativeLibs,
+        false,
+        parseResult);
+    BMSJsonUtil::GetBoolValueIfFindKey(jsonObject,
+        jsonObjectEnd,
+        HAP_MODULE_INFO_EXTRACT_NATIVE_LIBS,
+        hapModuleInfo.extractNativeLibs,
         false,
         parseResult);
     GetValueIfFindKey<std::vector<std::string>>(jsonObject,

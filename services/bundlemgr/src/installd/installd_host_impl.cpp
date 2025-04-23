@@ -1802,7 +1802,7 @@ ErrCode InstalldHostImpl::VerifyCodeSignatureForHap(const CodeSignatureParam &co
         return ret;
     }
     uint32_t codeSignFlag = 0;
-    if (!codeSignatureParam.isCompressNativeLibrary) {
+    if (!codeSignatureParam.isCompressNativeLibrary && !codeSignatureParam.isExtractNativeLibrary) {
         codeSignFlag |= Security::CodeSign::CodeSignInfoFlag::IS_UNCOMPRESSED_NATIVE_LIBS;
     }
     if (codeSignatureParam.signatureFileDir.empty()) {

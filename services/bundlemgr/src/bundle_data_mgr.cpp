@@ -8792,6 +8792,7 @@ void BundleDataMgr::ConvertServiceHspToSharedBundleInfo(const InnerBundleInfo &i
             baseSharedBundleInfo.nativeLibraryPath = hapModule.nativeLibraryPath;
             baseSharedBundleInfo.hapPath = hapModule.hapPath;
             baseSharedBundleInfo.compressNativeLibs = hapModule.compressNativeLibs;
+            baseSharedBundleInfo.extractNativeLibs = hapModule.extractNativeLibs;
             baseSharedBundleInfo.nativeLibraryFileNames = hapModule.nativeLibraryFileNames;
             baseSharedBundleInfos.emplace_back(baseSharedBundleInfo);
         }

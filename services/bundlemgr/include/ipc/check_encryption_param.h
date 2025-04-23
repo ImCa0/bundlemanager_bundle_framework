@@ -37,6 +37,7 @@ struct CodeCryptoHapInfo {
 
 struct CheckEncryptionParam : public Parcelable {
     bool isCompressNativeLibrary = false;
+    bool isExtractNativeLibrary = false;
     InstallBundleType installBundleType = InstallBundleType::HAP;
     int32_t bundleId = -1;
     std::string modulePath;

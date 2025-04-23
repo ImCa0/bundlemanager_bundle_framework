@@ -58,6 +58,7 @@ private:
     bool isPluginExist_ = false;
     bool isEnterpriseBundle_ = false;
     bool isCompressNativeLibs_ = true;
+    bool isExtractNativeLibs_ = true;
     int32_t userId_ = Constants::INVALID_USERID;
     // the real path or the parent directory of hsp files to be installed.
     std::string bundleName_;

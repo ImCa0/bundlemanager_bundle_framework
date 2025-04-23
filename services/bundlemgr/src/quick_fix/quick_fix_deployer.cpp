@@ -886,7 +886,7 @@ bool QuickFixDeployer::ExtractEncryptedSoFiles(const BundleInfo &bundleInfo, con
     }
     std::string hapPath = iter->hapPath;
     std::string realSoFilesPath;
-    if (iter->compressNativeLibs) {
+    if (iter->compressNativeLibs || iter->extractNativeLibs) {
         realSoFilesPath.append(Constants::BUNDLE_CODE_DIR).append(ServiceConstants::PATH_SEPARATOR)
             .append(bundleInfo.name).append(ServiceConstants::PATH_SEPARATOR).append(nativeLibraryPath)
             .append(ServiceConstants::PATH_SEPARATOR);
@@ -990,7 +990,8 @@ ErrCode QuickFixDeployer::CheckReplaceMode(const AppQuickFix &appQuickFix, const
     std::string moduleName = appQuickFix.deployingAppqfInfo.hqfInfos[0].moduleName;
     LOG_D(BMS_TAG_DEFAULT, "start %{public}s %{public}s", bundleInfo.name.c_str(), moduleName.c_str());
     for (const auto &hapModuleInfo : bundleInfo.hapModuleInfos) {
-        if (hapModuleInfo.moduleName == moduleName && !hapModuleInfo.compressNativeLibs) {
+        if (hapModuleInfo.moduleName == moduleName &&
+            !hapModuleInfo.compressNativeLibs && !hapModuleInfo.extractNativeLibs) {
             LOG_E(BMS_TAG_DEFAULT, "failed: %{public}s %{public}s", bundleInfo.name.c_str(), moduleName.c_str());
             return ERR_BUNDLEMANAGER_QUICK_FIX_REPLACE_MODE_WITH_COMPRESS_LIB_FAILED;
         }

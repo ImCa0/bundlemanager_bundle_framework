@@ -391,7 +391,7 @@ ErrCode InnerSharedBundleInstaller::ExtractSharedBundles(const std::string &bund
         CHECK_RESULT(result, "save hsp file failed %{public}d");
         newInfo.SetModuleHapPath(realHspPath);
     }
-    if (newInfo.IsCompressNativeLibs(moduleName)) {
+    if (newInfo.IsCompressNativeLibs(moduleName) || newInfo.IsExtractNativeLibs(moduleName)) {
         // move so to real path
         result = MoveSoToRealPath(moduleName, versionDir);
         CHECK_RESULT(result, "move so to real path failed %{public}d");
@@ -732,7 +732,8 @@ ErrCode InnerSharedBundleInstaller::ProcessNativeLibrary(
         return ERR_OK;
     }
     isCompressNativeLibs_ = newInfo.IsCompressNativeLibs(moduleName);
-    if (isCompressNativeLibs_) {
+    isExtractNativeLibs_ = newInfo.IsExtractNativeLibs(moduleName);
+    if (isCompressNativeLibs_ || isExtractNativeLibs_) {
         std::string tempNativeLibraryPath = ObtainTempSoPath(moduleName, nativeLibraryPath_);
         if (tempNativeLibraryPath.empty()) {
             APP_LOGE("tempNativeLibraryPath is empty");
@@ -779,6 +780,7 @@ ErrCode InnerSharedBundleInstaller::VerifyCodeSignatureForNativeFiles(const std:
     codeSignatureParam.isCompileSdkOpenHarmony = isCompileSdkOpenHarmony;
     codeSignatureParam.isPreInstalledBundle = isPreInstalledBundle;
     codeSignatureParam.isCompressNativeLibrary = isCompressNativeLibs_;
+    codeSignatureParam.isExtractNativeLibrary = isExtractNativeLibs_;
     return InstalldClient::GetInstance()->VerifyCodeSignature(codeSignatureParam);
 }
 

@@ -366,7 +366,8 @@ ErrCode PluginInstaller::ProcessNativeLibrary(
         return ERR_OK;
     }
     isCompressNativeLibs_ = newInfo.IsCompressNativeLibs(moduleName);
-    if (isCompressNativeLibs_) {
+    isExtractNativeLibs_ = newInfo.IsExtractNativeLibs(moduleName);
+    if (isCompressNativeLibs_ || isExtractNativeLibs_) {
         if (nativeLibraryPath_.empty()) {
             APP_LOGW("nativeLibraryPath is empty");
             return ERR_OK;
@@ -412,6 +413,7 @@ ErrCode PluginInstaller::VerifyCodeSignatureForNativeFiles(const std::string &bu
     codeSignatureParam.isCompileSdkOpenHarmony = isCompileSdkOpenHarmony;
     codeSignatureParam.isPreInstalledBundle = isPreInstalledBundle;
     codeSignatureParam.isCompressNativeLibrary = isCompressNativeLibs_;
+    codeSignatureParam.isExtractNativeLibrary = isExtractNativeLibs_;
     if (InstalldClient::GetInstance()->VerifyCodeSignature(codeSignatureParam) != ERR_OK) {
         return ERR_BUNDLEMANAGER_INSTALL_CODE_SIGNATURE_FAILED;
     }

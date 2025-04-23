@@ -280,6 +280,7 @@ bool PluginBundleInfo::GetHapModuleInfo(const std::string &moduleName,
             hapInfo.cpuAbi = moduleInfo.cpuAbi;
             hapInfo.isLibIsolated = moduleInfo.isLibIsolated;
             hapInfo.compressNativeLibs = moduleInfo.compressNativeLibs;
+            hapInfo.extractNativeLibs = moduleInfo.extractNativeLibs;
             hapInfo.descriptionId = moduleInfo.descriptionId;
             hapInfo.description = moduleInfo.description;
             hapInfo.nativeLibraryFileNames = moduleInfo.nativeLibraryFileNames;

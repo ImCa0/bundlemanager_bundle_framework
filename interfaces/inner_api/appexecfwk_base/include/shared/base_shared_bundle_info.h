@@ -25,6 +25,7 @@ namespace OHOS {
 namespace AppExecFwk {
 struct BaseSharedBundleInfo : public Parcelable {
     bool compressNativeLibs = true;
+    bool extractNativeLibs = true;
     uint32_t versionCode;
     std::string bundleName;
     std::string moduleName;
