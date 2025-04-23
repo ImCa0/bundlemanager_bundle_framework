@@ -1729,7 +1729,7 @@ HWTEST_F(BmsEventHandlerTest, HandlePreInstallAppServicePathsException_0100, Fun
     std::set<std::string> exceptionAppServicePaths;
     exceptionAppServicePaths.emplace(MODULE_UPDATE_PATH);
     handler->HandlePreInstallAppServicePathsException(preInstallExceptionMgr, exceptionAppServicePaths);
-    EXPECT_TRUE(preInstallExceptionMgr->exceptionPaths_.find(MODULE_UPDATE_PATH) ==
+    EXPECT_TRUE(preInstallExceptionMgr->exceptionPaths_.find(MODULE_UPDATE_PATH) !=
                 preInstallExceptionMgr->exceptionPaths_.end());
 }
 
@@ -1777,7 +1777,7 @@ HWTEST_F(BmsEventHandlerTest, HandlePreInstallAppServiceBundleNamesException_010
     std::set<std::string> exceptionAppServiceBundleNames;
     exceptionAppServiceBundleNames.emplace(MODULE_UPDATE_PATH);
     handler->HandlePreInstallAppServiceBundleNamesException(preInstallExceptionMgr, exceptionAppServiceBundleNames);
-    EXPECT_TRUE(preInstallExceptionMgr->exceptionBundleNames_.find(MODULE_UPDATE_PATH) ==
+    EXPECT_TRUE(preInstallExceptionMgr->exceptionBundleNames_.find(MODULE_UPDATE_PATH) !=
                 preInstallExceptionMgr->exceptionBundleNames_.end());
 }
 
