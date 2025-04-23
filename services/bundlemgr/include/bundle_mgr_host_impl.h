@@ -365,6 +365,15 @@ public:
     virtual ErrCode QueryAbilityInfosV9(
         const Want &want, int32_t flags, int32_t userId, std::vector<AbilityInfo> &abilityInfos) override;
     /**
+     * @brief Get the AbilityInfo of list by the given Uri.
+     * @param uri Indicates the information of the ability.
+     * @param flags Indicates the information contained in the AbilityInfo object to be returned.
+     * @param abilityInfos Indicates the obtained AbilityInfos object.
+     * @return Returns ERR_OK if the AbilityInfos is successfully obtained; returns errCode otherwise.
+     */
+    virtual ErrCode GetAbilityInfos(
+        const std::string &uri, uint32_t flags, std::vector<AbilityInfo> &abilityInfos) override;
+    /**
      * @brief Batch query the AbilityInfo of list by the given Wants.
      * @param wants Indicates the information of the abilities.
      * @param flags Indicates the information contained in the AbilityInfo object to be returned.
@@ -1136,6 +1145,8 @@ private:
     void CallAbilityManager(int32_t resultCode, const Want &want, int32_t userId, const sptr<IRemoteObject> &callBack);
     bool GetPluginBundleInfo(const std::string &bundleName, const int32_t userId,
         std::unordered_map<std::string, PluginBundleInfo> &pluginBundleInfos);
+    void HandleAbilityLabelInfo(std::vector<AbilityInfo> &abilityInfos);
+    void HandleApplicationLabelInfo(std::vector<AbilityInfo> &abilityInfos);
 
     std::atomic<bool> isBrokerServiceExisted_ = false;
 };
