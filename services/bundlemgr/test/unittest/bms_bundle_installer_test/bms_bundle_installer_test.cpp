@@ -8721,6 +8721,229 @@ HWTEST_F(BmsBundleInstallerTest, CheckPreAppAllowHdcInstall_0700, Function | Sma
 }
 
 /**
+ * @tc.number: CheckAppServiceHasPermission_0100
+ * @tc.name: test CheckAppServiceHasPermission
+ * @tc.desc: CheckAppServiceHasPermission
+ */
+HWTEST_F(BmsBundleInstallerTest, CheckAppServiceHasPermission_0100, Function | SmallTest | Level0)
+{
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+
+    BaseBundleInstaller installer;
+    installer.InitDataMgr();
+
+    auto ret = installer.CheckAppServiceHasPermission(infos);
+    EXPECT_EQ(ERR_APPEXECFWK_INSTALL_PARSE_FAILED, ret);
+}
+
+/**
+ * @tc.number: CheckAppServiceHasPermission_0200
+ * @tc.name: test CheckAppServiceHasPermission
+ * @tc.desc: CheckAppServiceHasPermission
+ */
+HWTEST_F(BmsBundleInstallerTest, CheckAppServiceHasPermission_0200, Function | SmallTest | Level0)
+{
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+
+    InnerBundleInfo info;
+    ExtensionAbilityInfo extensionAbilityInfo;
+    extensionAbilityInfo.moduleName = MODULE_NAME_TEST;
+    extensionAbilityInfo.type = ExtensionAbilityType::DRIVER;
+    info.baseExtensionInfos_.emplace("1", extensionAbilityInfo);
+
+    infos[BUNDLE_NAME] = info;
+
+    BaseBundleInstaller installer;
+    installer.InitDataMgr();
+    auto ret = installer.CheckAppServiceHasPermission(infos);
+    EXPECT_EQ(ERR_OK, ret);
+}
+
+/**
+ * @tc.number: CheckAppServiceHasPermission_0300
+ * @tc.name: test CheckAppServiceHasPermission
+ * @tc.desc: CheckAppServiceHasPermission
+ */
+HWTEST_F(BmsBundleInstallerTest, CheckAppServiceHasPermission_0300, Function | SmallTest | Level0)
+{
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+
+    InnerBundleInfo info;
+    ExtensionAbilityInfo extensionAbilityInfo;
+    extensionAbilityInfo.moduleName = MODULE_NAME_TEST;
+    extensionAbilityInfo.type = ExtensionAbilityType::APP_SERVICE;
+    info.baseExtensionInfos_.emplace("1", extensionAbilityInfo);
+
+    infos[BUNDLE_NAME] = info;
+
+    BaseBundleInstaller installer;
+    installer.InitDataMgr();
+    auto ret = installer.CheckAppServiceHasPermission(infos);
+    EXPECT_EQ(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, ret);
+}
+
+/**
+ * @tc.number: CheckAppServiceHasPermission_0400
+ * @tc.name: test CheckAppServiceHasPermission
+ * @tc.desc: CheckAppServiceHasPermission
+ */
+HWTEST_F(BmsBundleInstallerTest, CheckAppServiceHasPermission_0400, Function | SmallTest | Level0)
+{
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+
+    InnerBundleInfo info;
+    ExtensionAbilityInfo extensionAbilityInfo;
+    extensionAbilityInfo.moduleName = MODULE_NAME_TEST;
+    extensionAbilityInfo.type = ExtensionAbilityType::APP_SERVICE;
+    info.baseExtensionInfos_.emplace("1", extensionAbilityInfo);
+
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = "entry";
+    info.innerModuleInfos_.clear();
+    info.innerModuleInfos_.try_emplace("module", innerModuleInfo);
+
+    RequestPermission requestPermission;
+    requestPermission.name = ServiceConstants::PERMISSION_SUPPORT_APP_SERVICE_EXTENSION;
+    info.innerModuleInfos_.begin()->second.requestPermissions.emplace_back(requestPermission);
+
+    infos[BUNDLE_NAME] = info;
+
+    BaseBundleInstaller installer;
+    installer.InitDataMgr();
+    auto ret = installer.CheckAppServiceHasPermission(infos);
+    EXPECT_EQ(ERR_OK, ret);
+}
+
+/**
+ * @tc.number: CheckAppServiceHasPermission_0500
+ * @tc.name: test CheckAppServiceHasPermission
+ * @tc.desc: CheckAppServiceHasPermission
+ */
+HWTEST_F(BmsBundleInstallerTest, CheckAppServiceHasPermission_0500, Function | SmallTest | Level0)
+{
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+
+    InnerBundleInfo info;
+    ExtensionAbilityInfo extensionAbilityInfo;
+    extensionAbilityInfo.moduleName = MODULE_NAME_TEST;
+    extensionAbilityInfo.type = ExtensionAbilityType::APP_SERVICE;
+    info.baseExtensionInfos_.emplace("1", extensionAbilityInfo);
+
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = "entry";
+    info.innerModuleInfos_.clear();
+    info.innerModuleInfos_.try_emplace("module", innerModuleInfo);
+
+    RequestPermission requestPermission;
+    requestPermission.name = ServiceConstants::PERMISSION_PROTECT_SCREEN_LOCK_DATA;
+    info.innerModuleInfos_.begin()->second.requestPermissions.emplace_back(requestPermission);
+
+    infos[BUNDLE_NAME] = info;
+
+    BaseBundleInstaller installer;
+    installer.InitDataMgr();
+    auto ret = installer.CheckAppServiceHasPermission(infos);
+    EXPECT_EQ(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, ret);
+}
+
+/**
+ * @tc.number: CheckAppServiceHasPermission_0600
+ * @tc.name: test CheckAppServiceHasPermission
+ * @tc.desc: CheckAppServiceHasPermission
+ */
+HWTEST_F(BmsBundleInstallerTest, CheckAppServiceHasPermission_0600, Function | SmallTest | Level0)
+{
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+
+    InnerBundleInfo info;
+    ExtensionAbilityInfo extensionAbilityInfo;
+    extensionAbilityInfo.moduleName = MODULE_NAME_TEST;
+    extensionAbilityInfo.type = ExtensionAbilityType::BACKUP;
+    info.baseExtensionInfos_.emplace("1", extensionAbilityInfo);
+
+    ExtensionAbilityInfo extensionAbilityInfo1;
+    extensionAbilityInfo1.moduleName = MODULE_NAME_TEST;
+    extensionAbilityInfo1.type = ExtensionAbilityType::APP_SERVICE;
+    info.baseExtensionInfos_.emplace("2", extensionAbilityInfo1);
+
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = "entry";
+    info.innerModuleInfos_.clear();
+    info.innerModuleInfos_.try_emplace("module", innerModuleInfo);
+
+    RequestPermission requestPermission;
+    requestPermission.name = ServiceConstants::PERMISSION_PROTECT_SCREEN_LOCK_DATA;
+    info.innerModuleInfos_.begin()->second.requestPermissions.emplace_back(requestPermission);
+
+    infos[BUNDLE_NAME] = info;
+
+    BaseBundleInstaller installer;
+    installer.InitDataMgr();
+    auto ret = installer.CheckAppServiceHasPermission(infos);
+    EXPECT_EQ(ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED, ret);
+}
+
+/**
+ * @tc.number: CheckAppServiceHasPermission_0700
+ * @tc.name: test CheckAppServiceHasPermission
+ * @tc.desc: CheckAppServiceHasPermission
+ */
+HWTEST_F(BmsBundleInstallerTest, CheckAppServiceHasPermission_0700, Function | SmallTest | Level0)
+{
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+
+    InnerBundleInfo info;
+    ExtensionAbilityInfo extensionAbilityInfo;
+    extensionAbilityInfo.moduleName = MODULE_NAME_TEST;
+    extensionAbilityInfo.type = ExtensionAbilityType::BACKUP;
+    info.baseExtensionInfos_.emplace("1", extensionAbilityInfo);
+
+    ExtensionAbilityInfo extensionAbilityInfo1;
+    extensionAbilityInfo1.moduleName = MODULE_NAME_TEST;
+    extensionAbilityInfo1.type = ExtensionAbilityType::APP_SERVICE;
+    info.baseExtensionInfos_.emplace("2", extensionAbilityInfo1);
+
+    InnerModuleInfo innerModuleInfo;
+    innerModuleInfo.moduleName = "entry";
+    info.innerModuleInfos_.clear();
+    info.innerModuleInfos_.try_emplace("module", innerModuleInfo);
+
+    RequestPermission requestPermission;
+    requestPermission.name = ServiceConstants::PERMISSION_PROTECT_SCREEN_LOCK_DATA;
+    info.innerModuleInfos_.begin()->second.requestPermissions.emplace_back(requestPermission);
+
+    RequestPermission requestPermission1;
+    requestPermission1.name = ServiceConstants::PERMISSION_SUPPORT_APP_SERVICE_EXTENSION;
+    info.innerModuleInfos_.begin()->second.requestPermissions.emplace_back(requestPermission1);
+
+    infos[BUNDLE_NAME] = info;
+
+    BaseBundleInstaller installer;
+    installer.InitDataMgr();
+    auto ret = installer.CheckAppServiceHasPermission(infos);
+    EXPECT_EQ(ERR_OK, ret);
+}
+
+/**
+ * @tc.number: CheckAppServiceHasPermission_0800
+ * @tc.name: test CheckAppServiceHasPermission
+ * @tc.desc: CheckAppServiceHasPermission
+ */
+HWTEST_F(BmsBundleInstallerTest, CheckAppServiceHasPermission_0800, Function | SmallTest | Level0)
+{
+    std::unordered_map<std::string, InnerBundleInfo> infos;
+
+    InnerBundleInfo info;
+
+    infos[BUNDLE_NAME] = info;
+
+    BaseBundleInstaller installer;
+    installer.InitDataMgr();
+    auto ret = installer.CheckAppServiceHasPermission(infos);
+    EXPECT_EQ(ERR_OK, ret);
+}
+
+/**
  * @tc.number: SetBundleFirstInstallTime_0100
  * @tc.name: test SetFirstInstallTime
  * @tc.desc: 1.Test setup bundle first installation time
