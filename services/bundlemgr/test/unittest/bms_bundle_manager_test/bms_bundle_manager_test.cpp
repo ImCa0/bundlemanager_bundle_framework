@@ -44,7 +44,6 @@
 #include "scope_guard.h"
 #include "system_bundle_installer.h"
 #include "want.h"
-
 using namespace testing::ext;
 using namespace std::chrono_literals;
 using namespace OHOS::AppExecFwk;
@@ -6848,5 +6847,38 @@ HWTEST_F(BmsBundleManagerTest, BundleMgrHostImpl_4900, Function | MediumTest | L
     };
     ErrCode retCode = hostImpl->SetAppDistributionTypes(appDistributionTypeEnums);
     EXPECT_EQ(retCode, ERR_OK);
+}
+
+/**
+ * @tc.number: GetAbilityInfos_0100
+ * @tc.name: test GetAbilityInfos
+ * @tc.desc: 1.get ability not exist
+ */
+HWTEST_F(BmsBundleManagerTest, GetAbilityInfos_0100, Function | MediumTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = static_cast<int32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_APPLICATION);
+    std::string uri = "https://www.example.com";
+    std::vector<AbilityInfo> abilityInfos;
+    ErrCode retCode = hostImpl->GetAbilityInfos(uri, flags, abilityInfos);
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_ABILITY_NOT_EXIST);
+}
+
+/**
+ * @tc.number: GetAbilityInfos_0200
+ * @tc.name: test GetAbilityInfos
+ * @tc.desc: 1.enter if (dataMgr == nullptr)
+ */
+HWTEST_F(BmsBundleManagerTest, GetAbilityInfos_0200, Function | SmallTest | Level1)
+{
+    auto hostImpl = std::make_unique<BundleMgrHostImpl>();
+    int32_t flags = static_cast<int32_t>(GetAbilityInfoFlag::GET_ABILITY_INFO_WITH_APPLICATION);
+    std::string uri = "https://www.example.com";
+    std::vector<AbilityInfo> abilityInfos;
+    DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = nullptr;
+    EXPECT_EQ(DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_, nullptr);
+    ErrCode retCode = hostImpl->GetAbilityInfos(uri, flags, abilityInfos);
+    DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = std::make_shared<BundleDataMgr>();
+    EXPECT_EQ(retCode, ERR_BUNDLE_MANAGER_INTERNAL_ERROR);
 }
 } // OHOS
