@@ -1176,6 +1176,8 @@ public:
     
     virtual ErrCode GetPluginHapModuleInfo(const std::string &hostBundleName, const std::string &pluginBundleName,
         const std::string &pluginModuleName, const int32_t userId, HapModuleInfo &hapModuleInfo) override;
+    
+    virtual bool SetShortcutVisible(const std::string &id, bool visible) override;
 private:
     /**
      * @brief Send a command message from the proxy object.

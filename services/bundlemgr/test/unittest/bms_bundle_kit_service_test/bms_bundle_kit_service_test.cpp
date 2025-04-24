@@ -12985,6 +12985,35 @@ HWTEST_F(BmsBundleKitServiceTest, InnerProcessShortcut_0003, Function | SmallTes
 }
 
 /**
+ * @tc.number: InnerProcessShortcut_0004
+ * @tc.name: test InnerProcessShortcut
+ * @tc.desc: 1.system run normally
+ *           2.test InnerProcessShortcut.
+ */
+HWTEST_F(BmsBundleKitServiceTest, InnerProcessShortcut_0004, Function | SmallTest | Level1)
+{
+    Shortcut shortcut;
+    shortcut.shortcutId = "shortcut_id";
+    shortcut.icon = "$media:icon";
+    shortcut.iconId = 16777226;
+    shortcut.label = "$string:name";
+    shortcut.labelId = 16777222;
+    shortcut.visible = true;
+    shortcut.priority = 1010;
+    ShortcutWant want;
+    want.bundleName = "bundleName";
+    want.abilityName = "ability";
+    shortcut.wants.emplace_back(want);
+
+    ShortcutInfo shortcutInfo;
+    InnerBundleInfo innerBundleInfo;
+    innerBundleInfo.InnerProcessShortcut(shortcut, shortcutInfo);
+
+    EXPECT_EQ(shortcutInfo.visible, shortcut.visible);
+    EXPECT_EQ(shortcutInfo.priority, shortcut.priority);
+}
+
+/**
  * @tc.number: SetAdditionalInfo_0001
  * @tc.name: test set the bundleName's AdditionalInfo
  * @tc.desc: 1.system run normally

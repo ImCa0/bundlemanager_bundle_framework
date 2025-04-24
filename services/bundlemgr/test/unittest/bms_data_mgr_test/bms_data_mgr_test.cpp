@@ -2942,6 +2942,46 @@ HWTEST_F(BmsDataMgrTest, GetAllDesktopShortcutInfo_0002, Function | MediumTest |
 }
 
 /**
+ * @tc.number: GetShortcutVisibleStatus_0001
+ * @tc.name: GetShortcutVisibleStatus
+ * @tc.desc: test std::optional<bool> GetShortcutVisibleStatus(
+        const std::string &bundleName, const std::string &id, int32_t userId, int32_t appIndex) const;
+ */
+HWTEST_F(BmsDataMgrTest, GetShortcutVisibleStatus_0001, Function | MediumTest | Level1)
+{
+    ShortcutVisibleDataStorageRdb shortcutRdb;
+    auto result = shortcutRdb.GetShortcutVisibleStatus("", "1010", 100, 0);
+    EXPECT_FALSE(result.has_value());
+}
+
+/**
+ * @tc.number: GetShortcutVisibleStatus_0002
+ * @tc.name: GetShortcutVisibleStatus
+ * @tc.desc: test std::optional<bool> GetShortcutVisibleStatus(
+        const std::string &bundleName, const std::string &id, int32_t userId, int32_t appIndex) const;
+ */
+HWTEST_F(BmsDataMgrTest, GetShortcutVisibleStatus_0002, Function | MediumTest | Level1)
+{
+    ShortcutVisibleDataStorageRdb shortcutRdb;
+    auto result = shortcutRdb.GetShortcutVisibleStatus("bundleName", "", 100, 0);
+    EXPECT_FALSE(result.has_value());
+}
+
+/**
+ * @tc.number: GetShortcutVisibleStatus_0003
+ * @tc.name: GetShortcutVisibleStatus
+ * @tc.desc: test std::optional<bool> GetShortcutVisibleStatus(
+        const std::string &bundleName, const std::string &id, int32_t userId, int32_t appIndex) const;
+ */
+HWTEST_F(BmsDataMgrTest, GetShortcutVisibleStatus_0003, Function | MediumTest | Level1)
+{
+    ShortcutVisibleDataStorageRdb shortcutRdb;
+    shortcutRdb.rdbDataManager_.reset();
+    auto result = shortcutRdb.GetShortcutVisibleStatus("bundleName", "1010", 100, 0);
+    EXPECT_FALSE(result.has_value());
+}
+
+/**
  * @tc.number: GetSignatureInfoByBundleName_0001
  * @tc.name: GetSignatureInfoByBundleName
  * @tc.desc: test GetSignatureInfoByBundleName(const std::string &bundleName, SignatureInfo &signatureInfo)
