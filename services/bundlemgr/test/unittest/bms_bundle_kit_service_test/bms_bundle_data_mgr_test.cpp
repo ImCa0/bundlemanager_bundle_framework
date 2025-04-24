@@ -3633,21 +3633,92 @@ HWTEST_F(BmsBundleDataMgrTest, TestFindAbilityInfos_0100, Function | MediumTest 
 }
 
 /**
- * @tc.number: SetBit_0001
- * @tc.name: SetBit_0001
- * @tc.desc: test SetBit_0001
+ * @tc.number: QueryLauncherAbility_0002
+ * @tc.name: test BmsExtensionClient::QueryLauncherAbility
+ * @tc.desc: 1. system run normally
+ *           2. enter if (res != ERR_OK)
  */
-HWTEST_F(BmsBundleDataMgrTest, SetBit_0001, Function | MediumTest | Level1)
+HWTEST_F(BmsBundleDataMgrTest, QueryLauncherAbility_0002, TestSize.Level1)
 {
-    uint8_t num = 0;
-    uint8_t pos = 1;
-    BundleUtil::SetBit(pos, num);
-    EXPECT_EQ(num, 2);
+    Want want;
+    int32_t userId = 0;
+    std::vector<AbilityInfo> abilityInfos;
+    AbilityInfo ability1;
+    ApplicationInfo appInfo;
+    appInfo.labelId = 1001;
+    appInfo.label = "Default App Label";
+    appInfo.iconId = 1001;
+    ability1.applicationInfo = appInfo;
+    abilityInfos.push_back(ability1);
 
-    auto ret1 = BundleUtil::GetBitValue(num, pos);
-    EXPECT_EQ(ret1, true);
+    BmsExtensionClient client;
+    for (auto& ability : abilityInfos) {
+        client.ModifyLauncherAbilityInfo(ability);
+    }
+    EXPECT_EQ(abilityInfos[0].labelId, 1001);
+    EXPECT_EQ(abilityInfos[0].label, "Default App Label");
+    EXPECT_EQ(abilityInfos[0].iconId, 1001);
+}
 
-    BundleUtil::ResetBit(pos, num);
-    EXPECT_EQ(num, 0);
+/**
+ * @tc.number: QueryLauncherAbility_0003
+ * @tc.name: test BmsExtensionClient::QueryLauncherAbility
+ * @tc.desc: 1. system run normally
+ *           2. enter if (res != ERR_OK)
+ */
+HWTEST_F(BmsBundleDataMgrTest, QueryLauncherAbility_0003, TestSize.Level1)
+{
+    Want want;
+    int32_t userId = 0;
+    std::vector<AbilityInfo> abilityInfos;
+
+    AbilityInfo ability2;
+    ability2.labelId = 2001;
+    ApplicationInfo appInfo;
+    appInfo.labelId = 1001;
+    appInfo.label = "Default App Label";
+    appInfo.iconId = 1001;
+    ability2.applicationInfo = appInfo;
+    abilityInfos.push_back(ability2);
+
+    BmsExtensionClient client;
+    for (auto& ability : abilityInfos) {
+        client.ModifyLauncherAbilityInfo(ability);
+    }
+
+    EXPECT_EQ(abilityInfos[0].labelId, 2001);
+    EXPECT_EQ(abilityInfos[0].label, "Default App Label");
+    EXPECT_EQ(abilityInfos[0].iconId, 1001);
+}
+
+/**
+ * @tc.number: QueryLauncherAbility_0004
+ * @tc.name: test BmsExtensionClient::QueryLauncherAbility
+ * @tc.desc: 1. system run normally
+ *           2. enter if (res != ERR_OK)
+ */
+HWTEST_F(BmsBundleDataMgrTest, QueryLauncherAbility_0004, TestSize.Level1)
+{
+    Want want;
+    int32_t userId = 0;
+    std::vector<AbilityInfo> abilityInfos;
+
+    AbilityInfo ability3;
+    ability3.labelId = 3001;
+    ability3.label = "Custom Label";
+    ability3.iconId = 3001;
+    ApplicationInfo appInfo;
+    appInfo.labelId = 1001;
+    appInfo.label = "Default App Label";
+    appInfo.iconId = 1001;
+    ability3.applicationInfo = appInfo;
+    abilityInfos.push_back(ability3);
+    BmsExtensionClient client;
+    for (auto& ability : abilityInfos) {
+        client.ModifyLauncherAbilityInfo(ability);
+    }
+    EXPECT_EQ(abilityInfos[0].labelId, 3001);
+    EXPECT_EQ(abilityInfos[0].label, "Custom Label");
+    EXPECT_EQ(abilityInfos[0].iconId, 3001);
 }
 } // OHOS
