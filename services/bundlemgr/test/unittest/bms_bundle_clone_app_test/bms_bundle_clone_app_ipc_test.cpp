@@ -272,7 +272,7 @@ HWTEST_F(BmsBundleCloneAppIPCTest, GetCloneBundleInfoExtTest001_AppNotFound, Fun
     int32_t appIndex = 1;
     BundleInfo bundleInfo;
     auto uid = getuid();
-    setuid(AppControlConstants::FOUNDATION_UID);
+    setuid(Constants::FOUNDATION_UID);
     auto result = bundleMgrProxy->GetCloneBundleInfoExt(bundleName, 0, appIndex, userId, bundleInfo);
     setuid(uid);
     EXPECT_EQ(result, ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST);
@@ -291,7 +291,7 @@ HWTEST_F(BmsBundleCloneAppIPCTest, GetCloneBundleInfoExtTest002_UserNotFound, Fu
     int32_t appIndex = 1;
     BundleInfo bundleInfo;
     auto uid = getuid();
-    setuid(AppControlConstants::FOUNDATION_UID);
+    setuid(Constants::FOUNDATION_UID);
     auto result = bundleMgrProxy->GetCloneBundleInfoExt(bundleName, 0, appIndex, userId, bundleInfo);
     setuid(uid);
     EXPECT_EQ(result, ERR_BUNDLE_MANAGER_INVALID_USER_ID);
@@ -310,7 +310,7 @@ HWTEST_F(BmsBundleCloneAppIPCTest, GetCloneBundleInfoExtTest003_AppIndexNotFound
     int32_t appIndex = 10;
     BundleInfo bundleInfo;
     auto uid = getuid();
-    setuid(AppControlConstants::FOUNDATION_UID);
+    setuid(Constants::FOUNDATION_UID);
     auto result = bundleMgrProxy->GetCloneBundleInfoExt(bundleName, 0, appIndex, userId, bundleInfo);
     setuid(uid);
     EXPECT_EQ(result, ERR_APPEXECFWK_CLONE_QUERY_NO_CLONE_APP);
