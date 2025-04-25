@@ -659,6 +659,7 @@ private:
         const std::unordered_map<std::string, InnerBundleInfo> &innerBundleInfos);
     void InnerProcessRebootUninstallWrongBundle();
     bool InnerCheckSingletonBundleUserInfo(const InnerBundleInfo &bundleInfo);
+    bool InnerCheckU1EnableBundleUserInfo(const InnerBundleInfo &bundleInfo);
     void ProcessCheckAppEl1Dir();
     void static ProcessCheckAppEl1DirTask();
     // check el2 data dir for all userids's bundleinfos
