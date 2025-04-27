@@ -28,6 +28,17 @@ struct PreinstalledApplicationInfo : public Parcelable {
     std::string bundleName;
     std::string moduleName;
 
+    bool operator < (const PreinstalledApplicationInfo &preInfo) const
+    {
+        return bundleName >= preInfo.bundleName;
+    }
+
+    friend bool operator == (const PreinstalledApplicationInfo& oldInfo,
+        const PreinstalledApplicationInfo& newInfo)
+    {
+        return oldInfo.bundleName == newInfo.bundleName;
+    }
+
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
     static PreinstalledApplicationInfo *Unmarshalling(Parcel &parcel);

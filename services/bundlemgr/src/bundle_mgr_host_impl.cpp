@@ -30,6 +30,7 @@
 #include "installd_client.h"
 #include "ipc_skeleton.h"
 #include "iservice_registry.h"
+#include "on_demand_install_data_mgr.h"
 #include "system_ability_helper.h"
 #include "inner_bundle_clone_common.h"
 #ifdef DEVICE_USAGE_STATISTICS_ENABLED
@@ -4418,15 +4419,21 @@ ErrCode BundleMgrHostImpl::GetAllPreinstalledApplicationInfos(
         APP_LOGE("DataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
+    std::vector<PreinstalledApplicationInfo> preInstalledInfos;
     std::vector<PreInstallBundleInfo> preInstallBundleInfos = dataMgr->GetAllPreInstallBundleInfos();
     for (auto &preInstallBundleInfo: preInstallBundleInfos) {
-        PreinstalledApplicationInfo preinstalledApplicationInfo;
-        preinstalledApplicationInfo.bundleName = preInstallBundleInfo.GetBundleName();
-        preinstalledApplicationInfo.moduleName = preInstallBundleInfo.GetModuleName();
-        preinstalledApplicationInfo.labelId = preInstallBundleInfo.GetLabelId();
-        preinstalledApplicationInfo.iconId = preInstallBundleInfo.GetIconId();
-        preinstalledApplicationInfos.emplace_back(preinstalledApplicationInfo);
+        AddPreinstalledApplicationInfo(preInstallBundleInfo, preInstalledInfos);
     }
+    std::vector<PreInstallBundleInfo> onDemandBundleInfos;
+    OnDemandInstallDataMgr::GetInstance().GetAllOnDemandInstallBundleInfos(onDemandBundleInfos);
+    for (auto &onDemandBundleInfo: onDemandBundleInfos) {
+        AddPreinstalledApplicationInfo(onDemandBundleInfo, preInstalledInfos);
+    }
+    std::unordered_set<std::string> seen;
+    std::copy_if(preInstalledInfos.begin(), preInstalledInfos.end(),
+        std::back_inserter(preinstalledApplicationInfos), [&](const PreinstalledApplicationInfo& preInfo) {
+        return seen.insert(preInfo.bundleName).second;
+    });
     return ERR_OK;
 }
 
@@ -5145,6 +5152,17 @@ bool BundleMgrHostImpl::GetPluginBundleInfo(const std::string &bundleName, const
         return false;
     }
     return info.GetPluginBundleInfos(userId, pluginBundleInfos);
+}
+
+void BundleMgrHostImpl::AddPreinstalledApplicationInfo(PreInstallBundleInfo &preInstallBundleInfo,
+    std::vector<PreinstalledApplicationInfo> &preinstalledApplicationInfos)
+{
+    PreinstalledApplicationInfo preinstalledApplicationInfo;
+    preinstalledApplicationInfo.bundleName = preInstallBundleInfo.GetBundleName();
+    preinstalledApplicationInfo.moduleName = preInstallBundleInfo.GetModuleName();
+    preinstalledApplicationInfo.labelId = preInstallBundleInfo.GetLabelId();
+    preinstalledApplicationInfo.iconId = preInstallBundleInfo.GetIconId();
+    preinstalledApplicationInfos.emplace_back(preinstalledApplicationInfo);
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS

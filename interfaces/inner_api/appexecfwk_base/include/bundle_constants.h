@@ -177,6 +177,9 @@ constexpr const char* VERIFY_UNINSTALL_RULE_VALUE = "true";
 
 constexpr const char* SUPPORT_APP_TYPES_SEPARATOR = ",";
 constexpr const char* APP_DISTRIBUTION_TYPE_WHITE_LIST = "appDistributionTypeWhiteList";
+
+constexpr const char* PRODUCT_SUFFIX = "/etc/app";
+constexpr const char* DEFAULT_DATA_PRE_BUNDLE_DIR = "/app_list.json";
 }  // namespace Constants
 }  // namespace AppExecFwk
 }  // namespace OHOS

@@ -828,6 +828,7 @@ private:
     void RollbackCodePath(const std::string &bundleName, bool isBundleUpdate);
     void InnerProcessTargetSoPath(const InnerBundleInfo &info, const bool isBundleUpdate,
         const std::string &modulePath, std::string &nativeLibraryPath, std::string &targetSoPath);
+    bool CheckOnDemandInstall(const InstallParam &installParam);
 
     bool isAppExist_ = false;
     bool isContainEntry_ = false;
