@@ -49,6 +49,7 @@ struct GetAllDesktopShortcutInfoCallbackInfo : public BaseCallbackInfo {
 napi_value AddDesktopShortcutInfo(napi_env env, napi_callback_info info);
 napi_value DeleteDesktopShortcutInfo(napi_env env, napi_callback_info info);
 napi_value GetAllDesktopShortcutInfo(napi_env env, napi_callback_info info);
+napi_value SetShortcutIsVisible(napi_env env, napi_value value);
 }
 }
 #endif

@@ -32,11 +32,16 @@ public:
     void GetAllDesktopShortcutInfo(int32_t userId, std::vector<ShortcutInfo> &shortcutInfos);
     bool DeleteDesktopShortcutInfo(const std::string &bundleName);
     bool DeleteDesktopShortcutInfo(const std::string &bundleName, int32_t userId, int32_t appIndex);
+    bool IsShortcutVisibleInfoExist(const std::string &id, int32_t appIndex);
+    bool UpdateShortcutIsVisible(
+        const std::string &id, bool visible, int32_t appIndex, const std::string &bundleName, int32_t userId);
+    bool SaveStorageShortcutVisibleInfo(const ShortcutInfo &shortcutInfo, int32_t userId, bool visible);
 
 private:
     bool ShortcutIdVerification(const ShortcutInfo &shortcutInfo, int32_t userId);
     void GetDesktopShortcutInfosByDefaultUserId(std::vector<ShortcutInfo> &shortcutInfos);
     std::shared_ptr<RdbDataManager> rdbDataManager_ = nullptr;
+    std::shared_ptr<RdbDataManager> visibleRdbDataManager_ = nullptr;
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
