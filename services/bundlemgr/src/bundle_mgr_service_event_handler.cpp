@@ -3700,6 +3700,7 @@ void BMSEventHandler::UpdateTrustedPrivilegeCapability(
     appInfo.resourcesApply = preBundleConfigInfo.resourcesApply;
     appInfo.allowAppRunWhenDeviceFirstLocked = preBundleConfigInfo.allowAppRunWhenDeviceFirstLocked;
     appInfo.allowEnableNotification = preBundleConfigInfo.allowEnableNotification;
+    appInfo.arkTsLargeHeap = preBundleConfigInfo.arkTsLargeHeap;
     appInfo.hideDesktopIcon = preBundleConfigInfo.hideDesktopIcon;
     appInfo.allowMultiProcess = preBundleConfigInfo.allowMultiProcess;
     appInfo.userDataClearable = preBundleConfigInfo.userDataClearable;

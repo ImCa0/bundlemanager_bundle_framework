@@ -1662,6 +1662,11 @@ public:
         baseApplicationInfo_->allowEnableNotification = allowEnableNotification;
     }
 
+    void SetArkTsLargeHeap(bool arkTsLargeHeap)
+    {
+        baseApplicationInfo_->arkTsLargeHeap = arkTsLargeHeap;
+    }
+
     const std::string &GetCpuAbi() const
     {
         return baseApplicationInfo_->cpuAbi;
