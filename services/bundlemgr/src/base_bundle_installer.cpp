@@ -50,6 +50,7 @@
 #include "hitrace_meter.h"
 #include "installd_client.h"
 #include "install_exception_mgr.h"
+#include "on_demand_install_data_mgr.h"
 #include "parameter.h"
 #include "parameters.h"
 #include "perf_profile.h"
@@ -113,6 +114,7 @@ const char* ARK_WEB_BUNDLE_NAME_PARAM = "persist.arkwebcore.package_name";
 const char* OLD_ARK_WEB_BUNDLE_NAME = "com.ohos.nweb";
 const char* NEW_ARK_WEB_BUNDLE_NAME = "com.ohos.arkwebcore";
 const char* APP_GALLERY_NAME_PARAM = "const.appgallery.shaderowner.bundlename";
+const char* ON_DEMAND_INSTALL = "ohos.bms.param.on.demand.install";
 
 std::string GetHapPath(const InnerBundleInfo &info, const std::string &moduleName)
 {
@@ -1196,9 +1198,17 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     std::unordered_map<std::string, InnerBundleInfo> newInfos;
     result = ParseHapFiles(bundlePaths, installParam, appType, hapVerifyResults, newInfos);
     CHECK_RESULT(result, "parse haps file failed %{public}d");
-    if (userId_ == Constants::DEFAULT_USERID && installParam.isDataPreloadHap &&
-        installParam.appIdentifier != appIdentifier_) {
-        result = ERR_APPEXECFWK_INSTALL_VERIFICATION_FAILED;
+    bool onDemandInstall = CheckOnDemandInstall(installParam);
+    if (!onDemandInstall) {
+        if (userId_ == Constants::DEFAULT_USERID && installParam.isDataPreloadHap &&
+            installParam.appIdentifier != appIdentifier_) {
+            result = ERR_APPEXECFWK_INSTALL_VERIFICATION_FAILED;
+        }
+    } else {
+        if (installParam.isDataPreloadHap &&
+            OnDemandInstallDataMgr::GetInstance().GetAppidentifier(inBundlePaths[0]) != appIdentifier_) {
+            result = ERR_APPEXECFWK_INSTALL_VERIFICATION_FAILED;
+        }
     }
     CHECK_RESULT(result, "check DataPreloadHap appIdentifier failed %{public}d");
     // washing machine judge
@@ -2164,15 +2174,22 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
             return ERR_OK;
         }
     }
-
+    bool onDemandInstall = CheckOnDemandInstall(installParam);
     PreInstallBundleInfo preInstallBundleInfo;
     preInstallBundleInfo.SetBundleName(bundleName);
-    if (!dataMgr_->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo)
-        || preInstallBundleInfo.GetBundlePaths().empty()) {
-        LOG_E(BMS_TAG_INSTALLER, "Get PreInstallBundleInfo faile, bundleName: %{public}s", bundleName.c_str());
-        return ERR_APPEXECFWK_RECOVER_INVALID_BUNDLE_NAME;
+    if (!onDemandInstall) {
+        if (!dataMgr_->GetPreInstallBundleInfo(bundleName, preInstallBundleInfo)
+            || preInstallBundleInfo.GetBundlePaths().empty()) {
+            LOG_E(BMS_TAG_INSTALLER, "Get PreInstallBundleInfo faile, bundleName: %{public}s", bundleName.c_str());
+            return ERR_APPEXECFWK_RECOVER_INVALID_BUNDLE_NAME;
+        }
+    } else {
+        if (!OnDemandInstallDataMgr::GetInstance().GetOnDemandInstallBundleInfo(bundleName, preInstallBundleInfo)
+            || preInstallBundleInfo.GetBundlePaths().empty()) {
+            LOG_E(BMS_TAG_INSTALLER, "Get onDemandBundle faile, -n: %{public}s", bundleName.c_str());
+            return ERR_APPEXECFWK_RECOVER_INVALID_BUNDLE_NAME;
+        }
     }
-
     LOG_D(BMS_TAG_INSTALLER, "Get preInstall bundlePath success");
     std::vector<std::string> pathVec;
     auto innerInstallParam = installParam;
@@ -2181,6 +2198,9 @@ ErrCode BaseBundleInstaller::InnerProcessInstallByPreInstallInfo(
         innerInstallParam.sharedBundleDirPaths = preInstallBundleInfo.GetBundlePaths();
     } else {
         pathVec = preInstallBundleInfo.GetBundlePaths();
+    }
+    if (onDemandInstall) {
+        innerInstallParam.needSavePreInstallInfo = true;
     }
     innerInstallParam.isPreInstallApp = true;
     innerInstallParam.removable = preInstallBundleInfo.IsRemovable();
@@ -3453,6 +3473,9 @@ bool BaseBundleInstaller::RemoveDataPreloadHapFiles(const std::string &bundleNam
         }
         if (!dataMgr_->DeletePreInstallBundleInfo(bundleName, preInstallBundleInfo)) {
             LOG_E(BMS_TAG_INSTALLER, "deletePreInfoInDb bundle %{public}s failed", bundleName.c_str());
+        }
+        if (!OnDemandInstallDataMgr::GetInstance().DeleteOnDemandInstallBundleInfo(bundleName, preInstallBundleInfo)) {
+            LOG_W(BMS_TAG_INSTALLER, "del onDemand bundle %{public}s failed", bundleName.c_str());
         }
     }
     return true;
@@ -7398,6 +7421,12 @@ void BaseBundleInstaller::InnerProcessTargetSoPath(const InnerBundleInfo &info, 
             .append(info.GetBundleName()).append(ServiceConstants::PATH_SEPARATOR).append(nativeLibraryPath)
             .append(ServiceConstants::PATH_SEPARATOR);
     }
+}
+
+bool BaseBundleInstaller::CheckOnDemandInstall(const InstallParam &installParam)
+{
+    auto iter = installParam.parameters.find(ON_DEMAND_INSTALL);
+    return iter != installParam.parameters.end() && iter->second == BMS_TRUE;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
