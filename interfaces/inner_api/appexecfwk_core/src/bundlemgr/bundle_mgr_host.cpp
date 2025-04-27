@@ -668,6 +668,9 @@ int BundleMgrHost::OnRemoteRequest(uint32_t code, MessageParcel &data, MessagePa
         case static_cast<uint32_t>(BundleMgrInterfaceCode::UNREGISTER_PLUGIN_EVENT_CALLBACK):
             errCode = HandleUnregisterPluginEventCallback(data, reply);
             break;
+        case static_cast<uint32_t>(BundleMgrInterfaceCode::SET_SHORTCUT_IS_VISIBLE):
+            errCode = HandleSetShortcutVisible(data, reply);
+            break;
         default :
             APP_LOGW("bundleMgr host receives unknown code %{public}u", code);
             return IPCObjectStub::OnRemoteRequest(code, data, reply, option);
@@ -4618,6 +4621,21 @@ ErrCode BundleMgrHost::HandleGetPluginHapModuleInfo(MessageParcel &data, Message
             APP_LOGE("write failed");
             return ERR_APPEXECFWK_PARCEL_ERROR;
         }
+    }
+    return ERR_OK;
+}
+
+ErrCode BundleMgrHost::HandleSetShortcutVisible(MessageParcel &data, MessageParcel &reply)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    std::string shortcutId = data.ReadString();
+    bool visible = data.ReadBool();
+
+    APP_LOGD("shortcutId %{public}s, visible %{public}d", shortcutId.c_str(), visible);
+    bool ret = SetShortcutVisible(shortcutId, visible);
+    if (!reply.WriteBool(ret)) {
+        APP_LOGE("write failed");
+        return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     return ERR_OK;
 }

@@ -27,6 +27,7 @@
 #include "app_log_tag_wrapper.h"
 #include "app_provision_info_manager.h"
 #include "bms_extension_client.h"
+#include "bundle_common_event_mgr.h"
 #include "bundle_data_storage_rdb.h"
 #include "preinstall_data_storage_rdb.h"
 #include "bundle_event_callback_death_recipient.h"
@@ -142,6 +143,7 @@ BundleDataMgr::BundleDataMgr()
     sandboxAppHelper_ = DelayedSingleton<BundleSandboxAppHelper>::GetInstance();
     bundleStateStorage_ = std::make_shared<BundleStateStorage>();
     shortcutStorage_ = std::make_shared<ShortcutDataStorageRdb>();
+    shortcutVisibleStorage_ = std::make_shared<ShortcutVisibleDataStorageRdb>();
     routerStorage_ = std::make_shared<RouterDataStorageRdb>();
     uninstallDataMgr_ = std::make_shared<UninstallDataMgrStorageRdb>();
     firstInstallDataMgr_ = std::make_shared<FirstInstallDataMgrStorageRdb>();
@@ -5274,6 +5276,14 @@ bool BundleDataMgr::GetShortcutInfos(
         return false;
     }
     GetShortcutInfosByInnerBundleInfo(innerBundleInfo, shortcutInfos);
+
+    // get shortcut visible status
+    ShortcutVisibleDataStorageRdb shortcutsRdb;
+    auto appIndex = innerBundleInfo.GetAppIndex();
+    std::for_each(shortcutInfos.begin(), shortcutInfos.end(), [shortcutsRdb, requestUserId, appIndex](auto &info) {
+        info.visible = shortcutsRdb.GetShortcutVisibleStatus(info.bundleName, info.id, requestUserId, appIndex)
+                           .value_or(info.visible);
+    });
     return true;
 }
 
@@ -5456,6 +5466,14 @@ ErrCode BundleDataMgr::GetShortcutInfoV9(
     }
 
     GetShortcutInfosByInnerBundleInfo(innerBundleInfo, shortcutInfos);
+
+    // get shortcut visible status
+    ShortcutVisibleDataStorageRdb shortcutsRdb;
+    auto appIndex = innerBundleInfo.GetAppIndex();
+    std::for_each(shortcutInfos.begin(), shortcutInfos.end(), [shortcutsRdb, requestUserId, appIndex](auto &info) {
+        info.visible = shortcutsRdb.GetShortcutVisibleStatus(info.bundleName, info.id, requestUserId, appIndex)
+                           .value_or(info.visible);
+    });
     return ERR_OK;
 }
 
@@ -9370,6 +9388,7 @@ ErrCode BundleDataMgr::RemoveCloneBundle(const std::string &bundleName, const in
     }
     innerBundleInfo.SetBundleStatus(nowBundleStatus);
     DeleteDesktopShortcutInfo(bundleName, userId, appIndex);
+    DeleteShortcutVisibleInfo(bundleName, userId, appIndex);
     return ERR_OK;
 }
 
@@ -10577,6 +10596,43 @@ ErrCode BundleDataMgr::GetAllDynamicInfo(const int32_t userId, std::vector<Dynam
     std::shared_lock<std::shared_mutex> lock(bundleInfoMutex_);
     for (const auto &item : bundleInfos_) {
         item.second.GetAllDynamicIconInfo(userId, dynamicIconInfos);
+    }
+    return ERR_OK;
+}
+
+bool BundleDataMgr::SetShortcutVisible(const std::string &id, bool visible)
+{
+    APP_LOGD("SetShortcutVisible begin");
+    int32_t uid = IPCSkeleton::GetCallingUid();
+    int32_t appIndex = 0;
+    InnerBundleInfo innerBundleInfo;
+    if (GetInnerBundleInfoAndIndexByUid(uid, innerBundleInfo, appIndex) != ERR_OK) {
+        APP_LOGE("get inner bundle info failed");
+        return false;
+    }
+    std::string bundleName = innerBundleInfo.GetBundleName();
+    int32_t userId = innerBundleInfo.GetUserId();
+    if (!shortcutVisibleStorage_->IsShortcutVisibleInfoExist(bundleName, id, appIndex, userId)) {
+        if (!shortcutVisibleStorage_->SaveStorageShortcutVisibleInfo(bundleName, id, appIndex, userId, visible)) {
+            APP_LOGE("SaveStorageShortcutVisibleInfo failed");
+            return false;
+        } 
+    } else if (!shortcutVisibleStorage_->UpdateShortcutIsVisible(bundleName, id, appIndex, userId, visible)) {
+        APP_LOGE("UpdateShortcutIsVisible failed");
+        return false;
+    }
+    std::shared_ptr<BundleCommonEventMgr> commonEventMgr = std::make_shared<BundleCommonEventMgr>();
+    commonEventMgr->NotifyShortcutVisibleChanged(bundleName, appIndex, userId);
+    return true;
+}
+
+ErrCode BundleDataMgr::DeleteShortcutVisibleInfo(const std::string &bundleName, int32_t userId, int32_t appIndex)
+{
+    APP_LOGD(
+        "DeleteShortcutVisibleInfo by remove cloneApp, bundleName:%{public}s, userId:%{public}d, appIndex:%{public}d",
+        bundleName.c_str(), userId, appIndex);
+    if (!shortcutVisibleStorage_->DeleteShortcutVisibleInfo(bundleName, userId, appIndex)) {
+        return ERR_SHORTCUT_MANAGER_INTERNAL_ERROR;
     }
     return ERR_OK;
 }
