@@ -8315,4 +8315,25 @@ HWTEST_F(BmsBundleDataMgrTest, SetBit_0001, Function | MediumTest | Level1)
     BundleUtil::ResetBit(pos, num);
     EXPECT_EQ(num, 0);
 }
+
+/**
+ * @tc.number: BundleMgrHostImplSetShortcutVisible_0001
+ * @tc.name: BundleMgrHostImplSetShortcutVisible
+ * @tc.desc: test SetShortcutVisible(const std::string &id, bool visible)
+ */
+HWTEST_F(BmsBundleDataMgrTest, BundleMgrHostImplSetShortcutVisible_0001, Function | SmallTest | Level1)
+{
+    std::shared_ptr<BundleMgrHostImpl> lcalBundleMgrHostImpl = std::make_shared<BundleMgrHostImpl>();
+    ASSERT_NE(lcalBundleMgrHostImpl, nullptr);
+    std::string shortcutId = "shortcutId";
+    bool visible = true;
+
+    bool ret = lcalBundleMgrHostImpl->SetShortcutVisible(shortcutId, true);
+    EXPECT_FALSE(ret);
+
+    ClearDataMgr();
+    ret = lcalBundleMgrHostImpl->SetShortcutVisible(shortcutId, true);
+    ScopeGuard stateGuard([&] { ResetDataMgr(); });
+    EXPECT_FALSE(ret);
+}
 } // OHOS
