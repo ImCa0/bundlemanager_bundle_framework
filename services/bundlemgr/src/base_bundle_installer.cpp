@@ -1781,6 +1781,7 @@ ErrCode BaseBundleInstaller::ProcessBundleUninstall(
         LOG_E(BMS_TAG_INSTALLER, "DeleteInnerPatchInfo failed, bundleName: %{public}s", bundleName.c_str());
     }
     DeleteCloudShader(bundleName);
+    dataMgr_->DeleteShortcutVisibleInfo(bundleName, userId_, oldInfo.GetAppIndex());
     return ERR_OK;
 }
 

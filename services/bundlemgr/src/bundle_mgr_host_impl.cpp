@@ -5146,5 +5146,17 @@ bool BundleMgrHostImpl::GetPluginBundleInfo(const std::string &bundleName, const
     }
     return info.GetPluginBundleInfos(userId, pluginBundleInfos);
 }
+
+bool BundleMgrHostImpl::SetShortcutVisible(const std::string &id, bool visible)
+{
+    APP_LOGD("SetShortcutVisible begin");
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return false;
+    }
+    return dataMgr->SetShortcutVisible(id, visible);
+}
+
 }  // namespace AppExecFwk
 }  // namespace OHOS
