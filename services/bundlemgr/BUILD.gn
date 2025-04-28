@@ -39,6 +39,7 @@ config("bundlemgr_common_config") {
     "include/sandbox_app",
     "include/navigation",
     "include/shared",
+    "include/shortcut",
     "include/quick_fix/state/include",
     "include/utd",
     "include/verify",
