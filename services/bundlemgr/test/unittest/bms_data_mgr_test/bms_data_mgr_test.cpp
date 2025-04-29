@@ -31,6 +31,7 @@
 #include "mime_type_mgr.h"
 #include "parcel.h"
 #include "shortcut_data_storage_rdb.h"
+#include "shortcut_visible_data_storage_rdb.h"
 #include "uninstall_data_mgr_storage_rdb.h"
 #include "want_params_wrapper.h"
 
@@ -3137,5 +3138,38 @@ HWTEST_F(BmsDataMgrTest, CreateAppInstallDir_0001, Function | MediumTest | Level
     EXPECT_EQ(BundleUtil::IsExistDir(path), true);
     std::string appClonePath = path + ServiceConstants::GALLERY_CLONE_PATH;
     EXPECT_EQ(BundleUtil::IsExistDir(appClonePath), true);
+}
+
+/**
+ * @tc.number: SetShortcutVisible_0001
+ * @tc.name: SetShortcutVisible
+ * @tc.desc: test SetShortcutIsVisible(const std::string &id, bool visible)
+ */
+HWTEST_F(BmsDataMgrTest, SetShortcutVisible_0001, Function | MediumTest | Level1)
+{
+    std::shared_ptr<ShortcutVisibleDataStorageRdb> shortcutVisibleDataStorageRdb =
+        std::make_shared<ShortcutVisibleDataStorageRdb>();
+    ASSERT_NE(shortcutVisibleDataStorageRdb, nullptr);
+    std::string shortcutId = "shortcutId";
+    bool visible = true;
+    BundleDataMgr bundleDataMgr;
+    bool ret = bundleDataMgr.SetShortcutIsVisible(shortcutId, visible);
+    EXPECT_FALSE(ret);
+
+    int32_t appIndex = 0;
+    ret = shortcutVisibleDataStorageRdb->IsShortcutVisibleInfoExist(BUNDLE_NAME, shortcutId, appIndex, USERID);
+    EXPECT_FALSE(ret);
+
+    shortcutVisibleDataStorageRdb->SaveStorageShortcutVisibleInfo(BUNDLE_NAME, shortcutId, appIndex, USERID, visible);
+    ret = shortcutVisibleDataStorageRdb->IsShortcutVisibleInfoExist(BUNDLE_NAME, shortcutId, appIndex, USERID);
+    EXPECT_TRUE(ret);
+
+    visible = false;
+    ret = shortcutVisibleDataStorageRdb->UpdateShortcutIsVisible(BUNDLE_NAME, shortcutId, appIndex, USERID, visible);
+    EXPECT_TRUE(ret);
+
+    bundleDataMgr.DeleteShortcutVisibleInfo(BUNDLE_NAME, USERID, appIndex);
+    ret = shortcutVisibleDataStorageRdb->IsShortcutVisibleInfoExist(BUNDLE_NAME, shortcutId, appIndex, USERID);
+    EXPECT_FALSE(ret);
 }
 } // OHOS
