@@ -759,6 +759,22 @@ const nlohmann::json MODULE_JSON_5 = R"(
                 "srcEntry": "./ets/entrybackupability/EntryBackupAbility.ets",
                 "name": "EntryBackupAbility",
                 "type": "backup"
+            },
+            {
+                "name": "EntryAppServiceAbility",
+                "srcEntry": "./ets/entryappserviceability/EntryAppServiceAbility.ets",
+                "type": "appService",
+                "exported": false,
+                "appIdentifierAllowList": [
+                    "5765880207853134833",
+                    "5765880207852917075"
+                ],
+                "metadata": [
+                    {
+                        "name": "ohos.extension.backup",
+                        "resource": "$profile:backup_config"
+                    }
+                ]
             }
         ],
         "compileMode": "esmodule",
