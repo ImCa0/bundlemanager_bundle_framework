@@ -26,6 +26,7 @@
 
 #include "ani_bundle_manager.h"
 #include "ani_common_want.h"
+#include <ani_signature_builder.h>
 #include "app_log_wrapper.h"
 #include "bundle_errors.h"
 #include "bundle_manager_helper.h"
@@ -1096,6 +1097,31 @@ static ani_object QueryExAbilityInfoSyncWithoutWant(ani_env* env, ani_string ani
     return CommonFunAni::ConvertAniArray(env, extensionInfos, CommonFunAni::ConvertExtensionInfo);
 }
 
+static void EnableDynamicIconSync(ani_env* env, ani_string aniBundleName, ani_string aniModuleName)
+{
+    std::string bundleName = CommonFunAni::AniStrToString(env, aniBundleName);
+    if (bundleName.empty()) {
+        APP_LOGE("BundleName is empty");
+        BusinessErrorAni::ThrowCommonError(
+            env, ERROR_PARAM_CHECK_ERROR, Constants::BUNDLE_NAME, CommonFunAniNS::TYPE_STRING);
+        return;
+    }
+    std::string moduleName = CommonFunAni::AniStrToString(env, aniModuleName);
+    if (moduleName.empty()) {
+        APP_LOGE("ModuleName is empty");
+        BusinessErrorAni::ThrowCommonError(
+            env, ERROR_PARAM_CHECK_ERROR, Constants::MODULE_NAME, CommonFunAniNS::TYPE_STRING);
+        return;
+    }
+    
+    ErrCode ret = BundleManagerHelper::InnerEnableDynamicIcon(bundleName, moduleName);
+    if (ret != ERR_OK) {
+        APP_LOGE("EnableDynamicIcon failed ret: %{public}d", ret);
+        BusinessErrorAni::ThrowCommonError(env, ret,
+            ENABLE_DYNAMIC_ICON, Constants::PERMISSION_ACCESS_DYNAMIC_ICON);
+    }
+}
+
 extern "C" {
 ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
 {
@@ -1104,28 +1130,22 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
     ani_status res = vm->GetEnv(ANI_VERSION_1, &env);
     RETURN_ANI_STATUS_IF_NOT_OK(res, "Unsupported ANI_VERSION_1");
 
-    static const char* nsName = "L@ohos/bundle/bundleManager/bundleManager;";
+    auto nsName = arkts::ani_signature::Builder::BuildNamespace({"@ohos", "bundle", "bundleManager", "bundleManager"});
     ani_namespace kitNs;
-    res = env->FindNamespace(nsName, &kitNs);
+    res = env->FindNamespace(nsName.Descriptor().c_str(), &kitNs);
     RETURN_ANI_STATUS_IF_NOT_OK(res, "Not found nameSpace L@ohos/bundle/bundleManager/bundleManager;");
 
     std::array methods = {
-        ani_native_function { "isApplicationEnabledSyncInner", "Lstd/core/String;D:Z",
+        ani_native_function { "isApplicationEnabledSyncInner", nullptr,
             reinterpret_cast<void*>(IsApplicationEnabledSyncInner) },
-        ani_native_function { "getBundleInfoForSelfSync", "D:LbundleManager/BundleInfo/BundleInfo;",
-            reinterpret_cast<void*>(GetBundleInfoForSelfSync) },
-        ani_native_function { "getBundleInfoSync", "Lstd/core/String;DD:LbundleManager/BundleInfo/BundleInfo;",
-            reinterpret_cast<void*>(GetBundleInfoSync) },
-        ani_native_function { "getApplicationInfoSync",
-            "Lstd/core/String;DD:LbundleManager/ApplicationInfo/ApplicationInfo;",
-            reinterpret_cast<void*>(GetApplicationInfoSync) },
-        ani_native_function { "getAllBundleInfoSync", "DD:Lescompat/Array;",
-            reinterpret_cast<void*>(GetAllBundleInfoSync) },
-        ani_native_function { "getAllApplicationInfoSync", "DD:Lescompat/Array;",
+        ani_native_function { "getBundleInfoForSelfSync", nullptr, reinterpret_cast<void*>(GetBundleInfoForSelfSync) },
+        ani_native_function { "getBundleInfoSync", nullptr, reinterpret_cast<void*>(GetBundleInfoSync) },
+        ani_native_function { "getApplicationInfoSync", nullptr, reinterpret_cast<void*>(GetApplicationInfoSync) },
+        ani_native_function { "getAllBundleInfoSync", nullptr, reinterpret_cast<void*>(GetAllBundleInfoSync) },
+        ani_native_function { "getAllApplicationInfoSync", nullptr,
             reinterpret_cast<void*>(GetAllApplicationInfoSync) },
         ani_native_function { "queryAbilityInfoSyncInner",
-            "L@ohos/app/ability/Want/Want;DD:Lescompat/Array;",
-            reinterpret_cast<void*>(QueryAbilityInfoSyncInner) },
+            nullptr, reinterpret_cast<void*>(QueryAbilityInfoSyncInner) },
         ani_native_function { "getAppCloneIdentitySync", nullptr, reinterpret_cast<void*>(GetAppCloneIdentitySync) },
         ani_native_function { "getAbilityLabelSync", nullptr, reinterpret_cast<void*>(GetAbilityLabelSync) },
         ani_native_function { "getLaunchWantForBundleSyncInner", nullptr,
@@ -1148,6 +1168,7 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
         ani_native_function { "getDynamicIconInner", nullptr, reinterpret_cast<void*>(GetDynamicIconInner) },
         ani_native_function { "queryAbilityInfoWithWants", nullptr,
             reinterpret_cast<void*>(QueryAbilityInfoWithWants) },
+        ani_native_function { "enableDynamicIconSync", nullptr, reinterpret_cast<void*>(EnableDynamicIconSync) },
     };
 
     res = env->Namespace_BindNativeFunctions(kitNs, methods.data(), methods.size());

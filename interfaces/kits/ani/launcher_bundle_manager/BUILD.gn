@@ -55,6 +55,7 @@ ohos_shared_library("ani_launcher_bundle_manager") {
     "ipc:ipc_single",
     "napi:ace_napi",
     "runtime_core:ani",
+    "runtime_core:ani_helpers",
   ]
 
   subsystem_name = "bundlemanager"

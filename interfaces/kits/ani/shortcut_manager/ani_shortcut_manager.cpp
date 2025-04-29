@@ -14,6 +14,7 @@
  */
 
 #include "app_log_wrapper.h"
+#include <ani_signature_builder.h>
 #include "bundle_errors.h"
 #include "bundle_mgr_interface.h"
 #include "bundle_mgr_proxy.h"
@@ -137,27 +138,22 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
     ani_status res = vm->GetEnv(ANI_VERSION_1, &env);
     RETURN_ANI_STATUS_IF_NOT_OK(res, "Unsupported ANI_VERSION_1");
 
-    static const char* nsName = "L@ohos/bundle/shortcutManager/shortcutManager;";
+    auto nsName = arkts::ani_signature::Builder::BuildNamespace(
+        {"@ohos", "bundle", "shortcutManager", "shortcutManager"});
     ani_namespace kitNs;
-    res = env->FindNamespace(nsName, &kitNs);
+    res = env->FindNamespace(nsName.Descriptor().c_str(), &kitNs);
     RETURN_ANI_STATUS_IF_NOT_OK(
         res, "Not found nameSpace L@ohos/bundle/shortcutManager/shortcutManager;");
 
     std::array methods = {
         ani_native_function {
-            "AddDesktopShortcutInfo",
-            "LbundleManager/ShortcutInfo/ShortcutInfo;D:V",
-            reinterpret_cast<void*>(AddDesktopShortcutInfo)
+            "AddDesktopShortcutInfo", nullptr, reinterpret_cast<void*>(AddDesktopShortcutInfo)
         },
         ani_native_function {
-            "DeleteDesktopShortcutInfo",
-            "LbundleManager/ShortcutInfo/ShortcutInfo;D:V",
-            reinterpret_cast<void*>(DeleteDesktopShortcutInfo)
+            "DeleteDesktopShortcutInfo", nullptr, reinterpret_cast<void*>(DeleteDesktopShortcutInfo)
         },
         ani_native_function {
-            "GetAllDesktopShortcutInfo",
-            "D:Lescompat/Array;",
-            reinterpret_cast<void*>(GetAllDesktopShortcutInfo)
+            "GetAllDesktopShortcutInfo", nullptr, reinterpret_cast<void*>(GetAllDesktopShortcutInfo)
         },
     };
 
