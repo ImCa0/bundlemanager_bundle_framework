@@ -52,6 +52,14 @@ public:
         const nlohmann::json &jsonBuf,
         std::set<std::string> &uninstallList) const;
     /**
+     * @brief Transform the jsonBuf to bundleNames.
+     * @param jsonBuf Indicates the jsonBuf.
+     * @param uninstallList Indicates the uninstallPreload.
+     * @return Returns ERR_OK if the information transformed successfully; returns error code otherwise.
+     */
+    ErrCode TransformToUninstallPreload(
+        const nlohmann::json &jsonBuf, std::set<std::string> &uninstallPreload) const;
+    /**
      * @brief Transform the jsonBuf to preBundleConfigInfos.
      * @param jsonBuf Indicates the jsonBuf.
      * @param preBundleConfigInfos Indicates the preBundleConfigInfos.

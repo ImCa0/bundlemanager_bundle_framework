@@ -75,6 +75,14 @@ public:
         const std::string &configFile,
         std::set<std::string> &uninstallList) const;
     /**
+     * @brief Parse bundleNames by the configFile.
+     * @param configFile Indicates the path of configFile.
+     * @param uninstallPreload Indicates the uninstallPreload.
+     * @return Returns ERR_OK if the bundle successfully parsed; returns ErrCode otherwise.
+     */
+    ErrCode ParsePreUnInstallPreloadConfig(
+        const std::string &configFile, std::set<std::string> &uninstallPreload) const;
+    /**
      * @brief Parse PreBundleConfigInfo by the configFile.
      * @param configFile Indicates the path of configFile.
      * @param preBundleConfigInfos Indicates the obtained preBundleConfigInfo object.
