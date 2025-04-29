@@ -603,5 +603,20 @@ HWTEST_F(BundleMgrProxyTest, Bundle_Mgr_Proxy_Test_3600, Function | SmallTest | 
     auto result = bundleMgrProxy.GetParcelInfoFromAshMem(reply, data);
     EXPECT_EQ(result, ERR_APPEXECFWK_PARCEL_ERROR);
 }
+
+/**
+ * @tc.number: Bundle_Mgr_Proxy_Test_3700
+ * @tc.name: test the GetSandboxDataDir
+ * @tc.desc: 1. bundleName is empty
+ */
+HWTEST_F(BundleMgrProxyTest, Bundle_Mgr_Proxy_Test_3700, Function | SmallTest | Level0)
+{
+    sptr<IRemoteObject> impl = nullptr;
+    BundleMgrProxy bundleMgrProxy(impl);
+    std::string bundleName;
+    std::string sandboxDataDir;
+    auto ret = bundleMgrProxy.GetSandboxDataDir(bundleName, 0, sandboxDataDir);
+    EXPECT_EQ(ret, ERR_BUNDLE_MANAGER_PARAM_ERROR);
+}
 } // AppExecFwk
 } // OHOS
