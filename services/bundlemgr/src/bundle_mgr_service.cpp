@@ -34,6 +34,7 @@
 #endif
 #include "perf_profile.h"
 #include "scope_guard.h"
+#include "shortcut_clone_mgr.h"
 #include "system_ability_definition.h"
 #include "system_ability_helper.h"
 #include "xcollie_helper.h"
@@ -45,6 +46,8 @@ constexpr int32_t BUNDLE_BROKER_SERVICE_ABILITY_ID = 0x00010500;
 constexpr int16_t EL5_FILEKEY_SERVICE_ABILITY_ID = 8250;
 constexpr const char* FUN_BMS_START = "BundleMgrService::Start";
 constexpr unsigned int BMS_START_TIME_OUT_SECONDS = 60 * 4;
+const std::string EXTENSION_BACKUP = "backup";
+const std::string EXTENSION_RESTORE = "restore";
 } // namespace
 
 const bool REGISTER_RESULT =
@@ -580,6 +583,18 @@ bool BundleMgrService::Hidump(const std::vector<std::string> &args, std::string&
 bool BundleMgrService::IsBrokerServiceStarted() const
 {
     return isBrokerServiceStarted_;
+}
+
+int32_t BundleMgrService::OnExtension(const std::string& extension, MessageParcel& data, MessageParcel& reply)
+{
+    APP_LOGI("extension is %{public}s.", extension.c_str());
+    auto shortcutCloneMgr = ShortcutCloneMgr::GetInstance();
+    if (extension == EXTENSION_BACKUP) {
+        shortcutCloneMgr.OnBackup(data, reply);
+    } else if (extension == EXTENSION_RESTORE) {
+        shortcutCloneMgr.OnRestore(data, reply);
+    }
+    return 0;
 }
 }  // namespace AppExecFwk
 }  // namespace OHOS
