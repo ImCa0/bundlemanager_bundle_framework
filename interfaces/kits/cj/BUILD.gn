@@ -66,6 +66,7 @@ ohos_shared_library("cj_bundle_manager_ffi") {
       "${kits_path}/js/zip/src/zip_writer.cpp",
       "src/bundle_manager.cpp",
       "src/bundle_manager_convert.cpp",
+      "src/bundle_manager_element_name.cpp",
       "src/bundle_manager_ffi.cpp",
       "src/cj_zip.cpp",
       "src/default_app.cpp",
