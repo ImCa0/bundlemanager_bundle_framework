@@ -1118,8 +1118,8 @@ HWTEST_F(BmsAOTMgrTest, AOTExecutor_1200, Function | SmallTest | Level0)
 
 /**
  * @tc.number: AOTExecutor_1300
- * @tc.name: test MapArgs
- * @tc.desc: test MapArgs function running normally
+ * @tc.name: test MapHapArgs
+ * @tc.desc: test MapHapArgs function running normally
  */
 HWTEST_F(BmsAOTMgrTest, AOTExecutor_1300, Function | SmallTest | Level0)
 {
@@ -1136,7 +1136,7 @@ HWTEST_F(BmsAOTMgrTest, AOTExecutor_1300, Function | SmallTest | Level0)
     aotArgs.hspVector.emplace_back(CreateHspInfo());
     aotArgs.hspVector.emplace_back(CreateHspInfo());
     std::unordered_map<std::string, std::string> argsMap;
-    AOTExecutor::GetInstance().MapArgs(aotArgs, argsMap);
+    AOTExecutor::GetInstance().MapHapArgs(aotArgs, argsMap);
     EXPECT_EQ(argsMap.empty(), false);
 }
 
@@ -1156,7 +1156,7 @@ HWTEST_F(BmsAOTMgrTest, AOTExecutor_1400, Function | SmallTest | Level0)
 /**
  * @tc.number: AOTSignDataCacheMgr_0100
  * @tc.name: test AOTSignDataCacheMgr
- * @tc.desc: test AddPendSignData function running normally
+ * @tc.desc: test AddSignDataForHap function running normally
  */
 HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0100, Function | SmallTest | Level0)
 {
@@ -1168,15 +1168,15 @@ HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0100, Function | SmallTest | Level0)
     int32_t versionCode = 1;
     std::vector<uint8_t> pendSignData(HAP_PATH.begin(), HAP_PATH.end());
     ErrCode ret = ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE;
-    AOTSignDataCacheMgr::GetInstance().AddPendSignData(*aotArgs, versionCode, pendSignData, ret);
-    EXPECT_EQ(AOTSignDataCacheMgr::GetInstance().pendingSignData_.empty(), false);
-    AOTSignDataCacheMgr::GetInstance().pendingSignData_.clear();
+    AOTSignDataCacheMgr::GetInstance().AddSignDataForHap(*aotArgs, versionCode, pendSignData, ret);
+    EXPECT_EQ(AOTSignDataCacheMgr::GetInstance().hapSignDataVector_.empty(), false);
+    AOTSignDataCacheMgr::GetInstance().hapSignDataVector_.clear();
 }
 
 /**
  * @tc.number: AOTSignDataCacheMgr_0200
  * @tc.name: test AOTSignDataCacheMgr
- * @tc.desc: test AddPendSignData function running with exception parameter
+ * @tc.desc: test AddSignDataForHap function running with exception parameter
  */
 HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0200, Function | SmallTest | Level0)
 {
@@ -1199,32 +1199,32 @@ HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0200, Function | SmallTest | Level0)
     ErrCode ret = ERR_OK;
     AOTSignDataCacheMgr& signDataCacheMgr = AOTSignDataCacheMgr::GetInstance();
     signDataCacheMgr.isLocked_ = false;
-    signDataCacheMgr.AddPendSignData(*aotArgs, versionCode, pendSignData, ret);
-    EXPECT_EQ(signDataCacheMgr.pendingSignData_.empty(), true);
+    signDataCacheMgr.AddSignDataForHap(*aotArgs, versionCode, pendSignData, ret);
+    EXPECT_EQ(signDataCacheMgr.hapSignDataVector_.empty(), true);
     signDataCacheMgr.isLocked_ = true;
-    signDataCacheMgr.AddPendSignData(*aotArgs, versionCode, pendSignData, ret);
-    EXPECT_EQ(signDataCacheMgr.pendingSignData_.empty(), true);
+    signDataCacheMgr.AddSignDataForHap(*aotArgs, versionCode, pendSignData, ret);
+    EXPECT_EQ(signDataCacheMgr.hapSignDataVector_.empty(), true);
     ret = ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE;
-    signDataCacheMgr.AddPendSignData(*aotArgs, versionCode, pendSignData, ret);
-    EXPECT_EQ(signDataCacheMgr.pendingSignData_.empty(), true);
+    signDataCacheMgr.AddSignDataForHap(*aotArgs, versionCode, pendSignData, ret);
+    EXPECT_EQ(signDataCacheMgr.hapSignDataVector_.empty(), true);
     signDataCacheMgr.isLocked_ = false;
-    signDataCacheMgr.AddPendSignData(*aotArgs, versionCode, pendSignData, ret);
-    EXPECT_EQ(signDataCacheMgr.pendingSignData_.empty(), true);
+    signDataCacheMgr.AddSignDataForHap(*aotArgs, versionCode, pendSignData, ret);
+    EXPECT_EQ(signDataCacheMgr.hapSignDataVector_.empty(), true);
     ret = ERR_OK;
-    signDataCacheMgr.AddPendSignData(*aotArgs, versionCode, pendSignData2, ret);
-    EXPECT_EQ(signDataCacheMgr.pendingSignData_.empty(), true);
+    signDataCacheMgr.AddSignDataForHap(*aotArgs, versionCode, pendSignData2, ret);
+    EXPECT_EQ(signDataCacheMgr.hapSignDataVector_.empty(), true);
     ret = ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE;
-    signDataCacheMgr.AddPendSignData(*aotArgs, versionCode, pendSignData2, ret);
-    EXPECT_EQ(signDataCacheMgr.pendingSignData_.empty(), true);
+    signDataCacheMgr.AddSignDataForHap(*aotArgs, versionCode, pendSignData2, ret);
+    EXPECT_EQ(signDataCacheMgr.hapSignDataVector_.empty(), true);
     ret = ERR_OK;
     signDataCacheMgr.isLocked_ = true;
-    signDataCacheMgr.AddPendSignData(*aotArgs, versionCode, pendSignData2, ret);
-    EXPECT_EQ(signDataCacheMgr.pendingSignData_.empty(), true);
+    signDataCacheMgr.AddSignDataForHap(*aotArgs, versionCode, pendSignData2, ret);
+    EXPECT_EQ(signDataCacheMgr.hapSignDataVector_.empty(), true);
     ret = ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE;
-    signDataCacheMgr.AddPendSignData(*aotArgs2, versionCode, pendSignData2, ret);
-    EXPECT_EQ(signDataCacheMgr.pendingSignData_.empty(), true);
-    signDataCacheMgr.AddPendSignData(*aotArgs3, versionCode, pendSignData2, ret);
-    EXPECT_EQ(signDataCacheMgr.pendingSignData_.empty(), true);
+    signDataCacheMgr.AddSignDataForHap(*aotArgs2, versionCode, pendSignData2, ret);
+    EXPECT_EQ(signDataCacheMgr.hapSignDataVector_.empty(), true);
+    signDataCacheMgr.AddSignDataForHap(*aotArgs3, versionCode, pendSignData2, ret);
+    EXPECT_EQ(signDataCacheMgr.hapSignDataVector_.empty(), true);
 }
 
 /**
@@ -1254,14 +1254,14 @@ HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0400, Function | SmallTest | Level0)
 
 /**
  * @tc.number: AOTSignDataCacheMgr_0500
- * @tc.name: test ExecutePendSign
- * @tc.desc: test ExecutePendSign function running normally
+ * @tc.name: test EnforceCodeSign
+ * @tc.desc: test EnforceCodeSign function running normally
  */
 HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0500, Function | SmallTest | Level0)
 {
     AOTSignDataCacheMgr& signDataCacheMgr = AOTSignDataCacheMgr::GetInstance();
     ErrCode ret = ERR_OK;
-    ret = signDataCacheMgr.ExecutePendSign();
+    ret = signDataCacheMgr.EnforceCodeSign();
     EXPECT_EQ(ret, ERR_OK);
 }
 
@@ -1720,8 +1720,8 @@ HWTEST_F(BmsAOTMgrTest, AOTArgs_0300, Function | SmallTest | Level1)
 
 /**
  * @tc.number: AOTSignDataCacheMgr_0600
- * @tc.name: test ExecutePendSign
- * @tc.desc: test ExecutePendSign function running normally
+ * @tc.name: test EnforceCodeSign
+ * @tc.desc: test EnforceCodeSign function running normally
  */
 HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0600, Function | SmallTest | Level0)
 {
@@ -1734,8 +1734,8 @@ HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0600, Function | SmallTest | Level0)
     int32_t versionCode = 1;
     std::vector<uint8_t> pendSignData(HAP_PATH.begin(), HAP_PATH.end());
     ErrCode ret = ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE;
-    AOTSignDataCacheMgr::GetInstance().AddPendSignData(*aotArgs, versionCode, pendSignData, ret);
-    ret = signDataCacheMgr.ExecutePendSign();
+    AOTSignDataCacheMgr::GetInstance().AddSignDataForHap(*aotArgs, versionCode, pendSignData, ret);
+    ret = signDataCacheMgr.EnforceCodeSign();
     EXPECT_EQ(ret, ERR_OK);
 }
 
@@ -1746,74 +1746,56 @@ HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0600, Function | SmallTest | Level0)
  */
 HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0700, Function | SmallTest | Level1)
 {
-    AOTSignDataCacheMgr &signDataCacheMgr = AOTSignDataCacheMgr::GetInstance();
-    signDataCacheMgr.isLocked_ = true;
-    std::string key = "key";
-    AppExecFwk::AOTSignDataCacheMgr::PendingData data;
-    std::unordered_map<std::string, AppExecFwk::AOTSignDataCacheMgr::PendingData> datas;
-    datas.emplace(key, data);
-    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
-    DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = nullptr;
-    signDataCacheMgr.pendingSignData_.emplace(key, datas);
-    signDataCacheMgr.HandleUnlockEvent();
-    EXPECT_FALSE(signDataCacheMgr.isLocked_);
-    DelayedSingleton<BundleMgrService>::GetInstance()->dataMgr_ = dataMgr;
+    AOTSignDataCacheMgr::GetInstance().isLocked_ = true;
+    AOTSignDataCacheMgr::GetInstance().HandleUnlockEvent();
+    EXPECT_FALSE(AOTSignDataCacheMgr::GetInstance().isLocked_);
 }
 
 /**
  * @tc.number: AOTSignDataCacheMgr_0800
- * @tc.name: Test ExecutePendSign
- * @tc.desc: 1.ExecutePendSign
+ * @tc.name: Test EnforceCodeSign
+ * @tc.desc: 1.EnforceCodeSign
  */
 HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0800, Function | SmallTest | Level1)
 {
     AOTSignDataCacheMgr &signDataCacheMgr = AOTSignDataCacheMgr::GetInstance();
-    std::string key = "key";
-    AppExecFwk::AOTSignDataCacheMgr::PendingData data;
-    std::unordered_map<std::string, AppExecFwk::AOTSignDataCacheMgr::PendingData> datas;
-    datas.emplace(key, data);
-    signDataCacheMgr.pendingSignData_[key]= datas;
+    AppExecFwk::AOTSignDataCacheMgr::HapSignData data;
+    signDataCacheMgr.hapSignDataVector_.emplace_back(data);
     SetPendSignAOTCode(ERR_OK);
     InstalldClient::GetInstance()->installdProxy_ = new (std::nothrow) MockInstalldProxy(nullptr);
-    auto ret = signDataCacheMgr.ExecutePendSign();
+    auto ret = signDataCacheMgr.EnforceCodeSign();
     EXPECT_EQ(ret, ERR_OK);
 }
 
 /**
  * @tc.number: AOTSignDataCacheMgr_0900
- * @tc.name: Test ExecutePendSign
- * @tc.desc: 1.ExecutePendSign
+ * @tc.name: Test EnforceCodeSign
+ * @tc.desc: 1.EnforceCodeSign
  */
 HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_0900, Function | SmallTest | Level1)
 {
     AOTSignDataCacheMgr &signDataCacheMgr = AOTSignDataCacheMgr::GetInstance();
-    std::string key = "key";
-    AppExecFwk::AOTSignDataCacheMgr::PendingData data;
-    std::unordered_map<std::string, AppExecFwk::AOTSignDataCacheMgr::PendingData> datas;
-    datas.emplace(key, data);
-    signDataCacheMgr.pendingSignData_[key] = datas;
+    AppExecFwk::AOTSignDataCacheMgr::HapSignData data;
+    signDataCacheMgr.hapSignDataVector_.emplace_back(data);
     SetPendSignAOTCode(ERR_APPEXECFWK_INSTALLD_SIGN_AOT_DISABLE);
     InstalldClient::GetInstance()->installdProxy_ = new (std::nothrow) MockInstalldProxy(nullptr);
-    auto ret = signDataCacheMgr.ExecutePendSign();
+    auto ret = signDataCacheMgr.EnforceCodeSign();
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALLD_SIGN_AOT_FAILED);
 }
 
 /**
  * @tc.number: AOTSignDataCacheMgr_1000
- * @tc.name: Test ExecutePendSign
- * @tc.desc: 1.ExecutePendSign
+ * @tc.name: Test EnforceCodeSign
+ * @tc.desc: 1.EnforceCodeSign
  */
 HWTEST_F(BmsAOTMgrTest, AOTSignDataCacheMgr_1000, Function | SmallTest | Level1)
 {
     AOTSignDataCacheMgr &signDataCacheMgr = AOTSignDataCacheMgr::GetInstance();
-    std::string key = "key";
-    AppExecFwk::AOTSignDataCacheMgr::PendingData data;
-    std::unordered_map<std::string, AppExecFwk::AOTSignDataCacheMgr::PendingData> datas;
-    datas.emplace(key, data);
-    signDataCacheMgr.pendingSignData_[key] = datas;
+    AppExecFwk::AOTSignDataCacheMgr::HapSignData data;
+    signDataCacheMgr.hapSignDataVector_.emplace_back(data);
     SetPendSignAOTCode(ERR_APPEXECFWK_INSTALLD_PARAM_ERROR);
     InstalldClient::GetInstance()->installdProxy_ = new (std::nothrow) MockInstalldProxy(nullptr);
-    auto ret = signDataCacheMgr.ExecutePendSign();
+    auto ret = signDataCacheMgr.EnforceCodeSign();
     EXPECT_EQ(ret, ERR_OK);
     InstalldClient::GetInstance()->installdProxy_ = nullptr;
     InstalldClient::GetInstance()->GetInstalldProxy();
