@@ -200,9 +200,6 @@
                       "bundle_tool"
                     ]
                   }
-            ],
-            "test": [
-                "//foundation/bundlemanager/bundle_framework:test_target"
             ]
         }
     }
