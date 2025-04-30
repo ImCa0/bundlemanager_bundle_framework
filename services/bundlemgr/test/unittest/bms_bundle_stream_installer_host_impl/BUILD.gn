@@ -32,6 +32,7 @@ ohos_unittest("BmsBundleInstallerHostTest") {
   sources -= [ "${services_path}/bundlemgr/src/bms_param.cpp" ]
   sources += [ "${services_path}/bundlemgr/test/mock/src/bms_param.cpp" ]
   sources -= [ "${services_path}/bundlemgr/src/system_ability_helper.cpp" ]
+  sources -= [ "${services_path}/bundlemgr/src/bundle_mgr_service.cpp" ]
   sources += [
     "${services_path}/bundlemgr/src/aot/aot_executor.cpp",
     "${services_path}/bundlemgr/src/installd/installd_host_impl.cpp",
@@ -56,6 +57,7 @@ ohos_unittest("BmsBundleInstallerHostTest") {
 
   sources += [
     "bms_bundle_stream_installer_host_impl_test.cpp",
+    "mock/src/mock_bundle_mgr_service.cpp",
     "mock/src/mock_ipc_skeleton.cpp",
   ]
 

@@ -18,6 +18,7 @@
 #define private public
 #include "bundle_stream_installer_host_impl.h"
 #include "mock_ipc_skeleton.h"
+#include "mock_status_receiver.h"
 #undef private
 using namespace OHOS;
 using namespace testing::ext;
@@ -106,10 +107,16 @@ HWTEST_F(bundle_stream_installer_host_impl_test, test_CreateStream_0200, Functio
  */
 HWTEST_F(bundle_stream_installer_host_impl_test, test_CreateStream_0300, Function | SmallTest | Level2)
 {
-    std::string fileName = "fileName.hsp";
+    std::string fileName = "fileName.test";
     bundleStreamInstaller_ = std::make_shared<BundleStreamInstallerHostImpl>(0, 0);
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    IPCSkeleton::SetCallingUid(0);
+    int32_t installedUidOld = bundleStreamInstaller_->installedUid_;
+    bundleStreamInstaller_->installedUid_ = 1;
     int32_t state = bundleStreamInstaller_->CreateStream(fileName);
     EXPECT_TRUE(state == -1);
+    IPCSkeleton::SetCallingUid(callingUid);
+    bundleStreamInstaller_->installedUid_ = installedUidOld;
 }
 
 /**
@@ -157,7 +164,13 @@ HWTEST_F(bundle_stream_installer_host_impl_test, test_CreateSignatureFileStream_
     bundleStreamInstaller_ = std::make_shared<BundleStreamInstallerHostImpl>(0, 0);
     std::string moduleName = "moduleName_error_failed";
     std::string fileName = "fileNameError.sig";
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    IPCSkeleton::SetCallingUid(1);
+    int32_t installedUidOld = bundleStreamInstaller_->installedUid_;
+    bundleStreamInstaller_->installedUid_ = 1;
     EXPECT_EQ(bundleStreamInstaller_->CreateSignatureFileStream(moduleName, fileName), Constants::DEFAULT_STREAM_FD);
+    IPCSkeleton::SetCallingUid(callingUid);
+    bundleStreamInstaller_->installedUid_ = installedUidOld;
 }
 
 /**
@@ -170,10 +183,16 @@ HWTEST_F(bundle_stream_installer_host_impl_test, test_CreateSignatureFileStream_
     bundleStreamInstaller_ = std::make_shared<BundleStreamInstallerHostImpl>(0, 0);
     std::string moduleName = "moduleName";
     std::string fileName = "../fileName.sig";
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    IPCSkeleton::SetCallingUid(1);
+    int32_t installedUidOld = bundleStreamInstaller_->installedUid_;
+    bundleStreamInstaller_->installedUid_ = 1;
     std::map<std::string, std::string> verifyCodeParamsOld = bundleStreamInstaller_->installParam_.verifyCodeParams;
     bundleStreamInstaller_->installParam_.verifyCodeParams = { { moduleName, moduleName }, { "test", "test" } };
     EXPECT_EQ(bundleStreamInstaller_->CreateSignatureFileStream(moduleName, fileName), Constants::DEFAULT_STREAM_FD);
     bundleStreamInstaller_->installParam_.verifyCodeParams = verifyCodeParamsOld;
+    IPCSkeleton::SetCallingUid(callingUid);
+    bundleStreamInstaller_->installedUid_ = installedUidOld;
 }
 
 /**
@@ -187,12 +206,18 @@ HWTEST_F(bundle_stream_installer_host_impl_test, test_CreateSignatureFileStream_
     std::string moduleName = "moduleName";
     std::string fileName = "fileName.sig";
     std::string tempSignatureFileDirOld = bundleStreamInstaller_->tempSignatureFileDir_;
+    int32_t callingUid = IPCSkeleton::GetCallingUid();
+    IPCSkeleton::SetCallingUid(1);
+    int32_t installedUidOld = bundleStreamInstaller_->installedUid_;
+    bundleStreamInstaller_->installedUid_ = 1;
     bundleStreamInstaller_->tempSignatureFileDir_ = std::string(257, 'a');
     std::map<std::string, std::string> verifyCodeParamsOld = bundleStreamInstaller_->installParam_.verifyCodeParams;
     bundleStreamInstaller_->installParam_.verifyCodeParams = { { moduleName, moduleName }, { "test", "test" } };
     EXPECT_TRUE(bundleStreamInstaller_->CreateSignatureFileStream(moduleName, fileName) < 0);
     bundleStreamInstaller_->tempSignatureFileDir_ = tempSignatureFileDirOld;
     bundleStreamInstaller_->installParam_.verifyCodeParams = verifyCodeParamsOld;
+    IPCSkeleton::SetCallingUid(callingUid);
+    bundleStreamInstaller_->installedUid_ = installedUidOld;
 }
 
 /**
@@ -350,8 +375,8 @@ HWTEST_F(bundle_stream_installer_host_impl_test, test_CreatePgoFileStream_0200, 
 HWTEST_F(bundle_stream_installer_host_impl_test, test_CreatePgoFileStream_0300, Function | SmallTest | Level0)
 {
     bundleStreamInstaller_ = std::make_shared<BundleStreamInstallerHostImpl>(0, 0);
-    std::string moduleName = "../moduleName";
-    std::string fileName = "fileName";
+    std::string moduleName = "moduleName";
+    std::string fileName = "../fileName.ap";
     int32_t callingUid = IPCSkeleton::GetCallingUid();
     IPCSkeleton::SetCallingUid(0);
     int32_t installedUidOld = bundleStreamInstaller_->installedUid_;
@@ -410,11 +435,14 @@ HWTEST_F(bundle_stream_installer_host_impl_test, test_CreatePgoFileStream_0500, 
 HWTEST_F(bundle_stream_installer_host_impl_test, test_Install_0100, Function | SmallTest | Level0)
 {
     bundleStreamInstaller_ = std::make_shared<BundleStreamInstallerHostImpl>(0, 0);
+    sptr<IStatusReceiver> receiver = bundleStreamInstaller_->receiver_;
     if (bundleStreamInstaller_->receiver_ == nullptr) {
-        bundleStreamInstaller_->receiver_ = sptr<IStatusReceiver>();
+        bundleStreamInstaller_->receiver_ = new (std::nothrow) MockStatusReceiver();
     }
-    bundleStreamInstaller_->installParam_.parameters = {};
+    bundleStreamInstaller_->installParam_.parameters = { { "ohos.bms.param.verifyUninstallRule",
+        "ohos.bms.param.verifyUninstallRule" } };
     EXPECT_FALSE(bundleStreamInstaller_->Install());
+    bundleStreamInstaller_->receiver_ = receiver;
 }
 
 /**
@@ -425,14 +453,17 @@ HWTEST_F(bundle_stream_installer_host_impl_test, test_Install_0100, Function | S
 HWTEST_F(bundle_stream_installer_host_impl_test, test_Install_0200, Function | SmallTest | Level0)
 {
     bundleStreamInstaller_ = std::make_shared<BundleStreamInstallerHostImpl>(0, 0);
+    sptr<IStatusReceiver> receiver = bundleStreamInstaller_->receiver_;
     if (bundleStreamInstaller_->receiver_ == nullptr) {
-        bundleStreamInstaller_->receiver_ = sptr<IStatusReceiver>();
+        bundleStreamInstaller_->receiver_ = new (std::nothrow) MockStatusReceiver();
     }
-    bundleStreamInstaller_->installParam_.parameters = { { "ohos.bms.param.verifyUninstallRule",
-        "ohos.bms.param.verifyUninstallRule" } };
+    std::map<std::string, std::string> parameters = bundleStreamInstaller_->installParam_.parameters;
+    bundleStreamInstaller_->installParam_.parameters = {};
     bundleStreamInstaller_->isInstallSharedBundlesOnly_ = false;
     EXPECT_FALSE(bundleStreamInstaller_->Install());
     bundleStreamInstaller_->isInstallSharedBundlesOnly_ = true;
+    bundleStreamInstaller_->receiver_ = receiver;
+    bundleStreamInstaller_->installParam_.parameters = parameters;
 }
 
 /**
@@ -443,18 +474,19 @@ HWTEST_F(bundle_stream_installer_host_impl_test, test_Install_0200, Function | S
 HWTEST_F(bundle_stream_installer_host_impl_test, test_Install_0300, Function | SmallTest | Level0)
 {
     bundleStreamInstaller_ = std::make_shared<BundleStreamInstallerHostImpl>(0, 0);
+    sptr<IStatusReceiver> receiver = bundleStreamInstaller_->receiver_;
     if (bundleStreamInstaller_->receiver_ == nullptr) {
-        bundleStreamInstaller_->receiver_ = sptr<IStatusReceiver>();
+        bundleStreamInstaller_->receiver_ = new (std::nothrow) MockStatusReceiver();
     }
+    std::map<std::string, std::string> parameters = bundleStreamInstaller_->installParam_.parameters;
     bundleStreamInstaller_->installParam_.parameters = { { "ohos.bms.param.verifyUninstallRule",
         "ohos.bms.param.verifyUninstallRule" } };
-    bool isInstallSharedBundlesOnlyOld = bundleStreamInstaller_->isInstallSharedBundlesOnly_;
-    bundleStreamInstaller_->isInstallSharedBundlesOnly_ = false;
     bool isSelfUpdateOld = bundleStreamInstaller_->installParam_.isSelfUpdate;
     bundleStreamInstaller_->installParam_.isSelfUpdate = true;
     EXPECT_FALSE(bundleStreamInstaller_->Install());
-    bundleStreamInstaller_->isInstallSharedBundlesOnly_ = isInstallSharedBundlesOnlyOld;
     bundleStreamInstaller_->installParam_.isSelfUpdate = isSelfUpdateOld;
+    bundleStreamInstaller_->receiver_ = receiver;
+    bundleStreamInstaller_->installParam_.parameters = parameters;
 }
 }
 }
