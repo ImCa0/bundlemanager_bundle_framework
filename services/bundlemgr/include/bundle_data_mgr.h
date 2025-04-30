@@ -1054,6 +1054,9 @@ public:
 
     ErrCode GetAppIdByBundleName(const std::string &bundleName, std::string &appId) const;
 
+    ErrCode GetAppIdAndAppIdentifierByBundleName(const std::string &bundleName, std::string &appId,
+        std::string &appIdentifier) const;
+
     ErrCode GetSignatureInfoByBundleName(const std::string &bundleName, SignatureInfo &signatureInfo) const;
 
     ErrCode GetSignatureInfoByUid(const int32_t uid, SignatureInfo &signatureInfo) const;
@@ -1122,6 +1125,7 @@ public:
     ErrCode UnregisterPluginEventCallback(const sptr<IBundleEventCallback> &pluginEventCallback);
     void NotifyPluginEventCallback(const EventFwk::CommonEventData &eventData);
     ErrCode GetAllDynamicInfo(const int32_t userId, std::vector<DynamicIconInfo> &dynamicIconInfos);
+    std::string AppIdAndAppIdentifierTransform(const std::string appIdOrAppIdentifier) const;
 
 private:
     /**

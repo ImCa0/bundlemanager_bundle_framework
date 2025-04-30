@@ -339,20 +339,26 @@ ErrCode AppControlManager::SetDisposedRule(const std::string &callerName, const 
             callerName.c_str(), userId, appIndex);
         return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
     }
-    auto ret = appControlManagerDb_->SetDisposedRule(callerName, appId, rule, appIndex, userId);
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    std::string transformedAppId = dataMgr->AppIdAndAppIdentifierTransform(appId);
+    ErrCode ret = appControlManagerDb_->DeleteDisposedRule(callerName, { appId, transformedAppId }, appIndex, userId);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "SetDisposedStatus to rdb failed, %{public}s set rule, user:%{public}d index:%{public}d",
+        LOG_E(BMS_TAG_DEFAULT, "DeleteDisposedRule failed");
+        return ret;
+    }
+    ret = appControlManagerDb_->SetDisposedRule(callerName, appId, rule, appIndex, userId);
+    if (ret != ERR_OK) {
+        LOG_E(BMS_TAG_DEFAULT, "SetDisposedRule to rdb failed, %{public}s set rule, user:%{public}d index:%{public}d",
             callerName.c_str(), userId, appIndex);
         return ret;
     }
-    std::string key = appId + std::string("_") + std::to_string(userId) + std::string("_") + std::to_string(appIndex);
-    {
-        std::lock_guard<std::mutex> lock(abilityRunningControlRuleMutex_);
-        auto iter = abilityRunningControlRuleCache_.find(key);
-        if (iter != abilityRunningControlRuleCache_.end()) {
-            abilityRunningControlRuleCache_.erase(iter);
-        }
-    }
+    std::string appIdKey = GenerateAppRunningRuleCacheKey(appId, userId, appIndex);
+    std::string transformedAppIdKey = GenerateAppRunningRuleCacheKey(transformedAppId, userId, appIndex);
+    DeleteAbilityRunningRuleCache({ appIdKey, transformedAppIdKey});
     LOG_D(BMS_TAG_DEFAULT, "%{public}s set rule, user:%{public}d index:%{public}d",
         callerName.c_str(), userId, appIndex);
     commonEventMgr_->NotifySetDiposedRule(appId, userId, rule.ToString(), appIndex);
@@ -373,19 +379,20 @@ ErrCode AppControlManager::GetDisposedRule(
 ErrCode AppControlManager::DeleteDisposedRule(
     const std::string &callerName, const std::string &appId, int32_t appIndex, int32_t userId)
 {
-    auto ret = appControlManagerDb_->DeleteDisposedRule(callerName, appId, appIndex, userId);
+    auto ret = appControlManagerDb_->DeleteDisposedRule(callerName, { appId }, appIndex, userId);
     if (ret != ERR_OK) {
         LOG_E(BMS_TAG_DEFAULT, "DeleteDisposedRule to rdb failed");
         return ret;
     }
-    std::string key = appId + std::string("_") + std::to_string(userId) + std::string("_") + std::to_string(appIndex);
-    {
-        std::lock_guard<std::mutex> lock(abilityRunningControlRuleMutex_);
-        auto iter = abilityRunningControlRuleCache_.find(key);
-        if (iter != abilityRunningControlRuleCache_.end()) {
-            abilityRunningControlRuleCache_.erase(iter);
-        }
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
+    std::string transformedAppId = dataMgr->AppIdAndAppIdentifierTransform(appId);
+    std::string appIdKey = GenerateAppRunningRuleCacheKey(appId, userId, appIndex);
+    std::string transformedAppIdKey = GenerateAppRunningRuleCacheKey(transformedAppId, userId, appIndex);
+    DeleteAbilityRunningRuleCache({ appIdKey, transformedAppIdKey});
     commonEventMgr_->NotifyDeleteDiposedRule(appId, userId, appIndex);
     return ERR_OK;
 }
@@ -394,16 +401,14 @@ ErrCode AppControlManager::DeleteAllDisposedRuleByBundle(const InnerBundleInfo &
     int32_t userId)
 {
     std::string appIdentifier = bundleInfo.GetAppIdentifier();
-    if (!appIdentifier.empty() && appControlManagerDb_) {
-        auto result = appControlManagerDb_->DeleteAllDisposedRuleByBundle(appIdentifier, appIndex, userId);
-        if (result != ERR_OK) {
-            LOG_W(BMS_TAG_DEFAULT, "delete failed. bundleName:%{public}s", bundleInfo.GetBundleName().c_str());
-        }
-    }
     std::string appId = bundleInfo.GetAppId();
-    auto ret = appControlManagerDb_->DeleteAllDisposedRuleByBundle(appId, appIndex, userId);
+    if (appControlManagerDb_ == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "appControlManagerDb is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+    auto ret = appControlManagerDb_->DeleteAllDisposedRuleByBundle({ appId, appIdentifier }, appIndex, userId);
     if (ret != ERR_OK) {
-        LOG_E(BMS_TAG_DEFAULT, "DeleteAllDisposedRuleByBundle to rdb failed");
+        LOG_E(BMS_TAG_DEFAULT, "rdb delete failed ret:%{public}d, appId:%{private}s", ret, appId.c_str());
         return ret;
     }
     DeleteAbilityRunningRuleBmsCache(appId);
@@ -411,7 +416,7 @@ ErrCode AppControlManager::DeleteAllDisposedRuleByBundle(const InnerBundleInfo &
     DeleteAppRunningRuleCache(key);
     key = key + std::string("_");
     std::string cacheKey = key + std::to_string(appIndex);
-    DeleteAbilityRunningRuleCache(cacheKey);
+    DeleteAbilityRunningRuleCache({ cacheKey });
     commonEventMgr_->NotifyDeleteDiposedRule(appId, userId, appIndex);
     if (appIndex != Constants::MAIN_APP_INDEX) {
         return ERR_OK;
@@ -426,7 +431,7 @@ ErrCode AppControlManager::DeleteAllDisposedRuleByBundle(const InnerBundleInfo &
     std::vector<int32_t> appIndexVec = dataMgr->GetCloneAppIndexes(bundleName, Constants::ALL_USERID);
     for (const int32_t index : appIndexVec) {
         std::string ruleCacheKey = key + std::to_string(index);
-        DeleteAbilityRunningRuleCache(ruleCacheKey);
+        DeleteAbilityRunningRuleCache({ ruleCacheKey });
         commonEventMgr_->NotifyDeleteDiposedRule(appId, userId, index);
     }
     return ERR_OK;
@@ -441,12 +446,32 @@ void AppControlManager::DeleteAppRunningRuleCache(std::string &key)
     }
 }
 
-void AppControlManager::DeleteAbilityRunningRuleCache(std::string &key)
+bool AppControlManager::GetAbilityRunningRuleCache(std::string &appIdKey, std::vector<DisposedRule> &disposedRules)
+{
+    std::lock_guard<std::mutex> lock(abilityRunningControlRuleMutex_);
+    auto iter = abilityRunningControlRuleCache_.find(appIdKey);
+    if (iter != abilityRunningControlRuleCache_.end()) {
+        disposedRules = iter->second;
+        return true;
+    }
+    return false;
+}
+
+void AppControlManager::SetAbilityRunningRuleCache(const std::string &key,
+    const std::vector<DisposedRule> &disposedRules)
 {
     std::lock_guard<std::mutex> cacheLock(abilityRunningControlRuleMutex_);
-    auto cacheIter = abilityRunningControlRuleCache_.find(key);
-    if (cacheIter != abilityRunningControlRuleCache_.end()) {
-        abilityRunningControlRuleCache_.erase(cacheIter);
+    abilityRunningControlRuleCache_[key] = disposedRules;
+}
+
+void AppControlManager::DeleteAbilityRunningRuleCache(const std::vector<std::string> &keyList)
+{
+    std::lock_guard<std::mutex> cacheLock(abilityRunningControlRuleMutex_);
+    for (const std::string &key : keyList) { 
+        auto cacheIter = abilityRunningControlRuleCache_.find(key);
+        if (cacheIter != abilityRunningControlRuleCache_.end()) {
+            abilityRunningControlRuleCache_.erase(cacheIter);
+        }
     }
 }
 
@@ -459,33 +484,28 @@ ErrCode AppControlManager::GetAbilityRunningControlRule(
         LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-
     std::string appId;
-    ErrCode ret = dataMgr->GetAppIdByBundleName(bundleName, appId);
+    std::string appIdentifier;
+    ErrCode ret = dataMgr->GetAppIdAndAppIdentifierByBundleName(bundleName, appId, appIdentifier);
     if (ret != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT, "DataMgr GetBundleInfoAppId failed");
         return ret;
     }
-    std::string key = appId + std::string("_") + std::to_string(userId) + std::string("_")
-        + std::to_string(appIndex);
-    std::lock_guard<std::mutex> lock(abilityRunningControlRuleMutex_);
-    auto iter = abilityRunningControlRuleCache_.find(key);
-    if (iter != abilityRunningControlRuleCache_.end()) {
-        disposedRules = iter->second;
+    std::string key = appId + std::string("_") + std::to_string(userId) + std::string("_") + std::to_string(appIndex);
+    bool findCache = GetAbilityRunningRuleCache(key, disposedRules);
+    if (findCache) {
         PrintDisposedRuleInfo(disposedRules);
         return ERR_OK;
     }
-    ret = appControlManagerDb_->GetAbilityRunningControlRule(appId, appIndex, userId, disposedRules);
+    ret = appControlManagerDb_->GetAbilityRunningControlRule({ appId, appIdentifier }, appIndex, userId, disposedRules);
     if (ret != ERR_OK) {
         LOG_W(BMS_TAG_DEFAULT, "GetAbilityRunningControlRule from rdb failed");
         return ret;
     }
-    auto iterBms = abilityRunningControlRuleCacheForBms_.find(appId);
-    if (iterBms != abilityRunningControlRuleCacheForBms_.end()) {
+    if (GetDisposedRuleOnlyForBms(appId, disposedRules)) {
         LOG_I(BMS_TAG_DEFAULT, "find from bms cache -n %{public}s", bundleName.c_str());
-        disposedRules.emplace_back(iterBms->second);
     };
-    abilityRunningControlRuleCache_[key] = disposedRules;
+    SetAbilityRunningRuleCache(key, disposedRules);
     PrintDisposedRuleInfo(disposedRules);
     return ret;
 }
@@ -509,6 +529,17 @@ bool AppControlManager::CheckCanDispose(const std::string &appId, int32_t userId
         }
     }
     return true;
+}
+
+bool AppControlManager::GetDisposedRuleOnlyForBms(const std::string &appId, std::vector<DisposedRule> &disposedRules)
+{
+    std::lock_guard<std::mutex> lock(abilityRunningControlRuleMutex_);
+    auto iterBms = abilityRunningControlRuleCacheForBms_.find(appId);
+    if (iterBms != abilityRunningControlRuleCacheForBms_.end()) {
+        disposedRules.emplace_back(iterBms->second);
+        return true;
+    };
+    return false;
 }
 
 void AppControlManager::SetDisposedRuleOnlyForBms(const std::string &appId)
@@ -597,6 +628,12 @@ void AppControlManager::PrintDisposedRuleInfo(const std::vector<DisposedRule> &d
         LOG_NOFUNC_I(BMS_TAG_DEFAULT, "control rule caller:%{public}s time:%{public}" PRId64,
         rule.callerName.c_str(), rule.setTime);
     }
+}
+
+std::string AppControlManager::GenerateAppRunningRuleCacheKey(
+    const std::string &appId, int32_t userId, int32_t appIndex)
+{
+    return appId + std::string("_") + std::to_string(userId) + std::string("_") + std::to_string(appIndex);
 }
 }
 }
