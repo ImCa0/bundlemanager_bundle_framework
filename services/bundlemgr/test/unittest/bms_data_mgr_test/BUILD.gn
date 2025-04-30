@@ -224,7 +224,7 @@ ohos_unittest("BmsExtensionDataMgrTest") {
   ]
   external_deps += bundle_install_external_deps
   defines = []
-  if (current_cpu == "arm64") {
+  if (current_cpu == "arm64" || current_cpu == "loongarch64") {
     defines += [ "USE_EXTENSION_DATA" ]
   }
   if (configpolicy_enable) {
@@ -281,7 +281,7 @@ ohos_unittest("BmsExtensionDataMgrTest") {
     include_dirs += [ "${services_path}/bundlemgr/include/app_control" ]
     external_deps += [ "c_utils:utils" ]
   }
-  if (current_cpu == "arm64") {
+  if (current_cpu == "arm64" || current_cpu == "loongarch64") {
     defines += [ "USE_BUNDLE_EXTENSION" ]
   }
 

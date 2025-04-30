@@ -124,7 +124,7 @@ ohos_fuzztest("BundleInstallerHostFuzzTest") {
     ]
     defines += [ "CODE_SIGNATURE_ENABLE" ]
   }
-  if (current_cpu == "arm64") {
+  if (current_cpu == "arm64" || current_cpu == "loongarch64") {
     defines += [ "ON_64BIT_SYSTEM" ]
   }
   if (bundle_framework_app_control) {

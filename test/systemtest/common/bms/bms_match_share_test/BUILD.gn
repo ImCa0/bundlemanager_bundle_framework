@@ -40,7 +40,7 @@ ohos_systemtest("BmsMatchShareTest") {
   ]
 
   defines = [ "APP_LOG_TAG = \"BundleMgrTool\"" ]
-  if (current_cpu == "arm64") {
+  if (current_cpu == "arm64" || current_cpu == "loongarch64") {
     defines += [ "USE_KIT_STSTEM" ]
   }
 
