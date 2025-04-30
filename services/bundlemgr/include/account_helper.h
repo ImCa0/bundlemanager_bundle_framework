@@ -31,6 +31,8 @@ public:
     static int32_t GetOsAccountLocalIdFromUid(const int32_t callingUid);
 
     static int32_t GetCurrentActiveUserIdWithRetry(bool isOtaInstall = false);
+
+    static bool CheckOsAccountConstraintEnabled(const int32_t userId, const std::string &constraint);
 };
 }  // namespace AppExecFwk
 }  // namespace OHOS
