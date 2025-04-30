@@ -62,10 +62,6 @@ void BuildCheckParam(
     checkParam.crowdtestDeadline = installParam.crowdtestDeadline;
     checkParam.appType = AppExecFwk::Constants::AppType::SYSTEM_APP;
     checkParam.removable = installParam.removable;
-    checkParam.installBundlePermissionStatus = installParam.installBundlePermissionStatus;
-    checkParam.installEnterpriseBundlePermissionStatus = installParam.installEnterpriseBundlePermissionStatus;
-    checkParam.installEtpNormalBundlePermissionStatus = installParam.installEtpNormalBundlePermissionStatus;
-    checkParam.installEtpMdmBundlePermissionStatus = installParam.installEtpMdmBundlePermissionStatus;
     checkParam.isCallByShell = installParam.isCallByShell;
     checkParam.needSendEvent = installParam.needSendEvent;
     checkParam.specifiedDistributionType = installParam.specifiedDistributionType;
