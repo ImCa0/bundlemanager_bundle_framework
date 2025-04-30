@@ -427,15 +427,15 @@ ErrCode BundleMgrProxy::BatchGetBundleInfo(const std::vector<std::string> &bundl
 ErrCode BundleMgrProxy::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleInfo)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    LOG_D(BMS_TAG_QUERY, "begin to get bundle info for self");
+    LOG_D(BMS_TAG_QUERY, "begin");
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfoForSelf due to write InterfaceToken fail");
+        LOG_E(BMS_TAG_QUERY, "write interfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(flags)) {
-        LOG_E(BMS_TAG_QUERY, "fail to GetBundleInfoForSelf due to write flag fail");
+        LOG_E(BMS_TAG_QUERY, "write flag failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
@@ -445,6 +445,7 @@ ErrCode BundleMgrProxy::GetBundleInfoForSelf(int32_t flags, BundleInfo &bundleIn
         LOG_NOFUNC_E(BMS_TAG_QUERY, "GetBundleInfoForSelf failed err:%{public}d", res);
         return res;
     }
+    LOG_D(BMS_TAG_QUERY, "end");
     return ERR_OK;
 }
 
@@ -2145,33 +2146,35 @@ ErrCode BundleMgrProxy::IsCloneApplicationEnabled(const std::string &bundleName,
 ErrCode BundleMgrProxy::SetApplicationEnabled(const std::string &bundleName, bool isEnable, int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to SetApplicationEnabled of %{public}s", bundleName.c_str());
+    APP_LOGD("begin,bundleName:%{public}s", bundleName.c_str());
     if (bundleName.empty()) {
-        APP_LOGE("fail to SetApplicationEnabled due to params empty");
+        APP_LOGE("bundleName empty");
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
 
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to SetApplicationEnabled due to write InterfaceToken fail");
+        APP_LOGE("write interfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteString(bundleName)) {
-        APP_LOGE("fail to SetApplicationEnabled due to write bundleName fail");
+        APP_LOGE("write bundleName failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteBool(isEnable)) {
-        APP_LOGE("fail to SetApplicationEnabled due to write isEnable fail");
+        APP_LOGE("write isEnable failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to SetApplicationEnabled due to write userId fail");
+        APP_LOGE("write userId failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::SET_APPLICATION_ENABLED, data, reply)) {
+        APP_LOGE("send transact cmd failed");
         return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
     }
+    APP_LOGD("end");
     return reply.ReadInt32();
 }
 
@@ -2278,33 +2281,35 @@ ErrCode BundleMgrProxy::IsCloneAbilityEnabled(const AbilityInfo &abilityInfo, in
 ErrCode BundleMgrProxy::SetAbilityEnabled(const AbilityInfo &abilityInfo, bool isEnabled, int32_t userId)
 {
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
-    APP_LOGD("begin to SetAbilityEnabled of %{public}s", abilityInfo.name.c_str());
+    APP_LOGD("begin,abilityInfo name:%{public}s", abilityInfo.name.c_str());
     if (abilityInfo.bundleName.empty() || abilityInfo.name.empty()) {
-        APP_LOGE("fail to SetAbilityEnabled due to params empty");
+        APP_LOGE("params empty");
         return ERR_BUNDLE_MANAGER_PARAM_ERROR;
     }
     MessageParcel data;
     if (!data.WriteInterfaceToken(GetDescriptor())) {
-        APP_LOGE("fail to SetAbilityEnabled due to write InterfaceToken fail");
+        APP_LOGE("write interfaceToken failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteParcelable(&abilityInfo)) {
-        APP_LOGE("fail to SetAbilityEnabled due to write abilityInfo fail");
+        APP_LOGE("write abilityInfo failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteBool(isEnabled)) {
-        APP_LOGE("fail to SetAbilityEnabled due to write isEnabled fail");
+        APP_LOGE("write isEnable failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
     if (!data.WriteInt32(userId)) {
-        APP_LOGE("fail to SetAbilityEnabled due to write userId fail");
+        APP_LOGE("write userId failed");
         return ERR_APPEXECFWK_PARCEL_ERROR;
     }
 
     MessageParcel reply;
     if (!SendTransactCmd(BundleMgrInterfaceCode::SET_ABILITY_ENABLED, data, reply)) {
+        APP_LOGE("send transact cmd failed");
         return ERR_BUNDLE_MANAGER_IPC_TRANSACTION;
     }
+    APP_LOGD("end");
     return reply.ReadInt32();
 }
 

@@ -2831,6 +2831,8 @@ bool BundleDataMgr::GetBundleInfo(
 ErrCode BundleDataMgr::GetBundleInfoV9(
     const std::string &bundleName, int32_t flags, BundleInfo &bundleInfo, int32_t userId, int32_t appIndex) const
 {
+    LOG_D(BMS_TAG_QUERY, "begin,bundleName:%{public}s,userId:%{public}d,appIndex:%{public}d",
+        bundleName.c_str(), userId, appIndex);
     HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
 
     if (userId == Constants::ANY_USERID) {
@@ -2844,6 +2846,7 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
 
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
+        LOG_E(BMS_TAG_QUERY, "invalid userId");
         return ERR_BUNDLE_MANAGER_INVALID_USER_ID;
     }
 
@@ -2854,7 +2857,7 @@ ErrCode BundleDataMgr::GetBundleInfoV9(
 
     auto ret = GetInnerBundleInfoWithBundleFlagsV9(bundleName, flags, innerBundleInfo, requestUserId);
     if (ret != ERR_OK) {
-        LOG_D(BMS_TAG_QUERY, "GetBundleInfoV9 failed, error code: %{public}d, bundleName:%{public}s",
+        LOG_E(BMS_TAG_QUERY, "GetBundleInfoV9 failed, error code: %{public}d, bundleName:%{public}s",
             ret, bundleName.c_str());
         return ret;
     }
@@ -3675,19 +3678,21 @@ bool BundleDataMgr::GetBundleNameForUid(const int32_t uid, std::string &bundleNa
 ErrCode BundleDataMgr::GetBundleNameAndIndexForUid(const int32_t uid, std::string &bundleName,
     int32_t &appIndex) const
 {
+    APP_LOGD("begin,uid:%{public}d,bundleName:%{public}s,appIndex:%{public}d", uid, bundleName.c_str(), appIndex);
     InnerBundleInfo innerBundleInfo;
     if (GetInnerBundleInfoAndIndexByUid(uid, innerBundleInfo, appIndex) != ERR_OK) {
         if (sandboxAppHelper_ == nullptr) {
+            APP_LOGE("null sandboxAppHelper_");
             return ERR_BUNDLE_MANAGER_INVALID_UID;
         }
         if (sandboxAppHelper_->GetInnerBundleInfoByUid(uid, innerBundleInfo) != ERR_OK) {
+            APP_LOGE("get innerBundleInfo by uid failed");
             return ERR_BUNDLE_MANAGER_INVALID_UID;
         }
     }
 
     bundleName = innerBundleInfo.GetBundleName();
-    APP_LOGD("GetBundleNameForUid, uid %{public}d, bundleName %{public}s, appIndex %{public}d",
-        uid, bundleName.c_str(), appIndex);
+    APP_LOGD("end");
     return ERR_OK;
 }
 
@@ -4660,11 +4665,11 @@ ErrCode BundleDataMgr::IsApplicationEnabled(
 ErrCode BundleDataMgr::SetApplicationEnabled(const std::string &bundleName,
     int32_t appIndex, bool isEnable, const std::string &caller, int32_t userId)
 {
-    APP_LOGD("SetApplicationEnabled %{public}s", bundleName.c_str());
+    APP_LOGD("begin, bundleName: %{public}s", bundleName.c_str());
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
-        APP_LOGW("Request userId %{public}d is invalid, bundleName:%{public}s", userId, bundleName.c_str());
+        APP_LOGW("requestUserId %{public}d is invalid, bundleName:%{public}s", userId, bundleName.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
     auto infoItem = bundleInfos_.find(bundleName);
@@ -4704,6 +4709,7 @@ ErrCode BundleDataMgr::SetApplicationEnabled(const std::string &bundleName,
         bundleStateStorage_->SaveBundleStateStorage(
             bundleName, requestUserId, innerBundleUserInfo.bundleUserInfo);
     }
+    APP_LOGD("end");
     return ERR_OK;
 }
 
@@ -4801,7 +4807,7 @@ ErrCode BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, int32_t
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     int32_t requestUserId = GetUserId(userId);
     if (requestUserId == Constants::INVALID_USERID) {
-        APP_LOGW("Request userId is invalid, bundleName:%{public}s, abilityName:%{public}s",
+        APP_LOGW("requestUserId is invalid, bundleName:%{public}s, abilityName:%{public}s",
             abilityInfo.bundleName.c_str(), abilityInfo.name.c_str());
         return ERR_BUNDLE_MANAGER_BUNDLE_NOT_EXIST;
     }
@@ -4815,7 +4821,8 @@ ErrCode BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, int32_t
         auto ret = newInfo.SetCloneAbilityEnabled(
             abilityInfo.moduleName, abilityInfo.name, isEnabled, userId, appIndex);
         if (ret != ERR_OK) {
-            APP_LOGW("SetCloneAbilityEnabled failed result: %{public}d, bundleName:%{public}s, abilityName:%{public}s",
+            APP_LOGW(
+                "set clone ability enabled failed result: %{public}d, bundleName:%{public}s, abilityName:%{public}s",
                 ret, abilityInfo.bundleName.c_str(), abilityInfo.name.c_str());
             return ret;
         }
@@ -4828,7 +4835,7 @@ ErrCode BundleDataMgr::SetAbilityEnabled(const AbilityInfo &abilityInfo, int32_t
     ErrCode ret = newInfo.SetAbilityEnabled(
         abilityInfo.moduleName, abilityInfo.name, isEnabled, userId);
     if (ret != ERR_OK) {
-        APP_LOGW("SetAbilityEnabled failed result: %{public}d, bundleName:%{public}s, abilityName:%{public}s",
+        APP_LOGW("set ability enabled failed result: %{public}d, bundleName:%{public}s, abilityName:%{public}s",
             ret, abilityInfo.bundleName.c_str(), abilityInfo.name.c_str());
         return ret;
     }
