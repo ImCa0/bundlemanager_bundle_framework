@@ -79,6 +79,7 @@ ohos_shared_library("appexecfwk_core") {
     "../appexecfwk_base:appexecfwk_base_sdk_config",
     ":appexecfwk_core_config",
     ":bundlemgr_sdk_config",
+    "${base_path}:bundle_base_dependent_config",
   ]
 
   defines = [
@@ -197,6 +198,7 @@ ohos_shared_library("bundlemgr_mini") {
     "../appexecfwk_base:appexecfwk_base_sdk_config",
     ":appexecfwk_core_config",
     ":bundlemgr_sdk_config",
+    "${base_path}:bundle_base_dependent_config",
   ]
 
   defines = [
