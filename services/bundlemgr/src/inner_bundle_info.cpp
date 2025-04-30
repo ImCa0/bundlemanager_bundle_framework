@@ -1931,6 +1931,7 @@ void InnerBundleInfo::UpdatePrivilegeCapability(const ApplicationInfo &applicati
     SetAllowAppRunWhenDeviceFirstLocked(applicationInfo.allowAppRunWhenDeviceFirstLocked);
     baseApplicationInfo_->resourcesApply = applicationInfo.resourcesApply;
     baseApplicationInfo_->allowEnableNotification = applicationInfo.allowEnableNotification;
+    baseApplicationInfo_->arkTsLargeHeap = applicationInfo.arkTsLargeHeap;
 
     // both json and signature can be configured with the following privileges
     // this function is also used to update json privileges during reboot.

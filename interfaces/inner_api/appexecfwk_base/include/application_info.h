@@ -216,6 +216,7 @@ struct ApplicationInfo : public Parcelable {
     bool installedForAllUser = false;
 
     bool allowEnableNotification = false;
+    bool arkTsLargeHeap = false;
     bool allowMultiProcess = false;
     bool gwpAsanEnabled = false;
     bool enabled = false;
