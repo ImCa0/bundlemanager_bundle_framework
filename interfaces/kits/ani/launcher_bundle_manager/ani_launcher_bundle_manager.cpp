@@ -17,6 +17,7 @@
 
 #include "ability_manager_client.h"
 #include "ani.h"
+#include <ani_signature_builder.h>
 #include "app_log_wrapper.h"
 #include "business_error_ani.h"
 #include "common_fun_ani.h"
@@ -231,38 +232,31 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm *vm, uint32_t *result)
         APP_LOGE("ANI_Constructor env is nullptr");
         return static_cast<ani_status>(ANI_CONSTRUCTOR_ENV_ERR);
     }
-    static const char* nsName = "L@ohos/bundle/launcherBundleManager/launcherBundleManager;";
+    auto nsName = arkts::ani_signature::Builder::BuildNamespace(
+        {"@ohos", "bundle", "launcherBundleManager", "launcherBundleManager"});
     ani_namespace kitNs;
-    if (env->FindNamespace(nsName, &kitNs) != ANI_OK) {
-        APP_LOGE("Not found nameSpace name: %{public}s", nsName);
+    if (env->FindNamespace(nsName.Descriptor().c_str(), &kitNs) != ANI_OK) {
+        APP_LOGE("Not found nameSpace name: %{public}s", nsName.Descriptor().c_str());
         return static_cast<ani_status>(ANI_CONSTRUCTOR_FIND_NAMESPACE_ERR);
     }
 
     std::array methods = {
         ani_native_function {
-            "StartShortcutSync",
-            "LbundleManager/ShortcutInfo/ShortcutInfo;:V",
-            reinterpret_cast<void*>(StartShortcutSync)
+            "StartShortcutSync", nullptr, reinterpret_cast<void*>(StartShortcutSync)
         },
         ani_native_function {
-            "GetShortcutInfoSync",
-            "Lstd/core/String;D:Lescompat/Array;",
-            reinterpret_cast<void*>(GetShortcutInfoSync)
+            "GetShortcutInfoSync", nullptr, reinterpret_cast<void*>(GetShortcutInfoSync)
         },
         ani_native_function {
-            "GetLauncherAbilityInfoSync",
-            "Lstd/core/String;D:Lescompat/Array;",
-            reinterpret_cast<void*>(GetLauncherAbilityInfoSync)
+            "GetLauncherAbilityInfoSync", nullptr, reinterpret_cast<void*>(GetLauncherAbilityInfoSync)
         },
         ani_native_function {
-            "GetAllLauncherAbilityInfo",
-            "D:Lescompat/Array;",
-            reinterpret_cast<void*>(GetAllLauncherAbilityInfo)
+            "GetAllLauncherAbilityInfo", nullptr, reinterpret_cast<void*>(GetAllLauncherAbilityInfo)
         },
     };
 
     if (env->Namespace_BindNativeFunctions(kitNs, methods.data(), methods.size()) != ANI_OK) {
-        APP_LOGE("Cannot bind native methods to %{public}s", nsName);
+        APP_LOGE("Cannot bind native methods to %{public}s", nsName.Descriptor().c_str());
         return static_cast<ani_status>(ANI_CONSTRUCTOR_BIND_NATIVE_FUNC_ERR);
     };
 

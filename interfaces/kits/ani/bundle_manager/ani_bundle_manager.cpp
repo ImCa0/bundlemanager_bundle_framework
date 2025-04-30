@@ -26,6 +26,7 @@
 
 #include "ani_bundle_manager.h"
 #include "ani_common_want.h"
+#include <ani_signature_builder.h>
 #include "app_log_wrapper.h"
 #include "bundle_errors.h"
 #include "bundle_manager_helper.h"
@@ -1129,28 +1130,22 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
     ani_status res = vm->GetEnv(ANI_VERSION_1, &env);
     RETURN_ANI_STATUS_IF_NOT_OK(res, "Unsupported ANI_VERSION_1");
 
-    static const char* nsName = "L@ohos/bundle/bundleManager/bundleManager;";
+    auto nsName = arkts::ani_signature::Builder::BuildNamespace({"@ohos", "bundle", "bundleManager", "bundleManager"});
     ani_namespace kitNs;
-    res = env->FindNamespace(nsName, &kitNs);
+    res = env->FindNamespace(nsName.Descriptor().c_str(), &kitNs);
     RETURN_ANI_STATUS_IF_NOT_OK(res, "Not found nameSpace L@ohos/bundle/bundleManager/bundleManager;");
 
     std::array methods = {
-        ani_native_function { "isApplicationEnabledSyncInner", "Lstd/core/String;D:Z",
+        ani_native_function { "isApplicationEnabledSyncInner", nullptr,
             reinterpret_cast<void*>(IsApplicationEnabledSyncInner) },
-        ani_native_function { "getBundleInfoForSelfSync", "D:LbundleManager/BundleInfo/BundleInfo;",
-            reinterpret_cast<void*>(GetBundleInfoForSelfSync) },
-        ani_native_function { "getBundleInfoSync", "Lstd/core/String;DD:LbundleManager/BundleInfo/BundleInfo;",
-            reinterpret_cast<void*>(GetBundleInfoSync) },
-        ani_native_function { "getApplicationInfoSync",
-            "Lstd/core/String;DD:LbundleManager/ApplicationInfo/ApplicationInfo;",
-            reinterpret_cast<void*>(GetApplicationInfoSync) },
-        ani_native_function { "getAllBundleInfoSync", "DD:Lescompat/Array;",
-            reinterpret_cast<void*>(GetAllBundleInfoSync) },
-        ani_native_function { "getAllApplicationInfoSync", "DD:Lescompat/Array;",
+        ani_native_function { "getBundleInfoForSelfSync", nullptr, reinterpret_cast<void*>(GetBundleInfoForSelfSync) },
+        ani_native_function { "getBundleInfoSync", nullptr, reinterpret_cast<void*>(GetBundleInfoSync) },
+        ani_native_function { "getApplicationInfoSync", nullptr, reinterpret_cast<void*>(GetApplicationInfoSync) },
+        ani_native_function { "getAllBundleInfoSync", nullptr, reinterpret_cast<void*>(GetAllBundleInfoSync) },
+        ani_native_function { "getAllApplicationInfoSync", nullptr,
             reinterpret_cast<void*>(GetAllApplicationInfoSync) },
         ani_native_function { "queryAbilityInfoSyncInner",
-            "L@ohos/app/ability/Want/Want;DD:Lescompat/Array;",
-            reinterpret_cast<void*>(QueryAbilityInfoSyncInner) },
+            nullptr, reinterpret_cast<void*>(QueryAbilityInfoSyncInner) },
         ani_native_function { "getAppCloneIdentitySync", nullptr, reinterpret_cast<void*>(GetAppCloneIdentitySync) },
         ani_native_function { "getAbilityLabelSync", nullptr, reinterpret_cast<void*>(GetAbilityLabelSync) },
         ani_native_function { "getLaunchWantForBundleSyncInner", nullptr,

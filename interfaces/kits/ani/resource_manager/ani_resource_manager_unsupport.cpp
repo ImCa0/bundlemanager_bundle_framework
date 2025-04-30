@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 #include "app_log_wrapper.h"
+#include <ani_signature_builder.h>
 #include "bundle_errors.h"
 #include "business_error_ani.h"
 #include "napi_constants.h"
@@ -58,9 +59,10 @@ ANI_EXPORT ani_status ANI_Constructor(ani_vm* vm, uint32_t* result)
     ani_status res = vm->GetEnv(ANI_VERSION_1, &env);
     RETURN_ANI_STATUS_IF_NOT_OK(res, "Unsupported ANI_VERSION_1");
 
-    static const char* nsName = "L@ohos/bundle/bundleResourceManager/bundleResourceManager;";
+    auto nsName = arkts::ani_signature::Builder::BuildNamespace(
+        {"@ohos", "bundle", "bundleResourceManager", "bundleResourceManager"});
     ani_namespace kitNs;
-    res = env->FindNamespace(nsName, &kitNs);
+    res = env->FindNamespace(nsName.Descriptor().c_str(), &kitNs);
     RETURN_ANI_STATUS_IF_NOT_OK(
         res, "Not found nameSpace L@ohos/bundle/bundleResourceManager/bundleResourceManager;");
 
