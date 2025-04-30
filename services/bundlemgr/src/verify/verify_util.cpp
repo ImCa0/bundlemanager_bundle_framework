@@ -17,7 +17,7 @@
 
 #include "app_log_wrapper.h"
 #ifdef VERIFY_ABC_ENABLED
-#include "verify.h"
+#include "aot_compiler_client.h"
 #endif
 
 namespace OHOS {
@@ -26,7 +26,12 @@ bool VerifyUtil::VerifyAbc(const std::string &abcPath)
 {
 #ifdef VERIFY_ABC_ENABLED
     APP_LOGD("Verify %{private}s", abcPath.c_str());
-    return Verify(abcPath);
+    bool ret = false;
+    int32_t saRet = ArkCompiler::AotCompilerClient::GetInstance().VerifyAbc(abcPath, ret);
+    if (saRet != ERR_OK) {
+        APP_LOGI("SA of VerifyAbc communication error");
+    }
+    return ret;
 #else
     APP_LOGI("VERIFY_ABC_ENABLED is false");
     return false;
