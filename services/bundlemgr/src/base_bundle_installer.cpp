@@ -1238,6 +1238,9 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     result = DeliveryProfileToCodeSign();
     CHECK_RESULT(result, "delivery profile failed %{public}d");
 
+    result = CheckAppServiceHasPermission(newInfos);
+    CHECK_RESULT(result, "not allowed install app service bundle, no permission, %{public}d");
+
     UpdateInstallerState(InstallerState::INSTALL_PARSED);                          // ---- 20%
 
     userId_ = GetConfirmUserId(userId_, newInfos);
@@ -7221,6 +7224,34 @@ ErrCode BaseBundleInstaller::CheckPreAppAllowHdcInstall(const InstallParam &inst
         return ERR_OK;
     }
     return ERR_APPEXECFWK_INSTALL_OS_INTEGRATION_BUNDLE_NOT_ALLOWED_FOR_SHELL;
+}
+
+ErrCode BaseBundleInstaller::CheckAppServiceHasPermission(
+    const std::unordered_map<std::string, InnerBundleInfo> &newInfos)
+{
+    if (newInfos.empty()) {
+        LOG_E(BMS_TAG_INSTALLER, "innerBundleInfo map is empty");
+        return ERR_APPEXECFWK_INSTALL_PARSE_FAILED;
+    }
+    for (auto &item : newInfos) {
+        auto innerBundleInfo = item.second;
+        auto extensionInfoMap = innerBundleInfo.GetInnerExtensionInfos();
+        for (auto iter = extensionInfoMap.begin(); iter != extensionInfoMap.end(); iter++) {
+            if (iter->second.type != ExtensionAbilityType::APP_SERVICE) {
+                continue;
+            }
+            std::vector<RequestPermission> reqPermissions = innerBundleInfo.GetAllRequestPermissions();
+            auto it =
+                std::find_if(reqPermissions.begin(), reqPermissions.end(), [](const RequestPermission &permission) {
+                    return permission.name == ServiceConstants::PERMISSION_SUPPORT_APP_SERVICE_EXTENSION;
+                });
+            if (it != reqPermissions.end()) {
+                return ERR_OK;
+            }
+            return ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED;
+        }
+    }
+    return ERR_OK;
 }
 
 bool BaseBundleInstaller::IsAllowEnterPrise()

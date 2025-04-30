@@ -819,6 +819,7 @@ private:
     void UpdateKillApplicationProcess(const InnerBundleInfo &innerBundleInfo);
     ErrCode CheckPreAppAllowHdcInstall(const InstallParam &installParam,
         const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
+    ErrCode CheckAppServiceHasPermission(const std::unordered_map<std::string, InnerBundleInfo> &newInfos);
     void CheckPreBundleRecoverResult(ErrCode &result);
 
     bool IsAllowEnterPrise();
