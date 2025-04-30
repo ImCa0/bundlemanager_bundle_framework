@@ -136,6 +136,7 @@ struct BundleInfo : public Parcelable {
     // user related fields, assign when calling the get interface
     int uid = -1;
     int gid = -1;
+    std::vector<int32_t> gids;
     int64_t installTime = 0;
     int64_t updateTime = 0;
     int64_t firstInstallTime = 0;
