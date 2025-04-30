@@ -19,9 +19,11 @@
 #include "napi/native_api.h"
 #include "napi/native_common.h"
 #include "napi/native_node_api.h"
+#include "bundle_resource_info.h"
 
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
 #include <mutex>
+#include "drawable_descriptor.h"
 #include "resource_manager.h"
 #endif
 
@@ -30,11 +32,13 @@ namespace AppExecFwk {
 class BundleResourceDrawableUtils {
 public:
     static napi_value ConvertToDrawableDescriptor(napi_env env,
-        const std::vector<uint8_t> &foreground, const std::vector<uint8_t> &background);
+        const std::vector<uint8_t> &foreground, const std::vector<uint8_t> &background, int32_t flags);
 
 private:
 #ifdef BUNDLE_FRAMEWORK_GRAPHICS
     static void InitResourceManager();
+    static Ace::Napi::DrawableDecodeConfig GetDecodeConfig();
+    static bool CheckFlag(int32_t flags);
 
     static std::shared_ptr<Global::Resource::ResourceManager> resourceManager_;
     static std::mutex resMutex_;
