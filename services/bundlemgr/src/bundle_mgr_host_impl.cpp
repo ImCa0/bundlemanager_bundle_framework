@@ -5329,5 +5329,28 @@ void BundleMgrHostImpl::AddPreinstalledApplicationInfo(PreInstallBundleInfo &pre
     preinstalledApplicationInfo.iconId = preInstallBundleInfo.GetIconId();
     preinstalledApplicationInfos.emplace_back(preinstalledApplicationInfo);
 }
+
+ErrCode BundleMgrHostImpl::GetSandboxDataDir(
+    const std::string &bundleName, int32_t appIndex, std::string &sandboxDataDir)
+{
+    APP_LOGD("start GetSandboxDataDir");
+    if (!BundlePermissionMgr::IsSystemApp()) {
+        APP_LOGE("non-system app calling system api");
+        return ERR_BUNDLE_MANAGER_SYSTEM_API_DENIED;
+    }
+
+    if (!BundlePermissionMgr::VerifyCallingPermissionForAll(Constants::PERMISSION_GET_BUNDLE_INFO_PRIVILEGED)) {
+        APP_LOGE("Verify permission failed");
+        return ERR_BUNDLE_MANAGER_PERMISSION_DENIED;
+    }
+
+    auto dataMgr = GetDataMgrFromService();
+    if (dataMgr == nullptr) {
+        APP_LOGE("DataMgr is nullptr");
+        return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
+    }
+
+    return dataMgr->GetDirByBundleNameAndAppIndex(bundleName, appIndex, sandboxDataDir);
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
