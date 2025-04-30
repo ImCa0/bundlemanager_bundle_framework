@@ -36,6 +36,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const char* APPLICATION_NAME = "name";
+#define APP_ENVIRONMENTS_NAME APPLICATION_NAME
 const char* APPLICATION_VERSION_CODE = "versionCode";
 const char* APPLICATION_VERSION_NAME = "versionName";
 const char* APPLICATION_MIN_COMPATIBLE_VERSION_CODE = "minCompatibleVersionCode";
@@ -128,7 +129,6 @@ const char* APPLICATION_APP_ENVIRONMENTS = "appEnvironments";
 const char* APPLICATION_MULTI_APP_MODE = "multiAppMode";
 const char* APPLICATION_MULTI_APP_MODE_TYPE = "multiAppModeType";
 const char* APPLICATION_MULTI_APP_MODE_MAX_ADDITIONAL_NUMBER = "maxCount";
-const char* APP_ENVIRONMENTS_NAME = "name";
 const char* APP_ENVIRONMENTS_VALUE = "value";
 const char* APPLICATION_ORGANIZATION = "organization";
 const char* APPLICATION_MAX_CHILD_PROCESS = "maxChildProcess";

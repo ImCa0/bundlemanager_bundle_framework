@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2023 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -26,6 +26,8 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const char* HAP_MODULE_INFO_NAME = "name";
+#define ROUTER_ITEM_KEY_NAME HAP_MODULE_INFO_NAME
+#define APP_ENVIRONMENTS_NAME HAP_MODULE_INFO_NAME
 const char* HAP_MODULE_INFO_PACKAGE = "package";
 const char* HAP_MODULE_INFO_DESCRIPTION = "description";
 const char* HAP_MODULE_INFO_DESCRIPTION_ID = "descriptionId";
@@ -58,6 +60,7 @@ const char* HAP_MODULE_INFO_IS_REMOVABLE = "isRemovable";
 const char* HAP_MODULE_INFO_MODULE_TYPE = "moduleType";
 const char* HAP_MODULE_INFO_EXTENSION_INFOS = "extensionInfos";
 const char* HAP_MODULE_INFO_META_DATA = "metadata";
+#define PROXY_DATA_METADATA HAP_MODULE_INFO_META_DATA
 const char* HAP_MODULE_INFO_DEPENDENCIES = "dependencies";
 const char* HAP_MODULE_INFO_UPGRADE_FLAG = "upgradeFlag";
 const char* HAP_MODULE_INFO_HAP_PATH = "hapPath";
@@ -70,12 +73,12 @@ const char* HAP_MODULE_INFO_MODULE_SOURCE_DIR = "moduleSourceDir";
 const char* HAP_OVERLAY_MODULE_INFO = "overlayModuleInfos";
 const char* HAP_MODULE_INFO_PRELOADS = "preloads";
 const char* PRELOAD_ITEM_MODULE_NAME = "moduleName";
+#define ROUTER_ITEM_KEY_MODULE_NAME PRELOAD_ITEM_MODULE_NAME
 const char* HAP_MODULE_INFO_VERSION_CODE = "versionCode";
 const char* HAP_MODULE_INFO_PROXY_DATAS = "proxyDatas";
 const char* PROXY_DATA_URI = "uri";
 const char* PROXY_DATA_REQUIRED_READ_PERMISSION = "requiredReadPermission";
 const char* PROXY_DATA_REQUIRED_WRITE_PERMISSION = "requiredWritePermission";
-const char* PROXY_DATA_METADATA = "metadata";
 const char* HAP_MODULE_INFO_BUILD_HASH = "buildHash";
 const char* HAP_MODULE_INFO_ISOLATION_MODE = "isolationMode";
 const char* HAP_MODULE_INFO_AOT_COMPILE_STATUS = "aotCompileStatus";
@@ -84,16 +87,13 @@ const char* HAP_MODULE_INFO_NATIVE_LIBRARY_FILE_NAMES = "nativeLibraryFileNames"
 const char* HAP_MODULE_INFO_FILE_CONTEXT_MENU = "fileContextMenu";
 const char* HAP_MODULE_INFO_ROUTER_MAP = "routerMap";
 const char* HAP_MODULE_INFO_ROUTER_ARRAY = "routerArray";
-const char* ROUTER_ITEM_KEY_NAME = "name";
 const char* ROUTER_ITEM_KEY_PAGE_SOURCE_FILE = "pageSourceFile";
 const char* ROUTER_ITEM_KEY_BUILD_FUNCTION = "buildFunction";
 const char* ROUTER_ITEM_KEY_DATA = "data";
 const char* ROUTER_ITEM_KEY_CUSTOM_DATA = "customData";
 const char* ROUTER_ITEM_KEY_OHMURL = "ohmurl";
 const char* ROUTER_ITEM_KEY_BUNDLE_NAME = "bundleName";
-const char* ROUTER_ITEM_KEY_MODULE_NAME = "moduleName";
 const char* HAP_MODULE_INFO_APP_ENVIRONMENTS = "appEnvironments";
-const char* APP_ENVIRONMENTS_NAME = "name";
 const char* APP_ENVIRONMENTS_VALUE = "value";
 const char* HAP_MODULE_INFO_PACKAGE_NAME = "packageName";
 const char* HAP_MODULE_ABILITY_SRC_ENTRY_DELEGATOR = "abilitySrcEntryDelegator";

@@ -32,6 +32,7 @@ namespace AppExecFwk {
 namespace {
 const char* JSON_KEY_PACKAGE = "package";
 const char* JSON_KEY_NAME = "name";
+#define META_DATA_NAME JSON_KEY_NAME
 const char* JSON_KEY_APPLICATION_NAME = "applicationName";
 const char* JSON_KEY_LABEL = "label";
 const char* JSON_KEY_DESCRIPTION = "description";
@@ -68,6 +69,7 @@ const char* JSON_KEY_BACKGROUND_MODES = "backgroundModes";
 const char* JSON_KEY_CUSTOMIZE_DATA = "customizeData";
 const char* JSON_KEY_META_DATA = "metaData";
 const char* JSON_KEY_META_VALUE = "value";
+#define META_DATA_VALUE JSON_KEY_META_VALUE
 const char* JSON_KEY_META_EXTRA = "extra";
 const char* JSON_KEY_LABEL_ID = "labelId";
 const char* JSON_KEY_DESCRIPTION_ID = "descriptionId";
@@ -85,8 +87,6 @@ const char* JSON_KEY_START_WINDOW_BACKGROUND_ID = "startWindowBackgroundId";
 const char* JSON_KEY_COMPILE_MODE = "compileMode";
 const char* META_DATA = "metadata";
 const char* META_DATA_VALUEID = "valueId";
-const char* META_DATA_NAME = "name";
-const char* META_DATA_VALUE = "value";
 const char* META_DATA_RESOURCE = "resource";
 const char* SRC_ENTRANCE = "srcEntrance";
 const char* IS_MODULE_JSON = "isModuleJson";

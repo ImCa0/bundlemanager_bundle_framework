@@ -77,8 +77,8 @@ constexpr const char* MODULE_UPDATE_INSTALL_RESULT = "persist.moduleupdate.bms.i
 constexpr const char* HAP_PATH_DATA_AREA = "/data/app/el1/bundle/public";
 constexpr const char* MODULE_UPDATE_INSTALL_RESULT_FALSE = "false";
 constexpr const char* MODULE_UPDATE_PARAM_EMPTY = "";
+#define UNKNOWN MODULE_UPDATE_PARAM_EMPTY
 constexpr const char* FINGERPRINT = "fingerprint";
-constexpr const char* UNKNOWN = "";
 constexpr const char* VALUE_TRUE = "true";
 constexpr int8_t VERSION_LEN = 64;
 const std::vector<std::string> FINGERPRINTS = {
