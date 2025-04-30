@@ -32,7 +32,7 @@ namespace installer {
       let installer: BundleInstaller = e as BundleInstaller;
       let r: BusinessError = { code: 0, name: "noerror", message: "noerror", data: undefined };
       callback(r, installer);
-    }, (err: Object): void => {
+    }, (err: Error): void => {
     });
   }
 
