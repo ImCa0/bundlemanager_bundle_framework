@@ -101,9 +101,9 @@ struct SignatureInfo : public Parcelable {
 
 struct SimpleAppInfo : public Parcelable {
     int32_t uid = -1;
-    std::string bundleName;
     int32_t appIndex = -1;
     ErrCode ret = ERR_OK;
+    std::string bundleName;
 
     bool ReadFromParcel(Parcel &parcel);
     virtual bool Marshalling(Parcel &parcel) const override;
