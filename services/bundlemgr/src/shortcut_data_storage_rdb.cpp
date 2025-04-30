@@ -227,5 +227,47 @@ void ShortcutDataStorageRdb::GetDesktopShortcutInfosByDefaultUserId(std::vector<
         shortcutInfos.emplace_back(shortcutInfo);
     } while (absSharedResultSet->GoToNextRow() == NativeRdb::E_OK);
 }
+
+std::optional<bool> ShortcutDataStorageRdb::GetShortcutVisibleStatus(
+    const std::string &bundleName, const std::string &shortcutId, int32_t userId, int32_t appIndex) const
+{
+    if (bundleName.empty() || shortcutId.empty()) {
+        APP_LOGE("bundleName or shortcutId is empty");
+        return std::nullopt;
+    }
+    NativeRdb::AbsRdbPredicates absRdbPredicates(SHORTCUT_RDB_TABLE_NAME);
+    absRdbPredicates.EqualTo(BUNDLE_NAME, bundleName);
+    absRdbPredicates.EqualTo(SHORTCUT_ID, shortcutId);
+    absRdbPredicates.EqualTo(USER_ID, std::to_string(userId));
+    absRdbPredicates.EqualTo(APP_INDEX, std::to_string(appIndex));
+    auto absSharedResultSet = rdbDataManager_->QueryData(absRdbPredicates);
+    if (absSharedResultSet == nullptr) {
+        APP_LOGE("absSharedResultSet is null");
+        return std::nullopt;
+    }
+    ScopeGuard stateGuard([absSharedResultSet] { absSharedResultSet->Close(); });
+    auto ret = absSharedResultSet->GoToFirstRow();
+    if (ret != NativeRdb::E_OK) {
+        APP_LOGE("GoToFirstRow failed, ret: %{public}d", ret);
+        return std::nullopt;;
+    }
+    std::string value;
+    ret = absSharedResultSet->GetString(SHORTCUT_INFO_INDEX, value);
+    if (ret != NativeRdb::E_OK) {
+        APP_LOGE("GetString shortcutInfo failed, ret: %{public}d", ret);
+        return std::nullopt;
+    }
+    nlohmann::json jsonObject = nlohmann::json::parse(value, nullptr, false);
+    if (jsonObject.is_discarded()) {
+        APP_LOGE("Shortcut jsonObject is discarded");
+        return std::nullopt;
+    }
+    bool isVisible = true;
+    if (jsonObject.contains("visible") && jsonObject.at("visible").is_boolean()) {
+        return jsonObject.at("visible").get<bool>();
+    }
+    APP_LOGE("jsonObject not contains visible.");
+    return std::nullopt;
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS
