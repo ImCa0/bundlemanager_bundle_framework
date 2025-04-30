@@ -255,7 +255,7 @@ bool BundleDataMgr::UpdateBundleInstallState(const std::string &bundleName,
     const InstallState state, const bool isKeepData)
 {
     if (bundleName.empty()) {
-        APP_LOGW("update failed: bundle name is empty");
+        APP_LOGW("bundle name is empty");
         return false;
     }
 
@@ -296,7 +296,7 @@ bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundl
 {
     APP_LOGD("to save info:%{public}s", info.GetBundleName().c_str());
     if (bundleName.empty()) {
-        APP_LOGW("save info fail, empty bundle name");
+        APP_LOGW("empty bundle name");
         return false;
     }
 
@@ -309,7 +309,7 @@ bool BundleDataMgr::AddInnerBundleInfo(const std::string &bundleName, InnerBundl
     std::lock_guard<std::mutex> stateLock(stateMutex_);
     auto statusItem = installStates_.find(bundleName);
     if (statusItem == installStates_.end()) {
-        APP_LOGW("save info fail, bundleName:%{public}s is not installed", bundleName.c_str());
+        APP_LOGW("save info fail, bundleName:%{public}s", bundleName.c_str());
         return false;
     }
     if (!checkStatus || statusItem->second == InstallState::INSTALL_START) {
@@ -674,13 +674,13 @@ bool BundleDataMgr::UpdateInnerBundleInfo(
     std::unique_lock<std::shared_mutex> lock(bundleInfoMutex_);
     auto infoItem = bundleInfos_.find(bundleName);
     if (infoItem == bundleInfos_.end()) {
-        APP_LOGW("bundleName: %{public}s bundle info not exist", bundleName.c_str());
+        APP_LOGW("bundle info not exist");
         return false;
     }
     std::lock_guard<std::mutex> stateLock(stateMutex_);
     auto statusItem = installStates_.find(bundleName);
     if (statusItem == installStates_.end()) {
-        APP_LOGW("save info fail, app:%{public}s is not updated", bundleName.c_str());
+        APP_LOGW("save info fail");
         return false;
     }
     // ROLL_BACK and USER_CHANGE should not be here
@@ -800,7 +800,7 @@ void BundleDataMgr::GetCloneAbilityInfos(std::vector<AbilityInfo> &abilityInfos,
 {
     std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexes(element.GetBundleName(), userId);
     if (cloneAppIndexes.empty()) {
-        APP_LOGI("clone app index is empty");
+        APP_LOGE("clone app index is empty");
         return;
     }
     for (int32_t appIndex: cloneAppIndexes) {
@@ -817,7 +817,7 @@ void BundleDataMgr::GetCloneAbilityInfosV9(std::vector<AbilityInfo> &abilityInfo
 {
     std::vector<int32_t> cloneAppIndexes = GetCloneAppIndexes(element.GetBundleName(), userId);
     if (cloneAppIndexes.empty()) {
-        APP_LOGI("clone app index is empty");
+        APP_LOGE("clone app index is empty");
         return;
     }
     for (int32_t appIndex: cloneAppIndexes) {
@@ -5483,7 +5483,7 @@ bool BundleDataMgr::GetAllCommonEventInfo(const std::string &eventKey,
         APP_LOGW("commonEventInfos is empty");
         return false;
     }
-    APP_LOGE("commonEventInfos find success");
+    APP_LOGI("commonEventInfos find success");
     return true;
 }
 
@@ -7476,7 +7476,7 @@ void BundleDataMgr::ResetAOTFlags()
             APP_LOGW("SaveStorageBundleInfo failed, bundleName : %{public}s", item.second.GetBundleName().c_str());
         }
     });
-    APP_LOGI("ResetAOTFlags end");
+    APP_LOGD("ResetAOTFlags end");
 }
 
 void BundleDataMgr::ResetAOTFlagsCommand(const std::string &bundleName)
@@ -7493,7 +7493,7 @@ void BundleDataMgr::ResetAOTFlagsCommand(const std::string &bundleName)
         APP_LOGW("SaveStorageBundleInfo failed, bundleName : %{public}s", item->second.GetBundleName().c_str());
         return;
     }
-    APP_LOGI("ResetAOTFlagsCommand end");
+    APP_LOGD("ResetAOTFlagsCommand end");
 }
 
 ErrCode BundleDataMgr::ResetAOTCompileStatus(const std::string &bundleName, const std::string &moduleName,
@@ -7514,7 +7514,7 @@ ErrCode BundleDataMgr::ResetAOTCompileStatus(const std::string &bundleName, cons
         APP_LOGW("SaveStorageBundleInfo failed, bundleName : %{public}s", item->second.GetBundleName().c_str());
         return ERR_BUNDLE_MANAGER_INTERNAL_ERROR;
     }
-    APP_LOGI("ResetAOTCompileStatus end");
+    APP_LOGD("ResetAOTCompileStatus end");
     return ERR_OK;
 }
 
