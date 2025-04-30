@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2021-2022 Huawei Device Co., Ltd.
+ * Copyright (c) 2021-2024 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -24,6 +24,7 @@ namespace OHOS {
 namespace AppExecFwk {
 namespace {
 const char* BUNDLE_INFO_NAME = "name";
+#define REQUESTPERMISSION_NAME BUNDLE_INFO_NAME
 const char* BUNDLE_INFO_LABEL = "label";
 const char* BUNDLE_INFO_DESCRIPTION = "description";
 const char* BUNDLE_INFO_VENDOR = "vendor";
@@ -44,6 +45,7 @@ const char* BUNDLE_INFO_MAX_SDK_VERSION = "maxSdkVersion";
 const char* BUNDLE_INFO_MAIN_ENTRY = "mainEntry";
 const char* BUNDLE_INFO_CPU_ABI = "cpuAbi";
 const char* BUNDLE_INFO_APPID = "appId";
+#define SIGNATUREINFO_APPID BUNDLE_INFO_APPID
 const char* BUNDLE_INFO_COMPATIBLE_VERSION = "compatibleVersion";
 const char* BUNDLE_INFO_TARGET_VERSION = "targetVersion";
 const char* BUNDLE_INFO_RELEASE_TYPE = "releaseType";
@@ -64,7 +66,6 @@ const char* BUNDLE_INFO_MODULE_NAMES = "moduleNames";
 const char* BUNDLE_INFO_MODULE_PUBLIC_DIRS = "modulePublicDirs";
 const char* BUNDLE_INFO_MODULE_DIRS = "moduleDirs";
 const char* BUNDLE_INFO_MODULE_RES_PATHS = "moduleResPaths";
-const char* REQUESTPERMISSION_NAME = "name";
 const char* REQUESTPERMISSION_REASON = "reason";
 const char* REQUESTPERMISSION_REASON_ID = "reasonId";
 const char* REQUESTPERMISSION_USEDSCENE = "usedScene";
@@ -72,7 +73,6 @@ const char* REQUESTPERMISSION_ABILITIES = "abilities";
 const char* REQUESTPERMISSION_ABILITY = "ability";
 const char* REQUESTPERMISSION_WHEN = "when";
 const char* REQUESTPERMISSION_MODULE_NAME = "moduleName";
-const char* SIGNATUREINFO_APPID = "appId";
 const char* SIGNATUREINFO_FINGERPRINT = "fingerprint";
 const char* BUNDLE_INFO_APP_INDEX = "appIndex";
 const char* BUNDLE_INFO_ERROR_CODE = "errorCode";
