@@ -5766,5 +5766,29 @@ ErrCode BundleMgrProxy::GetParcelInfoFromAshMem(MessageParcel &reply, void *&dat
     }
     return ERR_OK;
 }
+
+bool BundleMgrProxy::SetShortcutVisible(const std::string &id, bool visible)
+{
+    HITRACE_METER_NAME(HITRACE_TAG_APP, __PRETTY_FUNCTION__);
+    MessageParcel data;
+    if (!data.WriteInterfaceToken(GetDescriptor())) {
+        APP_LOGE("SetShortcutVisible write InterfaceToken fail");
+        return false;
+    }
+    if (!data.WriteString(id)) {
+        APP_LOGE("SetShortcutVisible write shortcutId fail");
+        return false;
+    }
+    if (!data.WriteBool(visible)) {
+        APP_LOGE("SetShortcutVisible write visible fail");
+        return false;
+    }
+    MessageParcel reply;
+    if (!SendTransactCmd(BundleMgrInterfaceCode::SET_SHORTCUT_VISIBLE, data, reply)) {
+        APP_LOGE("fail to GetModuleUpgradeFlag from server");
+        return false;
+    }
+    return reply.ReadBool();
+}
 }  // namespace AppExecFwk
 }  // namespace OHOS

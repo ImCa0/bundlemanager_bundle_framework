@@ -1160,6 +1160,8 @@ public:
     virtual ErrCode GetAllBundleDirs(int32_t userId, std::vector<BundleDir> &bundleDirs) override;
 
     virtual ErrCode SetAppDistributionTypes(std::set<AppDistributionTypeEnum> &appDistributionTypeEnums) override;
+
+    virtual bool SetShortcutVisible(const std::string &id, bool visible) override;
 private:
     /**
      * @brief Send a command message from the proxy object.
