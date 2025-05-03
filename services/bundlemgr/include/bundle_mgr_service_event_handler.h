@@ -682,6 +682,10 @@ private:
         std::unordered_map<std::string, InnerBundleInfo> &infos);
     void ConvertToOnDemandInstallBundleInfo(const std::unordered_map<std::string, InnerBundleInfo> &infos,
         PreInstallBundleInfo &preInstallBundleInfo);
+    void ProcessUpdatePermissions(
+        const std::unordered_map<std::string, std::pair<std::string, bool>> &needInstallMap);
+    bool IsPermissionsUpdated();
+    void SaveUpdatePermissionsFlag();
     // Used to mark Whether trigger OTA check
     bool needRebootOta_ = false;
     // Used to notify bundle scan status

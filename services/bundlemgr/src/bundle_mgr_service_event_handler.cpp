@@ -118,6 +118,8 @@ constexpr const char* BUNDLE_SCAN_START = "0";
 constexpr const char* BUNDLE_SCAN_FINISH = "1";
 constexpr const char* CODE_PROTECT_FLAG = "codeProtectFlag";
 constexpr const char* CODE_PROTECT_FLAG_CHECKED = "checked";
+constexpr const char* UPDATE_PERMISSIONS_FLAG = "updatePermissionsFlag";
+constexpr const char* UPDATE_PERMISSIONS_FLAG_UPDATED = "updated";
 constexpr int64_t TEN_MB = 1024 * 1024 * 10; //10MB
 
 std::set<PreScanInfo> installList_;
@@ -2138,6 +2140,7 @@ void BMSEventHandler::InnerProcessRebootBundleInstall(
         LOG_E(BMS_TAG_DEFAULT, "multi install failed");
     }
     UpdatePreinstallDB(needInstallMap);
+    ProcessUpdatePermissions(needInstallMap);
 }
 
 bool BMSEventHandler::CheckIsBundleUpdatedByHapPath(const BundleInfo &bundleInfo)
@@ -4744,6 +4747,78 @@ void BMSEventHandler::ConvertToOnDemandInstallBundleInfo(const std::unordered_ma
         if (!moduleMap.empty() && moduleMap.begin()->second.distro.moduleType == Profile::MODULE_TYPE_ENTRY) {
             break;
         }
+    }
+}
+
+void BMSEventHandler::ProcessUpdatePermissions(
+    const std::unordered_map<std::string, std::pair<std::string, bool>> &needInstallMap)
+{
+    auto dataMgr = DelayedSingleton<BundleMgrService>::GetInstance()->GetDataMgr();
+    if (dataMgr == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "DataMgr is nullptr");
+        return;
+    }
+    if (IsPermissionsUpdated()) {
+        return;
+    }
+    bool updatePermissionsFlag = true;
+    std::map<std::string, InnerBundleInfo> infos = dataMgr->GetAllInnerBundleInfos();
+    for (auto &item : infos) {
+        std::string bundleName = item.first;
+        if (needInstallMap.find(bundleName) != needInstallMap.end()) {
+            continue;
+        }
+        auto &innerBundleInfo = item.second;
+        auto &userInfos = innerBundleInfo.GetInnerBundleUserInfos();
+        AppProvisionInfo appProvisionInfo;
+        if (dataMgr->GetAppProvisionInfo(bundleName, userInfos.begin()->second.bundleUserInfo.userId,
+            appProvisionInfo) != ERR_OK) {
+            LOG_W(BMS_TAG_DEFAULT, "GetAppProvisionInfo failed -n:%{public}s", bundleName.c_str());
+        }
+        for (auto &uerInfo : userInfos) {
+            if (uerInfo.second.accessTokenId == 0) {
+                continue;
+            }
+            int32_t userId = uerInfo.second.bundleUserInfo.userId;
+            Security::AccessToken::AccessTokenIDEx accessTokenIdEx;
+            accessTokenIdEx.tokenIDEx = uerInfo.second.accessTokenIdEx;
+            Security::AccessToken::HapInfoCheckResult checkResult;
+            if (BundlePermissionMgr::UpdateHapToken(accessTokenIdEx, innerBundleInfo, userId, checkResult,
+                appProvisionInfo.appServiceCapabilities) != ERR_OK) {
+                LOG_W(BMS_TAG_DEFAULT, "UpdateHapToken failed %{public}s", bundleName.c_str());
+                updatePermissionsFlag = false;
+            }
+        }
+    }
+    if (updatePermissionsFlag) {
+        SaveUpdatePermissionsFlag();
+    }
+}
+
+bool BMSEventHandler::IsPermissionsUpdated()
+{
+    auto bmsParam = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
+    if (bmsParam == nullptr) {
+        LOG_W(BMS_TAG_DEFAULT, "bmsParam is nullptr");
+        return false;
+    }
+    std::string value;
+    if (bmsParam->GetBmsParam(UPDATE_PERMISSIONS_FLAG, value)) {
+        LOG_I(BMS_TAG_DEFAULT, "already update permissions");
+        return true;
+    }
+    return false;
+}
+
+void BMSEventHandler::SaveUpdatePermissionsFlag()
+{
+    auto bmsPara = DelayedSingleton<BundleMgrService>::GetInstance()->GetBmsParam();
+    if (bmsPara == nullptr) {
+        LOG_E(BMS_TAG_DEFAULT, "bmsPara is nullptr");
+        return;
+    }
+    if (!bmsPara->SaveBmsParam(UPDATE_PERMISSIONS_FLAG, std::string{ UPDATE_PERMISSIONS_FLAG_UPDATED })) {
+        LOG_E(BMS_TAG_DEFAULT, "save updatePermissionsFlag failed");
     }
 }
 }  // namespace AppExecFwk
