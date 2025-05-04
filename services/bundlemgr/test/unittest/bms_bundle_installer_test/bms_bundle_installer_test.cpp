@@ -3859,7 +3859,8 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1400, Function | SmallTest | Lev
     InstallParam installParam;
     installParam.isCallByShell = true;
     std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_EQ(ret, true);
 }
 
@@ -3874,13 +3875,14 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1500, Function | SmallTest | Lev
     InstallParam installParam;
     installParam.isCallByShell = false;
     std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_EQ(ret, true);
     installParam.installBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_EQ(ret, true);
     installParam.installEnterpriseBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_EQ(ret, true);
 }
 
@@ -3900,7 +3902,8 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1600, Function | SmallTest | Lev
     info.distributionType = Security::Verify::AppDistType::ENTERPRISE;
     info.type = Security::Verify::ProvisionType::DEBUG;
     result.SetProvisionInfo(info);
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_EQ(ret, true);
 }
 
@@ -3922,7 +3925,8 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1700, Function | SmallTest | Lev
     info.type = Security::Verify::ProvisionType::RELEASE;
     result.SetProvisionInfo(info);
     hapVerifyRes.emplace_back(result);
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_EQ(ret, false);
 }
 
@@ -3939,7 +3943,8 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1800, Function | SmallTest | Lev
     std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
     Security::Verify::HapVerifyResult result;
     hapVerifyRes.emplace_back(result);
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_EQ(ret, false);
 }
 
@@ -3959,7 +3964,8 @@ HWTEST_F(BmsBundleInstallerTest, InstallChecker_1900, Function | SmallTest | Lev
     info.distributionType = Security::Verify::AppDistType::ENTERPRISE;
     result.SetProvisionInfo(info);
     hapVerifyRes.emplace_back(result);
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_EQ(ret, false);
 }
 
@@ -4789,6 +4795,8 @@ HWTEST_F(BmsBundleInstallerTest, ParseFiles_0100, Function | SmallTest | Level0)
     InstallParam installParam;
     auto appType = Constants::AppType::THIRD_PARTY_APP;
     SharedBundleInstaller installer(installParam, appType);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    installer.SetCallingTokenId(callerToken);
     installer.installParam_.sharedBundleDirPaths.clear();
     auto res = installer.ParseFiles();
     EXPECT_EQ(res, ERR_OK);
@@ -4806,6 +4814,8 @@ HWTEST_F(BmsBundleInstallerTest, ParseFiles_0200, Function | SmallTest | Level0)
     InstallParam installParam;
     auto appType = Constants::AppType::THIRD_PARTY_APP;
     SharedBundleInstaller installer(installParam, appType);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    installer.SetCallingTokenId(callerToken);
     installParam.sharedBundleDirPaths = {"/path/to/test1", "/path/to/test2"};
     installer.installParam_.sharedBundleDirPaths = installParam.sharedBundleDirPaths;
     auto ret = installer.ParseFiles();
@@ -9411,8 +9421,8 @@ HWTEST_F(BmsBundleInstallerTest, BaseBundleInstaller_8000, Function | SmallTest 
     provisionInfo.type = Security::Verify::ProvisionType::RELEASE;
     hapVerifyResult.SetProvisionInfo(provisionInfo);
     hapVerifyRes.emplace_back(hapVerifyResult);
-
-    auto ret = baseBundleInstaller.CheckInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    auto ret = baseBundleInstaller.CheckInstallPermission(installParam, hapVerifyRes, callerToken);
     EXPECT_EQ(ret, ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED);
 }
 

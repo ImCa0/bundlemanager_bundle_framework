@@ -38,16 +38,6 @@ struct InstallCheckParam {
     // is shell token
     bool isCallByShell = false;
     bool isInstalledForAllUser = false;
-    // status of install bundle permission
-    PermissionStatus installBundlePermissionStatus = PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS;
-    // status of install enterprise bundle permission
-    PermissionStatus installEnterpriseBundlePermissionStatus = PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS;
-    // status of install enterprise normal bundle permission
-    PermissionStatus installEtpNormalBundlePermissionStatus = PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS;
-    // status of install enterprise mdm bundle permission
-    PermissionStatus installEtpMdmBundlePermissionStatus = PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS;
-    // status of install internaltesting bundle permission
-    PermissionStatus installInternaltestingBundlePermissionStatus = PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS;
     
     Constants::AppType appType = Constants::AppType::THIRD_PARTY_APP;
     int64_t crowdtestDeadline = Constants::INVALID_CROWDTEST_DEADLINE; // for crowdtesting type hap
@@ -142,19 +132,16 @@ public:
         const Security::AccessToken::AccessTokenID callerToken = 0);
 
     ErrCode CheckInstallPermission(const InstallCheckParam &checkParam,
-        const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
+        const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
+        const Security::AccessToken::AccessTokenID &callerToken);
 
-    bool VaildInstallPermission(const InstallParam &installParam,
-        const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
+    bool VaildInstallPermission(const bool isCallByShell,
+        const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
+        const Security::AccessToken::AccessTokenID &callerToken);
 
-    bool VaildEnterpriseInstallPermission(const InstallParam &installParam,
-        const Security::Verify::ProvisionInfo &provisionInfo);
-
-    bool VaildInstallPermissionForShare(const InstallCheckParam &checkParam,
-        const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
-
-    bool VaildEnterpriseInstallPermissionForShare(const InstallCheckParam &checkParam,
-        const Security::Verify::ProvisionInfo &provisionInfo);
+    bool VaildEnterpriseInstallPermission(const bool isCallByShell,
+        const Security::Verify::ProvisionInfo &provisionInfo,
+        const Security::AccessToken::AccessTokenID &callerToken);
 
     ErrCode CheckModuleNameForMulitHaps(const std::unordered_map<std::string, InnerBundleInfo> &infos);
 

@@ -62,10 +62,6 @@ void BuildCheckParam(
     checkParam.crowdtestDeadline = installParam.crowdtestDeadline;
     checkParam.appType = AppExecFwk::Constants::AppType::SYSTEM_APP;
     checkParam.removable = installParam.removable;
-    checkParam.installBundlePermissionStatus = installParam.installBundlePermissionStatus;
-    checkParam.installEnterpriseBundlePermissionStatus = installParam.installEnterpriseBundlePermissionStatus;
-    checkParam.installEtpNormalBundlePermissionStatus = installParam.installEtpNormalBundlePermissionStatus;
-    checkParam.installEtpMdmBundlePermissionStatus = installParam.installEtpMdmBundlePermissionStatus;
     checkParam.isCallByShell = installParam.isCallByShell;
     checkParam.needSendEvent = installParam.needSendEvent;
     checkParam.specifiedDistributionType = installParam.specifiedDistributionType;
@@ -421,8 +417,9 @@ ErrCode AppServiceFwkInstaller::CheckAndParseFiles(
         checkedHspPaths, checkParam, hapVerifyResults, newInfos);
     CHECK_RESULT(result, "Parse hsps file failed %{public}d");
 
+    Security::AccessToken::AccessTokenID callerToken = 0;
     // check install permission
-    result = bundleInstallChecker_->CheckInstallPermission(checkParam, hapVerifyResults);
+    result = bundleInstallChecker_->CheckInstallPermission(checkParam, hapVerifyResults, callerToken);
     CHECK_RESULT(result, "Check install permission failed %{public}d");
 
     // check hsp install condition

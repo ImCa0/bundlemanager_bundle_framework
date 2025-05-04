@@ -271,84 +271,64 @@ bool BundleInstallChecker::CheckProvisionInfoIsValid(
     return !isInvalid;
 }
 
-bool BundleInstallChecker::VaildInstallPermission(const InstallParam &installParam,
-    const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
+bool BundleInstallChecker::VaildInstallPermission(const bool isCallByShell,
+    const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
+    const Security::AccessToken::AccessTokenID &callerToken)
 {
-    PermissionStatus installBundleStatus = installParam.installBundlePermissionStatus;
-    PermissionStatus installEnterpriseBundleStatus = installParam.installEnterpriseBundlePermissionStatus;
-    PermissionStatus installEtpMdmBundleStatus = installParam.installEtpMdmBundlePermissionStatus;
-    PermissionStatus installInternaltestingBundleStatus = installParam.installInternaltestingBundlePermissionStatus;
-    bool isCallByShell = installParam.isCallByShell;
-    if (!isCallByShell && installBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installEtpMdmBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installInternaltestingBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
-        return true;
-    }
-    for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
-        Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
-        if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE) {
-            if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
-                LOG_E(BMS_TAG_INSTALLER, "enterprise bundle can not be installed by shell");
-                return false;
-            }
-            if (!isCallByShell && installEnterpriseBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
-                LOG_E(BMS_TAG_INSTALLER, "install enterprise bundle permission denied");
-                return false;
-            }
-            continue;
-        }
-        if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL ||
-            provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM) {
-            bool result = VaildEnterpriseInstallPermission(installParam, provisionInfo);
-            if (!result) {
-                return false;
-            }
-            continue;
-        }
-        if (provisionInfo.distributionType == Security::Verify::AppDistType::INTERNALTESTING) {
-            if (!isCallByShell && installInternaltestingBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
-                LOG_E(BMS_TAG_INSTALLER, "install internaltesting bundle permission denied");
-                return false;
-            }
-            continue;
-        }
-        if (installBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
-            LOG_E(BMS_TAG_INSTALLER, "install permission denied");
+    Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[0].GetProvisionInfo();
+    if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE) {
+        if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
+            LOG_E(BMS_TAG_INSTALLER, "enterprise bundle can not be installed by shell");
             return false;
         }
+        if (!isCallByShell &&!BundlePermissionMgr::VerifyPermissionByCallingTokenId(
+            ServiceConstants::PERMISSION_INSTALL_ENTERPRISE_BUNDLE, callerToken)) {
+            LOG_E(BMS_TAG_INSTALLER, "install enterprise bundle permission denied");
+            return false;
+        }
+        return true;
+    }
+    if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL ||
+        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM) {
+        if (!VaildEnterpriseInstallPermission(isCallByShell, provisionInfo, callerToken)) {
+            return false;
+        }
+        return true;
+    }
+    if (provisionInfo.distributionType == Security::Verify::AppDistType::INTERNALTESTING) {
+        if (!isCallByShell && !BundlePermissionMgr::VerifyPermissionByCallingTokenId(
+            ServiceConstants::PERMISSION_INSTALL_INTERNALTESTING_BUNDLE, callerToken)) {
+            LOG_E(BMS_TAG_INSTALLER, "install internaltesting bundle permission denied");
+            return false;
+        }
+        return true;
+    }
+    if (!BundlePermissionMgr::VerifyPermissionByCallingTokenId(Constants::PERMISSION_INSTALL_BUNDLE, callerToken)) {
+        LOG_E(BMS_TAG_INSTALLER, "install permission denied");
+        return false;
     }
     return true;
 }
 
-bool BundleInstallChecker::VaildEnterpriseInstallPermission(const InstallParam &installParam,
-    const Security::Verify::ProvisionInfo &provisionInfo)
+bool BundleInstallChecker::VaildEnterpriseInstallPermission(const bool isCallByShell,
+    const Security::Verify::ProvisionInfo &provisionInfo, const Security::AccessToken::AccessTokenID &callerToken)
 {
-    if (installParam.isSelfUpdate) {
-        if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM) {
-            LOG_I(BMS_TAG_INSTALLER, "Mdm self update");
-            return true;
-        }
-        LOG_E(BMS_TAG_INSTALLER, "Self update not MDM");
-        return false;
-    }
-    bool isCallByShell = installParam.isCallByShell;
-    PermissionStatus installEtpNormalBundleStatus = installParam.installEtpNormalBundlePermissionStatus;
-    PermissionStatus installEtpMdmBundleStatus = installParam.installEtpMdmBundlePermissionStatus;
+    bool installEtpNormalBundleStatus = BundlePermissionMgr::VerifyPermissionByCallingTokenId(
+        ServiceConstants::PERMISSION_INSTALL_ENTERPRISE_NORMAL_BUNDLE, callerToken);
+    bool installEtpMdmBundleStatus = BundlePermissionMgr::VerifyPermissionByCallingTokenId(
+        ServiceConstants::PERMISSION_INSTALL_ENTERPRISE_MDM_BUNDLE, callerToken);
     if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
         LOG_E(BMS_TAG_INSTALLER, "enterprise normal/mdm bundle can not be installed by shell");
         return false;
     }
-    if (!isCallByShell &&
-        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL &&
-        installEtpNormalBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installEtpMdmBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+    if (!isCallByShell && !installEtpNormalBundleStatus && !installEtpMdmBundleStatus &&
+        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL) {
         LOG_E(BMS_TAG_INSTALLER, "install enterprise normal bundle permission denied");
         return false;
     }
     if (!isCallByShell &&
         provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM &&
-        installEtpMdmBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
+        !installEtpMdmBundleStatus) {
         LOG_E(BMS_TAG_INSTALLER, "install enterprise mdm bundle permission denied");
         return false;
     }
@@ -499,95 +479,15 @@ ErrCode BundleInstallChecker::CheckHspInstallCondition(
 }
 
 ErrCode BundleInstallChecker::CheckInstallPermission(const InstallCheckParam &checkParam,
-    const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
+    const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
+    const Security::AccessToken::AccessTokenID &callerToken)
 {
-    if ((checkParam.installBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        checkParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        checkParam.installEtpNormalBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        checkParam.installInternaltestingBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        checkParam.installEtpMdmBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS) &&
-        !VaildInstallPermissionForShare(checkParam, hapVerifyRes)) {
+    if (hapVerifyRes.empty() || !VaildInstallPermission(checkParam.isCallByShell, hapVerifyRes, callerToken)) {
         // need vaild permission
         LOG_E(BMS_TAG_INSTALLER, "install permission denied");
         return ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED;
     }
     return ERR_OK;
-}
-
-bool BundleInstallChecker::VaildInstallPermissionForShare(const InstallCheckParam &checkParam,
-    const std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
-{
-    PermissionStatus installBundleStatus = checkParam.installBundlePermissionStatus;
-    PermissionStatus installEnterpriseBundleStatus = checkParam.installEnterpriseBundlePermissionStatus;
-    PermissionStatus installEtpMdmBundleStatus = checkParam.installEtpMdmBundlePermissionStatus;
-    PermissionStatus installInternaltestingBundleStatus = checkParam.installInternaltestingBundlePermissionStatus;
-    bool isCallByShell = checkParam.isCallByShell;
-    if (!isCallByShell && installBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installEnterpriseBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installEtpMdmBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installInternaltestingBundleStatus == PermissionStatus::HAVE_PERMISSION_STATUS) {
-        return true;
-    }
-    for (uint32_t i = 0; i < hapVerifyRes.size(); ++i) {
-        Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[i].GetProvisionInfo();
-        if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE) {
-            if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
-                LOG_E(BMS_TAG_INSTALLER, "enterprise bundle can not be installed by shell");
-                return false;
-            }
-            if (!isCallByShell && installEnterpriseBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
-                LOG_E(BMS_TAG_INSTALLER, "install enterprise bundle permission denied");
-                return false;
-            }
-            continue;
-        }
-        if (provisionInfo.distributionType == Security::Verify::AppDistType::INTERNALTESTING) {
-            if (!isCallByShell && installInternaltestingBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
-                LOG_E(BMS_TAG_INSTALLER, "install internaltesting bundle permission denied");
-                return false;
-            }
-            continue;
-        }
-        if (provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL ||
-            provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM) {
-            bool result = VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
-            if (!result) {
-                return false;
-            }
-            continue;
-        }
-        if (installBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
-            LOG_E(BMS_TAG_INSTALLER, "install permission denied");
-            return false;
-        }
-    }
-    return true;
-}
-
-bool BundleInstallChecker::VaildEnterpriseInstallPermissionForShare(const InstallCheckParam &checkParam,
-    const Security::Verify::ProvisionInfo &provisionInfo)
-{
-    bool isCallByShell = checkParam.isCallByShell;
-    PermissionStatus installEtpNormalBundleStatus = checkParam.installEtpNormalBundlePermissionStatus;
-    PermissionStatus installEtpMdmBundleStatus = checkParam.installEtpMdmBundlePermissionStatus;
-    if (isCallByShell && provisionInfo.type != Security::Verify::ProvisionType::DEBUG) {
-        LOG_E(BMS_TAG_INSTALLER, "enterprise normal/mdm bundle can not be installed by shell");
-        return false;
-    }
-    if (!isCallByShell &&
-        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_NORMAL &&
-        installEtpNormalBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS &&
-        installEtpMdmBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
-        LOG_E(BMS_TAG_INSTALLER, "install enterprise normal bundle permission denied");
-        return false;
-    }
-    if (!isCallByShell &&
-        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM &&
-        installEtpMdmBundleStatus != PermissionStatus::HAVE_PERMISSION_STATUS) {
-        LOG_E(BMS_TAG_INSTALLER, "install enterprise mdm bundle permission denied");
-        return false;
-    }
-    return true;
 }
 
 ErrCode BundleInstallChecker::CheckDependency(std::unordered_map<std::string, InnerBundleInfo> &infos)

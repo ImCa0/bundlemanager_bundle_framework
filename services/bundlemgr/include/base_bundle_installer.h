@@ -408,7 +408,8 @@ private:
         std::unordered_map<std::string, InnerBundleInfo> &infos, bool isSysCapValid);
 
     ErrCode CheckInstallPermission(const InstallParam &installParam,
-        std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes);
+        std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
+        const Security::AccessToken::AccessTokenID &callerToken);
     /**
      * @brief To check dependency whether or not exists.
      * @param infos Indicates all innerBundleInfo for all haps need to be installed.

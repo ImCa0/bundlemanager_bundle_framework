@@ -43,7 +43,8 @@ public:
      * @param checkParam Indicates the install check param.
      * @return Returns ERR_OK if the files are parsed successfully; returns error code otherwise.
      */
-    ErrCode ParseFiles(const InstallCheckParam &checkParam);
+    ErrCode ParseFiles(const InstallCheckParam &checkParam,
+        const Security::AccessToken::AccessTokenID callerToken);
 
     /**
      * @brief Get the bundle name of current shared bundle to be installed.

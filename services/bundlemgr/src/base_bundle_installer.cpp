@@ -1140,6 +1140,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     CHECK_RESULT(result, "parse cross-app shared bundles failed %{public}d");
 
     if (inBundlePaths.empty() && sharedBundleInstaller.NeedToInstall()) {
+        sharedBundleInstaller.SetCallingTokenId(callerToken_);
         result = sharedBundleInstaller.Install(sysEventInfo_);
         bundleType_ = BundleType::SHARED;
         LOG_I(BMS_TAG_INSTALLER, "install cross-app shared bundles only, result : %{public}d", result);
@@ -1225,7 +1226,7 @@ ErrCode BaseBundleInstaller::ProcessBundleInstall(const std::vector<std::string>
     result = CheckShellCanInstallPreApp(newInfos);
     CHECK_RESULT(result, "check shell can install pre app failed %{public}d");
     CheckPreBundle(newInfos, installParam, isRecover);
-    result = CheckInstallPermission(installParam, hapVerifyResults);
+    result = CheckInstallPermission(installParam, hapVerifyResults, callerToken_);
     CHECK_RESULT(result, "check install permission failed %{public}d");
     result = CheckInstallCondition(hapVerifyResults, newInfos, isSysCapValid);
     CHECK_RESULT(result, "check install condition failed %{public}d");
@@ -4257,15 +4258,21 @@ ErrCode BaseBundleInstaller::CheckInstallCondition(
 }
 
 ErrCode BaseBundleInstaller::CheckInstallPermission(const InstallParam &installParam,
-    std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes)
+    std::vector<Security::Verify::HapVerifyResult> &hapVerifyRes,
+    const Security::AccessToken::AccessTokenID &callerToken)
 {
-    if ((installParam.installBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        installParam.installEnterpriseBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        installParam.installEtpNormalBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        installParam.installEtpMdmBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        installParam.installInternaltestingBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS ||
-        installParam.installUpdateSelfBundlePermissionStatus != PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS) &&
-        !bundleInstallChecker_->VaildInstallPermission(installParam, hapVerifyRes)) {
+    if (hapVerifyRes.empty()) {
+        LOG_E(BMS_TAG_INSTALLER, "hapVerifyRes empty");
+        return ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED;
+    }
+    Security::Verify::ProvisionInfo provisionInfo = hapVerifyRes[0].GetProvisionInfo();
+    if (installParam.isSelfUpdate &&
+        provisionInfo.distributionType == Security::Verify::AppDistType::ENTERPRISE_MDM &&
+        BundlePermissionMgr::VerifyPermissionByCallingTokenId(ServiceConstants::PERMISSION_INSTALL_SELF_BUNDLE,
+            callerToken)) {
+        return ERR_OK;
+    }
+    if (!bundleInstallChecker_->VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken)) {
         // need vaild permission
         LOG_E(BMS_TAG_INSTALLER, "install permission denied");
         return ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED;
