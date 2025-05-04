@@ -24,6 +24,7 @@
 #include "rdb_data_manager.h"
 #include "resource_info.h"
 #include "single_delayed_task_mgr.h"
+#include "extension_ability_info.h"
 
 namespace OHOS {
 namespace AppExecFwk {
@@ -63,6 +64,10 @@ public:
 
     bool DeleteNotExistResourceInfo();
 
+    bool GetExtensionAbilityResourceInfo(const std::string &bundleName,
+        const ExtensionAbilityType extensionAbilityType, const uint32_t flags,
+        std::vector<LauncherAbilityResourceInfo> &extensionAbilityResourceInfo, const int32_t appIndex = 0);
+
 private:
     bool ConvertToBundleResourceInfo(
         const std::shared_ptr<NativeRdb::ResultSet> &absSharedResultSet,
@@ -74,8 +79,14 @@ private:
         const uint32_t flags,
         LauncherAbilityResourceInfo &launcherAbilityResourceInfo);
 
-    void ParseKey(const std::string &key,
+    bool ConvertToExtensionAbilityResourceInfo(
+        const std::shared_ptr<NativeRdb::ResultSet> &absSharedResultSet,
+        const ExtensionAbilityType extensionAbilityType,
+        const uint32_t flags,
         LauncherAbilityResourceInfo &launcherAbilityResourceInfo);
+
+    void ParseKey(const std::string &key,
+        LauncherAbilityResourceInfo &launcherAbilityResourceInfo, bool isExtensionType = false);
 
     void ParseKey(const std::string &key,
         BundleResourceInfo &bundleResourceInfo);
