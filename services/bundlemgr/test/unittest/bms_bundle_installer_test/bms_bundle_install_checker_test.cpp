@@ -2074,10 +2074,11 @@ HWTEST_F(BmsBundleInstallCheckerTest, VaildEnterpriseInstallPermission_0001, Fun
     InstallParam param;
     Security::Verify::ProvisionInfo provisionInfo;
     param.isSelfUpdate = true;
-    auto ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    auto ret = installChecker.VaildEnterpriseInstallPermission(param.isCallByShell, provisionInfo, callerToken);
     EXPECT_EQ(ret, false);
     provisionInfo.distributionType = Security::Verify::AppDistType::ENTERPRISE_MDM;
-    ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    ret = installChecker.VaildEnterpriseInstallPermission(param.isCallByShell, provisionInfo, callerToken);
     EXPECT_EQ(ret, true);
 }
 
@@ -2093,10 +2094,11 @@ HWTEST_F(BmsBundleInstallCheckerTest, VaildEnterpriseInstallPermission_0002, Fun
     Security::Verify::ProvisionInfo provisionInfo;
     param.isCallByShell = true;
     provisionInfo.type = Security::Verify::ProvisionType::RELEASE;
-    auto ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    auto ret = installChecker.VaildEnterpriseInstallPermission(param.isCallByShell, provisionInfo, callerToken);
     EXPECT_EQ(ret, false);
     provisionInfo.type = Security::Verify::ProvisionType::DEBUG;
-    ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    ret = installChecker.VaildEnterpriseInstallPermission(param.isCallByShell, provisionInfo, callerToken);
     EXPECT_EQ(ret, true);
 }
 
@@ -2112,13 +2114,14 @@ HWTEST_F(BmsBundleInstallCheckerTest, VaildEnterpriseInstallPermission_0003, Fun
     Security::Verify::ProvisionInfo provisionInfo;
     param.isCallByShell = false;
     provisionInfo.distributionType = Security::Verify::AppDistType::ENTERPRISE_NORMAL;
-    auto ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    auto ret = installChecker.VaildEnterpriseInstallPermission(param.isCallByShell, provisionInfo, callerToken);
     EXPECT_EQ(ret, false);
     param.installEtpNormalBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    ret = installChecker.VaildEnterpriseInstallPermission(param.isCallByShell, provisionInfo, callerToken);
     EXPECT_EQ(ret, true);
     param.installEtpMdmBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    ret = installChecker.VaildEnterpriseInstallPermission(param.isCallByShell, provisionInfo, callerToken);
     EXPECT_EQ(ret, true);
 }
 
@@ -2134,10 +2137,11 @@ HWTEST_F(BmsBundleInstallCheckerTest, VaildEnterpriseInstallPermission_0004, Fun
     Security::Verify::ProvisionInfo provisionInfo;
     param.isCallByShell = false;
     provisionInfo.distributionType = Security::Verify::AppDistType::ENTERPRISE_MDM;
-    auto ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    auto ret = installChecker.VaildEnterpriseInstallPermission(param.isCallByShell, provisionInfo, callerToken);
     EXPECT_EQ(ret, false);
     param.installEtpMdmBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    ret = installChecker.VaildEnterpriseInstallPermission(param, provisionInfo);
+    ret = installChecker.VaildEnterpriseInstallPermission(param.isCallByShell, provisionInfo, callerToken);
     EXPECT_EQ(ret, true);
 }
 
@@ -2173,143 +2177,6 @@ HWTEST_F(BmsBundleInstallCheckerTest, MatchSignature_0102, Function | SmallTest 
     DelayedSingleton<BundleMgrService>::GetInstance()->InitBundleDataMgr();
     bool res = installChecker.MatchOldSignatures("", appSignatures);
     EXPECT_FALSE(res);
-}
-
-/**
- * @tc.number: VaildInstallPermissionForShare_0100
- * @tc.name: test VaildInstallPermissionForShare
- * @tc.desc: 1.test isCallByShell is false
- */
-HWTEST_F(BmsBundleInstallCheckerTest, VaildInstallPermissionForShare_0100, Function | SmallTest | Level0)
-{
-    BundleInstallChecker installChecker;
-    InstallCheckParam checkParam;
-    std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
-    Security::Verify::HapVerifyResult result;
-    hapVerifyRes.emplace_back(result);
-    checkParam.isCallByShell = false;
-    checkParam.installBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    checkParam.installEnterpriseBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    checkParam.installEtpMdmBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    bool res1 = installChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
-    EXPECT_TRUE(res1);
-
-    checkParam.installBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
-    bool res2 = installChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
-    EXPECT_FALSE(res2);
-
-    checkParam.installEnterpriseBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
-    bool res3 = installChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
-    EXPECT_FALSE(res3);
-
-    checkParam.installEtpMdmBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
-    bool res4 = installChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
-    EXPECT_FALSE(res4);
-
-    checkParam.installBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    bool res5 = installChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
-    EXPECT_TRUE(res5);
-
-    checkParam.installEnterpriseBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    bool res6 = installChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
-    EXPECT_TRUE(res6);
-}
-
-/**
- * @tc.number: VaildInstallPermissionForShare_0200
- * @tc.name: test VaildInstallPermissionForShare
- * @tc.desc: 1.test isCallByShell is true
- */
-HWTEST_F(BmsBundleInstallCheckerTest, VaildInstallPermissionForShare_0200, Function | SmallTest | Level0)
-{
-    BundleInstallChecker installChecker;
-    InstallCheckParam checkParam;
-    std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
-    Security::Verify::HapVerifyResult result;
-    hapVerifyRes.emplace_back(result);
-    checkParam.isCallByShell = true;
-    checkParam.installBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    checkParam.installEnterpriseBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    checkParam.installEtpMdmBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    bool res1 = installChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
-    EXPECT_TRUE(res1);
-
-    checkParam.installBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
-    bool res2 = installChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
-    EXPECT_FALSE(res2);
-
-    checkParam.installEnterpriseBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
-    bool res3 = installChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
-    EXPECT_FALSE(res3);
-
-    checkParam.installEtpMdmBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
-    bool res4 = installChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
-    EXPECT_FALSE(res4);
-
-    checkParam.installBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    bool res5 = installChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
-    EXPECT_TRUE(res5);
-
-    checkParam.installEnterpriseBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    bool res6 = installChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
-    EXPECT_TRUE(res6);
-}
-
-/**
- * @tc.number: VaildEnterpriseInstallPermissionForShare_0100
- * @tc.name: test VaildEnterpriseInstallPermissionForShare
- * @tc.desc: 1.test VaildEnterpriseInstallPermissionForShare of BundleInstallChecker
- */
-HWTEST_F(BmsBundleInstallCheckerTest, VaildEnterpriseInstallPermissionForShare_0100, Function | SmallTest | Level0)
-{
-    BundleInstallChecker installChecker;
-    InstallCheckParam checkParam;
-    Security::Verify::ProvisionInfo provisionInfo;
-    checkParam.isCallByShell = true;
-    provisionInfo.type = Security::Verify::ProvisionType::RELEASE;
-    bool res1 = installChecker.VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
-    EXPECT_FALSE(res1);
-
-    checkParam.isCallByShell = false;
-    provisionInfo.type = Security::Verify::ProvisionType::DEBUG;
-    bool res2 = installChecker.VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
-    EXPECT_TRUE(res2);
-
-    provisionInfo.distributionType = Security::Verify::AppDistType::ENTERPRISE_NORMAL;
-    bool res3 = installChecker.VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
-    EXPECT_FALSE(res3);
-
-    checkParam.installEtpNormalBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    bool res4 = installChecker.VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
-    EXPECT_TRUE(res4);
-
-    checkParam.installEtpMdmBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    bool res5 = installChecker.VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
-    EXPECT_TRUE(res5);
-
-    checkParam.installEtpMdmBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
-    bool res6 = installChecker.VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
-    EXPECT_TRUE(res6);
-
-    checkParam.installEtpNormalBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
-    bool res7 = installChecker.VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
-    EXPECT_FALSE(res7);
-
-    checkParam.installEtpMdmBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
-    bool res8 = installChecker.VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
-    EXPECT_TRUE(res8);
-
-    provisionInfo.distributionType = Security::Verify::AppDistType::ENTERPRISE_MDM;
-    bool res9 = installChecker.VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
-    EXPECT_TRUE(res9);
-
-    checkParam.installEtpMdmBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
-    bool res10 = installChecker.VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
-    EXPECT_FALSE(res10);
-
-    checkParam.installEtpNormalBundlePermissionStatus = PermissionStatus::NON_HAVE_PERMISSION_STATUS;
-    bool res11 = installChecker.VaildEnterpriseInstallPermissionForShare(checkParam, provisionInfo);
-    EXPECT_FALSE(res11);
 }
 
 /**
@@ -2373,12 +2240,13 @@ HWTEST_F(BmsBundleInstallCheckerTest, VaildInstallPermission_0100, Function | Sm
     InstallParam installParam;
     installParam.isSelfUpdate = false;
     std::vector<Security::Verify::HapVerifyResult> hapVerifyRes;
-    bool ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_EQ(ret, true);
 
     Security::Verify::HapVerifyResult result;
     hapVerifyRes.emplace_back(result);
-    ret = installChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    ret = installChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_EQ(ret, false);
 }
 

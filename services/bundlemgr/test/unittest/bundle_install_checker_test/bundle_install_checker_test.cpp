@@ -206,7 +206,8 @@ HWTEST_F(BundleInstallCheckerTest, BundleInstallCheckerTest_0006, TestSize.Level
     installParam.installInternaltestingBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
 
     BundleInstallChecker bundleInstallChecker;
-    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_TRUE(isValid);
 }
 
@@ -230,7 +231,8 @@ HWTEST_F(BundleInstallCheckerTest, BundleInstallCheckerTest_0007, TestSize.Level
     installParam.isCallByShell = true;
 
     BundleInstallChecker bundleInstallChecker;
-    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_FALSE(isValid);
 }
 
@@ -255,7 +257,8 @@ HWTEST_F(BundleInstallCheckerTest, BundleInstallCheckerTest_0008, TestSize.Level
     installParam.installEnterpriseBundlePermissionStatus = PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS;
 
     BundleInstallChecker bundleInstallChecker;
-    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_FALSE(isValid);
 }
 
@@ -279,10 +282,10 @@ HWTEST_F(BundleInstallCheckerTest, BundleInstallCheckerTest_0009, TestSize.Level
     installParam.isSelfUpdate = true;
 
     BundleInstallChecker bundleInstallChecker;
-    bool ret1 = bundleInstallChecker.VaildEnterpriseInstallPermission(installParam, hapVerifyResult1.provisionInfo);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool ret1 = bundleInstallChecker.VaildEnterpriseInstallPermission(installParam.isCallByShell, hapVerifyResult1.provisionInfo, callerToken);
     EXPECT_FALSE(ret1);
-
-    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_FALSE(isValid);
 }
 
@@ -306,10 +309,10 @@ HWTEST_F(BundleInstallCheckerTest, BundleInstallCheckerTest_0010, TestSize.Level
     installParam.isSelfUpdate = true;
 
     BundleInstallChecker bundleInstallChecker;
-    bool ret1 = bundleInstallChecker.VaildEnterpriseInstallPermission(installParam, hapVerifyResult1.provisionInfo);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool ret1 = bundleInstallChecker.VaildEnterpriseInstallPermission(installParam, hapVerifyResult1.provisionInfo, callerToken);
     EXPECT_TRUE(ret1);
-
-    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_TRUE(isValid);
 }
 
@@ -334,7 +337,8 @@ HWTEST_F(BundleInstallCheckerTest, BundleInstallCheckerTest_0011, TestSize.Level
     installParam.installInternaltestingBundlePermissionStatus = PermissionStatus::HAVE_PERMISSION_STATUS;
 
     BundleInstallChecker bundleInstallChecker;
-    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_TRUE(isValid);
 }
 
@@ -359,7 +363,8 @@ HWTEST_F(BundleInstallCheckerTest, BundleInstallCheckerTest_0012, TestSize.Level
     installParam.installInternaltestingBundlePermissionStatus = PermissionStatus::NOT_VERIFIED_PERMISSION_STATUS;
 
     BundleInstallChecker bundleInstallChecker;
-    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    bool isValid = bundleInstallChecker.VaildInstallPermission(installParam.isCallByShell, hapVerifyRes, callerToken);
     EXPECT_FALSE(isValid);
 }
 
@@ -430,7 +435,8 @@ HWTEST_F(BundleInstallCheckerTest, BundleInstallCheckerTest_0015, TestSize.Level
     auto ret = bundleInstallChecker.VaildInstallPermissionForShare(checkParam, hapVerifyRes);
     EXPECT_EQ(ret, false);
 
-    auto ret2 = bundleInstallChecker.CheckInstallPermission(checkParam, hapVerifyRes);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    auto ret2 = bundleInstallChecker.CheckInstallPermission(checkParam, hapVerifyRes, callerToken);
     EXPECT_EQ(ret2, ERR_APPEXECFWK_INSTALL_PERMISSION_DENIED);
 }
 

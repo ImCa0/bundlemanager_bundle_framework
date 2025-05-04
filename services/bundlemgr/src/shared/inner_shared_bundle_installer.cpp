@@ -45,7 +45,8 @@ InnerSharedBundleInstaller::~InnerSharedBundleInstaller()
     BundleUtil::DeleteTempDirs(toDeleteTempHspPath_);
 }
 
-ErrCode InnerSharedBundleInstaller::ParseFiles(const InstallCheckParam &checkParam)
+ErrCode InnerSharedBundleInstaller::ParseFiles(const InstallCheckParam &checkParam,
+    const Security::AccessToken::AccessTokenID callerToken)
 {
     APP_LOGD("parsing shared bundle files, path : %{private}s", sharedBundlePath_.c_str());
     ErrCode result = ERR_OK;
@@ -82,7 +83,7 @@ ErrCode InnerSharedBundleInstaller::ParseFiles(const InstallCheckParam &checkPar
     CHECK_RESULT(result, "parse haps file failed %{public}d");
 
     // check install permission
-    result = bundleInstallChecker_->CheckInstallPermission(checkParam, hapVerifyResults);
+    result = bundleInstallChecker_->CheckInstallPermission(checkParam, hapVerifyResults, callerToken);
     CHECK_RESULT(result, "check install permission failed %{public}d");
 
     // check hsp install condition

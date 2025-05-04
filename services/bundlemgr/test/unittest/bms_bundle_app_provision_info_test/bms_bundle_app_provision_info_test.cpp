@@ -1383,10 +1383,11 @@ HWTEST_F(BmsBundleAppProvisionInfoTest, ParseFiles_0001, Function | SmallTest | 
 {
     InnerSharedBundleInstaller installer(HAP_FILE_PATH1);
     InstallCheckParam checkParam;
-    ErrCode ret = installer.ParseFiles(checkParam);
+    Security::AccessToken::AccessTokenID callerToken = 0;
+    ErrCode ret = installer.ParseFiles(checkParam, callerToken);
     EXPECT_NE(ret, ERR_OK);
     checkParam.isPreInstallApp = true;
-    EXPECT_NE(ERR_OK, installer.ParseFiles(checkParam));
+    EXPECT_NE(ERR_OK, installer.ParseFiles(checkParam, callerToken));
     EXPECT_EQ(0, installer.GetBundleName().size());
 }
 /**

@@ -31,6 +31,11 @@ SharedBundleInstaller::~SharedBundleInstaller()
     APP_LOGD("shared bundle installer instance is destroyed");
 }
 
+void SharedBundleInstaller::SetCallingTokenId(const Security::AccessToken::AccessTokenID callerToken)
+{
+    callerToken_ = callerToken;
+}
+
 ErrCode SharedBundleInstaller::ParseFiles()
 {
     ErrCode result = ERR_OK;
@@ -44,17 +49,11 @@ ErrCode SharedBundleInstaller::ParseFiles()
     checkParam.crowdtestDeadline = installParam_.crowdtestDeadline;
     checkParam.appType = appType_;
     checkParam.removable = installParam_.removable;
-    checkParam.installBundlePermissionStatus = installParam_.installBundlePermissionStatus;
-    checkParam.installEnterpriseBundlePermissionStatus = installParam_.installEnterpriseBundlePermissionStatus;
-    checkParam.installEtpNormalBundlePermissionStatus = installParam_.installEtpNormalBundlePermissionStatus;
-    checkParam.installEtpMdmBundlePermissionStatus = installParam_.installEtpMdmBundlePermissionStatus;
-    checkParam.installInternaltestingBundlePermissionStatus =
-        installParam_.installInternaltestingBundlePermissionStatus;
     checkParam.isCallByShell = installParam_.isCallByShell;
 
     for (const auto &path : installParam_.sharedBundleDirPaths) {
         auto installer = std::make_shared<InnerSharedBundleInstaller>(path);
-        result = installer->ParseFiles(checkParam);
+        result = installer->ParseFiles(checkParam, callerToken_);
         CHECK_RESULT(result, "parse file failed %{public}d");
         if (innerInstallers_.find(installer->GetBundleName()) != innerInstallers_.end()) {
             APP_LOGW("sharedBundleDirPaths does not support that different paths contain hsp of same bundleName");

@@ -67,6 +67,8 @@ public:
      */
     ErrCode Install(const EventInfo &eventTemplate);
 
+    void SetCallingTokenId(const Security::AccessToken::AccessTokenID callerToken);
+
 private:
     bool FindDependencyInInstalledBundles(const Dependency &dependency) const;
     void SendBundleSystemEvent(const EventInfo &eventTemplate, ErrCode errCode);
@@ -76,6 +78,7 @@ private:
     const Constants::AppType appType_;
     // the key is the bundle name of cross-app shared bundle to be installed
     std::unordered_map<std::string, std::shared_ptr<InnerSharedBundleInstaller>> innerInstallers_;
+    Security::AccessToken::AccessTokenID callerToken_;
 
     DISALLOW_COPY_AND_MOVE(SharedBundleInstaller);
 
